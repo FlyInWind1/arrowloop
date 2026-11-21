@@ -64,6 +64,8 @@ LABEL homepage.group="Backup" \
 # means local time.
 RUN set -eux; \
     apt-get update; \
+    # The upgrade takes the security fixes published since the base image was built.
+    DEBIAN_FRONTEND=noninteractive apt-get upgrade -y; \
     apt-get install -y --no-install-recommends ca-certificates tini tzdata; \
     rm -rf /var/lib/apt/lists/*
 
