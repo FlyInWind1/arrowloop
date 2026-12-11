@@ -1628,6 +1628,7 @@ const sv: Translations = {
   'opt.disableConcurrentReads': 'Stäng av samtidig läsning',
   'opt.disableConcurrentWrites': 'Stäng av samtidig skrivning',
   'opt.disableEpsv': 'Stäng av EPSV',
+  'opt.trustPasvIp': 'Använd IP-adressen från PASV-svaret',
   'opt.disableFetchingMemberCount': 'Räkna inte mappinnehåll',
   'opt.disableHashcheck': 'Hoppa över kontrollsummekontrollen via SSH',
   'opt.disableHttp2': 'Stäng av HTTP/2',

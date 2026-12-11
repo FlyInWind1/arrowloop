@@ -1628,6 +1628,7 @@ const hr: Translations = {
   'opt.disableConcurrentReads': 'Isključi istodobno čitanje',
   'opt.disableConcurrentWrites': 'Isključi istodobno pisanje',
   'opt.disableEpsv': 'Isključi EPSV',
+  'opt.trustPasvIp': 'Koristi IP iz PASV odgovora',
   'opt.disableFetchingMemberCount': 'Ne broji sadržaj mapa',
   'opt.disableHashcheck': 'Bez provjere kontrolnih zbrojeva preko SSH-a',
   'opt.disableHttp2': 'Isključi HTTP/2',

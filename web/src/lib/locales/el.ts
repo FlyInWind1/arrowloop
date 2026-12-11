@@ -1628,6 +1628,7 @@ const el: Translations = {
   'opt.disableConcurrentReads': 'Απενεργοποίηση ταυτόχρονων αναγνώσεων',
   'opt.disableConcurrentWrites': 'Απενεργοποίηση ταυτόχρονων εγγραφών',
   'opt.disableEpsv': 'Απενεργοποίηση EPSV',
+  'opt.trustPasvIp': 'Χρήση της IP από την απάντηση PASV',
   'opt.disableFetchingMemberCount': 'Χωρίς καταμέτρηση περιεχομένων φακέλων',
   'opt.disableHashcheck': 'Παράλειψη ελέγχου αθροίσματος μέσω SSH',
   'opt.disableHttp2': 'Απενεργοποίηση HTTP/2',

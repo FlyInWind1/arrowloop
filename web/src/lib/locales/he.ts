@@ -1628,6 +1628,7 @@ const he: Translations = {
   'opt.disableConcurrentReads': 'כיבוי קריאה בו-זמנית',
   'opt.disableConcurrentWrites': 'כיבוי כתיבה בו-זמנית',
   'opt.disableEpsv': 'כיבוי EPSV',
+  'opt.trustPasvIp': 'שימוש ב-IP מתשובת PASV',
   'opt.disableFetchingMemberCount': 'בלי ספירת תוכן התיקיות',
   'opt.disableHashcheck': 'דילוג על בדיקת סכום הביקורת דרך SSH',
   'opt.disableHttp2': 'כיבוי HTTP/2',

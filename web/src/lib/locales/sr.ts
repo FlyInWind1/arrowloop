@@ -1628,6 +1628,7 @@ const sr: Translations = {
   'opt.disableConcurrentReads': 'Искључи истовремено читање',
   'opt.disableConcurrentWrites': 'Искључи истовремено писање',
   'opt.disableEpsv': 'Искључи EPSV',
+  'opt.trustPasvIp': 'Користи IP из PASV одговора',
   'opt.disableFetchingMemberCount': 'Не броји садржај фасцикли',
   'opt.disableHashcheck': 'Без провере контролних сума преко SSH',
   'opt.disableHttp2': 'Искључи HTTP/2',

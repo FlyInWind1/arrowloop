@@ -1628,6 +1628,7 @@ const pl: Translations = {
   'opt.disableConcurrentReads': 'Wyłącz równoczesny odczyt',
   'opt.disableConcurrentWrites': 'Wyłącz równoczesny zapis',
   'opt.disableEpsv': 'Wyłącz EPSV',
+  'opt.trustPasvIp': 'Użyj IP z odpowiedzi PASV',
   'opt.disableFetchingMemberCount': 'Nie licz zawartości folderów',
   'opt.disableHashcheck': 'Pomiń sprawdzanie sum przez SSH',
   'opt.disableHttp2': 'Wyłącz HTTP/2',

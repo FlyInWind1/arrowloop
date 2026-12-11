@@ -183,6 +183,20 @@ var jobOptions = map[string]map[string]bool{
 	"sftp": {"links": true},
 }
 
+// setupState is what a backend's own setup writes into its section. rclone
+// lists it among the options only so that it is kept and redacted.
+var setupState = map[string]map[string]bool{
+	"iclouddrive": {"_auth_session": true},
+	"internxt":    {"token": true, "2fa_code": true, "bucket": true},
+	"jottacloud": {
+		"configVersion": true, "tokenURL": true, "username": true, "password": true,
+		"auth_code": true, "device": true, "mountpoint": true,
+	},
+	"linkbox":   {"web_token": true},
+	"pikpak":    {"captcha_token": true, "token": true},
+	"sugarsync": {"username": true},
+}
+
 func ownOption(backend, key string) bool {
 	for _, o := range ownOptions[backend] {
 		if o.Name == key {
@@ -224,7 +238,7 @@ func Backends() []Backend {
 			NeedsToken: tokenBackends[info.Name], TrustsCertificate: slices.Contains(pinnable, info.Name),
 		}
 		for _, o := range info.Options {
-			if jobOptions[info.Name][o.Name] {
+			if jobOptions[info.Name][o.Name] || setupState[info.Name][o.Name] {
 				continue
 			}
 			b.Options = append(b.Options, Option{

@@ -1628,6 +1628,7 @@ const ro: Translations = {
   'opt.disableConcurrentReads': 'Dezactivează citirile simultane',
   'opt.disableConcurrentWrites': 'Dezactivează scrierile simultane',
   'opt.disableEpsv': 'Dezactivează EPSV',
+  'opt.trustPasvIp': 'Folosește IP-ul din răspunsul PASV',
   'opt.disableFetchingMemberCount': 'Nu număra conținutul dosarelor',
   'opt.disableHashcheck': 'Omite verificarea sumei de control prin SSH',
   'opt.disableHttp2': 'Dezactivează HTTP/2',

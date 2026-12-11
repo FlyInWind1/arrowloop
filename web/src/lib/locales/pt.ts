@@ -1628,6 +1628,7 @@ const pt: Translations = {
   'opt.disableConcurrentReads': 'Desativar leituras simultâneas',
   'opt.disableConcurrentWrites': 'Desativar escritas simultâneas',
   'opt.disableEpsv': 'Desativar EPSV',
+  'opt.trustPasvIp': 'Usar o IP da resposta PASV',
   'opt.disableFetchingMemberCount': 'Não contar o conteúdo das pastas',
   'opt.disableHashcheck': 'Ignorar a verificação de somas por SSH',
   'opt.disableHttp2': 'Desativar HTTP/2',

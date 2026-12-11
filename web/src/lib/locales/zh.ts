@@ -1628,6 +1628,7 @@ const zh: Translations = {
   'opt.disableConcurrentReads': '关闭并发读取',
   'opt.disableConcurrentWrites': '关闭并发写入',
   'opt.disableEpsv': '关闭 EPSV',
+  'opt.trustPasvIp': '使用 PASV 回复中的 IP',
   'opt.disableFetchingMemberCount': '不统计文件夹内容',
   'opt.disableHashcheck': '跳过通过 SSH 的校验和检查',
   'opt.disableHttp2': '关闭 HTTP/2',

@@ -1628,6 +1628,7 @@ const hu: Translations = {
   'opt.disableConcurrentReads': 'Egyidejű olvasás kikapcsolása',
   'opt.disableConcurrentWrites': 'Egyidejű írás kikapcsolása',
   'opt.disableEpsv': 'EPSV kikapcsolása',
+  'opt.trustPasvIp': 'A PASV-válasz IP-címének használata',
   'opt.disableFetchingMemberCount': 'Mappatartalom megszámolásának kihagyása',
   'opt.disableHashcheck': 'Ellenőrzőösszeg-vizsgálat kihagyása SSH-n',
   'opt.disableHttp2': 'HTTP/2 kikapcsolása',

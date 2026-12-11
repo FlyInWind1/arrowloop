@@ -1628,6 +1628,7 @@ const bg: Translations = {
   'opt.disableConcurrentReads': 'Изключване на едновременното четене',
   'opt.disableConcurrentWrites': 'Изключване на едновременния запис',
   'opt.disableEpsv': 'Изключване на EPSV',
+  'opt.trustPasvIp': 'Използване на IP от отговора на PASV',
   'opt.disableFetchingMemberCount': 'Без преброяване на съдържанието на папки',
   'opt.disableHashcheck': 'Без проверка на контролни суми през SSH',
   'opt.disableHttp2': 'Изключване на HTTP/2',

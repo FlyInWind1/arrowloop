@@ -1628,6 +1628,7 @@ const gl: Translations = {
   'opt.disableConcurrentReads': 'Desactivar as lecturas simultáneas',
   'opt.disableConcurrentWrites': 'Desactivar as escrituras simultáneas',
   'opt.disableEpsv': 'Desactivar EPSV',
+  'opt.trustPasvIp': 'Usar a IP da resposta PASV',
   'opt.disableFetchingMemberCount': 'Non contar o contido dos cartafoles',
   'opt.disableHashcheck': 'Omitir a comprobación de sumas por SSH',
   'opt.disableHttp2': 'Desactivar HTTP/2',

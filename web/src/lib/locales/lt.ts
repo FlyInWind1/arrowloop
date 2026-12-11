@@ -1628,6 +1628,7 @@ const lt: Translations = {
   'opt.disableConcurrentReads': 'Išjungti vienalaikį skaitymą',
   'opt.disableConcurrentWrites': 'Išjungti vienalaikį rašymą',
   'opt.disableEpsv': 'Išjungti EPSV',
+  'opt.trustPasvIp': 'Naudoti IP iš PASV atsakymo',
   'opt.disableFetchingMemberCount': 'Neskaičiuoti aplankų turinio',
   'opt.disableHashcheck': 'Praleisti kontrolinės sumos patikrą per SSH',
   'opt.disableHttp2': 'Išjungti HTTP/2',

@@ -1628,6 +1628,7 @@ const ar: Translations = {
   'opt.disableConcurrentReads': 'إيقاف القراءة المتزامنة',
   'opt.disableConcurrentWrites': 'إيقاف الكتابة المتزامنة',
   'opt.disableEpsv': 'إيقاف EPSV',
+  'opt.trustPasvIp': 'استخدام عنوان IP من رد PASV',
   'opt.disableFetchingMemberCount': 'عدم عدّ محتويات المجلدات',
   'opt.disableHashcheck': 'تخطي فحص مجموع التحقق عبر SSH',
   'opt.disableHttp2': 'إيقاف HTTP/2',

@@ -1628,6 +1628,7 @@ const tr: Translations = {
   'opt.disableConcurrentReads': 'Eşzamanlı okumayı kapat',
   'opt.disableConcurrentWrites': 'Eşzamanlı yazmayı kapat',
   'opt.disableEpsv': 'EPSV\'yi kapat',
+  'opt.trustPasvIp': 'PASV yanıtındaki IP\'yi kullan',
   'opt.disableFetchingMemberCount': 'Klasör içeriğini sayma',
   'opt.disableHashcheck': 'SSH üzerinden sağlama toplamı denetimini atla',
   'opt.disableHttp2': 'HTTP/2\'yi kapat',

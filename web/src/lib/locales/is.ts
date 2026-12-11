@@ -1628,6 +1628,7 @@ const is: Translations = {
   'opt.disableConcurrentReads': 'Slökkva á samtímis lestri',
   'opt.disableConcurrentWrites': 'Slökkva á samtímis skrifum',
   'opt.disableEpsv': 'Slökkva á EPSV',
+  'opt.trustPasvIp': 'Nota IP-töluna úr PASV-svarinu',
   'opt.disableFetchingMemberCount': 'Ekki telja innihald mappa',
   'opt.disableHashcheck': 'Sleppa gátsummuprófun um SSH',
   'opt.disableHttp2': 'Slökkva á HTTP/2',

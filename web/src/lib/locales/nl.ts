@@ -1628,6 +1628,7 @@ const nl: Translations = {
   'opt.disableConcurrentReads': 'Gelijktijdig lezen uitzetten',
   'opt.disableConcurrentWrites': 'Gelijktijdig schrijven uitzetten',
   'opt.disableEpsv': 'EPSV uitzetten',
+  'opt.trustPasvIp': 'IP uit het PASV-antwoord gebruiken',
   'opt.disableFetchingMemberCount': 'Mapinhoud niet tellen',
   'opt.disableHashcheck': 'Checksumcontrole via SSH overslaan',
   'opt.disableHttp2': 'HTTP/2 uitzetten',

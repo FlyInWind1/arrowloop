@@ -1628,6 +1628,7 @@ const th: Translations = {
   'opt.disableConcurrentReads': 'ปิดการอ่านพร้อมกัน',
   'opt.disableConcurrentWrites': 'ปิดการเขียนพร้อมกัน',
   'opt.disableEpsv': 'ปิด EPSV',
+  'opt.trustPasvIp': 'ใช้ IP จากคำตอบ PASV',
   'opt.disableFetchingMemberCount': 'ไม่นับเนื้อหาในโฟลเดอร์',
   'opt.disableHashcheck': 'ข้ามการตรวจเช็กซัมผ่าน SSH',
   'opt.disableHttp2': 'ปิด HTTP/2',

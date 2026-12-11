@@ -1628,6 +1628,7 @@ const ca: Translations = {
   'opt.disableConcurrentReads': 'Desactiva les lectures simultànies',
   'opt.disableConcurrentWrites': 'Desactiva les escriptures simultànies',
   'opt.disableEpsv': 'Desactiva EPSV',
+  'opt.trustPasvIp': 'Utilitza la IP de la resposta PASV',
   'opt.disableFetchingMemberCount': 'No comptis el contingut de les carpetes',
   'opt.disableHashcheck': 'Omet la comprovació de sumes per SSH',
   'opt.disableHttp2': 'Desactiva HTTP/2',

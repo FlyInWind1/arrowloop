@@ -1628,6 +1628,7 @@ const fi: Translations = {
   'opt.disableConcurrentReads': 'Poista samanaikainen luku käytöstä',
   'opt.disableConcurrentWrites': 'Poista samanaikainen kirjoitus käytöstä',
   'opt.disableEpsv': 'Poista EPSV käytöstä',
+  'opt.trustPasvIp': 'Käytä PASV-vastauksen IP-osoitetta',
   'opt.disableFetchingMemberCount': 'Älä laske kansioiden sisältöä',
   'opt.disableHashcheck': 'Ohita tarkistussumman tarkistus SSH:n kautta',
   'opt.disableHttp2': 'Poista HTTP/2 käytöstä',

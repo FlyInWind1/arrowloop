@@ -1628,6 +1628,7 @@ const da: Translations = {
   'opt.disableConcurrentReads': 'Slå samtidig læsning fra',
   'opt.disableConcurrentWrites': 'Slå samtidig skrivning fra',
   'opt.disableEpsv': 'Slå EPSV fra',
+  'opt.trustPasvIp': 'Brug IP\'en fra PASV-svaret',
   'opt.disableFetchingMemberCount': 'Tæl ikke mappeindhold',
   'opt.disableHashcheck': 'Spring kontrolsumstjek via SSH over',
   'opt.disableHttp2': 'Slå HTTP/2 fra',

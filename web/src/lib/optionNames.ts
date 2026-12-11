@@ -417,6 +417,7 @@ const NAMES: Record<string, TranslationKey> = {
   tpslimit_burst: 'opt.requestBurst',
   transactions: 'opt.transactions',
   trashed_only: 'opt.trashedOnly',
+  trust_pasv_ip: 'opt.trustPasvIp',
   trust_token: 'opt.trustToken',
   unix_socket: 'opt.unixSocket',
   upload_concurrency: 'opt.uploadConcurrency',

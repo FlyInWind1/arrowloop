@@ -1628,6 +1628,7 @@ const ja: Translations = {
   'opt.disableConcurrentReads': '同時読み込みをオフにする',
   'opt.disableConcurrentWrites': '同時書き込みをオフにする',
   'opt.disableEpsv': 'EPSV をオフにする',
+  'opt.trustPasvIp': 'PASV 応答の IP を使う',
   'opt.disableFetchingMemberCount': 'フォルダーの中身を数えない',
   'opt.disableHashcheck': 'SSH でのチェックサム確認を省略',
   'opt.disableHttp2': 'HTTP/2 をオフにする',

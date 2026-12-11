@@ -1628,6 +1628,7 @@ const hi: Translations = {
   'opt.disableConcurrentReads': 'एक साथ पढ़ना बंद करें',
   'opt.disableConcurrentWrites': 'एक साथ लिखना बंद करें',
   'opt.disableEpsv': 'EPSV बंद करें',
+  'opt.trustPasvIp': 'PASV जवाब वाला IP इस्तेमाल करें',
   'opt.disableFetchingMemberCount': 'फ़ोल्डर की सामग्री न गिनें',
   'opt.disableHashcheck': 'SSH पर चेकसम जाँच छोड़ें',
   'opt.disableHttp2': 'HTTP/2 बंद करें',

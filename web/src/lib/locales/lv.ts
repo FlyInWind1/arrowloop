@@ -1628,6 +1628,7 @@ const lv: Translations = {
   'opt.disableConcurrentReads': 'Izslēgt vienlaicīgu lasīšanu',
   'opt.disableConcurrentWrites': 'Izslēgt vienlaicīgu rakstīšanu',
   'opt.disableEpsv': 'Izslēgt EPSV',
+  'opt.trustPasvIp': 'Izmantot IP no PASV atbildes',
   'opt.disableFetchingMemberCount': 'Neskaitīt mapju saturu',
   'opt.disableHashcheck': 'Izlaist kontrolsummu pārbaudi caur SSH',
   'opt.disableHttp2': 'Izslēgt HTTP/2',

@@ -1628,6 +1628,7 @@ const vi: Translations = {
   'opt.disableConcurrentReads': 'Tắt đọc đồng thời',
   'opt.disableConcurrentWrites': 'Tắt ghi đồng thời',
   'opt.disableEpsv': 'Tắt EPSV',
+  'opt.trustPasvIp': 'Dùng IP từ phản hồi PASV',
   'opt.disableFetchingMemberCount': 'Không đếm nội dung thư mục',
   'opt.disableHashcheck': 'Bỏ qua kiểm tra tổng kiểm qua SSH',
   'opt.disableHttp2': 'Tắt HTTP/2',

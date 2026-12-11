@@ -1628,6 +1628,7 @@ const ko: Translations = {
   'opt.disableConcurrentReads': '동시 읽기 끄기',
   'opt.disableConcurrentWrites': '동시 쓰기 끄기',
   'opt.disableEpsv': 'EPSV 끄기',
+  'opt.trustPasvIp': 'PASV 응답의 IP 사용',
   'opt.disableFetchingMemberCount': '폴더 내용 세지 않기',
   'opt.disableHashcheck': 'SSH 체크섬 확인 건너뛰기',
   'opt.disableHttp2': 'HTTP/2 끄기',

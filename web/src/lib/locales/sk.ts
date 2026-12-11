@@ -1628,6 +1628,7 @@ const sk: Translations = {
   'opt.disableConcurrentReads': 'Vypnúť súbežné čítanie',
   'opt.disableConcurrentWrites': 'Vypnúť súbežný zápis',
   'opt.disableEpsv': 'Vypnúť EPSV',
+  'opt.trustPasvIp': 'Použiť IP z odpovede PASV',
   'opt.disableFetchingMemberCount': 'Nepočítať obsah priečinkov',
   'opt.disableHashcheck': 'Vynechať kontrolu súčtov cez SSH',
   'opt.disableHttp2': 'Vypnúť HTTP/2',

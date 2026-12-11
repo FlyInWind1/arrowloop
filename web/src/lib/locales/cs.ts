@@ -1628,6 +1628,7 @@ const cs: Translations = {
   'opt.disableConcurrentReads': 'Vypnout souběžné čtení',
   'opt.disableConcurrentWrites': 'Vypnout souběžný zápis',
   'opt.disableEpsv': 'Vypnout EPSV',
+  'opt.trustPasvIp': 'Použít IP z odpovědi PASV',
   'opt.disableFetchingMemberCount': 'Nepočítat obsah složek',
   'opt.disableHashcheck': 'Vynechat kontrolu součtů přes SSH',
   'opt.disableHttp2': 'Vypnout HTTP/2',

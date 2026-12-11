@@ -1628,6 +1628,7 @@ const uk: Translations = {
   'opt.disableConcurrentReads': 'Вимкнути паралельне читання',
   'opt.disableConcurrentWrites': 'Вимкнути паралельний запис',
   'opt.disableEpsv': 'Вимкнути EPSV',
+  'opt.trustPasvIp': 'Використовувати IP з відповіді PASV',
   'opt.disableFetchingMemberCount': 'Не підраховувати вміст тек',
   'opt.disableHashcheck': 'Без перевірки контрольних сум через SSH',
   'opt.disableHttp2': 'Вимкнути HTTP/2',

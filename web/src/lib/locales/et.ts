@@ -1628,6 +1628,7 @@ const et: Translations = {
   'opt.disableConcurrentReads': 'Lülita samaaegne lugemine välja',
   'opt.disableConcurrentWrites': 'Lülita samaaegne kirjutamine välja',
   'opt.disableEpsv': 'Lülita EPSV välja',
+  'opt.trustPasvIp': 'Kasuta PASV-vastuse IP-d',
   'opt.disableFetchingMemberCount': 'Ära loe kaustade sisu kokku',
   'opt.disableHashcheck': 'Jäta SSH kaudu kontrollsumma kontroll vahele',
   'opt.disableHttp2': 'Lülita HTTP/2 välja',

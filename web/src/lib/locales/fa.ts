@@ -1628,6 +1628,7 @@ const fa: Translations = {
   'opt.disableConcurrentReads': 'خاموش کردن خواندن هم‌زمان',
   'opt.disableConcurrentWrites': 'خاموش کردن نوشتن هم‌زمان',
   'opt.disableEpsv': 'خاموش کردن EPSV',
+  'opt.trustPasvIp': 'استفاده از IP پاسخ PASV',
   'opt.disableFetchingMemberCount': 'نشمردن محتوای پوشه‌ها',
   'opt.disableHashcheck': 'رد شدن از بررسی چک‌سام از راه SSH',
   'opt.disableHttp2': 'خاموش کردن HTTP/2',

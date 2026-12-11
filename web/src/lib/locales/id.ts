@@ -1628,6 +1628,7 @@ const id: Translations = {
   'opt.disableConcurrentReads': 'Matikan pembacaan bersamaan',
   'opt.disableConcurrentWrites': 'Matikan penulisan bersamaan',
   'opt.disableEpsv': 'Matikan EPSV',
+  'opt.trustPasvIp': 'Gunakan IP dari balasan PASV',
   'opt.disableFetchingMemberCount': 'Lewati penghitungan isi folder',
   'opt.disableHashcheck': 'Lewati pemeriksaan checksum lewat SSH',
   'opt.disableHttp2': 'Matikan HTTP/2',

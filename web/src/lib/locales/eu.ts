@@ -1628,6 +1628,7 @@ const eu: Translations = {
   'opt.disableConcurrentReads': 'Desaktibatu aldibereko irakurketak',
   'opt.disableConcurrentWrites': 'Desaktibatu aldibereko idazketak',
   'opt.disableEpsv': 'Desaktibatu EPSV',
+  'opt.trustPasvIp': 'Erabili PASV erantzuneko IPa',
   'opt.disableFetchingMemberCount': 'Ez zenbatu karpeten edukia',
   'opt.disableHashcheck': 'Saltatu kontrol-baturen egiaztapena SSH bidez',
   'opt.disableHttp2': 'Desaktibatu HTTP/2',
