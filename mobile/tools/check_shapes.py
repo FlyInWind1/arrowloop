@@ -71,6 +71,9 @@ SOMETIMES = {
     # Only an own relay with a daily limit reports what it carried, and the
     # check's engine has no relay.
     "RelayConfig": {"usage"},
+    # Only a move names the side it renames on, and the check's plan moves
+    # nothing.
+    "Action": {"side"},
 }
 
 # Every entry is (interface, path, into) with an optional fourth element: a
