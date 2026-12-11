@@ -79,6 +79,12 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="3.3.4" date="2026-12-11">
+      <description>
+        <p>A job whose run was cut short when ArrowLoop closed, as when Android ends a phone's wake-up, runs again at the next wake-up instead of waiting for its next turn.</p>
+      </description>
+      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.3.4</url>
+    </release>
     <release version="3.3.3" date="2026-12-11">
       <description>
         <p>The run log says why a run was stopped, and another program can change the bandwidth limit while ArrowLoop runs. Testing an OAuth target catches a client the provider will not renew with, FTP targets can follow the server's PASV reply, and rclone 1.76.1 brings its security fixes.</p>
