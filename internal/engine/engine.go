@@ -13,6 +13,7 @@ import (
 
 	"github.com/rclone/rclone/fs"
 	"github.com/rclone/rclone/fs/accounting"
+	"github.com/rclone/rclone/fs/rc"
 
 	"github.com/junkerderprovinz/arrowloop/internal/apply"
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
@@ -125,6 +126,18 @@ func ApplyBwLimit(ctx context.Context, bwLimit string) error {
 		bwState.ticking = true
 	}
 	return nil
+}
+
+// LiveBwLimit sets the limit of the running process and leaves the saved one
+// alone, or only reports the limit in force when rate is nil. It is rclone's
+// core/bwlimit, so it takes one limit or an upload:download pair, and a
+// timetable in the settings moves the limit on at its next slot.
+func LiveBwLimit(ctx context.Context, rate *string) (rc.Params, error) {
+	in := rc.Params{}
+	if rate != nil {
+		in["rate"] = *rate
+	}
+	return rc.Calls.Get("core/bwlimit").Fn(ctx, in)
 }
 
 // Configure returns a context carrying this job's rclone settings. fs.AddConfig

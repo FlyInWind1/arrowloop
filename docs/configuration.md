@@ -874,6 +874,16 @@ it is given one.
     settings, so a job asking for eight transfers does not change what another
     job is doing.
 
+    A program that shapes the traffic itself can change the limit of the
+    running process with `POST /api/bwlimit` and a body such as
+    `{"rate":"1M:512k"}`, upload before download, sent with an API token for
+    everything. That limit is not saved: it lasts until ArrowLoop restarts or
+    the limit in the settings changes, and a timetable there moves it on at its
+    next slot. A body of `{}` only reads the limit in force. The answer is the
+    one from rclone's
+    [core/bwlimit](https://rclone.org/rc/#core-bwlimit), with the limits in
+    bytes per second and `-1` for none.
+
 ## Notifications
 
 ```json

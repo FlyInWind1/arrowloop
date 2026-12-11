@@ -29,6 +29,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
 	"github.com/junkerderprovinz/arrowloop/internal/deskset"
 	"github.com/junkerderprovinz/arrowloop/internal/direct"
+	"github.com/junkerderprovinz/arrowloop/internal/engine"
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
 	"github.com/junkerderprovinz/arrowloop/internal/history"
 	"github.com/junkerderprovinz/arrowloop/internal/hold"
@@ -259,6 +260,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("PUT /api/groups", s.writeGroups)
 	mux.HandleFunc("GET /api/settings", s.readSettings)
 	mux.HandleFunc("PUT /api/settings", s.writeSettings)
+	mux.HandleFunc("POST /api/bwlimit", s.liveBwLimit)
 	mux.HandleFunc("GET /api/lists/{name}", s.readList)
 	mux.HandleFunc("PUT /api/lists/{name}", s.writeList)
 	mux.HandleFunc("POST /api/notify/test", s.testNotify)
@@ -1465,4 +1467,21 @@ func (s *Server) writeConfig(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"jobs": jobs})
+}
+
+// liveBwLimit lets another program shape the traffic: the limit changes at
+// once, without the save and reload a change in the settings goes through.
+func (s *Server) liveBwLimit(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Rate *string `json:"rate"`
+	}
+	if !readBody(w, r, &in) {
+		return
+	}
+	out, err := engine.LiveBwLimit(r.Context(), in.Rate)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, out)
 }
