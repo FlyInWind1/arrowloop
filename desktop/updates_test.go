@@ -348,3 +348,34 @@ func TestTidyingUpAfterARestartNeverAsksForAnAdministrator(t *testing.T) {
 
 	up.clearOld(context.Background(), exe)
 }
+
+func TestAFailedDailyCheckIsTriedAgainSoon(t *testing.T) {
+	good := releaseServer(t, "v3.1.0")
+	var asked atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if asked.Add(1) == 1 {
+			http.Error(w, "unavailable", http.StatusServiceUnavailable)
+			return
+		}
+		good.Config.Handler.ServeHTTP(w, r)
+	}))
+	t.Cleanup(srv.Close)
+	up, _ := testUpdater(t, srv)
+	first, retry := firstCheck, retryEvery
+	firstCheck, retryEvery = time.Millisecond, time.Millisecond
+	t.Cleanup(func() { firstCheck, retryEvery = first, retry })
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go up.run(ctx)
+	deadline := time.Now().Add(5 * time.Second)
+	for up.Status().Ready == "" {
+		if time.Now().After(deadline) {
+			t.Fatalf("no update in place after %d requests", asked.Load())
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	if up.Status().Ready != "3.1.0" {
+		t.Fatalf("ready %q, want 3.1.0", up.Status().Ready)
+	}
+}

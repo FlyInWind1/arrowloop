@@ -34,6 +34,10 @@ var (
 
 const checkEvery = 24 * time.Hour
 
+// retryEvery follows a daily check that failed, as when the machine was still
+// offline at start.
+var retryEvery = time.Hour
+
 // updateReadyEvent carries the version that waits for the next start, so the
 // window can say so.
 const updateReadyEvent = "arrowloop:update-ready"
@@ -134,12 +138,14 @@ func (up *updater) run(ctx context.Context) {
 			return
 		case <-timer.C:
 		}
+		next := checkEvery
 		if up.settings.Get().AutoUpdate {
 			if _, err := up.once(ctx); err != nil {
 				up.log.Printf("update: %v", err)
+				next = retryEvery
 			}
 		}
-		timer.Reset(checkEvery)
+		timer.Reset(next)
 	}
 }
 
