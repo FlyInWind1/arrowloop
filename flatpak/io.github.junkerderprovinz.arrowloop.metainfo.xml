@@ -81,7 +81,7 @@
   <releases>
     <release version="3.3.3" date="2026-12-11">
       <description>
-        <p>The run log says why a run was stopped, and another program can change the bandwidth limit while ArrowLoop runs.</p>
+        <p>The run log says why a run was stopped, and another program can change the bandwidth limit while ArrowLoop runs. Testing an OAuth target catches a client the provider will not renew with.</p>
       </description>
       <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.3.3</url>
     </release>
