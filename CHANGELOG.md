@@ -12,7 +12,11 @@ The full notes for each release are in
 
 ## 3.3.3 - 2026-12-11
 
-ArrowLoop 3.3.3 says in the run log why a run was stopped.
+ArrowLoop 3.3.3 says in the run log why a run was stopped and lets another program change the bandwidth limit while it runs.
+
+## ✨ Added
+
+- **Another program can change the bandwidth limit while ArrowLoop runs.** `POST /api/bwlimit` sets the limit of the running engine without saving it, so a tool that shapes traffic can raise or lower it as often as it needs. It takes one limit or an upload:download pair and answers with the limit in force. The change lasts until ArrowLoop restarts or the saved limit changes. Thanks to @holle75 for the idea and the patch ([#367](https://github.com/junkerderprovinz/arrowloop/issues/367)).
 
 ## ⚡ Improved
 
