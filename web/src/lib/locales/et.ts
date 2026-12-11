@@ -296,6 +296,7 @@ const et: Translations = {
   'preview.explain': 'Miski ei liigu enne, kui vajutate nuppu. Lülitage rida välja ja see jääb täpselt selliseks, nagu on.',
   'kind.copy': 'kopeeri',
   'kind.move': 'teisalda',
+  'kind.rename': 'nimeta ümber',
   'kind.delete': 'kustuta',
   'kind.conflict': 'vastuolu',
   'kind.mkdir': 'uus kaust',

@@ -296,6 +296,7 @@ const fr: Translations = {
   'preview.explain': 'Rien ne bouge avant que vous n\'appuyiez sur le bouton. Décochez une ligne pour la laisser exactement telle quelle.',
   'kind.copy': 'copier',
   'kind.move': 'déplacer',
+  'kind.rename': 'renommer',
   'kind.delete': 'supprimer',
   'kind.conflict': 'conflit',
   'kind.mkdir': 'nouveau dossier',

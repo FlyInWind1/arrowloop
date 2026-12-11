@@ -296,6 +296,7 @@ const sv: Translations = {
   'preview.explain': 'Ingenting rör sig förrän du trycker på knappen. Slå av en rad så lämnas den precis som den är.',
   'kind.copy': 'kopiera',
   'kind.move': 'flytta',
+  'kind.rename': 'byt namn',
   'kind.delete': 'ta bort',
   'kind.conflict': 'konflikt',
   'kind.mkdir': 'ny mapp',

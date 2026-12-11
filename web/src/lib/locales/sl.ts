@@ -296,6 +296,7 @@ const sl: Translations = {
   'preview.explain': 'Nič se ne premakne, dokler ne pritisnete gumba. Izklopite vrstico in ostala bo natanko taka, kot je.',
   'kind.copy': 'kopiranje',
   'kind.move': 'premik',
+  'kind.rename': 'preimenovanje',
   'kind.delete': 'brisanje',
   'kind.conflict': 'spor',
   'kind.mkdir': 'nova mapa',

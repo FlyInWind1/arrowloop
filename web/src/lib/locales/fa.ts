@@ -296,6 +296,7 @@ const fa: Translations = {
   'preview.explain': 'تا دکمه را نزنید هیچ چیز تکان نمی‌خورد. یک سطر را خاموش کنید تا دقیقاً همان‌طور بماند.',
   'kind.copy': 'رونوشت',
   'kind.move': 'جابه‌جایی',
+  'kind.rename': 'تغییر نام',
   'kind.delete': 'حذف',
   'kind.conflict': 'تعارض',
   'kind.mkdir': 'پوشهٔ تازه',

@@ -296,6 +296,7 @@ const hr: Translations = {
   'preview.explain': 'Ništa se ne miče dok ne pritisnete gumb. Isključite redak i ostat će točno onakav kakav jest.',
   'kind.copy': 'kopiraj',
   'kind.move': 'premjesti',
+  'kind.rename': 'preimenuj',
   'kind.delete': 'izbriši',
   'kind.conflict': 'sukob',
   'kind.mkdir': 'nova mapa',

@@ -296,6 +296,7 @@ const ko: Translations = {
   'preview.explain': '버튼을 누르기 전에는 아무것도 움직이지 않습니다. 줄을 끄면 그대로 남습니다.',
   'kind.copy': '복사',
   'kind.move': '이동',
+  'kind.rename': '이름 변경',
   'kind.delete': '삭제',
   'kind.conflict': '충돌',
   'kind.mkdir': '새 폴더',

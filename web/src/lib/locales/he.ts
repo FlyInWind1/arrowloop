@@ -296,6 +296,7 @@ const he: Translations = {
   'preview.explain': 'שום דבר לא זז עד שתלחץ על הכפתור. כבה שורה והיא תישאר בדיוק כמו שהיא.',
   'kind.copy': 'העתקה',
   'kind.move': 'העברה',
+  'kind.rename': 'שינוי שם',
   'kind.delete': 'מחיקה',
   'kind.conflict': 'התנגשות',
   'kind.mkdir': 'תיקייה חדשה',

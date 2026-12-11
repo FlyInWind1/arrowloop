@@ -296,6 +296,7 @@ const id: Translations = {
   'preview.explain': 'Tidak ada yang bergerak sampai Anda menekan tombolnya. Matikan sebuah baris dan baris itu akan dibiarkan persis seperti adanya.',
   'kind.copy': 'salin',
   'kind.move': 'pindahkan',
+  'kind.rename': 'ganti nama',
   'kind.delete': 'hapus',
   'kind.conflict': 'bentrok',
   'kind.mkdir': 'folder baru',

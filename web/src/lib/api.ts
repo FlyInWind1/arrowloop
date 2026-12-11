@@ -73,6 +73,8 @@ export type Action = {
   kind: ActionKind
   from?: string
   to?: string
+  /** Where a move renames the file. */
+  side?: 'left' | 'right'
   reason: Reason
   left?: SideVersion
   right?: SideVersion

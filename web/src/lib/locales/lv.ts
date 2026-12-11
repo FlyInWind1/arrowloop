@@ -296,6 +296,7 @@ const lv: Translations = {
   'preview.explain': 'Nekas nekustas, kamēr nenospiežat pogu. Izslēdziet rindu, un tā paliks tieši tāda, kāda ir.',
   'kind.copy': 'kopēt',
   'kind.move': 'pārvietot',
+  'kind.rename': 'pārdēvēt',
   'kind.delete': 'dzēst',
   'kind.conflict': 'konflikts',
   'kind.mkdir': 'jauna mape',

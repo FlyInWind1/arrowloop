@@ -296,6 +296,7 @@ const fi: Translations = {
   'preview.explain': 'Mikään ei liiku ennen kuin painat painiketta. Kytke rivi pois, niin se jää täsmälleen sellaiseksi kuin on.',
   'kind.copy': 'kopioi',
   'kind.move': 'siirrä',
+  'kind.rename': 'nimeä uudelleen',
   'kind.delete': 'poista',
   'kind.conflict': 'ristiriita',
   'kind.mkdir': 'uusi kansio',

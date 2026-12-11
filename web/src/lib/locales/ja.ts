@@ -296,6 +296,7 @@ const ja: Translations = {
   'preview.explain': 'ボタンを押すまで何も動きません。行をオフにすれば、そのままの状態で残ります。',
   'kind.copy': 'コピー',
   'kind.move': '移動',
+  'kind.rename': '名前の変更',
   'kind.delete': '削除',
   'kind.conflict': '衝突',
   'kind.mkdir': '新しいフォルダー',

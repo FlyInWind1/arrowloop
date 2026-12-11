@@ -296,6 +296,7 @@ const da: Translations = {
   'preview.explain': 'Intet flytter sig, før du trykker på knappen. Slå en række fra, så bliver den præcis som den er.',
   'kind.copy': 'kopier',
   'kind.move': 'flyt',
+  'kind.rename': 'omdøb',
   'kind.delete': 'slet',
   'kind.conflict': 'konflikt',
   'kind.mkdir': 'ny mappe',

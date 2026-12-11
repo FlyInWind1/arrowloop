@@ -296,6 +296,7 @@ const ar: Translations = {
   'preview.explain': 'لا شيء يتحرك حتى تضغط الزر. أطفئ سطراً ليبقى كما هو تماماً.',
   'kind.copy': 'نسخ',
   'kind.move': 'نقل',
+  'kind.rename': 'إعادة تسمية',
   'kind.delete': 'حذف',
   'kind.conflict': 'تعارض',
   'kind.mkdir': 'مجلد جديد',

@@ -13,12 +13,12 @@ import { InfoBubble } from '../lib/glimstone/InfoBubble'
 import { SubCard } from '../lib/glimstone/SubCard'
 import { Selector } from '../components/Selector'
 import { actionName } from '../lib/actionName'
+import { actionWay, kindKey } from '../lib/actionWay'
 import { dayTime } from '../lib/dayTime'
 import {
   ApiError,
   api,
   type Action,
-  type ActionKind,
   type Plan,
   type Resolution,
   type RunEvent,
@@ -27,7 +27,7 @@ import {
   type Skip,
 } from '../lib/api'
 import type { Failure } from '../lib/failure'
-import { translateSide, useReason, useT, type TranslationKey } from '../lib/i18n'
+import { translateSide, useReason, useT } from '../lib/i18n'
 
 /** What the engine said, with the kind of failure where it named one. */
 function failed(e: Error): { raw: string; failure?: Failure } {
@@ -254,16 +254,6 @@ const tone = {
   rmdir: 'fail',
 } as const
 
-const kindKey: Record<ActionKind, TranslationKey> = {
-  copy: 'kind.copy',
-  relocate: 'kind.move',
-  move: 'kind.move',
-  delete: 'kind.delete',
-  conflict: 'kind.conflict',
-  mkdir: 'kind.mkdir',
-  rmdir: 'kind.rmdir',
-}
-
 function Row({
   action,
   ticked,
@@ -279,20 +269,14 @@ function Row({
 }) {
   const { t } = useT()
   const reason = useReason()
-  // A copy names two sides, which are translated; a move names two paths.
-  const label =
-    action.kind === 'copy' || action.kind === 'relocate'
-      ? `${translateSide(t, action.from ?? '')} → ${translateSide(t, action.to ?? '')}`
-      : action.kind === 'move'
-        ? `${action.from} → ${action.to}`
-        : translateSide(t, action.to ?? '')
+  const label = actionWay(action, (side) => translateSide(t, side as 'left' | 'right'))
 
   return (
     <div className="py-2.5">
       <div className="flex items-center gap-3">
         <SelectionMark checked={ticked} onPick={onToggle} label={t('job.pick', { path: actionName(action) })} />
 
-        <Badge tone={tone[action.kind] ?? 'neutral'}>{t(kindKey[action.kind])}</Badge>
+        <Badge tone={tone[action.kind] ?? 'neutral'}>{t(kindKey(action))}</Badge>
 
         <span className={`min-w-0 flex-1 truncate text-subline ${ticked ? '' : 'opacity-50'}`} title={actionName(action)}>
           {actionName(action)}

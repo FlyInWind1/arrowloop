@@ -296,6 +296,7 @@ const zh: Translations = {
   'preview.explain': '在按下按钮之前什么都不会动。关掉某一行，它就会原样保留。',
   'kind.copy': '复制',
   'kind.move': '移动',
+  'kind.rename': '重命名',
   'kind.delete': '删除',
   'kind.conflict': '冲突',
   'kind.mkdir': '新建文件夹',

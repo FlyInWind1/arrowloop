@@ -296,6 +296,7 @@ const eu: Translations = {
   'preview.explain': 'Ez da ezer mugitzen botoia sakatu arte. Itzali errenkada bat eta dagoen bezalaxe geldituko da.',
   'kind.copy': 'kopiatu',
   'kind.move': 'mugitu',
+  'kind.rename': 'berrizendatu',
   'kind.delete': 'ezabatu',
   'kind.conflict': 'gatazka',
   'kind.mkdir': 'karpeta berria',

@@ -296,6 +296,7 @@ const pl: Translations = {
   'preview.explain': 'Nic się nie ruszy, dopóki nie naciśniesz przycisku. Wyłącz wiersz, a zostanie dokładnie taki, jaki jest.',
   'kind.copy': 'kopiuj',
   'kind.move': 'przenieś',
+  'kind.rename': 'zmień nazwę',
   'kind.delete': 'usuń',
   'kind.conflict': 'konflikt',
   'kind.mkdir': 'nowy folder',

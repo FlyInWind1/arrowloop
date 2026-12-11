@@ -296,6 +296,7 @@ const hu: Translations = {
   'preview.explain': 'Semmi sem mozdul, amíg meg nem nyomja a gombot. Kapcsoljon ki egy sort, és pontosan úgy marad, ahogy van.',
   'kind.copy': 'másolás',
   'kind.move': 'áthelyezés',
+  'kind.rename': 'átnevezés',
   'kind.delete': 'törlés',
   'kind.conflict': 'ütközés',
   'kind.mkdir': 'új mappa',

@@ -296,6 +296,7 @@ const pt: Translations = {
   'preview.explain': 'Nada se move até carregar no botão. Desligue uma linha para a deixar exatamente como está.',
   'kind.copy': 'copiar',
   'kind.move': 'mover',
+  'kind.rename': 'renomear',
   'kind.delete': 'apagar',
   'kind.conflict': 'conflito',
   'kind.mkdir': 'pasta nova',

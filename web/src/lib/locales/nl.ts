@@ -296,6 +296,7 @@ const nl: Translations = {
   'preview.explain': 'Er beweegt niets tot je op de knop drukt. Zet een regel uit om die precies te laten zoals hij is.',
   'kind.copy': 'kopiëren',
   'kind.move': 'verplaatsen',
+  'kind.rename': 'hernoemen',
   'kind.delete': 'verwijderen',
   'kind.conflict': 'conflict',
   'kind.mkdir': 'nieuwe map',

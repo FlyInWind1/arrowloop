@@ -296,6 +296,7 @@ const ca: Translations = {
   'preview.explain': 'No es mou res fins que premeu el botó. Desactiveu una fila i quedarà exactament tal com és.',
   'kind.copy': 'copia',
   'kind.move': 'mou',
+  'kind.rename': 'reanomena',
   'kind.delete': 'esborra',
   'kind.conflict': 'conflicte',
   'kind.mkdir': 'carpeta nova',

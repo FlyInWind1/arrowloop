@@ -296,6 +296,7 @@ const cs: Translations = {
   'preview.explain': 'Nic se nepohne, dokud nestisknete tlačítko. Vypněte řádek a zůstane přesně takový, jaký je.',
   'kind.copy': 'kopírovat',
   'kind.move': 'přesunout',
+  'kind.rename': 'přejmenovat',
   'kind.delete': 'smazat',
   'kind.conflict': 'konflikt',
   'kind.mkdir': 'nová složka',

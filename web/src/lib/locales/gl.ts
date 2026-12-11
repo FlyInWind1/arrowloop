@@ -296,6 +296,7 @@ const gl: Translations = {
   'preview.explain': 'Non se move nada ata que premas o botón. Desactiva unha fila e quedará exactamente como está.',
   'kind.copy': 'copiar',
   'kind.move': 'mover',
+  'kind.rename': 'renomear',
   'kind.delete': 'borrar',
   'kind.conflict': 'conflito',
   'kind.mkdir': 'cartafol novo',

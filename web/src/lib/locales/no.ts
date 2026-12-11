@@ -296,6 +296,7 @@ const no: Translations = {
   'preview.explain': 'Ingenting flytter seg før du trykker på knappen. Slå av en rad, så blir den nøyaktig som den er.',
   'kind.copy': 'kopier',
   'kind.move': 'flytt',
+  'kind.rename': 'gi nytt navn',
   'kind.delete': 'slett',
   'kind.conflict': 'konflikt',
   'kind.mkdir': 'ny mappe',

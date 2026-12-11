@@ -296,6 +296,7 @@ const lt: Translations = {
   'preview.explain': 'Niekas nepajuda, kol nepaspausite mygtuko. Išjunkite eilutę ir ji liks lygiai tokia, kokia yra.',
   'kind.copy': 'kopijuoti',
   'kind.move': 'perkelti',
+  'kind.rename': 'pervadinti',
   'kind.delete': 'ištrinti',
   'kind.conflict': 'konfliktas',
   'kind.mkdir': 'naujas aplankas',

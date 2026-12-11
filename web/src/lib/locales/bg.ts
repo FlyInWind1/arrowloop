@@ -296,6 +296,7 @@ const bg: Translations = {
   'preview.explain': 'Нищо не помръдва, докато не натиснете бутона. Изключете ред и той остава точно какъвто е.',
   'kind.copy': 'копиране',
   'kind.move': 'преместване',
+  'kind.rename': 'преименуване',
   'kind.delete': 'изтриване',
   'kind.conflict': 'конфликт',
   'kind.mkdir': 'нова папка',

@@ -296,6 +296,7 @@ const th: Translations = {
   'preview.explain': 'จะยังไม่มีอะไรขยับจนกว่าคุณจะกดปุ่ม ปิดแถวใดไว้ แถวนั้นจะคงเดิมทุกประการ',
   'kind.copy': 'คัดลอก',
   'kind.move': 'ย้าย',
+  'kind.rename': 'เปลี่ยนชื่อ',
   'kind.delete': 'ลบ',
   'kind.conflict': 'ขัดแย้ง',
   'kind.mkdir': 'โฟลเดอร์ใหม่',

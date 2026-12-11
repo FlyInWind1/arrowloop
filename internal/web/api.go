@@ -505,6 +505,10 @@ type actionView struct {
 	From string `json:"from,omitempty"`
 	To   string `json:"to,omitempty"`
 
+	// Side is where a move renames the file, which From and To leave out
+	// because they hold the old and new name.
+	Side string `json:"side,omitempty"`
+
 	// Reason carries the code and its values, which the interface translates,
 	// and the English sentence it falls back to for a code it does not know.
 	Reason plan.Reason `json:"reason"`
@@ -575,6 +579,9 @@ func viewOf(p *plan.Plan) planView {
 		shown := a.Show()
 		v := actionView{Path: a.Path, Kind: shown.Kind, From: shown.From, To: shown.To, Reason: a.Reason}
 		v.Left, v.Right = sideOf(a.LeftNow), sideOf(a.RightNow)
+		if a.Kind == plan.Move {
+			v.Side = a.Dst.String()
+		}
 		switch a.Resolve {
 		case plan.KeepLeft:
 			v.Resolve = "left"

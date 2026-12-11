@@ -333,6 +333,8 @@ export interface Action {
   from?: string;
   /** The side this lands on, not a path. */
   to?: string;
+  /** Where a move renames the file. */
+  side?: "left" | "right";
   reason: Reason;
   left?: SideVersion;
   right?: SideVersion;

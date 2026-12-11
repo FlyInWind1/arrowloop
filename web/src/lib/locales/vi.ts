@@ -296,6 +296,7 @@ const vi: Translations = {
   'preview.explain': 'Không có gì dịch chuyển cho tới khi bạn bấm nút. Tắt một dòng thì dòng đó ở nguyên như vậy.',
   'kind.copy': 'sao chép',
   'kind.move': 'di chuyển',
+  'kind.rename': 'đổi tên',
   'kind.delete': 'xóa',
   'kind.conflict': 'xung đột',
   'kind.mkdir': 'thư mục mới',

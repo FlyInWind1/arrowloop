@@ -296,6 +296,7 @@ const es: Translations = {
   'preview.explain': 'No se mueve nada hasta que pulses el botón. Desactiva una fila para dejarla exactamente como está.',
   'kind.copy': 'copiar',
   'kind.move': 'mover',
+  'kind.rename': 'renombrar',
   'kind.delete': 'borrar',
   'kind.conflict': 'conflicto',
   'kind.mkdir': 'carpeta nueva',

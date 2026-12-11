@@ -296,6 +296,7 @@ const uk: Translations = {
   'preview.explain': 'Ніщо не зрушить, доки ви не натиснете кнопку. Вимкніть рядок, і він лишиться саме таким, як є.',
   'kind.copy': 'копіювати',
   'kind.move': 'перемістити',
+  'kind.rename': 'перейменувати',
   'kind.delete': 'вилучити',
   'kind.conflict': 'конфлікт',
   'kind.mkdir': 'нова тека',

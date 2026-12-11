@@ -296,6 +296,7 @@ const ms: Translations = {
   'preview.explain': 'Tiada apa bergerak sehingga anda menekan butang. Matikan satu baris dan ia akan kekal tepat seperti sedia ada.',
   'kind.copy': 'salin',
   'kind.move': 'alih',
+  'kind.rename': 'namakan semula',
   'kind.delete': 'padam',
   'kind.conflict': 'percanggahan',
   'kind.mkdir': 'folder baharu',

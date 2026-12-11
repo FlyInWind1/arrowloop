@@ -296,6 +296,7 @@ const sr: Translations = {
   'preview.explain': 'Ништа се не помера док не притиснете дугме. Искључите ред и остаће тачно онакав какав јесте.',
   'kind.copy': 'копирај',
   'kind.move': 'премести',
+  'kind.rename': 'преименуј',
   'kind.delete': 'обриши',
   'kind.conflict': 'сукоб',
   'kind.mkdir': 'нова фасцикла',

@@ -296,6 +296,7 @@ const hi: Translations = {
   'preview.explain': 'जब तक आप बटन नहीं दबाते, कुछ नहीं हिलेगा। किसी पंक्ति को बंद कर दें तो वह ठीक वैसी ही रहेगी जैसी है।',
   'kind.copy': 'नकल',
   'kind.move': 'खिसकाना',
+  'kind.rename': 'नाम बदलना',
   'kind.delete': 'मिटाना',
   'kind.conflict': 'टकराव',
   'kind.mkdir': 'नया फ़ोल्डर',

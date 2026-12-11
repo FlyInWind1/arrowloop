@@ -514,6 +514,7 @@ export const en = {
 
   'kind.copy': 'copy',
   'kind.move': 'move',
+  'kind.rename': 'rename',
   'kind.delete': 'delete',
   'kind.conflict': 'conflict',
   'kind.mkdir': 'new folder',
@@ -3355,6 +3356,7 @@ export const de: Translations = {
 
   'kind.copy': 'kopieren',
   'kind.move': 'verschieben',
+  'kind.rename': 'umbenennen',
   'kind.delete': 'löschen',
   'kind.conflict': 'Konflikt',
   'kind.mkdir': 'neuer Ordner',

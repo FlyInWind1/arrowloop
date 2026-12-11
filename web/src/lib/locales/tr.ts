@@ -296,6 +296,7 @@ const tr: Translations = {
   'preview.explain': 'Düğmeye basana kadar hiçbir şey kımıldamaz. Bir satırı kapatırsan tam olduğu gibi kalır.',
   'kind.copy': 'kopyala',
   'kind.move': 'taşı',
+  'kind.rename': 'yeniden adlandır',
   'kind.delete': 'sil',
   'kind.conflict': 'çakışma',
   'kind.mkdir': 'yeni klasör',

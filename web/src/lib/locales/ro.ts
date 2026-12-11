@@ -296,6 +296,7 @@ const ro: Translations = {
   'preview.explain': 'Nimic nu se mișcă până nu apăsați butonul. Dezactivați un rând și rămâne exact așa cum este.',
   'kind.copy': 'copiere',
   'kind.move': 'mutare',
+  'kind.rename': 'redenumire',
   'kind.delete': 'ștergere',
   'kind.conflict': 'conflict',
   'kind.mkdir': 'dosar nou',

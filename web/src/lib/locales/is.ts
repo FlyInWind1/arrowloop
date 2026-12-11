@@ -296,6 +296,7 @@ const is: Translations = {
   'preview.explain': 'Ekkert hreyfist fyrr en þú ýtir á hnappinn. Slökktu á línu og hún helst nákvæmlega eins og hún er.',
   'kind.copy': 'afrita',
   'kind.move': 'færa',
+  'kind.rename': 'endurnefna',
   'kind.delete': 'eyða',
   'kind.conflict': 'árekstur',
   'kind.mkdir': 'ný mappa',

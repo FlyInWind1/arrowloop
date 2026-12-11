@@ -296,6 +296,7 @@ const it: Translations = {
   'preview.explain': 'Nulla si muove finché non premi il pulsante. Disattiva una riga per lasciarla esattamente com\'è.',
   'kind.copy': 'copia',
   'kind.move': 'sposta',
+  'kind.rename': 'rinomina',
   'kind.delete': 'elimina',
   'kind.conflict': 'conflitto',
   'kind.mkdir': 'nuova cartella',

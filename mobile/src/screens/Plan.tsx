@@ -2,13 +2,14 @@ import { useNavigation, useRoute, type RouteProp } from "@react-navigation/nativ
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { actionName } from "../../../web/src/lib/actionName";
+import { actionWay, kindKey } from "../../../web/src/lib/actionWay";
 import { failureLine } from "../../../web/src/lib/failure";
 import { api, EngineError, type Action, type Job, type Plan as PlanType } from "../api";
 import { mayRunJob } from "../fileAccess";
 import { useT } from "../i18n";
 import type { JobsStack, Nav } from "../nav";
-import { kindKey } from "../planKind";
 import { readingAfter, type Reading } from "../previewReading";
+import { sidePair } from "../sides";
 import { RunProgress } from "../progress";
 import { space } from "../theme";
 import { useEngineStream } from "../useEngine";
@@ -78,9 +79,13 @@ export function Plan() {
     return <Empty glyph="IconPreview" title={t("preview.nothing")} detail={young ? `${identical} · ${young}` : identical} />;
   }
 
+  // Which side a change happens on, by the names the job's sides go by.
+  const [leftName, rightName] = sidePair(listed?.left, listed?.right, t);
+  const sideOf = (side: string) => (side === "left" ? leftName : rightName);
+
   const groups = new Map<ReturnType<typeof kindKey>, Action[]>();
   for (const action of rest) {
-    const key = kindKey(action.kind);
+    const key = kindKey(action);
     const list = groups.get(key) ?? [];
     list.push(action);
     groups.set(key, list);
@@ -116,7 +121,10 @@ export function Plan() {
           </View>
           {/* Capped, since hundreds of monospace rows stall the scroll. */}
           {list.slice(0, 30).map((action) => (
-            <Mono key={action.path}>{actionName(action)}</Mono>
+            <View key={action.path}>
+              <Mono>{actionName(action)}</Mono>
+              <Caption>{actionWay(action, sideOf)}</Caption>
+            </View>
           ))}
           {list.length > 30 ? <Caption>{t("common.shownOf", { total: list.length, shown: 30 })}</Caption> : null}
         </Card>
