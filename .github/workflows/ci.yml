@@ -129,7 +129,9 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with: { go-version: '1.27.5' }
       - run: go vet ./...
-      - run: go test -count=1 ./...
+      # internal/daemon alone takes seven to nine minutes on Windows, close to
+      # go test's ten-minute default for a package.
+      - run: go test -count=1 -timeout 20m ./...
       - name: Check gofmt
         if: matrix.os == 'ubuntu-latest'
         run: |
