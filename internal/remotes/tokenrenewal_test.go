@@ -205,3 +205,63 @@ func TestAClientTheProviderRefusesEndsTheRunWithoutAToken(t *testing.T) {
 		t.Errorf("rclone.conf holds the token %v", token)
 	}
 }
+
+// workingDrive is a Drive form whose token, pasted from `rclone authorize
+// drive`, still has most of its hour, and a context whose connections reach g.
+func workingDrive(t *testing.T, g *google) (map[string]string, context.Context) {
+	t.Helper()
+	ownConfig(t)
+	listening.Do(listen)
+	token, _ := json.Marshal(map[string]any{
+		"access_token":  "valid-access",
+		"token_type":    "Bearer",
+		"refresh_token": "refresh-1",
+		"expiry":        time.Now().Add(50 * time.Minute).Format(time.RFC3339),
+	})
+	form := map[string]string{
+		"token":         string(token),
+		"token_url":     "http://oauth2.googleapis.test/token",
+		"scope":         "drive",
+		"client_id":     "own-id.apps.googleusercontent.com",
+		"client_secret": "a-secret-the-token-was-not-made-with",
+	}
+	ctx, ci := rclonefs.AddConfig(context.Background())
+	ci.HTTPProxy = g.proxy.URL
+	ci.InsecureSkipVerify = true
+	ci.LowLevelRetries = 1
+	return form, ctx
+}
+
+// A client that does not match the token works until the token's hour is up,
+// so a test that only used the token would pass and the first run after the
+// hour would fail.
+func TestATestFindsAClientTheProviderWillNotRenewWith(t *testing.T) {
+	g := newGoogle(t, true)
+	form, ctx := workingDrive(t, g)
+
+	_, err := Try(ctx, "", "drive", form)
+	if err == nil {
+		t.Fatal("the test passed with a client the provider refuses to renew with")
+	}
+	if got := failure.Of(err.Error()); got == nil || got.Code != failure.SignInNotRenewed {
+		t.Errorf("the failure reads as %+v: %v", got, err)
+	}
+}
+
+func TestATestRenewsAWorkingTokenAndTheSaveKeepsTheNewOne(t *testing.T) {
+	g := newGoogle(t, false)
+	form, ctx := workingDrive(t, g)
+
+	if _, err := Try(ctx, "", "drive", form); err != nil {
+		t.Fatalf("test: %v", err)
+	}
+	if refresh, _ := g.asked(); len(refresh) != 1 || refresh[0] != "refresh-1" {
+		t.Fatalf("the token endpoint was asked with refresh tokens %q", refresh)
+	}
+	if err := Save("drive-tested", "drive", form); err != nil {
+		t.Fatalf("save: %v", err)
+	}
+	if token := savedToken(t); token["access_token"] != "fresh-access" {
+		t.Errorf("the save kept the token %v", token)
+	}
+}

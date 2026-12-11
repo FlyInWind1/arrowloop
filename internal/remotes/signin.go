@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"maps"
 	"slices"
@@ -232,6 +233,9 @@ func checkSettings(ctx context.Context, backend string, settings map[string]stri
 	ctx, stop := context.WithTimeout(ctx, CheckWait)
 	defer stop()
 
+	if tokenBackends[backend] {
+		settings = renewNow(settings)
+	}
 	folder := checkedFolder(backend, func(key string) string { return settings[key] })
 	f, err := rclonefs.NewFs(ctx, connectionString(backend, settings)+folder)
 	if err == nil {
@@ -241,6 +245,29 @@ func checkSettings(ctx context.Context, backend string, settings map[string]stri
 		err = checkErr(ctx, err)
 	}
 	return catch("", false), err
+}
+
+// renewNow marks a token as run out, so the check asks the provider for a new
+// one. A client the provider will not renew with passes every check until the
+// token's hour is up, and the first run after it fails. A token without a
+// refresh token, or one that never runs out, is left as it is.
+func renewNow(settings map[string]string) map[string]string {
+	var token map[string]any
+	if json.Unmarshal([]byte(settings["token"]), &token) != nil {
+		return settings
+	}
+	if refresh, _ := token["refresh_token"].(string); refresh == "" {
+		return settings
+	}
+	expiry, _ := token["expiry"].(string)
+	if at, err := time.Parse(time.RFC3339Nano, expiry); err != nil || at.IsZero() {
+		return settings
+	}
+	token["expiry"] = time.Unix(0, 0).UTC().Format(time.RFC3339)
+	raw, _ := json.Marshal(token)
+	out := maps.Clone(settings)
+	out["token"] = string(raw)
+	return out
 }
 
 // formKey names a form by its backend and the settings it holds. Try and Save
