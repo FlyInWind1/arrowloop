@@ -2384,6 +2384,7 @@ const lt: Translations = {
   'new.change.lightning': 'Kripto lange po Bitcoin rodomas Lightning adresas, ir tavo piniginė pati jį atpažįsta.',
   'new.change.fortressCard': 'Kortelė {fortress} persikėlė iš {pairing} į plytelę {integrations}.',
   'new.change.armv7': 'Android programėlę galima įdiegti ir senesniuose telefonuose su 32 bitų ARM procesoriumi.',
+  'new.change.liveBwLimit': 'Kita programa gali keisti pralaidumo ribą, kol veikia ArrowLoop, jos neišsaugodama, per POST /api/bwlimit.',
   'new.change.fortressPairing': 'Kortelė {fortress} vėl yra plytelėje {pairing}, šalia grupės, kurią pasiima su savimi.',
   'new.change.pairedDevice': 'Susietas įrenginys gali būti paskirtis: pasirink {peer} ir vieną iš aplankų, kuriuos jis bendrina. Failai keliauja tiesiai tarp įrenginių, kai jie pasiekia vienas kitą, o kitu atveju per relę, užšifruoti taip, kad relė negalėtų jų perskaityti.',
   'new.change.backupPassword': '{export} klausia slaptažodžio, kurį gali palikti tuščią. Faile yra diegimo raktas, užrakintas slaptažodžiu, jei jį nustatai. Naujas diegimas perima raktą kito paleidimo metu po atkūrimo. Kortelės „Atsarginė rakto kopija“ nebėra.',

@@ -2384,6 +2384,7 @@ const tr: Translations = {
   'new.change.lightning': 'Kripto penceresi Bitcoin\'in altında bir Lightning adresi gösterir ve cüzdanın bu adresi kendisi çözümler.',
   'new.change.fortressCard': '{fortress} kartı {pairing} bölümünden {integrations} karosuna taşındı.',
   'new.change.armv7': 'Android uygulaması 32 bit ARM işlemcili eski telefonlara da yüklenebilir.',
+  'new.change.liveBwLimit': 'Başka bir program, ArrowLoop çalışırken bant genişliği sınırını kaydetmeden POST /api/bwlimit üzerinden değiştirebilir.',
   'new.change.fortressPairing': '{fortress} kartı yeniden {pairing} karosunda, birlikte götürdüğü grubun hemen yanında.',
   'new.change.pairedDevice': 'Eşleştirilmiş bir cihaz hedef olabilir: {peer} seçeneğini ve onun paylaştığı klasörlerden birini seç. Dosyalar, cihazlar birbirine ulaşabildiğinde doğrudan aralarında, ulaşamadığında röle üzerinden gider ve rölenin okuyamayacağı şekilde şifrelenir.',
   'new.change.backupPassword': '{export} boş bırakabileceğin bir parola soruyor. Dosya kurulumun anahtarını taşır, parola koyarsan onunla kilitli olarak. Yeni bir kurulum, geri yüklemeden sonraki ilk açılışta anahtarı devralır. “Anahtarı yedekle” kartı artık yok.',

@@ -2384,6 +2384,7 @@ const eu: Translations = {
   'new.change.lightning': 'Kripto-leihoak Lightning helbide bat erakusten du Bitcoinen azpian, eta zure diru-zorroak berak ebazten du.',
   'new.change.fortressCard': '{fortress} txartela {pairing} ataletik {integrations} lauzara eraman da.',
   'new.change.armv7': 'Android aplikazioa 32 biteko ARM prozesadorea duten telefono zaharragoetan ere instala daiteke.',
+  'new.change.liveBwLimit': 'Beste programa batek banda-zabaleraren muga alda dezake ArrowLoop martxan dagoen bitartean, gorde gabe, POST /api/bwlimit bidez.',
   'new.change.fortressPairing': '{fortress} txartela berriro {pairing} lauzan dago, berarekin daraman taldearen ondoan.',
   'new.change.pairedDevice': 'Parekatutako gailu bat helburu izan daiteke: aukeratu {peer} eta hark partekatzen duen karpetetako bat. Fitxategiak zuzenean doaz gailuen artean elkarrengana iristen direnean, eta bestela bitartekariaren bidez, bitartekariak irakurri ezin ditzan zifratuta.',
   'new.change.backupPassword': '{export}(e)k pasahitza eskatzen du, eta hutsik utz dezakezu. Fitxategiak instalazioaren gakoa darama, pasahitzarekin blokeatuta jartzen baduzu. Instalazio berri batek gakoa hartzen du leheneratu ondorengo hurrengo abioan. «Gakoaren babeskopia» txartela ez dago jada.',

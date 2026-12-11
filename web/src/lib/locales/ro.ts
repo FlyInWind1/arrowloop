@@ -2384,6 +2384,7 @@ const ro: Translations = {
   'new.change.lightning': 'Fereastra cripto arată o adresă Lightning sub Bitcoin, iar portofelul tău o recunoaște singur.',
   'new.change.fortressCard': 'Cardul {fortress} s-a mutat din {pairing} pe dala {integrations}.',
   'new.change.armv7': 'Aplicația Android se instalează și pe telefoanele mai vechi cu procesor ARM pe 32 de biți.',
+  'new.change.liveBwLimit': 'Un alt program poate schimba limita de lățime de bandă cât timp ArrowLoop rulează, fără să o salveze, prin POST /api/bwlimit.',
   'new.change.fortressPairing': 'Cardul {fortress} este din nou pe dala {pairing}, lângă grupul pe care îl ia cu el.',
   'new.change.pairedDevice': 'Un dispozitiv împerecheat poate fi o destinație: alege {peer} și unul dintre dosarele pe care le partajează. Fișierele merg direct între dispozitive când ajung unul la altul, iar altfel prin releu, criptate astfel încât releul să nu le poată citi.',
   'new.change.backupPassword': '{export} cere o parolă pe care o poți lăsa goală. Fișierul conține cheia instalării, încuiată cu parola dacă pui una. O instalare nouă preia cheia la următoarea pornire după restaurare. Cardul „Copie de rezervă a cheii” nu mai există.',

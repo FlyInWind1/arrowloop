@@ -2384,6 +2384,7 @@ const id: Translations = {
   'new.change.lightning': 'Jendela kripto menampilkan alamat Lightning di bawah Bitcoin, dan dompet Anda menanganinya sendiri.',
   'new.change.fortressCard': 'Kartu {fortress} pindah dari {pairing} ke ubin {integrations}.',
   'new.change.armv7': 'Aplikasi Android juga bisa dipasang di ponsel lama dengan prosesor ARM 32-bit.',
+  'new.change.liveBwLimit': 'Program lain dapat mengubah batas bandwidth saat ArrowLoop berjalan, tanpa menyimpannya, melalui POST /api/bwlimit.',
   'new.change.fortressPairing': 'Kartu {fortress} kembali ada di ubin {pairing}, di dekat grup yang dibawanya.',
   'new.change.pairedDevice': 'Perangkat yang dipasangkan bisa menjadi tujuan: pilih {peer} dan salah satu folder yang dibagikannya. File berpindah langsung antarperangkat saat keduanya bisa saling terhubung, dan lewat relay jika tidak, terenkripsi sehingga relay tidak bisa membacanya.',
   'new.change.backupPassword': '{export} meminta kata sandi yang boleh Anda kosongkan. Berkas membawa kunci instalasi, terkunci dengan kata sandi itu jika Anda mengisinya. Instalasi baru mengambil alih kunci pada start berikutnya setelah pemulihan. Kartu "Cadangkan kunci" sudah tidak ada.',

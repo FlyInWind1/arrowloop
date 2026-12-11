@@ -2384,6 +2384,7 @@ const et: Translations = {
   'new.change.lightning': 'Krüptoaken näitab Bitcoini all Lightningi aadressi ja sinu rahakott leiab selle ise üles.',
   'new.change.fortressCard': 'Kaart {fortress} kolis jaotisest {pairing} paanile {integrations}.',
   'new.change.armv7': 'Androidi rakenduse saab paigaldada ka vanematele telefonidele, millel on 32-bitine ARM-protsessor.',
+  'new.change.liveBwLimit': 'Teine programm saab ArrowLoopi töö ajal ribalaiuse piirangut muuta seda salvestamata, kasutades POST /api/bwlimit.',
   'new.change.fortressPairing': 'Kaart {fortress} on jälle paanil {pairing}, kohe selle rühma juures, mille ta kaasa võtab.',
   'new.change.pairedDevice': 'Seotud seade võib olla sihtkoht: vali {peer} ja üks kaustadest, mida see jagab. Failid liiguvad seadmete vahel otse, kui need jõuavad üksteiseni, ja muidu edastaja kaudu, krüpteeritult nii, et edastaja ei saa neid lugeda.',
   'new.change.backupPassword': '{export} küsib parooli, mille võid tühjaks jätta. Fail sisaldab paigalduse võtit, mis on parooliga lukus, kui selle määrad. Uus paigaldus võtab võtme üle järgmisel käivitusel pärast taastamist. Kaarti „Varunda võti“ enam pole.',

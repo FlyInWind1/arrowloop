@@ -2384,6 +2384,7 @@ const da: Translations = {
   'new.change.lightning': 'Kryptovinduet viser en Lightning-adresse under Bitcoin, og din wallet slår den selv op.',
   'new.change.fortressCard': 'Kortet {fortress} er flyttet fra {pairing} til feltet {integrations}.',
   'new.change.armv7': 'Android-appen kan også installeres på ældre telefoner med en 32-bit ARM-processor.',
+  'new.change.liveBwLimit': 'Et andet program kan ændre båndbreddegrænsen, mens ArrowLoop kører, uden at gemme den, via POST /api/bwlimit.',
   'new.change.fortressPairing': 'Kortet {fortress} er tilbage på feltet {pairing}, lige ved den gruppe, det tager med.',
   'new.change.pairedDevice': 'En parret enhed kan være et mål: vælg {peer} og en af de mapper, den deler. Filerne går direkte mellem enhederne, når de kan nå hinanden, og ellers gennem videresenderen, krypteret, så videresenderen ikke kan læse dem.',
   'new.change.backupPassword': '{export} spørger efter en adgangskode, som du kan lade stå tom. Filen indeholder installationens nøgle, låst med adgangskoden, hvis du sætter en. En ny installation overtager nøglen ved næste start efter gendannelsen. Kortet ”Sikkerhedskopiér nøgle” er væk.',

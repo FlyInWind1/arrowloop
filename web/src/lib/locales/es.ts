@@ -2384,6 +2384,7 @@ const es: Translations = {
   'new.change.lightning': 'La ventana de cripto muestra una dirección Lightning bajo Bitcoin, y tu monedero la resuelve por sí solo.',
   'new.change.fortressCard': 'La tarjeta {fortress} pasó de {pairing} al mosaico {integrations}.',
   'new.change.armv7': 'La app de Android también se instala en teléfonos más antiguos con procesador ARM de 32 bits.',
+  'new.change.liveBwLimit': 'Otro programa puede cambiar el límite de ancho de banda mientras ArrowLoop funciona, sin guardarlo, mediante POST /api/bwlimit.',
   'new.change.fortressPairing': 'La tarjeta {fortress} vuelve a estar en el mosaico {pairing}, junto al grupo que se lleva.',
   'new.change.pairedDevice': 'Un dispositivo emparejado puede ser un destino: elige {peer} y una de las carpetas que comparte. Los archivos van directamente entre los dispositivos cuando se pueden conectar entre sí, y si no, a través del repetidor, cifrados de modo que el repetidor no puede leerlos.',
   'new.change.backupPassword': '{export} pide una contraseña que puedes dejar vacía. El archivo lleva la clave de la instalación, bloqueada con la contraseña si pones una. Una instalación nueva adopta la clave en el siguiente arranque tras restaurar. La tarjeta «Copia de seguridad de la clave» ya no está.',

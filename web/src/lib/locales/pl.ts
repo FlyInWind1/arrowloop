@@ -2384,6 +2384,7 @@ const pl: Translations = {
   'new.change.lightning': 'Okno krypto pokazuje adres Lightning pod pozycją Bitcoin, a twój portfel sam go rozpozna.',
   'new.change.fortressCard': 'Karta {fortress} przeniosła się z {pairing} na kafelek {integrations}.',
   'new.change.armv7': 'Aplikację na Androida można zainstalować także na starszych telefonach z 32-bitowym procesorem ARM.',
+  'new.change.liveBwLimit': 'Inny program może zmieniać limit przepustowości podczas działania ArrowLoop, bez zapisywania go, przez POST /api/bwlimit.',
   'new.change.fortressPairing': 'Karta {fortress} znów jest na kafelku {pairing}, tuż przy grupie, którą zabiera ze sobą.',
   'new.change.pairedDevice': 'Sparowane urządzenie może być celem: wybierz {peer} i jeden z folderów, które udostępnia. Pliki idą bezpośrednio między urządzeniami, gdy mogą się połączyć, a w przeciwnym razie przez przekaźnik, zaszyfrowane tak, że przekaźnik nie może ich odczytać.',
   'new.change.backupPassword': '{export} pyta o hasło, które możesz zostawić puste. Plik zawiera klucz instalacji, zamknięty hasłem, jeśli je ustawisz. Nowa instalacja przejmuje klucz przy następnym uruchomieniu po przywróceniu. Karty „Kopia zapasowa klucza” już nie ma.',

@@ -2384,6 +2384,7 @@ const pt: Translations = {
   'new.change.lightning': 'A janela cripto mostra um endereço Lightning por baixo de Bitcoin, e a tua carteira trata dele sozinha.',
   'new.change.fortressCard': 'O cartão {fortress} passou de {pairing} para o mosaico {integrations}.',
   'new.change.armv7': 'A app para Android também se instala em telemóveis mais antigos com processador ARM de 32 bits.',
+  'new.change.liveBwLimit': 'Outro programa pode alterar o limite de largura de banda enquanto o ArrowLoop está em execução, sem o guardar, através de POST /api/bwlimit.',
   'new.change.fortressPairing': 'O cartão {fortress} está de volta ao mosaico {pairing}, junto ao grupo que leva consigo.',
   'new.change.pairedDevice': 'Um dispositivo emparelhado pode ser um destino: escolhe {peer} e uma das pastas que ele partilha. Os ficheiros vão diretamente entre os dispositivos quando conseguem chegar um ao outro, e caso contrário através do relay, cifrados de forma que o relay não os consegue ler.',
   'new.change.backupPassword': '{export} pede uma palavra-passe que pode deixar vazia. O ficheiro leva a chave da instalação, trancada com a palavra-passe se definir uma. Uma instalação nova adota a chave no arranque seguinte ao restauro. O cartão «Cópia de segurança da chave» desapareceu.',

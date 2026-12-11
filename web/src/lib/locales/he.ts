@@ -2384,6 +2384,7 @@ const he: Translations = {
   'new.change.lightning': 'חלון הקריפטו מציג כתובת Lightning מתחת ל-Bitcoin, והארנק שלך יודע לטפל בה בעצמו.',
   'new.change.fortressCard': 'הכרטיס {fortress} עבר מתוך {pairing} אל האריח {integrations}.',
   'new.change.armv7': 'אפליקציית Android מותקנת גם בטלפונים ישנים יותר עם מעבד ARM של 32 ביט.',
+  'new.change.liveBwLimit': 'תוכנה אחרת יכולה לשנות את מגבלת רוחב הפס בזמן ש-ArrowLoop פועל, בלי לשמור אותה, דרך POST /api/bwlimit.',
   'new.change.fortressPairing': 'הכרטיס {fortress} חזר לאריח {pairing}, ליד הקבוצה שהוא לוקח איתו.',
   'new.change.pairedDevice': 'מכשיר מצומד יכול לשמש כיעד: בחר {peer} ואחת מהתיקיות שהוא משתף. הקבצים עוברים ישירות בין המכשירים כשהם מגיעים זה לזה, ואחרת דרך הממסר, מוצפנים כך שהממסר לא יכול לקרוא אותם.',
   'new.change.backupPassword': '{export} מבקש סיסמה, ואפשר להשאיר אותה ריקה. הקובץ נושא את מפתח ההתקנה, נעול בסיסמה אם נקבעה. התקנה חדשה מאמצת את המפתח בהפעלה הבאה אחרי השחזור. הכרטיס "גיבוי המפתח" כבר לא קיים.',
