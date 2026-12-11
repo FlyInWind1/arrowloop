@@ -10,6 +10,14 @@ The full notes for each release are in
 
 ## Unreleased
 
+## 3.3.4 - 2026-12-11
+
+ArrowLoop 3.3.4 keeps a job owed when ArrowLoop closes during its run, as when Android ends a phone's wake-up.
+
+## 🐛 Fixed
+
+- **A run cut short by ArrowLoop closing keeps the job owed.** When Android ended a phone's wake-up, or ArrowLoop closed just after a run began, the stopped run counted as the job's turn, and a daily job waited until the next day. Such a job runs again at the next wake-up. A run stopped by hand or by pausing the job still waits for its next turn. Thanks to @kdqic3 for the screenshot that showed it ([#366](https://github.com/junkerderprovinz/arrowloop/issues/366)).
+
 ## 3.3.3 - 2026-12-11
 
 ArrowLoop 3.3.3 says in the run log why a run was stopped, lets another program change the bandwidth limit while it runs, and moves to rclone 1.76.1 for its security fixes.
