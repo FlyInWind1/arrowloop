@@ -828,15 +828,15 @@ func (d *DB) LastSuccess(ctx context.Context, job string) (time.Time, bool, erro
 	return d.lastFinished(ctx, job, succeeded)
 }
 
-// LastStopped returns when a run of the job was last stopped, and whether one
-// ever was.
+// LastStopped returns when somebody last stopped a run of the job, and whether
+// anybody ever did. A run that ended with the program was stopped by nobody.
 func (d *DB) LastStopped(ctx context.Context, job string) (time.Time, bool, error) {
 	return d.lastFinished(ctx, job, wasStopped)
 }
 
 const (
 	succeeded  = `err = '' AND stopped = 0 AND offline = 0`
-	wasStopped = `stopped = 1`
+	wasStopped = `stopped = 1 AND stop_reason <> '` + StoppedEnding + `'`
 )
 
 func (d *DB) lastFinished(ctx context.Context, job, where string) (time.Time, bool, error) {
@@ -944,8 +944,9 @@ func (d *DB) Prune(ctx context.Context, keep time.Duration, now time.Time) (int6
 }
 
 // kept is the runs a prune leaves, whatever their age: each job's newest run,
-// newest success and newest stopped run, from which the scheduler reads when
-// the job is due, whether it is backing off and what it left for later.
+// newest success and newest run somebody stopped, from which the scheduler
+// reads when the job is due, whether it is backing off and what it left for
+// later.
 var kept = strings.Join([]string{newest(`TRUE`), newest(succeeded), newest(wasStopped)}, ` UNION `)
 
 func newest(where string) string {

@@ -205,3 +205,18 @@ func TestAStoppedRunWaitsForTheNextTurn(t *testing.T) {
 		t.Error("the stopped job missed its next turn")
 	}
 }
+
+// Nobody chose to stop a run that ended with ArrowLoop, as when Android ends a
+// phone's wake-up, so the job is still owed at the next one.
+func TestARunEndedWithTheProgramIsDueAgain(t *testing.T) {
+	r, hist := retrySandbox(t, 3, "5m")
+	stopped := time.Date(2026, 9, 12, 3, 0, 0, 0, time.Local)
+	run := history.Run{JobID: jobid.Legacy("x"), Job: "x", Started: stopped, Finished: stopped, Stopped: true, StopReason: history.StoppedEnding}
+	if err := hist.Record(context.Background(), run, nil); err != nil {
+		t.Fatalf("record: %v", err)
+	}
+
+	if !isDue(t, r, stopped.Add(30*time.Minute)) {
+		t.Error("the job waits for its next turn after a run the program's end cut short")
+	}
+}
