@@ -22,6 +22,15 @@ A first start on an empty `/config` writes a starter configuration with no
 jobs, so the interface comes up and can be edited rather than
 crash-looping on a missing file.
 
+### Permissions of copied files
+
+The container runs as root, so the file-creation mask decides who may change
+what it copies. The image uses `000`, which leaves files and folders writable
+for the share's owner, as an Unraid share expects. `ARROWLOOP_UMASK` sets
+another mask, and so does the standard `UMASK` that platforms such as TrueNAS
+pass to every app. When both are set, `ARROWLOOP_UMASK` wins. `022` makes the
+copies read-only for everyone but root.
+
 ### A password for the interface
 
 A password is optional, and ArrowLoop works the same with or without one.

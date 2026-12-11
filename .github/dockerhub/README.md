@@ -45,7 +45,7 @@ Then open port 8422 in a browser and add your first job. Until you set a passwor
 | Variable | Default | Use |
 | --- | --- | --- |
 | `TZ` | `Europe/Berlin` | The time zone your schedules run in. |
-| `ARROWLOOP_UMASK` | `000` | The container runs as root. `000` leaves copied files writable for the share's owner, `022` makes them read-only for everyone but root. |
+| `ARROWLOOP_UMASK` | `000` | The container runs as root. `000` leaves copied files writable for the share's owner, `022` makes them read-only for everyone but root. The standard `UMASK` works as well, and `ARROWLOOP_UMASK` wins when both are set. |
 | `ARROWLOOP_ADDR` | `0.0.0.0:8422` | Where the interface listens inside the container. |
 | `ARROWLOOP_PASSWORD_HASH` | empty | Optional. Overrides the password set in the interface, and is the way back in after a forgotten one. |
 

@@ -80,9 +80,10 @@ EXPOSE 8422
 # The image runs as root and writes into someone else's share. With umask 022
 # every file would land as 0644 root:root, readable but not changeable by the
 # share's owner; 000 matches an Unraid share's 0777 nobody:users. Set it to 022
-# for the restrictive behaviour.
+# for the restrictive behaviour. The standard UMASK carries it, so a platform
+# that sets UMASK for every app replaces it, and ARROWLOOP_UMASK wins over both.
 ENV ARROWLOOP_ADDR=0.0.0.0:8422 \
-    ARROWLOOP_UMASK=000 \
+    UMASK=000 \
     TZ=Europe/Berlin
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
