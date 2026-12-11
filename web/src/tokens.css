@@ -6860,14 +6860,15 @@
     --field-row-max: 24rem;
     --field-row-name: 9rem;
   }
-  :is(.glim-field-row, .glim-field-row-controls) > :is(.glim-input:not(.glim-field--short, .glim-pin-cell), .glim-secret:not(.glim-field--short), .glim-select, .glim-combobox, .glim-date, .glim-tags, .glim-copy:not(.glim-field--short), .glim-path, .glim-slider) {
+  /* A select with width hug keeps the width of its value and stands at the row's end. */
+  :is(.glim-field-row, .glim-field-row-controls) > :is(.glim-input:not(.glim-field--short, .glim-pin-cell), .glim-secret:not(.glim-field--short), .glim-select:not(.glim-select--hug), .glim-combobox, .glim-date, .glim-tags, .glim-copy:not(.glim-field--short), .glim-path, .glim-slider) {
     flex: 1 1 var(--field-row-min);
     width: auto;
     min-width: min(var(--field-row-min), 100%);
     max-width: max(min(var(--field-row-max), 100% - var(--field-row-name)), min(var(--field-row-min), 100%));
   }
   :is(.glim-field-row[data-stacked], .glim-field-row-group .glim-field-row-controls) > :is(.glim-input, .glim-secret, .glim-select, .glim-combobox, .glim-date, .glim-tags, .glim-copy, .glim-path, .glim-slider) { max-width: none; }
-  :is(.glim-field-row, .glim-field-row-controls) > .glim-select > div > .glim-select-trigger { width: 100%; }
+  :is(.glim-field-row, .glim-field-row-controls) > .glim-select:not(.glim-select--hug) > div > .glim-select-trigger { width: 100%; }
   /* A slider in a row: the track in the line, its value after it in a column of its own. */
   :is(.glim-field-row, .glim-field-row-controls) > .glim-slider {
     display: flex;
