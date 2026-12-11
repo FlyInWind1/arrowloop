@@ -81,7 +81,7 @@
   <releases>
     <release version="3.3.3" date="2026-12-11">
       <description>
-        <p>The run log says why a run was stopped, and another program can change the bandwidth limit while ArrowLoop runs. Testing an OAuth target catches a client the provider will not renew with.</p>
+        <p>The run log says why a run was stopped, and another program can change the bandwidth limit while ArrowLoop runs. Testing an OAuth target catches a client the provider will not renew with, FTP targets can follow the server's PASV reply, and rclone 1.76.1 brings its security fixes.</p>
       </description>
       <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.3.3</url>
     </release>

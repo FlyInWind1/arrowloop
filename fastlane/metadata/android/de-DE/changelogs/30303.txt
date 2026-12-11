@@ -1,1 +1,1 @@
-Das Protokoll sagt, warum ein Lauf angehalten wurde.
+Das Protokoll sagt, warum ein Lauf angehalten wurde, und der Test eines OAuth-Ziels erkennt einen Client, mit dem der Anbieter nicht erneuert. rclone 1.76.1 bringt seine Sicherheitskorrekturen mit.

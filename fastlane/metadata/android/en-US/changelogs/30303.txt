@@ -1,1 +1,1 @@
-The run log says why a run was stopped.
+The run log says why a run was stopped, and testing an OAuth target catches a client the provider will not renew with. rclone 1.76.1 brings its security fixes.

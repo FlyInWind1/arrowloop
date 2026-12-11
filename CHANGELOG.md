@@ -12,7 +12,7 @@ The full notes for each release are in
 
 ## 3.3.3 - 2026-12-11
 
-ArrowLoop 3.3.3 says in the run log why a run was stopped and lets another program change the bandwidth limit while it runs.
+ArrowLoop 3.3.3 says in the run log why a run was stopped, lets another program change the bandwidth limit while it runs, and moves to rclone 1.76.1 for its security fixes.
 
 ## ✨ Added
 
@@ -21,6 +21,8 @@ ArrowLoop 3.3.3 says in the run log why a run was stopped and lets another progr
 ## ⚡ Improved
 
 - **A stopped run says what stopped it.** The run log only said that a run stopped before it finished. It now gives the reason: stopped by hand, the job was paused or removed, or ArrowLoop closed before the run was done. On a phone, that last one includes Android ending the app's time in the background. Thanks to @kdqic3 for the suggestion ([#366](https://github.com/junkerderprovinz/arrowloop/issues/366)).
+- **FTP targets can use the address in the server's PASV reply.** Some servers send the data connection to a different host than the one you connected to. A new option in an FTP target's advanced settings follows the reply. It is off by default, since a hostile server could use it to point the connection at another machine on your network.
+- **Fresh building blocks.** rclone 1.76.1 and Go 1.27.5. rclone 1.76.1 fixes 13 security advisories, among them symlinks that could lead a local target outside its folder and saved values that could break the config file.
 
 ## 🐛 Fixed
 
