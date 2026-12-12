@@ -50,6 +50,24 @@ describe('the size of the desktop interface', () => {
     expect(stepZoom(0.5, -1)).toBe(0.5)
   })
 
+  it('keeps a quick second step while the answer to the first is still on its way', async () => {
+    const answers: (() => void)[] = []
+    vi.mocked(fetch).mockImplementation(async (_input, init) => {
+      const { zoom } = JSON.parse(String(init?.body)) as { zoom: number }
+      await new Promise<void>((resolve) => answers.push(resolve))
+      return Response.json({ zoom })
+    })
+    press('+')
+    press('+')
+    expect(interfaceZoom()).toBe(1.25)
+    answers[0]!()
+    await settled()
+    expect(interfaceZoom()).toBe(1.25)
+    answers[1]!()
+    await settled()
+    expect(interfaceZoom()).toBe(1.25)
+  })
+
   it('grows with Ctrl and Plus, also on the key that types an equals sign', async () => {
     press('+')
     await settled()

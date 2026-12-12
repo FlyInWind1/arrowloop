@@ -149,15 +149,17 @@ export function useInterfaceZoom(): number {
 
 /**
  * Asks the desktop app to show its interface at `next`. The page counts from
- * the new size at once, so a second quick press steps on from there.
+ * the new size at once, so a second quick press steps on from there, and an
+ * answer counts only while no later step has been shown.
  */
 export async function setInterfaceZoom(next: number): Promise<void> {
   const was = zoom
   showZoom(next)
   try {
-    showZoom((await send<{ zoom: number }>('/api/window/zoom', 'PUT', { zoom: next })).zoom)
+    const kept = (await send<{ zoom: number }>('/api/window/zoom', 'PUT', { zoom: next })).zoom
+    if (zoom === next) showZoom(kept)
   } catch (e) {
-    showZoom(was)
+    if (zoom === next) showZoom(was)
     throw e
   }
 }
