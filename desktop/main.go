@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"time"
 
@@ -93,10 +94,14 @@ func run() error {
 	var api http.Handler
 	var sh *shell
 
+	icon := appIcon
+	if runtime.GOOS == "linux" {
+		icon = windowIcon(appIcon)
+	}
 	opts := application.Options{
 		Name:        "ArrowLoop",
 		Description: "Two-way file synchronisation that shows you the plan before it moves anything.",
-		Icon:        appIcon,
+		Icon:        icon,
 		// A second launch brings the first window back. Two copies would share
 		// one WebView2 profile and run the same schedules over the same state
 		// database.
