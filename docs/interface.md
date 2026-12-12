@@ -542,9 +542,9 @@ row on **Look** brings back the original one.
   which removes the older runs at once while the last run of every job stays.
   In the desktop app this computer comes first: the window and starting with
   the system.
-- **Look**: language, design (Dark, Light or System) with the **OLED** switch,
-  corners, motion, the job list (Detailed or Compact), the tile order, labels and
-  colours.
+- **Look**: language, the interface size in the desktop app, design (Dark,
+  Light or System) with the **OLED** switch, corners, motion, the job list
+  (Detailed or Compact), the tile order, labels and colours.
 - **Sync**: the switch for automatic runs, retries and the shared lists. A list
   read from a file in the `lists` folder stands there to read, with the file it
   comes from ([Lists from files](configuration.md#lists-from-files)).
@@ -766,6 +766,12 @@ the **Look** tile.
 
 The accent marks activity and the one action a page is for, such as **Add a
 job**. Every other button is grey.
+
+In the desktop app **Interface size** on **Look** makes the whole window larger
+or smaller, from 50 to 300 %, as Ctrl+Plus, Ctrl+Minus and Ctrl+0 or Ctrl and
+the mouse wheel do (Command on a Mac works too). The app keeps the size for the
+next start. In a browser the browser's own zoom does this, so the row is not
+there.
 
 **OLED** under Design puts the dark look on true black for OLED and AMOLED
 screens. It counts whenever the dark look shows, also when Design follows the

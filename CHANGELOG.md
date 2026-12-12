@@ -12,7 +12,11 @@ The full notes for each release are in
 
 ## 3.3.5 - 2026-12-12
 
-ArrowLoop 3.3.5 shows the progress of a run right away when the app opens during it, says why a provider refused to renew a sign-in, and calls the free relay by its name.
+ArrowLoop 3.3.5 shows the progress of a run right away when the app opens during it, says why a provider refused to renew a sign-in, and calls the free relay by its name. Its desktop window can be zoomed as well.
+
+## ✨ Added
+
+- **The desktop window can be zoomed.** Ctrl+Plus, Ctrl+Minus and Ctrl+0, or Ctrl and the mouse wheel, make the interface larger or smaller, and Look has the same setting. The size stays after a restart. Thanks to @PONYATIN for the report ([#368](https://github.com/junkerderprovinz/arrowloop/issues/368)).
 
 ## ⚡ Improved
 
