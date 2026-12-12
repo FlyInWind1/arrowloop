@@ -79,7 +79,7 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
-    <release version="3.3.4" date="2026-12-11">
+    <release version="3.3.4" date="2026-12-12">
       <description>
         <p>Job cards show the next run and the time left until it, in the Android app too. A file whose upload to a paired device broke off is sent again in the same run. A job whose run was cut short when ArrowLoop closed, as when Android ends a phone's wake-up, runs again at the next wake-up instead of waiting for its next turn.</p>
       </description>

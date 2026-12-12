@@ -10,7 +10,7 @@ The full notes for each release are in
 
 ## Unreleased
 
-## 3.3.4 - 2026-12-11
+## 3.3.4 - 2026-12-12
 
 ArrowLoop 3.3.4 shows on every job card when the job runs next and how long until then, sends a file to a paired device again when its upload broke off, and keeps a job owed when ArrowLoop closes during its run, as when Android ends a phone's wake-up.
 
