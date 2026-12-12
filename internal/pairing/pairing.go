@@ -60,6 +60,9 @@ type State struct {
 	// /relay/connect on its own address. It is kept apart from the mode: the
 	// instance that serves dials its own relay like any other member.
 	RelayServe bool
+	// RelayServeURL is where the other members reach this instance from
+	// outside, which it tells them while it serves.
+	RelayServeURL string
 	// Name is what the other instances see, "" for the hostname.
 	Name string
 	// JoinedAt is when this instance made or entered its phrase, and
@@ -113,6 +116,7 @@ type onDisk struct {
 	RelayMode    string    `json:"relayMode,omitempty"`
 	RelayURL     string    `json:"relayUrl,omitempty"`
 	RelayServe   bool      `json:"relayServe,omitempty"`
+	ServeURL     string    `json:"relayServeUrl,omitempty"`
 	Name         string    `json:"name,omitempty"`
 	JoinedAt     time.Time `json:"joinedAt,omitzero"`
 	MemberSeenAt time.Time `json:"memberSeenAt,omitzero"`
@@ -186,7 +190,7 @@ func (s *Store) read(body []byte) (outdated bool, err error) {
 		return false, fmt.Errorf("%s is damaged (%v); delete it to leave the group and pair again", s.path, err)
 	}
 	st := State{
-		RelayMode: d.RelayMode, RelayURL: d.RelayURL, RelayServe: d.RelayServe, Name: d.Name,
+		RelayMode: d.RelayMode, RelayURL: d.RelayURL, RelayServe: d.RelayServe, RelayServeURL: d.ServeURL, Name: d.Name,
 		JoinedAt: d.JoinedAt, MemberSeenAt: d.MemberSeenAt, Fortress: d.Fortress, FortressChanged: d.FortressChanged,
 		RemovedHere: d.RemovedHere,
 	}
@@ -403,7 +407,7 @@ func (g blobStore) Save(raw []byte) error {
 
 func (s *Store) write(st State, b blobs) error {
 	d := onDisk{
-		RelayMode: st.RelayMode, RelayURL: st.RelayURL, RelayServe: st.RelayServe, Name: st.Name,
+		RelayMode: st.RelayMode, RelayURL: st.RelayURL, RelayServe: st.RelayServe, ServeURL: st.RelayServeURL, Name: st.Name,
 		JoinedAt: st.JoinedAt, MemberSeenAt: st.MemberSeenAt, Fortress: st.Fortress, FortressChanged: st.FortressChanged,
 		RemovedHere: st.RemovedHere,
 	}

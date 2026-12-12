@@ -23,6 +23,7 @@ type relayState struct {
 	Serve        bool   `json:"serve"`
 	ServeClients int    `json:"serveClients"`
 	CanServe     bool   `json:"canServe"`
+	ServeURL     string `json:"serveUrl"`
 }
 
 func (n *node) relay(t *testing.T) relayState {
@@ -194,5 +195,35 @@ func TestTheServeSwitchIsKeptApartFromTheMode(t *testing.T) {
 	}
 	if v := a.saveRelay(t, `{"relayUrl":"https://relay.example.org"}`); !v.Serve {
 		t.Errorf("a new address = %+v, want the switch left as it was", v)
+	}
+}
+
+func TestTheOthersFollowTheRelayAnInstanceServesAndComeBackWhenItStops(t *testing.T) {
+	r := testRelay(t)
+	a, b := newNode(t, r), newNode(t, r)
+	_, bID := pair(t, a, b)
+
+	if v := a.saveRelay(t, `{"serve":true,"serveUrl":"`+a.srv.URL+`"}`); v.ServeURL != a.srv.URL {
+		t.Fatalf("switching the relay on with its address = %+v, want the address kept", v)
+	}
+	eventually(t, "both instances on the relay the one serves", func() bool { return a.relay(t).ServeClients == 2 })
+	if v := b.relay(t); v.Mode != "own" || v.RelayURL != r {
+		t.Errorf("the instance that follows = %+v, want its own setting left as it was", v)
+	}
+
+	a.saveRelay(t, `{"serve":false}`)
+	eventually(t, "the other instance still reached over the relay both chose", func() bool {
+		rows := a.instances(t)
+		return len(rows) == 1 && rows[0].ID == bID && rows[0].State == "ok"
+	})
+}
+
+func TestTheServedAddressHasToBeOneTheOthersCanOpen(t *testing.T) {
+	a := newNode(t, "")
+	if status, body := a.send(t, http.MethodPut, "/api/relay/config", `{"serve":true,"serveUrl":"ftp://cellar.example.org"}`); status != http.StatusBadRequest {
+		t.Errorf("an address with ftp = %d %s, want 400", status, body)
+	}
+	if a.relay(t).Serve {
+		t.Error("the switch went on with an address it refused")
 	}
 }

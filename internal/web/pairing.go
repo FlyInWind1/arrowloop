@@ -313,6 +313,9 @@ func (s *Server) groupChanged() {
 // self is what the other members see of this instance.
 func (s *Server) self(st pairing.State) group.Self {
 	self := group.Self{Name: s.instanceName(st), Deployment: s.Deployment, DirectURL: s.directURL(), WideURL: s.wideURL()}
+	if s.serving(st) && st.RelayServeURL != "" {
+		self.ServedRelay = strings.TrimRight(st.RelayServeURL, "/") + servedRelayPath
+	}
 	// The other apps of a fortress name a member by GlimStone's forms, where
 	// the phone app is "android".
 	if st.Fortress && self.Deployment == "phone" {
@@ -840,9 +843,10 @@ type relayView struct {
 	// ServeClients how many instances are on it at the moment, this one
 	// included when it dials its own. CanServe is false where nobody else
 	// reaches the instance: on a phone and in the desktop app.
-	Serve        bool `json:"serve"`
-	ServeClients int  `json:"serveClients"`
-	CanServe     bool `json:"canServe"`
+	Serve        bool   `json:"serve"`
+	ServeURL     string `json:"serveUrl"`
+	ServeClients int    `json:"serveClients"`
+	CanServe     bool   `json:"canServe"`
 	// Usage is how much the relay carried for the group today, left out
 	// when the relay names no daily limit.
 	Usage *relayUsage `json:"usage,omitempty"`
@@ -857,7 +861,7 @@ func (s *Server) relayView() relayView {
 	st := s.Pairing.Get()
 	v := relayView{
 		Mode: st.Mode(), RelayURL: st.RelayURL, ProjectRelayURL: relay.DefaultURL, Connected: s.relayConnected(),
-		Serve: st.RelayServe, CanServe: s.canServe(),
+		Serve: st.RelayServe, ServeURL: st.RelayServeURL, CanServe: s.canServe(),
 	}
 	// Sockets admitted before the switch went off are dropped when the group
 	// opens again, so the count only means something while it is on.
@@ -882,6 +886,7 @@ func (s *Server) writeRelay(w http.ResponseWriter, r *http.Request) {
 		Mode     *string `json:"mode"`
 		RelayURL *string `json:"relayUrl"`
 		Serve    *bool   `json:"serve"`
+		ServeURL *string `json:"serveUrl"`
 	}
 	if !readBody(w, r, &req) {
 		return
@@ -894,10 +899,12 @@ func (s *Server) writeRelay(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, errors.New("only an instance the others can reach serves a relay, and a phone or the desktop app is not one"))
 		return
 	}
-	if req.RelayURL != nil && strings.TrimSpace(*req.RelayURL) != "" {
-		if err := checkRelayURL(*req.RelayURL); err != nil {
-			writeError(w, http.StatusBadRequest, err)
-			return
+	for _, raw := range []*string{req.RelayURL, req.ServeURL} {
+		if raw != nil && strings.TrimSpace(*raw) != "" {
+			if err := checkRelayURL(*raw); err != nil {
+				writeError(w, http.StatusBadRequest, err)
+				return
+			}
 		}
 	}
 	if err := s.Pairing.Update(func(st *pairing.State) error {
@@ -909,6 +916,9 @@ func (s *Server) writeRelay(w http.ResponseWriter, r *http.Request) {
 		}
 		if req.Serve != nil {
 			st.RelayServe = *req.Serve
+		}
+		if req.ServeURL != nil {
+			st.RelayServeURL = strings.TrimSpace(*req.ServeURL)
 		}
 		return nil
 	}); err != nil {

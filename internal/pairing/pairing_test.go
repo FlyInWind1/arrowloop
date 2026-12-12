@@ -111,7 +111,7 @@ func TestServingTheRelaySurvivesARestart(t *testing.T) {
 		t.Fatal("a new install serves a relay")
 	}
 	if err := s.Update(func(st *State) error {
-		st.RelayMode, st.RelayURL, st.RelayServe = ModeOwn, "https://cellar.example.org", true
+		st.RelayMode, st.RelayURL, st.RelayServe, st.RelayServeURL = ModeOwn, "https://cellar.example.org", true, "https://loop.example.org"
 		return nil
 	}); err != nil {
 		t.Fatal(err)
@@ -120,7 +120,7 @@ func TestServingTheRelaySurvivesARestart(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if st := again.Get(); !st.RelayServe || st.Mode() != ModeOwn || st.RelayURL != "https://cellar.example.org" {
+	if st := again.Get(); !st.RelayServe || st.Mode() != ModeOwn || st.RelayURL != "https://cellar.example.org" || st.RelayServeURL != "https://loop.example.org" {
 		t.Fatalf("after a restart = %+v, want it still serving its relay at its own address", st)
 	}
 }
