@@ -180,6 +180,9 @@ type file struct {
 	Activity *Size `json:"activity,omitempty"`
 	// InTray says the main window was in the notification area.
 	InTray bool `json:"inTray,omitempty"`
+	// Zoom is the size of the main window's interface, absent until somebody
+	// changes it.
+	Zoom float64 `json:"zoom,omitempty"`
 }
 
 // Store is the settings file. The window reads it on close while the interface
@@ -191,6 +194,7 @@ type Store struct {
 	words    Words
 	activity *Size
 	inTray   bool
+	zoom     float64
 	watches  []func()
 	// autoUpdatePath is the file set by KeepAutoUpdateIn, or "".
 	autoUpdatePath string
@@ -220,6 +224,7 @@ func Open(configPath string) *Store {
 	}
 	s.activity = read.Activity
 	s.inTray = read.InTray
+	s.zoom = read.Zoom
 	return s
 }
 
@@ -400,6 +405,19 @@ func (s *Store) SetInTray(on bool) error {
 	return s.write()
 }
 
+// Zoom returns the size of the main window's interface, 1 being its own.
+func (s *Store) Zoom() float64 {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return NearestZoom(s.zoom)
+}
+
+// SetZoom keeps the size of the main window's interface, the nearest of
+// ZoomSteps, and tells the watchers so the window follows.
+func (s *Store) SetZoom(zoom float64) error {
+	return s.change(func() { s.zoom = NearestZoom(zoom) })
+}
+
 // Watch registers a function called after every change, from the goroutine
 // that made it. The desktop shell uses it to follow the settings page without
 // a restart.
@@ -462,7 +480,7 @@ func (s *Store) change(edit func()) error {
 // rather than half of the new ones. The caller holds the lock.
 func (s *Store) write() error {
 	words := s.words
-	body, err := json.MarshalIndent(file{Settings: s.now, Words: &words, Activity: s.activity, InTray: s.inTray}, "", "  ")
+	body, err := json.MarshalIndent(file{Settings: s.now, Words: &words, Activity: s.activity, InTray: s.inTray, Zoom: s.zoom}, "", "  ")
 	if err != nil {
 		return err
 	}
