@@ -51,6 +51,7 @@ const relay: RelayConfig = {
   projectRelayUrl: PROJECT,
   connected: true,
   serve: false,
+  serveUrl: '',
   serveClients: 0,
   canServe: true,
 }
@@ -129,43 +130,55 @@ describe('the relay card', () => {
   })
 
   it('lets this instance serve the relay of its group and counts who is on it', () => {
-    card({ mode: 'own', relayUrl: 'https://nas.example.org', serve: true, serveClients: 2 })
+    card({ serve: true, serveUrl: 'https://nas.example.org', serveClients: 2 })
     expect(screen.getByRole('radio', { name: en['relay.instanceName'] }).getAttribute('aria-checked')).toBe('true')
     expect(text()).toContain(en['relay.instanceSub'])
     expect(text()).toContain(en['relay.instanceNeed'])
     expect(text()).toContain(en['relay.instanceCert'])
-    expect((screen.getByRole('switch', { name: en['relay.serve'] }) as HTMLElement).getAttribute('aria-checked')).toBe('true')
+    expect((screen.getByRole('textbox', { name: en['relay.serveAddress'] }) as HTMLInputElement).value).toBe('https://nas.example.org')
     expect(text()).toContain(en['relay.serveClients'].replace('{count}', '2'))
+    expect(screen.queryByRole('switch')).toBeNull()
     expect(screen.getByRole('img', { name: en['relay.pic.instance'] })).toBeTruthy()
   })
 
-  it('reads an address at the path an instance serves under as an instance', () => {
+  it('reads an address at the path an instance serves under as an own relay', () => {
     card({ mode: 'own', relayUrl: 'https://nas.example.org/relay/connect' })
-    expect(screen.getByRole('radio', { name: en['relay.instanceName'] }).getAttribute('aria-checked')).toBe('true')
-    expect((screen.getByRole('switch', { name: en['relay.serve'] }) as HTMLElement).getAttribute('aria-checked')).toBe('false')
-    expect(text()).not.toContain(en['relay.serveClients'].replace('{count}', '0'))
+    expect(screen.getByRole('radio', { name: en['relay.own'] }).getAttribute('aria-checked')).toBe('true')
+    expect((screen.getByRole('textbox', { name: en['relay.address'] }) as HTMLInputElement).value).toBe('https://nas.example.org/relay/connect')
   })
 
-  it('leaves the switch out where nobody reaches this instance', () => {
-    card({ mode: 'own', relayUrl: 'https://nas.example.org/relay/connect', canServe: false }, { deployment: 'desktop' })
-    expect(text()).toContain(en['relay.instanceSub'])
-    expect(screen.queryByRole('switch')).toBeNull()
-    expect(screen.getByRole('textbox', { name: en['relay.address'] })).toBeTruthy()
+  it('offers no instance route where nobody reaches this instance', () => {
+    card({ canServe: false }, { deployment: 'desktop' })
+    expect(screen.queryByRole('radio', { name: en['relay.instanceName'] })).toBeNull()
   })
 
-  it('stores an instance as an own relay and the switch on its own', async () => {
-    const onRelay = card()
+  it('serves the relay at the address the browser shows when the instance route is picked', async () => {
+    const onRelay = card({ mode: 'own', relayUrl: 'wss://relay.example.org' })
     fireEvent.click(screen.getByRole('radio', { name: en['relay.instanceName'] }))
-    expect(saveRelay).toHaveBeenCalledWith({ mode: 'own' })
+    expect(saveRelay).toHaveBeenCalledWith({ mode: 'project', serve: true, serveUrl: window.location.origin })
     await vi.waitFor(() => expect(onRelay).toHaveBeenCalled())
-    fireEvent.click(screen.getByRole('switch', { name: en['relay.serve'] }))
-    expect(saveRelay).toHaveBeenLastCalledWith({ serve: true })
   })
 
-  it('switches serving off when another route is picked', () => {
-    card({ mode: 'own', relayUrl: 'https://nas.example.org', serve: true })
-    fireEvent.click(screen.getByRole('radio', { name: en['relay.project'] }))
-    expect(saveRelay).toHaveBeenCalledWith({ mode: 'project', serve: false })
+  it('keeps an address it served at before', () => {
+    card({ serveUrl: 'https://nas.example.org' })
+    fireEvent.click(screen.getByRole('radio', { name: en['relay.instanceName'] }))
+    expect(saveRelay).toHaveBeenCalledWith({ serve: true, serveUrl: 'https://nas.example.org' })
+  })
+
+  it('stops serving when another route is picked', () => {
+    card({ serve: true, serveUrl: 'https://nas.example.org' })
+    fireEvent.click(screen.getByRole('radio', { name: en['relay.own'] }))
+    expect(saveRelay).toHaveBeenCalledWith({ mode: 'own', serve: false })
+  })
+
+  it('saves the address the others reach a serving instance at', async () => {
+    vi.useFakeTimers()
+    card({ serve: true, serveUrl: 'https://nas.example.org' })
+    fireEvent.change(screen.getByRole('textbox', { name: en['relay.serveAddress'] }), { target: { value: 'https://loop.example.org' } })
+    await act(async () => {
+      vi.advanceTimersByTime(1000)
+    })
+    expect(saveRelay).toHaveBeenLastCalledWith({ serveUrl: 'https://loop.example.org' })
   })
 
   it('warns that an address without TLS carries the relay key in the clear', () => {
@@ -173,8 +186,8 @@ describe('the relay card', () => {
     expect(text()).toContain(en['relay.plaintextWarning'])
   })
 
-  it('lists what to check while an instance relay cannot be reached', () => {
-    card({ mode: 'own', relayUrl: 'https://nas.example.org/relay/connect', connected: false })
+  it('lists what to check while the relay of a serving instance cannot be reached', () => {
+    card({ serve: true, serveUrl: 'https://nas.example.org', connected: false })
     const check = document.querySelector('[data-relay="check"]')!
     expect(check.textContent).toContain(en['pairing.relayCheckOwn'])
     expect(document.querySelector('[data-relay="state"]')!.textContent).toBe(en['relay.notConnected'])

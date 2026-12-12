@@ -3,7 +3,7 @@ import { relayCardText } from '@glimstone/core/relayCardTexts'
 import { RelayCard as GlimRelayCard } from '@glimstone/react/RelayCard'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
-import { api, type ConnectInfo, type RelayConfig, type RelayMode } from '../../../lib/api'
+import { api, type ConnectInfo, type RelayChange, type RelayConfig } from '../../../lib/api'
 import { useT } from '../../../lib/i18n'
 import { refusalText, type PairStage } from '../../../lib/pairing'
 import { useToast } from '../../../lib/toast'
@@ -16,9 +16,9 @@ const SETTLE_MS = 800
 const MARK = `data:image/svg+xml,${encodeURIComponent(logo)}`
 
 /**
- * Which relay carries the group: the project's, one of the owner's own, an
- * ArrowLoop of the group that serves one, or none. GlimStone's card draws it;
- * this keeps the setting and saves every control on its own.
+ * Which relay carries the group: the project's, one of the owner's own, this
+ * instance serving it, or none. GlimStone's card draws it, and this keeps the
+ * setting and saves every control on its own.
  */
 export function RelayCard({ group, relay, stage, hueIndex, onRelay, onRefresh }: {
   group: ConnectInfo
@@ -30,22 +30,23 @@ export function RelayCard({ group, relay, stage, hueIndex, onRelay, onRefresh }:
 }) {
   const { t, lang } = useT()
   const push = useToast()
-  const [mode, setMode] = useState<RelayMode>(relay.mode)
-  // Which of the two own routes was picked here. The engine stores one mode
-  // for both, so without a pick the switch and the address decide.
-  const [picked, setPicked] = useState<'own' | 'instance' | null>(null)
-  const [address, setAddress] = useState(relay.relayUrl)
+  // The route just picked, until the engine has stored it.
+  const [picked, setPicked] = useState<RelayForm | null>(null)
+  const form: RelayForm = picked ?? relayFormOf(relay)
+  // The field holds the own relay's address on that route and this
+  // instance's outside address while it serves.
+  const stored = form === 'instance' ? relay.serveUrl : relay.relayUrl
+  const [address, setAddress] = useState(stored)
   const [addressError, setAddressError] = useState<string | undefined>()
   const typing = useRef(false)
   // Counts keystrokes, so only the save of the last one ends the typing.
   const edits = useRef(0)
   const timer = useRef<number | undefined>(undefined)
 
-  // The page reads the relay again whenever the group changes, which must not undo what is being typed or picked.
+  // The page reads the relay again whenever the group changes, which must not undo what is being typed.
   useEffect(() => {
-    if (!typing.current) setAddress(relay.relayUrl)
-  }, [relay.relayUrl])
-  useEffect(() => setMode(relay.mode), [relay.mode])
+    if (!typing.current) setAddress(stored)
+  }, [stored])
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
   // ArrowLoop's own words, which the phone and the settings search share and
@@ -70,8 +71,7 @@ export function RelayCard({ group, relay, stage, hueIndex, onRelay, onRefresh }:
       offNeed: t('relay.offNeed'),
       address: t('relay.address'),
       plaintextWarning: t('relay.plaintextWarning'),
-      serve: t('relay.serve'),
-      serveHint: t('relay.serveHint'),
+      serveAddress: t('relay.serveAddress'),
       serveClients: t('relay.serveClients'),
       instanceCert: t('relay.instanceCert'),
       instanceCertTip: t('relay.instanceCertTip'),
@@ -107,33 +107,25 @@ export function RelayCard({ group, relay, stage, hueIndex, onRelay, onRefresh }:
     [t, lang],
   )
 
-  function save(change: { mode?: RelayMode; serve?: boolean }, undo: () => void) {
+  // Picking the instance route is what makes this instance serve, at the
+  // address the browser reached it at unless it served before, and leaving it
+  // stops serving, so no relay runs here that the card does not show.
+  function pick(next: RelayForm) {
+    const change: RelayChange = {}
+    if (relayModeOf(next) !== relay.mode) change.mode = relayModeOf(next)
+    if (next === 'instance') {
+      change.serve = true
+      change.serveUrl = relay.serveUrl || window.location.origin
+    } else if (relay.serve) {
+      change.serve = false
+    }
+    setPicked(next)
+    if (Object.keys(change).length === 0) return
     api
       .saveRelay(change)
       .then(onRelay)
-      .catch((e: unknown) => {
-        undo()
-        push(refusalText(t, e), 'fail')
-      })
-  }
-
-  const form: RelayForm = mode !== 'own' ? mode : (picked ?? relayFormOf({ ...relay, mode, relayUrl: address }))
-
-  // Leaving the route on which this instance serves also stops it serving,
-  // so no relay runs here that the card does not show.
-  function pick(next: RelayForm) {
-    const before = { mode, picked }
-    const change: { mode?: RelayMode; serve?: boolean } = {}
-    if (relayModeOf(next) !== mode) change.mode = relayModeOf(next)
-    if (next !== 'instance' && relay.serve) change.serve = false
-    setMode(relayModeOf(next))
-    setPicked(next === 'own' || next === 'instance' ? next : null)
-    if (Object.keys(change).length > 0) {
-      save(change, () => {
-        setMode(before.mode)
-        setPicked(before.picked)
-      })
-    }
+      .catch((e: unknown) => push(refusalText(t, e), 'fail'))
+      .finally(() => setPicked(null))
   }
 
   function type(next: string) {
@@ -144,7 +136,7 @@ export function RelayCard({ group, relay, stage, hueIndex, onRelay, onRefresh }:
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => {
       api
-        .saveRelay({ relayUrl: next })
+        .saveRelay(form === 'instance' ? { serveUrl: next } : { relayUrl: next })
         .then(onRelay)
         .catch((e: unknown) => setAddressError(refusalText(t, e)))
         .finally(() => {
@@ -172,7 +164,6 @@ export function RelayCard({ group, relay, stage, hueIndex, onRelay, onRefresh }:
       serveClients={relay.serveClients}
       onPick={pick}
       onAddress={type}
-      onServe={(serve) => save({ serve }, () => {})}
       onRefresh={onRefresh}
       hueIndex={hueIndex}
     />
