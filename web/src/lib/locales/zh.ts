@@ -2604,6 +2604,8 @@ const zh: Translations = {
   'relay.e2e': '在每条路径上，一切都是端到端加密的。不管是谁在运营中继，项目或者你自己，都无法读到其中任何内容。',
   'relay.e2eTip': '密钥由这十二个单词生成，并留在你的实例上。',
   'relay.seesTitle': '中继能看到什么',
+  'relay.seesLead': '当你的实例之间无法直接连接时，中继会在它们之间传递消息。消息经过端到端加密，所以中继只能看到信封。',
+  'relay.setupTitle': '设置',
   'relay.diagramYourNetwork': '你的网络',
   'relay.diagramOtherNetwork': '其他网络',
   'relay.pic.relay': '不同网络中的两台实例通过中继通信。密钥只在这两台实例上。',

@@ -2604,6 +2604,8 @@ const es: Translations = {
   'relay.e2e': 'En cada ruta, todo va cifrado de extremo a extremo. Quien gestione el repetidor, el proyecto o tú, no puede leer nada de ello.',
   'relay.e2eTip': 'La clave surge de las doce palabras y se queda en tus instancias.',
   'relay.seesTitle': 'Qué ve el repetidor',
+  'relay.seesLead': 'El repetidor pasa los mensajes entre tus instancias cuando no pueden conectarse directamente. Van cifrados de extremo a extremo, así que solo ve el sobre.',
+  'relay.setupTitle': 'Configuración',
   'relay.diagramYourNetwork': 'Tu red',
   'relay.diagramOtherNetwork': 'Otra red',
   'relay.pic.relay': 'Dos instancias en redes distintas hablan a través del repetidor. Solo las dos instancias tienen las claves.',

@@ -2604,6 +2604,8 @@ const ca: Translations = {
   'relay.e2e': 'En cada ruta tot va xifrat d\'extrem a extrem. Qui faci funcionar el repetidor, el projecte o tu, no pot llegir-ne res.',
   'relay.e2eTip': 'La clau prové de les dotze paraules i es queda a les teves instàncies.',
   'relay.seesTitle': 'Què veu el repetidor',
+  'relay.seesLead': 'El repetidor passa els missatges entre les teves instàncies quan no es poden connectar directament. Van xifrats d\'extrem a extrem, així que només en veu el sobre.',
+  'relay.setupTitle': 'Configuració',
   'relay.diagramYourNetwork': 'La teva xarxa',
   'relay.diagramOtherNetwork': 'Altra xarxa',
   'relay.pic.relay': 'Dues instàncies en xarxes diferents parlen a través del repetidor. Només les dues instàncies tenen les claus.',

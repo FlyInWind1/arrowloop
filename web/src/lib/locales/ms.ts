@@ -2604,6 +2604,8 @@ const ms: Translations = {
   'relay.e2e': 'Pada setiap laluan, semuanya disulitkan hujung ke hujung. Sesiapa yang menjalankan relay itu, projek ini atau anda, tidak dapat membaca apa-apa daripadanya.',
   'relay.e2eTip': 'Kunci itu terhasil daripada dua belas perkataan dan kekal pada instans anda.',
   'relay.seesTitle': 'Apa yang dilihat relay',
+  'relay.seesLead': 'Relay menghantar mesej antara instans anda apabila instans itu tidak dapat berhubung secara terus. Mesej disulitkan hujung ke hujung, jadi relay hanya nampak sampulnya.',
+  'relay.setupTitle': 'Persediaan',
   'relay.diagramYourNetwork': 'Rangkaian anda',
   'relay.diagramOtherNetwork': 'Rangkaian lain',
   'relay.pic.relay': 'Dua instans dalam rangkaian berbeza bercakap melalui relay. Hanya kedua-dua instans memegang kunci.',

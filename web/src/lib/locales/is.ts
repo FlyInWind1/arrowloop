@@ -2604,6 +2604,8 @@ const is: Translations = {
   'relay.e2e': 'Á hverri leið er allt dulkóðað enda á milli. Hver sem rekur relayið, verkefnið eða þú, getur ekkert lesið af því.',
   'relay.e2eTip': 'Lykillinn kemur úr orðunum tólf og er áfram á tilvikunum þínum.',
   'relay.seesTitle': 'Hvað relayið sér',
+  'relay.seesLead': 'Relayið flytur skilaboð á milli tilvika þinna þegar þau ná ekki beint hvert til annars. Þau eru dulkóðuð enda á milli, svo relayið sér aðeins umslagið.',
+  'relay.setupTitle': 'Uppsetning',
   'relay.diagramYourNetwork': 'Þitt net',
   'relay.diagramOtherNetwork': 'Annað net',
   'relay.pic.relay': 'Tvö tilvik á ólíkum netum tala saman í gegnum relayið. Aðeins tilvikin tvö hafa lyklana.',

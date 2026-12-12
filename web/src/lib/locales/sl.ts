@@ -2604,6 +2604,8 @@ const sl: Translations = {
   'relay.e2e': 'Na vsaki poti je vse šifrirano od konca do konca. Kdor upravlja rele, projekt ali ti, ne more nič od tega prebrati.',
   'relay.e2eTip': 'Ključ nastane iz dvanajstih besed in ostane na tvojih instancah.',
   'relay.seesTitle': 'Kaj vidi rele',
+  'relay.seesLead': 'Relay prenaša sporočila med tvojimi instancami, ko se ne morejo povezati neposredno. Šifrirana so od konca do konca, zato relay vidi samo ovojnico.',
+  'relay.setupTitle': 'Nastavitev',
   'relay.diagramYourNetwork': 'Tvoje omrežje',
   'relay.diagramOtherNetwork': 'Drugo omrežje',
   'relay.pic.relay': 'Dve instanci v različnih omrežjih govorita prek releja. Ključe imata samo obe instanci.',

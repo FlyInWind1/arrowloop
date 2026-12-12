@@ -2604,6 +2604,8 @@ const eu: Translations = {
   'relay.e2e': 'Bide guztietan dena muturretik muturrera zifratuta dago. Bitartekaria darabilenak, proiektuak edo zuk, ezin du ezer irakurri.',
   'relay.e2eTip': 'Gakoa hamabi hitzetatik dator eta zure instantzietan geratzen da.',
   'relay.seesTitle': 'Zer ikusten duen bitartekariak',
+  'relay.seesLead': 'Bitartekariak zure instantzien arteko mezuak igarotzen ditu, elkarrengana zuzenean iritsi ezin direnean. Muturretik muturrera zifratuta daude, beraz gutun-azala baino ez du ikusten.',
+  'relay.setupTitle': 'Konfigurazioa',
   'relay.diagramYourNetwork': 'Zure sarea',
   'relay.diagramOtherNetwork': 'Beste sarea',
   'relay.pic.relay': 'Sare desberdinetako bi instantziak bitartekariaren bidez hitz egiten dute. Gakoak bi instantziek soilik dituzte.',

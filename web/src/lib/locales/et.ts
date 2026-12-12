@@ -2604,6 +2604,8 @@ const et: Translations = {
   'relay.e2e': 'Igal teekonnal on kõik otsast lõpuni krüpteeritud. Kes iganes edastajat haldab, olgu projekt või sina, ei saa sellest midagi lugeda.',
   'relay.e2eTip': 'Võti tekib kaheteistkümnest sõnast ja jääb su eksemplaridesse.',
   'relay.seesTitle': 'Mida edastaja näeb',
+  'relay.seesLead': 'Edastaja annab sõnumeid sinu eksemplaride vahel edasi, kui need üksteiseni otse ei jõua. Need on otsast lõpuni krüpteeritud, nii et edastaja näeb ainult ümbrikku.',
+  'relay.setupTitle': 'Seadistamine',
   'relay.diagramYourNetwork': 'Sinu võrk',
   'relay.diagramOtherNetwork': 'Teine võrk',
   'relay.pic.relay': 'Kaks eksemplari eri võrkudes räägivad edastaja kaudu. Võtmed on ainult kahel eksemplaril.',

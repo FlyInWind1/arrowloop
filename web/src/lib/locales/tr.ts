@@ -2604,6 +2604,8 @@ const tr: Translations = {
   'relay.e2e': 'Her yolda her şey uçtan uca şifrelidir. Röleyi kim işletirse işletsin, proje ya da sen, hiçbirini okuyamaz.',
   'relay.e2eTip': 'Anahtar on iki kelimeden gelir ve örneklerinde kalır.',
   'relay.seesTitle': 'Rölenin gördüğü',
+  'relay.seesLead': 'Röle, örneklerin birbirine doğrudan ulaşamadığında aralarındaki mesajları iletir. Mesajlar uçtan uca şifrelidir, bu yüzden röle yalnızca zarfı görür.',
+  'relay.setupTitle': 'Kurulum',
   'relay.diagramYourNetwork': 'Senin ağın',
   'relay.diagramOtherNetwork': 'Başka ağ',
   'relay.pic.relay': 'Farklı ağlardaki iki örnek röle üzerinden konuşur. Anahtarlar yalnızca iki örnekte bulunur.',

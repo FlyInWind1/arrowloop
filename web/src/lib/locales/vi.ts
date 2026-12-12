@@ -2604,6 +2604,8 @@ const vi: Translations = {
   'relay.e2e': 'Trên mọi tuyến, mọi thứ đều được mã hóa đầu cuối. Dù ai vận hành relay, dự án hay bạn, cũng không thể đọc được gì trong đó.',
   'relay.e2eTip': 'Khóa được tạo từ mười hai từ và ở lại trên các phiên bản của bạn.',
   'relay.seesTitle': 'Những gì relay thấy',
+  'relay.seesLead': 'Relay chuyển tin nhắn giữa các phiên bản của bạn khi chúng không thể kết nối trực tiếp với nhau. Tin nhắn được mã hóa đầu cuối, nên relay chỉ thấy phong bì.',
+  'relay.setupTitle': 'Thiết lập',
   'relay.diagramYourNetwork': 'Mạng của bạn',
   'relay.diagramOtherNetwork': 'Mạng khác',
   'relay.pic.relay': 'Hai phiên bản ở các mạng khác nhau nói chuyện qua relay. Chỉ hai phiên bản đó giữ khóa.',

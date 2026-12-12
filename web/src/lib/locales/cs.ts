@@ -2604,6 +2604,8 @@ const cs: Translations = {
   'relay.e2e': 'Na každé cestě je vše šifrováno od konce ke konci. Kdo přeposílač provozuje, ať už projekt nebo ty, nemůže z toho nic přečíst.',
   'relay.e2eTip': 'Klíč vzniká z dvanácti slov a zůstává na tvých instancích.',
   'relay.seesTitle': 'Co přeposílač vidí',
+  'relay.seesLead': 'Přeposílač předává zprávy mezi tvými instancemi, když se nemohou spojit přímo. Jsou šifrované od konce ke konci, takže vidí jen obálku.',
+  'relay.setupTitle': 'Nastavení',
   'relay.diagramYourNetwork': 'Tvoje síť',
   'relay.diagramOtherNetwork': 'Jiná síť',
   'relay.pic.relay': 'Dvě instance v různých sítích spolu komunikují přes přeposílač. Klíče mají jen obě instance.',

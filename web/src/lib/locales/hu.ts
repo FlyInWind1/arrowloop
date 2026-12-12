@@ -2604,6 +2604,8 @@ const hu: Translations = {
   'relay.e2e': 'Minden útvonalon minden végpontok közötti titkosítással megy. Akár a projekt, akár te üzemelteted a relayt, semmit sem tud elolvasni belőle.',
   'relay.e2eTip': 'A kulcs a tizenkét szóból származik, és a példányaidon marad.',
   'relay.seesTitle': 'Mit lát a relay',
+  'relay.seesLead': 'A relay továbbítja az üzeneteket a példányaid között, amikor azok nem érik el egymást közvetlenül. Az üzenetek végpontok közötti titkosítással mennek, így a relay csak a borítékot látja.',
+  'relay.setupTitle': 'Beállítás',
   'relay.diagramYourNetwork': 'A hálózatod',
   'relay.diagramOtherNetwork': 'Másik hálózat',
   'relay.pic.relay': 'Két példány különböző hálózatokban a relay-n át beszél egymással. A kulcsok csak a két példánynál vannak.',

@@ -2604,6 +2604,8 @@ const fr: Translations = {
   'relay.e2e': 'Sur chaque trajet, tout est chiffré de bout en bout. Que ce soit le projet ou vous qui fassiez tourner le relais, rien de tout cela ne peut être lu.',
   'relay.e2eTip': 'La clé provient des douze mots et reste sur vos instances.',
   'relay.seesTitle': 'Ce que voit le relais',
+  'relay.seesLead': 'Le relais transmet les messages entre vos instances quand elles ne peuvent pas se joindre directement. Ils sont chiffrés de bout en bout, le relais n\'en voit donc que l\'enveloppe.',
+  'relay.setupTitle': 'Configuration',
   'relay.diagramYourNetwork': 'Votre réseau',
   'relay.diagramOtherNetwork': 'Autre réseau',
   'relay.pic.relay': 'Deux instances dans des réseaux différents se parlent par le relais. Seules les deux instances détiennent les clés.',

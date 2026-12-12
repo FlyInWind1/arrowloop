@@ -2604,6 +2604,8 @@ const nl: Translations = {
   'relay.e2e': 'Op elke route is alles end-to-end versleuteld. Wie de relay ook draait, het project of jij, kan niets meelezen.',
   'relay.e2eTip': 'De sleutel komt uit de twaalf woorden en blijft op je instanties.',
   'relay.seesTitle': 'Wat de relay ziet',
+  'relay.seesLead': 'De relay geeft berichten door tussen je instanties als die elkaar niet rechtstreeks bereiken. Ze zijn end-to-end versleuteld, dus de relay ziet alleen de envelop.',
+  'relay.setupTitle': 'Instellen',
   'relay.diagramYourNetwork': 'Jouw netwerk',
   'relay.diagramOtherNetwork': 'Ander netwerk',
   'relay.pic.relay': 'Twee instanties in verschillende netwerken praten via de relay. Alleen de twee instanties hebben de sleutels.',

@@ -2604,6 +2604,8 @@ const hr: Translations = {
   'relay.e2e': 'Na svakom putu sve je šifrirano od kraja do kraja. Tko god pokreće relej, projekt ili ti, ne može ništa od toga pročitati.',
   'relay.e2eTip': 'Ključ nastaje iz dvanaest riječi i ostaje na tvojim instancama.',
   'relay.seesTitle': 'Što relej vidi',
+  'relay.seesLead': 'Relej prenosi poruke između tvojih instanci kad se ne mogu izravno povezati. Šifrirane su od kraja do kraja, pa relej vidi samo omotnicu.',
+  'relay.setupTitle': 'Postavljanje',
   'relay.diagramYourNetwork': 'Tvoja mreža',
   'relay.diagramOtherNetwork': 'Druga mreža',
   'relay.pic.relay': 'Dvije instance u različitim mrežama razgovaraju preko releja. Ključeve imaju samo te dvije instance.',

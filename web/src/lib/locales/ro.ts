@@ -2604,6 +2604,8 @@ const ro: Translations = {
   'relay.e2e': 'Pe fiecare traseu, totul e criptat integral. Fie că releul e rulat de proiect sau de tine, nimeni nu poate citi nimic din el.',
   'relay.e2eTip': 'Cheia provine din cele douăsprezece cuvinte și rămâne pe instanțele tale.',
   'relay.seesTitle': 'Ce vede releul',
+  'relay.seesLead': 'Relay-ul transmite mesajele între instanțele tale atunci când nu se pot conecta direct. Sunt criptate integral, așa că relay-ul vede doar plicul.',
+  'relay.setupTitle': 'Configurare',
   'relay.diagramYourNetwork': 'Rețeaua ta',
   'relay.diagramOtherNetwork': 'Altă rețea',
   'relay.pic.relay': 'Două instanțe din rețele diferite vorbesc prin releu. Cheile le au doar cele două instanțe.',

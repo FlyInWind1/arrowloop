@@ -2604,6 +2604,8 @@ const pt: Translations = {
   'relay.e2e': 'Em cada percurso, tudo é cifrado de ponta a ponta. Quem gerir o relay, seja o projeto ou tu, não consegue ler nada disso.',
   'relay.e2eTip': 'A chave vem das doze palavras e fica nas tuas instâncias.',
   'relay.seesTitle': 'O que o relay vê',
+  'relay.seesLead': 'O relay passa as mensagens entre as tuas instâncias quando não se conseguem ligar diretamente. Vão cifradas de ponta a ponta, por isso o relay só vê o envelope.',
+  'relay.setupTitle': 'Configuração',
   'relay.diagramYourNetwork': 'A tua rede',
   'relay.diagramOtherNetwork': 'Outra rede',
   'relay.pic.relay': 'Duas instâncias em redes diferentes falam através do relay. Só as duas instâncias têm as chaves.',

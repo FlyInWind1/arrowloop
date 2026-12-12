@@ -2604,6 +2604,8 @@ const lv: Translations = {
   'relay.e2e': 'Katrā maršrutā viss ir šifrēts no gala līdz galam. Kas arī uzturētu releju, projekts vai tu, neviens neko no tā nevar izlasīt.',
   'relay.e2eTip': 'Atslēga rodas no divpadsmit vārdiem un paliek tavās instancēs.',
   'relay.seesTitle': 'Ko redz relejs',
+  'relay.seesLead': 'Relay nodod ziņas starp tavām instancēm, kad tās nevar tieši sasniegt cita citu. Ziņas ir šifrētas no gala līdz galam, tāpēc relay redz tikai aploksni.',
+  'relay.setupTitle': 'Iestatīšana',
   'relay.diagramYourNetwork': 'Tavs tīkls',
   'relay.diagramOtherNetwork': 'Cits tīkls',
   'relay.pic.relay': 'Divas instances dažādos tīklos sarunājas caur releju. Atslēgas ir tikai abām instancēm.',

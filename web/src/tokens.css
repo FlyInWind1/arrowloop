@@ -4624,11 +4624,13 @@
 
   /* The relay card (RelayCard): the route picker with today's use and the
      state, and the route's facts, each behind its glyph, beside a picture of a
-     message on its way. */
+     message on its way. A route that needs setting up keeps its steps in a
+     window. */
   .glim-relay-body,
   .glim-relay-column,
   .glim-relay-control,
-  .glim-relay-check {
+  .glim-relay-check,
+  .glim-relay-setup {
     display: flex;
     flex-direction: column;
     min-width: 0;
@@ -4640,6 +4642,7 @@
   .glim-relay-column { gap: var(--space-6); }
   .glim-relay-control { gap: var(--space-2); }
   .glim-relay-check { gap: var(--space-3); }
+  .glim-relay-setup { gap: var(--space-6); }
   .glim-relay-head {
     display: flex;
     flex-wrap: wrap;
@@ -4647,13 +4650,16 @@
     justify-content: space-between;
     gap: var(--space-4);
   }
-  /* Where the state does not fit beside the picker, it goes under it at the end of the row. */
+  /* Today's use and the state keep together at the end of the row, and where
+     they do not fit beside the picker they go under it at the end. */
   .glim-relay-state {
     display: flex;
     margin-inline-start: auto;
   }
+  .glim-relay-readout + .glim-relay-state { margin-inline-start: 0; }
   .glim-relay-readout {
     display: flex;
+    margin-inline-start: auto;
     align-items: center;
     gap: var(--space-3);
     min-width: 0;
@@ -4666,7 +4672,9 @@
     .glim-relay-readout {
       order: 1;
       flex-basis: 100%;
+      margin-inline-start: 0;
     }
+    .glim-relay-readout + .glim-relay-state { margin-inline-start: auto; }
   }
   .glim-relay-main {
     display: grid;
@@ -4698,6 +4706,7 @@
     color: var(--stone-text-sub);
   }
   .glim-relay-fact-text { min-width: 0; }
+  .glim-relay-glyph { display: flex; }
   .glim-relay-lead { font-weight: 600; }
   .glim-relay-said,
   .glim-relay-error {
@@ -4733,11 +4742,11 @@
     padding-inline-start: var(--space-9);
     list-style: disc;
   }
-  .glim-relay-again {
+  .glim-relay-actions {
     display: flex;
-    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: var(--space-4);
   }
-  .glim-relay-sees-open { align-self: flex-start; }
   .glim-relay-sees {
     display: flex;
     flex-direction: column;

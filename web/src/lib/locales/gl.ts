@@ -2604,6 +2604,8 @@ const gl: Translations = {
   'relay.e2e': 'En cada percorrido todo vai cifrado de punta a punta. Quen executa o relé, o proxecto ou ti, non pode ler nada diso.',
   'relay.e2eTip': 'A chave sae das doce palabras e queda nas túas instancias.',
   'relay.seesTitle': 'Que ve o relé',
+  'relay.seesLead': 'O relé pasa as mensaxes entre as túas instancias cando non poden conectarse directamente. Van cifradas de punta a punta, así que só ve o sobre.',
+  'relay.setupTitle': 'Configuración',
   'relay.diagramYourNetwork': 'A túa rede',
   'relay.diagramOtherNetwork': 'Outra rede',
   'relay.pic.relay': 'Dúas instancias en redes distintas falan a través do relé. Só as dúas instancias teñen as chaves.',

@@ -2604,6 +2604,8 @@ const id: Translations = {
   'relay.e2e': 'Di setiap jalur, semuanya dienkripsi ujung ke ujung. Siapa pun yang menjalankan relay, baik proyek maupun Anda, tidak bisa membaca apa pun darinya.',
   'relay.e2eTip': 'Kuncinya berasal dari dua belas kata dan tetap berada di instance Anda.',
   'relay.seesTitle': 'Apa yang dilihat relay',
+  'relay.seesLead': 'Relay meneruskan pesan di antara instance-mu saat mereka tidak bisa saling terhubung langsung. Pesan dienkripsi ujung ke ujung, jadi relay hanya melihat amplopnya.',
+  'relay.setupTitle': 'Penyiapan',
   'relay.diagramYourNetwork': 'Jaringan Anda',
   'relay.diagramOtherNetwork': 'Jaringan lain',
   'relay.pic.relay': 'Dua instance di jaringan berbeda berbicara lewat relay. Hanya kedua instance yang memegang kunci.',

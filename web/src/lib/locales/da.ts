@@ -2604,6 +2604,8 @@ const da: Translations = {
   'relay.e2e': 'På hver rute er alt ende-til-ende-krypteret. Uanset hvem der driver videresenderen, projektet eller dig, kan de ikke læse noget af det.',
   'relay.e2eTip': 'Nøglen kommer fra de tolv ord og bliver på dine instanser.',
   'relay.seesTitle': 'Hvad videresenderen ser',
+  'relay.seesLead': 'Videresenderen bringer beskeder videre mellem dine instanser, når de ikke kan nå hinanden direkte. De er ende-til-ende-krypteret, så den ser kun konvolutten.',
+  'relay.setupTitle': 'Opsætning',
   'relay.diagramYourNetwork': 'Dit netværk',
   'relay.diagramOtherNetwork': 'Andet netværk',
   'relay.pic.relay': 'To instanser på forskellige netværk taler sammen via videresenderen. Kun de to instanser har nøglerne.',

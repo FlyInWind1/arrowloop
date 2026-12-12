@@ -2604,6 +2604,8 @@ const fi: Translations = {
   'relay.e2e': 'Jokaisella reitillä kaikki on salattu päästä päähän. Releen ylläpitäjä, projekti tai sinä, ei pysty lukemaan mitään siitä.',
   'relay.e2eTip': 'Avain tulee kahdestatoista sanasta ja pysyy instansseissasi.',
   'relay.seesTitle': 'Mitä rele näkee',
+  'relay.seesLead': 'Rele välittää viestejä instanssiesi välillä, kun ne eivät tavoita toisiaan suoraan. Viestit on salattu päästä päähän, joten rele näkee vain kirjekuoren.',
+  'relay.setupTitle': 'Käyttöönotto',
   'relay.diagramYourNetwork': 'Oma verkko',
   'relay.diagramOtherNetwork': 'Toinen verkko',
   'relay.pic.relay': 'Kaksi instanssia eri verkoissa puhuu releen kautta. Avaimet ovat vain näillä kahdella instanssilla.',

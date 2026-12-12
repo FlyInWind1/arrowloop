@@ -2604,6 +2604,8 @@ const lt: Translations = {
   'relay.e2e': 'Kiekviename kelyje viskas užšifruota ištisai. Kas bevaldytų relę, projektas ar tu, nieko iš to negali perskaityti.',
   'relay.e2eTip': 'Raktas kilęs iš dvylikos žodžių ir lieka tavo egzemplioriuose.',
   'relay.seesTitle': 'Ką mato relė',
+  'relay.seesLead': 'Relay perduoda žinutes tarp tavo egzempliorių, kai jie negali tiesiogiai pasiekti vienas kito. Žinutės užšifruotos ištisai, todėl relay mato tik voką.',
+  'relay.setupTitle': 'Sąranka',
   'relay.diagramYourNetwork': 'Tavo tinklas',
   'relay.diagramOtherNetwork': 'Kitas tinklas',
   'relay.pic.relay': 'Du egzemplioriai skirtinguose tinkluose kalbasi per relę. Raktus turi tik tie du egzemplioriai.',

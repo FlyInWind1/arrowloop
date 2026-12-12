@@ -2604,6 +2604,8 @@ const pl: Translations = {
   'relay.e2e': 'Na każdej trasie wszystko jest szyfrowane end-to-end. Kto by nie prowadził przekaźnika, projekt czy ty, nic z tego nie odczyta.',
   'relay.e2eTip': 'Klucz powstaje z dwunastu słów i zostaje na twoich instancjach.',
   'relay.seesTitle': 'Co widzi przekaźnik',
+  'relay.seesLead': 'Relay przekazuje wiadomości między twoimi instancjami, gdy nie mogą połączyć się bezpośrednio. Są szyfrowane end-to-end, więc relay widzi tylko kopertę.',
+  'relay.setupTitle': 'Konfiguracja',
   'relay.diagramYourNetwork': 'Twoja sieć',
   'relay.diagramOtherNetwork': 'Inna sieć',
   'relay.pic.relay': 'Dwie instancje w różnych sieciach rozmawiają przez przekaźnik. Klucze mają tylko te dwie instancje.',

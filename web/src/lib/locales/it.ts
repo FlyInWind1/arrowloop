@@ -2604,6 +2604,8 @@ const it: Translations = {
   'relay.e2e': 'Su ogni percorso tutto è cifrato end-to-end. Chiunque gestisca il relay, il progetto o tu, non può leggere nulla di esso.',
   'relay.e2eTip': 'La chiave viene dalle dodici parole e resta sulle tue istanze.',
   'relay.seesTitle': 'Cosa vede il relay',
+  'relay.seesLead': 'Il relay passa i messaggi tra le tue istanze quando non riescono a raggiungersi direttamente. Sono cifrati end-to-end, quindi il relay ne vede solo la busta.',
+  'relay.setupTitle': 'Configurazione',
   'relay.diagramYourNetwork': 'La tua rete',
   'relay.diagramOtherNetwork': 'Altra rete',
   'relay.pic.relay': 'Due istanze in reti diverse parlano tramite il relay. Solo le due istanze hanno le chiavi.',

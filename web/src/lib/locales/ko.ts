@@ -2604,6 +2604,8 @@ const ko: Translations = {
   'relay.e2e': '모든 경로에서 모든 것이 종단 간 암호화됩니다. 릴레이를 운영하는 주체가 프로젝트든 사용자 본인이든, 그 내용을 읽을 수 없습니다.',
   'relay.e2eTip': '키는 12개의 단어에서 만들어지며 인스턴스에만 남아 있습니다.',
   'relay.seesTitle': '릴레이가 보는 것',
+  'relay.seesLead': '릴레이는 인스턴스끼리 직접 연결할 수 없을 때 메시지를 전달합니다. 메시지는 종단 간 암호화되어 있어 릴레이는 봉투만 볼 수 있습니다.',
+  'relay.setupTitle': '설정',
   'relay.diagramYourNetwork': '내 네트워크',
   'relay.diagramOtherNetwork': '다른 네트워크',
   'relay.pic.relay': '서로 다른 네트워크의 두 인스턴스가 릴레이를 거쳐 통신합니다. 키는 두 인스턴스에만 있습니다.',

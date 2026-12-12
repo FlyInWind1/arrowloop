@@ -2604,6 +2604,8 @@ const sk: Translations = {
   'relay.e2e': 'Na každej trase je všetko šifrované od konca ku koncu. Kto relé prevádzkuje, projekt alebo ty, nič z toho nemôže čítať.',
   'relay.e2eTip': 'Kľúč vzniká z dvanástich slov a zostáva na tvojich inštanciách.',
   'relay.seesTitle': 'Čo vidí relé',
+  'relay.seesLead': 'Relay odovzdáva správy medzi tvojimi inštanciami, keď sa nemôžu spojiť priamo. Sú šifrované od konca ku koncu, takže relay vidí len obálku.',
+  'relay.setupTitle': 'Nastavenie',
   'relay.diagramYourNetwork': 'Tvoja sieť',
   'relay.diagramOtherNetwork': 'Iná sieť',
   'relay.pic.relay': 'Dve inštancie v rôznych sieťach spolu komunikujú cez relé. Kľúče majú len obe inštancie.',

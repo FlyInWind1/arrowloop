@@ -2604,6 +2604,8 @@ const sv: Translations = {
   'relay.e2e': 'På varje väg är allt totalsträckskrypterat. Den som driver reläet, projektet eller du, kan inte läsa något av det.',
   'relay.e2eTip': 'Nyckeln kommer från de tolv orden och stannar på dina instanser.',
   'relay.seesTitle': 'Vad reläet ser',
+  'relay.seesLead': 'Reläet skickar meddelanden vidare mellan dina instanser när de inte når varandra direkt. De är totalsträckskrypterade, så reläet ser bara kuvertet.',
+  'relay.setupTitle': 'Konfiguration',
   'relay.diagramYourNetwork': 'Ditt nätverk',
   'relay.diagramOtherNetwork': 'Annat nätverk',
   'relay.pic.relay': 'Två instanser i olika nätverk pratar via reläet. Bara de två instanserna har nycklarna.',
