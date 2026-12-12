@@ -157,6 +157,14 @@ describe('the jobs page', () => {
     expect(within(row('photos')).getByText(wait)).toBeTruthy()
     expect(within(row('music')).queryByText(/older than/)).toBeNull()
   })
+
+  it('says on the card how long until the next run', async () => {
+    const next = new Date(Date.now() + 150 * 60_000).toISOString()
+    page({ jobs: [job('photos', { schedule: '@every 6h', nextRun: next }), job('music', { schedule: '@every 6h', nextRun: next, disabled: true })] })
+    await screen.findAllByTestId('job-row')
+    expect(within(row('photos')).getByText(/next run .*\(in 2\.5 h\)/)).toBeTruthy()
+    expect(within(row('music')).queryByText(/in 2\.5 h/)).toBeNull()
+  })
 })
 
 const shownOrder = () => screen.getAllByTestId('job-row').map((r) => r.getAttribute('data-job'))

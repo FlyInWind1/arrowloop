@@ -15,7 +15,7 @@ import {
 import { api, type Config, type Job, type OtherInstance, type Remote, type Run } from "../api";
 import { CardMenu, type CardAction, type CardEntry } from "../CardMenu";
 import { jobMenu } from "../jobMenu";
-import { clock } from "../clock";
+import { clock, dayClock } from "../clock";
 import { GLYPH, Glyph } from "../glyphs";
 import { markForSide } from "../jobMark";
 import { groupFindings, shortLine, type Finding } from "../../../web/src/lib/anomalies";
@@ -27,6 +27,7 @@ import { jobStatus, type JobStatus } from "../../../web/src/lib/jobList";
 import { arrange, arrangedItems, headingOf, itemState, moveGroup, rowId, type JobGroup } from "../../../web/src/lib/jobGroups";
 import { colorsInUse, filtering, listShown, NO_FILTER, type Facts } from "../../../web/src/lib/jobListView";
 import { byJobOrder, stepJob } from "../../../web/src/lib/jobOrder";
+import { nextRunLine } from "../../../web/src/lib/timeLeft";
 import { mayRun, mayRunAll } from "../fileAccess";
 import { barFit, jobsBar, type BarButton } from "../jobsBar";
 import { useT, type T } from "../i18n";
@@ -855,6 +856,7 @@ function JobCard({
   const hue = own ?? rowHue;
   const { p } = useTheme();
   const { wide } = useFrame();
+  const next = nextRunLine(job, (at) => dayClock(at, lang, t), t, lang);
 
   const joins = (
     <>
@@ -869,6 +871,8 @@ function JobCard({
         <WayGlyph way={wayOf(job.direction)} color={p.textSub} flowing={job.running} />
       </View>
       <SideRow path={job.right} mark={rightMark} />
+      <Caption>{t("jobs.runs", { cadence: describeCadence(readCadence(job.schedule, job.watch), t) })}</Caption>
+      {next ? <Caption>{next}</Caption> : null}
       {job.minAgeDays ? <Caption>{t("jobs.fact.minAge", { days: job.minAgeDays })}</Caption> : null}
 
       {/* What the engine found, as one line that leads to the Anomalies

@@ -44,6 +44,7 @@ import { usePlaces } from '../lib/places'
 import { navigate } from '../lib/router'
 import { remoteJobPath } from '../lib/routes'
 import { useStartStop } from '../lib/startStop'
+import { nextRunLine } from '../lib/timeLeft'
 import { useToast } from '../lib/toast'
 
 /**
@@ -572,6 +573,7 @@ function JobCard({ job, hueIndex, own, held, note, conflict, event, onAnswered, 
   const { drives } = usePlaces()
   const status = jobStatus(job, { held: !!held, conflict, notes: !!note })
   const cadence = readCadence(job.schedule ?? '', !!job.watch)
+  const next = nextRunLine(job, (at) => dayTime(at, locale, (p) => t('list.when', p)), t, locale)
 
   return (
     <li
@@ -607,9 +609,7 @@ function JobCard({ job, hueIndex, own, held, note, conflict, event, onAnswered, 
                 <span data-new={cadence.kind === 'none' ? 'manual-name' : undefined}>
                   {t('jobs.runs', { cadence: describeCadence(cadence, t) })}
                 </span>
-                {job.nextRun && !job.disabled && (
-                  <span>{t('jobs.fact.next', { when: dayTime(job.nextRun, locale, (p) => t('list.when', p)) })}</span>
-                )}
+                {next && <span>{next}</span>}
                 {job.minAgeDays ? <span>{t('jobs.fact.minAge', { days: job.minAgeDays })}</span> : null}
               </span>
               {status === 'failed' && <FailedBecause run={job.recent[0]} job={job} />}
