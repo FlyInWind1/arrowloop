@@ -1,7 +1,7 @@
 // What only the desktop app has: the small window at the tray icon, the pause
 // the tray keeps, and the tray's words. Mirrors internal/web/window.go.
 
-import { useEffect } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 
 import type { Translate } from './i18n'
 import { at } from './base'
@@ -109,6 +109,98 @@ export function onUpdateReady(callback: (version: string) => void): () => void {
   return listen(UPDATE_READY_EVENT, (data) => callback(String(data)))
 }
 
+/** The sizes the desktop interface can take, the steps a browser zooms in; ZoomSteps in internal/deskset/zoom.go. */
+export const ZOOM_STEPS = [0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3] as const
+
+/** The size the desktop app has set some other way, such as from the Mac's View menu; zoomEvent in desktop/zoom.go. */
+const ZOOM_EVENT = 'arrowloop:zoom'
+
+/** How far the wheel turns, in pixels, for one step: a notch of most mice. */
+const WHEEL_STEP = 100
+
+/** Returns the step `by` places from the one nearest `zoom`, held at either end. */
+export function stepZoom(zoom: number, by: number): number {
+  const distance = (step: number) => Math.abs(step - zoom)
+  const nearest = ZOOM_STEPS.reduce((best, step, i) => (distance(step) < distance(ZOOM_STEPS[best]!) ? i : best), 0)
+  return ZOOM_STEPS[Math.max(0, Math.min(ZOOM_STEPS.length - 1, nearest + by))]!
+}
+
+let zoom = 1
+const zoomWatchers = new Set<() => void>()
+
+function showZoom(next: number) {
+  if (next === zoom) return
+  zoom = next
+  for (const watcher of zoomWatchers) watcher()
+}
+
+/** The size of the desktop interface, 1 being its own. */
+export function interfaceZoom(): number {
+  return zoom
+}
+
+/** Follows the size of the desktop interface, however it changes. */
+export function useInterfaceZoom(): number {
+  return useSyncExternalStore((changed) => {
+    zoomWatchers.add(changed)
+    return () => zoomWatchers.delete(changed)
+  }, interfaceZoom)
+}
+
+/**
+ * Asks the desktop app to show its interface at `next`. The page counts from
+ * the new size at once, so a second quick press steps on from there.
+ */
+export async function setInterfaceZoom(next: number): Promise<void> {
+  const was = zoom
+  showZoom(next)
+  try {
+    showZoom((await send<{ zoom: number }>('/api/window/zoom', 'PUT', { zoom: next })).zoom)
+  } catch (e) {
+    showZoom(was)
+    throw e
+  }
+}
+
+/**
+ * Lets Ctrl with Plus, Minus, 0 or the mouse wheel size the desktop main
+ * window, and follows the size the app keeps. Command counts as Ctrl, as on a
+ * Mac it does.
+ */
+export function followZoom(): () => void {
+  const quietly = (next: number) => void setInterfaceZoom(next).catch(() => {})
+  void send<{ zoom?: number }>('/api/window', 'GET')
+    .then((w) => typeof w.zoom === 'number' && showZoom(w.zoom))
+    .catch(() => {})
+  const unlisten = listen(ZOOM_EVENT, (data) => typeof data === 'number' && showZoom(data))
+
+  const key = (e: KeyboardEvent) => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return
+    const by = { '+': 1, '=': 1, '-': -1, '0': 0 }[e.key]
+    if (by === undefined) return
+    e.preventDefault()
+    quietly(by === 0 ? 1 : stepZoom(zoom, by))
+  }
+  // A touchpad sends a stream of small turns where a mouse sends one per notch.
+  let turned = 0
+  const wheel = (e: WheelEvent) => {
+    if (!e.ctrlKey) return
+    e.preventDefault()
+    turned += e.deltaMode === WheelEvent.DOM_DELTA_PIXEL ? e.deltaY : Math.sign(e.deltaY) * WHEEL_STEP
+    if (Math.abs(turned) < WHEEL_STEP) return
+    const by = turned < 0 ? 1 : -1
+    turned = 0
+    quietly(stepZoom(zoom, by))
+  }
+  window.addEventListener('keydown', key)
+  window.addEventListener('wheel', wheel, { passive: false })
+  return () => {
+    unlisten()
+    window.removeEventListener('keydown', key)
+    window.removeEventListener('wheel', wheel)
+  }
+}
+
 /** Where the window keeps, for its session, that the window manager draws its title bar. */
 const SYSTEM_FRAME_KEY = 'arrowloop:system-frame'
 
@@ -168,7 +260,7 @@ export const frame = {
   drag: () => (window as unknown as WailsHost)._wails?.invoke?.('wails:drag'),
 }
 
-/** How close to its edge, in CSS pixels, a press resizes the window. */
+/** How close to its edge, in CSS pixels at the interface's own size, a press resizes the window. */
 const EDGE = 6
 
 const EDGE_CURSOR: Record<string, string> = {
@@ -182,9 +274,9 @@ const EDGE_CURSOR: Record<string, string> = {
   se: 'nwse-resize',
 }
 
-export function edgeAt(x: number, y: number, width: number, height: number): string {
-  const v = y < EDGE ? 'n' : y >= height - EDGE ? 's' : ''
-  const h = x < EDGE ? 'w' : x >= width - EDGE ? 'e' : ''
+export function edgeAt(x: number, y: number, width: number, height: number, band = EDGE): string {
+  const v = y < band ? 'n' : y >= height - band ? 's' : ''
+  const h = x < band ? 'w' : x >= width - band ? 'e' : ''
   return v + h
 }
 
@@ -197,7 +289,8 @@ export function resizeFromEdges(): () => void {
   const host = window as unknown as WailsHost
   let edge = ''
   const move = (e: PointerEvent) => {
-    const next = edgeAt(e.clientX, e.clientY, window.innerWidth, window.innerHeight)
+    // The page's pixels grow and shrink with the zoom, the edge on screen does not.
+    const next = edgeAt(e.clientX, e.clientY, window.innerWidth, window.innerHeight, EDGE / zoom)
     if (next === edge) return
     edge = next
     document.body.style.cursor = edge ? EDGE_CURSOR[edge]! : ''

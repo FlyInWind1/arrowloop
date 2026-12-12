@@ -109,6 +109,14 @@ describe('the accent row', () => {
   })
 })
 
+// A browser has a zoom of its own, which the page leaves to it.
+describe('the interface size', () => {
+  it('is left out in a browser', () => {
+    render(<LookPage {...props()} />)
+    expect(screen.queryByRole('combobox', { name: 'Interface size' })).toBeNull()
+  })
+})
+
 describe('the ground tone', () => {
   it('follows the accent until a colour is picked', () => {
     render(<LookPage {...props()} />)

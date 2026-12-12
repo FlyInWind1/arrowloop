@@ -69,6 +69,7 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
       title: 'look.appearance',
       rows: [
         { key: 'look.language' },
+        { key: 'look.zoom', hint: 'look.zoomHint' },
         { key: 'look.design' },
         { key: 'look.corners', hint: 'look.cornersHint' },
         { key: 'look.layout', hint: 'look.layoutHint' },

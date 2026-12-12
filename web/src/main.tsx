@@ -7,6 +7,7 @@ import { Gate } from './App'
 import { WindowFrame } from './components/WindowFrame'
 import { armShapeTransitions } from './lib/animate'
 import { applyCachedAppearance, takePageHue } from './lib/appearance'
+import { followZoom, inDesktopWindow, isActivityView } from './lib/desk'
 import { applyStoredLabelModes, BOTTOM_BAR_AXIS } from './lib/controls'
 import { applyDisco } from './lib/disco'
 import { getDisco } from './lib/discoSetting'
@@ -39,6 +40,8 @@ paintTheme(storedTheme())
 // For the wand swatch and for an accent set to the system's colour. The core
 // remembers the last colour, so the first frame does not wait for this.
 watchSystemAccent()
+// A browser zooms by itself, so only the desktop main window takes the keys.
+if (inDesktopWindow() && !isActivityView()) followZoom()
 
 // Registered once rather than passed at every call site, so a button in
 // glyph-only mode has a mark to draw even where nobody handed it one. The

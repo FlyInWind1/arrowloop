@@ -46,6 +46,7 @@ import { wipeColours } from '../../lib/animate'
 import { ACCENTS, leafTap, LIGHT_LEVELS, RAINBOW, stoneTap, TONE_STRENGTHS, type Layout, type Light, type RainbowState, type Shape, type ToneStrength } from '../../lib/appearance'
 import { BOTTOM_BAR_AXIS, CONTROL_AXES, LABEL_MODES, type LabelAxis, type LabelMode } from '../../lib/controls'
 import { discoTap } from '../../lib/disco'
+import { inDesktopWindow, isActivityView, setInterfaceZoom, useInterfaceZoom, ZOOM_STEPS } from '../../lib/desk'
 import { Button } from '../../lib/glimstone/Button'
 import { Card } from '../../lib/glimstone/Card'
 import { InfoBubble } from '../../lib/glimstone/InfoBubble'
@@ -251,6 +252,7 @@ export function LookPage({
             />
           </div>
         </SettingsRow>
+        <ZoomRow lang={lang} />
 
         <SettingsRow label={t('look.design')}>
           <Selector<ThemeChoice>
@@ -556,6 +558,31 @@ export function LookPage({
         )}
       </Card>
     </Stack>
+  )
+}
+
+/**
+ * The size of the desktop app's interface, which Ctrl with Plus, Minus or 0
+ * changes too. A browser has a zoom of its own and leaves the row out.
+ */
+function ZoomRow({ lang }: { lang: string }) {
+  const { t } = useT()
+  const zoom = useInterfaceZoom()
+  if (!inDesktopWindow() || isActivityView()) return null
+  const percent = new Intl.NumberFormat(lang, { style: 'percent' })
+  return (
+    <div data-new="interface-zoom">
+      <SettingsRow label={t('look.zoom')} hint={t('look.zoomHint')}>
+        <div className="w-32 max-w-full">
+          <Choice
+            value={String(zoom)}
+            onChange={(next) => void setInterfaceZoom(Number(next)).catch(() => {})}
+            label={t('look.zoom')}
+            options={ZOOM_STEPS.map((step) => ({ value: String(step), label: percent.format(step) }))}
+          />
+        </div>
+      </SettingsRow>
+    </div>
   )
 }
 
