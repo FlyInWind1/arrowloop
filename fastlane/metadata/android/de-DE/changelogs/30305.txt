@@ -1,1 +1,1 @@
-Wer die App während eines Laufs wieder öffnet, sieht Balken und Zählerstand sofort, auch mitten in einer großen Datei.
+Wer die App während eines Laufs wieder öffnet, sieht Balken und Zählerstand sofort, auch mitten in einer großen Datei. Verlängert ein Anbieter die Anmeldung eines Ziels nicht, steht sein eigener Grund unter der Meldung.

@@ -264,13 +264,13 @@ func TestAnOAuthSignInTheProviderWillNotRenewIsNamed(t *testing.T) {
 	const root = `couldn't find root directory ID: Get "https://www.googleapis.com/drive/v3/files/root?alt=json&fields=id&prettyPrint=false&supportsAllDrives=true": `
 	cases := map[string]failure.Failure{
 		root + `couldn't fetch token: invalid_client: if you're using your own client id/secret, make sure they're properly set up following the docs`: {
-			Code: failure.SignInNotRenewed,
+			Code: failure.SignInNotRenewed, Params: map[string]string{"output": "invalid_client"},
 		},
 		`right side "gdrive:Photos": ` + root + `couldn't fetch token: invalid_grant: maybe token expired? - try refreshing with "rclone config reconnect gdrive:"`: {
-			Code: failure.SignInNotRenewed, Params: map[string]string{"side": "right"},
+			Code: failure.SignInNotRenewed, Params: map[string]string{"side": "right", "output": "invalid_grant"},
 		},
 		root + `couldn't fetch token: unauthorized_client: if you're using your own client id/secret, make sure they're properly set up following the docs`: {
-			Code: failure.SignInNotRenewed,
+			Code: failure.SignInNotRenewed, Params: map[string]string{"output": "unauthorized_client"},
 		},
 		`token expired and there's no refresh token - manually refresh with "rclone config reconnect gdrive:"`: {
 			Code: failure.SignInNotRenewed,

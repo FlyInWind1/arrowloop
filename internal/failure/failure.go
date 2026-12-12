@@ -95,6 +95,11 @@ var (
 	relay  = regexp.MustCompile(`(?:^|: )the relay has carried all it allows for this group today or for everyone this month`)
 )
 
+// refused is the provider's own code for a renewal it refused, as rclone's
+// lib/oauthutil keeps it. It tells a client the provider does not know from a
+// token made with another client, which the sentence alone cannot.
+var refused = regexp.MustCompile(`couldn't fetch token: ([a-z_]+): `)
+
 // fileOp finds the path in Go's error for a file operation.
 const fileOp = `(?:^|: )(?:open|stat|lstat|opendir|readdirent|mkdir|CreateFile|GetFileAttributesEx|FindFirstFile) (.+?): `
 
@@ -278,6 +283,12 @@ func of(text string, err error) *Failure {
 				params = map[string]string{}
 			}
 			params["path"] = strings.TrimPrefix(path, `\\?\`)
+		}
+		if m := refused.FindStringSubmatch(text); r.code == SignInNotRenewed && m != nil {
+			if params == nil {
+				params = map[string]string{}
+			}
+			params["output"] = m[1]
 		}
 		return &Failure{Code: r.code, Params: params}
 	}
