@@ -14,7 +14,7 @@ import { Glyph } from "../glyphs";
 import { useT, type TranslationKey } from "../i18n";
 import type { MoreStack, Nav } from "../nav";
 import { useEngineStream } from "../useEngine";
-import { FORMS, kindName, modeOf, pairStage, refusalText, relayForm, seenAt, type PairStage, type RelayForm } from "../pairing";
+import { kindName, pairStage, refusalText, seenAt, type PairStage } from "../pairing";
 import { checkPhrase, PHRASE_WORDS } from "../phraseWords";
 import { usageLine } from "../../../web/src/lib/relayUsage";
 import {
@@ -1123,16 +1123,8 @@ function InstanceCard({
 
 const CLOUD = "M5.4 16.5h9.2a3.9 3.9 0 0 0 .6-7.8A5.4 5.4 0 0 0 4.9 7.3a4.6 4.6 0 0 0 .5 9.2z";
 
-/** A relay route as a filled glyph, as the web's selector draws it; an instance keeps its line glyph. */
-function RouteMark({ mode, ink }: { mode: RelayForm; ink: string }) {
-  if (mode === "instance") {
-    return (
-      <Svg width={18} height={18} viewBox="0 0 20 20" fill="none" stroke={ink} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
-        <Path d="M5.3 9h9.4a1.8 1.8 0 0 1 1.8 1.8v4.4a1.8 1.8 0 0 1-1.8 1.8H5.3a1.8 1.8 0 0 1-1.8-1.8v-4.4A1.8 1.8 0 0 1 5.3 9z" />
-        <Path d="M6.5 13h.01M7 5.8a4.4 4.4 0 0 1 6 0M4.8 3.6a7.6 7.6 0 0 1 10.4 0" />
-      </Svg>
-    );
-  }
+/** A relay route as a filled glyph, as the web's selector draws it. */
+function RouteMark({ mode, ink }: { mode: RelayMode; ink: string }) {
   if (mode === "own") {
     return (
       <Svg width={18} height={18} viewBox="0 0 20 20" fill={ink}>
@@ -1148,27 +1140,22 @@ function RouteMark({ mode, ink }: { mode: RelayForm; ink: string }) {
   );
 }
 
-const COPY: Record<RelayForm, { name: TranslationKey; sentence: TranslationKey; need: TranslationKey }> = {
+const MODES: RelayMode[] = ["project", "own", "off"];
+
+const COPY: Record<RelayMode, { name: TranslationKey; sentence: TranslationKey; need: TranslationKey }> = {
   project: { name: "relay.project", sentence: "relay.projectSentence", need: "relay.projectNeed" },
   own: { name: "relay.own", sentence: "relay.ownSentence", need: "relay.ownNeed" },
-  instance: { name: "relay.instanceName", sentence: "relay.instanceSub", need: "relay.instanceNeed" },
   off: { name: "relay.off", sentence: "relay.offSentence", need: "relay.offNeed" },
-};
-
-const EXAMPLE: Partial<Record<RelayForm, string>> = {
-  own: "wss://relay.example.org",
-  instance: "https://arrowloop.example.org/relay/connect",
 };
 
 // The relay key of an address without TLS crosses the network in the clear.
 const PLAINTEXT_RELAY = /^(ws|http):\/\//i;
 
 /**
- * Which relay carries the group: the project's, one of the owner's own, an
- * ArrowLoop of the group that serves one, or none. A phone is reached by
- * nobody, so it never serves the relay itself; it dials the instance that
- * does. Each route says in one sentence what it is and what it needs. Every
- * control saves on its own.
+ * Which relay carries the group: the project's, one of the owner's own, or
+ * none. A phone is reached by nobody, so it never serves the relay itself,
+ * and the engine follows an instance of the group that does. Each route says
+ * in one sentence what it is and what it needs. Every control saves on its own.
  */
 function RelayCard({
   group,
@@ -1186,8 +1173,6 @@ function RelayCard({
   const { t, lang } = useT();
   const { p, corners } = useTheme();
   const [mode, setMode] = useState<RelayMode>(relay.mode);
-  // Which of the two own routes was picked here; the engine stores one mode for both.
-  const [picked, setPicked] = useState<"own" | "instance" | null>(null);
   const [address, setAddress] = useState(relay.relayUrl);
   const [refusal, setRefusal] = useState<string | null>(null);
   const typing = useRef(false);
@@ -1202,16 +1187,12 @@ function RelayCard({
   useEffect(() => setMode(relay.mode), [relay.mode]);
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const form: RelayForm = mode !== "own" ? mode : (picked ?? relayForm({ ...relay, mode, relayUrl: address }));
-
-  function pick(next: RelayForm) {
-    setPicked(next === "own" || next === "instance" ? next : null);
-    const stored = modeOf(next);
-    if (stored === mode) return;
+  function pick(next: RelayMode) {
+    if (next === mode) return;
     const before = mode;
-    setMode(stored);
+    setMode(next);
     setRefusal(null);
-    api.saveRelay({ mode: stored }).then(onRelay, (e: unknown) => {
+    api.saveRelay({ mode: next }).then(onRelay, (e: unknown) => {
       setMode(before);
       setRefusal(refusalText(t, e));
     });
@@ -1235,7 +1216,7 @@ function RelayCard({
 
   // React Native's URL has no `host`, so the scheme and the path are cut off by hand.
   const host = relay.projectRelayUrl.replace(/^[a-z][a-z0-9+.-]*:\/\//i, "").split("/")[0] ?? "";
-  const copy = COPY[form];
+  const copy = COPY[mode];
   const state: { label: string; tone: Tone } =
     mode === "off"
       ? { label: t("relay.off"), tone: "neutral" }
@@ -1250,14 +1231,14 @@ function RelayCard({
 
   return (
     <Section title={t("relay.title")} hint={t("relay.hint")} hue={6}>
-      <Choice<RelayForm>
+      <Choice<RelayMode>
         hue={0}
-        options={FORMS.map((m) => ({
+        options={MODES.map((m) => ({
           value: m,
           label: t(COPY[m].name),
           mark: (ink: string) => <RouteMark mode={m} ink={ink} />,
         }))}
-        value={form}
+        value={mode}
         onChange={pick}
       />
       <View style={[styles.line, styles.end]}>
@@ -1266,14 +1247,14 @@ function RelayCard({
       <Body>{mode === "project" ? t(copy.sentence, { host }) : t(copy.sentence)}</Body>
       {/* The project relay's own limits, which an own relay still dialled
           through the project's must not show as its own. */}
-      {form === "project" ? <Body>{t("relay.projectLimit")}</Body> : null}
-      {form === "project" && relay.usage ? <Body muted>{usageLine(relay.usage, t, lang)}</Body> : null}
+      {mode === "project" ? <Body>{t("relay.projectLimit")}</Body> : null}
+      {mode === "project" && relay.usage ? <Body muted>{usageLine(relay.usage, t, lang)}</Body> : null}
       <Body>
         <Text style={[styles.strong, { color: p.text }]}>{t("relay.needLabel")} </Text>
         {t(copy.need)}
       </Body>
-      {form === "own" || form === "instance" ? (
-        <Field label={t("relay.address")} value={address} onChange={type} placeholder={EXAMPLE[form]} />
+      {mode === "own" ? (
+        <Field label={t("relay.address")} value={address} onChange={type} placeholder="wss://relay.example.org" />
       ) : null}
       {PLAINTEXT_RELAY.test(address.trim()) && mode === "own" ? (
         <View accessibilityRole="alert" style={[styles.note, { backgroundColor: softOn(p.warnInk), ...corners.control }]}>
