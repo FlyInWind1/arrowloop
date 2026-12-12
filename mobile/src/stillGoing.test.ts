@@ -22,6 +22,6 @@ test("nothing running leaves nothing heard", () => {
 test("the progress bars keep what they heard when the stream reopens, dropping only runs that ended", () => {
   const progress = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "progress.tsx"), "utf8");
   const reopened = /\}, \(\) => \{([\s\S]*?)\n  \}\);/.exec(progress)?.[1] ?? "";
-  assert.match(reopened, /heard\.current = stillGoing\(heard\.current,/);
+  assert.match(reopened, /stillGoing\(heard\.current,/);
   assert.doesNotMatch(reopened, /heard\.current = \{\}/);
 });

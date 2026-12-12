@@ -59,6 +59,7 @@ export type { Reason } from './i18n'
 import type { Reason } from './i18n'
 import { inDesktopWindow, watchDesktop } from './desk'
 import type { FortressInfo, FortressLeft, FortressPermission, MemberStatus } from './fortress'
+import type { Working } from './working'
 import { at } from './base'
 import { learnTargets } from './targetLabels'
 
@@ -922,6 +923,8 @@ export type HistoryShow = 'all' | 'changed' | 'failed'
 
 export const api = {
   jobs: () => request<Job[]>('/api/jobs'),
+  /** The runs under way with how far each has got, for a page that opened during one. */
+  working: () => request<Working[]>('/api/working'),
   /** Aborting the signal stops the preview, unless another screen waits for it too. */
   plan: (name: string, signal?: AbortSignal) => request<Plan>(`/api/jobs/${encodeURIComponent(name)}/plan`, { signal }),
   /**

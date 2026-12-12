@@ -79,6 +79,12 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="3.3.5" date="2026-12-12">
+      <description>
+        <p>The progress bar shows right away when the app opens while a run is under way, even during one large file.</p>
+      </description>
+      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.3.5</url>
+    </release>
     <release version="3.3.4" date="2026-12-12">
       <description>
         <p>Job cards show the next run and the time left until it, in the Android app too. A file whose upload to a paired device broke off is sent again in the same run, and a paired device busy with other uploads gets a few seconds before the next try. A job whose run was cut short when ArrowLoop closed, as when Android ends a phone's wake-up, runs again at the next wake-up instead of waiting for its next turn. ArrowLoop's icon shows in the taskbar on X11 desktops such as XFCE.</p>
