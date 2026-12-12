@@ -1,0 +1,1 @@
+Reopening the app during a run shows the progress bar and file count right away, even in the middle of one large file.
