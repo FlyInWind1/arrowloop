@@ -81,7 +81,7 @@
   <releases>
     <release version="3.3.5" date="2026-12-12">
       <description>
-        <p>The progress bar shows right away when the app opens while a run is under way, even during one large file. When a provider will not renew a target's sign-in, its own reason shows under the message.</p>
+        <p>The progress bar shows right away when the app opens while a run is under way, even during one large file. When a provider will not renew a target's sign-in, its own reason shows under the message. The free relay is called ParleyPort.</p>
       </description>
       <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.3.5</url>
     </release>

@@ -1,1 +1,1 @@
-Reopening the app during a run shows the progress bar and file count right away, even in the middle of one large file. When a provider will not renew a target's sign-in, its own reason shows under the message.
+Reopening the app during a run shows the progress bar and file count right away, even in the middle of one large file. When a provider will not renew a target's sign-in, its own reason shows under the message. The free relay is called ParleyPort.

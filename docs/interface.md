@@ -660,9 +660,8 @@ relay, so they reach it there from anywhere. A call goes
 directly first and over the relay only when that fails, never both ways at
 once.
 
-Everywhere else the instances reach each other through a relay. **Project relay** is
-ParleyPort, which the project runs at `parleyport.halleluja.design`, free of
-charge. **Own relay** takes the address of one you run yourself, from the
+Everywhere else the instances reach each other through a relay. **ParleyPort** is
+the relay the project runs at `parleyport.halleluja.design`, free of charge. **Own relay** takes the address of one you run yourself, from the
 Unraid Community Apps or with Docker. **ArrowLoop instance** makes one of your
 instances the relay: switch on **Serve as relay** on the one that is reachable
 from outside, and it answers the others of your group at `/relay/connect` on
