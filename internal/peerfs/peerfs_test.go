@@ -472,6 +472,24 @@ func bridgeClosedUnderUpload() error {
 	return fmt.Errorf("%w directly at http://bridge: %w", group.ErrUnreachable, write)
 }
 
+// torn answers every upload the way a member does whose incoming stream broke
+// off on the way.
+type torn struct{ direct }
+
+func (torn) Upload(context.Context, string, string, io.Reader, int64) (int, []byte, error) {
+	return http.StatusInternalServerError, relay.RefusalBody("failed", group.ErrStreamBroken.Error()+": it ended after 0 of 6 bytes"), nil
+}
+
+func TestAnUploadThatArrivedBrokenIsTriedAgainInTheSameRun(t *testing.T) {
+	peerfs.Use(func() peerfs.Peer { return torn{direct: reached.(direct)} })
+	defer peerfs.Use(func() peerfs.Peer { return reached })
+	f := newFs(t, ":arrowloop-peer,member="+cellar+",share=docs:torn")
+	_, err := operations.Rcat(context.Background(), f, "photo.jpg", io.NopCloser(strings.NewReader("pixels")), time.Now(), nil)
+	if err == nil || !fserrors.IsRetryError(err) {
+		t.Errorf("%v is left for the next run, want it tried again in this one", err)
+	}
+}
+
 func TestABridgeClosedUnderAnUploadReadsAsALostConnection(t *testing.T) {
 	err := uploadThrough(t, bridgeClosedUnderUpload())
 	if f := failure.OfError(err); f == nil || f.Code != failure.Unreachable {

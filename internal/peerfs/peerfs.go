@@ -273,6 +273,10 @@ func refusal(status int, body []byte) error {
 		return fserrors.FatalError(ErrOlderPeer)
 	case busy(status):
 		return fserrors.RetryError(err)
+	case strings.HasPrefix(r.Error, group.ErrStreamBroken.Error()):
+		// The upload broke off on its way to the member, which kept nothing,
+		// so sending it again is safe.
+		return fserrors.RetryError(err)
 	case status == http.StatusForbidden:
 		return fserrors.NoRetryError(err)
 	}
