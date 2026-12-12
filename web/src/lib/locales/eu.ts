@@ -2615,6 +2615,7 @@ const eu: Translations = {
   'relay.serveAddress': 'Instantzia honen helbidea kanpotik',
   'relay.serveClients': 'Oraintxe konektatuta: {count}',
   'relay.usedToday': 'Gaur {used} erabilita, gehienez {daily}',
+  'relay.usedTodayOpen': 'Gaur {used} erabilita',
   'relay.instanceCert': 'Bitartekariak orduan /relay/connect helbidean funtzionatzen du, alderantzizko proxy eta ziurtagiri beraren atzean.',
   'relay.instanceCertTip': 'Ez du ziurtagiri propiorik behar. Zure instantzia kanpotik eskuragarri jartzen duen edozerk balio du bitartekariarentzat ere.',
   'relay.plaintextWarning': 'Helbide honek ez du TLSrik, beraz bitartekariaren gakoak testu arruntean zeharkatzen du sarea. Bidean dagoen edonork irakur dezake eta zure taldearekin bat egin bitartekarian. Ezin du irakurri zure instantziek elkarri bidaltzen diotena, baina ikusten du zein instantziak hitz egiten duten eta noiz. Erabili hau konfiantzazko sare batean bakarrik.',

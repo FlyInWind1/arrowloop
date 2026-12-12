@@ -2615,6 +2615,7 @@ const ro: Translations = {
   'relay.serveAddress': 'Adresa acestei instanțe din exterior',
   'relay.serveClients': 'Conectate acum: {count}',
   'relay.usedToday': 'Astăzi {used} din {daily}',
+  'relay.usedTodayOpen': 'Astăzi {used}',
   'relay.instanceCert': 'Releul rulează atunci la /relay/connect pe adresa ei, în spatele aceluiași proxy invers și certificat.',
   'relay.instanceCertTip': 'Nu are nevoie de propriul certificat. Ce face deja instanța ta accesibilă din exterior ajunge și pentru releu.',
   'relay.plaintextWarning': 'Această adresă nu are TLS, așa că cheia releului traversează rețeaua ca text simplu. Oricine de pe traseu o poate citi și se poate alătura grupului tău pe releu. Nu poate citi ce își trimit instanțele tale, dar vede ce instanțe comunică și când. Folosește asta doar într-o rețea în care ai încredere.',

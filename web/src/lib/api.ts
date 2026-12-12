@@ -875,7 +875,7 @@ export type RelayConfig = {
   serveClients: number
   /** False on a phone and in the desktop app, which nobody else reaches. */
   canServe: boolean
-  /** What the relay carried for the group today, missing when it names no daily limit. */
+  /** What the relay carried for the group today, missing until it says so. A daily of 0 means no limit. */
   usage?: RelayUsage
 }
 

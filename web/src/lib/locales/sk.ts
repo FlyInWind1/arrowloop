@@ -2615,6 +2615,7 @@ const sk: Translations = {
   'relay.serveAddress': 'Adresa tejto inštancie zvonku',
   'relay.serveClients': 'Práve pripojené: {count}',
   'relay.usedToday': 'Dnes {used} z {daily}',
+  'relay.usedTodayOpen': 'Dnes {used}',
   'relay.instanceCert': 'Relé potom beží na /relay/connect na jej adrese, za rovnakým reverzným proxy a certifikátom.',
   'relay.instanceCertTip': 'Nepotrebuje vlastný certifikát. To, čo už robí tvoju inštanciu dostupnou zvonku, postačí aj pre relé.',
   'relay.plaintextWarning': 'Táto adresa nemá TLS, takže kľúč relé prechádza sieťou ako obyčajný text. Ktokoľvek po ceste ho môže prečítať a pripojiť sa k tvojej skupine na relé. Neprečíta, čo si tvoje inštancie posielajú, ale uvidí, ktoré inštancie spolu komunikujú a kedy. Používaj to len v sieti, ktorej dôveruješ.',

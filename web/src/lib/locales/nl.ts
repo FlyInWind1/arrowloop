@@ -2615,6 +2615,7 @@ const nl: Translations = {
   'relay.serveAddress': 'Adres van deze instantie van buitenaf',
   'relay.serveClients': 'Nu verbonden: {count}',
   'relay.usedToday': 'Vandaag {used} van {daily}',
+  'relay.usedTodayOpen': 'Vandaag {used}',
   'relay.instanceCert': 'De relay draait dan op /relay/connect op zijn adres, achter dezelfde reverse proxy en hetzelfde certificaat.',
   'relay.instanceCertTip': 'Hij heeft geen eigen certificaat nodig. Wat je instantie al van buitenaf bereikbaar maakt, is ook genoeg voor de relay.',
   'relay.plaintextWarning': 'Dit adres heeft geen TLS, dus de relaysleutel gaat als platte tekst over het netwerk. Iedereen onderweg kan hem lezen en daarmee lid worden van je groep op de relay. Wat je instanties elkaar sturen, kan die niet lezen, maar wel welke instanties wanneer met elkaar praten. Gebruik dit alleen op een netwerk dat je vertrouwt.',

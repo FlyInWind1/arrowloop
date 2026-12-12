@@ -2615,6 +2615,7 @@ const et: Translations = {
   'relay.serveAddress': 'Selle eksemplari aadress väljastpoolt',
   'relay.serveClients': 'Praegu ühendatud: {count}',
   'relay.usedToday': 'Täna kasutatud {used}, lubatud {daily}',
+  'relay.usedTodayOpen': 'Täna kasutatud {used}',
   'relay.instanceCert': 'Edastaja töötab siis aadressil /relay/connect selle aadressil, sama pöördproksi ja sertifikaadi taga.',
   'relay.instanceCertTip': 'Sellel pole vaja enda sertifikaati. Mis iganes teeb su eksemplari väljastpoolt kättesaadavaks, piisab ka edastajale.',
   'relay.plaintextWarning': 'Sellel aadressil pole TLS-i, seega liigub edastaja võti võrgus lihttekstina. Igaüks teel saab seda lugeda ja edastajas sinu grupiga liituda. Ta ei saa lugeda, mida su eksemplarid üksteisele saadavad, kuid näeb, millised eksemplarid omavahel suhtlevad ja millal. Kasuta seda ainult võrgus, mida usaldad.',

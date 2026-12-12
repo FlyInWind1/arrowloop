@@ -2615,6 +2615,7 @@ const is: Translations = {
   'relay.serveAddress': 'Vistfang þessa tilviks utan frá',
   'relay.serveClients': 'Tengd núna: {count}',
   'relay.usedToday': 'Í dag {used} af {daily}',
+  'relay.usedTodayOpen': 'Í dag {used}',
   'relay.instanceCert': 'Relayið keyrir þá á /relay/connect á vistfangi þess, á bak við sama öfuga milliþjón og vottorð.',
   'relay.instanceCertTip': 'Það þarf ekki eigið vottorð fyrir það. Hvað sem gerir tilvikið þitt aðgengilegt utan frá dugar líka fyrir relayið.',
   'relay.plaintextWarning': 'Þetta vistfang er ekki með TLS, svo lykill relaysins fer um netið sem ódulkóðaður texti. Hver sem er á leiðinni getur lesið hann og gengið í hópinn þinn á relayinu. Hann getur ekki lesið það sem tilvikin þín senda hvert öðru, en hann sér hvaða tilvik tala saman og hvenær. Notaðu þetta aðeins á neti sem þú treystir.',

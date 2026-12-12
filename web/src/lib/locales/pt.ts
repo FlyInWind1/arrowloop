@@ -2615,6 +2615,7 @@ const pt: Translations = {
   'relay.serveAddress': 'Endereço desta instância a partir do exterior',
   'relay.serveClients': 'Ligadas neste momento: {count}',
   'relay.usedToday': 'Hoje {used} de {daily}',
+  'relay.usedTodayOpen': 'Hoje {used}',
   'relay.instanceCert': 'O relay passa então a correr em /relay/connect no seu endereço, atrás do mesmo proxy inverso e certificado.',
   'relay.instanceCertTip': 'Não precisas de certificado próprio. O que já torna a tua instância acessível a partir do exterior chega também para o relay.',
   'relay.plaintextWarning': 'Este endereço não tem TLS, por isso a chave do relay atravessa a rede em texto simples. Qualquer pessoa no caminho pode lê-la e juntar-se ao teu grupo no relay. Não consegue ler o que as tuas instâncias enviam umas às outras, mas vê que instâncias comunicam e quando. Usa isto apenas numa rede em que confias.',

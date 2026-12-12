@@ -2615,6 +2615,7 @@ const fr: Translations = {
   'relay.serveAddress': 'Adresse de cette instance depuis l\'extérieur',
   'relay.serveClients': 'Connectées en ce moment : {count}',
   'relay.usedToday': 'Aujourd\'hui {used} sur {daily}',
+  'relay.usedTodayOpen': 'Aujourd\'hui {used}',
   'relay.instanceCert': 'Le relais tourne alors sur /relay/connect à son adresse, derrière le même proxy inverse et le même certificat.',
   'relay.instanceCertTip': 'Il n\'a pas besoin de son propre certificat. Tout ce qui rend votre instance joignable depuis l\'extérieur suffit aussi pour le relais.',
   'relay.plaintextWarning': 'Cette adresse n\'a pas de TLS : la clé du relais traverse donc le réseau en clair. Toute personne sur le trajet peut la lire et rejoindre votre groupe sur le relais. Elle ne peut pas lire ce que vos instances s\'envoient, mais elle voit quelles instances communiquent et quand. N\'utilisez cela que sur un réseau de confiance.',

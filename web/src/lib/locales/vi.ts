@@ -2615,6 +2615,7 @@ const vi: Translations = {
   'relay.serveAddress': 'Địa chỉ của phiên bản này từ bên ngoài',
   'relay.serveClients': 'Đang kết nối: {count}',
   'relay.usedToday': 'Hôm nay {used} trên {daily}',
+  'relay.usedTodayOpen': 'Hôm nay {used}',
   'relay.instanceCert': 'Sau đó relay chạy tại /relay/connect trên địa chỉ của nó, đứng sau cùng một reverse proxy và chứng chỉ.',
   'relay.instanceCertTip': 'Nó không cần chứng chỉ riêng. Bất cứ điều gì giúp phiên bản của bạn truy cập được từ bên ngoài cũng đủ cho relay.',
   'relay.plaintextWarning': 'Địa chỉ này không có TLS, nên khóa relay đi qua mạng dưới dạng văn bản thường. Bất kỳ ai trên đường truyền đều có thể đọc nó và tham gia nhóm của bạn trên relay. Họ không đọc được những gì các phiên bản của bạn gửi cho nhau, nhưng thấy được phiên bản nào trao đổi với nhau và vào lúc nào. Chỉ dùng cách này trên mạng mà bạn tin tưởng.',

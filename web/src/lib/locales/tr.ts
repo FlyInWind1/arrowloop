@@ -2615,6 +2615,7 @@ const tr: Translations = {
   'relay.serveAddress': 'Bu örneğin dışarıdan adresi',
   'relay.serveClients': 'Şu anda bağlı: {count}',
   'relay.usedToday': 'Bugün {used} / {daily} kullanıldı',
+  'relay.usedTodayOpen': 'Bugün {used} kullanıldı',
   'relay.instanceCert': 'Röle daha sonra kendi adresinde, aynı ters proxy ve sertifikanın arkasında /relay/connect üzerinden çalışır.',
   'relay.instanceCertTip': 'Kendi sertifikasına ihtiyacı yoktur. Örneğini dışarıdan erişilebilir kılan her ne ise, röle için de yeterlidir.',
   'relay.plaintextWarning': 'Bu adreste TLS yok, bu yüzden röle anahtarı ağda düz metin olarak geçer. Yol üzerindeki herkes onu okuyup röledeki grubuna katılabilir. Örneklerinin birbirine ne gönderdiğini okuyamaz, ama hangi örneklerin ne zaman konuştuğunu görür. Bunu yalnızca güvendiğin bir ağda kullan.',

@@ -93,38 +93,39 @@ describe('the relay card', () => {
     expect(en['relay.hint']).toContain('straight from instance to instance')
   })
 
-  it('says what the project relay is and that it needs nothing but pairing', () => {
+  it('says what the project relay is and what it sees in a window of its own', () => {
     card()
     expect(text()).toContain(en['relay.projectSentence'].replace('{host}', 'parleyport.halleluja.design'))
-    expect(text()).toContain(en['relay.projectNeed'])
-    expect(en['relay.projectNeed']).toContain('pair your instance')
+    expect(text()).not.toContain(en['relay.needLabel'])
     expect(screen.getByRole('img', { name: en['relay.pic.relay'] })).toBeTruthy()
+    expect(screen.getByRole('button', { name: en['relay.seesTitle'] })).toBeTruthy()
   })
 
-  it('names the limits of the project relay as a point of their own', () => {
-    card()
-    const limit = screen.getByText(en['relay.projectLimit']).closest('li')!
-    const sentence = screen.getByText(en['relay.projectSentence'].replace('{host}', 'parleyport.halleluja.design')).closest('li')!
-    expect(limit).not.toBe(sentence)
-    expect(sentence.textContent).not.toContain('2 GB')
-  })
-
-  it('says under the limits how much of the daily allowance the group used today', () => {
+  it("shows today's use of the project relay beside the picker, its limits in a bubble", () => {
     card({ usage: { used: 800_000_000, daily: 2_000_000_000 } })
-    const usage = document.querySelector('[data-relay-fact="usage"]')!
-    expect(usage.textContent).toBe('Today 0.8 GB of 2 GB')
-    expect(usage.previousElementSibling!.textContent).toBe(en['relay.projectLimit'])
+    const readout = document.querySelector('[data-relay="readout"]')!
+    expect(readout.getAttribute('data-relay-readout')).toBe('meter')
+    expect(readout.querySelector('.glim-num')?.textContent).toBe('Today 0.8 GB of 2 GB')
+    expect(readout.querySelector('[data-glim="InfoBubble"]')?.getAttribute('aria-label')).toBe(en['relay.projectLimit'])
   })
 
-  it('names no usage where the relay sets no daily limit', () => {
+  it('shows no use before the relay has said any', () => {
     card({ mode: 'own', relayUrl: 'wss://relay.example.org' })
-    expect(document.querySelector('[data-relay-fact="usage"]')).toBeNull()
+    expect(document.querySelector('[data-relay="readout"]')).toBeNull()
+  })
+
+  it("shows what an own relay without a daily limit carried today, with no meter", () => {
+    card({ mode: 'own', relayUrl: 'wss://relay.example.org', usage: { used: 1_200_000_000, daily: 0 } })
+    const readout = document.querySelector('[data-relay="readout"]')!
+    expect(readout.getAttribute('data-relay-readout')).toBe('used')
+    expect(readout.textContent).toBe('Today 1.2 GB')
   })
 
   it("shows today's use of an own relay with a daily limit but not the project's limits", () => {
     card({ mode: 'own', relayUrl: 'wss://relay.example.org', usage: { used: 300_000_000, daily: 300_000_000 } })
-    expect(document.querySelector('[data-relay-fact="usage"]')?.textContent).toBe('Today 300 MB of 300 MB')
-    expect(text()).not.toContain(en['relay.projectLimit'])
+    const readout = document.querySelector('[data-relay="readout"]')!
+    expect(readout.querySelector('.glim-num')?.textContent).toBe('Today 300 MB of 300 MB')
+    expect(readout.querySelector('[data-glim="InfoBubble"]')).toBeNull()
   })
 
   it('asks for the address of an own relay', () => {
@@ -142,7 +143,7 @@ describe('the relay card', () => {
     expect(text()).toContain(en['relay.instanceNeed'])
     expect(text()).toContain(en['relay.instanceCert'])
     expect((screen.getByRole('textbox', { name: en['relay.serveAddress'] }) as HTMLInputElement).value).toBe('https://nas.example.org')
-    expect(text()).toContain(en['relay.serveClients'].replace('{count}', '2'))
+    expect(document.querySelector('[data-relay-readout="clients"]')?.textContent).toBe(en['relay.serveClients'].replace('{count}', '2'))
     expect(screen.queryByRole('switch')).toBeNull()
     expect(screen.getByRole('img', { name: en['relay.pic.instance'] })).toBeTruthy()
   })
@@ -248,10 +249,12 @@ describe('the relay card', () => {
     }
   })
 
-  it('lists what the relay sees and what it does not among the facts', () => {
+  it('opens what the relay sees and what it does not in a window', () => {
     card()
-    expect(document.querySelector('[data-relay-fact="sees"]')?.textContent).toContain(en['relay.sees'])
-    expect(document.querySelector('[data-relay-fact="hidden"]')?.textContent).toContain(en['relay.notSees'])
     expect(document.querySelector('[data-relay="sees"]')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: en['relay.seesTitle'] }))
+    const sees = document.querySelector('[data-relay="sees"]')!
+    expect(sees.textContent).toContain(en['relay.sees'])
+    expect(sees.textContent).toContain(en['relay.notSees'])
   })
 })

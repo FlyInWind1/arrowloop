@@ -2615,6 +2615,7 @@ const es: Translations = {
   'relay.serveAddress': 'Dirección de esta instancia desde fuera',
   'relay.serveClients': 'Conectadas ahora mismo: {count}',
   'relay.usedToday': 'Hoy {used} de {daily}',
+  'relay.usedTodayOpen': 'Hoy {used}',
   'relay.instanceCert': 'El repetidor entonces funciona en /relay/connect en su dirección, detrás del mismo proxy inverso y certificado.',
   'relay.instanceCertTip': 'No necesita un certificado propio. Lo que haga accesible tu instancia desde fuera basta también para el repetidor.',
   'relay.plaintextWarning': 'Esta dirección no tiene TLS, así que la clave del repetidor cruza la red en texto plano. Cualquiera que esté en el camino puede leerla y unirse a tu grupo en el repetidor. No puede leer lo que se envían tus instancias, pero ve qué instancias hablan entre sí y cuándo. Úsalo solo en una red de confianza.',

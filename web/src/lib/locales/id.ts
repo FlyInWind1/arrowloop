@@ -2615,6 +2615,7 @@ const id: Translations = {
   'relay.serveAddress': 'Alamat instance ini dari luar',
   'relay.serveClients': 'Terhubung saat ini: {count}',
   'relay.usedToday': 'Hari ini {used} dari {daily}',
+  'relay.usedTodayOpen': 'Hari ini {used}',
   'relay.instanceCert': 'Relay kemudian berjalan di /relay/connect pada alamatnya, di belakang reverse proxy dan sertifikat yang sama.',
   'relay.instanceCertTip': 'Tidak perlu sertifikat sendiri untuk itu. Apa pun yang membuat instance Anda dapat dijangkau dari luar sudah cukup untuk relay juga.',
   'relay.plaintextWarning': 'Alamat ini tidak memakai TLS, jadi kunci relay melintasi jaringan sebagai teks biasa. Siapa pun di sepanjang jalur dapat membacanya dan bergabung dengan grup Anda di relay. Ia tidak dapat membaca apa yang dikirim instance Anda satu sama lain, tetapi dapat melihat instance mana yang berkomunikasi dan kapan. Gunakan ini hanya di jaringan yang Anda percayai.',

@@ -2615,6 +2615,7 @@ const fi: Translations = {
   'relay.serveAddress': 'Tämän instanssin osoite ulkopuolelta',
   'relay.serveClients': 'Yhteydessä juuri nyt: {count}',
   'relay.usedToday': 'Tänään käytetty {used}, enintään {daily}',
+  'relay.usedTodayOpen': 'Tänään käytetty {used}',
   'relay.instanceCert': 'Rele toimii sitten osoitteessa /relay/connect sen osoitteessa, saman käänteisen välityspalvelimen ja varmenteen takana.',
   'relay.instanceCertTip': 'Se ei tarvitse omaa varmennetta. Mikä tahansa tekee instanssistasi tavoitettavan ulkopuolelta, riittää myös releelle.',
   'relay.plaintextWarning': 'Tässä osoitteessa ei ole TLS:ää, joten releen avain kulkee verkossa selväkielisenä. Kuka tahansa matkan varrella voi lukea sen ja liittyä ryhmääsi releellä. Hän ei voi lukea, mitä instanssisi lähettävät toisilleen, mutta näkee, mitkä instanssit viestivät keskenään ja milloin. Käytä tätä vain verkossa, johon luotat.',

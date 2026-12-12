@@ -2615,6 +2615,7 @@ const sv: Translations = {
   'relay.serveAddress': 'Den här instansens adress utifrån',
   'relay.serveClients': 'Anslutna just nu: {count}',
   'relay.usedToday': 'I dag {used} av {daily}',
+  'relay.usedTodayOpen': 'I dag {used}',
   'relay.instanceCert': 'Reläet körs sedan på /relay/connect på dess adress, bakom samma omvända proxy och certifikat.',
   'relay.instanceCertTip': 'Det behöver inget eget certifikat. Vad som än gör din instans nåbar utifrån räcker även för reläet.',
   'relay.plaintextWarning': 'Den här adressen saknar TLS, så reläets nyckel går över nätverket i klartext. Vem som helst längs vägen kan läsa den och gå med i din grupp på reläet. De kan inte läsa vad dina instanser skickar till varandra, men de ser vilka instanser som pratar med varandra och när. Använd det bara i ett nätverk du litar på.',

@@ -2615,6 +2615,7 @@ const he: Translations = {
   'relay.serveAddress': 'כתובת המופע הזה מבחוץ',
   'relay.serveClients': 'מחוברים כרגע: {count}',
   'relay.usedToday': 'היום {used} מתוך {daily}',
+  'relay.usedTodayOpen': 'היום {used}',
   'relay.instanceCert': 'הממסר פועל אז בכתובת /relay/connect שלו, מאחורי אותו פרוקסי הפוך ואותו אישור.',
   'relay.instanceCertTip': 'הוא לא צריך אישור משלו. כל מה שכבר הופך את המופע לנגיש מבחוץ מספיק גם לממסר.',
   'relay.plaintextWarning': 'לכתובת הזו אין TLS, ולכן מפתח הממסר עובר ברשת כטקסט גלוי. כל מי שנמצא בדרך יכול לקרוא אותו ולהצטרף לקבוצה בממסר. הוא לא יכול לקרוא מה המופעים שולחים זה לזה, אבל הוא רואה אילו מופעים מדברים ומתי. מתאים רק לרשת מהימנה.',

@@ -2615,6 +2615,7 @@ const ko: Translations = {
   'relay.serveAddress': '외부에서 본 이 인스턴스의 주소',
   'relay.serveClients': '현재 연결됨: {count}',
   'relay.usedToday': '오늘 {daily} 중 {used}',
+  'relay.usedTodayOpen': '오늘 {used}',
   'relay.instanceCert': '그러면 릴레이는 해당 인스턴스의 주소에서 /relay/connect로, 동일한 리버스 프록시와 인증서 뒤에서 작동합니다.',
   'relay.instanceCertTip': '이를 위해 별도의 인증서가 필요하지 않습니다. 인스턴스를 외부에서 접근 가능하게 만드는 것이면 릴레이에도 충분합니다.',
   'relay.plaintextWarning': '이 주소에는 TLS가 없어서 릴레이 키가 평문으로 네트워크를 지나갑니다. 경로상의 누구나 키를 읽고 릴레이에서 사용자의 그룹에 들어올 수 있습니다. 인스턴스끼리 주고받는 내용은 읽을 수 없지만, 어떤 인스턴스가 언제 통신하는지는 볼 수 있습니다. 신뢰하는 네트워크에서만 사용하세요.',

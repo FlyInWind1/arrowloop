@@ -2615,6 +2615,7 @@ const hr: Translations = {
   'relay.serveAddress': 'Adresa ove instance izvana',
   'relay.serveClients': 'Trenutačno povezano: {count}',
   'relay.usedToday': 'Danas {used} od {daily}',
+  'relay.usedTodayOpen': 'Danas {used}',
   'relay.instanceCert': 'Relej tada radi na /relay/connect na njezinoj adresi, iza istog obrnutog proxyja i certifikata.',
   'relay.instanceCertTip': 'Ne treba mu vlastiti certifikat. Sve što već čini tvoju instancu dostupnom izvana dovoljno je i za relej.',
   'relay.plaintextWarning': 'Ova adresa nema TLS, pa ključ releja putuje mrežom kao običan tekst. Svatko usput ga može pročitati i pridružiti se tvojoj grupi na releju. Ne može pročitati što tvoje instance šalju jedna drugoj, ali vidi koje instance razgovaraju i kada. Koristi to samo u mreži kojoj vjeruješ.',

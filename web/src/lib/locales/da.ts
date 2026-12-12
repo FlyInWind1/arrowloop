@@ -2615,6 +2615,7 @@ const da: Translations = {
   'relay.serveAddress': 'Denne instans\' adresse udefra',
   'relay.serveClients': 'Forbundet lige nu: {count}',
   'relay.usedToday': 'I dag {used} af {daily}',
+  'relay.usedTodayOpen': 'I dag {used}',
   'relay.instanceCert': 'Videresenderen kører så på /relay/connect på dens adresse, bag den samme reverse proxy og certifikat.',
   'relay.instanceCertTip': 'Den behøver ikke sit eget certifikat. Det, der gør din instans tilgængelig udefra, er også nok til videresenderen.',
   'relay.plaintextWarning': 'Denne adresse har ikke TLS, så videresenderens nøgle krydser netværket i klartekst. Alle undervejs kan læse den og slutte sig til din gruppe på videresenderen. De kan ikke læse, hvad dine instanser sender hinanden, men de kan se, hvilke instanser der taler sammen, og hvornår. Brug det kun på et netværk, du stoler på.',

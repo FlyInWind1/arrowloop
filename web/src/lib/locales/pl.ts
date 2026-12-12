@@ -2615,6 +2615,7 @@ const pl: Translations = {
   'relay.serveAddress': 'Adres tej instancji z zewnątrz',
   'relay.serveClients': 'Połączone teraz: {count}',
   'relay.usedToday': 'Dziś {used} z {daily}',
+  'relay.usedTodayOpen': 'Dziś {used}',
   'relay.instanceCert': 'Przekaźnik działa wtedy pod /relay/connect na jej adresie, za tym samym reverse proxy i certyfikatem.',
   'relay.instanceCertTip': 'Nie potrzebuje własnego certyfikatu. To, co już czyni twoją instancję osiągalną z zewnątrz, wystarczy też dla przekaźnika.',
   'relay.plaintextWarning': 'Ten adres nie ma TLS, więc klucz przekaźnika przechodzi przez sieć otwartym tekstem. Każdy po drodze może go odczytać i dołączyć do twojej grupy na przekaźniku. Nie odczyta tego, co twoje instancje wysyłają sobie nawzajem, ale zobaczy, które instancje i kiedy się komunikują. Używaj tego tylko w sieci, której ufasz.',

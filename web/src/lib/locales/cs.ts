@@ -2615,6 +2615,7 @@ const cs: Translations = {
   'relay.serveAddress': 'Adresa této instance zvenčí',
   'relay.serveClients': 'Právě připojeno: {count}',
   'relay.usedToday': 'Dnes {used} z {daily}',
+  'relay.usedTodayOpen': 'Dnes {used}',
   'relay.instanceCert': 'Přeposílač pak běží na /relay/connect na její adrese, za stejným reverzním proxy a certifikátem.',
   'relay.instanceCertTip': 'Nepotřebuje vlastní certifikát. Cokoli dělá tvoji instanci dostupnou zvenčí, stačí i pro přeposílač.',
   'relay.plaintextWarning': 'Tato adresa nemá TLS, takže klíč přeposílače prochází sítí jako prostý text. Kdokoli po cestě ho může přečíst a připojit se k tvé skupině na přeposílači. Nepřečte, co si tvoje instance posílají, ale uvidí, které instance spolu komunikují a kdy. Používej to jen v síti, které důvěřuješ.',

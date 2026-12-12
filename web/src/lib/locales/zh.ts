@@ -2615,6 +2615,7 @@ const zh: Translations = {
   'relay.serveAddress': '这台实例的外部地址',
   'relay.serveClients': '当前已连接：{count}',
   'relay.usedToday': '今日已用 {used}，上限 {daily}',
+  'relay.usedTodayOpen': '今日已用 {used}',
   'relay.instanceCert': '之后中继会在它的地址上以 /relay/connect 运行，处在同一个反向代理和证书后面。',
   'relay.instanceCertTip': '它不需要自己的证书。任何让你的实例能从外部访问的手段，对中继同样够用。',
   'relay.plaintextWarning': '这个地址没有 TLS，所以中继密钥以明文形式经过网络。途中的任何人都能读到它，并借此在中继上加入你的群组。他们读不到你的实例之间发送的内容，但能看到哪些实例在什么时候通信。只在你信任的网络中使用。',

@@ -2615,6 +2615,7 @@ const lv: Translations = {
   'relay.serveAddress': 'Šīs instances adrese no ārpuses',
   'relay.serveClients': 'Pašlaik savienotas: {count}',
   'relay.usedToday': 'Šodien {used} no {daily}',
+  'relay.usedTodayOpen': 'Šodien {used}',
   'relay.instanceCert': 'Relejs tad darbojas adresē /relay/connect tās adresē, aiz tā paša reversā starpniekservera un sertifikāta.',
   'relay.instanceCertTip': 'Tam nav vajadzīgs savs sertifikāts. Viss, kas padara tavu instanci sasniedzamu no ārpuses, ir pietiekams arī relejam.',
   'relay.plaintextWarning': 'Šai adresei nav TLS, tāpēc releja atslēga tīklā pārvietojas kā atklāts teksts. Ikviens pa ceļam to var nolasīt un pievienoties tavai grupai relejā. Viņš nevar nolasīt, ko tavas instances sūta cita citai, bet redz, kuras instances un kad sazinās. Izmanto to tikai tīklā, kuram uzticies.',

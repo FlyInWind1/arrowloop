@@ -2615,6 +2615,7 @@ const ja: Translations = {
   'relay.serveAddress': '外部から見たこのインスタンスのアドレス',
   'relay.serveClients': '現在の接続数: {count}',
   'relay.usedToday': '今日は {daily} のうち {used}',
+  'relay.usedTodayOpen': '今日は {used}',
   'relay.instanceCert': 'リレーはその後、そのアドレスの/relay/connectで、同じリバースプロキシと証明書の背後で動作します。',
   'relay.instanceCertTip': 'そのために独自の証明書は必要ありません。インスタンスを外部から到達可能にしているものが、リレーにも十分です。',
   'relay.plaintextWarning': 'このアドレスには TLS がないため、リレーの鍵が平文でネットワークを流れます。経路上の誰でもそれを読み取り、リレー上であなたのグループに参加できます。インスタンス同士が送る内容は読めませんが、どのインスタンスがいつ通信しているかは見えます。信頼できるネットワークでのみ使ってください。',

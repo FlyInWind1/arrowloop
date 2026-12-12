@@ -846,7 +846,7 @@ type relayView struct {
 	ServeClients int    `json:"serveClients"`
 	CanServe     bool   `json:"canServe"`
 	// Usage is how much the relay carried for the group today, left out
-	// when the relay names no daily limit.
+	// until the relay has said so. Daily is 0 when it names no limit.
 	Usage *relayUsage `json:"usage,omitempty"`
 }
 
