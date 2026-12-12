@@ -2390,6 +2390,7 @@ const zh: Translations = {
   'new.change.fortressCard': '{fortress}卡片已从{pairing}移到{integrations}磁贴。',
   'new.change.armv7': 'Android 应用也能安装在搭载 32 位 ARM 处理器的旧手机上。',
   'new.change.liveBwLimit': '其他程序可以在 ArrowLoop 运行时通过 POST /api/bwlimit 更改带宽限制，且不会保存。',
+  'new.change.nextRunLeft': '任务卡片会显示下次运行时间以及距离它还有多久，手机上也一样。',
   'new.change.fortressPairing': '{fortress}卡片回到了{pairing}磁贴，就在它带走的分组旁边。',
   'new.change.pairedDevice': '已配对的设备可以作为目标：选择 {peer}，再选一个它共享的文件夹。设备之间能直接连通时，文件直接在它们之间传输，否则经过中继，并且经过加密，中继无法读取。',
   'new.change.backupPassword': '{export} 会询问密码，可以留空。文件里带有安装的密钥，设了密码就用它锁住。新安装在恢复后的下一次启动时接管密钥。“备份密钥”卡片已经移除。',

@@ -2390,6 +2390,7 @@ const lv: Translations = {
   'new.change.fortressCard': 'Kartīte {fortress} pārcēlās no {pairing} uz flīzi {integrations}.',
   'new.change.armv7': 'Android lietotni var instalēt arī vecākos tālruņos ar 32 bitu ARM procesoru.',
   'new.change.liveBwLimit': 'Cita programma var mainīt joslas platuma ierobežojumu, kamēr ArrowLoop darbojas, to nesaglabājot, izmantojot POST /api/bwlimit.',
+  'new.change.nextRunLeft': 'Uzdevumu kartītes rāda nākamo palaišanu un to, cik laika līdz tai atlicis, arī tālrunī.',
   'new.change.fortressPairing': 'Kartīte {fortress} atkal ir flīzē {pairing}, blakus grupai, ko tā ņem līdzi.',
   'new.change.pairedDevice': 'Sapārota ierīce var būt galamērķis: izvēlies {peer} un vienu no mapēm, ko tā kopīgo. Faili iet tieši starp ierīcēm, kad tās sasniedz cita citu, un citādi caur releju, šifrēti tā, lai relejs tos nevarētu izlasīt.',
   'new.change.backupPassword': '{export} prasa paroli, ko vari atstāt tukšu. Failā ir instalācijas atslēga, aizslēgta ar paroli, ja tādu iestati. Jauna instalācija pārņem atslēgu nākamajā startā pēc atjaunošanas. Kartītes „Dublēt atslēgu” vairs nav.',

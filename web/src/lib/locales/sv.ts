@@ -2390,6 +2390,7 @@ const sv: Translations = {
   'new.change.fortressCard': 'Kortet {fortress} har flyttat från {pairing} till rutan {integrations}.',
   'new.change.armv7': 'Android-appen går också att installera på äldre telefoner med en 32-bitars ARM-processor.',
   'new.change.liveBwLimit': 'Ett annat program kan ändra bandbreddsgränsen medan ArrowLoop körs, utan att spara den, via POST /api/bwlimit.',
+  'new.change.nextRunLeft': 'Jobbkorten visar nästa körning och hur länge det är kvar till den, även i telefonen.',
   'new.change.fortressPairing': 'Kortet {fortress} är tillbaka på rutan {pairing}, intill gruppen det tar med sig.',
   'new.change.pairedDevice': 'En parkopplad enhet kan vara ett mål: välj {peer} och en av mapparna den delar. Filerna går direkt mellan enheterna när de når varandra, och annars via reläet, krypterade så att reläet inte kan läsa dem.',
   'new.change.backupPassword': '{export} frågar efter ett lösenord som du kan lämna tomt. Filen innehåller installationens nyckel, låst med lösenordet om du anger ett. En ny installation tar över nyckeln vid nästa start efter återställningen. Kortet ”Säkerhetskopiera nyckel” finns inte längre.',

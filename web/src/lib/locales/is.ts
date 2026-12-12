@@ -2390,6 +2390,7 @@ const is: Translations = {
   'new.change.fortressCard': 'Spjaldið {fortress} færðist úr {pairing} á flísina {integrations}.',
   'new.change.armv7': 'Android-forritið má líka setja upp á eldri símum með 32 bita ARM-örgjörva.',
   'new.change.liveBwLimit': 'Annað forrit getur breytt bandvíddarmörkunum á meðan ArrowLoop keyrir, án þess að vista þau, í gegnum POST /api/bwlimit.',
+  'new.change.nextRunLeft': 'Verkspjöldin sýna næstu keyrslu og hve langt er í hana, líka í símanum.',
   'new.change.fortressPairing': 'Spjaldið {fortress} er aftur á flísinni {pairing}, við hópinn sem það tekur með sér.',
   'new.change.pairedDevice': 'Parað tæki getur verið áfangastaður: veldu {peer} og eina af möppunum sem það deilir. Skrárnar fara beint á milli tækjanna þegar þau ná hvort til annars, og annars um relay, dulkóðaðar þannig að relay getur ekki lesið þær.',
   'new.change.backupPassword': '{export} biður um lykilorð sem þú mátt skilja eftir autt. Skráin geymir lykil uppsetningarinnar, læstan með lykilorðinu ef þú setur það. Ný uppsetning tekur lykilinn yfir við næstu ræsingu eftir endurheimt. Spjaldið „Taka afrit af lykli“ er horfið.',

@@ -2390,6 +2390,7 @@ const ja: Translations = {
   'new.change.fortressCard': '{fortress} カードは {pairing} から {integrations} タイルに移りました。',
   'new.change.armv7': 'Android アプリを、32 ビット ARM プロセッサーを搭載した古いスマートフォンにもインストールできます。',
   'new.change.liveBwLimit': '別のプログラムが POST /api/bwlimit を通じて、ArrowLoop の実行中に帯域制限を保存せずに変更できます。',
+  'new.change.nextRunLeft': 'ジョブのカードに次回の実行とそれまでの残り時間が表示されます。スマートフォンでも同じです。',
   'new.change.fortressPairing': '{fortress} カードが {pairing} タイルに戻り、一緒に持っていくグループのすぐそばにあります。',
   'new.change.pairedDevice': 'ペアリング済みのデバイスを接続先にできます。{peer} と、そのデバイスが共有しているフォルダーを 1 つ選んでください。デバイス同士が直接つながるときはファイルが直接やり取りされ、そうでないときはリレーを通ります。ファイルはリレーが読めないように暗号化されます。',
   'new.change.backupPassword': '{export} でパスワードを聞かれます。空欄のままでもかまいません。ファイルにはインストールのキーが入り、パスワードを付けた場合はそれでロックされます。新しいインストールは、復元後の次回起動時にキーを引き継ぎます。「キーをバックアップ」カードはなくなりました。',

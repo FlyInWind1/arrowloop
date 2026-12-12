@@ -2390,6 +2390,7 @@ const hu: Translations = {
   'new.change.fortressCard': 'A(z) {fortress} kártya a(z) {pairing} helyéről a(z) {integrations} csempére költözött.',
   'new.change.armv7': 'Az Android-alkalmazás 32 bites ARM processzoros, régebbi telefonokra is telepíthető.',
   'new.change.liveBwLimit': 'Egy másik program mentés nélkül módosíthatja a sávszélesség-korlátot, amíg az ArrowLoop fut, a POST /api/bwlimit címen.',
+  'new.change.nextRunLeft': 'A feladatkártyák mutatják a következő futást és azt, mennyi idő van még addig, a telefonon is.',
   'new.change.fortressPairing': 'A(z) {fortress} kártya ismét a(z) {pairing} csempén van, a csoport mellett, amelyet magával visz.',
   'new.change.pairedDevice': 'Egy párosított eszköz is lehet cél: válaszd a {peer} lehetőséget és az általa megosztott mappák egyikét. A fájlok közvetlenül mennek az eszközök között, ha elérik egymást, egyébként a relayen keresztül, úgy titkosítva, hogy a relay ne tudja elolvasni őket.',
   'new.change.backupPassword': 'A(z) {export} jelszót kér, amelyet üresen is hagyhat. A fájl tartalmazza a telepítés kulcsát, a jelszóval lezárva, ha megad egyet. Egy új telepítés a visszaállítás utáni következő indításkor átveszi a kulcsot. A(z) „Kulcs mentése” kártya megszűnt.',

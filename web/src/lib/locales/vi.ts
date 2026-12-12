@@ -2390,6 +2390,7 @@ const vi: Translations = {
   'new.change.fortressCard': 'Thẻ {fortress} đã chuyển từ {pairing} sang ô {integrations}.',
   'new.change.armv7': 'Ứng dụng Android cũng cài được trên các điện thoại cũ dùng bộ xử lý ARM 32-bit.',
   'new.change.liveBwLimit': 'Một chương trình khác có thể thay đổi giới hạn băng thông khi ArrowLoop đang chạy, không lưu lại, qua POST /api/bwlimit.',
+  'new.change.nextRunLeft': 'Thẻ tác vụ hiển thị lần chạy tiếp theo và thời gian còn lại đến lúc đó, cả trên điện thoại.',
   'new.change.fortressPairing': 'Thẻ {fortress} đã trở lại ô {pairing}, ngay cạnh nhóm mà thẻ mang theo.',
   'new.change.pairedDevice': 'Thiết bị đã ghép nối có thể làm đích: hãy chọn {peer} và một trong các thư mục mà thiết bị đó chia sẻ. Tệp đi thẳng giữa các thiết bị khi chúng kết nối được với nhau, còn không thì đi qua relay, được mã hóa để relay không thể đọc.',
   'new.change.backupPassword': '{export} hỏi một mật khẩu mà bạn có thể để trống. Tệp chứa khóa của bản cài đặt, được khóa bằng mật khẩu nếu bạn đặt. Bản cài đặt mới nhận khóa ở lần khởi động tiếp theo sau khi khôi phục. Thẻ “Sao lưu khóa” không còn nữa.',

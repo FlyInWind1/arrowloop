@@ -2390,6 +2390,7 @@ const nl: Translations = {
   'new.change.fortressCard': 'De kaart {fortress} is verhuisd van {pairing} naar de tegel {integrations}.',
   'new.change.armv7': 'De Android-app is ook te installeren op oudere telefoons met een 32-bit ARM-processor.',
   'new.change.liveBwLimit': 'Een ander programma kan de bandbreedtelimiet wijzigen terwijl ArrowLoop draait, zonder die op te slaan, via POST /api/bwlimit.',
+  'new.change.nextRunLeft': 'De taakkaarten tonen de volgende run en hoe lang het nog duurt, ook op de telefoon.',
   'new.change.fortressPairing': 'De kaart {fortress} staat weer op de tegel {pairing}, vlak bij de groep die ze meeneemt.',
   'new.change.pairedDevice': 'Een gekoppeld apparaat kan een doel zijn: kies {peer} en een van de mappen die het deelt. Bestanden gaan rechtstreeks tussen de apparaten als ze elkaar bereiken, en anders via de relay, versleuteld zodat de relay ze niet kan lezen.',
   'new.change.backupPassword': '{export} vraagt om een wachtwoord dat je leeg mag laten. Het bestand bevat de sleutel van de installatie, met dat wachtwoord afgesloten als je er een kiest. Een nieuwe installatie neemt de sleutel over bij de volgende start na het terugzetten. De kaart ‘Sleutel back-uppen’ is weg.',

@@ -2390,6 +2390,7 @@ const sl: Translations = {
   'new.change.fortressCard': 'Kartica {fortress} se je preselila iz {pairing} na ploščico {integrations}.',
   'new.change.armv7': 'Aplikacijo za Android je mogoče namestiti tudi na starejše telefone z 32-bitnim procesorjem ARM.',
   'new.change.liveBwLimit': 'Drug program lahko spreminja omejitev pasovne širine, medtem ko ArrowLoop teče, ne da bi jo shranil, prek POST /api/bwlimit.',
+  'new.change.nextRunLeft': 'Kartice opravil prikazujejo naslednji zagon in koliko časa je še do njega, tudi na telefonu.',
   'new.change.fortressPairing': 'Kartica {fortress} je spet na ploščici {pairing}, ob skupini, ki jo vzame s sabo.',
   'new.change.pairedDevice': 'Seznanjena naprava je lahko cilj: izberi {peer} in eno od map, ki jih deli. Datoteke gredo neposredno med napravama, ko se dosežeta, sicer pa prek releja, šifrirane tako, da jih rele ne more prebrati.',
   'new.change.backupPassword': '{export} vpraša za geslo, ki ga lahko pustite prazno. Datoteka nosi ključ namestitve, zaklenjen z geslom, če ga nastavite. Nova namestitev ključ prevzame ob naslednjem zagonu po obnovitvi. Kartice »Varnostna kopija ključa« ni več.',
