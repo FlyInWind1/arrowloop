@@ -4788,25 +4788,12 @@
     stroke-linecap: round;
     stroke-dasharray: 2 7;
   }
-  .glim-relay-path--blocked {
-    stroke: var(--stone-text-muted);
-    stroke-opacity: 1;
-    stroke-dasharray: 3 5;
-  }
-  .glim-relay-cross {
-    fill: none;
-    stroke: var(--status-fail-solid);
-    stroke-width: 2.4;
-    stroke-linecap: round;
-  }
-  .glim-relay-ring,
-  .glim-relay-refusal {
+  .glim-relay-ring {
     fill: none;
     stroke: var(--pic);
     stroke-width: 2;
     opacity: 0;
   }
-  .glim-relay-refusal { stroke: var(--status-fail-solid); }
   .glim-relay-letter { opacity: 0; }
   @keyframes glim-relay-stream {
     to { stroke-dashoffset: -18; }
@@ -4843,19 +4830,6 @@
     0%, 26% { transform: scale(0.3); }
     28.5%, 100% { transform: none; }
   }
-  @keyframes glim-relay-refused {
-    0% { opacity: 0; transform: translateX(-10px); }
-    2% { opacity: 1; }
-    8%, 30% { opacity: 1; transform: translateX(8px); }
-    42%, 99.9% { opacity: 0; transform: translateX(8px); }
-    100% { opacity: 0; transform: none; }
-  }
-  @keyframes glim-relay-refusal {
-    0%, 7% { opacity: 0; transform: none; }
-    9% { opacity: 0.7; transform: none; }
-    28%, 99.9% { opacity: 0; transform: scale(2.7); }
-    100% { opacity: 0; transform: none; }
-  }
   /* The relay answers a letter that arrives with a ring and a small hop. */
   @keyframes glim-relay-ring {
     0%, 43% { opacity: 0; transform: none; }
@@ -4869,7 +4843,7 @@
     57%, 100% { transform: none; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    :root:not([data-motion='off']) .glim-relay-path:not(.glim-relay-path--blocked) {
+    :root:not([data-motion='off']) .glim-relay-path {
       animation: glim-relay-stream calc(var(--motion-scene-dur) / 4) linear infinite;
     }
     /* A letter that rests in the still picture gives way to the ones that travel. */
@@ -4889,12 +4863,6 @@
     /* The way back starts when the way there is over. */
     :root:not([data-motion='off']) :is(.glim-relay-letter--back, .glim-relay-letter--back .glim-relay-letter-size) {
       animation-delay: calc(var(--motion-scene-dur) / 2);
-    }
-    :root:not([data-motion='off']) .glim-relay-refused {
-      animation: glim-relay-refused calc(var(--motion-scene-dur) / 2) linear infinite;
-    }
-    :root:not([data-motion='off']) .glim-relay-refusal {
-      animation: glim-relay-refusal calc(var(--motion-scene-dur) / 2) linear infinite;
     }
     :root:not([data-motion='off']) .glim-relay-ring {
       animation: glim-relay-ring calc(var(--motion-scene-dur) / 2) linear infinite backwards;

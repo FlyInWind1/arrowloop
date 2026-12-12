@@ -178,7 +178,7 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
     { title: 'pairing.phraseTitle', hint: 'pairing.phraseHint', rows: [{ key: 'pairing.create' }, { key: 'pairing.enter' }, { key: 'pairing.show' }] },
     { title: 'nav.instances', hint: 'pairing.groupHint', rows: [{ key: 'pairing.pendingTitle', hint: 'pairing.pendingTip' }] },
     { title: 'pairing.thisInstance', rows: [{ key: 'pairing.nameLabel', hint: 'pairing.nameHint' }] },
-    { title: 'relay.title', hint: 'relay.hint', rows: [{ key: 'relay.project' }, { key: 'relay.own' }, { key: 'relay.off' }, { key: 'relay.address' }] },
+    { title: 'relay.title', hint: 'relay.hint', rows: [{ key: 'relay.project' }, { key: 'relay.own' }, { key: 'relay.instanceName' }, { key: 'relay.address' }] },
     { title: 'fortress.title', rows: [], body: ['fortress.outBody', 'fortress.phraseWhere', 'fortress.changePhraseAbout'] },
   ],
   apps: [

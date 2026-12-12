@@ -1134,28 +1134,27 @@ function RouteMark({ mode, ink }: { mode: RelayMode; ink: string }) {
   }
   return (
     <Svg width={18} height={18} viewBox="0 0 20 20" fill={ink}>
-      <Path d={CLOUD} opacity={mode === "off" ? 0.55 : 1} />
-      {mode === "off" ? <Path d="M3.2 3.2l13.6 13.6" stroke={ink} strokeWidth={1.8} strokeLinecap="round" /> : null}
+      <Path d={CLOUD} />
     </Svg>
   );
 }
 
-const MODES: RelayMode[] = ["project", "own", "off"];
+const MODES: RelayMode[] = ["project", "own"];
 
 const COPY: Record<RelayMode, { name: TranslationKey; sentence: TranslationKey; need: TranslationKey }> = {
   project: { name: "relay.project", sentence: "relay.projectSentence", need: "relay.projectNeed" },
   own: { name: "relay.own", sentence: "relay.ownSentence", need: "relay.ownNeed" },
-  off: { name: "relay.off", sentence: "relay.offSentence", need: "relay.offNeed" },
 };
 
 // The relay key of an address without TLS crosses the network in the clear.
 const PLAINTEXT_RELAY = /^(ws|http):\/\//i;
 
 /**
- * Which relay carries the group: the project's, one of the owner's own, or
- * none. A phone is reached by nobody, so it never serves the relay itself,
- * and the engine follows an instance of the group that does. Each route says
- * in one sentence what it is and what it needs. Every control saves on its own.
+ * Which relay carries the group when its members cannot reach each other
+ * directly: the project's or one of the owner's own. A phone is reached by
+ * nobody, so it never serves the relay itself, and the engine follows an
+ * instance of the group that does. Each route says in one sentence what it is
+ * and what it needs. Every control saves on its own.
  */
 function RelayCard({
   group,
@@ -1218,13 +1217,11 @@ function RelayCard({
   const host = relay.projectRelayUrl.replace(/^[a-z][a-z0-9+.-]*:\/\//i, "").split("/")[0] ?? "";
   const copy = COPY[mode];
   const state: { label: string; tone: Tone } =
-    mode === "off"
-      ? { label: t("relay.off"), tone: "neutral" }
-      : !group.active
-        ? { label: t("relay.noGroup"), tone: "neutral" }
-        : relay.connected
-          ? { label: t("relay.connected"), tone: "ok" }
-          : { label: t("relay.notConnected"), tone: "warn" };
+    !group.active
+      ? { label: t("relay.noGroup"), tone: "neutral" }
+      : relay.connected
+        ? { label: t("relay.connected"), tone: "ok" }
+        : { label: t("relay.notConnected"), tone: "warn" };
 
   const sees = () =>
     Alert.alert(t("relay.seesTitle"), `${t("relay.seesLabel")} ${t("relay.sees")}\n\n${t("relay.notSeesLabel")} ${t("relay.notSees")}`);
@@ -1261,23 +1258,19 @@ function RelayCard({
           <Text style={[styles.noteText, { color: p.text }]}>{t("relay.plaintextWarning")}</Text>
         </View>
       ) : null}
-      {mode !== "off" ? (
-        <View style={styles.line}>
-          <View style={styles.grow}>
-            <Body>{t("relay.e2e")}</Body>
-          </View>
-          <InfoBubble tip={t("relay.e2eTip")} />
+      <View style={styles.line}>
+        <View style={styles.grow}>
+          <Body>{t("relay.e2e")}</Body>
         </View>
-      ) : null}
-      {stage !== "unpaired" && mode !== "off" && !relay.connected ? (
+        <InfoBubble tip={t("relay.e2eTip")} />
+      </View>
+      {stage !== "unpaired" && !relay.connected ? (
         <RelayCheck mode={mode} host={host} onRefresh={onRefresh} />
       ) : null}
       {refusal ? <Refusal text={refusal} /> : null}
-      {mode !== "off" ? (
-        <View style={[styles.actions, styles.end]}>
-          <Button label={t("relay.seesTitle")} labelKey="relay.seesTitle" glyph="IconEye" onPress={sees} />
-        </View>
-      ) : null}
+      <View style={[styles.actions, styles.end]}>
+        <Button label={t("relay.seesTitle")} labelKey="relay.seesTitle" glyph="IconEye" onPress={sees} />
+      </View>
     </Section>
   );
 }

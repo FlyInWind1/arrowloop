@@ -31,17 +31,17 @@ const FileName = "pairing.json"
 // typed into another app never put the two in one group.
 const Domain keys.Domain = "arrowloop"
 
-// The relays an instance can dial: the one the project runs, one of the
-// owner's own, or none.
+// The relays an instance can dial: the one the project runs or one of the
+// owner's own. A group needs one to find its members on other networks, so
+// there is no mode without a relay.
 const (
 	ModeProject = "project"
 	ModeOwn     = "own"
-	ModeOff     = "off"
 )
 
 // ValidMode reports whether mode is one an owner can choose.
 func ValidMode(mode string) bool {
-	return mode == ModeProject || mode == ModeOwn || mode == ModeOff
+	return mode == ModeProject || mode == ModeOwn
 }
 
 // State is where this instance stands.

@@ -76,15 +76,21 @@ afterEach(() => {
 })
 
 describe('the relay card', () => {
-  it('offers the four routes in one picker', () => {
+  it('offers the three routes in one picker', () => {
     card()
     const picker = screen.getByRole('radiogroup', { name: en['relay.title'] })
     expect(within(picker).getAllByRole('radio').map((t) => t.textContent)).toEqual([
       en['relay.project'],
       en['relay.own'],
       en['relay.instanceName'],
-      en['relay.off'],
     ])
+  })
+
+  it('says that files go straight between the instances and the relay only carries them when that fails', () => {
+    card()
+    const bubble = document.querySelector('.glim-panel-heading [data-glim="InfoBubble"]')
+    expect(bubble?.getAttribute('aria-label')).toBe(en['relay.hint'])
+    expect(en['relay.hint']).toContain('straight from instance to instance')
   })
 
   it('says what the project relay is and that it needs nothing but pairing', () => {
@@ -230,14 +236,6 @@ describe('the relay card', () => {
     } finally {
       localStorage.clear()
     }
-  })
-
-  it('says only that there is no relay when none is chosen', () => {
-    card({ mode: 'off' })
-    expect(text()).toContain(en['relay.offSentence'])
-    expect(text()).toContain(en['relay.offNeed'])
-    expect(screen.getByRole('img', { name: en['relay.pic.off'] })).toBeTruthy()
-    expect(document.querySelector('[data-relay="check"]')).toBeNull()
   })
 
   it('draws both instances in the route picture with the ArrowLoop logo', () => {

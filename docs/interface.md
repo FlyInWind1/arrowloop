@@ -660,7 +660,10 @@ relay, so they reach it there from anywhere. A call goes
 directly first and over the relay only when that fails, never both ways at
 once.
 
-Everywhere else the instances reach each other through a relay. **ParleyPort** is
+Everywhere else the instances find each other through a relay and then send
+files straight to each other wherever a direct link comes about. Only when both
+sit behind a router that lets nothing in does the relay carry the files too.
+**ParleyPort** is
 the relay the project runs at `parleyport.halleluja.design`, free of charge. **Own relay** takes the address of one you run yourself, from the
 Unraid Community Apps or with Docker. **ArrowLoop instance** makes this
 instance the relay of your group. Pick it on the instance that is reachable
@@ -670,8 +673,8 @@ others switch to it by themselves, with nothing to set, and go back to their
 own relay when you pick another route here. They stay in touch on their own
 relay all the while, so an instance that was off during the change still finds
 the group. The phone and the desktop app are reached by nobody, so they never
-serve, but they follow like any other instance. **No relay** keeps the instance to itself. Each route says what it needs beside a picture of a message on its
-way, and **What the relay sees** opens the rest. While the relay cannot be
+serve, but they follow like any other instance. Each route says what it needs
+beside a picture of a message on its way, and **What the relay sees** opens the rest. While the relay cannot be
 reached, the card lists what to check. Every call between your instances is
 sealed with a key made from the
 twelve words and signed with a key each instance makes for itself, so the

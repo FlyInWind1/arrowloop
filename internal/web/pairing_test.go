@@ -448,14 +448,20 @@ func TestTheRelayModeIsKept(t *testing.T) {
 	if status, body := a.send(t, http.MethodPut, "/api/relay/config", `{"mode":"own","relayUrl":"ftp://relay.example"}`); status != http.StatusBadRequest {
 		t.Errorf("a relay that is no web address = %d %s, want 400", status, body)
 	}
-	status, body := a.send(t, http.MethodPut, "/api/relay/config", `{"mode":"off"}`)
+	if status, body := a.send(t, http.MethodPut, "/api/relay/config", `{"mode":"off"}`); status != http.StatusBadRequest {
+		t.Errorf("switching the relay off = %d %s, want 400", status, body)
+	}
+	if status, body := a.send(t, http.MethodPut, "/api/relay/config", `{"mode":"own","relayUrl":"wss://relay.example.org"}`); status != http.StatusOK {
+		t.Fatalf("an own relay = %d %s", status, body)
+	}
+	status, body := a.send(t, http.MethodPut, "/api/relay/config", `{"mode":"project"}`)
 	var v struct {
 		Mode     string `json:"mode"`
 		RelayURL string `json:"relayUrl"`
 	}
 	_ = json.Unmarshal(body, &v)
-	if status != http.StatusOK || v.Mode != "off" || v.RelayURL == "" {
-		t.Errorf("switching the relay off = %d %s, want it off with the own address kept for later", status, body)
+	if status != http.StatusOK || v.Mode != "project" || v.RelayURL != "wss://relay.example.org" {
+		t.Errorf("back to the project relay = %d %s, want it with the own address kept for later", status, body)
 	}
 }
 

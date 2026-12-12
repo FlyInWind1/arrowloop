@@ -271,8 +271,6 @@ func relayOf(st pairing.State) (group.RelayMode, string) {
 	switch st.Mode() {
 	case pairing.ModeOwn:
 		return group.RelayOwn, strings.TrimSpace(st.RelayURL)
-	case pairing.ModeOff:
-		return group.RelayOff, ""
 	}
 	return group.RelayProject, ""
 }
@@ -406,7 +404,7 @@ type connectInfo struct {
 	Connected bool `json:"connected"`
 	// PasswordSet is whether showing the phrase again asks for the password.
 	PasswordSet bool `json:"passwordSet"`
-	// RelayMode is "project", "own" or "off", RelayURL the relay dialled now,
+	// RelayMode is "project" or "own", RelayURL the relay dialled now,
 	// "" when none, and ProjectRelayURL the project's in every mode.
 	RelayMode       string `json:"relayMode"`
 	RelayURL        string `json:"relayUrl"`
@@ -942,14 +940,10 @@ func checkRelayURL(raw string) error {
 	return fmt.Errorf("%q has to start with https:// or wss://", raw)
 }
 
-// relayTarget is the relay this instance dials, "" for none: switched off, or
-// an own relay without an address, which dials nothing rather than falling
-// back to the project's.
+// relayTarget is the relay this instance dials, "" for an own relay without
+// an address, which dials nothing rather than falling back to the project's.
 func relayTarget(st pairing.State) string {
-	switch st.Mode() {
-	case pairing.ModeOff:
-		return ""
-	case pairing.ModeOwn:
+	if st.Mode() == pairing.ModeOwn {
 		return strings.TrimSpace(st.RelayURL)
 	}
 	return relay.DefaultURL

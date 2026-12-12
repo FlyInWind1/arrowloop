@@ -89,14 +89,14 @@ func TestTheRelayModeFollowsWhatWasChosen(t *testing.T) {
 		{"", ModeProject},
 		{ModeProject, ModeProject},
 		{ModeOwn, ModeOwn},
-		{ModeOff, ModeOff},
+		{"off", ModeProject},
 		{"elsewhere", ModeProject},
 	} {
 		if got := (State{RelayMode: tc.stored}).Mode(); got != tc.want {
 			t.Errorf("Mode() of %q = %q, want %q", tc.stored, got, tc.want)
 		}
 	}
-	if !ValidMode(ModeOwn) || ValidMode("elsewhere") || ValidMode("") {
+	if !ValidMode(ModeOwn) || ValidMode("elsewhere") || ValidMode("") || ValidMode("off") {
 		t.Error("ValidMode lets through a mode nobody can choose, or refuses one")
 	}
 }

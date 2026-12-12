@@ -131,7 +131,7 @@ export interface ConnectInfo {
   fingerprint: string;
 }
 
-export type RelayMode = "project" | "own" | "off";
+export type RelayMode = "project" | "own";
 
 export interface RelayConfig {
   mode: RelayMode;

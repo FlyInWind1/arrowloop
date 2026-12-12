@@ -857,7 +857,7 @@ export type ConnectInfo = {
   fingerprint: string
 }
 
-export type RelayMode = 'project' | 'own' | 'off'
+export type RelayMode = 'project' | 'own'
 
 /** A change to the relay setting: only what is given is stored. */
 export type RelayChange = { mode?: RelayMode; relayUrl?: string; serve?: boolean; serveUrl?: string }
