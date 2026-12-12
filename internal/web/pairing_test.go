@@ -448,8 +448,8 @@ func TestTheRelayModeIsKept(t *testing.T) {
 	if status, body := a.send(t, http.MethodPut, "/api/relay/config", `{"mode":"own","relayUrl":"ftp://relay.example"}`); status != http.StatusBadRequest {
 		t.Errorf("a relay that is no web address = %d %s, want 400", status, body)
 	}
-	if status, body := a.send(t, http.MethodPut, "/api/relay/config", `{"mode":"off"}`); status != http.StatusBadRequest {
-		t.Errorf("switching the relay off = %d %s, want 400", status, body)
+	if status, body := a.send(t, http.MethodPut, "/api/relay/config", `{"mode":"off"}`); status != http.StatusBadRequest || !strings.Contains(string(body), "project or own") {
+		t.Errorf("switching the relay off = %d %s, want 400 naming the two routes", status, body)
 	}
 	if status, body := a.send(t, http.MethodPut, "/api/relay/config", `{"mode":"own","relayUrl":"wss://relay.example.org"}`); status != http.StatusOK {
 		t.Fatalf("an own relay = %d %s", status, body)

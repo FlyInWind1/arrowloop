@@ -890,7 +890,7 @@ func (s *Server) writeRelay(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if req.Mode != nil && !pairing.ValidMode(*req.Mode) {
-		writeError(w, http.StatusBadRequest, errors.New("the relay mode is project, own or off"))
+		writeError(w, http.StatusBadRequest, errors.New("the relay mode is project or own"))
 		return
 	}
 	if req.Serve != nil && *req.Serve && !s.canServe() {
