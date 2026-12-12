@@ -22,6 +22,7 @@ import (
 	"github.com/rclone/rclone/fs/operations"
 	"github.com/rclone/rclone/fs/sync"
 	"github.com/rclone/rclone/fstest/fstests"
+	"github.com/rclone/rclone/lib/pacer"
 
 	_ "github.com/rclone/rclone/backend/local"
 
@@ -487,6 +488,28 @@ func TestAnUploadThatArrivedBrokenIsTriedAgainInTheSameRun(t *testing.T) {
 	_, err := operations.Rcat(context.Background(), f, "photo.jpg", io.NopCloser(strings.NewReader("pixels")), time.Now(), nil)
 	if err == nil || !fserrors.IsRetryError(err) {
 		t.Errorf("%v is left for the next run, want it tried again in this one", err)
+	}
+}
+
+// crowded answers every upload the way a member does that is taking as many
+// uploads as it may.
+type crowded struct{ direct }
+
+func (crowded) Upload(context.Context, string, string, io.Reader, int64) (int, []byte, error) {
+	return http.StatusServiceUnavailable, relay.RefusalBody("uploadBusy", "this instance is taking as many uploads as it may; try again in a moment"), nil
+}
+
+func TestAnUploadTheMemberHasNoRoomForWaitsBeforeItIsSentAgain(t *testing.T) {
+	peerfs.Use(func() peerfs.Peer { return crowded{direct: reached.(direct)} })
+	defer peerfs.Use(func() peerfs.Peer { return reached })
+	defer peerfs.ShortenCrowdedPause(time.Millisecond)()
+	f := newFs(t, ":arrowloop-peer,member="+cellar+",share=docs:crowded")
+	_, err := operations.Rcat(context.Background(), f, "photo.jpg", io.NopCloser(strings.NewReader("pixels")), time.Now(), nil)
+	if wait, ok := pacer.IsRetryAfter(err); !ok || wait <= 0 {
+		t.Errorf("%v is sent again at once, want a pause first while the member's uploads finish", err)
+	}
+	if err != nil && strings.Contains(err.Error(), "try again in a moment") {
+		t.Errorf("%q still asks for another try after this run has made its own", err)
 	}
 }
 

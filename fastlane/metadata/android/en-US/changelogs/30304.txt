@@ -1,1 +1,1 @@
-Job cards show when the next run comes and how long until then, a file whose upload to a paired device broke off is sent again in the same run, and a job whose run was cut short when ArrowLoop closed runs again at the next wake-up.
+Job cards show when the next run comes and how long until then, a file whose upload to a paired device broke off, or that a busy device turned away, is sent again in the same run, and a job whose run was cut short when ArrowLoop closed runs again at the next wake-up.

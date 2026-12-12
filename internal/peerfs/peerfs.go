@@ -28,6 +28,7 @@ import (
 	"github.com/rclone/rclone/fs/config/configstruct"
 	"github.com/rclone/rclone/fs/fserrors"
 	"github.com/rclone/rclone/fs/hash"
+	"github.com/rclone/rclone/lib/pacer"
 
 	"github.com/junkerderprovinz/arrowloop/internal/shares"
 )
@@ -255,6 +256,10 @@ type refused struct {
 }
 
 func (e *refused) Error() string {
+	if e.code == crowded {
+		// The member's own words ask for another try, which the run has made.
+		return "the paired device stayed busy with as many uploads as it takes at once"
+	}
 	if e.text == "" {
 		return fmt.Sprintf("the paired device answered HTTP %d", e.status)
 	}
@@ -271,6 +276,10 @@ func refusal(status int, body []byte) error {
 	switch {
 	case status == http.StatusNotFound && r.Code == "" && strings.HasPrefix(r.Error, unknownAddress):
 		return fserrors.FatalError(ErrOlderPeer)
+	case r.Code == crowded:
+		// rclone sends a retry-after error again only after the pause, which
+		// gives the uploads that fill the member's slots time to end.
+		return pacer.RetryAfterError(err, crowdedPause)
 	case busy(status):
 		return fserrors.RetryError(err)
 	case strings.HasPrefix(r.Error, group.ErrStreamBroken.Error()):
@@ -282,6 +291,13 @@ func refusal(status int, body []byte) error {
 	}
 	return err
 }
+
+// crowded is the code of a member that is taking as many uploads as it may.
+const crowded = "uploadBusy"
+
+// crowdedPause is the wait before an upload a crowded member turned away is
+// sent again.
+var crowdedPause = 6 * time.Second
 
 // unknownAddress is how an instance answers an address its group does not
 // serve, which every address of the shared folders is before 3.2.0.

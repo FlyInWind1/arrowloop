@@ -12,7 +12,7 @@ The full notes for each release are in
 
 ## 3.3.4 - 2026-12-12
 
-ArrowLoop 3.3.4 shows on every job card when the job runs next and how long until then, sends a file to a paired device again when its upload broke off, and keeps a job owed when ArrowLoop closes during its run, as when Android ends a phone's wake-up.
+ArrowLoop 3.3.4 shows on every job card when the job runs next and how long until then, sends a file to a paired device again when its upload broke off or the device was busy, and keeps a job owed when ArrowLoop closes during its run, as when Android ends a phone's wake-up.
 
 ## ✨ Added
 
@@ -21,6 +21,7 @@ ArrowLoop 3.3.4 shows on every job card when the job runs next and how long unti
 ## 🐛 Fixed
 
 - **A file whose upload to a paired device broke off is sent again in the same run.** When the stream to a paired device broke off on the way, the device kept nothing and the file waited under Left alone for the next run. ArrowLoop sends such a file again right away, up to ten times. Thanks to @NearestWater262 for the screenshot ([#370](https://github.com/junkerderprovinz/arrowloop/issues/370)).
+- **A paired device that is busy with other uploads gets a moment before a file is sent again.** A paired device takes two uploads at a time and turns away a third. ArrowLoop sent the third again at once, so a large file still on its way made it fail within seconds, with a message that asked for another try and said the next run would make it. ArrowLoop waits a few seconds between tries, for up to about a minute, and only a device that stays busy all that time leaves the file for the next run. Thanks to @NearestWater262 for the report ([#372](https://github.com/junkerderprovinz/arrowloop/issues/372)).
 - **A run cut short by ArrowLoop closing keeps the job owed.** When Android ended a phone's wake-up, or ArrowLoop closed just after a run began, the stopped run counted as the job's turn, and a daily job waited until the next day. Such a job runs again at the next wake-up. A run stopped by hand or by pausing the job still waits for its next turn. Thanks to @kdqic3 for the screenshot that showed it ([#366](https://github.com/junkerderprovinz/arrowloop/issues/366)).
 
 ## 3.3.3 - 2026-12-11
