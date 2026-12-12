@@ -135,6 +135,7 @@ describe('the relay card', () => {
     expect(text()).not.toContain(en['relay.ownNeed'])
     fireEvent.click(screen.getByRole('button', { name: en['relay.setupTitle'] }))
     expect(document.querySelector('[data-relay="setup"]')!.textContent).toContain(en['relay.ownNeed'])
+    expect((within(document.querySelector('[data-relay="setup"]') as HTMLElement).getByRole('textbox') as HTMLInputElement).value).toContain('junkerderprovinz/parleyport')
     expect((screen.getByRole('textbox', { name: en['relay.address'] }) as HTMLInputElement).value).toBe('wss://relay.example.org')
     expect(screen.queryByRole('switch')).toBeNull()
   })

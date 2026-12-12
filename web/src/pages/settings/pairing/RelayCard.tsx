@@ -12,6 +12,9 @@ import logo from '../../../../public/favicon.svg?raw'
 /** How long typing has to pause before the address is saved. */
 const SETTLE_MS = 800
 
+/** ParleyPort's own command for a relay behind a reverse proxy. */
+const OWN_RELAY = 'docker run -d --name parleyport -p 8760:8760 -p 8760:8760/udp junkerderprovinz/parleyport:latest'
+
 /** The logo the route picture draws for both instances. */
 const MARK = `data:image/svg+xml,${encodeURIComponent(logo)}`
 
@@ -151,6 +154,7 @@ export function RelayCard({ group, relay, stage, hueIndex, onRelay, onRefresh }:
       lang={lang}
       form={form}
       projectHost={relayHost(relay.projectRelayUrl)}
+      ownRelay={OWN_RELAY}
       address={address}
       addressError={addressError}
       connected={relay.connected}
