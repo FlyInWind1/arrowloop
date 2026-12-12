@@ -63,6 +63,18 @@ const JOBS: TranslationKey[] = ['nav.jobs']
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    after: '3.3.4',
+    changes: [
+      {
+        id: 'served-relay',
+        at: ['/settings/pairing'],
+        where: ['nav.settings', 'settings.pairing'],
+        text: 'new.change.servedRelay',
+        names: { instance: 'relay.instanceName', pairing: 'settings.pairing' },
+      },
+    ],
+  },
+  {
     after: '3.3.3',
     changes: [{ id: 'next-run-left', text: 'new.change.nextRunLeft' }],
   },
