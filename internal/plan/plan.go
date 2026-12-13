@@ -73,7 +73,7 @@ var reasonText = map[string]string{
 	"heldOpen":           "Another program holds the file open on the {side}. It waits until the file is closed.",
 	"heldOpenDuring":     "{what} failed because another program held the file open: {error}. The next run tries again.",
 	"heldOpenAdmin":      "Another program holds the file open on the {side}. Running as a service with administrator rights, ArrowLoop would copy it from a shadow copy.",
-	"heldOpenDeclined":   "Another program holds the file open on the {side}. Windows was not given administrator rights for this run, so ArrowLoop could not copy it from a shadow copy.",
+	"heldOpenDeclined":   "Another program holds the file open on the {side}. ArrowLoop did not get administrator rights for this run, so it could not copy the file from a shadow copy.",
 	"snapshotFailed":     "Another program holds the file open on the {side}, and no shadow copy could be made to read it from: {error}.",
 	"unverified":         "{what} finished, but there is no checksum on the {side}, and this job insists on one. The next run tries again.",
 	"changedDuring":      "The file changed on the {side} while this run was going. The next run tries again.",
