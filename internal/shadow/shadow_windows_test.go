@@ -60,3 +60,28 @@ func TestWithoutAdministratorRightsNoCopyIsTried(t *testing.T) {
 		t.Errorf("got %v, want ErrNeedsAdmin", err)
 	}
 }
+
+func TestOnlyAShadowCopyIDReachesPowerShell(t *testing.T) {
+	for _, id := range []string{
+		"$(Start-Process cmd)",
+		"{11111111-2222-3333-4444-555555555555}' OR ID LIKE '%",
+		"{11111111-2222-3333-4444-555555555555}\"; Start-Process cmd; \"",
+		"11111111-2222-3333-4444-555555555555",
+		"",
+	} {
+		if err := dropCopy(context.Background(), id); !errors.Is(err, errNotAnID) {
+			t.Errorf("removing %q got %v, want errNotAnID", id, err)
+		}
+	}
+}
+
+func TestPowerShellReadsAValueAsDataNotCode(t *testing.T) {
+	const value = `$(exit 3); 'quoted' "double"`
+	got, err := powershell(context.Background(), `$env:ARROWLOOP_VALUE`, "ARROWLOOP_VALUE="+value)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got != value {
+		t.Errorf("PowerShell printed %q, want %q as it was given", got, value)
+	}
+}
