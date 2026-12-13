@@ -2321,6 +2321,8 @@ const hi: Translations = {
   'conflict.answerBoth': 'दोनों फ़ाइलें रखें',
   'conflict.answerLeft': 'बाईं फ़ाइल रखें, दाईं रद्दी में',
   'conflict.answerRight': 'दाईं फ़ाइल रखें, बाईं रद्दी में',
+  'conflict.keepSide': '{side} रखें',
+  'conflict.otherToTrash': 'दूसरी फ़ाइल रद्दी में जाएगी।',
   'conflict.metAt': 'मिला',
   'conflict.namedNow': 'अब इसका नाम',
   'conflict.why.unknown': 'दोनों तरफ़ इस फ़ाइल के अलग-अलग संस्करण हैं।',

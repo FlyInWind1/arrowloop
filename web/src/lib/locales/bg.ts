@@ -2321,6 +2321,8 @@ const bg: Translations = {
   'conflict.answerBoth': 'Запази и двата файла',
   'conflict.answerLeft': 'Запази лявата версия, дясната в кошчето',
   'conflict.answerRight': 'Запази дясната версия, лявата в кошчето',
+  'conflict.keepSide': 'Запази {side}',
+  'conflict.otherToTrash': 'Другата версия отива в кошчето.',
   'conflict.metAt': 'Открит',
   'conflict.namedNow': 'Сега се казва',
   'conflict.why.unknown': 'Двете страни съдържат различни версии на този файл.',

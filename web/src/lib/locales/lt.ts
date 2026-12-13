@@ -2321,6 +2321,8 @@ const lt: Translations = {
   'conflict.answerBoth': 'Palikti abu failus',
   'conflict.answerLeft': 'Palikti kairę versiją, dešinę į šiukšlinę',
   'conflict.answerRight': 'Palikti dešinę versiją, kairę į šiukšlinę',
+  'conflict.keepSide': 'Palikti {side}',
+  'conflict.otherToTrash': 'Kita versija keliauja į šiukšlinę.',
   'conflict.metAt': 'Rasta',
   'conflict.namedNow': 'Dabar vadinasi',
   'conflict.why.unknown': 'Abiejose pusėse yra skirtingos šio failo versijos.',

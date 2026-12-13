@@ -2321,6 +2321,8 @@ const sv: Translations = {
   'conflict.answerBoth': 'Behåll båda filerna',
   'conflict.answerLeft': 'Behåll vänster version, höger i papperskorgen',
   'conflict.answerRight': 'Behåll höger version, vänster i papperskorgen',
+  'conflict.keepSide': 'Behåll {side}',
+  'conflict.otherToTrash': 'Den andra versionen hamnar i papperskorgen.',
   'conflict.metAt': 'Hittad',
   'conflict.namedNow': 'Heter nu',
   'conflict.why.unknown': 'De två sidorna har olika versioner av filen.',

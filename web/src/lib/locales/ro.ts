@@ -2321,6 +2321,8 @@ const ro: Translations = {
   'conflict.answerBoth': 'Păstrează ambele fișiere',
   'conflict.answerLeft': 'Păstrează versiunea din stânga, cea din dreapta la coș',
   'conflict.answerRight': 'Păstrează versiunea din dreapta, cea din stânga la coș',
+  'conflict.keepSide': 'Păstrează {side}',
+  'conflict.otherToTrash': 'Cealaltă versiune ajunge la coș.',
   'conflict.metAt': 'Găsit',
   'conflict.namedNow': 'Acum se numește',
   'conflict.why.unknown': 'Cele două părți au versiuni diferite ale fișierului.',

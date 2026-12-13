@@ -2321,6 +2321,8 @@ const sk: Translations = {
   'conflict.answerBoth': 'Ponechať oba súbory',
   'conflict.answerLeft': 'Ponechať ľavú verziu, pravú do koša',
   'conflict.answerRight': 'Ponechať pravú verziu, ľavú do koša',
+  'conflict.keepSide': 'Ponechať {side}',
+  'conflict.otherToTrash': 'Druhá verzia pôjde do koša.',
   'conflict.metAt': 'Nájdené',
   'conflict.namedNow': 'Teraz sa volá',
   'conflict.why.unknown': 'Obe strany majú odlišné verzie tohto súboru.',

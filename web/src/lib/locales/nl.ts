@@ -2321,6 +2321,8 @@ const nl: Translations = {
   'conflict.answerBoth': 'Beide bestanden houden',
   'conflict.answerLeft': 'Linkerversie houden, rechter naar de prullenbak',
   'conflict.answerRight': 'Rechterversie houden, linker naar de prullenbak',
+  'conflict.keepSide': '{side} houden',
+  'conflict.otherToTrash': 'De andere versie gaat naar de prullenbak.',
   'conflict.metAt': 'Gevonden',
   'conflict.namedNow': 'Heet nu',
   'conflict.why.unknown': 'De twee kanten hebben verschillende versies van dit bestand.',

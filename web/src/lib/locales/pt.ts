@@ -2321,6 +2321,8 @@ const pt: Translations = {
   'conflict.answerBoth': 'Manter os dois ficheiros',
   'conflict.answerLeft': 'Manter a versão da esquerda, a da direita para o lixo',
   'conflict.answerRight': 'Manter a versão da direita, a da esquerda para o lixo',
+  'conflict.keepSide': 'Manter {side}',
+  'conflict.otherToTrash': 'A outra versão vai para o lixo.',
   'conflict.metAt': 'Encontrado',
   'conflict.namedNow': 'Chama-se agora',
   'conflict.why.unknown': 'Os dois lados têm versões diferentes deste ficheiro.',

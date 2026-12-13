@@ -2321,6 +2321,8 @@ const fr: Translations = {
   'conflict.answerBoth': 'Garder les deux fichiers',
   'conflict.answerLeft': 'Garder la version de gauche, celle de droite à la corbeille',
   'conflict.answerRight': 'Garder la version de droite, celle de gauche à la corbeille',
+  'conflict.keepSide': 'Garder {side}',
+  'conflict.otherToTrash': 'L\'autre version part à la corbeille.',
   'conflict.metAt': 'Trouvé',
   'conflict.namedNow': 'Nom actuel',
   'conflict.why.unknown': 'Les deux côtés ont des versions différentes de ce fichier.',

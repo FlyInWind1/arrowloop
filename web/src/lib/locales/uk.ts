@@ -2321,6 +2321,8 @@ const uk: Translations = {
   'conflict.answerBoth': 'Залишити обидва файли',
   'conflict.answerLeft': 'Залишити ліву версію, праву в кошик',
   'conflict.answerRight': 'Залишити праву версію, ліву в кошик',
+  'conflict.keepSide': 'Залишити {side}',
+  'conflict.otherToTrash': 'Інша версія піде в кошик.',
   'conflict.metAt': 'Виявлено',
   'conflict.namedNow': 'Зараз називається',
   'conflict.why.unknown': 'На двох сторонах різні версії цього файлу.',

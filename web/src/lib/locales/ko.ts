@@ -2321,6 +2321,8 @@ const ko: Translations = {
   'conflict.answerBoth': '두 파일 모두 유지',
   'conflict.answerLeft': '왼쪽 버전 유지, 오른쪽은 휴지통으로',
   'conflict.answerRight': '오른쪽 버전 유지, 왼쪽은 휴지통으로',
+  'conflict.keepSide': '{side} 유지',
+  'conflict.otherToTrash': '다른 버전은 휴지통으로 갑니다.',
   'conflict.metAt': '발견',
   'conflict.namedNow': '현재 이름',
   'conflict.why.unknown': '양쪽에 이 파일의 서로 다른 버전이 있습니다.',

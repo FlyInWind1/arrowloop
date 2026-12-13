@@ -2321,6 +2321,8 @@ const it: Translations = {
   'conflict.answerBoth': 'Tieni entrambi i file',
   'conflict.answerLeft': 'Tieni la versione di sinistra, quella di destra nel cestino',
   'conflict.answerRight': 'Tieni la versione di destra, quella di sinistra nel cestino',
+  'conflict.keepSide': 'Tieni {side}',
+  'conflict.otherToTrash': 'L\'altra versione va nel cestino.',
   'conflict.metAt': 'Trovato',
   'conflict.namedNow': 'Ora si chiama',
   'conflict.why.unknown': 'I due lati hanno versioni diverse di questo file.',

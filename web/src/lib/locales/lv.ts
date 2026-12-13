@@ -2321,6 +2321,8 @@ const lv: Translations = {
   'conflict.answerBoth': 'Paturēt abus failus',
   'conflict.answerLeft': 'Paturēt kreiso versiju, labo uz miskasti',
   'conflict.answerRight': 'Paturēt labo versiju, kreiso uz miskasti',
+  'conflict.keepSide': 'Paturēt {side}',
+  'conflict.otherToTrash': 'Otra versija nonāk miskastē.',
   'conflict.metAt': 'Atrasts',
   'conflict.namedNow': 'Tagad saucas',
   'conflict.why.unknown': 'Abās pusēs ir atšķirīgas šī faila versijas.',

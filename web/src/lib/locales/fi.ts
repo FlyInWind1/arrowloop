@@ -2321,6 +2321,8 @@ const fi: Translations = {
   'conflict.answerBoth': 'Säilytä molemmat tiedostot',
   'conflict.answerLeft': 'Säilytä vasen versio, oikea roskakoriin',
   'conflict.answerRight': 'Säilytä oikea versio, vasen roskakoriin',
+  'conflict.keepSide': 'Säilytä {side}',
+  'conflict.otherToTrash': 'Toinen versio siirtyy roskakoriin.',
   'conflict.metAt': 'Löydetty',
   'conflict.namedNow': 'Nyt nimellä',
   'conflict.why.unknown': 'Puolilla on tiedostosta eri versiot.',

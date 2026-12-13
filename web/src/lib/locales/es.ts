@@ -2321,6 +2321,8 @@ const es: Translations = {
   'conflict.answerBoth': 'Conservar ambos archivos',
   'conflict.answerLeft': 'Conservar la versión izquierda, la derecha a la papelera',
   'conflict.answerRight': 'Conservar la versión derecha, la izquierda a la papelera',
+  'conflict.keepSide': 'Conservar {side}',
+  'conflict.otherToTrash': 'La otra versión va a la papelera.',
   'conflict.metAt': 'Encontrado',
   'conflict.namedNow': 'Ahora se llama',
   'conflict.why.unknown': 'Los dos lados tienen versiones distintas de este archivo.',

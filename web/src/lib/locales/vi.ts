@@ -2321,6 +2321,8 @@ const vi: Translations = {
   'conflict.answerBoth': 'Giữ cả hai tệp',
   'conflict.answerLeft': 'Giữ bản bên trái, bản bên phải vào thùng rác',
   'conflict.answerRight': 'Giữ bản bên phải, bản bên trái vào thùng rác',
+  'conflict.keepSide': 'Giữ {side}',
+  'conflict.otherToTrash': 'Bản còn lại sẽ vào thùng rác.',
   'conflict.metAt': 'Phát hiện',
   'conflict.namedNow': 'Tên hiện tại',
   'conflict.why.unknown': 'Hai bên đang giữ hai phiên bản khác nhau của tệp này.',

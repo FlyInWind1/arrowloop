@@ -2321,6 +2321,8 @@ const is: Translations = {
   'conflict.answerBoth': 'Halda báðum skránum',
   'conflict.answerLeft': 'Halda vinstri útgáfu, sú hægri í ruslið',
   'conflict.answerRight': 'Halda hægri útgáfu, sú vinstri í ruslið',
+  'conflict.keepSide': 'Halda {side}',
+  'conflict.otherToTrash': 'Hin útgáfan fer í ruslið.',
   'conflict.metAt': 'Fannst',
   'conflict.namedNow': 'Heitir nú',
   'conflict.why.unknown': 'Hliðarnar tvær geyma ólíkar útgáfur af skránni.',

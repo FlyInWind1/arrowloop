@@ -2321,6 +2321,8 @@ const hr: Translations = {
   'conflict.answerBoth': 'Zadrži obje datoteke',
   'conflict.answerLeft': 'Zadrži lijevu verziju, desnu u smeće',
   'conflict.answerRight': 'Zadrži desnu verziju, lijevu u smeće',
+  'conflict.keepSide': 'Zadrži {side}',
+  'conflict.otherToTrash': 'Druga verzija ide u smeće.',
   'conflict.metAt': 'Pronađeno',
   'conflict.namedNow': 'Sada se zove',
   'conflict.why.unknown': 'Dvije strane imaju različite verzije ove datoteke.',

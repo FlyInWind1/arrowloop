@@ -2321,6 +2321,8 @@ const zh: Translations = {
   'conflict.answerBoth': '两个文件都保留',
   'conflict.answerLeft': '保留左侧版本，右侧移入回收站',
   'conflict.answerRight': '保留右侧版本，左侧移入回收站',
+  'conflict.keepSide': '保留{side}',
+  'conflict.otherToTrash': '另一个版本会移入回收站。',
   'conflict.metAt': '发现于',
   'conflict.namedNow': '现在名为',
   'conflict.why.unknown': '两侧保存着这个文件的不同版本。',

@@ -2321,6 +2321,8 @@ const th: Translations = {
   'conflict.answerBoth': 'เก็บทั้งสองไฟล์',
   'conflict.answerLeft': 'เก็บฉบับซ้าย ส่งฉบับขวาลงถังขยะ',
   'conflict.answerRight': 'เก็บฉบับขวา ส่งฉบับซ้ายลงถังขยะ',
+  'conflict.keepSide': 'เก็บ {side}',
+  'conflict.otherToTrash': 'อีกฉบับหนึ่งจะลงถังขยะ',
   'conflict.metAt': 'พบเมื่อ',
   'conflict.namedNow': 'ชื่อตอนนี้',
   'conflict.why.unknown': 'ทั้งสองฝั่งมีไฟล์นี้คนละฉบับ',

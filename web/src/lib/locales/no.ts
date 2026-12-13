@@ -2321,6 +2321,8 @@ const no: Translations = {
   'conflict.answerBoth': 'Behold begge filene',
   'conflict.answerLeft': 'Behold venstre versjon, høyre i papirkurven',
   'conflict.answerRight': 'Behold høyre versjon, venstre i papirkurven',
+  'conflict.keepSide': 'Behold {side}',
+  'conflict.otherToTrash': 'Den andre versjonen havner i papirkurven.',
   'conflict.metAt': 'Funnet',
   'conflict.namedNow': 'Heter nå',
   'conflict.why.unknown': 'De to sidene har ulike versjoner av filen.',

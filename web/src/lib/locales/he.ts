@@ -2321,6 +2321,8 @@ const he: Translations = {
   'conflict.answerBoth': 'שמור את שני הקבצים',
   'conflict.answerLeft': 'שמור את הגרסה השמאלית, הימנית לסל',
   'conflict.answerRight': 'שמור את הגרסה הימנית, השמאלית לסל',
+  'conflict.keepSide': 'שמור את {side}',
+  'conflict.otherToTrash': 'הגרסה האחרת עוברת לסל.',
   'conflict.metAt': 'נמצא',
   'conflict.namedNow': 'השם כעת',
   'conflict.why.unknown': 'לשני הצדדים יש גרסאות שונות של הקובץ.',

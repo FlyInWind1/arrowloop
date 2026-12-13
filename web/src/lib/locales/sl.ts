@@ -2321,6 +2321,8 @@ const sl: Translations = {
   'conflict.answerBoth': 'Obdrži obe datoteki',
   'conflict.answerLeft': 'Obdrži levo različico, desno v smeti',
   'conflict.answerRight': 'Obdrži desno različico, levo v smeti',
+  'conflict.keepSide': 'Obdrži {side}',
+  'conflict.otherToTrash': 'Druga različica gre v smeti.',
   'conflict.metAt': 'Najdeno',
   'conflict.namedNow': 'Zdaj se imenuje',
   'conflict.why.unknown': 'Strani imata različni različici te datoteke.',

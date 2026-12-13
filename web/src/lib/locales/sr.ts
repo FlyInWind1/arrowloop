@@ -2321,6 +2321,8 @@ const sr: Translations = {
   'conflict.answerBoth': 'Задржи обе датотеке',
   'conflict.answerLeft': 'Задржи леву верзију, десну у смеће',
   'conflict.answerRight': 'Задржи десну верзију, леву у смеће',
+  'conflict.keepSide': 'Задржи {side}',
+  'conflict.otherToTrash': 'Друга верзија иде у смеће.',
   'conflict.metAt': 'Пронађено',
   'conflict.namedNow': 'Сада се зове',
   'conflict.why.unknown': 'Две стране имају различите верзије ове датотеке.',

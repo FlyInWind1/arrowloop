@@ -2321,6 +2321,8 @@ const eu: Translations = {
   'conflict.answerBoth': 'Gorde bi fitxategiak',
   'conflict.answerLeft': 'Gorde ezkerreko bertsioa, eskuinekoa zakarrontzira',
   'conflict.answerRight': 'Gorde eskuineko bertsioa, ezkerrekoa zakarrontzira',
+  'conflict.keepSide': 'Gorde {side}',
+  'conflict.otherToTrash': 'Beste bertsioa zakarrontzira doa.',
   'conflict.metAt': 'Aurkitua',
   'conflict.namedNow': 'Orain honela du izena',
   'conflict.why.unknown': 'Bi aldeek fitxategi honen bertsio desberdinak dituzte.',

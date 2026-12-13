@@ -2321,6 +2321,8 @@ const ca: Translations = {
   'conflict.answerBoth': 'Conserva els dos fitxers',
   'conflict.answerLeft': 'Conserva la versió de l\'esquerra, la de la dreta a la paperera',
   'conflict.answerRight': 'Conserva la versió de la dreta, la de l\'esquerra a la paperera',
+  'conflict.keepSide': 'Conserva {side}',
+  'conflict.otherToTrash': 'L\'altra versió va a la paperera.',
   'conflict.metAt': 'Trobat',
   'conflict.namedNow': 'Ara es diu',
   'conflict.why.unknown': 'Les dues bandes tenen versions diferents d\'aquest fitxer.',

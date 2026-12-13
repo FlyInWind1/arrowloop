@@ -2321,6 +2321,8 @@ const gl: Translations = {
   'conflict.answerBoth': 'Conservar os dous ficheiros',
   'conflict.answerLeft': 'Conservar a versión esquerda, a dereita ao lixo',
   'conflict.answerRight': 'Conservar a versión dereita, a esquerda ao lixo',
+  'conflict.keepSide': 'Conservar {side}',
+  'conflict.otherToTrash': 'A outra versión vai ao lixo.',
   'conflict.metAt': 'Atopado',
   'conflict.namedNow': 'Agora chámase',
   'conflict.why.unknown': 'Os dous lados teñen versións distintas deste ficheiro.',

@@ -2321,6 +2321,8 @@ const ja: Translations = {
   'conflict.answerBoth': '両方のファイルを残す',
   'conflict.answerLeft': '左の版を残し、右をごみ箱へ',
   'conflict.answerRight': '右の版を残し、左をごみ箱へ',
+  'conflict.keepSide': '{side} を残す',
+  'conflict.otherToTrash': 'もう一方の版はごみ箱へ移ります。',
   'conflict.metAt': '検出',
   'conflict.namedNow': '現在の名前',
   'conflict.why.unknown': '両側にこのファイルの異なる版があります。',

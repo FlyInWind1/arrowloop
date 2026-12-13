@@ -2321,6 +2321,8 @@ const tr: Translations = {
   'conflict.answerBoth': 'İki dosyayı da tut',
   'conflict.answerLeft': 'Soldaki sürümü tut, sağdakini çöpe at',
   'conflict.answerRight': 'Sağdaki sürümü tut, soldakini çöpe at',
+  'conflict.keepSide': '{side} kalsın',
+  'conflict.otherToTrash': 'Diğer sürüm çöpe gider.',
   'conflict.metAt': 'Bulundu',
   'conflict.namedNow': 'Şimdiki adı',
   'conflict.why.unknown': 'İki tarafta bu dosyanın farklı sürümleri var.',

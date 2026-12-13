@@ -2321,6 +2321,8 @@ const ru: Translations = {
   'conflict.answerBoth': 'Оставить оба файла',
   'conflict.answerLeft': 'Оставить левую версию, правую в корзину',
   'conflict.answerRight': 'Оставить правую версию, левую в корзину',
+  'conflict.keepSide': 'Оставить {side}',
+  'conflict.otherToTrash': 'Другая версия отправится в корзину.',
   'conflict.metAt': 'Обнаружен',
   'conflict.namedNow': 'Сейчас называется',
   'conflict.why.unknown': 'На двух сторонах разные версии этого файла.',

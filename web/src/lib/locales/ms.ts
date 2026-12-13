@@ -2321,6 +2321,8 @@ const ms: Translations = {
   'conflict.answerBoth': 'Simpan kedua-dua fail',
   'conflict.answerLeft': 'Simpan versi kiri, kanan ke tong sampah',
   'conflict.answerRight': 'Simpan versi kanan, kiri ke tong sampah',
+  'conflict.keepSide': 'Simpan {side}',
+  'conflict.otherToTrash': 'Versi yang satu lagi masuk ke tong sampah.',
   'conflict.metAt': 'Ditemui',
   'conflict.namedNow': 'Kini bernama',
   'conflict.why.unknown': 'Kedua-dua belah menyimpan versi berbeza fail ini.',

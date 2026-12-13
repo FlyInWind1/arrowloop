@@ -2321,6 +2321,8 @@ const ar: Translations = {
   'conflict.answerBoth': 'الاحتفاظ بالملفين',
   'conflict.answerLeft': 'الاحتفاظ بنسخة اليسار ونقل نسخة اليمين إلى السلة',
   'conflict.answerRight': 'الاحتفاظ بنسخة اليمين ونقل نسخة اليسار إلى السلة',
+  'conflict.keepSide': 'الاحتفاظ بـ {side}',
+  'conflict.otherToTrash': 'تنتقل النسخة الأخرى إلى السلة.',
   'conflict.metAt': 'اكتُشف',
   'conflict.namedNow': 'اسمه الآن',
   'conflict.why.unknown': 'يحمل الجانبان نسختين مختلفتين من هذا الملف.',

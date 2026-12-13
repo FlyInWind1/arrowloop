@@ -2321,6 +2321,8 @@ const el: Translations = {
   'conflict.answerBoth': 'Κράτα και τα δύο αρχεία',
   'conflict.answerLeft': 'Κράτα την αριστερή έκδοση, η δεξιά στον κάδο',
   'conflict.answerRight': 'Κράτα τη δεξιά έκδοση, η αριστερή στον κάδο',
+  'conflict.keepSide': 'Κράτα {side}',
+  'conflict.otherToTrash': 'Η άλλη έκδοση πηγαίνει στον κάδο.',
   'conflict.metAt': 'Βρέθηκε',
   'conflict.namedNow': 'Τώρα ονομάζεται',
   'conflict.why.unknown': 'Οι δύο πλευρές έχουν διαφορετικές εκδόσεις αυτού του αρχείου.',

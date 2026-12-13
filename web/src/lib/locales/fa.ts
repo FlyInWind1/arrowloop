@@ -2321,6 +2321,8 @@ const fa: Translations = {
   'conflict.answerBoth': 'هر دو فایل را نگه دار',
   'conflict.answerLeft': 'نسخهٔ چپ را نگه دار، راست به سطل زباله',
   'conflict.answerRight': 'نسخهٔ راست را نگه دار، چپ به سطل زباله',
+  'conflict.keepSide': '{side} را نگه دار',
+  'conflict.otherToTrash': 'نسخهٔ دیگر به سطل زباله می‌رود.',
   'conflict.metAt': 'پیدا شد',
   'conflict.namedNow': 'نام کنونی',
   'conflict.why.unknown': 'دو طرف نسخه‌های متفاوتی از این فایل دارند.',

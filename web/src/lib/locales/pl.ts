@@ -2321,6 +2321,8 @@ const pl: Translations = {
   'conflict.answerBoth': 'Zachowaj oba pliki',
   'conflict.answerLeft': 'Zachowaj wersję lewą, prawą do kosza',
   'conflict.answerRight': 'Zachowaj wersję prawą, lewą do kosza',
+  'conflict.keepSide': 'Zachowaj {side}',
+  'conflict.otherToTrash': 'Druga wersja trafi do kosza.',
   'conflict.metAt': 'Wykryto',
   'conflict.namedNow': 'Obecna nazwa',
   'conflict.why.unknown': 'Obie strony mają różne wersje tego pliku.',

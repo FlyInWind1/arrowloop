@@ -2321,6 +2321,8 @@ const et: Translations = {
   'conflict.answerBoth': 'Jäta mõlemad failid alles',
   'conflict.answerLeft': 'Jäta vasak versioon, parem prügikasti',
   'conflict.answerRight': 'Jäta parem versioon, vasak prügikasti',
+  'conflict.keepSide': 'Jäta alles {side}',
+  'conflict.otherToTrash': 'Teine versioon läheb prügikasti.',
   'conflict.metAt': 'Leitud',
   'conflict.namedNow': 'Nüüd nimega',
   'conflict.why.unknown': 'Kahel poolel on selle faili erinevad versioonid.',

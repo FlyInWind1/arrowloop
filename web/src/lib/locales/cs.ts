@@ -2321,6 +2321,8 @@ const cs: Translations = {
   'conflict.answerBoth': 'Ponechat oba soubory',
   'conflict.answerLeft': 'Ponechat levou verzi, pravou do koše',
   'conflict.answerRight': 'Ponechat pravou verzi, levou do koše',
+  'conflict.keepSide': 'Ponechat {side}',
+  'conflict.otherToTrash': 'Druhá verze půjde do koše.',
   'conflict.metAt': 'Nalezeno',
   'conflict.namedNow': 'Nyní se jmenuje',
   'conflict.why.unknown': 'Obě strany mají odlišné verze tohoto souboru.',

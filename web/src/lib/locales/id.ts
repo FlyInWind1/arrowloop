@@ -2321,6 +2321,8 @@ const id: Translations = {
   'conflict.answerBoth': 'Simpan kedua file',
   'conflict.answerLeft': 'Simpan versi kiri, kanan ke tempat sampah',
   'conflict.answerRight': 'Simpan versi kanan, kiri ke tempat sampah',
+  'conflict.keepSide': 'Simpan {side}',
+  'conflict.otherToTrash': 'Versi lainnya masuk ke tempat sampah.',
   'conflict.metAt': 'Ditemukan',
   'conflict.namedNow': 'Sekarang bernama',
   'conflict.why.unknown': 'Kedua sisi menyimpan versi berbeda dari file ini.',

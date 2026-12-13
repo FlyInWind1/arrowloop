@@ -2321,6 +2321,8 @@ const hu: Translations = {
   'conflict.answerBoth': 'Mindkét fájl megtartása',
   'conflict.answerLeft': 'Bal oldali változat megtartása, a jobb a kukába',
   'conflict.answerRight': 'Jobb oldali változat megtartása, a bal a kukába',
+  'conflict.keepSide': '{side} megtartása',
+  'conflict.otherToTrash': 'A másik változat a kukába kerül.',
   'conflict.metAt': 'Észlelve',
   'conflict.namedNow': 'Most a neve',
   'conflict.why.unknown': 'A két oldalon a fájl eltérő változata van.',
