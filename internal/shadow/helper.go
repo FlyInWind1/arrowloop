@@ -33,6 +33,9 @@ type answer struct {
 	Error  string `json:"error,omitempty"`
 }
 
+// PipePrefix starts the name of every pipe a helper listens on.
+const PipePrefix = "ArrowLoop-shadow-"
+
 // maxRequest is far more than the longest request the app sends.
 const maxRequest = 512
 

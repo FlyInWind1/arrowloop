@@ -13,9 +13,6 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// PipePrefix starts the name of every pipe a helper listens on.
-const PipePrefix = "ArrowLoop-shadow-"
-
 // pipeName is what a helper's pipe may be called: the prefix and letters,
 // digits and dashes, so no name reaches outside the pipe namespace.
 var pipeName = regexp.MustCompile(`^` + PipePrefix + `[A-Za-z0-9.-]{1,120}$`)
@@ -36,7 +33,7 @@ func RunHelper(pipe, client, ledger string) error {
 	if !pipeName.MatchString(pipe) {
 		return fmt.Errorf("%q is not a pipe the helper listens on", pipe)
 	}
-	if !isUser(client) {
+	if !IsUser(client) {
 		return fmt.Errorf("%q is not the SID of a user account", client)
 	}
 	ctx := context.Background()
@@ -69,9 +66,9 @@ func RunHelper(pipe, client, ledger string) error {
 	}
 }
 
-// isUser reports whether sid names a local, domain or Entra ID user account
+// IsUser reports whether sid names a local, domain or Entra ID user account
 // rather than a group such as Everyone, which the pipe must never admit.
-func isUser(sid string) bool {
+func IsUser(sid string) bool {
 	if !strings.HasPrefix(sid, "S-1-5-21-") && !strings.HasPrefix(sid, "S-1-12-1-") {
 		return false
 	}

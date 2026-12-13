@@ -69,10 +69,22 @@ func run() error {
 	now := flag.Bool("now", false, "with --update, update even while Update automatically is off, as Update now does")
 	after := flag.Int("after", 0, "wait for the process with this id to end first, as a restart does")
 	startInTray := flag.Bool(autostart.Flag, false, "start in the notification area, as the program does when it starts with the session")
+	shadowHelper := flag.Bool("shadow-helper", false, "take shadow copies for the app as an administrator, as the app starts it when a file is held open")
+	pipe := flag.String("pipe", "", "with --shadow-helper, the pipe to listen on")
+	client := flag.String("client", "", "with --shadow-helper or --shadow-always, the SID of the user the helper serves")
+	always := flag.String("shadow-always", "", `"on" or "off": set up or remove the task that starts the shadow copy helper without asking`)
 	flag.Parse()
 
 	if *scheduled {
 		return updateInstalled(*now)
+	}
+	if *shadowHelper {
+		logBesideConfig("shadow-helper.log")
+		return runShadowHelper(*pipe, *client)
+	}
+	if *always != "" {
+		logBesideConfig("shadow-helper.log")
+		return setShadowAlways(*always, *client)
 	}
 	if *after > 0 {
 		waitGone(*after, 30*time.Second)
@@ -188,6 +200,9 @@ func run() error {
 	}
 	runner := daemon.New(cfg, hist, desktopLog)
 	runner.SetSystemLog(system)
+	if next := shadowTaker(desktopLog); next != nil {
+		runner.TakeShadowsThrough(next)
+	}
 	sh.runner = runner
 
 	ui, err := webui.Files()
@@ -232,6 +247,7 @@ func run() error {
 		History: hist, Runner: runner, UI: ui,
 		Placeholder: webui.Placeholder,
 		Window:      window,
+		Shadow:      shadowSwitch(installed),
 		// After the answer, since opening the main window closes the small
 		// one that asked.
 		OpenWindow:   func() { go sh.showMain() },
