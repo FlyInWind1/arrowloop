@@ -40,6 +40,14 @@ const PipePrefix = "ArrowLoop-shadow-"
 // maxRequest is far more than the longest request the app sends.
 const maxRequest = 512
 
+// maxAnswer is as much of one answer as a client reads, so a process posing
+// as the helper cannot keep it reading. maxReason keeps the helper's answers
+// within it, even with every character of the reason escaped.
+const (
+	maxAnswer = 4096
+	maxReason = 500
+)
+
 // localDrive reports whether a volume such as "C:" is a fixed drive of this
 // computer. A variable so tests can stand in for the system.
 var localDrive = fixedDrive
@@ -96,7 +104,7 @@ func Serve(ctx context.Context, conn net.Conn, ledger string, idle time.Duration
 			}
 			c, err := takeFor(ctx, held, ledger, req.Volume)
 			if err != nil {
-				ans.Error = err.Error()
+				ans.Error = reason(err)
 			} else {
 				ans.ID, ans.Device = c.id, c.device
 			}
@@ -105,7 +113,7 @@ func Serve(ctx context.Context, conn net.Conn, ledger string, idle time.Duration
 				return errUnknownRequest
 			}
 			if err := removeFor(ctx, held, ledger, req.ID); err != nil {
-				ans.Error = err.Error()
+				ans.Error = reason(err)
 			}
 		case "quit":
 			return nil
@@ -116,6 +124,14 @@ func Serve(ctx context.Context, conn net.Conn, ledger string, idle time.Duration
 			return err
 		}
 	}
+}
+
+func reason(err error) string {
+	s := err.Error()
+	if len(s) > maxReason {
+		s = strings.ToValidUTF8(s[:maxReason], "") + "..."
+	}
+	return s
 }
 
 // takeFor takes a copy of a volume the request names, which has to be a
@@ -175,7 +191,7 @@ type Client struct {
 
 // NewClient talks to the helper on conn.
 func NewClient(conn io.ReadWriteCloser) *Client {
-	return &Client{conn: conn, in: bufio.NewReader(conn), out: json.NewEncoder(conn)}
+	return &Client{conn: conn, in: bufio.NewReaderSize(conn, maxAnswer), out: json.NewEncoder(conn)}
 }
 
 // shadowDevice is the only answer a helper may give for where a copy is
@@ -219,7 +235,11 @@ func (c *Client) ask(req request) (answer, error) {
 	if err := c.out.Encode(req); err != nil {
 		return answer{}, fmt.Errorf("%w: %v", ErrHelperGone, err)
 	}
-	line, err := c.in.ReadBytes('\n')
+	line, err := c.in.ReadSlice('\n')
+	if errors.Is(err, bufio.ErrBufferFull) {
+		c.conn.Close()
+		return answer{}, fmt.Errorf("%w: it answered with more than %d bytes", ErrHelperGone, maxAnswer)
+	}
 	if err != nil {
 		return answer{}, fmt.Errorf("%w: %v", ErrHelperGone, err)
 	}

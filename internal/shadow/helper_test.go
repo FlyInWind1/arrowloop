@@ -270,3 +270,50 @@ func TestAClientReadsFromNothingButAShadowCopy(t *testing.T) {
 		own.Close()
 	}
 }
+
+func TestAClientStopsReadingAnEndlessAnswer(t *testing.T) {
+	app, own := net.Pipe()
+	defer own.Close()
+	go func() {
+		bufio.NewReader(own).ReadString('\n')
+		endless := strings.Repeat("x", 1<<12)
+		for {
+			if _, err := io.WriteString(own, endless); err != nil {
+				return
+			}
+		}
+	}()
+	got := make(chan error, 1)
+	go func() {
+		_, _, err := NewClient(app).Take(context.Background(), "C:")
+		got <- err
+	}()
+	select {
+	case err := <-got:
+		if !errors.Is(err, ErrHelperGone) {
+			t.Errorf("got %v, want ErrHelperGone", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("the client is still reading")
+	}
+	app.Close()
+}
+
+func TestTheHelpersAnswerFitsWhatTheClientReads(t *testing.T) {
+	fakeHelperWMI(t)
+	create = func(context.Context, string) (string, string, error) {
+		return "", "", errors.New(strings.Repeat("<WMI said no> ", 2000))
+	}
+	conn, _, _ := helper(t, time.Minute)
+	fmt.Fprintln(conn, `{"op":"take","volume":"C:"}`)
+	line, err := bufio.NewReader(conn).ReadString('\n')
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(line) > maxAnswer {
+		t.Errorf("the answer is %d bytes, more than the %d a client reads", len(line), maxAnswer)
+	}
+	if !strings.Contains(line, "WMI said no") {
+		t.Errorf("the answer %q lost the reason", line[:80])
+	}
+}
