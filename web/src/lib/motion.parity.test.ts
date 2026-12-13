@@ -98,7 +98,7 @@ describe("the app's own animations", () => {
   const plain = css.replace(/\/\*[\s\S]*?\*\//g, '')
   const inside = gated(plain)
 
-  it.each(['al-turn', 'al-parcel', 'al-way-run', 'al-way-land', 'al-step-pop', 'al-step-ring', 'al-wait-breathe'])(
+  it.each(['al-turn', 'al-flow-wave', 'al-flow-glide', 'al-flow-nudge', 'al-way-run', 'al-way-land', 'al-step-pop', 'al-step-ring', 'al-wait-breathe'])(
     'play %s only where the system allows motion',
     (name) => {
       const uses = [...plain.matchAll(new RegExp(`animation:[^;]*\\b${name}\\b[^;]*`, 'g'))].length

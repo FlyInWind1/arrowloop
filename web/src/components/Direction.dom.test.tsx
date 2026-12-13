@@ -2,59 +2,53 @@
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { DirectionGlyph } from './Direction'
+import { DirectionGlyph, FlowArrows, type FlowKind } from './Direction'
 
 afterEach(cleanup)
 
-function flow(direction: 'leftToRight' | 'rightToLeft' | 'both') {
-  const { container } = render(<DirectionGlyph direction={direction} flowing />)
+function flow(direction: 'leftToRight' | 'rightToLeft' | 'both', kind?: FlowKind) {
+  const { container } = render(kind ? <FlowArrows direction={direction} kind={kind} /> : <DirectionGlyph direction={direction} flowing />)
   return container.querySelector('svg')!
 }
 
-/** Which side each lane's tip stands on. */
-function tips(svg: SVGSVGElement): string[] {
-  return [...svg.querySelectorAll('[data-tip]')].map((tip) => tip.getAttribute('data-tip')!)
+/** Which way each lane points. */
+function lanes(svg: SVGSVGElement): string[] {
+  return [...svg.querySelectorAll('[data-lane]')].map((lane) => lane.getAttribute('data-lane')!)
 }
 
+const KINDS: FlowKind[] = ['wave', 'glide', 'nudge']
+
 describe("a running job's direction", () => {
-  it('sends small parcels toward the side the files go to', () => {
+  it('points its arrows at the side the files go to', () => {
     const svg = flow('leftToRight')
     expect(svg.classList).toContain('glim-art')
-    expect(svg.querySelectorAll('.al-parcel').length).toBeGreaterThanOrEqual(2)
-    expect(tips(svg)).toEqual(['right'])
+    expect(svg.querySelectorAll('.al-flow').length).toBeGreaterThanOrEqual(1)
+    expect(lanes(svg)).toEqual(['right'])
   })
 
-  it('draws no track under the parcels, only a glint at each tip for them to land in', () => {
-    const svg = flow('both')
-    expect(svg.querySelector('.glim-art-fill-stone-shade, .glim-art-fill-stone')).toBeNull()
-    for (const lane of svg.querySelectorAll('[data-lane]')) {
-      expect(lane.querySelectorAll('.al-flow-tip')).toHaveLength(1)
-      expect(lane.querySelectorAll('.al-flow-glint')).toHaveLength(1)
-    }
+  it.each(KINDS)('turns the %s arrows round for a job that copies to the left', (kind) => {
+    const svg = flow('rightToLeft', kind)
+    expect(lanes(svg)).toEqual(['left'])
+    expect(svg.querySelector('[data-lane="left"]')!.getAttribute('transform')).toContain('scale(-1 1)')
   })
 
-  it('sends the parcels of a left lane the mirrored way', () => {
-    const svg = flow('both')
-    const way = (lane: string) => (svg.querySelector(`[data-lane="${lane}"]`) as SVGGElement).style.getPropertyValue('--way')
-    expect([way('right'), way('left')]).toEqual(['1', '-1'])
+  it.each(KINDS)('runs a %s lane each way, the right above the left, for a job that copies both ways', (kind) => {
+    const svg = flow('both', kind)
+    expect(lanes(svg)).toEqual(['right', 'left'])
+    for (const lane of svg.querySelectorAll('[data-lane]')) expect(lane.querySelectorAll(`.al-flow-${kind}`).length).toBeGreaterThanOrEqual(1)
   })
 
-  it('sends them the other way for a job that copies to the left', () => {
-    expect(tips(flow('rightToLeft'))).toEqual(['left'])
-  })
-
-  it('runs two lanes, one each way, for a job that copies both ways', () => {
-    const svg = flow('both')
-    expect(tips(svg).sort()).toEqual(['left', 'right'])
-    expect(new Set([...svg.querySelectorAll('.al-parcel')].map((p) => p.closest('[data-lane]')?.getAttribute('data-lane'))).size).toBe(2)
+  it.each(KINDS)('draws the %s arrows alone, with no track or line under them', (kind) => {
+    const svg = flow('both', kind)
+    expect(svg.querySelectorAll('rect, line, [stroke], [class*="stroke"], [class*="stone"]')).toHaveLength(0)
   })
 
   it('keeps the plain arrow while the job rests', () => {
     const { container } = render(<DirectionGlyph direction="both" />)
-    expect(container.querySelector('.al-parcel')).toBeNull()
+    expect(container.querySelector('.al-flow')).toBeNull()
   })
 
-  it('reads the direction without any motion, from the tips alone', () => {
+  it('reads the direction without any motion, from the arrows alone', () => {
     for (const shape of flow('both').querySelectorAll('path, rect')) expect(shape.getAttribute('fill')).toBeNull()
   })
 })
