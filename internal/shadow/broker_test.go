@@ -36,7 +36,15 @@ func (p *prompt) start(t *testing.T) func(context.Context) (io.ReadWriteCloser, 
 		p.helpers = append(p.helpers, done)
 		p.hangUp = func() { own.Close() }
 		ledger := filepath.Join(t.TempDir(), "shadow-copies.json")
-		go func() { done <- Serve(context.Background(), own, ledger, time.Minute) }()
+		finished := make(chan struct{})
+		go func() {
+			defer close(finished)
+			done <- Serve(context.Background(), own, ledger, time.Minute)
+		}()
+		t.Cleanup(func() {
+			app.Close()
+			<-finished
+		})
 		return app, nil
 	}
 }

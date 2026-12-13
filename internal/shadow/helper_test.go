@@ -41,9 +41,16 @@ func helper(t *testing.T, idle time.Duration) (net.Conn, string, <-chan error) {
 	t.Helper()
 	app, own := net.Pipe()
 	ledger := filepath.Join(t.TempDir(), "shadow-copies.json")
-	done := make(chan error, 1)
-	go func() { done <- Serve(context.Background(), own, ledger, idle) }()
-	t.Cleanup(func() { app.Close() })
+	done, finished := make(chan error, 1), make(chan struct{})
+	go func() {
+		defer close(finished)
+		done <- Serve(context.Background(), own, ledger, idle)
+	}()
+	// Before the fakes are put back, which the helper uses on its way out.
+	t.Cleanup(func() {
+		app.Close()
+		<-finished
+	})
 	return app, ledger, done
 }
 
