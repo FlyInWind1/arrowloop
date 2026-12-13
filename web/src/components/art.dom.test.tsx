@@ -111,6 +111,22 @@ describe('a picture in layers', () => {
   })
 })
 
+describe('the sparks', () => {
+  it.each(PICTURES)('%s circles each round spark with one turning group inside its pop', (_, picture) => {
+    const svg = scene(picture)
+    for (const mote of svg.querySelectorAll('[data-part="mote"]')) {
+      const pop = mote.querySelector(':scope > .glim-art-pop')!
+      expect([...pop.classList]).toEqual(['glim-art-pop'])
+      const orbits = mote.querySelectorAll('.glim-art-orbit')
+      expect(orbits).toHaveLength(1)
+      expect(orbits[0]!.parentElement).toBe(pop)
+      expect(orbits[0]!.querySelector('g, .glim-art-orbit-keep')).toBeNull()
+      expect(orbits[0]!.querySelector('circle')).not.toBeNull()
+    }
+    expect(svg.querySelectorAll('.glim-art-orbit-keep')).toHaveLength(0)
+  })
+})
+
 describe('the step pictures', () => {
   const steps = [1, 2, 3] as const
 
@@ -152,9 +168,13 @@ describe('the step pictures', () => {
 })
 
 describe('the empty pictures', () => {
-  it.each(EMPTY_KINDS)('keep the %s card quiet but for its drifting marks', (kind) => {
+  it.each(EMPTY_KINDS)('keep the %s card quiet but for its drifting marks and circling sparks', (kind) => {
     const svg = scene(<EmptyPicture kind={kind} />)
-    expect(svg.querySelectorAll('.glim-art-pop.glim-art-idle').length).toBeGreaterThanOrEqual(1)
+    // Marked as ArrowLoop's own, so its drift can run quick enough for Firefox to paint it every frame.
+    expect(svg.classList).toContain('al-empty-pic')
+    expect(svg.querySelectorAll('.glim-art-orbit').length).toBeGreaterThanOrEqual(1)
+    // A spark never stands alone: it keeps a plus, a mark or a second spark company.
+    expect(svg.querySelectorAll('.glim-art-pop.glim-art-idle, .glim-art-orbit').length).toBeGreaterThanOrEqual(2)
     expect(svg.querySelectorAll('.glim-art-turn, .glim-art-draw, .glim-art-burst')).toHaveLength(0)
   })
 })

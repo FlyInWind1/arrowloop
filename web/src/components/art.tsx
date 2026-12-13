@@ -158,13 +158,17 @@ export function Plinth({ x, bottom, width }: { x: number; bottom: number; width:
 }
 
 /** Mote is a small accent ball, as GlimStone's empty pictures scatter them.
- *  Once it has popped it keeps drifting, as small marks do. */
-export function Mote({ x, y, r, across = false }: { x: number; y: number; r: number; across?: boolean }) {
+ *  Once it has popped it circles a point below it at an even speed. Nothing
+ *  inside the orbit may be a group, or Firefox measures its box wrongly and
+ *  flings the spark across the page. */
+export function Mote({ x, y, r }: { x: number; y: number; r: number }) {
   const k = r / Math.SQRT2
   return (
-    <g className={across ? 'glim-art-pop glim-art-idle glim-art-idle-x' : 'glim-art-pop glim-art-idle'}>
-      <circle cx={x} cy={y} r={r} className="glim-art-fill-accent" />
-      <path d={`M${x + k} ${y - k}A${r} ${r} 0 0 1 ${x - k} ${y + k}Z`} className="glim-art-fill-accent-shade" />
+    <g className="glim-art-pop">
+      <g className="glim-art-orbit">
+        <circle cx={x} cy={y} r={r} className="glim-art-fill-accent" />
+        <path d={`M${x + k} ${y - k}A${r} ${r} 0 0 1 ${x - k} ${y + k}Z`} className="glim-art-fill-accent-shade" />
+      </g>
     </g>
   )
 }

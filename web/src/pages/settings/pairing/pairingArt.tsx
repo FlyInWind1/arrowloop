@@ -64,7 +64,7 @@ export function StepPicture({ step }: { step: 1 | 2 | 3 }) {
           </g>
         </Part>
         <Part name="mote" layer={4}>
-          <Mote x={222} y={74} r={4} />
+          <Mote x={172} y={48} r={4} />
         </Part>
       </svg>
     )
