@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/xml"
 	"io"
-	"strings"
 
 	"github.com/junkerderprovinz/arrowloop/internal/shadow"
 )
@@ -16,10 +15,10 @@ import (
 // allow" set up a scheduled task that starts the helper as the system.
 
 // shadowTask is the scheduled task "always allow" sets up for one user.
-// start returns the pipe its helper listens on.
+// start has its helper listen on the given pipe.
 type shadowTask interface {
 	exists() (bool, error)
-	start() (pipe string, err error)
+	start(pipe string) error
 }
 
 // shadowTaskName names the task of the user with this SID, so every user of
@@ -27,22 +26,12 @@ type shadowTask interface {
 func shadowTaskName(sid string) string { return product + " Shadow Copies " + sid }
 
 // userPipe starts the name of the pipe a helper for this user listens on. A
-// random part follows, so another account cannot open it first.
+// random part follows, new for every start, so another account cannot open
+// it first.
 func userPipe(sid string) string { return shadow.PipePrefix + sid + "-" }
 
 func helperArgs(pipe, sid string) string {
 	return "--shadow-helper --pipe " + pipe + " --client " + sid
-}
-
-// pipeIn finds the pipe in a helper's arguments, as the task holds them.
-func pipeIn(args string) (string, bool) {
-	fields := strings.Fields(args)
-	for i, f := range fields {
-		if f == "--pipe" && i+1 < len(fields) && strings.HasPrefix(fields[i+1], shadow.PipePrefix) {
-			return fields[i+1], true
-		}
-	}
-	return "", false
 }
 
 // helperStarter starts the helper for the user with this SID, through the
@@ -80,8 +69,8 @@ func (h helperStarter) start(ctx context.Context) (io.ReadWriteCloser, error) {
 }
 
 func (h helperStarter) fromTask(ctx context.Context) (io.ReadWriteCloser, error) {
-	pipe, err := h.task.start()
-	if err != nil {
+	pipe := userPipe(h.sid) + h.nonce()
+	if err := h.task.start(pipe); err != nil {
 		return nil, err
 	}
 	return h.dial(ctx, pipe, nil)
@@ -142,9 +131,10 @@ type taskDefinition struct {
 }
 
 // shadowTaskXML defines the task that runs the helper as the system for the
-// user with this SID, on the given pipe. A run can go on for hours, so the
-// task sets no time limit, and the helper ends itself.
-func shadowTaskXML(exe, sid, pipe string) string {
+// user with this SID, on the pipe the app names when it starts the task. A
+// run can go on for hours, so the task sets no time limit, and the helper
+// ends itself.
+func shadowTaskXML(exe, sid string) string {
 	var t taskDefinition
 	t.Version = "1.2"
 	t.Description = "Takes shadow copies for ArrowLoop, so it can copy files another program holds open without asking for administrator rights."
@@ -157,7 +147,7 @@ func shadowTaskXML(exe, sid, pipe string) string {
 	t.Settings.ExecutionTimeLimit = "PT0S"
 	t.Actions.Context = "System"
 	t.Actions.Command = exe
-	t.Actions.Args = helperArgs(pipe, sid)
+	t.Actions.Args = helperArgs("$(Arg0)", sid)
 	b, _ := xml.MarshalIndent(t, "", "  ")
 	return string(b)
 }
