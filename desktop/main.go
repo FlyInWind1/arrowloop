@@ -79,11 +79,9 @@ func run() error {
 		return updateInstalled(*now)
 	}
 	if *shadowHelper {
-		logBesideConfig("shadow-helper.log")
 		return runShadowHelper(*pipe, *client)
 	}
 	if *always != "" {
-		logBesideConfig("shadow-helper.log")
 		return setShadowAlways(*always, *client)
 	}
 	if *after > 0 {

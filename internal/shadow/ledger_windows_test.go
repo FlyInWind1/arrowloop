@@ -3,6 +3,7 @@ package shadow
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -100,13 +101,11 @@ func TestWithoutALedgerNothingIsRemoved(t *testing.T) {
 	}
 }
 
-// The desktop app shares the ledger with the helper it starts, and only the
-// next helper may remove what a killed one left.
-func TestWithoutAdministratorRightsALeftoverCopyWaitsForTheHelper(t *testing.T) {
+func TestWithoutAdministratorRightsALeftoverCopyWaitsForARunWithThem(t *testing.T) {
 	fakeWMI(t)
 	remove = func(context.Context, string) error { return ErrNeedsAdmin }
 	ledger := filepath.Join(t.TempDir(), "shadow-copies.json")
-	b, err := json.Marshal([]entry{{ID: "{left by a helper}", PID: 1 << 30}})
+	b, err := json.Marshal([]entry{{ID: "{left by a run as administrator}", PID: 1 << 30}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -115,9 +114,29 @@ func TestWithoutAdministratorRightsALeftoverCopyWaitsForTheHelper(t *testing.T) 
 	}
 
 	if err := Sweep(context.Background(), ledger); err != nil {
-		t.Errorf("the sweep failed with %v instead of leaving the copy for the helper", err)
+		t.Errorf("the sweep failed with %v instead of leaving the copy for later", err)
 	}
 	if left, _ := readLedger(ledger); len(left) != 1 {
-		t.Errorf("the ledger lists %v, want the copy kept for the helper", left)
+		t.Errorf("the ledger lists %v, want the copy kept for later", left)
+	}
+}
+
+func TestALedgerEntryThatIsNoShadowCopyIsDropped(t *testing.T) {
+	fakeWMI(t)
+	remove = dropCopy
+	ledger := filepath.Join(t.TempDir(), "shadow-copies.json")
+	b, err := json.Marshal([]entry{{ID: "$(Start-Process cmd)", PID: 1 << 30}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(ledger, b, 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := Sweep(context.Background(), ledger); !errors.Is(err, errNotAnID) {
+		t.Errorf("the sweep answered %v, want errNotAnID", err)
+	}
+	if left, _ := readLedger(ledger); len(left) != 0 {
+		t.Errorf("the ledger still lists %v", left)
 	}
 }

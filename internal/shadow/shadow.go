@@ -23,6 +23,8 @@ var ErrNeedsAdmin = errors.New("taking a shadow copy needs administrator rights"
 // computer said no to giving the program administrator rights.
 var ErrDeclined = errors.New("administrator rights for a shadow copy were declined")
 
+var errNotAnID = errors.New("not the id of a shadow copy")
+
 // Set holds the shadow copies one run has taken, one per volume, each taken the
 // first time a file on that volume is found held open. Close removes them.
 type Set struct {
@@ -151,8 +153,12 @@ func Sweep(ctx context.Context, ledger string) error {
 			continue
 		}
 		if err := remove(ctx, e.ID); err != nil {
-			// The desktop app shares the ledger with the helper it starts,
-			// and the next helper removes what this process may not.
+			if errors.Is(err, errNotAnID) {
+				errs = append(errs, fmt.Errorf("the shadow copy ledger %s: %w", ledger, err))
+				continue
+			}
+			// A copy the app took while it ran as an administrator waits
+			// for the next run with those rights.
 			if !errors.Is(err, ErrNeedsAdmin) {
 				errs = append(errs, fmt.Errorf("remove the leftover shadow copy %s: %w", e.ID, err))
 			}

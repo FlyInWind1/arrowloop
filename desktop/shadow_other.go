@@ -18,5 +18,3 @@ func shadowSwitch(bool) web.ShadowSwitch { return nil }
 func runShadowHelper(string, string) error { return errNoShadowCopies }
 
 func setShadowAlways(string, string) error { return errNoShadowCopies }
-
-func logBesideConfig(string) {}

@@ -2,7 +2,6 @@ package shadow
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -39,8 +38,6 @@ $s = Get-CimInstance Win32_ShadowCopy | Where-Object ID -eq $r.ShadowID
 // copyID is what the id of a shadow copy looks like. A ledger the user can
 // write holds the ids, so nothing else is passed on to WMI.
 var copyID = regexp.MustCompile(`^\{[0-9A-Fa-f-]{36}\}$`)
-
-var errNotAnID = errors.New("not the id of a shadow copy")
 
 func dropCopy(ctx context.Context, id string) error {
 	if !copyID.MatchString(id) {

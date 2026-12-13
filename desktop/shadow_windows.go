@@ -73,18 +73,36 @@ func currentSID() (string, error) {
 	return user.User.Sid.String(), nil
 }
 
+// helperFiles opens the log of the helper serving the user with this SID and
+// returns its ledger, both in a folder under ProgramData that only the
+// administrators may change. The folder the installer opens to every user,
+// and the user's own, would let that user steer what the helper removes.
+func helperFiles(client string) (ledger string, err error) {
+	if !shadow.IsUser(client) {
+		return "", fmt.Errorf("%q is not the SID of a user account", client)
+	}
+	base, err := windows.KnownFolderPath(windows.FOLDERID_ProgramData, 0)
+	if err != nil {
+		return "", err
+	}
+	dir := filepath.Join(base, product+" Shadow Copies")
+	if err := shadow.PrivateDir(dir); err != nil {
+		return "", err
+	}
+	if f, err := os.OpenFile(filepath.Join(dir, client+".log"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644); err == nil {
+		log.SetOutput(f)
+	}
+	return filepath.Join(dir, client+".json"), nil
+}
+
 // runShadowHelper is what --shadow-helper runs, as an administrator or as the
-// system. Its ledger is the one of whoever it runs as, never one the app
-// names, so the app cannot point it at a file to overwrite.
+// system.
 func runShadowHelper(pipe, client string) error {
-	config, err := configLocation("")
+	ledger, err := helperFiles(client)
 	if err != nil {
 		return err
 	}
-	if err := os.MkdirAll(filepath.Dir(config), 0o755); err != nil {
-		return err
-	}
-	return shadow.RunHelper(pipe, client, filepath.Join(filepath.Dir(config), "shadow-copies.json"))
+	return shadow.RunHelper(pipe, client, ledger)
 }
 
 // setShadowAlways is what --shadow-always runs as an administrator: it sets
@@ -93,8 +111,8 @@ func setShadowAlways(word, client string) error {
 	if !windows.GetCurrentProcessToken().IsElevated() {
 		return shadow.ErrNeedsAdmin
 	}
-	if !shadow.IsUser(client) {
-		return fmt.Errorf("%q is not the SID of a user account", client)
+	if _, err := helperFiles(client); err != nil {
+		return err
 	}
 	t := windowsShadowTask{sid: client}
 	switch word {
@@ -332,17 +350,5 @@ func dialHelper(ctx context.Context, pipe string, gone func() bool) (io.ReadWrit
 		if err := pause(ctx, 100*time.Millisecond); err != nil {
 			return nil, fmt.Errorf("the helper did not open its pipe: %w", err)
 		}
-	}
-}
-
-// logBesideConfig sends the log to a file beside the configuration, for the
-// helper and the setting's change, which have no window to say anything in.
-func logBesideConfig(name string) {
-	config, err := configLocation("")
-	if err != nil {
-		return
-	}
-	if f, err := os.OpenFile(filepath.Join(filepath.Dir(config), name), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644); err == nil {
-		log.SetOutput(f)
 	}
 }
