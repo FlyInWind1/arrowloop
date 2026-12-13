@@ -151,7 +151,11 @@ func Sweep(ctx context.Context, ledger string) error {
 			continue
 		}
 		if err := remove(ctx, e.ID); err != nil {
-			errs = append(errs, fmt.Errorf("remove the leftover shadow copy %s: %w", e.ID, err))
+			// The desktop app shares the ledger with the helper it starts,
+			// and the next helper removes what this process may not.
+			if !errors.Is(err, ErrNeedsAdmin) {
+				errs = append(errs, fmt.Errorf("remove the leftover shadow copy %s: %w", e.ID, err))
+			}
 			kept = append(kept, e)
 		}
 	}

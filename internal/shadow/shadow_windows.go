@@ -34,6 +34,9 @@ $s = Get-CimInstance Win32_ShadowCopy -Filter "ID='$($r.ShadowID)'"
 }
 
 func dropCopy(ctx context.Context, id string) error {
+	if !windows.GetCurrentProcessToken().IsElevated() {
+		return ErrNeedsAdmin
+	}
 	_, err := powershell(ctx, fmt.Sprintf(
 		`Get-CimInstance Win32_ShadowCopy -Filter "ID='%s'" | Remove-CimInstance`, id))
 	return err

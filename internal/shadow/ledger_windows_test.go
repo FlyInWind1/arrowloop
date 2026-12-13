@@ -99,3 +99,25 @@ func TestWithoutALedgerNothingIsRemoved(t *testing.T) {
 		t.Errorf("removed %v without a ledger listing anything", *removed)
 	}
 }
+
+// The desktop app shares the ledger with the helper it starts, and only the
+// next helper may remove what a killed one left.
+func TestWithoutAdministratorRightsALeftoverCopyWaitsForTheHelper(t *testing.T) {
+	fakeWMI(t)
+	remove = func(context.Context, string) error { return ErrNeedsAdmin }
+	ledger := filepath.Join(t.TempDir(), "shadow-copies.json")
+	b, err := json.Marshal([]entry{{ID: "{left by a helper}", PID: 1 << 30}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(ledger, b, 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := Sweep(context.Background(), ledger); err != nil {
+		t.Errorf("the sweep failed with %v instead of leaving the copy for the helper", err)
+	}
+	if left, _ := readLedger(ledger); len(left) != 1 {
+		t.Errorf("the ledger lists %v, want the copy kept for the helper", left)
+	}
+}
