@@ -82,36 +82,12 @@ body {
   :root:not([data-motion='off']) .al-parcel[data-way='left'] {
     animation-direction: reverse;
   }
-  /* GlimStone's travel loop moves the parcel and the station square on, and
-     in a step picture this small Firefox snaps them to whole pixels. Each
-     leans a degree while it moves and stands square again where it lands. */
-  :root:not([data-motion='off']) .al-scene-pic .glim-travel-parcel {
-    animation-name: glim-travel-leg, al-travel-lean-leg;
-  }
-  :root:not([data-motion='off']) .al-scene-pic .glim-travel-station {
-    animation-name: glim-travel-hop, al-travel-lean-hop;
-  }
-  :root:not([data-motion='off']) .al-scene-pic .glim-travel-ring {
-    rotate: 1deg;
-  }
-  /* An empty picture is drawn at a fraction of its size, and Firefox does
-     not repaint a drift that moves less than about a fifth of a pixel a
-     frame, so the slow idle hops. It takes the choice tiles' quicker and
-     wider round instead. */
-  :root:not([data-motion='off']) .al-empty-pic .glim-art-pop.glim-art-idle {
-    --art-idle-round: calc(var(--motion-art-dur) * 4.5);
-    --art-idle-x: 14px;
-    --art-idle-y: -12px;
-  }
 }
-@keyframes al-travel-lean-leg {
-  from, 18% { rotate: 1deg; }
-  18.1%, to { rotate: none; }
-}
-@keyframes al-travel-lean-hop {
-  from, 18% { rotate: none; }
-  18.1%, 26% { rotate: 1deg; }
-  26.1%, to { rotate: none; }
+
+/* A step card lies on GlimStone's bare shadow, as an empty picture's card
+   does, so no line frames its picture. */
+.glim-card:has(.al-scene-pic) {
+  box-shadow: var(--elevation-bare, none);
 }
 
 /* The link in a job's window (JobWay.tsx): a rail from each side to the

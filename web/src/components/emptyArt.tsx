@@ -1,11 +1,11 @@
 // The pictures of an empty card, drawn as GlimStone draws its empty pictures:
-// one thing from the front on its plinth, a yellow plus or mark that drifts on
-// once it has landed, and round sparks that circle. A plus stands where the
-// card's way out is adding something. They sit in the empty state's picture
-// slot (.glim-empty-art) and stay quiet otherwise.
+// one thing from the front with no ground or line under it, a yellow plus or
+// mark that drifts on once it has landed, and round sparks that circle. A plus
+// stands where the card's way out is adding something. They sit in the empty
+// state's picture slot (.glim-empty-art) and stay quiet otherwise.
 import type { ReactNode } from 'react'
 
-import { ART, Kit, Lit, LitPath, Mote, Part, Plinth } from './art'
+import { ART, Kit, Lit, LitPath, Mote, Part } from './art'
 
 export type EmptyKind =
   | 'anomalies'
@@ -45,11 +45,10 @@ function Lines({ x, y, widths, gap = 14 }: { x: number; y: number; widths: numbe
   return widths.map((w, k) => <rect key={k} className="glim-art-fill-detail" x={x} y={y + k * gap} width={w} height="6" rx="3" />)
 }
 
-/** A plug on the end of its cable, out of any socket. */
-function Plug({ from, x, y }: { from: number; x: number; y: number }) {
+/** A plug out of any socket. */
+function Plug({ x, y }: { x: number; y: number }) {
   return (
     <>
-      <path d={`M${from} ${y}H${x + 4}`} strokeWidth="6" strokeLinecap="round" fill="none" className="glim-art-stroke-stone-shade" />
       <Lit tone="stone" shape={{ x, y: y - 12, width: 22, height: 24, rx: 6 }} />
       <rect className="glim-art-fill-detail" x={x + 22} y={y - 8} width="9" height="5" rx="2.5" />
       <rect className="glim-art-fill-detail" x={x + 22} y={y + 3} width="9" height="5" rx="2.5" />
@@ -58,8 +57,7 @@ function Plug({ from, x, y }: { from: number; x: number; y: number }) {
 }
 
 interface Drawing {
-  /** The plinth, then the thing itself, then its details. */
-  ground: ReactNode
+  /** The thing itself, then its details. */
   body: ReactNode
   detail?: ReactNode
   /** Where the plus stands, for a card whose way out is adding something. */
@@ -72,7 +70,6 @@ interface Drawing {
 
 const DRAWINGS: Record<EmptyKind, Drawing> = {
   cloud: {
-    ground: <Plinth x={100} bottom={132} width={140} />,
     body: <Kit name="cloud" only={['cloud-body']} x={100} y={84} width={140} />,
     detail: (
       <>
@@ -84,27 +81,23 @@ const DRAWINGS: Record<EmptyKind, Drawing> = {
     motes: [[174, 54]],
   },
   storage: {
-    ground: <Plinth x={100} bottom={133} width={104} />,
     body: <Kit name="bucket" x={100} y={78} width={104} />,
     plus: [154, 30],
     motes: [[174, 50]],
   },
   protocol: {
-    ground: <Plinth x={92} bottom={134} width={120} />,
     body: <Kit name="server" only={['server-body', 'server-bays']} x={78} y={82} width={68} />,
-    detail: <Plug from={112} x={146} y={104} />,
+    detail: <Plug x={130} y={104} />,
     plus: [134, 28],
     motes: [[154, 48]],
   },
   jobs: {
-    ground: <Plinth x={98} bottom={134} width={150} />,
     body: <Kit name="cloud" x={132} y={88} width={104} />,
     detail: <Kit name="folder" x={74} y={98} width={96} />,
     plus: [166, 30],
     motes: [[176, 50]],
   },
   history: {
-    ground: <Plinth x={94} bottom={134} width={88} />,
     body: <Sheet x={90} y={76} width={88} />,
     detail: <Lines x={62} y={46} widths={[34, 48, 40, 48, 26]} />,
     mark: (
@@ -116,15 +109,12 @@ const DRAWINGS: Record<EmptyKind, Drawing> = {
     motes: [[166, 70]],
   },
   instances: {
-    ground: <Plinth x={84} bottom={134} width={100} />,
     body: <Kit name="computer" x={80} y={80} width={110} />,
-    detail: <Plug from={136} x={150} y={100} />,
+    detail: <Plug x={146} y={100} />,
     motes: [[164, 42], [176, 72]],
   },
   anomalies: {
-    ground: <Plinth x={90} bottom={134} width={88} />,
     body: <Sheet x={86} y={76} width={88} />,
-    detail: <path d="M58 104L74 90L90 98L108 74" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" fill="none" className="glim-art-stroke-detail" />,
     mark: (
       <>
         <LitPath tone="accent" d="M148.24 103.76L170.24 125.76L161.76 134.24L139.76 112.24Z" box={[139.76, 103.76, 30.5, 30.5]} />
@@ -135,7 +125,6 @@ const DRAWINGS: Record<EmptyKind, Drawing> = {
     motes: [[164, 52]],
   },
   conflicts: {
-    ground: <Plinth x={102} bottom={134} width={124} />,
     body: <Sheet x={80} y={80} width={78} />,
     detail: (
       <>
@@ -146,19 +135,16 @@ const DRAWINGS: Record<EmptyKind, Drawing> = {
     motes: [[170, 30], [34, 36]],
   },
   preview: {
-    ground: <Plinth x={92} bottom={134} width={84} />,
     body: <Sheet x={86} y={76} width={84} />,
     detail: <Lines x={60} y={44} widths={[30, 44, 38]} />,
     mark: <Kit name="eye" x={130} y={106} width={80} />,
     motes: [[166, 62]],
   },
   trash: {
-    ground: <Plinth x={100} bottom={136} width={92} />,
     body: <Kit name="bin" x={100} y={80} width={90} />,
     motes: [[154, 34], [42, 50]],
   },
   lists: {
-    ground: <Plinth x={94} bottom={134} width={88} />,
     body: <Sheet x={90} y={76} width={88} />,
     detail: (
       <>
@@ -172,7 +158,6 @@ const DRAWINGS: Record<EmptyKind, Drawing> = {
     motes: [[170, 52]],
   },
   notify: {
-    ground: <Plinth x={100} bottom={140} width={96} />,
     body: (
       <>
         <circle className="glim-art-fill-detail" cx="100" cy="22" r="6" />
@@ -184,13 +169,11 @@ const DRAWINGS: Record<EmptyKind, Drawing> = {
     motes: [[150, 34]],
   },
   shares: {
-    ground: <Plinth x={96} bottom={134} width={110} />,
     body: <Kit name="folder" x={96} y={92} width={110} />,
     plus: [158, 34],
     motes: [[174, 56]],
   },
   log: {
-    ground: <Plinth x={100} bottom={134} width={88} />,
     body: <Sheet x={96} y={76} width={88} />,
     detail: (
       <>
@@ -201,7 +184,6 @@ const DRAWINGS: Record<EmptyKind, Drawing> = {
     motes: [[158, 36], [38, 44]],
   },
   vpn: {
-    ground: <Plinth x={100} bottom={138} width={96} />,
     body: <LitPath tone="stone" d="M100 22L148 38V76Q148 114 100 134Q52 114 52 76V38Z" box={[52, 22, 96, 112]} />,
     detail: (
       <>
@@ -213,7 +195,6 @@ const DRAWINGS: Record<EmptyKind, Drawing> = {
     motes: [[174, 54]],
   },
   drives: {
-    ground: <Plinth x={100} bottom={134} width={136} />,
     body: <Lit tone="stone" shape={{ x: 34, y: 62, width: 132, height: 70, rx: 14 }} />,
     detail: (
       <>
@@ -233,10 +214,9 @@ export const EMPTY_KINDS = Object.keys(DRAWINGS) as EmptyKind[]
 
 /** The picture of a card with nothing in it yet. */
 export function EmptyPicture({ kind }: { kind: EmptyKind }) {
-  const { ground, body, detail, plus, mark, motes } = DRAWINGS[kind]
+  const { body, detail, plus, mark, motes } = DRAWINGS[kind]
   return (
-    <svg viewBox="0 0 200 150" aria-hidden="true" className={`al-empty-pic ${ART}`}>
-      <Part name="plinth">{ground}</Part>
+    <svg viewBox="0 0 200 150" aria-hidden="true" className={ART}>
       <Part name="body" layer={1}>
         {body}
       </Part>

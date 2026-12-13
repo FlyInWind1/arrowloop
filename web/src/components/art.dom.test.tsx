@@ -170,12 +170,19 @@ describe('the step pictures', () => {
 describe('the empty pictures', () => {
   it.each(EMPTY_KINDS)('keep the %s card quiet but for its drifting marks and circling sparks', (kind) => {
     const svg = scene(<EmptyPicture kind={kind} />)
-    // Marked as ArrowLoop's own, so its drift can run quick enough for Firefox to paint it every frame.
-    expect(svg.classList).toContain('al-empty-pic')
     expect(svg.querySelectorAll('.glim-art-orbit').length).toBeGreaterThanOrEqual(1)
     // A spark never stands alone: it keeps a plus, a mark or a second spark company.
     expect(svg.querySelectorAll('.glim-art-pop.glim-art-idle, .glim-art-orbit').length).toBeGreaterThanOrEqual(2)
     expect(svg.querySelectorAll('.glim-art-turn, .glim-art-draw, .glim-art-burst')).toHaveLength(0)
+  })
+
+  it.each(EMPTY_KINDS)('stand the %s picture free of any line, with no plinth under it and no cable', (kind) => {
+    const svg = scene(<EmptyPicture kind={kind} />)
+    expect(svg.querySelector('[data-part="plinth"]')).toBeNull()
+    // Only the thing's own parts are stroked, a bucket's handle or a clock's hands.
+    for (const stroked of svg.querySelectorAll("[class*='glim-art-stroke']")) {
+      expect(stroked.closest('[data-part="body"], [data-part="mark"]')).not.toBeNull()
+    }
   })
 })
 
