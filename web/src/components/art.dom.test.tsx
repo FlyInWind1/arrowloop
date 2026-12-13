@@ -140,17 +140,15 @@ describe('the step pictures', () => {
     expect(svg.querySelectorAll('text, foreignObject')).toHaveLength(0)
   })
 
-  it('stand both instances of the approval in sight once it has settled, as the logo itself and free of any plinth', () => {
+  it('stand both instances of the approval in sight once it has settled, as the logo itself', () => {
     const svg = scene(<PairingStep step={3} />)
     const logos = [...svg.querySelectorAll('svg')]
     expect(logos).toHaveLength(2)
     for (const logo of logos) {
       expect((logo as SVGElement).style.color).toBe('rgb(230, 188, 89)')
       expect(Number(logo.getAttribute('width'))).toBeGreaterThanOrEqual(56)
-      // A travelling part or a ring rests hidden, and a pop must not hold an svg of its own.
-      expect(logo.closest('.glim-travel-parcel, .glim-travel-ring, .glim-art-pop, .glim-art-burst')).toBeNull()
-      const part = logo.closest('[data-part]')!
-      expect(part.querySelector('.glim-art-fill-stone-shade[rx]')).toBeNull()
+      // A travelling part rests hidden, and a pop must not hold an svg of its own.
+      expect(logo.closest('.glim-travel-parcel, .glim-art-pop, .glim-art-burst')).toBeNull()
     }
     expect(LOGO_GOLD).toBe('#e6bc59')
   })
@@ -162,8 +160,16 @@ describe('the step pictures', () => {
     const svg = scene(picture)
     expect(svg.classList).toContain('glim-travel')
     expect(svg.querySelectorAll('.glim-travel-parcel')).toHaveLength(1)
-    expect(svg.querySelectorAll('.glim-travel-line')).toHaveLength(1)
     expect(svg.querySelector('.glim-travel-station > [data-part]')).not.toBeNull()
+  })
+
+  it.each([
+    ...steps.map((step) => [`welcome card ${step}`, <WelcomeStep step={step} />] as const),
+    ...steps.map((step) => [`pairing card ${step}`, <PairingStep step={step} />] as const),
+  ])('stand %s free of any line under, around or between its things', (_, picture) => {
+    const svg = scene(picture)
+    expect(svg.querySelector('[data-part="plinth"], [data-part="way"]')).toBeNull()
+    expect(svg.querySelectorAll('.glim-travel-line, .glim-travel-ring, [stroke-dasharray]')).toHaveLength(0)
   })
 })
 

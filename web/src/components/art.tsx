@@ -147,16 +147,6 @@ export function Seal({ x, y, r, layer }: { x: number; y: number; r: number; laye
   )
 }
 
-/** Plinth is the flat ground a thing `width` wide stands on, its bottom at
- *  `bottom`: narrower than the thing and set a little to the right of its
- *  middle x, as GlimStone's pictures stand their bodies. */
-export function Plinth({ x, bottom, width }: { x: number; bottom: number; width: number }) {
-  const height = Math.min(width * 0.085, 6)
-  return (
-    <rect className="glim-art-fill-stone-shade" x={x - width * 0.35} y={bottom - width * 0.02} width={width * 0.8} height={height} rx={height / 2} />
-  )
-}
-
 /** Mote is a small accent ball, as GlimStone's empty pictures scatter them.
  *  Once it has popped it circles a point below it at an even speed. Nothing
  *  inside the orbit may be a group, or Firefox measures its box wrongly and

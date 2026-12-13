@@ -5,9 +5,8 @@
 // payoff; the third keeps a sealed letter travelling between the instances.
 import type { CSSProperties } from 'react'
 
-import { ART, Kit, Mote, Part, Plinth, Seal } from '../../../components/art'
+import { ART, Kit, Mote, Part, Seal } from '../../../components/art'
 import { LOGO_GOLD, LogoMark } from '../../../components/LogoMark'
-import { TravelLine } from '../../welcomeArt'
 
 /** An instance, by its middle: the logo itself, standing free. */
 function Instance({ x, y, size }: { x: number; y: number; size: number }) {
@@ -23,9 +22,6 @@ export function StepPicture({ step }: { step: 1 | 2 | 3 }) {
   if (step === 1) {
     return (
       <svg viewBox="0 0 240 150" aria-hidden="true" data-step={step} className={`al-scene-pic ${ART}`}>
-        <Part name="plinth">
-          <Plinth x={92} bottom={139} width={94} />
-        </Part>
         <Part name="sheet" layer={1}>
           <Kit name="sheet" only={['sheet-body']} x={92} y={76} width={94} />
         </Part>
@@ -71,24 +67,20 @@ export function StepPicture({ step }: { step: 1 | 2 | 3 }) {
   }
   return (
     <svg viewBox="0 0 240 150" aria-hidden="true" data-step={step} className="al-scene-pic glim-art glim-travel glim-art-scene">
-      <Part name="way" layer={1}>
-        <TravelLine from={84} to={156} y={90} />
-      </Part>
-      <Part name="instances" layer={2}>
+      <Part name="instances" layer={1}>
         <Instance x={46} y={90} size={66} />
       </Part>
       <g className="glim-travel-station">
-        <Part name="other" layer={3}>
+        <Part name="other" layer={2}>
           <Instance x={194} y={90} size={66} />
-          <circle cx="194" cy="90" r="40" strokeWidth="3" className="glim-travel-ring" />
         </Part>
       </g>
-      <Part name="letter" layer={4}>
+      <Part name="letter" layer={3}>
         <g className="glim-travel-parcel" style={{ '--travel-reach': '62px' } as CSSProperties}>
           <Kit name="letter" x={148} y={90} width={26} />
         </g>
       </Part>
-      <Seal x={120} y={42} r={15} layer={5} />
+      <Seal x={120} y={42} r={15} layer={4} />
     </svg>
   )
 }

@@ -40,10 +40,10 @@ body {
    is the calm default, and every other level answers every dial
    (motion.parity.test.ts). Outside the reduced-motion gate like GlimStone's
    storm block, since the storm's logo still plays there and reads its number. */
-:root { --motion-bar-dur: 2.4s; --motion-turn-dur: 4s; --motion-logo-dur: 3.8s; --motion-logo-shake: 3px; --motion-flow-dur: 2.8s; --motion-flow-dist: 7px; --motion-step-pop-dur: 560ms; --motion-step-pop-gap: 160ms; --motion-step-pop-scale: .8; --motion-step-ring-dur: 1100ms; --motion-scene-dur: 9s; --motion-way-dur: 260ms; --motion-way-land-scale: .6; }
-:root[data-motion='wild'] { --motion-bar-dur: 1.4s; --motion-turn-dur: 2.2s; --motion-logo-dur: 2.9s; --motion-logo-shake: 7px; --motion-flow-dur: 1.8s; --motion-flow-dist: 7px; --motion-step-pop-dur: 420ms; --motion-step-pop-gap: 120ms; --motion-step-pop-scale: .5; --motion-step-ring-dur: 900ms; --motion-scene-dur: 6s; --motion-way-dur: 220ms; --motion-way-land-scale: .35; }
-:root[data-motion='off'] { --motion-bar-dur: 0s; --motion-turn-dur: 0s; --motion-logo-dur: 12s; --motion-logo-shake: 0px; --motion-flow-dur: 12s; --motion-flow-dist: 0px; --motion-step-pop-dur: 0s; --motion-step-pop-gap: 0s; --motion-step-pop-scale: 1; --motion-step-ring-dur: 0s; --motion-scene-dur: 12s; --motion-way-dur: 0s; --motion-way-land-scale: 1; }
-:root[data-motion='storm'] { --motion-bar-dur: 1.1s; --motion-turn-dur: 1.6s; --motion-logo-dur: 2.5s; --motion-logo-shake: 11px; --motion-flow-dur: 1.2s; --motion-flow-dist: 7px; --motion-step-pop-dur: 340ms; --motion-step-pop-gap: 90ms; --motion-step-pop-scale: .3; --motion-step-ring-dur: 700ms; --motion-scene-dur: 4s; --motion-way-dur: 160ms; --motion-way-land-scale: .1; }
+:root { --motion-bar-dur: 2.4s; --motion-turn-dur: 4s; --motion-logo-dur: 3.8s; --motion-logo-shake: 3px; --motion-flow-dur: 2.8s; --motion-flow-dist: 7px; --motion-flow-depth: .5; --motion-flow-lift: 2px; --motion-flow-spin: -20deg; --motion-flow-pop: 1.25; --motion-step-pop-dur: 560ms; --motion-step-pop-gap: 160ms; --motion-step-pop-scale: .8; --motion-step-ring-dur: 1100ms; --motion-scene-dur: 9s; --motion-way-dur: 260ms; --motion-way-land-scale: .6; }
+:root[data-motion='wild'] { --motion-bar-dur: 1.4s; --motion-turn-dur: 2.2s; --motion-logo-dur: 2.9s; --motion-logo-shake: 7px; --motion-flow-dur: 1.8s; --motion-flow-dist: 7px; --motion-flow-depth: .35; --motion-flow-lift: 3px; --motion-flow-spin: -35deg; --motion-flow-pop: 1.45; --motion-step-pop-dur: 420ms; --motion-step-pop-gap: 120ms; --motion-step-pop-scale: .5; --motion-step-ring-dur: 900ms; --motion-scene-dur: 6s; --motion-way-dur: 220ms; --motion-way-land-scale: .35; }
+:root[data-motion='off'] { --motion-bar-dur: 0s; --motion-turn-dur: 0s; --motion-logo-dur: 12s; --motion-logo-shake: 0px; --motion-flow-dur: 12s; --motion-flow-dist: 0px; --motion-flow-depth: 1; --motion-flow-lift: 0px; --motion-flow-spin: 0deg; --motion-flow-pop: 1; --motion-step-pop-dur: 0s; --motion-step-pop-gap: 0s; --motion-step-pop-scale: 1; --motion-step-ring-dur: 0s; --motion-scene-dur: 12s; --motion-way-dur: 0s; --motion-way-land-scale: 1; }
+:root[data-motion='storm'] { --motion-bar-dur: 1.1s; --motion-turn-dur: 1.6s; --motion-logo-dur: 2.5s; --motion-logo-shake: 11px; --motion-flow-dur: 1.2s; --motion-flow-dist: 7px; --motion-flow-depth: .2; --motion-flow-lift: 4px; --motion-flow-spin: -60deg; --motion-flow-pop: 1.7; --motion-step-pop-dur: 340ms; --motion-step-pop-gap: 90ms; --motion-step-pop-scale: .3; --motion-step-ring-dur: 700ms; --motion-scene-dur: 4s; --motion-way-dur: 160ms; --motion-way-land-scale: .1; }
 
 /* The job mark's loop turns while the job is working, and stands still at off
    and wherever the system asks for less motion. */
@@ -58,29 +58,70 @@ body {
   }
 }
 
-/* A running job's parcels (TransferFlow in Direction.tsx) travel their lane
-   toward its tip, a beat apart, and fade at both ends of the run so the jump
-   back to the start never shows. At rest they stand spread along the track.
-   `translate` leaves the parcel's own drawing alone. */
+/* A running job's parcels (TransferFlow in Direction.tsx) rise small and
+   turned out of the depth at the far end, swing forward over the lane, land
+   flat and drop into the tip, a beat apart. The tip pops and a glint flashes
+   as each one lands, so the tip's round is one parcel's share of the run. At
+   rest the parcels stand spread out and the glint is hidden. */
+.al-parcel,
+.al-flow-tip,
+.al-flow-glint {
+  transform-box: fill-box;
+  transform-origin: center;
+}
 .al-parcel {
   translate: var(--parcel-at, 0px) 0;
 }
+.al-flow-glint {
+  opacity: 0;
+}
 @keyframes al-parcel {
-  from { translate: calc(-1 * var(--motion-flow-dist, 7px)) 0; opacity: 0; }
-  25%, 75% { opacity: 1; }
-  to { translate: var(--motion-flow-dist, 7px) 0; opacity: 0; }
+  from {
+    translate: calc(var(--way, 1) * -1 * var(--motion-flow-dist, 7px)) 0;
+    scale: var(--motion-flow-depth, .4);
+    rotate: calc(var(--way, 1) * var(--motion-flow-spin, -30deg));
+    opacity: 0;
+  }
+  18% { opacity: 1; }
+  45% {
+    translate: calc(var(--way, 1) * -.15 * var(--motion-flow-dist, 7px)) calc(-1 * var(--motion-flow-lift, 3px));
+    scale: 1.15;
+    rotate: calc(var(--way, 1) * var(--motion-flow-spin, -30deg) * .3);
+  }
+  70% {
+    translate: calc(var(--way, 1) * .6 * var(--motion-flow-dist, 7px)) 0;
+    scale: 1;
+    rotate: calc(var(--way, 1) * 1deg);
+    opacity: 1;
+  }
+  82%, to {
+    translate: calc(var(--way, 1) * var(--motion-flow-dist, 7px)) 0;
+    scale: .2;
+    rotate: calc(var(--way, 1) * 1deg);
+    opacity: 0;
+  }
+}
+@keyframes al-flow-tip {
+  from, 44% { scale: none; }
+  54% { scale: var(--motion-flow-pop, 1.4); }
+  70%, to { scale: none; }
+}
+@keyframes al-flow-glint {
+  from, 46% { opacity: 0; scale: .2; rotate: none; }
+  56% { opacity: 1; scale: 1; rotate: 45deg; }
+  72%, to { opacity: 0; scale: .4; rotate: 90deg; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   :root:not([data-motion='off']) .al-parcel {
-    animation: al-parcel var(--motion-flow-dur, 1.8s) linear infinite;
+    animation: al-parcel var(--motion-flow-dur, 1.8s) cubic-bezier(.45, 0, .25, 1) infinite;
     animation-delay: calc(var(--motion-flow-dur, 1.8s) * var(--parcel, 0) / var(--parcels, 1) * -1);
-    /* Off square, or Firefox snaps the slow run to whole pixels and it
-       stutters. The lean shrinks with the small picture, so it takes a degree. */
-    rotate: 1deg;
   }
-  :root:not([data-motion='off']) .al-parcel[data-way='left'] {
-    animation-direction: reverse;
+  :root:not([data-motion='off']) .al-flow-tip {
+    animation: al-flow-tip calc(var(--motion-flow-dur, 1.8s) / var(--parcels, 1)) ease-out infinite;
+  }
+  :root:not([data-motion='off']) .al-flow-glint {
+    animation: al-flow-glint calc(var(--motion-flow-dur, 1.8s) / var(--parcels, 1)) ease-out infinite;
   }
 }
 

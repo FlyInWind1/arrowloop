@@ -5,7 +5,7 @@
 // sheet travelling to the cloud, as GlimStone's travel pictures do.
 import type { CSSProperties } from 'react'
 
-import { ART, Kit, Lit, LitPath, Mote, Part, Plinth, Seal } from '../components/art'
+import { ART, Kit, Lit, LitPath, Mote, Part, Seal } from '../components/art'
 
 /** IconSync's drawing, as a path of the picture, so the pop around it keeps its middle. */
 export const SYNC =
@@ -19,29 +19,11 @@ function reach(units: number): CSSProperties {
   return { '--travel-reach': `${units}px` } as CSSProperties
 }
 
-/** The line a parcel travels, dotted as GlimStone's travel lines are. */
-export function TravelLine({ from, to, y }: { from: number; to: number; y: number }) {
-  return (
-    <path
-      d={`M${from} ${y}H${to}`}
-      strokeWidth="4"
-      strokeLinecap="round"
-      strokeDasharray="0.1 9"
-      style={{ '--travel-dash': 9.1 } as CSSProperties}
-      className="glim-travel-line glim-art-stroke-detail"
-    />
-  )
-}
-
 /** The drawing on step card 1, 2 or 3. */
 export function StepPicture({ step }: { step: 1 | 2 | 3 }) {
   if (step === 1) {
     return (
       <svg viewBox="0 0 240 150" aria-hidden="true" data-step={step} className={`al-scene-pic ${ART}`}>
-        <Part name="plinth">
-          <Plinth x={88} bottom={136} width={136} />
-          <Plinth x={196} bottom={136} width={56} />
-        </Part>
         <Part name="cloud" layer={1}>
           <Kit name="cloud" x={86} y={92} width={136} />
         </Part>
@@ -62,25 +44,18 @@ export function StepPicture({ step }: { step: 1 | 2 | 3 }) {
   if (step === 2) {
     return (
       <svg viewBox="0 0 240 150" aria-hidden="true" data-step={step} className={`al-scene-pic ${ART}`}>
-        <Part name="plinth">
-          <Plinth x={52} bottom={128} width={80} />
-          <Plinth x={192} bottom={128} width={84} />
-        </Part>
         <Part name="folder" layer={1}>
           <Kit name="folder" x={52} y={96} width={80} />
         </Part>
         <Part name="cloud" layer={2}>
           <Kit name="cloud" x={192} y={100} width={84} />
         </Part>
-        <Part name="way" layer={3}>
-          <rect className="glim-art-fill-stone-shade" x="88" y="88" width="68" height="8" rx="4" />
-        </Part>
-        <Part name="direction" layer={4}>
+        <Part name="direction" layer={3}>
           <g className="glim-art-pop">
             <LitPath tone="accent" d={ARROW} box={[100, 72, 42, 40]} />
           </g>
         </Part>
-        <Part name="mote" layer={5}>
+        <Part name="mote" layer={4}>
           <Mote x={122} y={48} r={4} />
         </Part>
       </svg>
@@ -88,10 +63,7 @@ export function StepPicture({ step }: { step: 1 | 2 | 3 }) {
   }
   return (
     <svg viewBox="0 0 240 150" aria-hidden="true" data-step={step} className={`al-scene-pic glim-art glim-travel glim-art-scene`}>
-      <Part name="way" layer={1}>
-        <TravelLine from={100} to={146} y={92} />
-      </Part>
-      <Part name="computer" layer={2}>
+      <Part name="computer" layer={1}>
         <Kit name="computer" x={52} y={86} width={88} />
         <Lit tone="accent" shape={{ x: 28, y: 60, width: 20, height: 26, rx: 4 }} />
         <rect className="glim-art-fill-cut" x="32" y="67" width="10" height="3" rx="1.5" />
@@ -101,24 +73,22 @@ export function StepPicture({ step }: { step: 1 | 2 | 3 }) {
         <rect className="glim-art-fill-cut" x="58" y="73" width="12" height="3" rx="1.5" />
       </Part>
       <g className="glim-travel-station">
-        <Part name="cloud" layer={3}>
-          <Plinth x={192} bottom={124} width={86} />
+        <Part name="cloud" layer={2}>
           <Kit name="cloud" x={192} y={95} width={86} />
-          <circle cx="192" cy="95" r="36" strokeWidth="3" className="glim-travel-ring" />
         </Part>
       </g>
-      <Part name="sync" layer={4}>
+      <Part name="sync" layer={3}>
         <g className="glim-art-pop">
           <Lit tone="accent" shape={{ cx: 123, cy: 58, r: 14 }} />
           <path className="glim-art-fill-deep" transform="translate(114.6 49.6) scale(1.2)" fillRule="evenodd" d={SYNC} />
         </g>
       </Part>
-      <Part name="sheet" layer={5}>
+      <Part name="sheet" layer={4}>
         <g className="glim-travel-parcel" style={reach(44)}>
           <Kit name="sheet" x={144} y={92} width={16} />
         </g>
       </Part>
-      <Seal x={220} y={62} r={13} layer={6} />
+      <Seal x={220} y={62} r={13} layer={5} />
     </svg>
   )
 }
