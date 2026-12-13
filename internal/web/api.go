@@ -620,6 +620,9 @@ type runRequest struct {
 	// Resolve carries the decisions somebody made on the conflict rows, keyed
 	// by path. An absent entry leaves the conflict as the plan has it.
 	Resolve map[string]string `json:"resolve"`
+
+	// Flip names the rows turned around, so the other side wins for them.
+	Flip []string `json:"flip"`
 }
 
 // stopJob asks a run that is going right now to stop. The answer says whether
@@ -679,7 +682,7 @@ func (s *Server) runJob(w http.ResponseWriter, r *http.Request) {
 	// a transfer in flight.
 	go func() {
 		// A failure is already in the run log and goes to the notifier.
-		_, _ = s.Runner.RunChosen(context.Background(), name, only, req.Shown, resolve)
+		_, _ = s.Runner.RunChosen(context.Background(), name, only, req.Shown, resolve, req.Flip)
 	}()
 	writeJSON(w, http.StatusAccepted, map[string]string{"job": name, "status": "started"})
 }

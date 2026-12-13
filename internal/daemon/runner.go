@@ -268,17 +268,18 @@ func (r *Runner) Run(ctx context.Context, name string) (history.Run, error) {
 // them. It plans afresh and then filters rather than replaying the plan the
 // caller was shown, since a file can change between the preview and the run.
 func (r *Runner) RunOnly(ctx context.Context, name string, only []string) (history.Run, error) {
-	return r.RunChosen(ctx, name, only, nil, nil)
+	return r.RunChosen(ctx, name, only, nil, nil, nil)
 }
 
 // RunChosen executes a job with the paths somebody ticked and the conflicts
 // they decided. shown holds what the preview said each ticked path would do,
 // and a path whose fresh action no longer matches is left for the next run. A
 // resolution only applies to a path that is still a conflict, so a stale one
-// from an older preview is ignored.
-func (r *Runner) RunChosen(ctx context.Context, name string, only []string, shown map[string]plan.Shown, resolve map[string]plan.Resolution) (history.Run, error) {
+// from an older preview is ignored. flip names the paths turned around, so the
+// other side wins for them.
+func (r *Runner) RunChosen(ctx context.Context, name string, only []string, shown map[string]plan.Shown, resolve map[string]plan.Resolution, flip []string) (history.Run, error) {
 	return r.runAs(ctx, name, false, func(ctx context.Context, j job.Job, live *history.Live) (apply.Result, *plan.Plan, error) {
-		return r.execute(ctx, j, only, shown, resolve, live)
+		return r.execute(ctx, j, only, shown, resolve, flip, live)
 	})
 }
 
@@ -680,8 +681,8 @@ func awayFrom(err error) error {
 
 // execute does the actual sync for one job, optionally limited to some paths.
 // Every line the run writes also goes to live, which may be nil.
-func (r *Runner) execute(ctx context.Context, j job.Job, only []string, shown map[string]plan.Shown, resolve map[string]plan.Resolution, live *history.Live) (apply.Result, *plan.Plan, error) {
-	return r.executeAs(ctx, j, only, shown, resolve, decided{}, live)
+func (r *Runner) execute(ctx context.Context, j job.Job, only []string, shown map[string]plan.Shown, resolve map[string]plan.Resolution, flip []string, live *history.Live) (apply.Result, *plan.Plan, error) {
+	return r.executeAs(ctx, j, only, shown, resolve, flip, decided{}, live)
 }
 
 // decided is what somebody answered a held job with: the refused changes they
@@ -702,16 +703,16 @@ type decided struct {
 // executeAs is execute for a run that answers a finding. A run that failed
 // before it had a plan changed nothing, so it starts over when a server turned
 // a connection away and fewer connections are left to try.
-func (r *Runner) executeAs(ctx context.Context, j job.Job, only []string, shown map[string]plan.Shown, resolve map[string]plan.Resolution, how decided, live *history.Live) (apply.Result, *plan.Plan, error) {
+func (r *Runner) executeAs(ctx context.Context, j job.Job, only []string, shown map[string]plan.Shown, resolve map[string]plan.Resolution, flip []string, how decided, live *history.Live) (apply.Result, *plan.Plan, error) {
 	for {
-		res, p, err := r.executeOnce(ctx, j, only, shown, resolve, how, live)
+		res, p, err := r.executeOnce(ctx, j, only, shown, resolve, flip, how, live)
 		if p != nil || !r.fewerLogins(j, err) {
 			return res, p, err
 		}
 	}
 }
 
-func (r *Runner) executeOnce(ctx context.Context, j job.Job, only []string, shown map[string]plan.Shown, resolve map[string]plan.Resolution, how decided, live *history.Live) (apply.Result, *plan.Plan, error) {
+func (r *Runner) executeOnce(ctx context.Context, j job.Job, only []string, shown map[string]plan.Shown, resolve map[string]plan.Resolution, flip []string, how decided, live *history.Live) (apply.Result, *plan.Plan, error) {
 	opt, err := j.Options()
 	if err != nil {
 		return apply.Result{}, nil, err
@@ -782,7 +783,7 @@ func (r *Runner) executeOnce(ctx context.Context, j job.Job, only []string, show
 		res, err := engine.ExecuteWatched(ctx, ends, db, p, compare, watcher)
 		return r.checked(ctx, j, ends, db, opt, watcher, res, p, err)
 	}
-	if only == nil && len(resolve) == 0 {
+	if only == nil && len(resolve) == 0 && len(flip) == 0 {
 		p, res, err := engine.OnceWatched(ctx, ends, db, opt, watcher)
 		return r.checked(ctx, j, ends, db, opt, watcher, res, p, err)
 	}
@@ -799,6 +800,11 @@ func (r *Runner) executeOnce(ctx context.Context, j job.Job, only []string, show
 		r.log("%s: running %d of %d proposed changes, as chosen", j.Name, len(p.Actions), full)
 	}
 	applyResolutions(p, resolve, r.log, j.Name)
+	if opt.Compare.Direction == plan.Both {
+		applyFlips(p, flip, r.log, j.Name)
+	} else if len(flip) > 0 {
+		r.log("%s: a one-way job never writes to its source, so the rows turned around run as planned", j.Name)
+	}
 
 	res, err := engine.ExecuteWatched(ctx, ends, db, p, compare, watcher)
 	return res, p, err
@@ -887,6 +893,33 @@ func applyResolutions(p *plan.Plan, resolve map[string]plan.Resolution, log func
 	}
 	if decided > 0 {
 		log("%s: resolving %d conflicts as chosen", name, decided)
+	}
+}
+
+// applyFlips turns the named actions around, so the other side wins for each.
+// It runs after keep, which compared every path with the row as it was shown
+// before anybody turned it. A path with no direction to turn, such as a
+// conflict, stays as planned.
+func applyFlips(p *plan.Plan, flip []string, log func(string, ...any), name string) {
+	if len(flip) == 0 {
+		return
+	}
+	turn := make(map[string]bool, len(flip))
+	for _, path := range flip {
+		turn[path] = true
+	}
+	var turned int
+	for i, a := range p.Actions {
+		if !turn[a.Path] {
+			continue
+		}
+		if b, ok := a.Flipped(); ok {
+			p.Actions[i] = b
+			turned++
+		}
+	}
+	if turned > 0 {
+		log("%s: turning %d changes around as chosen", name, turned)
 	}
 }
 

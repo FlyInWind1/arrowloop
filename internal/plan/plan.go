@@ -89,6 +89,7 @@ var reasonText = map[string]string{
 	"mirror":             "The file is not on the {side}, which this job mirrors.",
 	"conflictGone":       "One of the two versions is gone, so there is nothing left to decide.",
 	"takenBack":          "The version on the {side} is copied back, since a safety brake refused the change.",
+	"flipped":            "Turned around in the preview, so the {side} side wins.",
 
 	// What the check after a run found, when the job asks for one.
 	"afterCheckSame":    "Checked both sides after the run: they match.",
@@ -218,6 +219,7 @@ type Action struct {
 	SrcPath    string // Copy and Conflict: what the source side calls it
 	DstPath    string // what the destination side should call it afterwards
 	OldDstPath string // Move: where the destination side currently keeps it
+	OldPath    string // Move: the matching key the file was recorded under before the rename
 
 	LeftNow   *scan.Entry
 	RightNow  *scan.Entry
@@ -970,6 +972,7 @@ func detectRenames(ctx context.Context, p *Plan, dir Direction) {
 			SrcPath:    src.Path,
 			DstPath:    src.Path,
 			OldDstPath: gone.DstPath,
+			OldPath:    gone.Path,
 			Reason:     because("renamedOnSide", "side", a.Src.String()),
 			LeftNow:    a.LeftNow,
 			RightNow:   a.RightNow,

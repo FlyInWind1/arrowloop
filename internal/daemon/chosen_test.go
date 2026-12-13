@@ -48,7 +48,7 @@ func TestATickedRowThatChangedSinceThePreviewIsLeftAlone(t *testing.T) {
 	if err := os.Remove(filepath.Join(left, "report.docx")); err != nil {
 		t.Fatalf("remove: %v", err)
 	}
-	rec, err := r.RunChosen(ctx, "docs", []string{"report.docx"}, shown, nil)
+	rec, err := r.RunChosen(ctx, "docs", []string{"report.docx"}, shown, nil, nil)
 	if err != nil {
 		t.Fatalf("run: %v", err)
 	}
@@ -94,7 +94,7 @@ func TestKeepBothPickedInThePreviewOverridesNewerWins(t *testing.T) {
 	}
 
 	resolve := map[string]plan.Resolution{"report.docx": plan.KeepBoth}
-	if _, err := r.RunChosen(ctx, "docs", nil, nil, resolve); err != nil {
+	if _, err := r.RunChosen(ctx, "docs", nil, nil, resolve, nil); err != nil {
 		t.Fatalf("run: %v", err)
 	}
 	for _, dir := range []string{left, right} {

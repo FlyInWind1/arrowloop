@@ -1115,7 +1115,7 @@ func (s *Server) groupRunJob(w http.ResponseWriter, r *http.Request) {
 	}
 	s.logf("pairing: %s started the job %q here", s.callerName(r), name)
 	go func() {
-		_, _ = s.Runner.RunChosen(context.Background(), name, nil, nil, nil)
+		_, _ = s.Runner.RunChosen(context.Background(), name, nil, nil, nil, nil)
 	}()
 	writeJSON(w, http.StatusAccepted, map[string]string{"job": name, "status": "started"})
 }
