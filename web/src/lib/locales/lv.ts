@@ -2559,7 +2559,6 @@ const lv: Translations = {
   'pairing.remove': 'Noņemt',
   'pairing.removeTitle': 'Noņemt {name}?',
   'pairing.removeConfirm': '{name} tiek izņemta no grupas katrā instancē un aizmirst divpadsmit vārdus. Ja tu tos tur ievadi no jauna, tā vispirms gaida apstiprinājumu.',
-  'pairing.pic.pasteWords': 'Ielīmē divpadsmit vārdus',
   'pairing.notFirst': 'Tev jau ir frāze?',
   'pairing.noPasswordTitle': 'Pieteikšanās parole nav iestatīta',
   'pairing.stateNew': 'Jauna grupa',

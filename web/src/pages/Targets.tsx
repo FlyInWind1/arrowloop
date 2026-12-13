@@ -66,6 +66,7 @@ import { anySaved } from '../lib/savedSettings'
 import { checkWord, relayOnlyWhy } from '../lib/targetCheck'
 import { unpairedClient } from '../lib/clientPair'
 import { withTargetIds } from '../lib/wrappedTarget'
+import { TargetPicture } from './targetArt'
 
 /**
  * The storage targets and registered drives a job's sides can point at, one
@@ -220,7 +221,15 @@ function Storage({
   return (
     <Card title={t(TEXT[group].title)} hueIndex={hueIndex}>
       {rows.length === 0 ? (
-        <Empty glyph={<IconTabStorage />}>{t(TEXT[group].empty)}</Empty>
+        <Empty
+          glyph={
+            <span className="glim-empty-art">
+              <TargetPicture group={group} />
+            </span>
+          }
+        >
+          {t(TEXT[group].empty)}
+        </Empty>
       ) : (
         rows.map((r, i) => (
           <RemoteRow

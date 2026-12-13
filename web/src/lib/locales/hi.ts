@@ -2559,7 +2559,6 @@ const hi: Translations = {
   'pairing.remove': 'हटाएँ',
   'pairing.removeTitle': '{name} हटाएँ?',
   'pairing.removeConfirm': '{name} हर इंस्टेंस पर समूह से हटा दिया जाता है और बारह शब्द भूल जाता है। अगर आप वहाँ उन्हें दोबारा डालते हैं, तो यह पहले मंज़ूरी की प्रतीक्षा करता है।',
-  'pairing.pic.pasteWords': 'बारह शब्द पेस्ट करें',
   'pairing.notFirst': 'क्या आपके पास पहले से वाक्यांश है?',
   'pairing.noPasswordTitle': 'कोई लॉगिन पासवर्ड सेट नहीं है',
   'pairing.stateNew': 'नया समूह',

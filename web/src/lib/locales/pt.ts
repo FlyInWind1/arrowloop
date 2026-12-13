@@ -2559,7 +2559,6 @@ const pt: Translations = {
   'pairing.remove': 'Remover',
   'pairing.removeTitle': 'Remover {name}?',
   'pairing.removeConfirm': '{name} é retirada do grupo em todas as instâncias e esquece as doze palavras. Se as introduzires lá de novo, espera primeiro por aprovação.',
-  'pairing.pic.pasteWords': 'Cola as doze palavras',
   'pairing.notFirst': 'Já tens uma frase?',
   'pairing.noPasswordTitle': 'Não está definida nenhuma palavra-passe de início de sessão',
   'pairing.stateNew': 'Grupo novo',

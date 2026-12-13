@@ -2559,7 +2559,6 @@ const fr: Translations = {
   'pairing.remove': 'Retirer',
   'pairing.removeTitle': 'Retirer {name} ?',
   'pairing.removeConfirm': '{name} est retirée du groupe sur chaque instance et oublie les douze mots. Si vous les y saisissez à nouveau, elle attend d\'abord une approbation.',
-  'pairing.pic.pasteWords': 'Collez douze mots',
   'pairing.notFirst': 'Vous avez déjà une phrase ?',
   'pairing.noPasswordTitle': 'Aucun mot de passe de connexion n\'est défini',
   'pairing.stateNew': 'Nouveau groupe',

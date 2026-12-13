@@ -2559,7 +2559,6 @@ const sk: Translations = {
   'pairing.remove': 'Odstrániť',
   'pairing.removeTitle': 'Odstrániť {name}?',
   'pairing.removeConfirm': '{name} bude na každej inštancii vyradená zo skupiny a zabudne dvanásť slov. Ak ich tam zadáš znova, najprv čaká na schválenie.',
-  'pairing.pic.pasteWords': 'Vlož dvanásť slov',
   'pairing.notFirst': 'Frázu už máš?',
   'pairing.noPasswordTitle': 'Prihlasovacie heslo nie je nastavené',
   'pairing.stateNew': 'Nová skupina',

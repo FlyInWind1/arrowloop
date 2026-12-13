@@ -2559,7 +2559,6 @@ const sv: Translations = {
   'pairing.remove': 'Ta bort',
   'pairing.removeTitle': 'Ta bort {name}?',
   'pairing.removeConfirm': '{name} tas bort ur gruppen på varje instans och glömmer de tolv orden. Anger du dem där igen väntar den först på godkännande.',
-  'pairing.pic.pasteWords': 'Klistra in tolv ord',
   'pairing.notFirst': 'Har du redan en fras?',
   'pairing.noPasswordTitle': 'Inget inloggningslösenord är satt',
   'pairing.stateNew': 'Ny grupp',

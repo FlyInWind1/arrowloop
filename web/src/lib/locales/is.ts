@@ -2559,7 +2559,6 @@ const is: Translations = {
   'pairing.remove': 'Fjarlægja',
   'pairing.removeTitle': 'Fjarlægja {name}?',
   'pairing.removeConfirm': '{name} er tekið úr hópnum á hverju tilviki og gleymir orðunum tólf. Ef þú slærð þau inn þar aftur, bíður það fyrst samþykkis.',
-  'pairing.pic.pasteWords': 'Límdu inn tólf orð',
   'pairing.notFirst': 'Ertu þegar með setningu?',
   'pairing.noPasswordTitle': 'Ekkert innskráningarlykilorð er sett',
   'pairing.stateNew': 'Nýr hópur',

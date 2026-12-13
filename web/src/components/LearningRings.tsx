@@ -4,6 +4,7 @@
 // are done stand out under any accent, a green one included.
 import { useState, type CSSProperties } from 'react'
 
+import { Lit } from './art'
 import { DirectionGlyph } from './Direction'
 import { LEARN_AFTER, type JobLearning } from '../lib/anomalies'
 import { useTipBubble } from '../lib/glimstone/useTipBubble'
@@ -43,7 +44,14 @@ function Ring({ learning, onOpen }: { learning: JobLearning; onOpen: () => void 
         onClick={onOpen}
         className="flex min-h-11 min-w-0 flex-1 flex-col items-center gap-1.5 rounded-control px-1 pb-2 pt-2.5 text-stone-text hover:bg-hover"
       >
-        <span className="relative flex h-[54px] w-[54px] items-center justify-center text-stone-textSub [&>svg:last-child]:h-5 [&>svg:last-child]:w-5">
+        <span className="relative flex h-16 w-16 items-center justify-center text-stone-textSub [&>svg:last-child]:relative [&>svg:last-child]:h-6 [&>svg:last-child]:w-6">
+          {/* The direction stands on a disc of the house pictures, which pops
+              in as the page shows. */}
+          <svg viewBox="0 0 54 54" aria-hidden="true" className="glim-art absolute inset-0 h-full w-full overflow-visible">
+            <g className="glim-art-pop">
+              <Lit tone="stone" shape={{ cx: 27, cy: 27, r: 19.5 }} />
+            </g>
+          </svg>
           {/* A circle's stroke starts at three o'clock; the turn puts the first
               part at the top. */}
           <svg viewBox="0 0 54 54" aria-hidden="true" className="absolute inset-0 h-full w-full -rotate-90 fill-none stroke-[3.5]">

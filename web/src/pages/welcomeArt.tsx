@@ -1,199 +1,124 @@
-// The pictures on the welcome page's three step cards. They play one scene,
-// as the pairing pages of BombVault and KnightLoader do: a target is added on
-// the first card, a job is set up on the second, and the third syncs it. Each
-// is drawn as the frame it rests on and set in motion by the stylesheet
-// (`.al-scene-*` in index.css), so it stands still wherever motion is off.
-import type { CSSProperties, ReactNode } from 'react'
+// The pictures on the welcome page's three step cards, drawn in GlimStone's
+// house style (components/art.tsx): a target is added on the first card, a
+// job set up on the second, and the third syncs it. Each comes together from
+// its depths as it appears and ends on a small payoff; the third keeps a
+// sheet travelling to the cloud, as GlimStone's travel pictures do.
+import type { CSSProperties } from 'react'
 
-import { IconAdd, IconCheck, IconFolder, IconSave, IconSync } from '../components/glyphs'
-import type { Translate } from '../lib/i18n'
+import { ART, Kit, Lit, LitPath, Mote, Part, Plinth, Seal } from '../components/art'
 
-/** The spots the pointer visits, as the card and a place in its picture's own 240 by 130 units. */
-export const SCENE_STOPS: Record<string, [card: number, x: number, y: number]> = {
-  gen: [0, 120, 26],
-  copy: [0, 192, 114],
-  enter: [1, 120, 26],
-  paste: [1, 192, 114],
-  hold: [2, 120, 80],
-  done: [2, 168, 30],
+/** IconSync's drawing, as a path of the picture, so the pop around it keeps its middle. */
+export const SYNC =
+  'M4 5.5429 4 4.25l-1 0c-0.55229 0 -1 0.44772 -1 1l0 3.5c0 0.55229 0.44772 1 1 1l1 0c0.55228 0 1 0.4477 1 1s-0.44772 1 -1 1l-1 0C1.34315 11.75 0 10.4069 0 8.75l0 -3.5C0 3.59315 1.34314 2.25 3 2.25l1 0L4 0.95711c0 -0.445452 0.53857 -0.668537 0.85355 -0.353555l2.2929 2.292895c0.19526 0.19526 0.19526 0.51184 0 0.70711l-2.2929 2.29289C4.53857 6.21143 4 5.98835 4 5.5429Zm6 6.2071 0 1.2929c0 0.4454 -0.53857 0.6685 -0.85355 0.3536l-2.2929 -2.2929c-0.19526 -0.1953 -0.19526 -0.5119 0 -0.7072l2.2929 -2.29284c0.31498 -0.31499 0.85355 -0.0919 0.85355 0.35355L10 9.75l1 0c0.5523 0 1 -0.44771 1 -1l0 -3.5c0 -0.55228 -0.4477 -1 -1 -1l-1 0c-0.55229 0 -1 -0.44771 -1 -1 0 -0.55228 0.44771 -1 1 -1l1 0c1.6569 0 3 1.34315 3 3l0 3.5c0 1.6569 -1.3431 3 -3 3l-1 0Z'
+
+const PLUS = 'M150 22H162V35H175V47H162V60H150V47H137V35H150Z'
+const ARROW = 'M100 84H120V72L142 92L120 112V100H100Z'
+
+/** How far a travelling part sets out before its rest, in the picture's units. */
+function reach(units: number): CSSProperties {
+  return { '--travel-reach': `${units}px` } as CSSProperties
 }
 
-/** Storage the first card offers. Names of services, so no language changes them. */
-const STORAGE = ['Dropbox', 'OneDrive', 'Drive', 'pCloud', 'S3', 'SFTP', 'WebDAV', 'SMB']
-
-/** When something on a card happens, as a share of the scene's loop. */
-function at(share: number): CSSProperties {
-  return { '--step-at': share } as CSSProperties
-}
-
-function Press({ x, y, width, height, rx, when }: { x: number; y: number; width: number; height: number; rx: number; when: number }) {
-  return <rect className="al-scene-press" x={x} y={y} width={width} height={height} rx={rx} style={at(when)} />
-}
-
-/** A button of the app drawn small: a glyph in a filled square and its label. */
-function Tile({ label, when }: { label: string; when: number }) {
+/** The line a parcel travels, dotted as GlimStone's travel lines are. */
+export function TravelLine({ from, to, y }: { from: number; to: number; y: number }) {
   return (
-    <>
-      <rect className="al-scene-tile" x="8" y="8" width="224" height="38" rx="9" />
-      <rect className="al-scene-seal al-scene-corner" x="14" y="14" width="26" height="26" rx="7" />
-      <g transform="translate(19 19) scale(1.15)" className="al-scene-cut">
-        <IconAdd />
-      </g>
-      {/* A long label is squeezed into the tile rather than run past it. */}
-      <text className="al-scene-title" x="48" y="30.5" fontSize={11} {...(label.length > 28 ? { textLength: 176, lengthAdjust: 'spacingAndGlyphs' } : {})}>
-        {label}
-      </text>
-      <Press x={8} y={8} width={224} height={38} rx={9} when={when} />
-    </>
-  )
-}
-
-function Button({ label, when }: { label: string; when: number }) {
-  return (
-    <>
-      <rect className="al-scene-button" x="152" y="104" width="80" height="20" rx="10" />
-      <g className="al-scene-face">
-        <g transform="translate(160 109) scale(.71)">
-          <IconSave />
-        </g>
-        <text x="174" y="117.5" fontSize={8.5}>
-          {label}
-        </text>
-      </g>
-      <Press x={152} y={104} width={80} height={20} rx={10} when={when} />
-    </>
-  )
-}
-
-const CONFETTI = Array.from({ length: 28 }, (_, k) => {
-  const dx = ((k * 37) % 220) - 110
-  return {
-    '--peak-x': `${dx / 2}px`,
-    '--peak-y': `${-26 - (k % 4) * 6}px`,
-    '--fall-x': `${dx}px`,
-    '--fall-y': `${30 + ((k * 53) % 75)}px`,
-    '--spin': `${k % 2 ? 360 : -360}deg`,
-  } as CSSProperties
-})
-
-/** One side of a job: a folder in a filled square and a line for its path. */
-function Side({ x, y, when }: { x: number; y: number; when: number }) {
-  return (
-    <g className="al-scene-show-mid" style={at(when)}>
-      <rect className="al-scene-seal al-scene-corner" x={x} y={y} width="22" height="22" rx="6" />
-      <g transform={`translate(${x + 4} ${y + 4})`} className="al-scene-cut">
-        <IconFolder />
-      </g>
-      <rect className="al-scene-path" x={x + 28} y={y + 8} width="48" height="6" rx="3" />
-    </g>
-  )
-}
-
-/** A folder at either end of the third card's sync. */
-function Folder({ x }: { x: number }) {
-  return (
-    <>
-      <rect className="al-scene-seal al-scene-corner" x={x} y="56" width="48" height="48" rx="12" />
-      <g transform={`translate(${x + 10} ${66}) scale(2)`} className="al-scene-cut">
-        <IconFolder />
-      </g>
-    </>
+    <path
+      d={`M${from} ${y}H${to}`}
+      strokeWidth="4"
+      strokeLinecap="round"
+      strokeDasharray="0.1 9"
+      style={{ '--travel-dash': 9.1 } as CSSProperties}
+      className="glim-travel-line glim-art-stroke-detail"
+    />
   )
 }
 
 /** The drawing on step card 1, 2 or 3. */
-export function StepPicture({ step, t }: { step: 1 | 2 | 3; t: Translate }) {
-  let body: ReactNode
+export function StepPicture({ step }: { step: 1 | 2 | 3 }) {
   if (step === 1) {
-    body = (
-      <>
-        <Tile label={t('targets.addStorage')} when={0.09} />
-        {STORAGE.map((name, k) => {
-          const x = 8 + (k % 4) * 58.67
-          const y = 56 + Math.floor(k / 4) * 17
-          return (
-            <g key={name} className="al-scene-show-early" style={at(0.11 + k * 0.006)}>
-              <rect className="al-scene-chip" x={x} y={y} width="50" height="13" rx="6.5" />
-              <text className="al-scene-chip-text" x={x + 25} y={y + 9} fontSize={6.8} textAnchor="middle">
-                {name}
-              </text>
-            </g>
-          )
-        })}
-        <Button label={t('targets.save')} when={0.21} />
-      </>
+    return (
+      <svg viewBox="0 0 240 150" aria-hidden="true" data-step={step} className={`al-scene-pic ${ART}`}>
+        <Part name="plinth">
+          <Plinth x={88} bottom={136} width={136} />
+          <Plinth x={196} bottom={136} width={56} />
+        </Part>
+        <Part name="cloud" layer={1}>
+          <Kit name="cloud" x={86} y={92} width={136} />
+        </Part>
+        <Part name="server" layer={2}>
+          <Kit name="server" x={196} y={92} width={56} />
+        </Part>
+        <Part name="add" layer={3}>
+          <g className="glim-art-pop">
+            <LitPath tone="accent" d={PLUS} box={[137, 22, 38, 38]} />
+          </g>
+        </Part>
+        <Part name="mote" layer={4}>
+          <Mote x={124} y={30} r={4.5} />
+        </Part>
+      </svg>
     )
-  } else if (step === 2) {
-    body = (
-      <>
-        <Tile label={t('edit.add')} when={0.43} />
-        <rect className="al-scene-field" x="8" y="52" width="224" height="48" rx="9" />
-        <rect className="al-scene-focus" x="8" y="52" width="224" height="48" rx="9" />
-        <Side x={14} y={65} when={0.525} />
-        <g className="al-scene-show-mid" style={at(0.53)}>
-          <path className="al-scene-arrow" d="M98 76h18m-5-5 5 5-5 5" />
-        </g>
-        <Side x={126} y={65} when={0.535} />
-        <Button label={t('edit.save')} when={0.51} />
-      </>
-    )
-  } else {
-    body = (
-      <>
-        <path className="al-scene-blocked" d="M76 80H164" />
-        <path className="al-scene-link" d="M76 80H164" />
-        <Folder x={28} />
-        <Folder x={164} />
-        <g transform="translate(120 80)">
-          <g className="al-scene-lock">
-            <circle className="al-scene-seal" r="10" />
-            <g transform="translate(-7 -7)" className="al-scene-cut">
-              <IconSync />
-            </g>
+  }
+  if (step === 2) {
+    return (
+      <svg viewBox="0 0 240 150" aria-hidden="true" data-step={step} className={`al-scene-pic ${ART}`}>
+        <Part name="plinth">
+          <Plinth x={52} bottom={128} width={80} />
+          <Plinth x={192} bottom={128} width={84} />
+        </Part>
+        <Part name="folder" layer={1}>
+          <Kit name="folder" x={52} y={96} width={80} />
+        </Part>
+        <Part name="cloud" layer={2}>
+          <Kit name="cloud" x={192} y={100} width={84} />
+        </Part>
+        <Part name="way" layer={3}>
+          <rect className="glim-art-fill-stone-shade" x="88" y="88" width="68" height="8" rx="4" />
+        </Part>
+        <Part name="direction" layer={4}>
+          <g className="glim-art-pop">
+            <LitPath tone="accent" d={ARROW} box={[100, 72, 42, 40]} />
           </g>
-        </g>
-        <g transform="translate(84 80)">
-          <g className="al-scene-file">
-            <rect className="al-scene-seal" x="-6" y="-8" width="12" height="16" rx="2" />
-            <path className="al-scene-cut-line" d="M-3 -2h6M-3 1.5h6M-3 5h4" />
-          </g>
-        </g>
-        <g transform="translate(120 22)">
-          <circle className="al-scene-ring" r="14" />
-          <g className="al-scene-badge">
-            <g className="al-scene-badge-pop">
-              <rect className="al-scene-badge-ground" x="-60" y="-13" width="120" height="26" rx="13" />
-              <g transform="translate(-48 -6) scale(.86)" className="al-scene-badge-ink">
-                <IconCheck />
-              </g>
-              <text className="al-scene-badge-text" x="7" y="4.5" fontSize={12} textAnchor="middle">
-                {t('history.ok')}
-              </text>
-            </g>
-          </g>
-          {CONFETTI.map((flight, k) => (
-            <g key={k} className="al-scene-confetti" style={flight}>
-              <rect className={`al-scene-confetti-${k % 4}`} x="-2" y="-3.5" width="4" height="7" rx="1" />
-            </g>
-          ))}
-        </g>
-      </>
+        </Part>
+        <Part name="mote" layer={5}>
+          <Mote x={122} y={48} r={4} />
+        </Part>
+      </svg>
     )
   }
   return (
-    <svg viewBox="0 0 240 130" aria-hidden="true" data-step={step} className="al-scene-pic">
-      {body}
+    <svg viewBox="0 0 240 150" aria-hidden="true" data-step={step} className={`al-scene-pic glim-art glim-travel glim-art-scene`}>
+      <Part name="way" layer={1}>
+        <TravelLine from={100} to={146} y={92} />
+      </Part>
+      <Part name="computer" layer={2}>
+        <Kit name="computer" x={52} y={86} width={88} />
+        <Lit tone="accent" shape={{ x: 28, y: 60, width: 20, height: 26, rx: 4 }} />
+        <rect className="glim-art-fill-cut" x="32" y="67" width="10" height="3" rx="1.5" />
+        <rect className="glim-art-fill-cut" x="32" y="73" width="12" height="3" rx="1.5" />
+        <Lit tone="accent" shape={{ x: 54, y: 60, width: 20, height: 26, rx: 4 }} />
+        <rect className="glim-art-fill-cut" x="58" y="67" width="10" height="3" rx="1.5" />
+        <rect className="glim-art-fill-cut" x="58" y="73" width="12" height="3" rx="1.5" />
+      </Part>
+      <g className="glim-travel-station">
+        <Part name="cloud" layer={3}>
+          <Plinth x={192} bottom={124} width={86} />
+          <Kit name="cloud" x={192} y={95} width={86} />
+          <circle cx="192" cy="95" r="36" strokeWidth="3" className="glim-travel-ring" />
+        </Part>
+      </g>
+      <Part name="sync" layer={4}>
+        <g className="glim-art-pop">
+          <Lit tone="accent" shape={{ cx: 123, cy: 58, r: 14 }} />
+          <path className="glim-art-fill-deep" transform="translate(114.6 49.6) scale(1.2)" fillRule="evenodd" d={SYNC} />
+        </g>
+      </Part>
+      <Part name="sheet" layer={5}>
+        <g className="glim-travel-parcel" style={reach(44)}>
+          <Kit name="sheet" x={144} y={92} width={16} />
+        </g>
+      </Part>
+      <Seal x={220} y={62} r={13} layer={6} />
     </svg>
-  )
-}
-
-/** The pointer that walks through the three cards. */
-export function ScenePointer({ style }: { style: CSSProperties }) {
-  return (
-    <div className="al-scene-pointer" style={style} aria-hidden="true">
-      <svg viewBox="0 0 14 19" width="14" height="19">
-        <path className="al-scene-pointer-ink" d="M0 0v16l4.2-4 3 7 2.8-1.2-3-6.8H13z" />
-      </svg>
-    </div>
   )
 }

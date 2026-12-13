@@ -2559,7 +2559,6 @@ const tr: Translations = {
   'pairing.remove': 'Kaldır',
   'pairing.removeTitle': '{name} kaldırılsın mı?',
   'pairing.removeConfirm': '{name} her örnekte gruptan çıkarılır ve on iki kelimeyi unutur. Kelimeleri orada yeniden girersen önce onay bekler.',
-  'pairing.pic.pasteWords': 'On iki kelimeyi yapıştır',
   'pairing.notFirst': 'Zaten bir ifaden var mı?',
   'pairing.noPasswordTitle': 'Giriş parolası belirlenmemiş',
   'pairing.stateNew': 'Yeni grup',

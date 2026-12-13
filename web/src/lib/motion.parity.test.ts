@@ -75,3 +75,40 @@ describe('the page entrance', () => {
     for (const entrance of entrances) expect(entrance).toMatch(/ backwards$/)
   })
 })
+
+/** The text of every `@media (prefers-reduced-motion: no-preference)` block in the sheet. */
+function gated(sheet: string): string {
+  const head = '@media (prefers-reduced-motion: no-preference)'
+  const blocks: string[] = []
+  for (let at = sheet.indexOf(head); at >= 0; at = sheet.indexOf(head, at + 1)) {
+    const open = sheet.indexOf('{', at)
+    let depth = 0
+    for (let i = open; i < sheet.length; i++) {
+      if (sheet[i] === '{') depth++
+      else if (sheet[i] === '}' && --depth === 0) {
+        blocks.push(sheet.slice(open, i + 1))
+        break
+      }
+    }
+  }
+  return blocks.join('\n')
+}
+
+describe("the app's own animations", () => {
+  const plain = css.replace(/\/\*[\s\S]*?\*\//g, '')
+  const inside = gated(plain)
+
+  it.each(['al-turn', 'al-parcel', 'al-way-run', 'al-way-land', 'al-step-pop', 'al-step-ring', 'al-wait-breathe'])(
+    'play %s only where the system allows motion',
+    (name) => {
+      const uses = [...plain.matchAll(new RegExp(`animation:[^;]*\\b${name}\\b[^;]*`, 'g'))].length
+      expect(uses).toBeGreaterThan(0)
+      expect([...inside.matchAll(new RegExp(`animation:[^;]*\\b${name}\\b[^;]*`, 'g'))]).toHaveLength(uses)
+    },
+  )
+
+  it('name the quiet levels and never a lively one outside their dial blocks', () => {
+    const rules = plain.split('\n').filter((l) => !/^:root\[data-motion='\w+'\] \{ --motion-/.test(l))
+    expect(rules.join('\n')).not.toMatch(/data-motion=['"](?:wild|storm)['"]/)
+  })
+})

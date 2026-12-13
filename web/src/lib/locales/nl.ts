@@ -2559,7 +2559,6 @@ const nl: Translations = {
   'pairing.remove': 'Verwijderen',
   'pairing.removeTitle': '{name} verwijderen?',
   'pairing.removeConfirm': '{name} wordt op alle instanties uit de groep gehaald en vergeet de twaalf woorden. Voer je ze daar opnieuw in, dan wacht ze eerst op goedkeuring.',
-  'pairing.pic.pasteWords': 'Plak twaalf woorden',
   'pairing.notFirst': 'Heb je al een frase?',
   'pairing.noPasswordTitle': 'Er is geen inlogwachtwoord ingesteld',
   'pairing.stateNew': 'Nieuwe groep',

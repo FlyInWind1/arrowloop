@@ -2559,7 +2559,6 @@ const pl: Translations = {
   'pairing.remove': 'Usuń',
   'pairing.removeTitle': 'Usunąć {name}?',
   'pairing.removeConfirm': '{name} zostaje usunięta z grupy na każdej instancji i zapomina dwanaście słów. Jeśli wpiszesz je tam ponownie, najpierw czeka na zatwierdzenie.',
-  'pairing.pic.pasteWords': 'Wklej dwanaście słów',
   'pairing.notFirst': 'Masz już frazę?',
   'pairing.noPasswordTitle': 'Nie ustawiono hasła logowania',
   'pairing.stateNew': 'Nowa grupa',

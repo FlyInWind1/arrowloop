@@ -2559,7 +2559,6 @@ const ms: Translations = {
   'pairing.remove': 'Alih keluar',
   'pairing.removeTitle': 'Alih keluar {name}?',
   'pairing.removeConfirm': '{name} dikeluarkan daripada kumpulan pada setiap instans dan melupakan dua belas perkataan itu. Jika anda memasukkannya semula di sana, ia menunggu kelulusan dahulu.',
-  'pairing.pic.pasteWords': 'Tampal dua belas perkataan',
   'pairing.notFirst': 'Sudah ada frasa?',
   'pairing.noPasswordTitle': 'Kata laluan log masuk belum ditetapkan',
   'pairing.stateNew': 'Kumpulan baharu',

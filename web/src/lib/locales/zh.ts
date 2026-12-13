@@ -2559,7 +2559,6 @@ const zh: Translations = {
   'pairing.remove': '移除',
   'pairing.removeTitle': '移除 {name}？',
   'pairing.removeConfirm': '{name} 会在每个实例上被移出组，并忘记这十二个单词。在那里重新输入后，它需要先等待批准。',
-  'pairing.pic.pasteWords': '粘贴十二个单词',
   'pairing.notFirst': '已经有口令了？',
   'pairing.noPasswordTitle': '没有设置登录密码',
   'pairing.stateNew': '新组',

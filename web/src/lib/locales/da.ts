@@ -2559,7 +2559,6 @@ const da: Translations = {
   'pairing.remove': 'Fjern',
   'pairing.removeTitle': 'Fjern {name}?',
   'pairing.removeConfirm': '{name} fjernes fra gruppen på alle instanser og glemmer de tolv ord. Indtaster du dem der igen, venter den først på godkendelse.',
-  'pairing.pic.pasteWords': 'Indsæt tolv ord',
   'pairing.notFirst': 'Har du allerede en sætning?',
   'pairing.noPasswordTitle': 'Ingen login-adgangskode er sat',
   'pairing.stateNew': 'Ny gruppe',

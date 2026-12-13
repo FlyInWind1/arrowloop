@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react'
+
 import { groupStage } from '../lib/controls'
 import { KEY_CONTROL_H } from './Field'
 import { IconBothWays, IconToLeft, IconToRight } from './glyphs'
@@ -23,17 +25,56 @@ export function DirectionGlyph({
 }: {
   direction: Direction
   size?: number
-  /** While the job runs, the arrows travel the way the files go (`.al-flow` in index.css). */
+  /** While the job runs, small parcels travel a track the way the files go. */
   flowing?: boolean
 }) {
+  if (flowing) return <TransferFlow direction={direction} size={size} />
   // Where the two sides are set larger, the arrow between them grows too.
-  const box = {
-    ...(size ? { width: size, height: size } : {}),
-    ...(flowing ? { className: 'al-flow shrink-0', 'data-way': direction } : {}),
-  }
+  const box = size ? { width: size, height: size } : {}
   if (direction === 'leftToRight') return <IconToRight {...box} />
   if (direction === 'rightToLeft') return <IconToLeft {...box} />
   return <IconBothWays {...box} />
+}
+
+/** One lane of a running job: a track, a tip where the files arrive, and the
+ *  parcels on their way there (`.al-parcel` in index.css). */
+function Lane({ y, toward, parcels }: { y: number; toward: 'left' | 'right'; parcels: number }) {
+  const tip = toward === 'right' ? `M15.5 ${y - 3}L19 ${y}L15.5 ${y + 3}Z` : `M4.5 ${y - 3}L1 ${y}L4.5 ${y + 3}Z`
+  return (
+    <g data-lane={toward}>
+      <rect className="glim-art-fill-stone-shade" x="2" y={y - 0.75} width="16" height="1.5" rx="0.75" />
+      <path data-tip={toward} className="glim-art-fill-accent" d={tip} />
+      {Array.from({ length: parcels }, (_, k) => (
+        <g
+          key={k}
+          className="al-parcel"
+          data-way={toward}
+          style={{ '--parcel': k, '--parcels': parcels, '--parcel-at': `${(k - (parcels - 1) / 2) * 7}px` } as CSSProperties}
+        >
+          <rect className="glim-art-fill-accent-shade" x="8" y={y - 2} width="4" height="4" rx="1" />
+          <path className="glim-art-fill-accent" d={`M9 ${y - 2}H12L8 ${y + 2}V${y - 1}Q8 ${y - 2} 9 ${y - 2}Z`} />
+        </g>
+      ))}
+    </g>
+  )
+}
+
+/** A running job's direction as a small house picture: parcels travelling a
+ *  track toward the side the files go to, a lane each way for both ways. At
+ *  rest the parcels stand spread along the track, so the tips alone tell the way. */
+function TransferFlow({ direction, size = 20 }: { direction: Direction; size?: number }) {
+  return (
+    <svg viewBox="0 0 20 20" width={size} height={size} aria-hidden="true" className="glim-art shrink-0">
+      {direction === 'both' ? (
+        <>
+          <Lane y={6} toward="right" parcels={2} />
+          <Lane y={14} toward="left" parcels={2} />
+        </>
+      ) : (
+        <Lane y={10} toward={direction === 'leftToRight' ? 'right' : 'left'} parcels={2} />
+      )}
+    </svg>
+  )
 }
 
 /** The direction of a job as it appears between the two sides in a list. */

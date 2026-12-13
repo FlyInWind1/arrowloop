@@ -2559,7 +2559,6 @@ const vi: Translations = {
   'pairing.remove': 'Gỡ bỏ',
   'pairing.removeTitle': 'Gỡ bỏ {name}?',
   'pairing.removeConfirm': '{name} bị đưa ra khỏi nhóm trên mọi phiên bản và quên mười hai từ đó. Nếu bạn nhập lại chúng ở đó, nó phải chờ duyệt trước.',
-  'pairing.pic.pasteWords': 'Dán mười hai từ',
   'pairing.notFirst': 'Bạn đã có cụm từ chưa?',
   'pairing.noPasswordTitle': 'Chưa đặt mật khẩu đăng nhập',
   'pairing.stateNew': 'Nhóm mới',
