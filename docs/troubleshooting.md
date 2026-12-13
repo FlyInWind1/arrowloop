@@ -145,8 +145,10 @@ Look at the postponed list; every run prints one. The usual reasons:
   files. A file called `notes.tmp` will never travel.
 - It is a symbolic link or a special file, which are reported and left alone.
   A job with `links` on keeps symbolic links as links.
-- On Windows, another program is holding it open. Run as a service, or with
-  administrator rights, and a plain copy is read from a shadow copy instead.
+- On Windows, another program is holding it open. The service and the desktop
+  app read a plain copy from a shadow copy instead. The desktop app asks Windows
+  for administrator rights once per run for that, and when the answer was no,
+  the reason says so.
 
 ## A run fails because a file was left for later twice
 

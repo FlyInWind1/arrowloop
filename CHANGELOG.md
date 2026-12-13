@@ -10,6 +10,10 @@ The full notes for each release are in
 
 ## Unreleased
 
+## ✨ Added
+
+- **The Windows desktop app copies files another program holds open.** When a run first meets such a file, Windows asks once whether ArrowLoop may have administrator rights. A small helper with those rights then takes a shadow copy of the volume, and the app reads the file from it. A no leaves those files for the next run, with that as the reason, and the run does not ask again. **Copy open files without asking** under Settings, General, sets up a scheduled task that starts the helper without the question, and switching it on or off asks Windows once. Only the copy installed for all users offers the switch.
+
 ## 3.3.4 - 2026-12-12
 
 ArrowLoop 3.3.4 shows on every job card when the job runs next and how long until then, sends a file to a paired device again when its upload broke off or the device was busy, and keeps a job owed when ArrowLoop closes during its run, as when Android ends a phone's wake-up. Its icon also shows in the taskbar on XFCE.
