@@ -2,6 +2,7 @@ package web
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -10,6 +11,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/boot"
 	"github.com/junkerderprovinz/arrowloop/internal/deskset"
 	"github.com/junkerderprovinz/arrowloop/internal/flatpak"
+	"github.com/junkerderprovinz/arrowloop/internal/shadow"
 )
 
 // capabilities says what this build can do, so the interface can leave out
@@ -49,19 +51,44 @@ type windowView struct {
 	// UpdatesFromStore says the software centre keeps this copy current, as it
 	// does a Flatpak, so the app leaves updating to it.
 	UpdatesFromStore bool `json:"updatesFromStore"`
+
+	// ShadowAlways lets the app copy files another program holds open without
+	// asking for administrator rights each run. CanShadowAlways says whether
+	// this copy offers it.
+	ShadowAlways    bool `json:"shadowAlways"`
+	CanShadowAlways bool `json:"canShadowAlways"`
 }
+
+// ShadowSwitch is a setting the operating system keeps, which only an
+// administrator may change, so Set asks Windows first and returns
+// shadow.ErrDeclined when the person at the computer says no.
+type ShadowSwitch interface {
+	Enabled() (bool, error)
+	Set(on bool) error
+}
+
+// shadowDeclined is the code a save answers with when Windows was refused
+// the rights to change ShadowAlways.
+const shadowDeclined = "shadow-declined"
 
 func (s *Server) view() (windowView, error) {
 	on, err := autostart.Enabled()
 	if err != nil {
 		return windowView{}, fmt.Errorf("read the autostart entry: %w", err)
 	}
-	return windowView{
+	v := windowView{
 		Settings:           s.Window.Get(),
 		StartWithSystem:    on,
 		CanStartWithSystem: autostart.Supported(),
 		UpdatesFromStore:   flatpak.ID() != "",
-	}, nil
+	}
+	if s.Shadow != nil {
+		v.CanShadowAlways = true
+		if v.ShadowAlways, err = s.Shadow.Enabled(); err != nil {
+			return windowView{}, fmt.Errorf("read the shadow copy setting: %w", err)
+		}
+	}
+	return v, nil
 }
 
 func (s *Server) readWindow(w http.ResponseWriter, r *http.Request) {
@@ -74,10 +101,32 @@ func (s *Server) readWindow(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) writeWindow(w http.ResponseWriter, r *http.Request) {
-	var next windowView
+	var next struct {
+		windowView
+		// A page that does not send it leaves it alone, since a change asks
+		// Windows for administrator rights.
+		ShadowAlways *bool `json:"shadowAlways"`
+	}
 	if err := json.NewDecoder(r.Body).Decode(&next); err != nil {
 		writeError(w, http.StatusBadRequest, fmt.Errorf("read the request: %w", err))
 		return
+	}
+
+	if s.Shadow != nil && next.ShadowAlways != nil {
+		was, err := s.Shadow.Enabled()
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, fmt.Errorf("read the shadow copy setting: %w", err))
+			return
+		}
+		if was != *next.ShadowAlways {
+			if err := s.Shadow.Set(*next.ShadowAlways); errors.Is(err, shadow.ErrDeclined) {
+				writeJSON(w, http.StatusConflict, map[string]string{"error": err.Error(), "code": shadowDeclined})
+				return
+			} else if err != nil {
+				writeError(w, http.StatusInternalServerError, fmt.Errorf("change the shadow copy setting: %w", err))
+				return
+			}
+		}
 	}
 
 	// The autostart entry goes first, since it can fail on something outside
