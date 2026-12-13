@@ -16,3 +16,5 @@ func takeCopy(context.Context, string) (string, string, error) { return "", "", 
 func dropCopy(context.Context, string) error { return errUnsupported }
 
 func alive(int) bool { return false }
+
+func fixedDrive(string) bool { return false }

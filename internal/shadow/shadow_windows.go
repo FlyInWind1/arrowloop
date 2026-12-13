@@ -39,6 +39,16 @@ func dropCopy(ctx context.Context, id string) error {
 	return err
 }
 
+// fixedDrive reports whether a volume such as "C:" is a fixed drive, which
+// leaves out network drives, optical discs and drive letters nobody uses.
+func fixedDrive(volume string) bool {
+	root, err := windows.UTF16PtrFromString(volume + `\`)
+	if err != nil {
+		return false
+	}
+	return windows.GetDriveType(root) == windows.DRIVE_FIXED
+}
+
 // alive reports whether a process with this id is running.
 func alive(pid int) bool {
 	h, err := windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION, false, uint32(pid))
