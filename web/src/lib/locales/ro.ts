@@ -901,6 +901,9 @@ const ro: Translations = {
   'window.closeHint': 'X-ul din colțul ferestrei ascunde atunci doar fereastra, iar sarcinile tale continuă conform programării lor. Pentru a închide ArrowLoop, alege „Ieșire” din meniul pictogramei. Dezactivat implicit, deci X-ul închide programul așa cum te aștepți.',
   'window.minimise': 'Minimizează în zona de notificare',
   'window.minimiseHint': 'Minimizarea scoate fereastra din bara de activități și o lasă să aștepte în zona de notificare. Un dublu clic pe pictogramă sau „Deschide” din meniul ei o aduce înapoi.',
+  'window.shadowAlways': 'Copiază fișierele deschise fără să întrebe',
+  'window.shadowAlwaysHint': 'ArrowLoop copiază dintr-o copie umbră fișierul pe care alt program îl ține deschis, iar pentru asta are nevoie de drepturi de administrator. Fără acest comutator, Windows le cere o dată în fiecare rulare care dă de un astfel de fișier. Windows întreabă o dată și când se schimbă comutatorul.',
+  'window.shadowDeclined': 'ArrowLoop nu a primit drepturi de administrator, așa că setarea rămâne cum era.',
 
   'tray.open': 'Deschide',
   'tray.syncNow': 'Forțează sincronizarea',

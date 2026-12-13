@@ -901,6 +901,9 @@ const hr: Translations = {
   'window.closeHint': 'X u kutu prozora tada samo sakriva prozor, a tvoji zadaci nastavljaju po rasporedu. Za izlazak iz ArrowLoopa odaberi „Izlaz“ u izborniku ikone. Zadano isključeno, pa X zatvara program kako i očekuješ.',
   'window.minimise': 'Smanji u područje obavijesti',
   'window.minimiseHint': 'Smanjivanje izbacuje prozor iz trake sa zadacima i ostavlja ga da čeka u području obavijesti. Dvoklik na ikonu ili „Otvori“ u njezinu izborniku ga vraća.',
+  'window.shadowAlways': 'Kopiraj otvorene datoteke bez pitanja',
+  'window.shadowAlwaysHint': 'ArrowLoop kopira datoteku koju drugi program drži otvorenom iz sjenovite kopije, a za to su potrebna administratorska prava. Bez ovog prekidača Windows ih traži jednom u svakom pokretanju koje naiđe na takvu datoteku. Windows pita jednom i kad se prekidač promijeni.',
+  'window.shadowDeclined': 'ArrowLoop nije dobio administratorska prava, pa postavka ostaje kakva je bila.',
 
   'tray.open': 'Otvori',
   'tray.syncNow': 'Prisilna sinkronizacija',

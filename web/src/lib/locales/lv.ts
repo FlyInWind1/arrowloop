@@ -901,6 +901,9 @@ const lv: Translations = {
   'window.closeHint': 'Loga stūrī esošais X tad tikai paslēpj logu, un tavi uzdevumi turpinās pēc sava grafika. Lai aizvērtu ArrowLoop, ikonas izvēlnē izvēlies „Iziet“. Pēc noklusējuma izslēgts, tāpēc X aizver programmu, kā gaidīts.',
   'window.minimise': 'Minimizēt uz paziņojumu apgabalu',
   'window.minimiseHint': 'Minimizējot logs pazūd no uzdevumjoslas un gaida paziņojumu apgabalā. Dubultklikšķis uz ikonas vai „Atvērt“ tās izvēlnē to atgriež.',
+  'window.shadowAlways': 'Kopēt atvērtus failus bez jautāšanas',
+  'window.shadowAlwaysHint': 'ArrowLoop kopē failu, ko cita programma tur atvērtu, no ēnkopijas, un tam vajag administratora tiesības. Bez šī slēdža Windows tās prasa vienu reizi katrā palaišanā, kas sastop šādu failu. Windows vienu reizi jautā arī tad, kad slēdzi maina.',
+  'window.shadowDeclined': 'ArrowLoop nesaņēma administratora tiesības, tāpēc iestatījums paliek, kāds bija.',
 
   'tray.open': 'Atvērt',
   'tray.syncNow': 'Piespiedu sinhronizācija',

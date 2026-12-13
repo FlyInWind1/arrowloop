@@ -901,6 +901,9 @@ const nl: Translations = {
   'window.closeHint': 'Het kruisje in de hoek van het venster verbergt dan alleen het venster, en je taken lopen gewoon door volgens hun schema. Om ArrowLoop af te sluiten, kies je "Afsluiten" in het menu van het pictogram. Standaard uit, dus het kruisje sluit het programma zoals je verwacht.',
   'window.minimise': 'Minimaliseren naar het systeemvak',
   'window.minimiseHint': 'Minimaliseren haalt het venster van de taakbalk en laat het wachten in het systeemvak. Dubbelklikken op het pictogram, of "Openen" in het menu ervan, haalt het terug.',
+  'window.shadowAlways': 'Geopende bestanden kopiëren zonder te vragen',
+  'window.shadowAlwaysHint': 'ArrowLoop kopieert een bestand dat een ander programma open houdt uit een schaduwkopie, en daarvoor zijn beheerdersrechten nodig. Zonder deze schakelaar vraagt Windows er één keer om in elke run die zo\'n bestand tegenkomt. Windows vraagt ook één keer als je de schakelaar omzet.',
+  'window.shadowDeclined': 'ArrowLoop kreeg geen beheerdersrechten, dus de instelling blijft zoals ze was.',
 
   'tray.open': 'Openen',
   'tray.syncNow': 'Synchronisatie forceren',

@@ -901,6 +901,9 @@ const ca: Translations = {
   'window.closeHint': 'La X del cantó de la finestra llavors només amaga la finestra, i les teves tasques continuen segons el seu horari. Per tancar l\'ArrowLoop, tria «Surt» al menú de la icona. Desactivat per defecte, així la X tanca el programa tal com esperes.',
   'window.minimise': 'Minimitza a l\'àrea de notificació',
   'window.minimiseHint': 'En minimitzar, la finestra surt de la barra de tasques i queda esperant a l\'àrea de notificació. Un doble clic a la icona, o «Obre» al seu menú, la torna a mostrar.',
+  'window.shadowAlways': 'Copia els fitxers oberts sense preguntar',
+  'window.shadowAlwaysHint': 'ArrowLoop copia d\'una còpia d\'ombra els fitxers que un altre programa manté oberts, i això necessita drets d\'administrador. Sense aquest interruptor, Windows els demana un cop a cada execució que en troba un. Windows també pregunta un cop quan es canvia l\'interruptor.',
+  'window.shadowDeclined': 'ArrowLoop no ha obtingut drets d\'administrador, així que l\'opció es queda com estava.',
 
   'tray.open': 'Obre',
   'tray.syncNow': 'Força la sincronització',

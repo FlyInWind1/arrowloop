@@ -901,6 +901,9 @@ const it: Translations = {
   'window.closeHint': 'La X nell\'angolo della finestra allora nasconde solo la finestra, e i tuoi lavori continuano secondo la loro pianificazione. Per chiudere ArrowLoop, scegli «Esci» dal menu dell\'icona. Disattivato di base, quindi la X chiude il programma come ti aspetti.',
   'window.minimise': 'Riduci a icona nell\'area di notifica',
   'window.minimiseHint': 'Ridurre a icona porta la finestra fuori dalla barra delle applicazioni e la lascia in attesa nell\'area di notifica. Un doppio clic sull\'icona, o «Apri» nel suo menu, la riporta indietro.',
+  'window.shadowAlways': 'Copia i file aperti senza chiedere',
+  'window.shadowAlwaysHint': 'ArrowLoop copia da una copia shadow i file che un altro programma tiene aperti, e per questo servono diritti di amministratore. Senza questo interruttore, Windows li chiede una volta in ogni esecuzione che incontra un file del genere. Windows chiede una volta anche quando l\'interruttore cambia.',
+  'window.shadowDeclined': 'ArrowLoop non ha ottenuto i diritti di amministratore, quindi l\'impostazione resta com\'era.',
 
   'tray.open': 'Apri',
   'tray.syncNow': 'Forza la sincronizzazione',

@@ -901,6 +901,9 @@ const is: Translations = {
   'window.closeHint': 'Lokunarkrossinn í horni gluggans felur þá bara gluggann, og verkin þín halda áfram samkvæmt sinni áætlun. Til að hætta í ArrowLoop skaltu velja „Hætta“ í valmynd táknsins. Sjálfgefið af, svo krossinn hættir forritinu eins og búist er við.',
   'window.minimise': 'Minnka á tilkynningasvæðið',
   'window.minimiseHint': 'Þegar minnkað er fer glugginn af verkefnastikunni og bíður á tilkynningasvæðinu. Tvísmellur á táknið, eða „Opna“ í valmynd þess, sækir hann aftur.',
+  'window.shadowAlways': 'Afrita opnar skrár án þess að spyrja',
+  'window.shadowAlwaysHint': 'ArrowLoop afritar skrá sem annað forrit heldur opinni úr skuggaafriti og til þess þarf stjórnandaréttindi. Án þessa rofa biður Windows um þau einu sinni í hverri keyrslu sem rekst á slíka skrá. Windows spyr líka einu sinni þegar rofanum er breytt.',
+  'window.shadowDeclined': 'ArrowLoop fékk ekki stjórnandaréttindi, svo stillingin helst eins og hún var.',
 
   'tray.open': 'Opna',
   'tray.syncNow': 'Þvinga samstillingu',

@@ -901,6 +901,9 @@ const es: Translations = {
   'window.closeHint': 'La X de la esquina de la ventana entonces solo oculta la ventana, y tus tareas siguen su horario con normalidad. Para cerrar ArrowLoop, elige «Salir» en el menú del icono. Desactivado por omisión, así que la X cierra el programa como esperarías.',
   'window.minimise': 'Minimizar al área de notificación',
   'window.minimiseHint': 'Minimizar saca la ventana de la barra de tareas y la deja esperando en el área de notificación. Un doble clic en el icono, o «Abrir» en su menú, la trae de vuelta.',
+  'window.shadowAlways': 'Copiar archivos abiertos sin preguntar',
+  'window.shadowAlwaysHint': 'ArrowLoop copia desde una instantánea de volumen los archivos que otro programa tiene abiertos, y eso necesita derechos de administrador. Sin este interruptor, Windows los pide una vez en cada ejecución que encuentra uno. Windows también pregunta una vez al cambiar el interruptor.',
+  'window.shadowDeclined': 'ArrowLoop no recibió derechos de administrador, así que el ajuste queda como estaba.',
 
   'tray.open': 'Abrir',
   'tray.syncNow': 'Forzar sincronización',

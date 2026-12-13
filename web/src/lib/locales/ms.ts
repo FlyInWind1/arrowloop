@@ -901,6 +901,9 @@ const ms: Translations = {
   'window.closeHint': 'Butang X di sudut tetingkap kemudian hanya menyembunyikan tetingkap, dan tugas anda terus berjalan mengikut jadualnya. Untuk menutup ArrowLoop, pilih "Keluar" dalam menu ikon. Dimatikan secara lalai, jadi X menutup program seperti yang dijangka.',
   'window.minimise': 'Minimumkan ke kawasan pemberitahuan',
   'window.minimiseHint': 'Meminimumkan mengeluarkan tetingkap daripada bar tugas dan membiarkannya menunggu di kawasan pemberitahuan. Klik dua kali pada ikon, atau "Buka" dalam menunya, membawanya kembali.',
+  'window.shadowAlways': 'Salin fail terbuka tanpa bertanya',
+  'window.shadowAlwaysHint': 'ArrowLoop menyalin fail yang ditahan terbuka oleh program lain daripada salinan bayang, dan itu memerlukan hak pentadbir. Tanpa suis ini, Windows memintanya sekali dalam setiap larian yang menemui fail sedemikian. Windows juga bertanya sekali apabila suis diubah.',
+  'window.shadowDeclined': 'ArrowLoop tidak mendapat hak pentadbir, jadi tetapan kekal seperti asal.',
 
   'tray.open': 'Buka',
   'tray.syncNow': 'Paksa segerak',

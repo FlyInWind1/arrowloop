@@ -901,6 +901,9 @@ const gl: Translations = {
   'window.closeHint': 'O X do recuncho da xanela entón só agocha a xanela, e as túas tarefas seguen segundo o seu horario. Para pechar ArrowLoop, escolle «Saír» no menú da icona. Desactivado por defecto, así que o X pecha o programa como esperarías.',
   'window.minimise': 'Minimizar na área de notificación',
   'window.minimiseHint': 'Minimizar saca a xanela da barra de tarefas e déixaa agardando na área de notificación. Un dobre clic na icona, ou «Abrir» no seu menú, tráea de volta.',
+  'window.shadowAlways': 'Copiar ficheiros abertos sen preguntar',
+  'window.shadowAlwaysHint': 'ArrowLoop copia desde unha copia sombra os ficheiros que outro programa ten abertos, e iso precisa dereitos de administrador. Sen este interruptor, Windows pídeos unha vez en cada execución que atopa un. Windows tamén pregunta unha vez ao cambiar o interruptor.',
+  'window.shadowDeclined': 'ArrowLoop non obtivo dereitos de administrador, así que o axuste queda como estaba.',
 
   'tray.open': 'Abrir',
   'tray.syncNow': 'Forzar a sincronización',

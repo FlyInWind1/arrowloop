@@ -901,6 +901,9 @@ const vi: Translations = {
   'window.closeHint': 'Nút X ở góc cửa sổ khi đó chỉ ẩn cửa sổ đi, còn các công việc của bạn vẫn chạy đúng lịch. Để thoát ArrowLoop, chọn “Thoát” trong menu của biểu tượng. Mặc định tắt, nên nút X sẽ thoát chương trình như bạn mong đợi.',
   'window.minimise': 'Thu nhỏ vào khu thông báo',
   'window.minimiseHint': 'Thu nhỏ đưa cửa sổ ra khỏi thanh tác vụ và để nó chờ ở khu thông báo. Nhấp đúp vào biểu tượng, hoặc chọn “Mở” trong menu của nó, sẽ gọi nó trở lại.',
+  'window.shadowAlways': 'Sao chép tệp đang mở mà không hỏi',
+  'window.shadowAlwaysHint': 'ArrowLoop sao chép tệp mà chương trình khác đang giữ mở từ một bản sao bóng, và việc này cần quyền quản trị. Khi không bật công tắc này, Windows xin quyền một lần trong mỗi lần chạy gặp tệp như vậy. Windows cũng hỏi một lần khi công tắc được thay đổi.',
+  'window.shadowDeclined': 'ArrowLoop không nhận được quyền quản trị, nên cài đặt vẫn giữ nguyên.',
 
   'tray.open': 'Mở',
   'tray.syncNow': 'Buộc đồng bộ',

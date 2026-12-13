@@ -901,6 +901,9 @@ const id: Translations = {
   'window.closeHint': 'Tombol X di sudut jendela lalu hanya menyembunyikan jendela, dan tugasmu tetap berjalan sesuai jadwalnya. Untuk menutup ArrowLoop, pilih "Keluar" di menu ikon. Mati secara bawaan, jadi X menutup programnya seperti yang kamu harapkan.',
   'window.minimise': 'Minimalkan ke area notifikasi',
   'window.minimiseHint': 'Meminimalkan mengeluarkan jendela dari bilah tugas dan membiarkannya menunggu di area notifikasi. Klik ganda pada ikon, atau "Buka" di menunya, membawanya kembali.',
+  'window.shadowAlways': 'Salin berkas yang terbuka tanpa bertanya',
+  'window.shadowAlwaysHint': 'ArrowLoop menyalin berkas yang ditahan terbuka oleh program lain dari salinan bayangan, dan itu butuh hak administrator. Tanpa sakelar ini, Windows memintanya sekali di setiap proses yang menemukan berkas seperti itu. Windows juga bertanya sekali saat sakelar diubah.',
+  'window.shadowDeclined': 'ArrowLoop tidak mendapat hak administrator, jadi pengaturan tetap seperti semula.',
 
   'tray.open': 'Buka',
   'tray.syncNow': 'Paksa penyegerakan',

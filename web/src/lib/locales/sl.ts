@@ -901,6 +901,9 @@ const sl: Translations = {
   'window.closeHint': 'X v kotu okna takrat samo skrije okno, tvoja opravila pa se nadaljujejo po urniku. Za izhod iz ArrowLoopa izberi „Izhod“ v meniju ikone. Privzeto izklopljeno, zato X zapre program, kot pričakuješ.',
   'window.minimise': 'Pomanjšaj v obvestilno območje',
   'window.minimiseHint': 'Pomanjšanje umakne okno iz opravilne vrstice in ga pusti čakati v obvestilnem območju. Dvoklik na ikono ali „Odpri“ v njenem meniju ga prikliče nazaj.',
+  'window.shadowAlways': 'Kopiraj odprte datoteke brez vprašanja',
+  'window.shadowAlwaysHint': 'ArrowLoop datoteko, ki jo ima drug program odprto, kopira iz senčne kopije, za to pa potrebuje skrbniške pravice. Brez tega stikala jih Windows zahteva enkrat v vsakem zagonu, ki naleti na tako datoteko. Windows enkrat vpraša tudi ob spremembi stikala.',
+  'window.shadowDeclined': 'ArrowLoop ni dobil skrbniških pravic, zato nastavitev ostane, kot je bila.',
 
   'tray.open': 'Odpri',
   'tray.syncNow': 'Vsili sinhronizacijo',

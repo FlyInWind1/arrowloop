@@ -901,6 +901,9 @@ const sk: Translations = {
   'window.closeHint': 'Krížik v rohu okna potom iba skryje okno a tvoje úlohy pokračujú podľa plánu. Ak chceš ArrowLoop ukončiť, vyber „Ukončiť“ v ponuke ikony. Predvolene vypnuté, takže krížik ukončí program, ako očakávaš.',
   'window.minimise': 'Minimalizovať do oblasti oznámení',
   'window.minimiseHint': 'Minimalizácia dostane okno z panela úloh a necháva ho čakať v oblasti oznámení. Dvojklik na ikonu alebo „Otvoriť“ v jej ponuke ho vráti späť.',
+  'window.shadowAlways': 'Kopírovať otvorené súbory bez pýtania',
+  'window.shadowAlwaysHint': 'ArrowLoop kopíruje súbor, ktorý drží otvorený iný program, z tieňovej kópie, a na to potrebuje práva správcu. Bez tohto prepínača o ne Windows požiada raz v každom behu, ktorý na taký súbor narazí. Windows sa raz opýta aj pri zmene prepínača.',
+  'window.shadowDeclined': 'ArrowLoop nedostal práva správcu, takže nastavenie zostáva, ako bolo.',
 
   'tray.open': 'Otvoriť',
   'tray.syncNow': 'Vynútiť synchronizáciu',

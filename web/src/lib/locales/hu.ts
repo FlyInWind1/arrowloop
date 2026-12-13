@@ -901,6 +901,9 @@ const hu: Translations = {
   'window.closeHint': 'Az ablak sarkában lévő X ekkor csak elrejti az ablakot, a feladataid pedig a saját ütemezésük szerint futnak tovább. Az ArrowLoop bezárásához válaszd a „Kilépés” parancsot az ikon menüjében. Alapból ki, így az X a várt módon zárja be a programot.',
   'window.minimise': 'Kicsinyítés az értesítési területre',
   'window.minimiseHint': 'A kicsinyítés kiveszi az ablakot a tálcáról, és az értesítési területen várakoztatja. Dupla kattintás az ikonra vagy a menüjében a „Megnyitás” visszahozza.',
+  'window.shadowAlways': 'Nyitott fájlok másolása kérdés nélkül',
+  'window.shadowAlwaysHint': 'Az ArrowLoop árnyékmásolatból másolja azt a fájlt, amelyet egy másik program nyitva tart, és ehhez rendszergazdai jogok kellenek. E kapcsoló nélkül a Windows minden olyan futásban egyszer kéri őket, amely ilyen fájlra talál. A kapcsoló módosításakor is egyszer kérdez a Windows.',
+  'window.shadowDeclined': 'Az ArrowLoop nem kapott rendszergazdai jogokat, így a beállítás marad, ahogy volt.',
 
   'tray.open': 'Megnyitás',
   'tray.syncNow': 'Szinkronizálás kényszerítése',

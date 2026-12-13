@@ -901,6 +901,9 @@ const pl: Translations = {
   'window.closeHint': 'X w rogu okna wtedy tylko ukrywa okno, a twoje zadania działają dalej według harmonogramu. Aby zamknąć ArrowLoop, wybierz „Zakończ” w menu ikony. Domyślnie wyłączone, więc X zamyka program tak, jak się tego spodziewasz.',
   'window.minimise': 'Minimalizuj do obszaru powiadomień',
   'window.minimiseHint': 'Minimalizacja usuwa okno z paska zadań i zostawia je czekające w obszarze powiadomień. Dwukrotne kliknięcie ikony lub „Otwórz” w jej menu przywraca je.',
+  'window.shadowAlways': 'Kopiuj otwarte pliki bez pytania',
+  'window.shadowAlwaysHint': 'ArrowLoop kopiuje plik, który inny program trzyma otwarty, z kopii w tle, a do tego potrzebne są uprawnienia administratora. Bez tego przełącznika Windows prosi o nie raz w każdym przebiegu, który trafi na taki plik. Windows pyta raz także przy zmianie przełącznika.',
+  'window.shadowDeclined': 'ArrowLoop nie dostał uprawnień administratora, więc ustawienie zostaje bez zmian.',
 
   'tray.open': 'Otwórz',
   'tray.syncNow': 'Wymuś synchronizację',

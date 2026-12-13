@@ -48,6 +48,7 @@ import { applyLook, storedLook } from './lib/look'
 import { applyDisco } from './lib/disco'
 import { getDisco, setDisco } from './lib/discoSetting'
 import { BOTTOM_BAR_AXIS, CONTROL_AXES, getLabelMode, labelModeChanged, setLabelMode, type LabelAxis, type LabelMode } from './lib/controls'
+import { errorText } from './lib/errorText'
 import { useT } from './lib/i18n'
 import type { TranslationKey } from './lib/i18n.data'
 import { arrivalCode, dropArrival, reauthClient, signIn, takeNote, type SignInNote } from './lib/signIn'
@@ -573,7 +574,7 @@ export function App({ signOut = false }: { signOut?: boolean }) {
                         .then(setWindow)
                         .catch((e: Error) => {
                           setWindow(before)
-                          push(e.message, 'fail')
+                          push(errorText(t, e), 'fail')
                         })
                     }}
                     targets={<Targets />}

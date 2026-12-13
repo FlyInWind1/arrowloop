@@ -901,6 +901,9 @@ const fi: Translations = {
   'window.closeHint': 'Ikkunan kulmassa oleva X piilottaa silloin vain ikkunan, ja työsi jatkuvat aikataulujensa mukaan. Lopeta ArrowLoop valitsemalla kuvakkeen valikosta ”Lopeta”. Oletuksena pois, jolloin X sulkee ohjelman odotetusti.',
   'window.minimise': 'Pienennä ilmoitusalueelle',
   'window.minimiseHint': 'Pienentäminen vie ikkunan pois tehtäväpalkista ja jättää sen odottamaan ilmoitusalueelle. Kuvakkeen kaksoisnapsautus tai sen valikon ”Avaa” tuo sen takaisin.',
+  'window.shadowAlways': 'Kopioi avoimet tiedostot kysymättä',
+  'window.shadowAlwaysHint': 'ArrowLoop kopioi tiedoston, jota toinen ohjelma pitää auki, varjokopiosta, ja siihen tarvitaan järjestelmänvalvojan oikeudet. Ilman tätä kytkintä Windows pyytää niitä kerran jokaisella ajolla, joka kohtaa tällaisen tiedoston. Windows kysyy kerran myös silloin, kun kytkintä muutetaan.',
+  'window.shadowDeclined': 'ArrowLoop ei saanut järjestelmänvalvojan oikeuksia, joten asetus pysyy ennallaan.',
 
   'tray.open': 'Avaa',
   'tray.syncNow': 'Pakota synkronointi',

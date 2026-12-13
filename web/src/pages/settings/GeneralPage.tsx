@@ -59,6 +59,14 @@ export function GeneralPage({
               onChange={(startWithSystem) => onWindow({ ...windowSettings, startWithSystem })}
             />
           )}
+          {windowSettings.canShadowAlways && (
+            <ToggleRow
+              label={t('window.shadowAlways')}
+              hint={t('window.shadowAlwaysHint')}
+              checked={windowSettings.shadowAlways}
+              onChange={(shadowAlways) => onWindow({ ...windowSettings, shadowAlways })}
+            />
+          )}
         </Card>
       )}
 

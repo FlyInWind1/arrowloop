@@ -901,6 +901,9 @@ const et: Translations = {
   'window.closeHint': 'Akna nurgas olev X peidab siis ainult akna ja sinu tööd jätkuvad oma ajakava järgi. ArrowLoopi sulgemiseks vali ikooni menüüst „Välju“. Vaikimisi väljas, nii et X lõpetab programmi nagu ootad.',
   'window.minimise': 'Minimeeri teavitusalasse',
   'window.minimiseHint': 'Minimeerimine viib akna tegumiribalt ära ja jätab selle ootama teavitusalasse. Topeltklõps ikoonil või „Ava“ selle menüüs toob selle tagasi.',
+  'window.shadowAlways': 'Kopeeri avatud failid küsimata',
+  'window.shadowAlwaysHint': 'ArrowLoop kopeerib faili, mida teine programm lahti hoiab, varikoopiast ja selleks on vaja administraatori õigusi. Ilma selle lülitita küsib Windows neid üks kord igal käivitusel, mis sellise faili leiab. Windows küsib üks kord ka siis, kui lülitit muudetakse.',
+  'window.shadowDeclined': 'ArrowLoop ei saanud administraatori õigusi, seega jääb seade endiseks.',
 
   'tray.open': 'Ava',
   'tray.syncNow': 'Sunni sünkroonimine',

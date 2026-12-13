@@ -901,6 +901,9 @@ const eu: Translations = {
   'window.closeHint': 'Leihoaren izkinako X-ak orduan leihoa bakarrik ezkutatzen du, eta zure lanek beren ordutegian jarraitzen dute. ArrowLoop amaitzeko, aukeratu «Irten» ikonoaren menuan. Lehenespenez itzalita, beraz X-ak programa amaitzen du espero bezala.',
   'window.minimise': 'Minimizatu jakinarazpen-eremura',
   'window.minimiseHint': 'Minimizatzeak leihoa ataza-barratik ateratzen du eta jakinarazpen-eremuan itxaroten uzten du. Ikonoan klik bikoitz batek, edo haren menuko «Ireki» aukerak, itzultzen du.',
+  'window.shadowAlways': 'Kopiatu fitxategi irekiak galdetu gabe',
+  'window.shadowAlwaysHint': 'Beste programa batek irekita duen fitxategia itzal-kopia batetik kopiatzen du ArrowLoop-ek, eta horretarako administratzaile-eskubideak behar dira. Etengailu hau gabe, Windows-ek behin eskatzen ditu horrelako fitxategi bat aurkitzen duen exekuzio bakoitzean. Etengailua aldatzean ere behin galdetzen du Windows-ek.',
+  'window.shadowDeclined': 'ArrowLoop-ek ez du administratzaile-eskubiderik lortu, beraz ezarpena lehen bezala geratzen da.',
 
   'tray.open': 'Ireki',
   'tray.syncNow': 'Behartu sinkronizazioa',

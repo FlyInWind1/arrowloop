@@ -901,6 +901,9 @@ const fr: Translations = {
   'window.closeHint': 'La croix dans le coin de la fenêtre ne fait alors que masquer la fenêtre, et tes tâches continuent selon leur planning. Pour quitter ArrowLoop, choisis « Quitter » dans le menu de l\'icône. Désactivé par défaut, la croix ferme donc le programme comme tu t\'y attends.',
   'window.minimise': 'Réduire dans la zone de notification',
   'window.minimiseHint': 'Réduire sort la fenêtre de la barre des tâches et la laisse attendre dans la zone de notification. Un double-clic sur l\'icône, ou « Ouvrir » dans son menu, la ramène.',
+  'window.shadowAlways': 'Copier les fichiers ouverts sans demander',
+  'window.shadowAlwaysHint': 'ArrowLoop copie depuis un cliché instantané les fichiers qu\'un autre programme tient ouverts, ce qui demande des droits d\'administrateur. Sans cet interrupteur, Windows les demande une fois dans chaque exécution qui rencontre un tel fichier. Windows demande aussi une fois quand l\'interrupteur change.',
+  'window.shadowDeclined': 'ArrowLoop n\'a pas obtenu de droits d\'administrateur, le réglage reste donc tel quel.',
 
   'tray.open': 'Ouvrir',
   'tray.syncNow': 'Forcer la synchronisation',

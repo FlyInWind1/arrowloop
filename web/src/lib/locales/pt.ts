@@ -901,6 +901,9 @@ const pt: Translations = {
   'window.closeHint': 'O X no canto da janela passa a esconder apenas a janela, e as tuas tarefas continuam conforme previsto. Para fechar o ArrowLoop, escolhe «Sair» no menu do ícone. Desligado por omissão, por isso o X fecha o programa como esperarias.',
   'window.minimise': 'Minimizar para a área de notificação',
   'window.minimiseHint': 'Minimizar tira a janela da barra de tarefas e deixa-a à espera na área de notificação. Um duplo clique no ícone, ou «Abrir» no seu menu, traz-a de volta.',
+  'window.shadowAlways': 'Copiar ficheiros abertos sem perguntar',
+  'window.shadowAlwaysHint': 'O ArrowLoop copia a partir de uma cópia sombra os ficheiros que outro programa mantém abertos, e isso precisa de direitos de administrador. Sem este interruptor, o Windows pede-os uma vez em cada execução que encontra um ficheiro assim. O Windows também pergunta uma vez quando o interruptor muda.',
+  'window.shadowDeclined': 'O ArrowLoop não obteve direitos de administrador, por isso a definição fica como estava.',
 
   'tray.open': 'Abrir',
   'tray.syncNow': 'Forçar sincronização',

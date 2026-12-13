@@ -901,6 +901,9 @@ const sv: Translations = {
   'window.closeHint': 'Krysset i fönstrets hörn döljer då bara fönstret, och dina jobb fortsätter enligt schemat. För att avsluta ArrowLoop väljer du ”Avsluta” i ikonens meny. Av från början, så krysset avslutar programmet som du förväntar dig.',
   'window.minimise': 'Minimera till meddelandefältet',
   'window.minimiseHint': 'Minimering tar bort fönstret från aktivitetsfältet och låter det vänta i meddelandefältet. Ett dubbelklick på ikonen, eller ”Öppna” i dess meny, tar tillbaka det.',
+  'window.shadowAlways': 'Kopiera öppna filer utan att fråga',
+  'window.shadowAlwaysHint': 'ArrowLoop kopierar en fil som ett annat program håller öppen från en skuggkopia, och det kräver administratörsrättigheter. Utan den här brytaren ber Windows om dem en gång i varje körning som stöter på en sådan fil. Windows frågar också en gång när brytaren ändras.',
+  'window.shadowDeclined': 'ArrowLoop fick inga administratörsrättigheter, så inställningen förblir som den var.',
 
   'tray.open': 'Öppna',
   'tray.syncNow': 'Tvinga synkronisering',
