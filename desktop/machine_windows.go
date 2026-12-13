@@ -32,6 +32,32 @@ func isInstalled() bool {
 	return strings.EqualFold(filepath.Dir(exe), filepath.Clean(loc))
 }
 
+// installedExe returns the installed program where the uninstall entry puts
+// it, when this process runs that program. A task that runs it as the system
+// names this path rather than the one this process started from, which a
+// link the user owns could later point elsewhere.
+func installedExe() (string, bool) {
+	exe, err := os.Executable()
+	if err != nil {
+		return "", false
+	}
+	if resolved, err := filepath.EvalSymlinks(exe); err == nil {
+		exe = resolved
+	}
+	return installedProgram(update.InstallLocation(product), exe)
+}
+
+func installedProgram(loc, exe string) (string, bool) {
+	if loc == "" {
+		return "", false
+	}
+	program := filepath.Join(filepath.Clean(loc), product+".exe")
+	if !strings.EqualFold(exe, program) {
+		return "", false
+	}
+	return program, true
+}
+
 // machineData returns the installation's folder under ProgramData.
 func machineData() (string, error) {
 	base, err := windows.KnownFolderPath(windows.FOLDERID_ProgramData, 0)

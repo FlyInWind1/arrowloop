@@ -117,12 +117,9 @@ func setShadowAlways(word, client string) error {
 	t := windowsShadowTask{sid: client}
 	switch word {
 	case "on":
-		if !isInstalled() {
+		exe, ok := installedExe()
+		if !ok {
 			return errors.New("only the copy installed for all users may start without asking")
-		}
-		exe, err := os.Executable()
-		if err != nil {
-			return err
 		}
 		return t.register(exe)
 	case "off":
