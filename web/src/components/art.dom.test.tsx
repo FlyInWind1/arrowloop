@@ -8,9 +8,9 @@ import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { Kit, Lit, TOP_LAYER } from './art'
+import { EMPTY_KINDS, EmptyPicture } from './emptyArt'
 import { LearningRings } from './LearningRings'
 import { LOGO_GOLD } from './LogoMark'
-import { TargetPicture } from '../pages/targetArt'
 import { StepPicture as PairingStep } from '../pages/settings/pairing/pairingArt'
 import { StepPicture as WelcomeStep } from '../pages/welcomeArt'
 
@@ -25,9 +25,7 @@ const PICTURES: [string, ReactNode][] = [
   ['the pairing step that makes a phrase', <PairingStep step={1} />],
   ['the pairing step that enters it', <PairingStep step={2} />],
   ['the pairing step that approves', <PairingStep step={3} />],
-  ['the empty cloud card', <TargetPicture group="cloud" />],
-  ['the empty storage card', <TargetPicture group="storage" />],
-  ['the empty connections card', <TargetPicture group="protocol" />],
+  ...EMPTY_KINDS.map((kind): [string, ReactNode] => [`the empty ${kind} card`, <EmptyPicture kind={kind} />]),
 ]
 
 function scene(picture: ReactNode): SVGSVGElement {
@@ -153,11 +151,10 @@ describe('the step pictures', () => {
   })
 })
 
-describe('the empty target pictures', () => {
-  it.each(['cloud', 'storage', 'protocol'] as const)('keep the %s card quiet but for its drifting marks', (group) => {
-    const svg = scene(<TargetPicture group={group} />)
-    const idle = svg.querySelectorAll('.glim-art-pop.glim-art-idle')
-    expect(idle.length).toBeGreaterThanOrEqual(1)
+describe('the empty pictures', () => {
+  it.each(EMPTY_KINDS)('keep the %s card quiet but for its drifting marks', (kind) => {
+    const svg = scene(<EmptyPicture kind={kind} />)
+    expect(svg.querySelectorAll('.glim-art-pop.glim-art-idle').length).toBeGreaterThanOrEqual(1)
     expect(svg.querySelectorAll('.glim-art-turn, .glim-art-draw, .glim-art-burst')).toHaveLength(0)
   })
 })

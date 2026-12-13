@@ -37,7 +37,7 @@ function StepMark({ n, state }: { n: number; state: StepState }) {
       aria-hidden
       data-state={state}
       style={{ '--step': n - 1 } as CSSProperties}
-      className={`al-step-mark glim-num relative grid h-7 w-7 flex-none place-items-center rounded-[var(--radius-pill)] bg-accent text-subline font-semibold text-accentContrast [&_svg]:h-3.5 [&_svg]:w-3.5${fresh ? ' al-step-fresh' : ''}`}
+      className={`al-step-mark glim-num relative grid h-7 w-7 flex-none place-items-center rounded-full bg-accent text-subline font-semibold text-accentContrast [&_svg]:h-3.5 [&_svg]:w-3.5${fresh ? ' al-step-fresh' : ''}`}
     >
       <span className="al-step-ring" />
       <span className="al-step-face al-step-number">{n}</span>

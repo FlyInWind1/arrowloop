@@ -66,7 +66,6 @@ import { anySaved } from '../lib/savedSettings'
 import { checkWord, relayOnlyWhy } from '../lib/targetCheck'
 import { unpairedClient } from '../lib/clientPair'
 import { withTargetIds } from '../lib/wrappedTarget'
-import { TargetPicture } from './targetArt'
 
 /**
  * The storage targets and registered drives a job's sides can point at, one
@@ -221,15 +220,7 @@ function Storage({
   return (
     <Card title={t(TEXT[group].title)} hueIndex={hueIndex}>
       {rows.length === 0 ? (
-        <Empty
-          glyph={
-            <span className="glim-empty-art">
-              <TargetPicture group={group} />
-            </span>
-          }
-        >
-          {t(TEXT[group].empty)}
-        </Empty>
+        <Empty art={group}>{t(TEXT[group].empty)}</Empty>
       ) : (
         rows.map((r, i) => (
           <RemoteRow
@@ -1204,7 +1195,7 @@ function Drives({
   return (
     <Card title={t('targets.drives')} hint={t(letters ? 'targets.driveExplain' : 'targets.driveExplainMount')} hueIndex={3}>
       {volumes.length === 0 ? (
-        <Empty glyph={<IconTabStorage />}>{t('targets.drivesEmpty')}</Empty>
+        <Empty art="drives">{t('targets.drivesEmpty')}</Empty>
       ) : (
         <Rows className="-mx-2 flex flex-col">
           {volumes.map((v) => (
@@ -1362,7 +1353,7 @@ function DriveForm({ letters, onDone }: { letters: boolean; onDone: (saved: bool
       {candidates === null ? (
         <Empty>{t('pick.loading')}</Empty>
       ) : none ? (
-        <Empty glyph={<IconTabStorage />}>{t('targets.noCandidates')}</Empty>
+        <Empty art="drives">{t('targets.noCandidates')}</Empty>
       ) : (
         <div className="flex flex-col gap-4 py-2">
           <FieldRow label={t('targets.driveMount')}>

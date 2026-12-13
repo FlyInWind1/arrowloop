@@ -1,5 +1,4 @@
 import { OtherInstances } from '../components/OtherInstances'
-import { IconServer } from '../components/glyphs'
 import { Empty } from '../components/Shell'
 import { Card } from '../lib/glimstone/Card'
 import { useT } from '../lib/i18n'
@@ -12,7 +11,7 @@ export function Instances() {
       firstHue={0}
       empty={
         <Card title={t('nav.instances')} hueIndex={0}>
-          <Empty glyph={<IconServer />}>{t('instances.none')}</Empty>
+          <Empty art="instances">{t('instances.none')}</Empty>
         </Card>
       }
     />

@@ -51,7 +51,7 @@ export function SharesCard({ hueIndex }: { hueIndex: number }) {
         ) : (
           <>
             {shares.length === 0 ? (
-              <Empty glyph={<IconFolder />}>{t('shares.none')}</Empty>
+              <Empty art="shares">{t('shares.none')}</Empty>
             ) : (
               shares.map((share) => (
                 <ConnectionRow

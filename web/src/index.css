@@ -75,8 +75,9 @@ body {
   :root:not([data-motion='off']) .al-parcel {
     animation: al-parcel var(--motion-flow-dur, 1.8s) linear infinite;
     animation-delay: calc(var(--motion-flow-dur, 1.8s) * var(--parcel, 0) / var(--parcels, 1) * -1);
-    /* Off square by a hair, or Firefox snaps the slow run to whole pixels and it stutters. */
-    rotate: 0.02deg;
+    /* Off square, or Firefox snaps the slow run to whole pixels and it
+       stutters. The lean shrinks with the small picture, so it takes a degree. */
+    rotate: 1deg;
   }
   :root:not([data-motion='off']) .al-parcel[data-way='left'] {
     animation-direction: reverse;
@@ -195,7 +196,7 @@ body {
    toward the right, or down where the sides stack. A run the other way plays
    it reversed. */
 @keyframes al-way-run {
-  from { translate: 0 0; opacity: 0; }
+  from { translate: 0 0; opacity: 0; rotate: 0.02deg; }
   20%, 80% { opacity: 1; }
   to {
     translate: calc(var(--way-x) * (var(--way-rail) - var(--way-light))) calc(var(--way-y) * (var(--way-rail) - var(--way-light)));
@@ -203,8 +204,8 @@ body {
   }
 }
 @keyframes al-way-land {
-  from { opacity: 0; scale: var(--motion-way-land-scale, 1); }
-  to { opacity: 1; scale: none; }
+  from { opacity: 0; scale: var(--motion-way-land-scale, 1); rotate: 0.02deg; }
+  to { opacity: 1; scale: none; rotate: none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -791,10 +792,12 @@ body {
   from {
     opacity: 0;
     transform: scale(var(--motion-step-pop-scale, 1));
+    rotate: 0.02deg;
   }
   to {
     opacity: 1;
     transform: none;
+    rotate: none;
   }
 }
 @keyframes al-step-ring {

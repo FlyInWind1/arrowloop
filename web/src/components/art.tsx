@@ -20,7 +20,7 @@ export function Part({ name, layer = 0, children }: { name: string; layer?: numb
 
 const SOURCES = import.meta.glob<string>('./kit/*.svg', { query: '?raw', import: 'default', eager: true })
 
-export type KitName = 'bucket' | 'cloud' | 'computer' | 'folder' | 'key' | 'letter' | 'padlock' | 'server' | 'sheet'
+export type KitName = 'bin' | 'bucket' | 'cloud' | 'computer' | 'eye' | 'folder' | 'key' | 'letter' | 'padlock' | 'server' | 'sheet'
 
 interface Piece {
   box: number[]
