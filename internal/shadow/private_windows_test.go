@@ -10,12 +10,12 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// Only an administrator may give a directory to the administrators, and the
-// helper that calls PrivateDir is one.
+// Only an administrator may give a directory or a pipe to the
+// administrators, and the helper is one.
 func needsAdmin(t *testing.T) {
 	t.Helper()
 	if !windows.GetCurrentProcessToken().IsElevated() {
-		t.Skip("a private directory needs administrator rights")
+		t.Skip("this needs the administrator rights the helper has")
 	}
 }
 

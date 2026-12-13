@@ -3,12 +3,14 @@ package shadow
 import (
 	"context"
 	"errors"
+	"io"
 	"net"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/Microsoft/go-winio"
 	"golang.org/x/sys/windows"
 )
 
@@ -22,6 +24,7 @@ func currentSID(t *testing.T) string {
 }
 
 func TestTheHelperServesTheAppOverItsPipe(t *testing.T) {
+	needsAdmin(t)
 	wmi := fakeHelperWMI(t)
 	sid := currentSID(t)
 	pipe := "ArrowLoop-shadow-" + sid + "-test" + time.Now().Format("150405.000000")
@@ -57,6 +60,7 @@ func TestTheHelperServesTheAppOverItsPipe(t *testing.T) {
 }
 
 func TestTheHelperLeavesWhenTheAppNeverComes(t *testing.T) {
+	needsAdmin(t)
 	waited := helperWait
 	t.Cleanup(func() { helperWait = waited })
 	helperWait = 20 * time.Millisecond
@@ -88,6 +92,7 @@ func TestTheHelperRefusesAPipeOrUserItCannotVouchFor(t *testing.T) {
 }
 
 func TestAProcessBelowMediumIntegrityCannotOpenTheHelpersPipe(t *testing.T) {
+	needsAdmin(t)
 	sid := currentSID(t)
 	pipe := "ArrowLoop-shadow-" + sid + "-label" + time.Now().Format("150405.000000")
 	l, err := listen(pipe, sid)
@@ -122,4 +127,29 @@ func handle(t *testing.T, conn net.Conn) windows.Handle {
 		t.Fatalf("%T has no handle", conn)
 	}
 	return windows.Handle(f.Fd())
+}
+
+// Another account can open a pipe of the helper's name before the helper
+// does, and that pipe belongs to the account.
+func TestTheAppTalksOnlyToAPipeTheAdministratorsOwn(t *testing.T) {
+	sid := currentSID(t)
+	pipe := "ArrowLoop-shadow-" + sid + "-squat" + time.Now().Format("150405.000000")
+	l, err := winio.ListenPipe(`\\.\pipe\`+pipe, &winio.PipeConfig{SecurityDescriptor: "O:" + sid + "D:P(A;;GA;;;WD)"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer l.Close()
+	go func() {
+		if conn, err := l.Accept(); err == nil {
+			defer conn.Close()
+			io.Copy(io.Discard, conn)
+		}
+	}()
+
+	if conn, err := Dial(context.Background(), pipe); !errors.Is(err, errNotTheHelper) {
+		if conn != nil {
+			conn.Close()
+		}
+		t.Errorf("got %v, want errNotTheHelper", err)
+	}
 }

@@ -76,15 +76,45 @@ func IsUser(sid string) bool {
 	return err == nil && parsed.String() == sid
 }
 
-// listen opens the helper's pipe to the system, the administrators and the
-// one user, at medium integrity so a sandboxed process of that user can
+// listen opens the helper's pipe, owned by the administrators, to the system,
+// the administrators and the one user, at medium integrity so a sandboxed process of that user can
 // neither ask for copies nor use up the one connection the helper takes.
 func listen(pipe, client string) (net.Listener, error) {
-	sddl := "D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;GRGW;;;" + client + ")S:(ML;;NWNR;;;ME)"
+	sddl := "O:BAD:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;GRGW;;;" + client + ")S:(ML;;NWNR;;;ME)"
 	return winio.ListenPipe(`\\.\pipe\`+pipe, &winio.PipeConfig{SecurityDescriptor: sddl})
 }
 
-// Dial connects to a helper's pipe.
+var errNotTheHelper = errors.New("the pipe belongs to an account without administrator rights, so it is not the helper's")
+
+// Dial connects to a helper's pipe, and to nothing else: another account can
+// open a pipe of that name first, but cannot give it to the administrators.
 func Dial(ctx context.Context, pipe string) (net.Conn, error) {
-	return winio.DialPipeContext(ctx, `\\.\pipe\`+pipe)
+	conn, err := winio.DialPipeContext(ctx, `\\.\pipe\`+pipe)
+	if err != nil {
+		return nil, err
+	}
+	if err := ownedByAdmins(conn); err != nil {
+		conn.Close()
+		return nil, err
+	}
+	return conn, nil
+}
+
+func ownedByAdmins(conn net.Conn) error {
+	f, ok := conn.(interface{ Fd() uintptr })
+	if !ok {
+		return fmt.Errorf("%T is not a pipe", conn)
+	}
+	sd, err := windows.GetSecurityInfo(windows.Handle(f.Fd()), windows.SE_KERNEL_OBJECT, windows.OWNER_SECURITY_INFORMATION)
+	if err != nil {
+		return fmt.Errorf("read the owner of the helper's pipe: %w", err)
+	}
+	owner, _, err := sd.Owner()
+	if err != nil {
+		return fmt.Errorf("read the owner of the helper's pipe: %w", err)
+	}
+	if !owner.IsWellKnown(windows.WinBuiltinAdministratorsSid) && !owner.IsWellKnown(windows.WinLocalSystemSid) {
+		return errNotTheHelper
+	}
+	return nil
 }
