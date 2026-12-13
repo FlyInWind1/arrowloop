@@ -39,12 +39,8 @@ func shadowTaker(logf func(string, ...any)) func() shadow.Taker {
 		task:    windowsShadowTask{sid: sid},
 		elevate: startElevated,
 		dial:    dialHelper,
-		nonce: func() string {
-			b := make([]byte, 8)
-			rand.Read(b)
-			return hex.EncodeToString(b)
-		},
-		log: logf,
+		nonce:   randomHex,
+		log:     logf,
 	}
 	return shadow.NewBroker(h.start).Run
 }
@@ -61,6 +57,12 @@ func shadowSwitch(installed bool) web.ShadowSwitch {
 		return nil
 	}
 	return alwaysAllow{sid: sid, task: windowsShadowTask{sid: sid}, elevate: runElevated}
+}
+
+func randomHex() string {
+	b := make([]byte, 8)
+	rand.Read(b)
+	return hex.EncodeToString(b)
 }
 
 func currentSID() (string, error) {
@@ -135,28 +137,68 @@ func (t windowsShadowTask) exists() (bool, error) {
 	return found, err
 }
 
-func (t windowsShadowTask) start() error {
-	return withScheduler(func(root *ole.IDispatch) error {
+// start reads the pipe from the task's arguments and starts it.
+func (t windowsShadowTask) start() (string, error) {
+	var pipe string
+	err := withScheduler(func(root *ole.IDispatch) error {
 		got, err := oleutil.CallMethod(root, "GetTask", shadowTaskName(t.sid))
 		if err != nil {
 			return fmt.Errorf("find the shadow copy task: %w", err)
 		}
 		task := got.ToIDispatch()
 		defer task.Release()
+		args, err := taskArguments(task)
+		if err != nil {
+			return fmt.Errorf("read the shadow copy task: %w", err)
+		}
+		var ok bool
+		if pipe, ok = pipeIn(args); !ok {
+			return fmt.Errorf("the shadow copy task names no pipe in %q", args)
+		}
 		if _, err := oleutil.CallMethod(task, "Run", nil); err != nil {
 			return fmt.Errorf("start the shadow copy task: %w", err)
 		}
 		return nil
 	})
+	return pipe, err
 }
 
-// register sets up the task. The system and the administrators keep full
-// control, and the one user may read and start it.
+// taskArguments returns the arguments of a task's first action.
+func taskArguments(task *ole.IDispatch) (string, error) {
+	def, err := oleutil.GetProperty(task, "Definition")
+	if err != nil {
+		return "", err
+	}
+	definition := def.ToIDispatch()
+	defer definition.Release()
+	acts, err := oleutil.GetProperty(definition, "Actions")
+	if err != nil {
+		return "", err
+	}
+	actions := acts.ToIDispatch()
+	defer actions.Release()
+	first, err := oleutil.CallMethod(actions, "Item", 1)
+	if err != nil {
+		return "", err
+	}
+	action := first.ToIDispatch()
+	defer action.Release()
+	args, err := oleutil.GetProperty(action, "Arguments")
+	if err != nil {
+		return "", err
+	}
+	return args.ToString(), nil
+}
+
+// register sets up the task on a pipe of its own. The system and the
+// administrators keep full control, and the one user may read and start it,
+// which no other account may, so only that user learns the pipe.
 func (t windowsShadowTask) register(exe string) error {
 	const createOrUpdate, serviceAccount = 6, 5
 	sddl := "D:(A;;FA;;;SY)(A;;FA;;;BA)(A;;GRGX;;;" + t.sid + ")"
+	pipe := userPipe(t.sid) + randomHex()
 	return withScheduler(func(root *ole.IDispatch) error {
-		got, err := oleutil.CallMethod(root, "RegisterTask", shadowTaskName(t.sid), shadowTaskXML(exe, t.sid), createOrUpdate, "SYSTEM", nil, serviceAccount, sddl)
+		got, err := oleutil.CallMethod(root, "RegisterTask", shadowTaskName(t.sid), shadowTaskXML(exe, t.sid, pipe), createOrUpdate, "SYSTEM", nil, serviceAccount, sddl)
 		if err != nil {
 			return fmt.Errorf("set up the shadow copy task: %w", err)
 		}

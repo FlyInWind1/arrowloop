@@ -21,14 +21,17 @@ type fakeShadowTask struct {
 	started int
 }
 
+// taskPipeName is the pipe the fake task was set up with.
+var taskPipeName = shadow.PipePrefix + someone + "-fedcba9876543210"
+
 func (f *fakeShadowTask) exists() (bool, error) { return f.there, nil }
 
-func (f *fakeShadowTask) start() error {
+func (f *fakeShadowTask) start() (string, error) {
 	if f.refuse != nil {
-		return f.refuse
+		return "", f.refuse
 	}
 	f.started++
-	return nil
+	return taskPipeName, nil
 }
 
 // uac plays the Windows prompt for administrator rights.
@@ -94,7 +97,7 @@ func TestWithAlwaysAllowTheHelperStartsWithoutAPrompt(t *testing.T) {
 	if len(u.asked) != 0 {
 		t.Errorf("asked Windows for %q although the task is set up", u.asked)
 	}
-	if task.started != 1 || len(d.pipes) != 1 || d.pipes[0] != shadow.PipePrefix+someone {
+	if task.started != 1 || len(d.pipes) != 1 || d.pipes[0] != taskPipeName {
 		t.Errorf("started the task %d times and connected to %v", task.started, d.pipes)
 	}
 }
@@ -173,7 +176,7 @@ func TestTheTaskRunsTheHelperAsTheSystemForOneUserOnRequest(t *testing.T) {
 			Inner string `xml:",innerxml"`
 		} `xml:"Triggers"`
 	}
-	if err := xml.Unmarshal([]byte(shadowTaskXML(exe, someone)), &task); err != nil {
+	if err := xml.Unmarshal([]byte(shadowTaskXML(exe, someone, taskPipeName)), &task); err != nil {
 		t.Fatal(err)
 	}
 	if task.UserID != "S-1-5-18" {
@@ -182,7 +185,7 @@ func TestTheTaskRunsTheHelperAsTheSystemForOneUserOnRequest(t *testing.T) {
 	if task.Command != exe {
 		t.Errorf("the task runs %q, want %q", task.Command, exe)
 	}
-	if want := "--shadow-helper --pipe " + shadow.PipePrefix + someone + " --client " + someone; task.Args != want {
+	if want := "--shadow-helper --pipe " + taskPipeName + " --client " + someone; task.Args != want {
 		t.Errorf("the task passes %q, want %q", task.Args, want)
 	}
 	if task.Policy != "IgnoreNew" {
@@ -190,5 +193,18 @@ func TestTheTaskRunsTheHelperAsTheSystemForOneUserOnRequest(t *testing.T) {
 	}
 	if task.Triggers != nil && strings.TrimSpace(task.Triggers.Inner) != "" {
 		t.Errorf("the task starts on its own: %s", task.Triggers.Inner)
+	}
+}
+
+// The task's pipe has a random part, so another account cannot open it
+// first, and the app learns it from the task, which only its user may read.
+func TestThePipeIsReadFromTheTasksArguments(t *testing.T) {
+	if pipe, ok := pipeIn(helperArgs(taskPipeName, someone)); !ok || pipe != taskPipeName {
+		t.Errorf("read %q, %v from the task, want %s", pipe, ok, taskPipeName)
+	}
+	for _, args := range []string{"", "--shadow-helper --client " + someone, "--shadow-helper --pipe lsass --client " + someone, "--pipe"} {
+		if pipe, ok := pipeIn(args); ok {
+			t.Errorf("read %q from %q", pipe, args)
+		}
 	}
 }
