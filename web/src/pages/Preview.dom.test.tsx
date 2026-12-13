@@ -286,6 +286,38 @@ describe('the sides of a plan', () => {
     }
   })
 
+  it('makes the side columns wide enough for the longer side name', async () => {
+    planned = () => Promise.resolve(twoSides)
+    try {
+      render(
+        <Places.Provider value={{ jobs: [{ name: 'docs', left: '/data/Dokumente', right: '/data/Laptop/Dokumente' }], drives: [], targets: [] }}>
+          <Preview job="docs" onDone={() => undefined} />
+        </Places.Provider>,
+      )
+      const heads = await screen.findByTestId('plan-sides')
+      expect(lanes(heads)).toEqual(['data/Dokumente', '', 'Laptop/Dokumente'])
+      expect(heads.closest<HTMLElement>('[style*="--lane"]')?.style.getPropertyValue('--lane')).toBe('17ch')
+    } finally {
+      planned = () => Promise.resolve(plan)
+    }
+  })
+
+  it('names the two versions of a conflict by their sides', async () => {
+    planned = () => Promise.resolve(twoSides)
+    try {
+      render(
+        <Places.Provider value={{ jobs: [{ name: 'docs', left: '/mnt/user/Phone', right: '/mnt/user/NAS' }], drives: [], targets: [] }}>
+          <Preview job="docs" onDone={() => undefined} />
+        </Places.Provider>,
+      )
+      await screen.findByTestId('plan-sides')
+      expect(screen.getAllByText('Phone').length).toBe(2)
+      expect(screen.getAllByText('NAS').length).toBe(2)
+    } finally {
+      planned = () => Promise.resolve(plan)
+    }
+  })
+
   it('marks what happened on each side and points the way the file goes', async () => {
     planned = () => Promise.resolve(twoSides)
     try {

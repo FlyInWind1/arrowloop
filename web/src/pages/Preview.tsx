@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 
 import { FailureText } from '../components/FailureText'
 import { JobProgress } from '../components/JobProgress'
@@ -65,6 +65,9 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
   const [leftName, rightName] = config
     ? placesOf(config, drives, t).map((p) => p.name)
     : [t('side.left'), t('side.right')]
+  // Wide enough for the longer name, so the heading reads in full, and capped
+  // so two long names still leave the file its room.
+  const lane = { '--lane': `${Math.min(Math.max(leftName.length, rightName.length, 10) + 1, 22)}ch` } as CSSProperties
 
   const root = useRef<HTMLDivElement>(null)
 
@@ -189,23 +192,26 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
           <p className="mb-2 flex items-center gap-1.5 text-subline text-stone-textMuted">
             {t('preview.explain')}
           </p>
-          <div className="flex flex-wrap sm:flex-nowrap">
-            <LaneGrid testId="plan-sides" className="text-subline font-medium text-stone-textMuted" left={leftName} right={rightName} />
+          <div style={lane}>
+            <div className="flex flex-wrap sm:flex-nowrap">
+              <LaneGrid testId="plan-sides" className="text-subline font-medium text-stone-textMuted" left={leftName} right={rightName} />
+            </div>
+            <Rows className="glim-selecting flex flex-col">
+              {everything.map((a, i) => (
+                <li key={`${a.kind}:${a.path}`}>
+                  {i > 0 && <Rule />}
+                  <Row
+                    action={a}
+                    ticked={!unticked.has(a.path)}
+                    onToggle={() => toggle(a.path)}
+                    resolution={resolutions[a.path] ?? a.resolve ?? 'both'}
+                    onResolve={(next) => setResolutions((prev) => ({ ...prev, [a.path]: next }))}
+                    sides={[leftName, rightName]}
+                  />
+                </li>
+              ))}
+            </Rows>
           </div>
-          <Rows className="glim-selecting flex flex-col">
-            {everything.map((a, i) => (
-              <li key={`${a.kind}:${a.path}`}>
-                {i > 0 && <Rule />}
-                <Row
-                  action={a}
-                  ticked={!unticked.has(a.path)}
-                  onToggle={() => toggle(a.path)}
-                  resolution={resolutions[a.path] ?? a.resolve ?? 'both'}
-                  onResolve={(next) => setResolutions((prev) => ({ ...prev, [a.path]: next }))}
-                />
-              </li>
-            ))}
-          </Rows>
         </>
       )}
       <p className="text-subline text-stone-textMuted">
@@ -271,12 +277,14 @@ function Row({
   onToggle,
   resolution,
   onResolve,
+  sides,
 }: {
   action: Action
   ticked: boolean
   onToggle: () => void
   resolution: Resolution
   onResolve: (next: Resolution) => void
+  sides: [string, string]
 }) {
   const { t } = useT()
   const reason = useReason()
@@ -300,7 +308,7 @@ function Row({
       </div>
 
       {action.kind === 'conflict' && ticked && (
-        <Conflict action={action} resolution={resolution} onResolve={onResolve} />
+        <Conflict action={action} resolution={resolution} onResolve={onResolve} sides={sides} />
       )}
     </div>
   )
@@ -343,7 +351,7 @@ function LaneGrid({
   return (
     <div
       data-testid={testId}
-      className={`grid shrink-0 basis-full grid-cols-[5.5rem_1.5rem_5.5rem] items-center pl-[2.6rem] sm:ml-auto sm:basis-auto sm:pl-0 ${className}`}
+      className={`grid shrink-0 basis-full grid-cols-[var(--lane)_1.5rem_var(--lane)] items-center pl-[2.6rem] sm:ml-auto sm:basis-auto sm:pl-0 ${className}`}
     >
       <span data-lane="left" className="truncate text-right" title={left}>
         {left}
@@ -366,10 +374,12 @@ function Conflict({
   action,
   resolution,
   onResolve,
+  sides,
 }: {
   action: Action
   resolution: Resolution
   onResolve: (next: Resolution) => void
+  sides: [string, string]
 }) {
   const { t } = useT()
   const leftNewer =
@@ -378,8 +388,8 @@ function Conflict({
   return (
     <div className="ml-[2.6rem] mt-2 flex flex-col gap-3">
       <div className="grid gap-2 sm:grid-cols-2">
-        <Version side={t('side.left')} version={action.left} newer={leftNewer} />
-        <Version side={t('side.right')} version={action.right} newer={!leftNewer && !!action.right} />
+        <Version side={sides[0]} version={action.left} newer={leftNewer} />
+        <Version side={sides[1]} version={action.right} newer={!leftNewer && !!action.right} />
       </div>
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
