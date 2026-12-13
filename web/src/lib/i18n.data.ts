@@ -526,6 +526,10 @@ export const en = {
   'direction.toLeft': 'Only to the left',
   'side.left': 'left',
   'side.right': 'right',
+  'lane.new': 'new',
+  'lane.changed': 'changed',
+  'lane.deleted': 'deleted',
+  'lane.renamed': 'renamed',
 
   // Conflicts
   'conflict.title': 'Both sides changed this file',
@@ -3372,6 +3376,10 @@ export const de: Translations = {
   'direction.toLeft': 'Nur nach links',
   'side.left': 'links',
   'side.right': 'rechts',
+  'lane.new': 'neu',
+  'lane.changed': 'geändert',
+  'lane.deleted': 'gelöscht',
+  'lane.renamed': 'umbenannt',
 
   'conflict.title': 'Beide Seiten haben diese Datei geändert',
   'conflict.keepBoth': 'Beide behalten',

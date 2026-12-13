@@ -44,6 +44,7 @@ vi.mock('../lib/api', () => ({
 }))
 
 const { Preview } = await import('./Preview')
+const { Places } = await import('../lib/places')
 
 globalThis.ResizeObserver ??= class {
   observe() {}
@@ -151,7 +152,7 @@ describe('the preview of a job that moves its files over', () => {
       render(<Preview job="camera" onDone={() => undefined} />)
       const row = (await screen.findByText('IMG_0001.jpg')).parentElement!
       expect(row.textContent).toContain('move')
-      expect(row.textContent).toContain('left → right')
+      expect(row.querySelector('[data-lane="way"]')?.textContent).toBe('→')
     } finally {
       planned = () => Promise.resolve(plan)
     }
@@ -250,5 +251,51 @@ describe('Escape on the preview', () => {
     fireEvent.keyDown(back, { key: 'Escape' })
     expect(onDone).not.toHaveBeenCalled()
     expect(screen.queryByRole('tooltip')).toBeNull()
+  })
+})
+
+describe('the sides of a plan', () => {
+  const twoSides: Plan = {
+    ...plan,
+    actions: [
+      { path: 'new.txt', kind: 'copy', from: 'right', to: 'left', reason: { code: 'newOnSide', vars: { side: 'right' }, text: '' } },
+      {
+        path: 'report.docx',
+        kind: 'conflict',
+        reason: { code: 'changedBoth', text: '' },
+        left: { path: 'report.docx', size: 5, mod: '2026-01-01T10:00:00Z' },
+        right: { path: 'report.docx', size: 6, mod: '2026-01-01T11:00:00Z' },
+      },
+    ],
+  }
+  const lanes = (row: HTMLElement) =>
+    ['left', 'way', 'right'].map((lane) => row.querySelector(`[data-lane="${lane}"]`)?.textContent ?? null)
+
+  it('heads the rows with the names of both sides', async () => {
+    planned = () => Promise.resolve(twoSides)
+    try {
+      render(
+        <Places.Provider value={{ jobs: [{ name: 'docs', left: '/mnt/user/Phone', right: '/mnt/user/NAS' }], drives: [], targets: [] }}>
+          <Preview job="docs" onDone={() => undefined} />
+        </Places.Provider>,
+      )
+      const heads = await screen.findByTestId('plan-sides')
+      expect(lanes(heads)).toEqual(['Phone', '', 'NAS'])
+    } finally {
+      planned = () => Promise.resolve(plan)
+    }
+  })
+
+  it('marks what happened on each side and points the way the file goes', async () => {
+    planned = () => Promise.resolve(twoSides)
+    try {
+      render(<Preview job="docs" onDone={() => undefined} />)
+      const copied = (await screen.findByText('new.txt')).closest('li')!
+      expect(lanes(copied)).toEqual(['', '←', 'new'])
+      const clash = screen.getAllByText('report.docx')[0]!.closest('li')!
+      expect(lanes(clash)).toEqual(['changed', '?', 'changed'])
+    } finally {
+      planned = () => Promise.resolve(plan)
+    }
   })
 })

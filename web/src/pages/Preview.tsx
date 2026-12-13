@@ -13,7 +13,8 @@ import { InfoBubble } from '../lib/glimstone/InfoBubble'
 import { SubCard } from '../lib/glimstone/SubCard'
 import { Selector } from '../components/Selector'
 import { actionName } from '../lib/actionName'
-import { actionWay, kindKey } from '../lib/actionWay'
+import { actionLanes, arrowGlyph, markKey, type Lanes, type Mark } from '../lib/actionLanes'
+import { kindKey, moveWay } from '../lib/actionWay'
 import { dayTime } from '../lib/dayTime'
 import {
   ApiError,
@@ -26,8 +27,10 @@ import {
   type SideVersion,
   type Skip,
 } from '../lib/api'
+import { placesOf } from '../lib/entryLabel'
 import type { Failure } from '../lib/failure'
-import { translateSide, useReason, useT } from '../lib/i18n'
+import { useReason, useT } from '../lib/i18n'
+import { usePlaces } from '../lib/places'
 
 /** What the engine said, with the kind of failure where it named one. */
 function failed(e: Error): { raw: string; failure?: Failure } {
@@ -57,6 +60,11 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
   const [resolutions, setResolutions] = useState<Record<string, Resolution>>({})
   const [busy, setBusy] = useState(false)
   const reading = useReading(job)
+  const { jobs, drives } = usePlaces()
+  const config = jobs.find((j) => j.name === job)
+  const [leftName, rightName] = config
+    ? placesOf(config, drives, t).map((p) => p.name)
+    : [t('side.left'), t('side.right')]
 
   const root = useRef<HTMLDivElement>(null)
 
@@ -181,6 +189,9 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
           <p className="mb-2 flex items-center gap-1.5 text-subline text-stone-textMuted">
             {t('preview.explain')}
           </p>
+          <div className="flex flex-wrap sm:flex-nowrap">
+            <LaneGrid testId="plan-sides" className="text-subline font-medium text-stone-textMuted" left={leftName} right={rightName} />
+          </div>
           <Rows className="glim-selecting flex flex-col">
             {everything.map((a, i) => (
               <li key={`${a.kind}:${a.path}`}>
@@ -269,11 +280,10 @@ function Row({
 }) {
   const { t } = useT()
   const reason = useReason()
-  const label = actionWay(action, (side) => translateSide(t, side as 'left' | 'right'))
 
   return (
     <div className="py-2.5">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:flex-nowrap">
         <SelectionMark checked={ticked} onPick={onToggle} label={t('job.pick', { path: actionName(action) })} />
 
         <Badge tone={tone[action.kind] ?? 'neutral'}>{t(kindKey(action))}</Badge>
@@ -282,13 +292,68 @@ function Row({
           {actionName(action)}
         </span>
 
-        <span className="hidden shrink-0 text-subline text-stone-textMuted sm:inline">{label}</span>
-        <span className="shrink-0 text-subline text-stone-textMuted">{reason(action.reason)}</span>
+        {action.kind === 'move' && (
+          <span className="hidden min-w-0 truncate text-subline text-stone-textMuted sm:inline">{moveWay(action)}</span>
+        )}
+        <span className="hidden shrink-0 text-subline text-stone-textMuted md:inline">{reason(action.reason)}</span>
+        <ActionLanes lanes={actionLanes(action)} />
       </div>
 
       {action.kind === 'conflict' && ticked && (
         <Conflict action={action} resolution={resolution} onResolve={onResolve} />
       )}
+    </div>
+  )
+}
+
+function ActionLanes({ lanes }: { lanes: Lanes }) {
+  const { t } = useT()
+  const word = (mark?: Mark) => (mark ? t(markKey[mark]) : '')
+  return (
+    <LaneGrid
+      className="text-subline"
+      left={word(lanes.left)}
+      way={arrowGlyph[lanes.arrow]}
+      wayClass={lanes.arrow === 'conflict' ? 'font-semibold text-statusFail' : 'text-stone-textMuted'}
+      right={word(lanes.right)}
+    />
+  )
+}
+
+/**
+ * One column per side with the way between them. The heading and every row
+ * share the widths, so a long plan reads down the columns. On a narrow screen
+ * the columns drop under the file name, still lined up with the heading.
+ */
+function LaneGrid({
+  left,
+  right,
+  way = '',
+  wayClass = '',
+  className,
+  testId,
+}: {
+  left: string
+  right: string
+  way?: string
+  wayClass?: string
+  className: string
+  testId?: string
+}) {
+  return (
+    <div
+      data-testid={testId}
+      className={`grid shrink-0 basis-full grid-cols-[5.5rem_1.5rem_5.5rem] items-center pl-[2.6rem] sm:ml-auto sm:basis-auto sm:pl-0 ${className}`}
+    >
+      <span data-lane="left" className="truncate text-right" title={left}>
+        {left}
+      </span>
+      <span data-lane="way" className={`text-center ${wayClass}`}>
+        {way}
+      </span>
+      <span data-lane="right" className="truncate" title={right}>
+        {right}
+      </span>
     </div>
   )
 }

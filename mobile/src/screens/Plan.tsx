@@ -2,7 +2,8 @@ import { useNavigation, useRoute, type RouteProp } from "@react-navigation/nativ
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { actionName } from "../../../web/src/lib/actionName";
-import { actionWay, kindKey } from "../../../web/src/lib/actionWay";
+import { actionLanes, laneLine, markKey } from "../../../web/src/lib/actionLanes";
+import { kindKey, moveWay } from "../../../web/src/lib/actionWay";
 import { failureLine } from "../../../web/src/lib/failure";
 import { api, EngineError, type Action, type Job, type Plan as PlanType } from "../api";
 import { mayRunJob } from "../fileAccess";
@@ -82,6 +83,7 @@ export function Plan() {
   // Which side a change happens on, by the names the job's sides go by.
   const [leftName, rightName] = sidePair(listed?.left, listed?.right, t);
   const sideOf = (side: string) => (side === "left" ? leftName : rightName);
+  const lanes = (action: Action) => laneLine(actionLanes(action), sideOf, (mark) => t(markKey[mark]));
 
   const groups = new Map<ReturnType<typeof kindKey>, Action[]>();
   for (const action of rest) {
@@ -108,7 +110,10 @@ export function Plan() {
             <InfoBubble tip={t("history.conflictHint")} />
           </View>
           {conflicts.slice(0, 30).map((action) => (
-            <Mono key={action.path}>{actionName(action)}</Mono>
+            <View key={action.path}>
+              <Mono>{actionName(action)}</Mono>
+              <Caption>{lanes(action)}</Caption>
+            </View>
           ))}
         </Card>
       ) : null}
@@ -123,7 +128,8 @@ export function Plan() {
           {list.slice(0, 30).map((action) => (
             <View key={action.path}>
               <Mono>{actionName(action)}</Mono>
-              <Caption>{actionWay(action, sideOf)}</Caption>
+              {action.kind === "move" ? <Caption>{moveWay(action)}</Caption> : null}
+              <Caption>{lanes(action)}</Caption>
             </View>
           ))}
           {list.length > 30 ? <Caption>{t("common.shownOf", { total: list.length, shown: 30 })}</Caption> : null}
