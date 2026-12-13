@@ -19,12 +19,26 @@ import (
 // does not.
 var ErrNeedsAdmin = errors.New("taking a shadow copy needs administrator rights")
 
+// ErrDeclined is why a shadow copy was not taken when the person at the
+// computer said no to giving the program administrator rights.
+var ErrDeclined = errors.New("administrator rights for a shadow copy were declined")
+
 // Set holds the shadow copies one run has taken, one per volume, each taken the
 // first time a file on that volume is found held open. Close removes them.
 type Set struct {
 	mu     sync.Mutex
 	copies map[string]*taken
+	taker  Taker
+	// ledger is "" when the taker is another process, which keeps its own.
 	ledger string
+}
+
+// Taker takes and removes shadow copies for a Set. Done tells it the run is
+// over and needs no more copies.
+type Taker interface {
+	Take(ctx context.Context, volume string) (id, device string, err error)
+	Drop(ctx context.Context, id string) error
+	Done()
 }
 
 type taken struct {
@@ -39,12 +53,29 @@ func New(ledger string) *Set {
 	if !supported {
 		return nil
 	}
-	return &Set{copies: map[string]*taken{}, ledger: ledger}
+	return &Set{copies: map[string]*taken{}, taker: wmi{}, ledger: ledger}
+}
+
+// Through returns an empty Set whose copies another process takes, one that
+// has the administrator rights this one lacks.
+func Through(t Taker) *Set {
+	return &Set{copies: map[string]*taken{}, taker: t}
 }
 
 // create and remove are variables so tests can stand in for WMI, which only
 // an administrator may use.
 var create, remove = takeCopy, dropCopy
+
+// wmi takes the copies in this process.
+type wmi struct{}
+
+func (wmi) Take(ctx context.Context, volume string) (string, string, error) {
+	return create(ctx, volume)
+}
+
+func (wmi) Drop(ctx context.Context, id string) error { return remove(ctx, id) }
+
+func (wmi) Done() {}
 
 // Root returns a local directory as the shadow copy of its volume shows it.
 // A volume whose copy could not be taken keeps answering with that error, so
@@ -59,12 +90,12 @@ func (s *Set) Root(ctx context.Context, dir string) (string, error) {
 	c, ok := s.copies[volume]
 	if !ok {
 		c = &taken{}
-		c.id, c.device, c.err = create(ctx, volume)
+		c.id, c.device, c.err = s.taker.Take(ctx, volume)
 		// A copy the ledger does not know about could outlive a killed run
 		// with nothing left to remove it.
-		if c.err == nil {
+		if c.err == nil && s.ledger != "" {
 			if err := note(s.ledger, c.id); err != nil {
-				remove(ctx, c.id)
+				s.taker.Drop(ctx, c.id)
 				c.err = fmt.Errorf("note the shadow copy of %s: %w", volume, err)
 			}
 		}
@@ -84,14 +115,17 @@ func (s *Set) Close(ctx context.Context) error {
 	var errs []error
 	for volume, c := range s.copies {
 		if c.err == nil {
-			if err := remove(ctx, c.id); err != nil {
+			if err := s.taker.Drop(ctx, c.id); err != nil {
 				errs = append(errs, fmt.Errorf("remove the shadow copy of %s: %w", volume, err))
-			} else if err := forget(s.ledger, c.id); err != nil {
-				errs = append(errs, err)
+			} else if s.ledger != "" {
+				if err := forget(s.ledger, c.id); err != nil {
+					errs = append(errs, err)
+				}
 			}
 		}
 		delete(s.copies, volume)
 	}
+	s.taker.Done()
 	return errors.Join(errs...)
 }
 
