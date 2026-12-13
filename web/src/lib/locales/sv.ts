@@ -801,6 +801,7 @@ const sv: Translations = {
   'reason.removeDirFailed': 'Mappen gick inte att ta bort: {error}. Den lämnas kvar.',
   'reason.heldOpen': 'Ett annat program håller filen öppen på {side} sida. ArrowLoop väntar tills den stängs.',
   'reason.heldOpenAdmin': 'Ett annat program håller filen öppen på {side} sida. Som tjänst med administratörsrättigheter skulle ArrowLoop kopiera den från en skuggkopia.',
+  'reason.heldOpenDeclined': 'Ett annat program håller filen öppen på {side} sida. Inga administratörsrättigheter gavs för den här körningen, så ArrowLoop kunde inte kopiera den från en skuggkopia.',
   'reason.snapshotFailed': 'Ett annat program håller filen öppen på {side} sida, och ingen skuggkopia kunde tas att läsa den från: {error}.',
   'reason.unsupported': 'På {side} sida ligger {kind}, som den här motorn inte tar med.',
   'reason.cloudOnly': '{what} misslyckades eftersom filen bara är en platshållare från en molnklient som inte kunde hämta den: {error}. Ställ in att den alltid ska finnas på den här enheten i molnklienten. Nästa körning försöker igen.',

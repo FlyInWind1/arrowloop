@@ -801,6 +801,7 @@ const is: Translations = {
   'reason.removeDirFailed': 'Ekki tókst að fjarlægja möppuna: {error}. Hún stendur eftir.',
   'reason.heldOpen': 'Annað forrit heldur skránni opinni á {side} hlið. ArrowLoop bíður þar til henni verður lokað.',
   'reason.heldOpenAdmin': 'Annað forrit heldur skránni opinni á {side} hlið. Sem þjónusta með stjórnandaréttindi myndi ArrowLoop afrita hana úr skuggaafriti.',
+  'reason.heldOpenDeclined': 'Annað forrit heldur skránni opinni á {side} hlið. Stjórnandaréttindi voru ekki veitt fyrir þessa keyrslu, svo ArrowLoop gat ekki afritað hana úr skuggaafriti.',
   'reason.snapshotFailed': 'Annað forrit heldur skránni opinni á {side} hlið, og ekki tókst að taka skuggaafrit til að lesa hana úr: {error}.',
   'reason.unsupported': 'Á {side} hlið er {kind}, sem þessi vél flytur ekki með.',
   'reason.cloudOnly': '{what} mistókst, því skráin er aðeins staðgengill frá skýjaforriti sem gat ekki sótt hana: {error}. Láttu skýjaforritið geyma hana á þessu tæki. Næsta keyrsla reynir aftur.',

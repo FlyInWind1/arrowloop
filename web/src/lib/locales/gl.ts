@@ -801,6 +801,7 @@ const gl: Translations = {
   'reason.removeDirFailed': 'Non se puido quitar o cartafol: {error}. Queda como está.',
   'reason.heldOpen': 'Outro programa ten o ficheiro aberto na {side}. ArrowLoop agarda a que se peche.',
   'reason.heldOpenAdmin': 'Outro programa ten o ficheiro aberto na {side}. Como servizo con dereitos de administrador, ArrowLoop copiaríao desde unha copia sombra.',
+  'reason.heldOpenDeclined': 'Outro programa ten o ficheiro aberto na {side}. Non se concederon dereitos de administrador para esta execución, así que ArrowLoop non puido copialo desde unha copia sombra.',
   'reason.snapshotFailed': 'Outro programa ten o ficheiro aberto na {side}, e non se puido crear unha copia sombra desde a que lelo: {error}.',
   'reason.unsupported': 'Na {side} hai {kind}, que este motor non leva.',
   'reason.cloudOnly': '{what} fallou porque o ficheiro é só un marcador dun cliente da nube que non o puido descargar: {error}. Mantéño neste dispositivo desde o cliente da nube. A seguinte execución tentarao de novo.',

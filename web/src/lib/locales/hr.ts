@@ -801,6 +801,7 @@ const hr: Translations = {
   'reason.removeDirFailed': 'Mapu nije bilo moguće ukloniti: {error}. Ostaje na svom mjestu.',
   'reason.heldOpen': 'Drugi program drži datoteku otvorenom {side}. ArrowLoop čeka da se zatvori.',
   'reason.heldOpenAdmin': 'Drugi program drži datoteku otvorenom {side}. Kao usluga s administratorskim pravima ArrowLoop bi je kopirao iz sjenovite kopije.',
+  'reason.heldOpenDeclined': 'Drugi program drži datoteku otvorenom {side}. Za ovo pokretanje nisu dana administratorska prava, pa ju ArrowLoop nije mogao kopirati iz sjenovite kopije.',
   'reason.snapshotFailed': 'Drugi program drži datoteku otvorenom {side}, a nije se mogla napraviti sjenovita kopija iz koje bi se čitala: {error}.',
   'reason.unsupported': '{side} se nalazi {kind}, a to ovaj pogon ne prenosi.',
   'reason.cloudOnly': '{what} nije uspjelo jer je datoteka samo rezervirano mjesto klijenta za oblak, koji je nije mogao preuzeti: {error}. U klijentu za oblak postavite da ostane na ovom uređaju. Sljedeće pokretanje pokušat će ponovno.',

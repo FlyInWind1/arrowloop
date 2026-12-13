@@ -801,6 +801,7 @@ const lt: Translations = {
   'reason.removeDirFailed': 'Aplanko nepavyko pašalinti: {error}. Jis paliekamas savo vietoje.',
   'reason.heldOpen': 'Kita programa laiko failą atvertą ({side} pusė). ArrowLoop laukia, kol jis bus uždarytas.',
   'reason.heldOpenAdmin': 'Kita programa laiko failą atvertą ({side} pusė). Kaip tarnyba su administratoriaus teisėmis ArrowLoop jį nukopijuotų iš šešėlinės kopijos.',
+  'reason.heldOpenDeclined': 'Kita programa laiko failą atvertą ({side} pusė). Šiam vykdymui nebuvo suteiktos administratoriaus teisės, todėl ArrowLoop negalėjo jo nukopijuoti iš šešėlinės kopijos.',
   'reason.snapshotFailed': 'Kita programa laiko failą atvertą ({side} pusė), ir nepavyko sukurti šešėlinės kopijos, iš kurios jį būtų galima nuskaityti: {error}.',
   'reason.unsupported': 'Čia yra {kind} ({side} pusė), o šis variklis to neperkelia.',
   'reason.cloudOnly': '{what} nepavyko, nes failas tėra debesies kliento vietos rezervavimo ženklas, kurio klientas negalėjo atsisiųsti: {error}. Debesies kliente nustatykite, kad jis liktų šiame įrenginyje. Kitas paleidimas bandys dar kartą.',

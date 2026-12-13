@@ -801,6 +801,7 @@ const no: Translations = {
   'reason.removeDirFailed': 'Mappen kunne ikke fjernes: {error}. Den blir stående.',
   'reason.heldOpen': 'Et annet program holder filen åpen på {side} side. ArrowLoop venter til den blir lukket.',
   'reason.heldOpenAdmin': 'Et annet program holder filen åpen på {side} side. Som tjeneste med administratorrettigheter ville ArrowLoop kopiert den fra en skyggekopi.',
+  'reason.heldOpenDeclined': 'Et annet program holder filen åpen på {side} side. Det ble ikke gitt administratorrettigheter for denne kjøringen, så ArrowLoop kunne ikke kopiere den fra en skyggekopi.',
   'reason.snapshotFailed': 'Et annet program holder filen åpen på {side} side, og det kunne ikke tas en skyggekopi å lese den fra: {error}.',
   'reason.unsupported': 'På {side} side ligger {kind}, som denne motoren ikke tar med.',
   'reason.cloudOnly': '{what} mislyktes fordi filen bare er en plassholder fra en skyklient som ikke klarte å laste den ned: {error}. Sett den til å alltid ligge på denne enheten i skyklienten. Neste kjøring prøver igjen.',

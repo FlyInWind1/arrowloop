@@ -801,6 +801,7 @@ const ms: Translations = {
   'reason.removeDirFailed': 'Folder ini tidak dapat dibuang: {error}. Folder ini kekal di tempatnya.',
   'reason.heldOpen': 'Program lain menahan fail ini terbuka di sebelah {side}. ArrowLoop menunggu sehingga fail ini ditutup.',
   'reason.heldOpenAdmin': 'Program lain menahan fail ini terbuka di sebelah {side}. Sebagai perkhidmatan dengan hak pentadbir, ArrowLoop akan menyalinnya daripada salinan bayang.',
+  'reason.heldOpenDeclined': 'Program lain menahan fail ini terbuka di sebelah {side}. Hak pentadbir tidak diberikan untuk larian ini, jadi ArrowLoop tidak dapat menyalinnya daripada salinan bayang.',
   'reason.snapshotFailed': 'Program lain menahan fail ini terbuka di sebelah {side}, dan tiada salinan bayang dapat dibuat untuk membacanya: {error}.',
   'reason.unsupported': 'Di sebelah {side} ada {kind}, yang tidak dibawa oleh enjin ini.',
   'reason.cloudOnly': '{what} gagal kerana fail ini hanya pemegang tempat daripada klien awan yang tidak dapat memuat turunnya: {error}. Simpan fail ini pada peranti ini melalui klien awan. Larian berikutnya akan mencuba lagi.',

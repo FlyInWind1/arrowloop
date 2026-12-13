@@ -801,6 +801,7 @@ const tr: Translations = {
   'reason.removeDirFailed': 'Klasör kaldırılamadı: {error}. Olduğu gibi bırakıldı.',
   'reason.heldOpen': '{side} tarafta başka bir program dosyayı açık tutuyor. ArrowLoop kapanmasını bekliyor.',
   'reason.heldOpenAdmin': '{side} tarafta başka bir program dosyayı açık tutuyor. Yönetici haklarıyla hizmet olarak çalışan ArrowLoop onu bir gölge kopyadan kopyalardı.',
+  'reason.heldOpenDeclined': '{side} tarafta başka bir program dosyayı açık tutuyor. Bu çalıştırma için yönetici hakları verilmedi, bu yüzden ArrowLoop onu gölge kopyadan kopyalayamadı.',
   'reason.snapshotFailed': '{side} tarafta başka bir program dosyayı açık tutuyor ve okunabilecek bir gölge kopya alınamadı: {error}.',
   'reason.unsupported': '{side} tarafta {kind} var ve bu motor bunu taşımıyor.',
   'reason.cloudOnly': '{what} başarısız oldu, çünkü dosya yalnızca bir bulut istemcisinin yer tutucusu ve istemci onu indiremedi: {error}. Bulut istemcisinde dosyayı bu cihazda tutacak şekilde ayarla. Sonraki çalışma yeniden deneyecek.',

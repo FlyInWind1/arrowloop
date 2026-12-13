@@ -801,6 +801,7 @@ const ca: Translations = {
   'reason.removeDirFailed': 'No s\'ha pogut treure la carpeta: {error}. Es queda on és.',
   'reason.heldOpen': 'Un altre programa manté obert el fitxer a la banda {side}. ArrowLoop espera que es tanqui.',
   'reason.heldOpenAdmin': 'Un altre programa manté obert el fitxer a la banda {side}. Com a servei amb drets d\'administrador, ArrowLoop el copiaria d\'una còpia d\'ombra.',
+  'reason.heldOpenDeclined': 'Un altre programa manté obert el fitxer a la banda {side}. No es van concedir drets d\'administrador per a aquesta execució, així que ArrowLoop no l\'ha pogut copiar d\'una còpia d\'ombra.',
   'reason.snapshotFailed': 'Un altre programa manté obert el fitxer a la banda {side}, i no s\'ha pogut crear cap còpia d\'ombra per llegir-lo: {error}.',
   'reason.unsupported': 'A la banda {side} hi ha {kind}, que aquest motor no s\'emporta.',
   'reason.cloudOnly': '{what} ha fallat perquè el fitxer només és un marcador d\'un client del núvol que no l\'ha pogut baixar: {error}. Conserveu-lo en aquest dispositiu des del client del núvol. L\'execució següent ho tornarà a provar.',

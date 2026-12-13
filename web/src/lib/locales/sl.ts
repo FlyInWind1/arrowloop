@@ -801,6 +801,7 @@ const sl: Translations = {
   'reason.removeDirFailed': 'Mape ni bilo mogoče odstraniti: {error}. Ostane na svojem mestu.',
   'reason.heldOpen': 'Drug program ima datoteko {side} odprto. ArrowLoop čaka, da se zapre.',
   'reason.heldOpenAdmin': 'Drug program ima datoteko {side} odprto. Kot storitev s skrbniškimi pravicami bi jo ArrowLoop kopiral iz senčne kopije.',
+  'reason.heldOpenDeclined': 'Drug program ima datoteko {side} odprto. Za ta zagon niso bile dodeljene skrbniške pravice, zato je ArrowLoop ni mogel kopirati iz senčne kopije.',
   'reason.snapshotFailed': 'Drug program ima datoteko {side} odprto, in ni bilo mogoče ustvariti senčne kopije, iz katere bi jo prebral: {error}.',
   'reason.unsupported': '{side} je {kind}, tega pa ta pogon ne prenaša.',
   'reason.cloudOnly': '{what} ni uspelo, ker je datoteka le ograda odjemalca v oblaku, ki je ni mogel prenesti: {error}. V odjemalcu v oblaku nastavite, da ostane na tej napravi. Naslednji tek bo poskusil znova.',

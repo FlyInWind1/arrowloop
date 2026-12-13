@@ -801,6 +801,7 @@ const ja: Translations = {
   'reason.removeDirFailed': 'フォルダーを削除できませんでした：{error}。そのまま残します。',
   'reason.heldOpen': '{side}側で別のプログラムがこのファイルを開いたままにしています。ArrowLoopは閉じられるまで待ちます。',
   'reason.heldOpenAdmin': '{side}側で別のプログラムがこのファイルを開いたままにしています。管理者権限のサービスとして動くArrowLoopなら、シャドウコピーからコピーできます。',
+  'reason.heldOpenDeclined': '{side}側で別のプログラムがこのファイルを開いたままにしています。この実行では管理者権限が与えられなかったため、ArrowLoopはシャドウコピーからコピーできませんでした。',
   'reason.snapshotFailed': '{side}側で別のプログラムがこのファイルを開いたままにしており、読み取るためのシャドウコピーも作成できませんでした：{error}。',
   'reason.unsupported': '{side}側にある{kind}は、このエンジンでは運べません。',
   'reason.cloudOnly': 'このファイルはクラウドクライアントのプレースホルダーで、クライアントがダウンロードできなかったため、{what}に失敗しました：{error}。クライアントでこのデバイスに常に保持する設定にしてください。次回の実行で再試行します。',

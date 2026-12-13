@@ -801,6 +801,7 @@ const fi: Translations = {
   'reason.removeDirFailed': 'Kansiota ei voitu poistaa: {error}. Se jää paikalleen.',
   'reason.heldOpen': 'Toinen ohjelma pitää tiedostoa auki ({side} puoli). ArrowLoop odottaa, että se suljetaan.',
   'reason.heldOpenAdmin': 'Toinen ohjelma pitää tiedostoa auki ({side} puoli). Palveluna järjestelmänvalvojan oikeuksin ArrowLoop kopioisi sen varjokopiosta.',
+  'reason.heldOpenDeclined': 'Toinen ohjelma pitää tiedostoa auki ({side} puoli). Tälle ajolle ei annettu järjestelmänvalvojan oikeuksia, joten ArrowLoop ei voinut kopioida sitä varjokopiosta.',
   'reason.snapshotFailed': 'Toinen ohjelma pitää tiedostoa auki ({side} puoli), eikä varjokopiota, josta sen voisi lukea, saatu tehtyä: {error}.',
   'reason.unsupported': 'Täällä on {kind} ({side} puoli), jota tämä moottori ei kuljeta.',
   'reason.cloudOnly': '{what} epäonnistui, koska tiedosto on vain pilvipalvelun sovelluksen paikkamerkki, jota sovellus ei saanut ladattua: {error}. Aseta se pilvisovelluksessa pysymään tällä laitteella. Seuraava ajo yrittää uudelleen.',

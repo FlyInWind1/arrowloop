@@ -801,6 +801,7 @@ const lv: Translations = {
   'reason.removeDirFailed': 'Mapi nevarēja noņemt: {error}. Tā paliek savā vietā.',
   'reason.heldOpen': 'Cita programma tur failu atvērtu ({side} puse). ArrowLoop gaida, kamēr tas tiks aizvērts.',
   'reason.heldOpenAdmin': 'Cita programma tur failu atvērtu ({side} puse). Kā pakalpojums ar administratora tiesībām ArrowLoop to nokopētu no ēnkopijas.',
+  'reason.heldOpenDeclined': 'Cita programma tur failu atvērtu ({side} puse). Šai palaišanai netika piešķirtas administratora tiesības, tāpēc ArrowLoop nevarēja to nokopēt no ēnkopijas.',
   'reason.snapshotFailed': 'Cita programma tur failu atvērtu ({side} puse), un neizdevās izveidot ēnkopiju, no kuras to nolasīt: {error}.',
   'reason.unsupported': 'Šeit ir {kind} ({side} puse), ko šis dzinējs neņem līdzi.',
   'reason.cloudOnly': '{what} neizdevās, jo fails ir tikai mākoņa klienta vietturis, ko klients nevarēja lejupielādēt: {error}. Mākoņa klientā iestatiet, lai tas paliek šajā ierīcē. Nākamā izpilde mēģinās vēlreiz.',

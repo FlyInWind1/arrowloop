@@ -801,6 +801,7 @@ const hu: Translations = {
   'reason.removeDirFailed': 'A mappát nem sikerült eltávolítani: {error}. Ott marad, ahol van.',
   'reason.heldOpen': 'Egy másik program nyitva tartja a fájlt a {side} oldalon. Az ArrowLoop megvárja, amíg bezárul.',
   'reason.heldOpenAdmin': 'Egy másik program nyitva tartja a fájlt a {side} oldalon. Rendszergazdai jogokkal, szolgáltatásként futva az ArrowLoop árnyékmásolatból másolná.',
+  'reason.heldOpenDeclined': 'Egy másik program nyitva tartja a fájlt a {side} oldalon. Ehhez a futáshoz nem kapott rendszergazdai jogokat, ezért az ArrowLoop nem tudta árnyékmásolatból másolni.',
   'reason.snapshotFailed': 'Egy másik program nyitva tartja a fájlt a {side} oldalon, és nem sikerült árnyékmásolatot készíteni, amelyből olvasni lehetne: {error}.',
   'reason.unsupported': 'A {side} oldalon {kind} van, amit ez a motor nem visz tovább.',
   'reason.cloudOnly': '{what} nem sikerült, mert a fájl csak egy felhőkliens helyőrzője, amelyet a kliens nem tudott letölteni: {error}. A felhőkliensben állítsa be, hogy maradjon ezen az eszközön. A következő futás újra megpróbálja.',

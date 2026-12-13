@@ -801,6 +801,7 @@ const cs: Translations = {
   'reason.removeDirFailed': 'Složku se nepodařilo odebrat: {error}. Zůstává na svém místě.',
   'reason.heldOpen': 'Jiný program drží soubor {side} otevřený. ArrowLoop čeká, až ho zavře.',
   'reason.heldOpenAdmin': 'Jiný program drží soubor {side} otevřený. Jako služba s právy správce by ho ArrowLoop zkopíroval ze stínové kopie.',
+  'reason.heldOpenDeclined': 'Jiný program drží soubor {side} otevřený. Pro tento běh nebyla udělena práva správce, takže ho ArrowLoop nemohl zkopírovat ze stínové kopie.',
   'reason.snapshotFailed': 'Jiný program drží soubor {side} otevřený a nepodařilo se vytvořit stínovou kopii, ze které by se dal číst: {error}.',
   'reason.unsupported': '{side} je {kind}, a to tento motor nepřenáší.',
   'reason.cloudOnly': '{what} selhalo, protože soubor je jen zástupce cloudového klienta, který ho nedokázal stáhnout: {error}. V cloudovém klientu ho nastavte, aby zůstal v tomto zařízení. Příští běh to zkusí znovu.',

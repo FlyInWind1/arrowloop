@@ -801,6 +801,7 @@ const ro: Translations = {
   'reason.removeDirFailed': 'Dosarul nu a putut fi eliminat: {error}. Rămâne pe loc.',
   'reason.heldOpen': 'Un alt program ține fișierul deschis în {side}. ArrowLoop așteaptă să fie închis.',
   'reason.heldOpenAdmin': 'Un alt program ține fișierul deschis în {side}. Ca serviciu, cu drepturi de administrator, ArrowLoop l-ar copia dintr-o copie umbră.',
+  'reason.heldOpenDeclined': 'Un alt program ține fișierul deschis în {side}. Pentru această rulare nu s-au acordat drepturi de administrator, așa că ArrowLoop nu l-a putut copia dintr-o copie umbră.',
   'reason.snapshotFailed': 'Un alt program ține fișierul deschis în {side}, și nu s-a putut crea o copie umbră din care să fie citit: {error}.',
   'reason.unsupported': 'În {side} se află {kind}, iar acest motor nu duce așa ceva mai departe.',
   'reason.cloudOnly': '{what} a eșuat, deoarece fișierul este doar un substituent al unui client cloud, care nu l-a putut descărca: {error}. Setați în clientul cloud să rămână pe acest dispozitiv. Rularea următoare va încerca din nou.',

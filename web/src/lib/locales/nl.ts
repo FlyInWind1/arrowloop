@@ -801,6 +801,7 @@ const nl: Translations = {
   'reason.removeDirFailed': 'De map kon niet worden weggehaald: {error}. Hij blijft staan.',
   'reason.heldOpen': 'Een ander programma houdt het bestand {side} open. ArrowLoop wacht tot het sluit.',
   'reason.heldOpenAdmin': 'Een ander programma houdt het bestand {side} open. Als dienst met beheerdersrechten zou ArrowLoop het uit een schaduwkopie kopiëren.',
+  'reason.heldOpenDeclined': 'Een ander programma houdt het bestand {side} open. Voor deze run zijn geen beheerdersrechten gegeven, dus ArrowLoop kon het niet uit een schaduwkopie kopiëren.',
   'reason.snapshotFailed': 'Een ander programma houdt het bestand {side} open, en er kon geen schaduwkopie worden gemaakt om het uit te lezen: {error}.',
   'reason.unsupported': '{side} staat {kind}, en dat neemt deze motor niet mee.',
   'reason.cloudOnly': '{what} is mislukt, omdat het bestand alleen een tijdelijke aanduiding van een cloudclient is, die het niet kon downloaden: {error}. Zet het in de cloudclient op altijd op dit apparaat bewaren. De volgende uitvoering probeert het opnieuw.',

@@ -801,6 +801,7 @@ const es: Translations = {
   'reason.removeDirFailed': 'No se pudo quitar la carpeta: {error}. Se queda donde está.',
   'reason.heldOpen': 'Otro programa tiene el archivo abierto a la {side}. ArrowLoop espera a que se cierre.',
   'reason.heldOpenAdmin': 'Otro programa tiene el archivo abierto a la {side}. Como servicio con derechos de administrador, ArrowLoop lo copiaría desde una instantánea de volumen.',
+  'reason.heldOpenDeclined': 'Otro programa tiene el archivo abierto a la {side}. No se concedieron derechos de administrador para esta ejecución, así que ArrowLoop no pudo copiarlo desde una instantánea de volumen.',
   'reason.snapshotFailed': 'Otro programa tiene el archivo abierto a la {side}, y no se pudo crear una instantánea de volumen desde la que leerlo: {error}.',
   'reason.unsupported': 'A la {side} hay {kind}, que este motor no se lleva.',
   'reason.cloudOnly': '{what} ha fallado porque el archivo es solo un marcador de un cliente de nube que no pudo descargarlo: {error}. Mantenlo en este dispositivo desde el cliente de nube. La siguiente ejecución lo volverá a intentar.',

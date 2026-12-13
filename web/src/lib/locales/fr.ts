@@ -801,6 +801,7 @@ const fr: Translations = {
   'reason.removeDirFailed': 'Le dossier n\'a pas pu être supprimé : {error}. Il reste en place.',
   'reason.heldOpen': 'Un autre programme tient le fichier ouvert à {side}. ArrowLoop attend qu\'il soit fermé.',
   'reason.heldOpenAdmin': 'Un autre programme tient le fichier ouvert à {side}. En tant que service avec des droits d\'administrateur, ArrowLoop le copierait depuis un cliché instantané.',
+  'reason.heldOpenDeclined': 'Un autre programme tient le fichier ouvert à {side}. Les droits d\'administrateur n\'ont pas été accordés pour cette exécution, donc ArrowLoop n\'a pas pu le copier depuis un cliché instantané.',
   'reason.snapshotFailed': 'Un autre programme tient le fichier ouvert à {side}, et aucun cliché instantané n\'a pu être pris pour le lire : {error}.',
   'reason.unsupported': 'À {side} se trouve {kind}, que ce moteur n\'emporte pas.',
   'reason.cloudOnly': '{what} a échoué, car le fichier n\'est qu\'un espace réservé d\'un client cloud qui n\'a pas pu le télécharger : {error}. Gardez-le toujours sur cet appareil dans le client cloud. La prochaine exécution réessaiera.',

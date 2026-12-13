@@ -801,6 +801,7 @@ const pl: Translations = {
   'reason.removeDirFailed': 'Nie udało się usunąć folderu: {error}. Zostaje na miejscu.',
   'reason.heldOpen': 'Inny program trzyma plik otwarty (strona {side}). ArrowLoop czeka na jego zamknięcie.',
   'reason.heldOpenAdmin': 'Inny program trzyma plik otwarty (strona {side}). Jako usługa z uprawnieniami administratora ArrowLoop skopiowałby go z kopii w tle.',
+  'reason.heldOpenDeclined': 'Inny program trzyma plik otwarty (strona {side}). Dla tego przebiegu nie przyznano uprawnień administratora, więc ArrowLoop nie mógł skopiować go z kopii w tle.',
   'reason.snapshotFailed': 'Inny program trzyma plik otwarty (strona {side}), i nie udało się utworzyć kopii w tle, z której można by go odczytać: {error}.',
   'reason.unsupported': 'Tu jest {kind} (strona {side}), a tego ten silnik nie przenosi.',
   'reason.cloudOnly': '{what} nie powiodło się, bo plik jest tylko symbolem zastępczym klienta chmury, który nie zdołał go pobrać: {error}. Ustaw w kliencie chmury, by plik zostawał na tym urządzeniu. Następne uruchomienie spróbuje ponownie.',

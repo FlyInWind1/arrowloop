@@ -801,6 +801,7 @@ const vi: Translations = {
   'reason.removeDirFailed': 'Không bỏ được thư mục: {error}. Thư mục được để nguyên.',
   'reason.heldOpen': 'Một chương trình khác đang giữ tệp này mở ở bên {side}. ArrowLoop chờ cho tới khi nó đóng lại.',
   'reason.heldOpenAdmin': 'Một chương trình khác đang giữ tệp này mở ở bên {side}. Khi chạy như một dịch vụ với quyền quản trị, ArrowLoop sẽ sao chép nó từ một bản sao bóng.',
+  'reason.heldOpenDeclined': 'Một chương trình khác đang giữ tệp này mở ở bên {side}. Lần chạy này không được cấp quyền quản trị, nên ArrowLoop không thể sao chép nó từ bản sao bóng.',
   'reason.snapshotFailed': 'Một chương trình khác đang giữ tệp này mở ở bên {side}, và không tạo được bản sao bóng để đọc nó: {error}.',
   'reason.unsupported': 'Ở bên {side} có {kind}, thứ mà bộ máy này không mang theo.',
   'reason.cloudOnly': '{what} thất bại vì tệp chỉ là phần giữ chỗ của ứng dụng đám mây và ứng dụng không tải được tệp xuống: {error}. Hãy đặt trong ứng dụng đám mây để luôn giữ tệp trên thiết bị này. Lần chạy sau sẽ thử lại.',

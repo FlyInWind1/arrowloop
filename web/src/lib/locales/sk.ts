@@ -801,6 +801,7 @@ const sk: Translations = {
   'reason.removeDirFailed': 'Priečinok sa nepodarilo odobrať: {error}. Zostáva na svojom mieste.',
   'reason.heldOpen': 'Iný program drží súbor {side} otvorený. ArrowLoop čaká, kým ho zatvorí.',
   'reason.heldOpenAdmin': 'Iný program drží súbor {side} otvorený. Ako služba s právami správcu by ho ArrowLoop skopíroval z tieňovej kópie.',
+  'reason.heldOpenDeclined': 'Iný program drží súbor {side} otvorený. Pre tento beh neboli udelené práva správcu, takže ho ArrowLoop nemohol skopírovať z tieňovej kópie.',
   'reason.snapshotFailed': 'Iný program drží súbor {side} otvorený a nepodarilo sa vytvoriť tieňovú kópiu, z ktorej by sa dal čítať: {error}.',
   'reason.unsupported': '{side} je {kind}, a to tento motor neprenáša.',
   'reason.cloudOnly': '{what} zlyhalo, pretože súbor je len zástupný symbol cloudového klienta, ktorý ho nedokázal stiahnuť: {error}. V cloudovom klientovi ho nastavte, aby zostal v tomto zariadení. Ďalší beh to skúsi znova.',

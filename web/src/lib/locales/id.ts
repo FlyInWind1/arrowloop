@@ -801,6 +801,7 @@ const id: Translations = {
   'reason.removeDirFailed': 'Folder ini tidak dapat dibuang: {error}. Folder ini tetap di tempatnya.',
   'reason.heldOpen': 'Program lain menahan berkas ini tetap terbuka di sisi {side}. ArrowLoop menunggu sampai berkas ini ditutup.',
   'reason.heldOpenAdmin': 'Program lain menahan berkas ini tetap terbuka di sisi {side}. Sebagai layanan dengan hak administrator, ArrowLoop akan menyalinnya dari salinan bayangan.',
+  'reason.heldOpenDeclined': 'Program lain menahan berkas ini tetap terbuka di sisi {side}. Hak administrator tidak diberikan untuk proses ini, jadi ArrowLoop tidak dapat menyalinnya dari salinan bayangan.',
   'reason.snapshotFailed': 'Program lain menahan berkas ini tetap terbuka di sisi {side}, dan tidak ada salinan bayangan yang bisa dibuat untuk membacanya: {error}.',
   'reason.unsupported': 'Di sisi {side} ada {kind}, yang tidak dibawa oleh mesin ini.',
   'reason.cloudOnly': '{what} gagal karena berkas ini hanya placeholder dari klien cloud yang tidak dapat mengunduhnya: {error}. Simpan berkas ini di perangkat ini lewat klien cloud. Jalannya berikutnya akan mencoba lagi.',

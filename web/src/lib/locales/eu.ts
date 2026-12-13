@@ -801,6 +801,7 @@ const eu: Translations = {
   'reason.removeDirFailed': 'Karpeta ezin izan da kendu: {error}. Bere horretan gelditzen da.',
   'reason.heldOpen': 'Beste programa batek fitxategia zabalik dauka ({side}). ArrowLoop itxi arte itxaroten ari da.',
   'reason.heldOpenAdmin': 'Beste programa batek fitxategia zabalik dauka ({side}). Zerbitzu gisa, administratzaile-eskubideekin, ArrowLoop-ek itzal-kopia batetik kopiatuko luke.',
+  'reason.heldOpenDeclined': 'Beste programa batek fitxategia zabalik dauka ({side}). Exekuzio honetarako ez da administratzaile-eskubiderik eman, eta ArrowLoop-ek ezin izan du itzal-kopia batetik kopiatu.',
   'reason.snapshotFailed': 'Beste programa batek fitxategia zabalik dauka ({side}), eta ezin izan da itzal-kopiarik egin hura irakurtzeko: {error}.',
   'reason.unsupported': 'Alde honetan {kind} dago ({side}), eta motor honek ez du halakorik eramaten.',
   'reason.cloudOnly': '{what} huts egin du, fitxategia hodei-bezero baten leku-marka besterik ez delako eta bezeroak ezin izan duelako deskargatu: {error}. Gorde gailu honetan hodei-bezeroan. Hurrengo exekuzioak berriro saiatuko da.',

@@ -801,6 +801,7 @@ const it: Translations = {
   'reason.removeDirFailed': 'Non è stato possibile rimuovere la cartella: {error}. Resta dov\'è.',
   'reason.heldOpen': 'Un altro programma tiene aperto il file a {side}. ArrowLoop aspetta che venga chiuso.',
   'reason.heldOpenAdmin': 'Un altro programma tiene aperto il file a {side}. Come servizio con diritti di amministratore, ArrowLoop lo copierebbe da una copia shadow.',
+  'reason.heldOpenDeclined': 'Un altro programma tiene aperto il file a {side}. I diritti di amministratore non sono stati concessi per questa esecuzione, quindi ArrowLoop non ha potuto copiarlo da una copia shadow.',
   'reason.snapshotFailed': 'Un altro programma tiene aperto il file a {side}, e non è stato possibile creare una copia shadow da cui leggerlo: {error}.',
   'reason.unsupported': 'A {side} c\'è {kind}, che questo motore non porta con sé.',
   'reason.cloudOnly': 'Non è stato possibile completare {what} perché il file è solo un segnaposto di un client cloud che non è riuscito a scaricarlo: {error}. Mantienilo sempre su questo dispositivo dal client cloud. La prossima esecuzione riproverà.',

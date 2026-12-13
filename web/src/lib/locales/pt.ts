@@ -801,6 +801,7 @@ const pt: Translations = {
   'reason.removeDirFailed': 'Não foi possível remover a pasta: {error}. Fica onde está.',
   'reason.heldOpen': 'Outro programa mantém o ficheiro aberto à {side}. O ArrowLoop espera que seja fechado.',
   'reason.heldOpenAdmin': 'Outro programa mantém o ficheiro aberto à {side}. Como serviço com direitos de administrador, o ArrowLoop copiá-lo-ia a partir de uma cópia sombra.',
+  'reason.heldOpenDeclined': 'Outro programa mantém o ficheiro aberto à {side}. Não foram concedidos direitos de administrador para esta execução, por isso o ArrowLoop não o pôde copiar a partir de uma cópia sombra.',
   'reason.snapshotFailed': 'Outro programa mantém o ficheiro aberto à {side}, e não foi possível criar uma cópia sombra a partir da qual o ler: {error}.',
   'reason.unsupported': 'À {side} existe {kind}, que este motor não leva.',
   'reason.cloudOnly': '{what} falhou porque o ficheiro é só um marcador de um cliente da nuvem que não o conseguiu transferir: {error}. Mantenha-o sempre neste dispositivo no cliente da nuvem. A execução seguinte volta a tentar.',

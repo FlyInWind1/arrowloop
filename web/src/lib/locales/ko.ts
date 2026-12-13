@@ -801,6 +801,7 @@ const ko: Translations = {
   'reason.removeDirFailed': '폴더를 지우지 못했습니다: {error}. 그대로 둡니다.',
   'reason.heldOpen': '{side}에서 다른 프로그램이 이 파일을 열어 두고 있습니다. 닫힐 때까지 ArrowLoop가 기다립니다.',
   'reason.heldOpenAdmin': '{side}에서 다른 프로그램이 이 파일을 열어 두고 있습니다. 관리자 권한의 서비스로 실행되는 ArrowLoop라면 섀도 복사본에서 복사합니다.',
+  'reason.heldOpenDeclined': '{side}에서 다른 프로그램이 이 파일을 열어 두고 있습니다. 이번 실행에서 관리자 권한을 받지 못해 ArrowLoop가 섀도 복사본에서 복사하지 못했습니다.',
   'reason.snapshotFailed': '{side}에서 다른 프로그램이 이 파일을 열어 두고 있고, 읽어 올 섀도 복사본도 만들 수 없었습니다: {error}.',
   'reason.unsupported': '{side}에 있는 {kind}은(는) 이 엔진이 옮기지 않습니다.',
   'reason.cloudOnly': '이 파일은 클라우드 클라이언트의 자리 표시자일 뿐이며 클라이언트가 내려받지 못해서 {what}에 실패했습니다: {error}. 클라우드 클라이언트에서 이 기기에 항상 보관하도록 설정하세요. 다음 실행에서 다시 시도합니다.',

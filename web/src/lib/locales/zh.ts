@@ -801,6 +801,7 @@ const zh: Translations = {
   'reason.removeDirFailed': '文件夹无法移除：{error}。先把它留在原处。',
   'reason.heldOpen': '{side}有另一个程序开着这个文件。ArrowLoop正在等它关闭。',
   'reason.heldOpenAdmin': '{side}有另一个程序开着这个文件。以管理员权限作为服务运行时，ArrowLoop会从卷影副本复制它。',
+  'reason.heldOpenDeclined': '{side}有另一个程序开着这个文件。本次运行未获得管理员权限，因此ArrowLoop无法从卷影副本复制它。',
   'reason.snapshotFailed': '{side}有另一个程序开着这个文件，而且无法创建卷影副本来读取它：{error}。',
   'reason.unsupported': '{side}有一个{kind}，这个引擎不带它走。',
   'reason.cloudOnly': '该文件只是云客户端的占位符，客户端未能下载它，因此{what}失败：{error}。请在云客户端中将其设为始终保留在此设备上。下一次运行会再试。',
