@@ -300,12 +300,13 @@ function Row({
           {actionName(action)}
         </span>
 
-        {action.kind === 'move' && (
-          <span className="hidden min-w-0 truncate text-subline text-stone-textMuted sm:inline">{moveWay(action)}</span>
-        )}
         <span className="hidden shrink-0 text-subline text-stone-textMuted md:inline">{reason(action.reason)}</span>
         <ActionLanes lanes={actionLanes(action)} />
       </div>
+
+      {action.kind === 'move' && (
+        <p className="truncate pl-[2.6rem] text-subline text-stone-textMuted">{moveWay(action)}</p>
+      )}
 
       {action.kind === 'conflict' && ticked && (
         <Conflict action={action} resolution={resolution} onResolve={onResolve} sides={sides} />
