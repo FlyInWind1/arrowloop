@@ -77,9 +77,10 @@ func IsUser(sid string) bool {
 }
 
 // listen opens the helper's pipe to the system, the administrators and the
-// one user, at medium integrity so a sandboxed process of that user stays out.
+// one user, at medium integrity so a sandboxed process of that user can
+// neither ask for copies nor use up the one connection the helper takes.
 func listen(pipe, client string) (net.Listener, error) {
-	sddl := "D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;GRGW;;;" + client + ")S:(ML;;NW;;;ME)"
+	sddl := "D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;GRGW;;;" + client + ")S:(ML;;NWNR;;;ME)"
 	return winio.ListenPipe(`\\.\pipe\`+pipe, &winio.PipeConfig{SecurityDescriptor: sddl})
 }
 

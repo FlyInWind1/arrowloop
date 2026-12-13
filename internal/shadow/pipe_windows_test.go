@@ -3,7 +3,9 @@ package shadow
 import (
 	"context"
 	"errors"
+	"net"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -83,4 +85,41 @@ func TestTheHelperRefusesAPipeOrUserItCannotVouchFor(t *testing.T) {
 			t.Errorf("served pipe %q for %q: %v", tc.pipe, tc.client, err)
 		}
 	}
+}
+
+func TestAProcessBelowMediumIntegrityCannotOpenTheHelpersPipe(t *testing.T) {
+	sid := currentSID(t)
+	pipe := "ArrowLoop-shadow-" + sid + "-label" + time.Now().Format("150405.000000")
+	l, err := listen(pipe, sid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer l.Close()
+	go func() {
+		if conn, err := l.Accept(); err == nil {
+			conn.Close()
+		}
+	}()
+	conn, err := Dial(context.Background(), pipe)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+
+	sd, err := windows.GetSecurityInfo(handle(t, conn), windows.SE_KERNEL_OBJECT, windows.LABEL_SECURITY_INFORMATION)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := sd.String(), "(ML;;NWNR;;;ME)"; !strings.HasSuffix(got, want) {
+		t.Errorf("the pipe is labelled %s, want %s so it can be neither written nor read from below", got, want)
+	}
+}
+
+func handle(t *testing.T, conn net.Conn) windows.Handle {
+	t.Helper()
+	f, ok := conn.(interface{ Fd() uintptr })
+	if !ok {
+		t.Fatalf("%T has no handle", conn)
+	}
+	return windows.Handle(f.Fd())
 }
