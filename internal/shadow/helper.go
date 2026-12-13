@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -177,11 +178,22 @@ func NewClient(conn io.ReadWriteCloser) *Client {
 	return &Client{conn: conn, in: bufio.NewReader(conn), out: json.NewEncoder(conn)}
 }
 
+// shadowDevice is the only answer a helper may give for where a copy is
+// read. Another account could open a pipe of the helper's name first, and
+// this keeps it from pointing the app at files of its choosing.
+var shadowDevice = regexp.MustCompile(`^\\\\\?\\GLOBALROOT\\Device\\HarddiskVolumeShadowCopy[0-9]+$`)
+
 // Take asks for a copy of a volume such as "C:". The helper answers with the
 // same copy for a volume asked for again.
 func (c *Client) Take(_ context.Context, volume string) (id, device string, err error) {
 	ans, err := c.ask(request{Op: "take", Volume: volume})
-	return ans.ID, ans.Device, err
+	if err != nil {
+		return "", "", err
+	}
+	if !shadowDevice.MatchString(ans.Device) {
+		return "", "", fmt.Errorf("the helper answered with %q, which is not a shadow copy", ans.Device)
+	}
+	return ans.ID, ans.Device, nil
 }
 
 // Drop asks the helper to remove a copy it took.

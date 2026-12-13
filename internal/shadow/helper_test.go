@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"net"
 	"path/filepath"
@@ -245,5 +246,27 @@ func TestAClientTellsAHelperThatIsGoneFromARefusal(t *testing.T) {
 	_, _, err := NewClient(app).Take(context.Background(), "C:")
 	if !errors.Is(err, ErrHelperGone) {
 		t.Errorf("got %v, want ErrHelperGone", err)
+	}
+}
+
+// Another account could open a pipe of the same name before the helper does.
+// Whatever it answers, the app reads nothing but a shadow copy.
+func TestAClientReadsFromNothingButAShadowCopy(t *testing.T) {
+	for _, device := range []string{
+		`C:\Users\someone\planted`,
+		`\\?\GLOBALROOT\Device\HarddiskVolume3`,
+		`\\?\GLOBALROOT\Device\HarddiskVolumeShadowCopy3\..\..\HarddiskVolume3`,
+		`\\attacker\share`,
+	} {
+		app, own := net.Pipe()
+		go func() {
+			bufio.NewReader(own).ReadString('\n')
+			fmt.Fprintf(own, "{\"id\":\"{x}\",\"device\":%q}\n", device)
+		}()
+		if _, _, err := NewClient(app).Take(context.Background(), "C:"); err == nil {
+			t.Errorf("took %s for a shadow copy", device)
+		}
+		app.Close()
+		own.Close()
 	}
 }
