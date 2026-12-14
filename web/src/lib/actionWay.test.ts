@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { actionWay, kindKey } from './actionWay'
-
-const side = (s: string) => (s === 'left' ? 'Phone' : 'NAS')
+import { kindKey, moveWay } from './actionWay'
 
 describe('the heading a planned change goes under', () => {
   it('calls a move that keeps the folder a rename', () => {
@@ -31,28 +29,16 @@ describe('the heading a planned change goes under', () => {
   })
 })
 
-describe('the line that says where a planned change happens', () => {
-  it('names both sides of a copy', () => {
-    expect(actionWay({ kind: 'copy', from: 'left', to: 'right' }, side)).toBe('Phone → NAS')
+describe('the names a move goes between', () => {
+  it('gives only the two names of a rename', () => {
+    expect(moveWay({ kind: 'move', from: 'notes/a.md', to: 'notes/b.md', side: 'right' })).toBe('a.md → b.md')
   })
 
-  it('names both sides of a file a move job sends over', () => {
-    expect(actionWay({ kind: 'relocate', from: 'right', to: 'left' }, side)).toBe('NAS → Phone')
+  it('gives both paths of a move into another folder', () => {
+    expect(moveWay({ kind: 'move', from: 'notes/a.md', to: 'old/a.md', side: 'left' })).toBe('notes/a.md → old/a.md')
   })
 
-  it('names the side and both names of a rename', () => {
-    expect(actionWay({ kind: 'move', from: 'notes/a.md', to: 'notes/b.md', side: 'right' }, side)).toBe('NAS: a.md → b.md')
-  })
-
-  it('names the side and both paths of a move', () => {
-    expect(actionWay({ kind: 'move', from: 'notes/a.md', to: 'old/a.md', side: 'left' }, side)).toBe('Phone: notes/a.md → old/a.md')
-  })
-
-  it('leaves the side out of a move from an engine that does not name it', () => {
-    expect(actionWay({ kind: 'move', from: 'notes/a.md', to: 'old/a.md' }, side)).toBe('notes/a.md → old/a.md')
-  })
-
-  it('names the side a deletion happens on', () => {
-    expect(actionWay({ kind: 'delete', to: 'right' }, side)).toBe('NAS')
+  it('says nothing for a change that keeps its name', () => {
+    expect(moveWay({ kind: 'copy', from: 'left', to: 'right' })).toBe('')
   })
 })

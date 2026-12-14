@@ -2,12 +2,15 @@ import { useNavigation, useRoute, type RouteProp } from "@react-navigation/nativ
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { actionName } from "../../../web/src/lib/actionName";
-import { actionWay, kindKey } from "../../../web/src/lib/actionWay";
+import { actionLanes, laneLine, markKey } from "../../../web/src/lib/actionLanes";
+import { kindKey, moveWay } from "../../../web/src/lib/actionWay";
 import { failureLine } from "../../../web/src/lib/failure";
+import { allTo, canFlip, flipEffect, flippedLanes, turned } from "../../../web/src/lib/flip";
 import { api, EngineError, type Action, type Job, type Plan as PlanType } from "../api";
 import { mayRunJob } from "../fileAccess";
 import { useT } from "../i18n";
 import type { JobsStack, Nav } from "../nav";
+import { flipRun } from "../planFlip";
 import { readingAfter, type Reading } from "../previewReading";
 import { sidePair } from "../sides";
 import { RunProgress } from "../progress";
@@ -35,6 +38,7 @@ export function Plan() {
   const [reading, setReading] = useState<Reading>();
   // The sides' names, which the reading's stage goes by.
   const [listed, setListed] = useState<Job>();
+  const [flipped, setFlipped] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     const leaving = new AbortController();
@@ -82,6 +86,20 @@ export function Plan() {
   // Which side a change happens on, by the names the job's sides go by.
   const [leftName, rightName] = sidePair(listed?.left, listed?.right, t);
   const sideOf = (side: string) => (side === "left" ? leftName : rightName);
+  const turnedOn = (action: Action) => flipped.has(action.path) && canFlip(action);
+  const lanes = (action: Action) =>
+    laneLine(turnedOn(action) ? flippedLanes(action) : actionLanes(action), sideOf, (mark) => t(markKey[mark]));
+  // A one-way job never writes to its source, and a turned row would. Until
+  // the job is known nothing is offered.
+  const twoWay = listed !== undefined && listed.direction !== "leftToRight" && listed.direction !== "rightToLeft";
+  const turnable = twoWay ? rest.filter(canFlip) : [];
+  const flip = (path: string) =>
+    setFlipped((was) => {
+      const next = new Set(was);
+      if (next.has(path)) next.delete(path);
+      else next.add(path);
+      return next;
+    });
 
   const groups = new Map<ReturnType<typeof kindKey>, Action[]>();
   for (const action of rest) {
@@ -108,7 +126,10 @@ export function Plan() {
             <InfoBubble tip={t("history.conflictHint")} />
           </View>
           {conflicts.slice(0, 30).map((action) => (
-            <Mono key={action.path}>{actionName(action)}</Mono>
+            <View key={action.path}>
+              <Mono>{actionName(action)}</Mono>
+              <Caption>{lanes(action)}</Caption>
+            </View>
           ))}
         </Card>
       ) : null}
@@ -120,16 +141,58 @@ export function Plan() {
             <Badge label={String(list.length)} />
           </View>
           {/* Capped, since hundreds of monospace rows stall the scroll. */}
-          {list.slice(0, 30).map((action) => (
-            <View key={action.path}>
-              <Mono>{actionName(action)}</Mono>
-              <Caption>{actionWay(action, sideOf)}</Caption>
-            </View>
-          ))}
+          {list.slice(0, 30).map((action) => {
+            const on = turnedOn(action);
+            const done = on ? turned(action) : action;
+            const effect = on ? flipEffect(action) : undefined;
+            return (
+              <View key={action.path} style={styles.row}>
+                <View style={styles.rowText}>
+                  <Mono>{actionName(action)}</Mono>
+                  {done.kind === "move" ? <Caption>{moveWay(done)}</Caption> : null}
+                  <Caption>{lanes(action)}</Caption>
+                  {effect ? (
+                    <Caption>
+                      {effect.effect === "trash"
+                        ? t("preview.flippedTrash", { side: sideOf(effect.side) })
+                        : t("preview.flippedRestore", { side: sideOf(effect.side) })}
+                    </Caption>
+                  ) : null}
+                </View>
+                {turnable.includes(action) ? (
+                  <Button
+                    label={t("preview.flip", { path: actionName(action) })}
+                    glyph="IconTransfer"
+                    glyphOnly
+                    snug
+                    tone={on ? "accent" : "neutral"}
+                    onPress={() => flip(action.path)}
+                  />
+                ) : null}
+              </View>
+            );
+          })}
           {list.length > 30 ? <Caption>{t("common.shownOf", { total: list.length, shown: 30 })}</Caption> : null}
         </Card>
       ))}
       {young ? <Caption>{young}</Caption> : null}
+
+      {turnable.length > 0 ? (
+        <View style={styles.choices}>
+          <Button
+            label={t("preview.allLeft", { side: leftName })}
+            labelKey="preview.allLeft"
+            hint={t("preview.allHint", { side: leftName })}
+            onPress={() => setFlipped((was) => allTo(turnable, "left", was, new Set()))}
+          />
+          <Button
+            label={t("preview.allRight", { side: rightName })}
+            labelKey="preview.allRight"
+            hint={t("preview.allHint", { side: rightName })}
+            onPress={() => setFlipped((was) => allTo(turnable, "right", was, new Set()))}
+          />
+        </View>
+      ) : null}
 
       {/* Nothing can be deselected here, so the desktop's "Run 5 of 12" count
           would always show the same number twice. */}
@@ -142,7 +205,7 @@ export function Plan() {
           setRunning(true);
           try {
             if (!(await mayRunJob(job, t))) return;
-            await api.run(job);
+            await api.run(job, flipRun(plan, flipped));
             nav.goBack();
           } catch (e) {
             setError((e as Error).message);
@@ -156,6 +219,19 @@ export function Plan() {
 }
 
 const styles = StyleSheet.create({
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.sm,
+  },
+  rowText: {
+    flex: 1,
+  },
+  choices: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: space.sm,
+  },
   head: {
     flexDirection: "row",
     alignItems: "center",

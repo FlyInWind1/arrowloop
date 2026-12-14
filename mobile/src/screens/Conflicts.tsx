@@ -14,11 +14,11 @@ import { jobNamesInOrder } from "../../../web/src/lib/jobOrder";
 import { JobChips } from "../jobChips";
 import { ListHead } from "../listHead";
 import { Tiles } from "../tiles";
-import { AxisLabel, Badge, Body, Button, Caption, Card, Empty, Mono, Page, Pair, Sheet } from "../ui";
+import { Badge, Body, Button, Caption, Card, Empty, Mono, Page, Pair, Sheet, SubCard } from "../ui";
 import { useWaiting } from "../waiting";
 import { useFrame } from "../frame";
 
-/** The same three answers as the web's conflicts page, in the order of the sides they keep. */
+/** The answers for all conflicts shown, in the order of the sides they keep. */
 const CHOICES: Keep[] = ["left", "both", "right"];
 
 /** The glyph of each answer, the same for one conflict and for all of them. */
@@ -31,9 +31,9 @@ const WHY: Record<string, TranslationKey> = {
 };
 
 /**
- * An answer's words, which say what it does to which version. A side goes by
- * what it is, the way the job card names it: this phone, a target, or, where
- * both sides are folders on the phone, the folder.
+ * The words of an answer for all conflicts, which say what it does to which
+ * version. A side goes by what it is, the way the job card names it: this
+ * phone, a target, or, where both sides are folders on the phone, the folder.
  */
 function keepLabel(keep: Keep, job: Job | undefined, t: T): string {
   if (keep === "both") return t("conflict.answerBoth");
@@ -45,11 +45,11 @@ function keepLabel(keep: Keep, job: Job | undefined, t: T): string {
 }
 
 /**
- * Every open conflict across the jobs, each saying which file it is, what went
- * wrong and what each side holds, with the three answers under it. A chip per
- * kind of conflict and the job filter in the head narrow the list, and from
- * two conflicts shown up the same answers for all of them stand at the foot
- * and ask first.
+ * Every open conflict across the jobs, a card each, saying which file it is
+ * and what went wrong. Each side shows what it holds above a button that keeps
+ * it, and a last button keeps both files. A chip per kind of conflict and the
+ * job filter in the head narrow the list, and from two conflicts shown up the
+ * same answers for all of them stand at the foot and ask first.
  */
 export function Conflicts() {
   const { t, lang } = useT();
@@ -140,29 +140,37 @@ export function Conflicts() {
       {shown.map((c) => {
         const job = jobs.find((j) => j.name === c.job);
         const newer = newerSide(c);
+        const [leftPlace, rightPlace] = sidePair(job?.left, job?.right, t);
         return (
           <Card key={conflictKey(c)}>
             <Mono>{c.plain}</Mono>
             <Caption>{c.job}</Caption>
             <Body>{t(WHY[c.why ?? ""] ?? "conflict.why.unknown")}</Body>
             <View style={wide ? styles.sidesAcross : styles.sides}>
-              {(["left", "right"] as const).map((side) => (
-                <View key={side} style={[styles.side, wide ? styles.sideAcross : null]}>
-                  <View style={styles.sideHead}>
-                    <AxisLabel>{t(side === "left" ? "edit.left" : "edit.right")}</AxisLabel>
-                    {newer === side ? <Badge label={t("conflict.newer")} tone="ok" /> : null}
+              {(["left", "right"] as const).map((side) => {
+                const place = side === "left" ? leftPlace : rightPlace;
+                return (
+                  <View key={side} style={wide ? styles.sideAcross : null}>
+                    <SubCard title={place} end={newer === side ? <Badge label={t("conflict.newer")} tone="ok" /> : undefined}>
+                      {job ? <SideRow path={job[side]} mark={sideMark(job[side], remotes)} /> : null}
+                      <Pair label={t("conflict.size")} value={bytes(c[side].size)} />
+                      <Pair label={t("conflict.changed")} value={fullClock(c[side].mod, lang)} />
+                      <Pair label={t("conflict.namedNow")} value={c[side].path.split("/").pop() ?? c[side].path} />
+                      <Button
+                        label={t("conflict.keepSide", { side: place })}
+                        glyph={GLYPH[side]}
+                        tone={newer === side ? "accent" : "neutral"}
+                        disabled={busy}
+                        onPress={() => void decide([c], side)}
+                      />
+                    </SubCard>
                   </View>
-                  {job ? <SideRow path={job[side]} mark={sideMark(job[side], remotes)} /> : null}
-                  <Pair label={t("conflict.size")} value={bytes(c[side].size)} />
-                  <Pair label={t("conflict.changed")} value={fullClock(c[side].mod, lang)} />
-                  <Pair label={t("conflict.namedNow")} value={c[side].path.split("/").pop() ?? c[side].path} />
-                </View>
-              ))}
+                );
+              })}
             </View>
-            <View style={[styles.choices, wide ? styles.choicesAcross : null]}>
-              {CHOICES.map((keep) => (
-                <Button key={keep} label={keepLabel(keep, job, t)} glyph={GLYPH[keep]} disabled={busy} onPress={() => void decide([c], keep)} />
-              ))}
+            <View style={wide ? styles.bothAcross : styles.both}>
+              <Caption>{t("conflict.otherToTrash")}</Caption>
+              <Button label={t("conflict.answerBoth")} glyph={GLYPH.both} disabled={busy} onPress={() => void decide([c], "both")} />
             </View>
           </Card>
         );
@@ -214,20 +222,18 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: space.xl,
   },
-  side: {
-    gap: space.xs,
-  },
   sideAcross: {
     flex: 1,
     minWidth: 0,
   },
-  choicesAcross: {
+  both: {
+    gap: space.sm,
+  },
+  bothAcross: {
     flexDirection: "row",
     flexWrap: "wrap",
-  },
-  sideHead: {
-    flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
     gap: space.sm,
   },
   choices: {

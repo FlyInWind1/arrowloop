@@ -167,6 +167,25 @@ func TestRunOnlyTouchesWhatWasTicked(t *testing.T) {
 	}
 }
 
+func TestARowTurnedAroundRunsTheOtherWay(t *testing.T) {
+	h := newHarness(t)
+	write(t, h.left, "new.txt", "only here")
+
+	resp := h.post(t, "/api/jobs/photos/run", `{"only":["new.txt"],"flip":["new.txt"]}`)
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusAccepted {
+		t.Fatalf("run: %s", resp.Status)
+	}
+	waitForRun(t, h, 1)
+
+	if _, err := os.Stat(filepath.Join(h.right, "new.txt")); !os.IsNotExist(err) {
+		t.Error("the turned row was copied across")
+	}
+	if _, err := os.Stat(filepath.Join(h.left, "new.txt")); !os.IsNotExist(err) {
+		t.Error("the turned row is still on the left")
+	}
+}
+
 // An absent list means everything and an empty list means nothing, or
 // unticking every row would run the whole plan.
 func TestAnEmptySelectionDoesNothing(t *testing.T) {

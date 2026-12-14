@@ -25,19 +25,12 @@ import { useLive } from '../lib/live'
 import { usePlaces } from '../lib/places'
 import { useToast } from '../lib/toast'
 
-/** The three answers in the order of the sides they keep, so the left one stands on the left. */
-const CHOICES: { keep: Resolution; key: TranslationKey; all: TranslationKey }[] = [
-  { keep: 'left', key: 'conflict.answerLeft', all: 'conflicts.allLeft' },
-  { keep: 'both', key: 'conflict.answerBoth', all: 'conflicts.allBoth' },
-  { keep: 'right', key: 'conflict.answerRight', all: 'conflicts.allRight' },
+/** The three answers for every conflict shown, in the order of the sides they keep. */
+const CHOICES: { keep: Resolution; all: TranslationKey }[] = [
+  { keep: 'left', all: 'conflicts.allLeft' },
+  { keep: 'both', all: 'conflicts.allBoth' },
+  { keep: 'right', all: 'conflicts.allRight' },
 ]
-
-/** Each answer stands under the part of the card it keeps: the left edge, the middle, the right edge. */
-const PLACE: Record<Resolution, string> = {
-  left: 'sm:justify-self-start',
-  both: 'sm:justify-self-center',
-  right: 'sm:justify-self-end',
-}
 
 /** What the engine says caused a conflict, in a sentence, keyed by its reason code. */
 const WHY: Record<string, TranslationKey> = {
@@ -46,14 +39,15 @@ const WHY: Record<string, TranslationKey> = {
 }
 
 /**
- * Every conflict a run kept both versions of that nobody has decided, in a
- * card per job. Each conflict says which file it is, what went wrong and what
- * each side holds, with the three answers under it; a choice runs the job's
- * decision at once, and the version that loses goes to the trash, so a wrong
- * click is undone from there. From two conflicts up, one answer for all of
- * them waits in the corner and asks first, naming how many it decides. The
- * heads sort by file or by when the conflict was found, and typing searches
- * the paths.
+ * Every conflict a run kept both versions of that nobody has decided, a card
+ * each. A card says which file it is, which job found it and why, and sets the
+ * two sides next to each other, each with a button that keeps it; under them
+ * a third keeps both files. A choice runs the job's decision at once, and the
+ * version that loses goes to the trash, so a wrong click is undone from there.
+ * From two conflicts up, one answer for all of them waits in the corner and
+ * asks first, naming how many it decides. The sort row over the cards sorts by
+ * file or by when the conflict was found and filters by job, and typing
+ * searches the paths.
  */
 export function Conflicts({
   listing,
@@ -101,13 +95,7 @@ export function Conflicts({
     ...(searching ? [t('list.searched', { q: query.trim() })] : []),
   ]
   const sign = sort.dir === 'asc' ? 1 : -1
-  const groups = [...new Set(shown.map((c) => c.job))].map((name) => ({
-    name,
-    job: live.jobs.find((j) => j.name === name),
-    conflicts: shown
-      .filter((c) => c.job === name)
-      .sort((a, b) => sign * (sort.by === 'found' ? Date.parse(a.at) - Date.parse(b.at) : a.plain.localeCompare(b.plain))),
-  }))
+  const sorted = [...shown].sort((a, b) => sign * (sort.by === 'found' ? Date.parse(a.at) - Date.parse(b.at) : a.plain.localeCompare(b.plain)))
   const unread = (listing?.unread ?? []).filter((u) => !job || u.job === job)
 
   async function decide(rows: OpenConflict[], keep: Resolution) {
@@ -127,7 +115,6 @@ export function Conflicts({
     setBusy(new Set())
   }
 
-  // The job filter stands once on the page, in the first card's head.
   const heads: Head[] = [
     { id: 'file', label: t('list.head.file'), className: 'min-w-0 flex-1', sorts: true },
     {
@@ -182,47 +169,38 @@ export function Conflicts({
               />
             </Tiles>
           </div>
-          <div ref={area} tabIndex={-1} className="relative flex flex-col gap-8 outline-none">
+          {/* The sort row stands over the cards with the cards' inset, so each
+              head lines up with what it sorts. */}
+          <div ref={area} tabIndex={-1} className="relative flex flex-col gap-3 outline-none">
             <ListSearch value={query} onChange={setQuery} placeholder={t('history.pathHint')} area={area} />
-            {groups.length === 0 && waiting.length > 0 && (
+            <ListHead heads={heads} sort={sort} onSort={setSort} page="conflicts" search className="px-5" />
+            {sorted.length === 0 && waiting.length > 0 && (
               <Card hueIndex={1}>
                 <Empty glyph={<IconConflict />}>{searching ? t('jobs.historyNoMatch', { q: query.trim() }) : t('list.noneShown')}</Empty>
               </Card>
             )}
-            {groups.map((g, i) => (
-              <div key={g.name} data-new={i === 0 ? 'conflict-cards' : undefined}>
-                <Card title={g.name} hueIndex={i + 1} hint={t('conflicts.hint')}>
-                  <ListHead
-                    heads={i === 0 ? heads : heads.filter((h) => h.id !== 'job')}
-                    sort={sort}
-                    onSort={setSort}
-                    page={i === 0 ? 'conflicts' : undefined}
-                    search
+            <ul data-new="conflict-cards" className="flex flex-col gap-4">
+              {sorted.map((c, i) => {
+                const key = conflictKey(c)
+                return (
+                  <ConflictCard
+                    key={key}
+                    hue={i + 1}
+                    conflict={c}
+                    job={live.jobs.find((j) => j.name === c.job)}
+                    busy={busy.has(key)}
+                    idle={busy.size === 0}
+                    onDecide={(keep) => void decide([c], keep)}
                   />
-                  <ul className="flex flex-col gap-8">
-                    {g.conflicts.map((c) => {
-                      const key = conflictKey(c)
-                      return (
-                        <ConflictCard
-                          key={key}
-                          conflict={c}
-                          job={g.job}
-                          busy={busy.has(key)}
-                          idle={busy.size === 0}
-                          onDecide={(keep) => void decide([c], keep)}
-                        />
-                      )
-                    })}
-                  </ul>
-                </Card>
-              </div>
-            ))}
+                )
+              })}
+            </ul>
           </div>
         </>
       )}
 
       {unread.map((u, i) => (
-        <Card key={u.job} title={u.job} hueIndex={groups.length + 1 + i}>
+        <Card key={u.job} title={u.job} hueIndex={sorted.length + 1 + i}>
           {u.unchecked ? (
             <Unchecked onCheck={() => onCheck(u.job)} />
           ) : (
@@ -249,7 +227,7 @@ export function Conflicts({
       )}
 
       {/* One answer for every conflict shown; for a single conflict the card's
-          own three say the same. */}
+          own buttons say the same. */}
       {shown.length > 1 && (
         <PageActions>
           <Menu
@@ -270,17 +248,19 @@ export function Conflicts({
 }
 
 /**
- * One conflict, readable without opening anything: the file, what went wrong,
- * what each side's version is and where it sits now, and the three answers in
- * words that say what each does.
+ * One conflict, readable without opening anything: the file, which job found
+ * it and why, each side's version, and one row of answers below them with
+ * keeping both in the middle.
  */
 function ConflictCard({
+  hue,
   conflict: c,
   job,
   busy,
   idle,
   onDecide,
 }: {
+  hue: number
   conflict: OpenConflict
   job?: Job
   busy: boolean
@@ -291,43 +271,60 @@ function ConflictCard({
   const { t } = useT()
   const { drives } = usePlaces()
   const newer = newerSide(c)
+  const sideLabel = (side: 'left' | 'right') => t(side === 'left' ? 'edit.left' : 'edit.right')
+  const places = { left: job && sideName(job.left, drives), right: job && sideName(job.right, drives) }
+  const keepSide = (side: 'left' | 'right', onLeft: boolean, place: string) => (
+    <Button
+      label={t('conflict.keepSide', { side: places[side] ?? sideLabel(side) })}
+      labelKey={onLeft ? 'conflict.answerLeft' : 'conflict.answerRight'}
+      tone={newer === side ? 'accent' : 'neutral'}
+      busy={busy}
+      disabled={!idle}
+      className={`glim-btn-wrap ${place}`}
+      onClick={() => onDecide(side)}
+    />
+  )
   return (
-    <li className="flex min-w-0 flex-col gap-3">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span dir="ltr" className="min-w-0 flex-1 text-start font-mono text-section font-semibold text-stone-text [overflow-wrap:anywhere]">
-          {c.plain}
-        </span>
-        <span className="shrink-0 text-subline text-stone-textMuted">
-          {t('conflict.metAt')} <Since when={c.at} />
-        </span>
-      </div>
-      <p className="text-body text-stone-text">{t(WHY[c.why ?? ''] ?? 'conflict.why.unknown')}</p>
+    <li>
+      <Card hueIndex={hue}>
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span dir="ltr" className="min-w-0 basis-full text-start font-mono text-section font-semibold text-stone-text [overflow-wrap:anywhere] sm:basis-0 sm:flex-1">
+                {c.plain}
+              </span>
+              <span className="shrink-0 text-subline text-stone-textMuted">
+                {c.job} · {t('conflict.metAt')} <Since when={c.at} />
+              </span>
+            </div>
+            <p className="text-body text-stone-textSub">{t(WHY[c.why ?? ''] ?? 'conflict.why.unknown')}</p>
+          </div>
 
-      <div className="grid gap-2 sm:grid-cols-2">
-        {(['left', 'right'] as const).map((side) => (
-          <SideHolds
-            key={side}
-            label={t(side === 'left' ? 'edit.left' : 'edit.right')}
-            place={job ? sideName(job[side], drives) : undefined}
-            version={c[side]}
-            newer={newer === side}
-          />
-        ))}
-      </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {(['left', 'right'] as const).map((side) => (
+              <div key={side} className="rounded-card bg-stone-surface2 p-4">
+                <SideHolds label={sideLabel(side)} place={places[side]} version={c[side]} newer={newer === side} />
+              </div>
+            ))}
+          </div>
 
-      <div className="grid gap-2 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
-        {CHOICES.map(({ keep, key }) => (
-          <Button
-            key={keep}
-            label={t(key)}
-            labelKey={key}
-            busy={busy}
-            disabled={!idle}
-            className={`glim-btn-wrap ${PLACE[keep]}`}
-            onClick={() => onDecide(keep)}
-          />
-        ))}
-      </div>
+          <div className="flex flex-col gap-2">
+            <div className="grid gap-2 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
+              {keepSide('left', true, 'sm:justify-self-start')}
+              <Button
+                label={t('conflict.answerBoth')}
+                labelKey="conflict.answerBoth"
+                busy={busy}
+                disabled={!idle}
+                className="glim-btn-wrap sm:justify-self-center"
+                onClick={() => onDecide('both')}
+              />
+              {keepSide('right', false, 'sm:justify-self-end')}
+            </div>
+            <span className="text-center text-subline text-stone-textMuted">{t('conflict.otherToTrash')}</span>
+          </div>
+        </div>
+      </Card>
     </li>
   )
 }
@@ -337,16 +334,18 @@ function SideHolds({ label, place, version, newer }: { label: string; place?: st
   const { t, locale } = useT()
   const modified = new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeStyle: 'short' }).format(new Date(version.mod))
   return (
-    <div className="flex min-w-0 flex-col gap-1">
-      <div className="flex flex-wrap items-center gap-2">
+    <div className="flex min-w-0 flex-col gap-2">
+      <div className="flex flex-col gap-0.5">
         <span className="glim-eyebrow">{label}</span>
-        {newer && <Badge tone="ok">{t('conflict.newer')}</Badge>}
+        <div className="flex flex-wrap items-center gap-2">
+          {place && (
+            <span dir="ltr" className="text-start text-body font-semibold text-stone-text [overflow-wrap:anywhere]">
+              {place}
+            </span>
+          )}
+          {newer && <Badge tone="ok">{t('conflict.newer')}</Badge>}
+        </div>
       </div>
-      {place && (
-        <p dir="ltr" className="text-start text-subline text-stone-textSub [overflow-wrap:anywhere]">
-          {place}
-        </p>
-      )}
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-subline">
         <dt className="text-stone-textSub">{t('conflict.size')}</dt>
         <dd className="text-stone-text">

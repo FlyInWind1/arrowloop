@@ -27,22 +27,14 @@ export function kindKey(action: Planned): KindKey {
 }
 
 /**
- * Where a planned change happens, with `side` naming "left" and "right": both
- * sides for a copy, the side and the two names for a move, the one side for
- * the rest.
+ * The two names a move goes between, which the side columns cannot show: only
+ * the names for a rename, the paths for a move into another folder, and
+ * nothing for a change that keeps its name.
  */
-export function actionWay(action: Planned, side: (s: string) => string): string {
-  if (action.kind === 'copy' || action.kind === 'relocate') {
-    return `${side(action.from ?? '')} → ${side(action.to ?? '')}`
-  }
-  if (action.kind === 'move') {
-    const rename = kindKey(action) === 'kind.rename'
-    const from = rename ? base(action.from) : action.from
-    const to = rename ? base(action.to) : action.to
-    const way = `${from} → ${to}`
-    return action.side ? `${side(action.side)}: ${way}` : way
-  }
-  return action.to ? side(action.to) : ''
+export function moveWay(action: Planned): string {
+  if (action.kind !== 'move') return ''
+  if (kindKey(action) === 'kind.rename') return `${base(action.from)} → ${base(action.to)}`
+  return `${action.from} → ${action.to}`
 }
 
 function folder(path = ''): string {

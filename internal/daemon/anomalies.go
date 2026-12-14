@@ -312,7 +312,7 @@ func (r *Runner) Approve(ctx context.Context, id string) (history.Run, error) {
 	how := decided{approved: marks, keepOne: true, passed: func() { r.settle(f.JobID, anomaly.Ran, brakes...) }}
 	return r.runAnswering(ctx, f.JobID, false, answer{outcome: anomaly.Ran, kinds: brakes},
 		func(ctx context.Context, j job.Job, live *history.Live) (apply.Result, *plan.Plan, error) {
-			return r.executeAs(ctx, j, nil, nil, nil, how, live)
+			return r.executeAs(ctx, j, nil, nil, nil, nil, how, live)
 		})
 }
 
@@ -328,7 +328,7 @@ func (r *Runner) TakeBack(ctx context.Context, id string) (history.Run, error) {
 	how := decided{back: plan.Brake(f.Kind), keepOne: true, passed: func() { r.settle(f.JobID, anomaly.TakenBack, f.Kind) }}
 	return r.runAnswering(ctx, f.JobID, false, answer{outcome: anomaly.TakenBack, kinds: []anomaly.Kind{f.Kind}},
 		func(ctx context.Context, j job.Job, live *history.Live) (apply.Result, *plan.Plan, error) {
-			return r.executeAs(ctx, j, nil, nil, nil, how, live)
+			return r.executeAs(ctx, j, nil, nil, nil, nil, how, live)
 		})
 }
 

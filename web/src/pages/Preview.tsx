@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 
 import { FailureText } from '../components/FailureText'
 import { JobProgress } from '../components/JobProgress'
@@ -9,12 +9,14 @@ import { Card } from '../lib/glimstone/Card'
 import { Badge } from '../lib/glimstone/Badge'
 import { Button } from '../lib/glimstone/Button'
 import { IconAction } from '../components/IconAction'
+import { IconTipButton } from '../lib/glimstone/IconTipButton'
 import { InfoBubble } from '../lib/glimstone/InfoBubble'
 import { SubCard } from '../lib/glimstone/SubCard'
-import { Selector } from '../components/Selector'
 import { actionName } from '../lib/actionName'
-import { actionWay, kindKey } from '../lib/actionWay'
+import { actionLanes, arrowGlyph, markKey, type Lanes, type Mark } from '../lib/actionLanes'
+import { kindKey, moveWay } from '../lib/actionWay'
 import { dayTime } from '../lib/dayTime'
+import { allTo, canFlip, flipEffect, flippedLanes, turned } from '../lib/flip'
 import {
   ApiError,
   api,
@@ -26,8 +28,10 @@ import {
   type SideVersion,
   type Skip,
 } from '../lib/api'
+import { placesOf } from '../lib/entryLabel'
 import type { Failure } from '../lib/failure'
-import { translateSide, useReason, useT } from '../lib/i18n'
+import { useReason, useT, type TranslationKey } from '../lib/i18n'
+import { usePlaces } from '../lib/places'
 
 /** What the engine said, with the kind of failure where it named one. */
 function failed(e: Error): { raw: string; failure?: Failure } {
@@ -55,8 +59,19 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
   const [error, setError] = useState<{ raw: string; failure?: Failure } | null>(null)
   const [unticked, setUnticked] = useState<Set<string>>(new Set())
   const [resolutions, setResolutions] = useState<Record<string, Resolution>>({})
+  const [flipped, setFlipped] = useState<Set<string>>(new Set())
   const [busy, setBusy] = useState(false)
   const reading = useReading(job)
+  const { jobs, drives } = usePlaces()
+  const config = jobs.find((j) => j.name === job)
+  const [leftName, rightName] = config
+    ? placesOf(config, drives, t).map((p) => p.name)
+    : [t('side.left'), t('side.right')]
+  // A one-way job never writes to its source, and a turned row would.
+  const oneWay = config?.direction === 'leftToRight' || config?.direction === 'rightToLeft'
+  // Wide enough for the longer name, so the heading reads in full, and capped
+  // so two long names still leave the file its room.
+  const lane = { '--lane': `${Math.min(Math.max(leftName.length, rightName.length, 10) + 1, 22)}ch` } as CSSProperties
 
   const root = useRef<HTMLDivElement>(null)
 
@@ -74,7 +89,7 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
     onDone()
   }
   const wrap = (children: ReactNode) => (
-    <div ref={root} tabIndex={-1} onKeyDown={onKeyDown} className="flex flex-col gap-4 outline-none">
+    <div ref={root} tabIndex={-1} onKeyDown={onKeyDown} className="@container flex flex-col gap-4 outline-none">
       {children}
     </div>
   )
@@ -85,6 +100,7 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
     setError(null)
     setUnticked(new Set())
     setResolutions({})
+    setFlipped(new Set())
     api
       .plan(job, leaving.signal)
       .then((p) => !leaving.signal.aborted && setPlan(p))
@@ -95,9 +111,19 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
   const everything = useMemo(() => (plan ? [...plan.actions, ...plan.dirs] : []), [plan])
   const ticked = useMemo(() => everything.filter((a) => !unticked.has(a.path)), [everything, unticked])
   const chosen = useMemo(() => ticked.map((a) => a.path), [ticked])
+  const turnable = useMemo(() => (oneWay ? [] : everything.filter(canFlip)), [everything, oneWay])
 
   function toggle(path: string) {
     setUnticked((prev) => {
+      const next = new Set(prev)
+      if (next.has(path)) next.delete(path)
+      else next.add(path)
+      return next
+    })
+  }
+
+  function flip(path: string) {
+    setFlipped((prev) => {
       const next = new Set(prev)
       if (next.has(path)) next.delete(path)
       else next.add(path)
@@ -114,7 +140,8 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
       // differently.
       const shown: Record<string, Shown> = {}
       for (const a of ticked) shown[a.path] = { kind: a.kind, from: a.from, to: a.to }
-      await api.run(job, chosen, resolutions, shown)
+      const turnedPaths = ticked.filter((a) => flipped.has(a.path) && turnable.includes(a)).map((a) => a.path)
+      await api.run(job, chosen, resolutions, shown, turnedPaths)
       onDone()
     } catch (e) {
       setError(failed(e as Error))
@@ -158,21 +185,41 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
 
   return wrap(
     <>
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {back}
-        <Button
-          label={
-            busy
-              ? t('preview.starting')
-              : t('preview.run', { chosen: chosen.length, total: everything.length })
-          }
-          labelKey={busy ? 'preview.starting' : 'preview.run'}
-          glyph={<IconPlay />}
-          variant="icon"
-          busy={busy}
-          onClick={() => void start()}
-          disabled={busy || nothingToDo || chosen.length === 0}
-        />
+        {turnable.length > 0 && (
+          <div className="order-last grid basis-full gap-2 @2xl:grid-cols-2 @5xl:order-none @5xl:ml-auto @5xl:flex @5xl:basis-auto">
+            <IconAction
+              title={t('preview.allLeft', { side: leftName })}
+              labelKey="preview.allLeft"
+              hint={t('preview.allHint', { side: leftName })}
+              disabled={busy}
+              onClick={() => setFlipped((prev) => allTo(turnable, 'left', prev, unticked))}
+            />
+            <IconAction
+              title={t('preview.allRight', { side: rightName })}
+              labelKey="preview.allRight"
+              hint={t('preview.allHint', { side: rightName })}
+              disabled={busy}
+              onClick={() => setFlipped((prev) => allTo(turnable, 'right', prev, unticked))}
+            />
+          </div>
+        )}
+        <div className={turnable.length > 0 ? 'ml-auto @5xl:ml-0' : 'ml-auto'}>
+          <Button
+            label={
+              busy
+                ? t('preview.starting')
+                : t('preview.run', { chosen: chosen.length, total: everything.length })
+            }
+            labelKey={busy ? 'preview.starting' : 'preview.run'}
+            glyph={<IconPlay />}
+            variant="icon"
+            busy={busy}
+            onClick={() => void start()}
+            disabled={busy || nothingToDo || chosen.length === 0}
+          />
+        </div>
       </div>
       {nothingToDo ? (
         <Empty glyph={<IconPreview />}>{t('preview.nothing')}</Empty>
@@ -181,20 +228,28 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
           <p className="mb-2 flex items-center gap-1.5 text-subline text-stone-textMuted">
             {t('preview.explain')}
           </p>
-          <Rows className="glim-selecting flex flex-col">
-            {everything.map((a, i) => (
-              <li key={`${a.kind}:${a.path}`}>
-                {i > 0 && <Rule />}
-                <Row
-                  action={a}
-                  ticked={!unticked.has(a.path)}
-                  onToggle={() => toggle(a.path)}
-                  resolution={resolutions[a.path] ?? a.resolve ?? 'both'}
-                  onResolve={(next) => setResolutions((prev) => ({ ...prev, [a.path]: next }))}
-                />
-              </li>
-            ))}
-          </Rows>
+          <div style={lane}>
+            <div className="flex flex-wrap @3xl:flex-nowrap">
+              <LaneGrid testId="plan-sides" className="text-subline font-medium text-stone-textMuted" left={leftName} right={rightName} />
+            </div>
+            <Rows className="glim-selecting flex flex-col">
+              {everything.map((a, i) => (
+                <li key={`${a.kind}:${a.path}`}>
+                  {i > 0 && <Rule />}
+                  <Row
+                    action={a}
+                    ticked={!unticked.has(a.path)}
+                    onToggle={() => toggle(a.path)}
+                    resolution={resolutions[a.path] ?? a.resolve ?? 'both'}
+                    onResolve={(next) => setResolutions((prev) => ({ ...prev, [a.path]: next }))}
+                    flipped={flipped.has(a.path)}
+                    onFlip={turnable.includes(a) ? () => flip(a.path) : undefined}
+                    sides={[leftName, rightName]}
+                  />
+                </li>
+              ))}
+            </Rows>
+          </div>
         </>
       )}
       <p className="text-subline text-stone-textMuted">
@@ -260,77 +315,197 @@ function Row({
   onToggle,
   resolution,
   onResolve,
+  flipped,
+  onFlip,
+  sides,
 }: {
   action: Action
   ticked: boolean
   onToggle: () => void
   resolution: Resolution
   onResolve: (next: Resolution) => void
+  flipped: boolean
+  /** Turns the row around; absent where it has no direction to turn. */
+  onFlip?: () => void
+  sides: [string, string]
 }) {
   const { t } = useT()
   const reason = useReason()
-  const label = actionWay(action, (side) => translateSide(t, side as 'left' | 'right'))
+  const turn = flipped && !!onFlip
+  const done = turn ? turned(action) : action
+  const effect = turn ? flipEffect(action) : undefined
 
   return (
     <div className="py-2.5">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 @3xl:flex-nowrap">
         <SelectionMark checked={ticked} onPick={onToggle} label={t('job.pick', { path: actionName(action) })} />
 
-        <Badge tone={tone[action.kind] ?? 'neutral'}>{t(kindKey(action))}</Badge>
+        <Badge tone={tone[done.kind] ?? 'neutral'}>{t(kindKey(done))}</Badge>
 
         <span className={`min-w-0 flex-1 truncate text-subline ${ticked ? '' : 'opacity-50'}`} title={actionName(action)}>
           {actionName(action)}
         </span>
 
-        <span className="hidden shrink-0 text-subline text-stone-textMuted sm:inline">{label}</span>
-        <span className="shrink-0 text-subline text-stone-textMuted">{reason(action.reason)}</span>
+        <span className="hidden shrink-0 text-subline text-stone-textMuted @5xl:inline">{reason(action.reason)}</span>
+        <ActionLanes
+          lanes={turn ? flippedLanes(action) : actionLanes(action)}
+          flip={
+            onFlip && {
+              name: t('preview.flip', { path: actionName(action) }),
+              on: turn,
+              disabled: !ticked,
+              onClick: onFlip,
+            }
+          }
+        />
       </div>
 
+      {done.kind === 'move' && (
+        <p className="truncate pl-[2.6rem] text-subline text-stone-textMuted">{moveWay(done)}</p>
+      )}
+
+      {effect && (
+        <p className={`pl-[2.6rem] text-subline ${effect.effect === 'trash' ? 'text-statusFail' : 'text-stone-textMuted'}`}>
+          {t(effect.effect === 'trash' ? 'preview.flippedTrash' : 'preview.flippedRestore', {
+            side: sides[effect.side === 'left' ? 0 : 1],
+          })}
+        </p>
+      )}
+
       {action.kind === 'conflict' && ticked && (
-        <Conflict action={action} resolution={resolution} onResolve={onResolve} />
+        <Conflict action={action} resolution={resolution} onResolve={onResolve} sides={sides} />
       )}
     </div>
   )
 }
 
 /**
- * The two versions side by side, with the size and time that settle most
- * conflicts, and the choice of what to keep.
+ * The marks and the arrow of one row. Where the row can be turned around the
+ * arrow is the button that turns it, so the control sits on what it changes.
+ */
+function ActionLanes({
+  lanes,
+  flip,
+}: {
+  lanes: Lanes
+  flip?: { name: string; on: boolean; disabled: boolean; onClick: () => void }
+}) {
+  const { t } = useT()
+  const word = (mark?: Mark) => (mark ? t(markKey[mark]) : '')
+  const arrow = arrowGlyph[lanes.arrow]
+  return (
+    <LaneGrid
+      className="text-subline"
+      left={word(lanes.left)}
+      way={
+        flip ? (
+          <IconTipButton
+            tip={flip.name}
+            ariaPressed={flip.on}
+            disabled={flip.disabled}
+            onClick={flip.onClick}
+            className={`h-6 w-6 rounded-full transition-colors disabled:opacity-50 ${
+              flip.on ? 'bg-stone-surface3 font-semibold text-stone-text' : 'hover:bg-hover'
+            }`}
+          >
+            {arrow}
+          </IconTipButton>
+        ) : (
+          arrow
+        )
+      }
+      wayClass={lanes.arrow === 'conflict' ? 'font-semibold text-statusFail' : 'text-stone-textMuted'}
+      right={word(lanes.right)}
+    />
+  )
+}
+
+/**
+ * One column per side with the way between them. The heading and every row
+ * share the widths, so a long plan reads down the columns. In a narrow card
+ * the columns drop under the file name, still lined up with the heading.
+ */
+function LaneGrid({
+  left,
+  right,
+  way = '',
+  wayClass = '',
+  className,
+  testId,
+}: {
+  left: string
+  right: string
+  way?: ReactNode
+  wayClass?: string
+  className: string
+  testId?: string
+}) {
+  return (
+    <div
+      data-testid={testId}
+      className={`grid shrink-0 basis-full grid-cols-[var(--lane)_1.75rem_var(--lane)] items-center gap-x-1.5 pl-[2.6rem] @3xl:ml-auto @3xl:basis-auto @3xl:pl-0 ${className}`}
+    >
+      <span data-lane="left" className="truncate text-right" title={left}>
+        {left}
+      </span>
+      <span data-lane="way" className={`text-center ${wayClass}`}>
+        {way}
+      </span>
+      <span data-lane="right" className="truncate" title={right}>
+        {right}
+      </span>
+    </div>
+  )
+}
+
+/**
+ * A panel per side with the size and time that settle most conflicts, and the
+ * three answers below them, laid out like the conflicts page.
  */
 function Conflict({
   action,
   resolution,
   onResolve,
+  sides,
 }: {
   action: Action
   resolution: Resolution
   onResolve: (next: Resolution) => void
+  sides: [string, string]
 }) {
   const { t } = useT()
   const leftNewer =
     action.left && action.right ? new Date(action.left.mod) > new Date(action.right.mod) : false
+  const keep = (value: Resolution, label: string, labelKey: TranslationKey, place: string) => (
+    <Button
+      label={label}
+      labelKey={labelKey}
+      tone={resolution === value ? 'accent' : 'neutral'}
+      aria-pressed={resolution === value}
+      className={`glim-btn-wrap ${place}`}
+      onClick={() => onResolve(value)}
+    />
+  )
 
   return (
-    <div className="ml-[2.6rem] mt-2 flex flex-col gap-3">
-      <div className="grid gap-2 sm:grid-cols-2">
-        <Version side={t('side.left')} version={action.left} newer={leftNewer} />
-        <Version side={t('side.right')} version={action.right} newer={!leftNewer && !!action.right} />
+    <div data-new="preview-conflict" className="ml-[2.6rem] mt-2 flex flex-col gap-3">
+      <div className="grid gap-3 @md:grid-cols-2">
+        {(['left', 'right'] as const).map((side, i) => (
+          <div key={side} className="rounded-card bg-stone-surface2 p-4">
+            <Version side={sides[i]} version={action[side]} newer={side === 'left' ? leftNewer : !leftNewer && !!action.right} />
+          </div>
+        ))}
       </div>
-      <div className="flex items-center gap-2">
-        <div className="min-w-0 flex-1">
-          <Selector<Resolution>
-            scale="small"
-            label={t('conflict.title')}
-            value={resolution}
-            onChange={onResolve}
-            options={[
-              { value: 'both', label: t('conflict.keepBoth') },
-              { value: 'left', label: t('conflict.keepLeft') },
-              { value: 'right', label: t('conflict.keepRight') },
-            ]}
-          />
-        </div>
-        <InfoBubble tip={resolution === 'both' ? t('conflict.keepBothHint') : t('conflict.chosenHint')} />
+      <div className="grid gap-2 @md:grid-cols-[1fr_auto_1fr] @md:items-center">
+        {keep('left', t('conflict.keepSide', { side: sides[0] }), 'conflict.answerLeft', '@md:justify-self-start')}
+        <span className="flex items-center gap-2 @md:relative @md:justify-self-center">
+          {keep('both', t('conflict.answerBoth'), 'conflict.answerBoth', 'flex-1')}
+          {/* Out of the flow, so the button itself takes the middle. */}
+          <span className="@md:absolute @md:start-full @md:ms-2">
+            <InfoBubble tip={resolution === 'both' ? t('conflict.keepBothHint') : t('conflict.chosenHint')} />
+          </span>
+        </span>
+        {keep('right', t('conflict.keepSide', { side: sides[1] }), 'conflict.answerRight', '@md:justify-self-end')}
       </div>
     </div>
   )
