@@ -2405,6 +2405,8 @@ const vi: Translations = {
   'new.change.armv7': 'Ứng dụng Android cũng cài được trên các điện thoại cũ dùng bộ xử lý ARM 32-bit.',
   'new.change.liveBwLimit': 'Một chương trình khác có thể thay đổi giới hạn băng thông khi ArrowLoop đang chạy, không lưu lại, qua POST /api/bwlimit.',
   'new.change.interfaceZoom': '{size} trong {look} phóng to hoặc thu nhỏ ứng dụng máy tính. Ctrl+Plus, Ctrl+Minus và Ctrl+0 cũng dùng được, con lăn chuột cũng thế khi bạn giữ Ctrl. Cỡ được giữ nguyên sau khi khởi động lại.',
+  'new.change.shadowCopy': 'Ứng dụng máy tính trên Windows sao chép tệp mà chương trình khác đang mở từ bản sao bóng. Windows hỏi quyền quản trị một lần trong lần chạy cần đến, và {always} trong {general} bỏ qua câu hỏi đó.',
+  'new.change.previewFlip': 'Mũi tên trong một hàng của bản xem trước đảo ngược thay đổi đó, nên phía bên kia thắng. Hai nút cho một phía thắng ở mọi hàng.',
   'new.change.nextRunLeft': 'Thẻ tác vụ hiển thị lần chạy tiếp theo và thời gian còn lại đến lúc đó, cả trên điện thoại.',
   'new.change.servedRelay': 'Một phiên bản mà các phiên bản khác truy cập được từ bên ngoài có thể làm relay cho nhóm của nó. Chọn {instance} trên thẻ relay trong {pairing}, các phiên bản khác sẽ tự chuyển sang.',
   'new.change.fortressPairing': 'Thẻ {fortress} đã trở lại ô {pairing}, ngay cạnh nhóm mà thẻ mang theo.',

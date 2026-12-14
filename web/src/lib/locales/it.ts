@@ -2405,6 +2405,8 @@ const it: Translations = {
   'new.change.armv7': 'L\'app Android si installa anche sui telefoni più vecchi con processore ARM a 32 bit.',
   'new.change.liveBwLimit': 'Un altro programma può cambiare il limite di banda mentre ArrowLoop è in funzione, senza salvarlo, tramite POST /api/bwlimit.',
   'new.change.interfaceZoom': '{size} in {look} ingrandisce o rimpicciolisce l\'app desktop. Funzionano anche Ctrl+Plus, Ctrl+Minus e Ctrl+0, così come la rotella del mouse mentre tieni premuto Ctrl. La dimensione resta dopo un riavvio.',
+  'new.change.shadowCopy': 'L\'app desktop per Windows copia da una copia shadow un file che un altro programma tiene aperto. Windows chiede i diritti di amministratore una volta nell\'esecuzione che ne ha bisogno, e {always} in {general} evita la domanda.',
+  'new.change.previewFlip': 'La freccia in una riga dell\'anteprima capovolge quella modifica, così vince l\'altro lato. Due pulsanti fanno vincere un lato su tutte le righe.',
   'new.change.nextRunLeft': 'Le schede delle attività mostrano la prossima esecuzione e quanto manca, anche sul telefono.',
   'new.change.servedRelay': 'Un\'istanza che le altre raggiungono dall\'esterno può fare da relay per il suo gruppo. Scegli {instance} nella scheda del relay in {pairing} e le altre passano a lei da sole.',
   'new.change.fortressPairing': 'La scheda {fortress} è di nuovo nel riquadro {pairing}, accanto al gruppo che porta con sé.',

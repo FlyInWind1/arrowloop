@@ -2405,6 +2405,8 @@ const pl: Translations = {
   'new.change.armv7': 'Aplikację na Androida można zainstalować także na starszych telefonach z 32-bitowym procesorem ARM.',
   'new.change.liveBwLimit': 'Inny program może zmieniać limit przepustowości podczas działania ArrowLoop, bez zapisywania go, przez POST /api/bwlimit.',
   'new.change.interfaceZoom': '{size} w {look} powiększa lub pomniejsza aplikację desktopową. Działają też Ctrl+Plus, Ctrl+Minus i Ctrl+0, a także kółko myszy, gdy trzymasz Ctrl. Rozmiar zostaje po ponownym uruchomieniu.',
+  'new.change.shadowCopy': 'Aplikacja desktopowa dla Windows kopiuje plik, który trzyma otwarty inny program, z kopii w tle. Windows raz pyta o uprawnienia administratora w przebiegu, który ich potrzebuje, a {always} w {general} oszczędza to pytanie.',
+  'new.change.previewFlip': 'Strzałka w wierszu podglądu odwraca tę zmianę, więc wygrywa druga strona. Dwa przyciski pozwalają jednej stronie wygrać we wszystkich wierszach.',
   'new.change.nextRunLeft': 'Karty zadań pokazują następne uruchomienie i ile czasu do niego zostało, także w telefonie.',
   'new.change.servedRelay': 'Instancja, do której pozostałe docierają z zewnątrz, może być przekaźnikiem swojej grupy. Wybierz {instance} na karcie przekaźnika w {pairing}, a pozostałe same się na nią przełączą.',
   'new.change.fortressPairing': 'Karta {fortress} znów jest na kafelku {pairing}, tuż przy grupie, którą zabiera ze sobą.',

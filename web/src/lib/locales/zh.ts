@@ -2405,6 +2405,8 @@ const zh: Translations = {
   'new.change.armv7': 'Android 应用也能安装在搭载 32 位 ARM 处理器的旧手机上。',
   'new.change.liveBwLimit': '其他程序可以在 ArrowLoop 运行时通过 POST /api/bwlimit 更改带宽限制，且不会保存。',
   'new.change.interfaceZoom': '{look} 中的 {size} 可以放大或缩小桌面应用。也可以用 Ctrl+Plus、Ctrl+Minus 和 Ctrl+0，或按住 Ctrl 滚动鼠标滚轮。重启后大小保持不变。',
+  'new.change.shadowCopy': 'Windows 桌面应用会从卷影副本复制被其他程序占用的文件。需要时，Windows 会在该次运行中询问一次管理员权限，{general} 中的 {always} 可省去这一询问。',
+  'new.change.previewFlip': '预览行中的箭头可以把该更改反过来，让另一侧胜出。两个按钮可让一侧在所有行中胜出。',
   'new.change.nextRunLeft': '任务卡片会显示下次运行时间以及距离它还有多久，手机上也一样。',
   'new.change.servedRelay': '其他实例能从外部访问到的实例，可以充当它所在组的中继。在 {pairing} 的中继卡片上选择 {instance}，其他实例会自动切换过去。',
   'new.change.fortressPairing': '{fortress}卡片回到了{pairing}磁贴，就在它带走的分组旁边。',

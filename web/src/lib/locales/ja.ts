@@ -2405,6 +2405,8 @@ const ja: Translations = {
   'new.change.armv7': 'Android アプリを、32 ビット ARM プロセッサーを搭載した古いスマートフォンにもインストールできます。',
   'new.change.liveBwLimit': '別のプログラムが POST /api/bwlimit を通じて、ArrowLoop の実行中に帯域制限を保存せずに変更できます。',
   'new.change.interfaceZoom': '{look} の {size} でデスクトップアプリを拡大または縮小できます。Ctrl+Plus、Ctrl+Minus、Ctrl+0 や、Ctrl を押しながらのマウスホイールでも変わります。大きさは再起動後もそのままです。',
+  'new.change.shadowCopy': 'Windows デスクトップアプリは、別のプログラムが開いたままのファイルをシャドウコピーからコピーします。必要な実行では Windows が一度だけ管理者権限を求め、{general} の {always} でその確認を省けます。',
+  'new.change.previewFlip': 'プレビューの行の矢印でその変更を逆にでき、反対側が優先されます。2 つのボタンで、すべての行で一方の側を優先できます。',
   'new.change.nextRunLeft': 'ジョブのカードに次回の実行とそれまでの残り時間が表示されます。スマートフォンでも同じです。',
   'new.change.servedRelay': '外部から到達できるインスタンスは、グループのリレーになれます。{pairing} のリレーカードで {instance} を選ぶと、ほかのインスタンスは自動でそちらに切り替わります。',
   'new.change.fortressPairing': '{fortress} カードが {pairing} タイルに戻り、一緒に持っていくグループのすぐそばにあります。',

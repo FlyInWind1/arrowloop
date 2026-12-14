@@ -2405,6 +2405,8 @@ const tr: Translations = {
   'new.change.armv7': 'Android uygulaması 32 bit ARM işlemcili eski telefonlara da yüklenebilir.',
   'new.change.liveBwLimit': 'Başka bir program, ArrowLoop çalışırken bant genişliği sınırını kaydetmeden POST /api/bwlimit üzerinden değiştirebilir.',
   'new.change.interfaceZoom': '{look} altındaki {size} masaüstü uygulamasını büyütür ya da küçültür. Ctrl+Plus, Ctrl+Minus ve Ctrl+0 da çalışır, Ctrl basılıyken fare tekerleği de. Boyut yeniden başlattıktan sonra da kalır.',
+  'new.change.shadowCopy': 'Windows masaüstü uygulaması, başka bir programın açık tuttuğu dosyayı gölge kopyadan kopyalar. Windows, buna ihtiyaç duyan çalıştırmada bir kez yönetici hakları ister; {general} altındaki {always} bu soruyu atlar.',
+  'new.change.previewFlip': 'Önizlemedeki bir satırın oku o değişikliği tersine çevirir, böylece diğer taraf kazanır. İki düğme bir tarafı tüm satırlarda kazandırır.',
   'new.change.nextRunLeft': 'İş kartları bir sonraki çalıştırmayı ve ona ne kadar kaldığını gösterir, telefonda da.',
   'new.change.servedRelay': 'Diğerlerinin dışarıdan ulaşabildiği bir örnek, grubunun rölesi olabilir. {pairing} içindeki röle kartında {instance} seç, diğerleri kendiliğinden ona geçer.',
   'new.change.fortressPairing': '{fortress} kartı yeniden {pairing} karosunda, birlikte götürdüğü grubun hemen yanında.',

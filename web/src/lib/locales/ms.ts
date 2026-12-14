@@ -2405,6 +2405,8 @@ const ms: Translations = {
   'new.change.armv7': 'Apl Android juga boleh dipasang pada telefon lama yang menggunakan pemproses ARM 32-bit.',
   'new.change.liveBwLimit': 'Program lain boleh menukar had lebar jalur semasa ArrowLoop berjalan, tanpa menyimpannya, melalui POST /api/bwlimit.',
   'new.change.interfaceZoom': '{size} di bawah {look} membesarkan atau mengecilkan aplikasi desktop. Ctrl+Plus, Ctrl+Minus dan Ctrl+0 juga berfungsi, begitu juga roda tetikus sambil menahan Ctrl. Saiz kekal selepas dimulakan semula.',
+  'new.change.shadowCopy': 'Aplikasi desktop Windows menyalin fail yang sedang dibuka oleh program lain daripada salinan bayangan. Windows meminta hak pentadbir sekali dalam larian yang memerlukannya, dan {always} di bawah {general} melangkau soalan itu.',
+  'new.change.previewFlip': 'Anak panah dalam baris pratonton menterbalikkan perubahan itu, jadi sisi lain yang menang. Dua butang membolehkan satu sisi menang pada semua baris.',
   'new.change.nextRunLeft': 'Kad tugas menunjukkan larian seterusnya dan baki masa hingga ketika itu, juga pada telefon.',
   'new.change.servedRelay': 'Instans yang boleh dicapai yang lain dari luar boleh menjadi relay untuk kumpulannya. Pilih {instance} pada kad relay dalam {pairing}, dan yang lain akan beralih kepadanya sendiri.',
   'new.change.fortressPairing': 'Kad {fortress} kembali pada jubin {pairing}, di sebelah kumpulan yang dibawanya.',

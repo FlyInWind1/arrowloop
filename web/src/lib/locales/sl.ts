@@ -2405,6 +2405,8 @@ const sl: Translations = {
   'new.change.armv7': 'Aplikacijo za Android je mogoče namestiti tudi na starejše telefone z 32-bitnim procesorjem ARM.',
   'new.change.liveBwLimit': 'Drug program lahko spreminja omejitev pasovne širine, medtem ko ArrowLoop teče, ne da bi jo shranil, prek POST /api/bwlimit.',
   'new.change.interfaceZoom': '{size} v {look} poveča ali pomanjša namizno aplikacijo. Delujejo tudi Ctrl+Plus, Ctrl+Minus in Ctrl+0, pa tudi kolesce miške, medtem ko držiš Ctrl. Velikost ostane tudi po ponovnem zagonu.',
+  'new.change.shadowCopy': 'Namizna aplikacija za Windows kopira datoteko, ki jo ima odprto drug program, iz senčne kopije. Windows v zagonu, ki jih potrebuje, enkrat vpraša za skrbniške pravice, {always} v {general} pa to vprašanje prihrani.',
+  'new.change.previewFlip': 'Puščica v vrstici predogleda obrne to spremembo, zato zmaga druga stran. Dva gumba pustita eni strani zmagati v vseh vrsticah.',
   'new.change.nextRunLeft': 'Kartice opravil prikazujejo naslednji zagon in koliko časa je še do njega, tudi na telefonu.',
   'new.change.servedRelay': 'Instanca, do katere druge pridejo od zunaj, je lahko rele svoje skupine. Izberi {instance} na kartici releja v {pairing} in druge bodo same preklopile nanjo.',
   'new.change.fortressPairing': 'Kartica {fortress} je spet na ploščici {pairing}, ob skupini, ki jo vzame s sabo.',

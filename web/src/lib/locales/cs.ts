@@ -2405,6 +2405,8 @@ const cs: Translations = {
   'new.change.armv7': 'Aplikaci pro Android lze nainstalovat i na starší telefony s 32bitovým procesorem ARM.',
   'new.change.liveBwLimit': 'Jiný program může měnit omezení šířky pásma za běhu ArrowLoopu, aniž by ho ukládal, přes POST /api/bwlimit.',
   'new.change.interfaceZoom': '{size} v {look} zvětší nebo zmenší desktopovou aplikaci. Fungují i Ctrl+Plus, Ctrl+Minus a Ctrl+0 a také kolečko myši, když držíš Ctrl. Velikost zůstane i po restartu.',
+  'new.change.shadowCopy': 'Desktopová aplikace pro Windows kopíruje soubor, který drží otevřený jiný program, ze stínové kopie. Windows se v běhu, který to potřebuje, jednou zeptá na práva správce a {always} v {general} tu otázku ušetří.',
+  'new.change.previewFlip': 'Šipka v řádku náhledu obrátí danou změnu, takže vyhraje druhá strana. Dvě tlačítka nechají jednu stranu vyhrát ve všech řádcích.',
   'new.change.nextRunLeft': 'Karty úloh ukazují příští běh a kolik času do něj zbývá, i v telefonu.',
   'new.change.servedRelay': 'Instance, na kterou ostatní dosáhnou zvenku, může být přeposílačem své skupiny. Vyber {instance} na kartě přeposílače v {pairing} a ostatní na ni přejdou samy.',
   'new.change.fortressPairing': 'Karta {fortress} je zase na dlaždici {pairing}, hned u skupiny, kterou bere s sebou.',

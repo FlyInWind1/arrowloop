@@ -2405,6 +2405,8 @@ const is: Translations = {
   'new.change.armv7': 'Android-forritið má líka setja upp á eldri símum með 32 bita ARM-örgjörva.',
   'new.change.liveBwLimit': 'Annað forrit getur breytt bandvíddarmörkunum á meðan ArrowLoop keyrir, án þess að vista þau, í gegnum POST /api/bwlimit.',
   'new.change.interfaceZoom': '{size} undir {look} stækkar eða minnkar skjáborðsforritið. Ctrl+Plus, Ctrl+Minus og Ctrl+0 virka líka, og músarhjólið á meðan þú heldur Ctrl niðri. Stærðin helst eftir endurræsingu.',
+  'new.change.shadowCopy': 'Windows-skjáborðsforritið afritar skrá sem annað forrit heldur opinni úr skuggaafriti. Windows biður einu sinni um stjórnandaréttindi í keyrslu sem þarf þau, og {always} undir {general} sparar spurninguna.',
+  'new.change.previewFlip': 'Örin í línu í forskoðuninni snýr breytingunni við, svo hin hliðin vinnur. Tveir hnappar láta aðra hliðina vinna í öllum línum.',
   'new.change.nextRunLeft': 'Verkspjöldin sýna næstu keyrslu og hve langt er í hana, líka í símanum.',
   'new.change.servedRelay': 'Tilvik sem hin ná í utan frá getur verið relay hópsins. Veldu {instance} á relay-spjaldinu undir {pairing}, og hin skipta sjálf yfir á það.',
   'new.change.fortressPairing': 'Spjaldið {fortress} er aftur á flísinni {pairing}, við hópinn sem það tekur með sér.',

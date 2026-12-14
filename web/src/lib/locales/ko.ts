@@ -2405,6 +2405,8 @@ const ko: Translations = {
   'new.change.armv7': 'Android 앱을 32비트 ARM 프로세서를 쓰는 오래된 휴대폰에도 설치할 수 있습니다.',
   'new.change.liveBwLimit': '다른 프로그램이 POST /api/bwlimit로 ArrowLoop 실행 중에 대역폭 제한을 저장하지 않고 바꿀 수 있습니다.',
   'new.change.interfaceZoom': '{look}의 {size}로 데스크톱 앱을 크게 또는 작게 할 수 있습니다. Ctrl+Plus, Ctrl+Minus, Ctrl+0이나 Ctrl을 누른 채 마우스 휠을 돌려도 됩니다. 크기는 다시 시작한 뒤에도 유지됩니다.',
+  'new.change.shadowCopy': 'Windows 데스크톱 앱은 다른 프로그램이 열어 둔 파일을 섀도 복사본에서 복사합니다. 필요한 실행에서 Windows가 관리자 권한을 한 번 묻고, {general}의 {always}로 그 질문을 건너뛸 수 있습니다.',
+  'new.change.previewFlip': '미리 보기 행의 화살표가 그 변경을 뒤집어 다른 쪽이 이깁니다. 두 버튼으로 모든 행에서 한쪽이 이기게 할 수 있습니다.',
   'new.change.nextRunLeft': '작업 카드에 다음 실행과 남은 시간이 표시됩니다. 휴대폰에서도 마찬가지입니다.',
   'new.change.servedRelay': '다른 인스턴스가 외부에서 접근할 수 있는 인스턴스는 그룹의 릴레이가 될 수 있습니다. {pairing}의 릴레이 카드에서 {instance}를 고르면 나머지는 알아서 그쪽으로 전환합니다.',
   'new.change.fortressPairing': '{fortress} 카드가 다시 {pairing} 타일로 돌아와, 함께 데려가는 그룹 바로 옆에 있습니다.',

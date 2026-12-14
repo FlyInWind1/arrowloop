@@ -2405,6 +2405,8 @@ const fi: Translations = {
   'new.change.armv7': 'Android-sovelluksen voi asentaa myös vanhempiin puhelimiin, joissa on 32-bittinen ARM-suoritin.',
   'new.change.liveBwLimit': 'Toinen ohjelma voi muuttaa kaistanrajoitusta ArrowLoopin ollessa käynnissä tallentamatta sitä, POST /api/bwlimit -osoitteen kautta.',
   'new.change.interfaceZoom': '{size} kohdassa {look} suurentaa tai pienentää työpöytäsovelluksen. Myös Ctrl+Plus, Ctrl+Minus ja Ctrl+0 toimivat, samoin hiiren rulla, kun pidät Ctrl-näppäintä painettuna. Koko säilyy uudelleenkäynnistyksen jälkeen.',
+  'new.change.shadowCopy': 'Windowsin työpöytäsovellus kopioi tiedoston, jota toinen ohjelma pitää auki, varjokopiosta. Windows kysyy järjestelmänvalvojan oikeuksia kerran ajossa, joka niitä tarvitsee, ja {always} kohdassa {general} säästää kysymyksen.',
+  'new.change.previewFlip': 'Esikatselun rivin nuoli kääntää muutoksen toisin päin, joten toinen puoli voittaa. Kahdella painikkeella yksi puoli voittaa kaikilla riveillä.',
   'new.change.nextRunLeft': 'Töiden kortit näyttävät seuraavan ajon ja ajan siihen, myös puhelimessa.',
   'new.change.servedRelay': 'Instanssi, jonka muut tavoittavat ulkoa, voi olla ryhmänsä rele. Valitse {instance} {pairing}-kohdan relekortilta, niin muut siirtyvät siihen itse.',
   'new.change.fortressPairing': 'Kortti {fortress} on taas ruudussa {pairing}, sen ryhmän vieressä, jonka se ottaa mukaansa.',

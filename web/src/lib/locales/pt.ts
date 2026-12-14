@@ -2405,6 +2405,8 @@ const pt: Translations = {
   'new.change.armv7': 'A app para Android também se instala em telemóveis mais antigos com processador ARM de 32 bits.',
   'new.change.liveBwLimit': 'Outro programa pode alterar o limite de largura de banda enquanto o ArrowLoop está em execução, sem o guardar, através de POST /api/bwlimit.',
   'new.change.interfaceZoom': '{size} em {look} torna a aplicação de ambiente de trabalho maior ou mais pequena. Ctrl+Plus, Ctrl+Minus e Ctrl+0 também funcionam, tal como a roda do rato enquanto manténs Ctrl premido. O tamanho mantém-se depois de reiniciar.',
+  'new.change.shadowCopy': 'A aplicação de ambiente de trabalho para Windows copia de uma cópia sombra um ficheiro que outro programa mantém aberto. O Windows pede direitos de administrador uma vez na execução que precisa deles, e {always} em {general} evita a pergunta.',
+  'new.change.previewFlip': 'A seta numa linha da pré-visualização inverte essa alteração, e o outro lado ganha. Dois botões fazem um lado ganhar em todas as linhas.',
   'new.change.nextRunLeft': 'Os cartões das tarefas mostram a próxima execução e quanto tempo falta, também no telefone.',
   'new.change.servedRelay': 'Uma instância a que as outras chegam de fora pode ser o relay do seu grupo. Escolhe {instance} no cartão do relay em {pairing}, e as outras passam para ela sozinhas.',
   'new.change.fortressPairing': 'O cartão {fortress} está de volta ao mosaico {pairing}, junto ao grupo que leva consigo.',

@@ -79,6 +79,14 @@ export const RELEASES: Release[] = [
         text: 'new.change.interfaceZoom',
         names: { size: 'look.zoom', look: 'settings.look' },
       },
+      {
+        id: 'shadow-copy',
+        at: ['/settings/general'],
+        where: ['nav.settings', 'settings.general'],
+        text: 'new.change.shadowCopy',
+        names: { always: 'window.shadowAlways', general: 'settings.general' },
+      },
+      { id: 'preview-flip', where: JOBS, text: 'new.change.previewFlip' },
     ],
   },
   {

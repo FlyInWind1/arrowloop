@@ -2405,6 +2405,8 @@ const ro: Translations = {
   'new.change.armv7': 'Aplicația Android se instalează și pe telefoanele mai vechi cu procesor ARM pe 32 de biți.',
   'new.change.liveBwLimit': 'Un alt program poate schimba limita de lățime de bandă cât timp ArrowLoop rulează, fără să o salveze, prin POST /api/bwlimit.',
   'new.change.interfaceZoom': '{size} din {look} mărește sau micșorează aplicația desktop. Funcționează și Ctrl+Plus, Ctrl+Minus și Ctrl+0, la fel și rotița mouse-ului cât timp ții apăsat Ctrl. Dimensiunea rămâne și după o repornire.',
+  'new.change.shadowCopy': 'Aplicația desktop pentru Windows copiază dintr-o copie umbră un fișier pe care alt program îl ține deschis. Windows cere o dată drepturi de administrator în rularea care are nevoie de ele, iar {always} din {general} scutește întrebarea.',
+  'new.change.previewFlip': 'Săgeata dintr-un rând al previzualizării inversează acea modificare, așa că cealaltă parte câștigă. Două butoane fac o parte să câștige pe toate rândurile.',
   'new.change.nextRunLeft': 'Cardurile sarcinilor arată următoarea rulare și cât timp a mai rămas până la ea, și pe telefon.',
   'new.change.servedRelay': 'O instanță la care celelalte ajung din afară poate fi releul grupului ei. Alege {instance} pe cardul releului din {pairing}, iar celelalte trec singure la ea.',
   'new.change.fortressPairing': 'Cardul {fortress} este din nou pe dala {pairing}, lângă grupul pe care îl ia cu el.',

@@ -2405,6 +2405,8 @@ const lv: Translations = {
   'new.change.armv7': 'Android lietotni var instalēt arī vecākos tālruņos ar 32 bitu ARM procesoru.',
   'new.change.liveBwLimit': 'Cita programma var mainīt joslas platuma ierobežojumu, kamēr ArrowLoop darbojas, to nesaglabājot, izmantojot POST /api/bwlimit.',
   'new.change.interfaceZoom': '{size} sadaļā {look} palielina vai samazina darbvirsmas lietotni. Darbojas arī Ctrl+Plus, Ctrl+Minus un Ctrl+0, kā arī peles ritenītis, kamēr turi nospiestu Ctrl. Izmērs saglabājas arī pēc restartēšanas.',
+  'new.change.shadowCopy': 'Windows darbvirsmas lietotne kopē failu, ko cita programma tur atvērtu, no ēnu kopijas. Palaidienā, kurai tās vajag, Windows vienreiz prasa administratora tiesības, un {always} sadaļā {general} šo jautājumu ietaupa.',
+  'new.change.previewFlip': 'Bultiņa priekšskatījuma rindā apgriež šo izmaiņu, tāpēc uzvar otra puse. Divas pogas ļauj vienai pusei uzvarēt visās rindās.',
   'new.change.nextRunLeft': 'Uzdevumu kartītes rāda nākamo palaišanu un to, cik laika līdz tai atlicis, arī tālrunī.',
   'new.change.servedRelay': 'Instance, ko citi sasniedz no ārpuses, var būt savas grupas relejs. Izvēlies {instance} releja kartē sadaļā {pairing}, un pārējās pašas pārslēgsies uz to.',
   'new.change.fortressPairing': 'Kartīte {fortress} atkal ir flīzē {pairing}, blakus grupai, ko tā ņem līdzi.',

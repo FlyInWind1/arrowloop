@@ -2405,6 +2405,8 @@ const hu: Translations = {
   'new.change.armv7': 'Az Android-alkalmazás 32 bites ARM processzoros, régebbi telefonokra is telepíthető.',
   'new.change.liveBwLimit': 'Egy másik program mentés nélkül módosíthatja a sávszélesség-korlátot, amíg az ArrowLoop fut, a POST /api/bwlimit címen.',
   'new.change.interfaceZoom': 'A(z) {look} alatti {size} nagyobbra vagy kisebbre veszi az asztali alkalmazást. A Ctrl+Plus, a Ctrl+Minus és a Ctrl+0 is működik, és az egérgörgő is, amíg lenyomva tartod a Ctrl billentyűt. A méret újraindítás után is megmarad.',
+  'new.change.shadowCopy': 'A Windows asztali alkalmazás árnyékmásolatból másolja azt a fájlt, amelyet egy másik program nyitva tart. A Windows egyszer kér rendszergazdai jogot abban a futásban, amelynek kell, a(z) {general} alatti {always} pedig megspórolja a kérdést.',
+  'new.change.previewFlip': 'Az előnézet egy sorában a nyíl megfordítja a változást, így a másik oldal nyer. Két gomb az egyik oldalnak ad igazat minden sorban.',
   'new.change.nextRunLeft': 'A feladatkártyák mutatják a következő futást és azt, mennyi idő van még addig, a telefonon is.',
   'new.change.servedRelay': 'Egy példány, amelyet a többiek kívülről elérnek, lehet a csoportja relayje. Válaszd a {instance} lehetőséget a relay kártyáján a {pairing} oldalon, és a többiek maguktól átállnak rá.',
   'new.change.fortressPairing': 'A(z) {fortress} kártya ismét a(z) {pairing} csempén van, a csoport mellett, amelyet magával visz.',

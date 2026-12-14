@@ -2405,6 +2405,8 @@ const nl: Translations = {
   'new.change.armv7': 'De Android-app is ook te installeren op oudere telefoons met een 32-bit ARM-processor.',
   'new.change.liveBwLimit': 'Een ander programma kan de bandbreedtelimiet wijzigen terwijl ArrowLoop draait, zonder die op te slaan, via POST /api/bwlimit.',
   'new.change.interfaceZoom': '{size} onder {look} maakt de desktopapp groter of kleiner. Ctrl+Plus, Ctrl+Minus en Ctrl+0 werken ook, net als het muiswiel terwijl je Ctrl ingedrukt houdt. De grootte blijft na een herstart.',
+  'new.change.shadowCopy': 'De Windows-desktopapp kopieert een bestand dat een ander programma openhoudt uit een schaduwkopie. Windows vraagt één keer om beheerdersrechten in een run die ze nodig heeft, en {always} onder {general} bespaart die vraag.',
+  'new.change.previewFlip': 'De pijl in een rij van het voorbeeld draait die wijziging om, zodat de andere kant wint. Twee knoppen laten één kant winnen in alle rijen.',
   'new.change.nextRunLeft': 'De taakkaarten tonen de volgende run en hoe lang het nog duurt, ook op de telefoon.',
   'new.change.servedRelay': 'Een instantie die de andere van buitenaf bereiken, kan de relay voor haar groep zijn. Kies {instance} op de relaykaart bij {pairing}, en de andere schakelen er vanzelf naartoe.',
   'new.change.fortressPairing': 'De kaart {fortress} staat weer op de tegel {pairing}, vlak bij de groep die ze meeneemt.',

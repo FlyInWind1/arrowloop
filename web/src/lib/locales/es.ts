@@ -2405,6 +2405,8 @@ const es: Translations = {
   'new.change.armv7': 'La app de Android también se instala en teléfonos más antiguos con procesador ARM de 32 bits.',
   'new.change.liveBwLimit': 'Otro programa puede cambiar el límite de ancho de banda mientras ArrowLoop funciona, sin guardarlo, mediante POST /api/bwlimit.',
   'new.change.interfaceZoom': '{size} en {look} hace más grande o más pequeña la aplicación de escritorio. También funcionan Ctrl+Plus, Ctrl+Minus y Ctrl+0, y la rueda del ratón mientras mantienes pulsado Ctrl. El tamaño se mantiene tras reiniciar.',
+  'new.change.shadowCopy': 'La aplicación de escritorio de Windows copia desde una instantánea un archivo que otro programa tiene abierto. Windows pide permisos de administrador una vez en la ejecución que los necesita, y {always} en {general} evita la pregunta.',
+  'new.change.previewFlip': 'La flecha de una fila de la vista previa invierte ese cambio, así que gana el otro lado. Dos botones hacen ganar a un lado en todas las filas.',
   'new.change.nextRunLeft': 'Las tarjetas de las tareas muestran la próxima ejecución y cuánto falta, también en el móvil.',
   'new.change.servedRelay': 'Una instancia a la que las demás llegan desde fuera puede ser el repetidor de su grupo. Elige {instance} en la tarjeta del repetidor en {pairing} y las demás se pasarán a ella solas.',
   'new.change.fortressPairing': 'La tarjeta {fortress} vuelve a estar en el mosaico {pairing}, junto al grupo que se lleva.',

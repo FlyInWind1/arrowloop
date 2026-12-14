@@ -2405,6 +2405,8 @@ const et: Translations = {
   'new.change.armv7': 'Androidi rakenduse saab paigaldada ka vanematele telefonidele, millel on 32-bitine ARM-protsessor.',
   'new.change.liveBwLimit': 'Teine programm saab ArrowLoopi töö ajal ribalaiuse piirangut muuta seda salvestamata, kasutades POST /api/bwlimit.',
   'new.change.interfaceZoom': '{size} jaotises {look} muudab töölauarakenduse suuremaks või väiksemaks. Töötavad ka Ctrl+Plus, Ctrl+Minus ja Ctrl+0 ning hiireratas, kui hoiad Ctrl all. Suurus jääb alles ka pärast taaskäivitust.',
+  'new.change.shadowCopy': 'Windowsi töölauarakendus kopeerib faili, mida mõni teine programm avatuna hoiab, varikoopiast. Windows küsib administraatori õigusi üks kord käivitusel, mis neid vajab, ja {always} jaotises {general} jätab küsimuse ära.',
+  'new.change.previewFlip': 'Eelvaate rea nool pöörab selle muudatuse ümber, nii et võidab teine pool. Kaks nuppu lasevad ühel poolel kõigis ridades võita.',
   'new.change.nextRunLeft': 'Tööde kaardid näitavad järgmist käivitust ja seda, kui palju aega selleni jääb, ka telefonis.',
   'new.change.servedRelay': 'Eksemplar, milleni teised väljastpoolt jõuavad, võib olla oma rühma edastaja. Vali {pairing} all edastaja kaardil {instance} ja teised lähevad sellele ise üle.',
   'new.change.fortressPairing': 'Kaart {fortress} on jälle paanil {pairing}, kohe selle rühma juures, mille ta kaasa võtab.',

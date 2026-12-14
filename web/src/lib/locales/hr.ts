@@ -2405,6 +2405,8 @@ const hr: Translations = {
   'new.change.armv7': 'Android aplikacija može se instalirati i na starije telefone s 32-bitnim ARM procesorom.',
   'new.change.liveBwLimit': 'Drugi program može mijenjati ograničenje propusnosti dok ArrowLoop radi, bez spremanja, putem POST /api/bwlimit.',
   'new.change.interfaceZoom': '{size} u {look} povećava ili smanjuje desktop aplikaciju. Rade i Ctrl+Plus, Ctrl+Minus i Ctrl+0, a i kotačić miša dok držiš Ctrl. Veličina ostaje i nakon ponovnog pokretanja.',
+  'new.change.shadowCopy': 'Desktop aplikacija za Windows kopira datoteku koju drugi program drži otvorenom iz kopije u sjeni. Windows jednom traži administratorska prava u pokretanju kojem trebaju, a {always} u {general} štedi to pitanje.',
+  'new.change.previewFlip': 'Strelica u retku pregleda okreće tu promjenu, pa pobjeđuje druga strana. Dva gumba daju jednoj strani pobjedu u svim recima.',
   'new.change.nextRunLeft': 'Kartice poslova prikazuju sljedeće pokretanje i koliko je vremena preostalo do njega, i na telefonu.',
   'new.change.servedRelay': 'Instanca do koje ostale dolaze izvana može biti relej svoje grupe. Odaberi {instance} na kartici releja u {pairing} i ostale će same prijeći na nju.',
   'new.change.fortressPairing': 'Kartica {fortress} opet je na pločici {pairing}, uz skupinu koju vodi sa sobom.',

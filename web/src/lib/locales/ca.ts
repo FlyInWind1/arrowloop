@@ -2405,6 +2405,8 @@ const ca: Translations = {
   'new.change.armv7': 'L\'app d\'Android també s\'instal·la en telèfons més antics amb un processador ARM de 32 bits.',
   'new.change.liveBwLimit': 'Un altre programa pot canviar el límit d\'amplada de banda mentre ArrowLoop funciona, sense desar-lo, a través de POST /api/bwlimit.',
   'new.change.interfaceZoom': '{size} a {look} fa més gran o més petita l\'aplicació d\'escriptori. També funcionen Ctrl+Plus, Ctrl+Minus i Ctrl+0, i la roda del ratolí mentre mantens premut Ctrl. La mida es conserva després de reiniciar.',
+  'new.change.shadowCopy': 'L\'aplicació d\'escriptori de Windows copia d\'una còpia d\'ombra un fitxer que un altre programa té obert. Windows demana drets d\'administrador un cop en l\'execució que els necessita, i {always} a {general} estalvia la pregunta.',
+  'new.change.previewFlip': 'La fletxa d\'una fila de la previsualització gira aquell canvi, de manera que guanya l\'altre costat. Dos botons fan guanyar un costat a totes les files.',
   'new.change.nextRunLeft': 'Les targetes de les tasques mostren la propera execució i quant falta, també al mòbil.',
   'new.change.servedRelay': 'Una instància que les altres poden assolir des de fora pot ser el repetidor del seu grup. Tria {instance} a la targeta del repetidor a {pairing}, i les altres s\'hi passaran soles.',
   'new.change.fortressPairing': 'La targeta {fortress} torna a ser al mosaic {pairing}, al costat del grup que s’emporta.',

@@ -2405,6 +2405,8 @@ const fr: Translations = {
   'new.change.armv7': 'L\'app Android s\'installe aussi sur les téléphones plus anciens dotés d\'un processeur ARM 32 bits.',
   'new.change.liveBwLimit': 'Un autre programme peut modifier la limite de bande passante pendant qu\'ArrowLoop tourne, sans l\'enregistrer, via POST /api/bwlimit.',
   'new.change.interfaceZoom': '{size} dans {look} agrandit ou réduit l\'application de bureau. Ctrl+Plus, Ctrl+Minus et Ctrl+0 fonctionnent aussi, ainsi que la molette de la souris quand vous maintenez Ctrl enfoncée. La taille est conservée après un redémarrage.',
+  'new.change.shadowCopy': 'L\'application de bureau Windows copie depuis un cliché instantané un fichier qu\'un autre programme garde ouvert. Windows demande une fois les droits d\'administrateur dans l\'exécution qui en a besoin, et {always} dans {general} évite la question.',
+  'new.change.previewFlip': 'La flèche d\'une ligne de l\'aperçu inverse ce changement, et l\'autre côté l\'emporte. Deux boutons font gagner un côté sur toutes les lignes.',
   'new.change.nextRunLeft': 'Les cartes des tâches indiquent la prochaine exécution et le temps qui reste d\'ici là, aussi sur le téléphone.',
   'new.change.servedRelay': 'Une instance que les autres joignent depuis l\'extérieur peut servir de relais à son groupe. Choisissez {instance} sur la carte du relais dans {pairing}, et les autres passent dessus d\'elles-mêmes.',
   'new.change.fortressPairing': 'La carte {fortress} est de retour sur la tuile {pairing}, à côté du groupe qu’elle emmène.',

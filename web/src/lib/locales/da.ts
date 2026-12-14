@@ -2405,6 +2405,8 @@ const da: Translations = {
   'new.change.armv7': 'Android-appen kan også installeres på ældre telefoner med en 32-bit ARM-processor.',
   'new.change.liveBwLimit': 'Et andet program kan ændre båndbreddegrænsen, mens ArrowLoop kører, uden at gemme den, via POST /api/bwlimit.',
   'new.change.interfaceZoom': '{size} under {look} gør skrivebordsappen større eller mindre. Ctrl+Plus, Ctrl+Minus og Ctrl+0 virker også, ligesom musehjulet, mens du holder Ctrl nede. Størrelsen bliver ved efter en genstart.',
+  'new.change.shadowCopy': 'Windows-skrivebordsappen kopierer en fil, som et andet program holder åben, fra en skyggekopi. Windows spørger én gang om administratorrettigheder i en kørsel, der har brug for dem, og {always} under {general} sparer spørgsmålet.',
+  'new.change.previewFlip': 'Pilen i en række i forhåndsvisningen vender ændringen om, så den anden side vinder. To knapper lader én side vinde i alle rækker.',
   'new.change.nextRunLeft': 'Opgavekortene viser næste kørsel og hvor lang tid der er til den, også på telefonen.',
   'new.change.servedRelay': 'En instans, som de andre kan nå udefra, kan være videresender for sin gruppe. Vælg {instance} på videresenderkortet under {pairing}, så skifter de andre selv til den.',
   'new.change.fortressPairing': 'Kortet {fortress} er tilbage på feltet {pairing}, lige ved den gruppe, det tager med.',

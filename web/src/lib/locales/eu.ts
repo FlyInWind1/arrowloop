@@ -2405,6 +2405,8 @@ const eu: Translations = {
   'new.change.armv7': 'Android aplikazioa 32 biteko ARM prozesadorea duten telefono zaharragoetan ere instala daiteke.',
   'new.change.liveBwLimit': 'Beste programa batek banda-zabaleraren muga alda dezake ArrowLoop martxan dagoen bitartean, gorde gabe, POST /api/bwlimit bidez.',
   'new.change.interfaceZoom': '{look} ataleko {size} aukerak mahaigaineko aplikazioa handitzen edo txikitzen du. Ctrl+Plus, Ctrl+Minus eta Ctrl+0 ere badabiltza, baita saguaren gurpila ere Ctrl sakatuta duzun bitartean. Tamaina berrabiarazi ondoren ere mantentzen da.',
+  'new.change.shadowCopy': 'Windowseko mahaigaineko aplikazioak itzal-kopia batetik kopiatzen du beste programa batek irekita duen fitxategia. Windowsek behin eskatzen ditu administratzaile-baimenak behar dituen exekuzioan, eta {general} ataleko {always} aukerak galdera saihesten du.',
+  'new.change.previewFlip': 'Aurrebistako errenkada bateko geziak aldaketa hori iraultzen du, eta beste aldeak irabazten du. Bi botoik alde bati errenkada guztietan irabazarazten diote.',
   'new.change.nextRunLeft': 'Lanen txartelek hurrengo exekuzioa eta horretarako geratzen den denbora erakusten dute, telefonoan ere bai.',
   'new.change.servedRelay': 'Besteek kanpotik iristen duten instantzia bat bere taldearen bitartekaria izan daiteke. Aukeratu {instance} bitartekariaren txartelean, {pairing} atalean, eta besteak bere kabuz aldatuko dira hara.',
   'new.change.fortressPairing': '{fortress} txartela berriro {pairing} lauzan dago, berarekin daraman taldearen ondoan.',

@@ -2405,6 +2405,8 @@ const lt: Translations = {
   'new.change.armv7': 'Android programėlę galima įdiegti ir senesniuose telefonuose su 32 bitų ARM procesoriumi.',
   'new.change.liveBwLimit': 'Kita programa gali keisti pralaidumo ribą, kol veikia ArrowLoop, jos neišsaugodama, per POST /api/bwlimit.',
   'new.change.interfaceZoom': '{size} skiltyje {look} padidina arba sumažina darbalaukio programą. Veikia ir Ctrl+Plus, Ctrl+Minus bei Ctrl+0, taip pat pelės ratukas, kol laikai nuspaudęs Ctrl. Dydis išlieka ir po paleidimo iš naujo.',
+  'new.change.shadowCopy': 'Windows darbalaukio programa failą, kurį laiko atidarytą kita programa, kopijuoja iš šešėlinės kopijos. Vykdyme, kuriam jų reikia, Windows vieną kartą paprašo administratoriaus teisių, o {always} skiltyje {general} šio klausimo išvengia.',
+  'new.change.previewFlip': 'Rodyklė peržiūros eilutėje apverčia tą pakeitimą, todėl laimi kita pusė. Du mygtukai leidžia vienai pusei laimėti visose eilutėse.',
   'new.change.nextRunLeft': 'Užduočių kortelės rodo kitą vykdymą ir kiek laiko iki jo liko, ir telefone.',
   'new.change.servedRelay': 'Egzempliorius, kurį kiti pasiekia iš išorės, gali būti savo grupės relė. Pasirink {instance} relės kortelėje skiltyje {pairing}, ir kiti patys pereis prie jo.',
   'new.change.fortressPairing': 'Kortelė {fortress} vėl yra plytelėje {pairing}, šalia grupės, kurią pasiima su savimi.',

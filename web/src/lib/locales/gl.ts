@@ -2405,6 +2405,8 @@ const gl: Translations = {
   'new.change.armv7': 'A app de Android tamén se instala en teléfonos máis antigos cun procesador ARM de 32 bits.',
   'new.change.liveBwLimit': 'Outro programa pode cambiar o límite de largura de banda mentres ArrowLoop funciona, sen gardalo, a través de POST /api/bwlimit.',
   'new.change.interfaceZoom': '{size} en {look} fai máis grande ou máis pequena a aplicación de escritorio. Tamén funcionan Ctrl+Plus, Ctrl+Minus e Ctrl+0, e a roda do rato mentres mantés premido Ctrl. O tamaño mantense despois de reiniciar.',
+  'new.change.shadowCopy': 'A aplicación de escritorio de Windows copia dunha copia de sombra un ficheiro que outro programa ten aberto. Windows pide permisos de administrador unha vez na execución que os precisa, e {always} en {general} aforra a pregunta.',
+  'new.change.previewFlip': 'A frecha dunha fila da vista previa inverte ese cambio, así que gaña o outro lado. Dous botóns fan gañar un lado en todas as filas.',
   'new.change.nextRunLeft': 'As tarxetas das tarefas amosan a próxima execución e canto falta, tamén no móbil.',
   'new.change.servedRelay': 'Unha instancia á que as outras chegan desde fóra pode ser o relé do seu grupo. Escolle {instance} na tarxeta do relé en {pairing}, e as outras pasarán a ela soas.',
   'new.change.fortressPairing': 'A tarxeta {fortress} volve estar no mosaico {pairing}, xunto ao grupo que leva consigo.',
