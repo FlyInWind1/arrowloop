@@ -171,6 +171,16 @@ differs from the one the preview showed is left alone.
 An empty selection stays distinguishable from no selection at all, so leaving
 every row out does nothing rather than running everything.
 
+On a job that writes both ways, the arrow between the two sides is a button
+that turns the row around, so the other side wins for that file. A file new on
+one side then goes to that side's trash instead of being copied, an edit gets
+the other side's version copied back over it, a deleted file is copied back,
+and a rename is undone where it happened. A row turned into a removal or a
+restore says so in words under the file name. The two buttons beside **Run**
+let one side win on every row that is still included, and a row that already
+goes that way stays as it is. A conflict has no direction to turn and keeps its
+own answer. The phone app's preview has the same buttons.
+
 ## Making and editing jobs
 
 **Add a job** opens the form in a window, and **Edit** on a job's page does the

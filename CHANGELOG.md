@@ -10,6 +10,8 @@ The full notes for each release are in
 
 ## Unreleased
 
+- **A row in the preview can be turned around.** The arrow between the two sides turns a change the other way, so a new file goes to its side's trash, an edit gets the other version back, a deleted file comes back and a rename is undone. Two buttons let one side win on every included row, on the desktop and in the phone app.
+
 ## 3.3.4 - 2026-12-12
 
 ArrowLoop 3.3.4 shows on every job card when the job runs next and how long until then, sends a file to a paired device again when its upload broke off or the device was busy, and keeps a job owed when ArrowLoop closes during its run, as when Android ends a phone's wake-up. Its icon also shows in the taskbar on XFCE.
