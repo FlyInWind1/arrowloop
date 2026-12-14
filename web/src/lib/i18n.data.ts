@@ -535,9 +535,6 @@ export const en = {
 
   // Conflicts
   'conflict.title': 'Both sides changed this file',
-  'conflict.keepBoth': 'Keep both',
-  'conflict.keepLeft': 'Keep left',
-  'conflict.keepRight': 'Keep right',
   'conflict.keepBothHint':
     'The newer version keeps the plain name on both sides and the older one is preserved next to it. Nothing is lost.',
   'conflict.chosenHint':
@@ -3395,9 +3392,6 @@ export const de: Translations = {
   'lane.restored': 'zurückgeholt',
 
   'conflict.title': 'Beide Seiten haben diese Datei geändert',
-  'conflict.keepBoth': 'Beide behalten',
-  'conflict.keepLeft': 'Links behalten',
-  'conflict.keepRight': 'Rechts behalten',
   'conflict.keepBothHint':
     'Die neuere Fassung behält auf beiden Seiten den schlichten Namen, die ältere bleibt daneben erhalten. Es geht nichts verloren.',
   'conflict.chosenHint':

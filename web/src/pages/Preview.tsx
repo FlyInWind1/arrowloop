@@ -12,7 +12,6 @@ import { IconAction } from '../components/IconAction'
 import { IconTipButton } from '../lib/glimstone/IconTipButton'
 import { InfoBubble } from '../lib/glimstone/InfoBubble'
 import { SubCard } from '../lib/glimstone/SubCard'
-import { Selector } from '../components/Selector'
 import { actionName } from '../lib/actionName'
 import { actionLanes, arrowGlyph, markKey, type Lanes, type Mark } from '../lib/actionLanes'
 import { kindKey, moveWay } from '../lib/actionWay'
@@ -31,7 +30,7 @@ import {
 } from '../lib/api'
 import { placesOf } from '../lib/entryLabel'
 import type { Failure } from '../lib/failure'
-import { useReason, useT } from '../lib/i18n'
+import { useReason, useT, type TranslationKey } from '../lib/i18n'
 import { usePlaces } from '../lib/places'
 
 /** What the engine said, with the kind of failure where it named one. */
@@ -460,8 +459,8 @@ function LaneGrid({
 }
 
 /**
- * The two versions side by side, with the size and time that settle most
- * conflicts, and the choice of what to keep.
+ * A panel per side with the size and time that settle most conflicts and the
+ * button that keeps it, laid out like the conflicts page.
  */
 function Conflict({
   action,
@@ -477,28 +476,30 @@ function Conflict({
   const { t } = useT()
   const leftNewer =
     action.left && action.right ? new Date(action.left.mod) > new Date(action.right.mod) : false
+  const keep = (value: Resolution, label: string, labelKey: TranslationKey) => (
+    <Button
+      label={label}
+      labelKey={labelKey}
+      tone={resolution === value ? 'accent' : 'neutral'}
+      aria-pressed={resolution === value}
+      className="glim-btn-wrap self-end"
+      onClick={() => onResolve(value)}
+    />
+  )
 
   return (
-    <div className="ml-[2.6rem] mt-2 flex flex-col gap-3">
-      <div className="grid gap-2 @md:grid-cols-2">
-        <Version side={sides[0]} version={action.left} newer={leftNewer} />
-        <Version side={sides[1]} version={action.right} newer={!leftNewer && !!action.right} />
+    <div data-new="preview-conflict" className="ml-[2.6rem] mt-2 flex flex-col gap-3">
+      <div className="grid gap-3 @md:grid-cols-2">
+        {(['left', 'right'] as const).map((side, i) => (
+          <div key={side} className="flex flex-col justify-between gap-3 rounded-card bg-stone-surface2 p-4">
+            <Version side={sides[i]} version={action[side]} newer={side === 'left' ? leftNewer : !leftNewer && !!action.right} />
+            {keep(side, t('conflict.keepSide', { side: sides[i] }), side === 'left' ? 'conflict.answerLeft' : 'conflict.answerRight')}
+          </div>
+        ))}
       </div>
-      <div className="flex items-center gap-2">
-        <div className="min-w-0 flex-1">
-          <Selector<Resolution>
-            scale="small"
-            label={t('conflict.title')}
-            value={resolution}
-            onChange={onResolve}
-            options={[
-              { value: 'both', label: t('conflict.keepBoth') },
-              { value: 'left', label: t('conflict.keepLeft') },
-              { value: 'right', label: t('conflict.keepRight') },
-            ]}
-          />
-        </div>
+      <div className="flex flex-wrap items-center justify-end gap-2">
         <InfoBubble tip={resolution === 'both' ? t('conflict.keepBothHint') : t('conflict.chosenHint')} />
+        {keep('both', t('conflict.answerBoth'), 'conflict.answerBoth')}
       </div>
     </div>
   )

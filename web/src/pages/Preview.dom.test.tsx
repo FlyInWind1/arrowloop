@@ -179,8 +179,8 @@ describe('a conflict the job settles by itself', () => {
     planned = () => Promise.resolve(settled)
     try {
       render(<Preview job="docs" onDone={() => undefined} />)
-      const picked = await screen.findByRole('tab', { selected: true })
-      expect(picked.textContent).toBe('Keep right')
+      expect(await screen.findByRole('button', { name: 'Keep right', pressed: true })).toBeTruthy()
+      expect(screen.getByRole('button', { name: 'Keep left', pressed: false })).toBeTruthy()
     } finally {
       planned = () => Promise.resolve(plan)
     }
@@ -191,7 +191,7 @@ describe('a conflict the job settles by itself', () => {
     run.mockClear()
     try {
       render(<Preview job="docs" onDone={() => undefined} />)
-      fireEvent.click(await screen.findByRole('tab', { name: 'Keep both' }))
+      fireEvent.click(await screen.findByRole('button', { name: 'Keep both files' }))
       fireEvent.click(screen.getByRole('button', { name: /Run 1 of 1/ }))
       await waitFor(() => expect(run).toHaveBeenCalled())
       expect(run.mock.calls[0][2]).toEqual({ 'report.docx': 'both' })
