@@ -67,6 +67,16 @@
         "gvisor.dev/gvisor"
       ],
       "enabled": false
+    },
+    {
+      "description": "The rclone fork is built from its sftp-links branch; Renovate only follows the fork's master and would move the replace back onto it",
+      "matchManagers": [
+        "gomod"
+      ],
+      "matchPackageNames": [
+        "github.com/junkerderprovinz/rclone"
+      ],
+      "enabled": false
     }
   ]
 }
