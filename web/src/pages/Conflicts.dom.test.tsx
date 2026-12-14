@@ -61,15 +61,19 @@ describe('the conflicts list', () => {
     expect(screen.queryAllByText('song.mp3').length).toBeGreaterThan(0)
   })
 
-  it('says what went wrong and answers under each side with the place it keeps', () => {
+  it('says what went wrong and answers in one row below both sides, keeping both in the middle', () => {
     page([{ ...conflict('a.txt'), why: 'changedBoth' }])
     const a = card('a.txt')
     expect(within(a).getByText(/Both sides changed this file since the last sync/)).toBeTruthy()
-    expect(within(a).getAllByRole('button').map((b) => b.textContent?.trim())).toEqual([
+    const answers = within(a).getAllByRole('button')
+    expect(answers.map((b) => b.textContent?.trim())).toEqual([
       'Keep /home/me/Docs',
-      'Keep /srv/backup/Docs',
       'Keep both files',
+      'Keep /srv/backup/Docs',
     ])
+    const row = answers[0].parentElement
+    expect(answers.every((b) => b.parentElement === row)).toBe(true)
+    expect(row?.textContent).not.toContain('/home/me/Docs/a.txt')
     expect(within(a).getByText('The other version goes to the trash.')).toBeTruthy()
     expect(screen.queryAllByRole('checkbox')).toHaveLength(0)
   })

@@ -249,7 +249,8 @@ export function Conflicts({
 
 /**
  * One conflict, readable without opening anything: the file, which job found
- * it and why, and each side's version beside the button that keeps it.
+ * it and why, each side's version, and one row of answers below them with
+ * keeping both in the middle.
  */
 function ConflictCard({
   hue,
@@ -270,6 +271,19 @@ function ConflictCard({
   const { t } = useT()
   const { drives } = usePlaces()
   const newer = newerSide(c)
+  const sideLabel = (side: 'left' | 'right') => t(side === 'left' ? 'edit.left' : 'edit.right')
+  const places = { left: job && sideName(job.left, drives), right: job && sideName(job.right, drives) }
+  const keepSide = (side: 'left' | 'right', onLeft: boolean, place: string) => (
+    <Button
+      label={t('conflict.keepSide', { side: places[side] ?? sideLabel(side) })}
+      labelKey={onLeft ? 'conflict.answerLeft' : 'conflict.answerRight'}
+      tone={newer === side ? 'accent' : 'neutral'}
+      busy={busy}
+      disabled={!idle}
+      className={`glim-btn-wrap ${place}`}
+      onClick={() => onDecide(side)}
+    />
+  )
   return (
     <li>
       <Card hueIndex={hue}>
@@ -287,37 +301,27 @@ function ConflictCard({
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            {(['left', 'right'] as const).map((side) => {
-              const onLeft = side === 'left'
-              const label = t(onLeft ? 'edit.left' : 'edit.right')
-              const place = job ? sideName(job[side], drives) : undefined
-              return (
-                <div key={side} className="flex flex-col justify-between gap-4 rounded-card bg-stone-surface2 p-4">
-                  <SideHolds label={label} place={place} version={c[side]} newer={newer === side} />
-                  <Button
-                    label={t('conflict.keepSide', { side: place ?? label })}
-                    labelKey={onLeft ? 'conflict.answerLeft' : 'conflict.answerRight'}
-                    tone={newer === side ? 'accent' : 'neutral'}
-                    busy={busy}
-                    disabled={!idle}
-                    className="glim-btn-wrap self-start"
-                    onClick={() => onDecide(side)}
-                  />
-                </div>
-              )
-            })}
+            {(['left', 'right'] as const).map((side) => (
+              <div key={side} className="rounded-card bg-stone-surface2 p-4">
+                <SideHolds label={sideLabel(side)} place={places[side]} version={c[side]} newer={newer === side} />
+              </div>
+            ))}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-subline text-stone-textMuted">{t('conflict.otherToTrash')}</span>
-            <Button
-              label={t('conflict.answerBoth')}
-              labelKey="conflict.answerBoth"
-              busy={busy}
-              disabled={!idle}
-              className="glim-btn-wrap"
-              onClick={() => onDecide('both')}
-            />
+          <div className="flex flex-col gap-2">
+            <div className="grid gap-2 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
+              {keepSide('left', true, 'sm:justify-self-start')}
+              <Button
+                label={t('conflict.answerBoth')}
+                labelKey="conflict.answerBoth"
+                busy={busy}
+                disabled={!idle}
+                className="glim-btn-wrap sm:justify-self-center"
+                onClick={() => onDecide('both')}
+              />
+              {keepSide('right', false, 'sm:justify-self-end')}
+            </div>
+            <span className="text-center text-subline text-stone-textMuted">{t('conflict.otherToTrash')}</span>
           </div>
         </div>
       </Card>

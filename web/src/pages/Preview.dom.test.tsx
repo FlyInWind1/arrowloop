@@ -181,6 +181,10 @@ describe('a conflict the job settles by itself', () => {
       render(<Preview job="docs" onDone={() => undefined} />)
       expect(await screen.findByRole('button', { name: 'Keep right', pressed: true })).toBeTruthy()
       expect(screen.getByRole('button', { name: 'Keep left', pressed: false })).toBeTruthy()
+      const answers = ['Keep left', 'Keep both files', 'Keep right'].map((name) => screen.getByRole('button', { name }))
+      expect(screen.getByText(/\b6 B\b/).compareDocumentPosition(answers[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+      expect(answers[0].compareDocumentPosition(answers[1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+      expect(answers[1].compareDocumentPosition(answers[2]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     } finally {
       planned = () => Promise.resolve(plan)
     }

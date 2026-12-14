@@ -459,8 +459,8 @@ function LaneGrid({
 }
 
 /**
- * A panel per side with the size and time that settle most conflicts and the
- * button that keeps it, laid out like the conflicts page.
+ * A panel per side with the size and time that settle most conflicts, and the
+ * three answers below them, laid out like the conflicts page.
  */
 function Conflict({
   action,
@@ -476,13 +476,13 @@ function Conflict({
   const { t } = useT()
   const leftNewer =
     action.left && action.right ? new Date(action.left.mod) > new Date(action.right.mod) : false
-  const keep = (value: Resolution, label: string, labelKey: TranslationKey) => (
+  const keep = (value: Resolution, label: string, labelKey: TranslationKey, place: string) => (
     <Button
       label={label}
       labelKey={labelKey}
       tone={resolution === value ? 'accent' : 'neutral'}
       aria-pressed={resolution === value}
-      className="glim-btn-wrap self-end"
+      className={`glim-btn-wrap ${place}`}
       onClick={() => onResolve(value)}
     />
   )
@@ -491,15 +491,21 @@ function Conflict({
     <div data-new="preview-conflict" className="ml-[2.6rem] mt-2 flex flex-col gap-3">
       <div className="grid gap-3 @md:grid-cols-2">
         {(['left', 'right'] as const).map((side, i) => (
-          <div key={side} className="flex flex-col justify-between gap-3 rounded-card bg-stone-surface2 p-4">
+          <div key={side} className="rounded-card bg-stone-surface2 p-4">
             <Version side={sides[i]} version={action[side]} newer={side === 'left' ? leftNewer : !leftNewer && !!action.right} />
-            {keep(side, t('conflict.keepSide', { side: sides[i] }), side === 'left' ? 'conflict.answerLeft' : 'conflict.answerRight')}
           </div>
         ))}
       </div>
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        <InfoBubble tip={resolution === 'both' ? t('conflict.keepBothHint') : t('conflict.chosenHint')} />
-        {keep('both', t('conflict.answerBoth'), 'conflict.answerBoth')}
+      <div className="grid gap-2 @md:grid-cols-[1fr_auto_1fr] @md:items-center">
+        {keep('left', t('conflict.keepSide', { side: sides[0] }), 'conflict.answerLeft', '@md:justify-self-start')}
+        <span className="flex items-center gap-2 @md:relative @md:justify-self-center">
+          {keep('both', t('conflict.answerBoth'), 'conflict.answerBoth', 'flex-1')}
+          {/* Out of the flow, so the button itself takes the middle. */}
+          <span className="@md:absolute @md:start-full @md:ms-2">
+            <InfoBubble tip={resolution === 'both' ? t('conflict.keepBothHint') : t('conflict.chosenHint')} />
+          </span>
+        </span>
+        {keep('right', t('conflict.keepSide', { side: sides[1] }), 'conflict.answerRight', '@md:justify-self-end')}
       </div>
     </div>
   )
