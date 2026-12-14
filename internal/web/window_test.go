@@ -161,6 +161,36 @@ func TestTheTrayWordsAreKept(t *testing.T) {
 	}
 }
 
+func TestTheInterfaceSizeIsKeptOnAStep(t *testing.T) {
+	h := newHarness(t)
+	store := deskset.Open(filepath.Join(t.TempDir(), "arrowloop.json"))
+	srv := newServer(t, &web.Server{History: h.history, Runner: h.runner, Window: store})
+
+	var got struct {
+		Zoom float64 `json:"zoom"`
+	}
+	getJSON(t, srv, "/api/window", &got)
+	if got.Zoom != 1 {
+		t.Fatalf("a fresh desktop build answers a size of %v", got.Zoom)
+	}
+
+	resp, said := putJSON(t, srv, "/api/window/zoom", `{"zoom":1.3}`)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("setting the size: %s %s", resp.Status, said)
+	}
+	if store.Zoom() != 1.25 {
+		t.Errorf("the store keeps %v", store.Zoom())
+	}
+	getJSON(t, srv, "/api/window", &got)
+	if got.Zoom != 1.25 {
+		t.Errorf("the window settings answer a size of %v", got.Zoom)
+	}
+
+	if resp, _ := putJSON(t, srv, "/api/window/zoom", `{"zoom":"big"}`); resp.StatusCode != http.StatusBadRequest {
+		t.Errorf("a size that is no number answered %s", resp.Status)
+	}
+}
+
 func TestTheOpenButtonReachesTheShell(t *testing.T) {
 	h := newHarness(t)
 	store := deskset.Open(filepath.Join(t.TempDir(), "arrowloop.json"))

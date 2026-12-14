@@ -49,6 +49,10 @@ type windowView struct {
 	// UpdatesFromStore says the software centre keeps this copy current, as it
 	// does a Flatpak, so the app leaves updating to it.
 	UpdatesFromStore bool `json:"updatesFromStore"`
+
+	// Zoom is the size of the main window's interface. Only writeZoom changes
+	// it, so a settings page loaded before a Ctrl+Plus cannot undo it.
+	Zoom float64 `json:"zoom"`
 }
 
 func (s *Server) view() (windowView, error) {
@@ -61,6 +65,7 @@ func (s *Server) view() (windowView, error) {
 		StartWithSystem:    on,
 		CanStartWithSystem: autostart.Supported(),
 		UpdatesFromStore:   flatpak.ID() != "",
+		Zoom:               s.Window.Zoom(),
 	}, nil
 }
 
@@ -121,6 +126,23 @@ func (s *Server) writePaused(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.readWindow(w, r)
+}
+
+// writeZoom sets the size of the main window's interface, which the desktop
+// shell follows from the store.
+func (s *Server) writeZoom(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Zoom float64 `json:"zoom"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, fmt.Errorf("read the request: %w", err))
+		return
+	}
+	if err := s.Window.SetZoom(req.Zoom); err != nil {
+		writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]float64{"zoom": s.Window.Zoom()})
 }
 
 // writeWords takes the tray's lines in the language the interface shows.

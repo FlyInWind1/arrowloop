@@ -56,6 +56,8 @@ type shell struct {
 	// update is the version waiting for the next start that no main window
 	// has been told of yet.
 	update string
+	// zoomed is the interface size the main window was last given.
+	zoomed float64
 
 	// quitChosen is set when somebody quits from the menu or the close button,
 	// rather than the installer or the session ending the program.
@@ -117,6 +119,9 @@ func newShell(ctx context.Context, app *application.App, store *deskset.Store, i
 		})
 	})
 
+	if runtime.GOOS == "darwin" {
+		app.Menu.SetApplicationMenu(s.macMenu())
+	}
 	store.Watch(s.follow)
 	app.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) {
 		s.follow()
@@ -133,6 +138,7 @@ func newShell(ctx context.Context, app *application.App, store *deskset.Store, i
 // macOS keeps its own title bar and the traffic lights people expect, and so
 // does a Linux desktop whose window manager draws one regardless.
 func (s *shell) openMain() *application.WebviewWindow {
+	s.zoomed = s.store.Zoom()
 	w := s.app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:      "main",
 		Title:     "ArrowLoop",
@@ -140,6 +146,12 @@ func (s *shell) openMain() *application.WebviewWindow {
 		Height:    760,
 		URL:       pageURL("", s.lang, s.systemFrame),
 		Frameless: runtime.GOOS != "darwin" && !s.systemFrame,
+		Zoom:      s.zoomed,
+	})
+	// Wails applies the option to a frameless window only from 100 % up, and
+	// a reload may start the page at its own size again.
+	w.OnWindowEvent(events.Common.WindowRuntimeReady, func(*application.WindowEvent) {
+		application.InvokeSync(func() { setZoom(w, s.store.Zoom()) })
 	})
 	w.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) { s.closing(w, e) })
 	w.OnWindowEvent(events.Common.WindowClosing, s.closed)
@@ -419,6 +431,7 @@ func (s *shell) follow() {
 	if trayGone {
 		application.InvokeSync(s.closeActivity)
 	}
+	application.InvokeSync(s.followZoom)
 	s.live.show(set.Paused, words)
 
 	// A run already going is automatic work too, and pausing means it stops.

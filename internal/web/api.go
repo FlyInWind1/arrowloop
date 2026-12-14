@@ -303,6 +303,7 @@ func (s *Server) Handler() http.Handler {
 		mux.HandleFunc("PUT /api/window", s.writeWindow)
 		mux.HandleFunc("PUT /api/window/paused", s.writePaused)
 		mux.HandleFunc("PUT /api/window/words", s.writeWords)
+		mux.HandleFunc("PUT /api/window/zoom", s.writeZoom)
 	}
 	if s.OpenWindow != nil {
 		mux.HandleFunc("POST /api/window/open", s.openWindow)

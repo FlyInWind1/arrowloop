@@ -72,6 +72,13 @@ export const RELEASES: Release[] = [
         text: 'new.change.servedRelay',
         names: { instance: 'relay.instanceName', pairing: 'settings.pairing' },
       },
+      {
+        id: 'interface-zoom',
+        at: ['/settings/look'],
+        where: ['nav.settings', 'settings.look'],
+        text: 'new.change.interfaceZoom',
+        names: { size: 'look.zoom', look: 'settings.look' },
+      },
     ],
   },
   {
