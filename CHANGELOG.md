@@ -10,7 +10,7 @@ The full notes for each release are in
 
 ## Unreleased
 
-## 3.3.5 - 2026-12-14
+## 3.3.5 - 2026-12-15
 
 ArrowLoop 3.3.5 lets one of your instances be the relay for its group, shows in the preview what happens on each side and lets a row be turned around, and copies files another program holds open on Windows. The run log shows when each line happened, a run's progress shows as soon as the app opens during it, a refused sign-in renewal says why, the free relay goes by its name, the desktop window can be zoomed and TrueNAS lists ArrowLoop in its app catalog.
 
