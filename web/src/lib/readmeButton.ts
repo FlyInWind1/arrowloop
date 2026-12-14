@@ -15,7 +15,7 @@ export const README_TILES = {
   mos: "glim-tile-mos",
   zimaos: "glim-tile-zimaos",
   umbrel: "glim-tile-umbrel",
-  truenas: "al-tile-truenas",
+  truenas: "glim-tile-truenas",
   zip: "glim-tile-zip",
   github: "glim-tile-github",
   discord: "glim-tile-discord",

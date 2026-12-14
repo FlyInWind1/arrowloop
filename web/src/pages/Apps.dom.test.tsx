@@ -85,7 +85,7 @@ describe('the server installs', () => {
       href: 'https://apps.truenas.com/catalog/arrowloop_community/',
       words: 'TrueNASApp catalog',
     })
-    expect(screen.getByRole('link', { name: 'TrueNAS App catalog' }).closest('.al-tile-truenas')).not.toBeNull()
+    expect(screen.getByRole('link', { name: 'TrueNAS App catalog' }).closest('.glim-tile-truenas')).not.toBeNull()
   })
 })
 

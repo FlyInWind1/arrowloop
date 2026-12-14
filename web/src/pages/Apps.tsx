@@ -249,7 +249,7 @@ function ServerCard({ version }: { version: string }) {
           brand="truenas"
           parts={[{ name: t('apps.truenas'), sub: t('apps.truenasSub'), href: TRUENAS_CATALOG }]}
           mark={<BrandMark svg={TRUENAS_SVG} />}
-          markClass="al-truenas-mark"
+          markClass="glim-truenas-mark"
           onLinkClick={followExternal}
         />
         <ReadmeButton

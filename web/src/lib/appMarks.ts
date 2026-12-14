@@ -4,14 +4,14 @@
 //
 // Google Play's icon rather than its badge, whose artwork may not be altered.
 // Android, Docker, Unraid, Umbrel, Windows and Apple from Dashboard Icons
-// (Apache 2.0), Linux from Simple Icons (CC0), Flatpak's path from Simple Icons
-// too (the mark itself is CC BY 3.0, flatpak.org/press), MOS from the mos.svg
-// in mos-nas/mos-releases, ZimaOS from the zimaos-logo.svg of its web
-// interface, the ZIP and the manual's closed book from Font Awesome Free
-// (CC BY 4.0). Android, Docker, Windows, Flatpak, MOS, Umbrel and Unraid paint
-// from the --brand-* values in tokens.css; Apple, Linux and ZimaOS take the
-// tile's ink, since none has a colour of its own, and Linux keeps Tux's yellow
-// beak and feet.
+// (Apache 2.0), Linux and TrueNAS from Simple Icons (CC0), Flatpak's path from
+// Simple Icons too (the mark itself is CC BY 3.0, flatpak.org/press), MOS from
+// the mos.svg in mos-nas/mos-releases, ZimaOS from the zimaos-logo.svg of its
+// web interface, the ZIP and the manual's closed book from Font Awesome Free
+// (CC BY 4.0). Android, Docker, Windows, Flatpak, MOS, Umbrel, TrueNAS and
+// Unraid paint from the --brand-* values in tokens.css; Apple, Linux and ZimaOS
+// take the tile's ink, since none has a colour of its own, and Linux keeps
+// Tux's yellow beak and feet.
 // Under the pointer every part turns the tile's ink through --mark-ink, and the
 // beak and feet, which lie on the body, take the tile colour through --mark-cut
 // ("Brand tiles").
@@ -59,7 +59,6 @@ export const LINUX_SVG =
 export const FLATPAK_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 0c-.556 0-1.111.144-1.61.432l-7.603 4.39a3.217 3.217 0 0 0-1.61 2.788v8.78c0 1.151.612 2.212 1.61 2.788l7.603 4.39a3.217 3.217 0 0 0 3.22 0l7.603-4.39a3.217 3.217 0 0 0 1.61-2.788V7.61a3.217 3.217 0 0 0-1.61-2.788L13.61.432A3.218 3.218 0 0 0 12 0Zm0 2.358c.15 0 .299.039.431.115l7.604 4.39c.132.077.24.187.315.316L12 12v9.642a.863.863 0 0 1-.431-.116l-7.604-4.39a.866.866 0 0 1-.431-.746V7.61c0-.153.041-.302.116-.43L12 12Z" fill="currentColor"/></svg>';
 
-// TrueNAS's mark from Simple Icons (CC0), painted by .al-truenas-mark in index.css.
 export const TRUENAS_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M24 10.049v5.114l-10.949 6.324v-5.114L24 10.049zm-24 0v5.114l10.956 6.324v-5.114L0 10.049zm12.004-.605l-4.433 2.559 4.433 2.559 4.429-2.559-4.429-2.559zm10.952-1.207l-9.905-5.723v5.118l5.473 3.164 4.432-2.559zm-12-.605V2.513L1.044 8.236l4.432 2.555 5.48-3.159z" fill="currentColor"/></svg>';
 

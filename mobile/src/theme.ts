@@ -143,7 +143,6 @@ export const TILE = {
   docker: { color: "#1d63ed", ink: "#ffffff" },
   zip: { color: "#4d5562", ink: "#ffffff" },
   unraid: { color: "#f15a2c", ink: "#ffffff" },
-  // GlimStone has no TrueNAS tile, so it takes the blue of its mark, as the README button does.
   truenas: { color: "#0095d5", ink: "#ffffff" },
 };
 
