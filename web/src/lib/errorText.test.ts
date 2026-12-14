@@ -22,6 +22,11 @@ describe('what a failed call tells the reader', () => {
     expect(errorText(t, refused)).not.toContain('there is no file')
   })
 
+  it('says in the reader\'s language that Windows was refused the rights for always allow', () => {
+    const refused = new ApiError('administrator rights for a shadow copy were declined', 409, 'shadow-declined')
+    expect(errorText(t, refused)).toBe(de['window.shadowDeclined'])
+  })
+
   it('passes any other error on as the server wrote it', () => {
     expect(errorText(t, new ApiError('no remote called "home"', 404))).toBe('no remote called "home"')
   })

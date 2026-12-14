@@ -801,6 +801,7 @@ const sl: Translations = {
   'reason.removeDirFailed': 'Mape ni bilo mogoče odstraniti: {error}. Ostane na svojem mestu.',
   'reason.heldOpen': 'Drug program ima datoteko {side} odprto. ArrowLoop čaka, da se zapre.',
   'reason.heldOpenAdmin': 'Drug program ima datoteko {side} odprto. Kot storitev s skrbniškimi pravicami bi jo ArrowLoop kopiral iz senčne kopije.',
+  'reason.heldOpenDeclined': 'Drug program ima datoteko {side} odprto. Za ta zagon niso bile dodeljene skrbniške pravice, zato je ArrowLoop ni mogel kopirati iz senčne kopije.',
   'reason.snapshotFailed': 'Drug program ima datoteko {side} odprto, in ni bilo mogoče ustvariti senčne kopije, iz katere bi jo prebral: {error}.',
   'reason.unsupported': '{side} je {kind}, tega pa ta pogon ne prenaša.',
   'reason.cloudOnly': '{what} ni uspelo, ker je datoteka le ograda odjemalca v oblaku, ki je ni mogel prenesti: {error}. V odjemalcu v oblaku nastavite, da ostane na tej napravi. Naslednji tek bo poskusil znova.',
@@ -900,6 +901,9 @@ const sl: Translations = {
   'window.closeHint': 'X v kotu okna takrat samo skrije okno, tvoja opravila pa se nadaljujejo po urniku. Za izhod iz ArrowLoopa izberi „Izhod“ v meniju ikone. Privzeto izklopljeno, zato X zapre program, kot pričakuješ.',
   'window.minimise': 'Pomanjšaj v obvestilno območje',
   'window.minimiseHint': 'Pomanjšanje umakne okno iz opravilne vrstice in ga pusti čakati v obvestilnem območju. Dvoklik na ikono ali „Odpri“ v njenem meniju ga prikliče nazaj.',
+  'window.shadowAlways': 'Kopiraj odprte datoteke brez vprašanja',
+  'window.shadowAlwaysHint': 'ArrowLoop datoteko, ki jo ima drug program odprto, kopira iz senčne kopije, za to pa potrebuje skrbniške pravice. Brez tega stikala jih Windows zahteva enkrat v vsakem zagonu, ki naleti na tako datoteko. Windows enkrat vpraša tudi ob spremembi stikala.',
+  'window.shadowDeclined': 'ArrowLoop ni dobil skrbniških pravic, zato nastavitev ostane, kot je bila.',
 
   'tray.open': 'Odpri',
   'tray.syncNow': 'Vsili sinhronizacijo',

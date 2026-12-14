@@ -801,6 +801,7 @@ const lt: Translations = {
   'reason.removeDirFailed': 'Aplanko nepavyko pašalinti: {error}. Jis paliekamas savo vietoje.',
   'reason.heldOpen': 'Kita programa laiko failą atvertą ({side} pusė). ArrowLoop laukia, kol jis bus uždarytas.',
   'reason.heldOpenAdmin': 'Kita programa laiko failą atvertą ({side} pusė). Kaip tarnyba su administratoriaus teisėmis ArrowLoop jį nukopijuotų iš šešėlinės kopijos.',
+  'reason.heldOpenDeclined': 'Kita programa laiko failą atvertą ({side} pusė). Šiam vykdymui nebuvo suteiktos administratoriaus teisės, todėl ArrowLoop negalėjo jo nukopijuoti iš šešėlinės kopijos.',
   'reason.snapshotFailed': 'Kita programa laiko failą atvertą ({side} pusė), ir nepavyko sukurti šešėlinės kopijos, iš kurios jį būtų galima nuskaityti: {error}.',
   'reason.unsupported': 'Čia yra {kind} ({side} pusė), o šis variklis to neperkelia.',
   'reason.cloudOnly': '{what} nepavyko, nes failas tėra debesies kliento vietos rezervavimo ženklas, kurio klientas negalėjo atsisiųsti: {error}. Debesies kliente nustatykite, kad jis liktų šiame įrenginyje. Kitas paleidimas bandys dar kartą.',
@@ -900,6 +901,9 @@ const lt: Translations = {
   'window.closeHint': 'Lango kampe esantis X tada tik paslepia langą, o tavo užduotys toliau vyksta pagal savo tvarkaraštį. Norėdamas užverti ArrowLoop, piktogramos meniu pasirink „Baigti“. Numatytai išjungta, tad X užbaigia programą, kaip ir tikiesi.',
   'window.minimise': 'Sumažinti į pranešimų sritį',
   'window.minimiseHint': 'Sumažinus langas dingsta iš užduočių juostos ir laukia pranešimų srityje. Dukart spustelėjus piktogramą arba jos meniu pasirinkus „Atverti“, jis grįžta.',
+  'window.shadowAlways': 'Kopijuoti atvertus failus neklausiant',
+  'window.shadowAlwaysHint': 'ArrowLoop failą, kurį kita programa laiko atvertą, kopijuoja iš šešėlinės kopijos, o tam reikia administratoriaus teisių. Be šio jungiklio Windows jų paprašo vieną kartą kiekviename vykdyme, kuris aptinka tokį failą. Windows vieną kartą paklausia ir pakeitus jungiklį.',
+  'window.shadowDeclined': 'ArrowLoop negavo administratoriaus teisių, todėl nustatymas lieka koks buvo.',
 
   'tray.open': 'Atverti',
   'tray.syncNow': 'Priverstinai sinchronizuoti',

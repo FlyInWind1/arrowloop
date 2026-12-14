@@ -801,6 +801,7 @@ const pl: Translations = {
   'reason.removeDirFailed': 'Nie udało się usunąć folderu: {error}. Zostaje na miejscu.',
   'reason.heldOpen': 'Inny program trzyma plik otwarty (strona {side}). ArrowLoop czeka na jego zamknięcie.',
   'reason.heldOpenAdmin': 'Inny program trzyma plik otwarty (strona {side}). Jako usługa z uprawnieniami administratora ArrowLoop skopiowałby go z kopii w tle.',
+  'reason.heldOpenDeclined': 'Inny program trzyma plik otwarty (strona {side}). Dla tego przebiegu nie przyznano uprawnień administratora, więc ArrowLoop nie mógł skopiować go z kopii w tle.',
   'reason.snapshotFailed': 'Inny program trzyma plik otwarty (strona {side}), i nie udało się utworzyć kopii w tle, z której można by go odczytać: {error}.',
   'reason.unsupported': 'Tu jest {kind} (strona {side}), a tego ten silnik nie przenosi.',
   'reason.cloudOnly': '{what} nie powiodło się, bo plik jest tylko symbolem zastępczym klienta chmury, który nie zdołał go pobrać: {error}. Ustaw w kliencie chmury, by plik zostawał na tym urządzeniu. Następne uruchomienie spróbuje ponownie.',
@@ -900,6 +901,9 @@ const pl: Translations = {
   'window.closeHint': 'X w rogu okna wtedy tylko ukrywa okno, a twoje zadania działają dalej według harmonogramu. Aby zamknąć ArrowLoop, wybierz „Zakończ” w menu ikony. Domyślnie wyłączone, więc X zamyka program tak, jak się tego spodziewasz.',
   'window.minimise': 'Minimalizuj do obszaru powiadomień',
   'window.minimiseHint': 'Minimalizacja usuwa okno z paska zadań i zostawia je czekające w obszarze powiadomień. Dwukrotne kliknięcie ikony lub „Otwórz” w jej menu przywraca je.',
+  'window.shadowAlways': 'Kopiuj otwarte pliki bez pytania',
+  'window.shadowAlwaysHint': 'ArrowLoop kopiuje plik, który inny program trzyma otwarty, z kopii w tle, a do tego potrzebne są uprawnienia administratora. Bez tego przełącznika Windows prosi o nie raz w każdym przebiegu, który trafi na taki plik. Windows pyta raz także przy zmianie przełącznika.',
+  'window.shadowDeclined': 'ArrowLoop nie dostał uprawnień administratora, więc ustawienie zostaje bez zmian.',
 
   'tray.open': 'Otwórz',
   'tray.syncNow': 'Wymuś synchronizację',

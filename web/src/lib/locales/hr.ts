@@ -801,6 +801,7 @@ const hr: Translations = {
   'reason.removeDirFailed': 'Mapu nije bilo moguće ukloniti: {error}. Ostaje na svom mjestu.',
   'reason.heldOpen': 'Drugi program drži datoteku otvorenom {side}. ArrowLoop čeka da se zatvori.',
   'reason.heldOpenAdmin': 'Drugi program drži datoteku otvorenom {side}. Kao usluga s administratorskim pravima ArrowLoop bi je kopirao iz sjenovite kopije.',
+  'reason.heldOpenDeclined': 'Drugi program drži datoteku otvorenom {side}. Za ovo pokretanje nisu dana administratorska prava, pa ju ArrowLoop nije mogao kopirati iz sjenovite kopije.',
   'reason.snapshotFailed': 'Drugi program drži datoteku otvorenom {side}, a nije se mogla napraviti sjenovita kopija iz koje bi se čitala: {error}.',
   'reason.unsupported': '{side} se nalazi {kind}, a to ovaj pogon ne prenosi.',
   'reason.cloudOnly': '{what} nije uspjelo jer je datoteka samo rezervirano mjesto klijenta za oblak, koji je nije mogao preuzeti: {error}. U klijentu za oblak postavite da ostane na ovom uređaju. Sljedeće pokretanje pokušat će ponovno.',
@@ -900,6 +901,9 @@ const hr: Translations = {
   'window.closeHint': 'X u kutu prozora tada samo sakriva prozor, a tvoji zadaci nastavljaju po rasporedu. Za izlazak iz ArrowLoopa odaberi „Izlaz“ u izborniku ikone. Zadano isključeno, pa X zatvara program kako i očekuješ.',
   'window.minimise': 'Smanji u područje obavijesti',
   'window.minimiseHint': 'Smanjivanje izbacuje prozor iz trake sa zadacima i ostavlja ga da čeka u području obavijesti. Dvoklik na ikonu ili „Otvori“ u njezinu izborniku ga vraća.',
+  'window.shadowAlways': 'Kopiraj otvorene datoteke bez pitanja',
+  'window.shadowAlwaysHint': 'ArrowLoop kopira datoteku koju drugi program drži otvorenom iz sjenovite kopije, a za to su potrebna administratorska prava. Bez ovog prekidača Windows ih traži jednom u svakom pokretanju koje naiđe na takvu datoteku. Windows pita jednom i kad se prekidač promijeni.',
+  'window.shadowDeclined': 'ArrowLoop nije dobio administratorska prava, pa postavka ostaje kakva je bila.',
 
   'tray.open': 'Otvori',
   'tray.syncNow': 'Prisilna sinkronizacija',

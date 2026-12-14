@@ -238,6 +238,14 @@ export type WindowSettings = {
   /** Whether the software centre keeps this copy current, as it does a Flatpak.
    *  The app then never replaces itself, and autoUpdate has nothing to do. */
   updatesFromStore: boolean
+
+  /** Whether files another program holds open are copied without asking
+   *  Windows for administrator rights in each run. Changing it asks once. */
+  shadowAlways: boolean
+
+  /** Whether this copy offers shadowAlways, which only the Windows app
+   *  installed for all users does. */
+  canShadowAlways: boolean
 }
 
 /** Where the desktop app's own update stands; UpdateStatus in internal/web/window.go. */

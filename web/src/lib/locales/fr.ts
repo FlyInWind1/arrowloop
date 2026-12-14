@@ -801,6 +801,7 @@ const fr: Translations = {
   'reason.removeDirFailed': 'Le dossier n\'a pas pu être supprimé : {error}. Il reste en place.',
   'reason.heldOpen': 'Un autre programme tient le fichier ouvert à {side}. ArrowLoop attend qu\'il soit fermé.',
   'reason.heldOpenAdmin': 'Un autre programme tient le fichier ouvert à {side}. En tant que service avec des droits d\'administrateur, ArrowLoop le copierait depuis un cliché instantané.',
+  'reason.heldOpenDeclined': 'Un autre programme tient le fichier ouvert à {side}. Les droits d\'administrateur n\'ont pas été accordés pour cette exécution, donc ArrowLoop n\'a pas pu le copier depuis un cliché instantané.',
   'reason.snapshotFailed': 'Un autre programme tient le fichier ouvert à {side}, et aucun cliché instantané n\'a pu être pris pour le lire : {error}.',
   'reason.unsupported': 'À {side} se trouve {kind}, que ce moteur n\'emporte pas.',
   'reason.cloudOnly': '{what} a échoué, car le fichier n\'est qu\'un espace réservé d\'un client cloud qui n\'a pas pu le télécharger : {error}. Gardez-le toujours sur cet appareil dans le client cloud. La prochaine exécution réessaiera.',
@@ -900,6 +901,9 @@ const fr: Translations = {
   'window.closeHint': 'La croix dans le coin de la fenêtre ne fait alors que masquer la fenêtre, et tes tâches continuent selon leur planning. Pour quitter ArrowLoop, choisis « Quitter » dans le menu de l\'icône. Désactivé par défaut, la croix ferme donc le programme comme tu t\'y attends.',
   'window.minimise': 'Réduire dans la zone de notification',
   'window.minimiseHint': 'Réduire sort la fenêtre de la barre des tâches et la laisse attendre dans la zone de notification. Un double-clic sur l\'icône, ou « Ouvrir » dans son menu, la ramène.',
+  'window.shadowAlways': 'Copier les fichiers ouverts sans demander',
+  'window.shadowAlwaysHint': 'ArrowLoop copie depuis un cliché instantané les fichiers qu\'un autre programme tient ouverts, ce qui demande des droits d\'administrateur. Sans cet interrupteur, Windows les demande une fois dans chaque exécution qui rencontre un tel fichier. Windows demande aussi une fois quand l\'interrupteur change.',
+  'window.shadowDeclined': 'ArrowLoop n\'a pas obtenu de droits d\'administrateur, le réglage reste donc tel quel.',
 
   'tray.open': 'Ouvrir',
   'tray.syncNow': 'Forcer la synchronisation',

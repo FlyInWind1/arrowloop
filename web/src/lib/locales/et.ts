@@ -801,6 +801,7 @@ const et: Translations = {
   'reason.removeDirFailed': 'Kausta ei õnnestunud eemaldada: {error}. See jääb alles.',
   'reason.heldOpen': 'Teine programm hoiab faili lahti ({side} pool). ArrowLoop ootab, kuni see suletakse.',
   'reason.heldOpenAdmin': 'Teine programm hoiab faili lahti ({side} pool). Teenusena administraatori õigustega kopeeriks ArrowLoop selle varikoopiast.',
+  'reason.heldOpenDeclined': 'Teine programm hoiab faili lahti ({side} pool). Selleks käivituseks ei antud administraatori õigusi, seega ei saanud ArrowLoop seda varikoopiast kopeerida.',
   'reason.snapshotFailed': 'Teine programm hoiab faili lahti ({side} pool), ja varikoopiat, millest seda lugeda, ei õnnestunud teha: {error}.',
   'reason.unsupported': 'Siin on {kind} ({side} pool), mida see mootor kaasa ei võta.',
   'reason.cloudOnly': '{what} ebaõnnestus, sest fail on vaid pilvekliendi kohatäide, mida klient ei suutnud alla laadida: {error}. Määrake pilvekliendis, et fail jääks sellesse seadmesse. Järgmine käivitus proovib uuesti.',
@@ -900,6 +901,9 @@ const et: Translations = {
   'window.closeHint': 'Akna nurgas olev X peidab siis ainult akna ja sinu tööd jätkuvad oma ajakava järgi. ArrowLoopi sulgemiseks vali ikooni menüüst „Välju“. Vaikimisi väljas, nii et X lõpetab programmi nagu ootad.',
   'window.minimise': 'Minimeeri teavitusalasse',
   'window.minimiseHint': 'Minimeerimine viib akna tegumiribalt ära ja jätab selle ootama teavitusalasse. Topeltklõps ikoonil või „Ava“ selle menüüs toob selle tagasi.',
+  'window.shadowAlways': 'Kopeeri avatud failid küsimata',
+  'window.shadowAlwaysHint': 'ArrowLoop kopeerib faili, mida teine programm lahti hoiab, varikoopiast ja selleks on vaja administraatori õigusi. Ilma selle lülitita küsib Windows neid üks kord igal käivitusel, mis sellise faili leiab. Windows küsib üks kord ka siis, kui lülitit muudetakse.',
+  'window.shadowDeclined': 'ArrowLoop ei saanud administraatori õigusi, seega jääb seade endiseks.',
 
   'tray.open': 'Ava',
   'tray.syncNow': 'Sunni sünkroonimine',

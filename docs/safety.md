@@ -153,8 +153,17 @@ being postponed. A shadow copy is a frozen view of the whole volume that Windows
 keeps beside the live one. ArrowLoop takes one per volume and run, only once a held
 file turns up, and removes it when the run ends, since it takes space on that
 volume. The record is settled against the shadow copy, so a file that went on
-changing is copied again by the next run. Without those rights the reason given
-for the skip says so.
+changing is copied again by the next run.
+
+The desktop app runs without those rights. When a run first meets a held file,
+Windows asks once whether ArrowLoop may have them, and a small helper with
+administrator rights takes the shadow copy and later removes it. The app reads
+the file from the copy itself, so the helper does nothing else. A no leaves
+those files for the next run, with that as the reason, and the run does not ask
+again. **Copy open files without asking** under Settings, General, sets up a
+scheduled task that starts the helper without the question. Switching it on or
+off asks Windows once. Only the copy installed for all users offers it, because
+the task runs that program as the system account.
 
 What travels is the file as it was at that moment, which for a database is only
 as consistent as the database keeps its own file; a `before` command that dumps

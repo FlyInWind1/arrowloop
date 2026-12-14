@@ -801,6 +801,7 @@ const id: Translations = {
   'reason.removeDirFailed': 'Folder ini tidak dapat dibuang: {error}. Folder ini tetap di tempatnya.',
   'reason.heldOpen': 'Program lain menahan berkas ini tetap terbuka di sisi {side}. ArrowLoop menunggu sampai berkas ini ditutup.',
   'reason.heldOpenAdmin': 'Program lain menahan berkas ini tetap terbuka di sisi {side}. Sebagai layanan dengan hak administrator, ArrowLoop akan menyalinnya dari salinan bayangan.',
+  'reason.heldOpenDeclined': 'Program lain menahan berkas ini tetap terbuka di sisi {side}. Hak administrator tidak diberikan untuk proses ini, jadi ArrowLoop tidak dapat menyalinnya dari salinan bayangan.',
   'reason.snapshotFailed': 'Program lain menahan berkas ini tetap terbuka di sisi {side}, dan tidak ada salinan bayangan yang bisa dibuat untuk membacanya: {error}.',
   'reason.unsupported': 'Di sisi {side} ada {kind}, yang tidak dibawa oleh mesin ini.',
   'reason.cloudOnly': '{what} gagal karena berkas ini hanya placeholder dari klien cloud yang tidak dapat mengunduhnya: {error}. Simpan berkas ini di perangkat ini lewat klien cloud. Jalannya berikutnya akan mencoba lagi.',
@@ -900,6 +901,9 @@ const id: Translations = {
   'window.closeHint': 'Tombol X di sudut jendela lalu hanya menyembunyikan jendela, dan tugasmu tetap berjalan sesuai jadwalnya. Untuk menutup ArrowLoop, pilih "Keluar" di menu ikon. Mati secara bawaan, jadi X menutup programnya seperti yang kamu harapkan.',
   'window.minimise': 'Minimalkan ke area notifikasi',
   'window.minimiseHint': 'Meminimalkan mengeluarkan jendela dari bilah tugas dan membiarkannya menunggu di area notifikasi. Klik ganda pada ikon, atau "Buka" di menunya, membawanya kembali.',
+  'window.shadowAlways': 'Salin berkas yang terbuka tanpa bertanya',
+  'window.shadowAlwaysHint': 'ArrowLoop menyalin berkas yang ditahan terbuka oleh program lain dari salinan bayangan, dan itu butuh hak administrator. Tanpa sakelar ini, Windows memintanya sekali di setiap proses yang menemukan berkas seperti itu. Windows juga bertanya sekali saat sakelar diubah.',
+  'window.shadowDeclined': 'ArrowLoop tidak mendapat hak administrator, jadi pengaturan tetap seperti semula.',
 
   'tray.open': 'Buka',
   'tray.syncNow': 'Paksa penyegerakan',

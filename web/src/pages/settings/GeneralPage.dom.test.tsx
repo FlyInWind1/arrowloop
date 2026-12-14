@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { WindowSettings } from '../../lib/api'
@@ -28,6 +28,8 @@ const windowSettings: WindowSettings = {
   canStartWithSystem: true,
   autoUpdate: false,
   updatesFromStore: false,
+  shadowAlways: false,
+  canShadowAlways: false,
 }
 
 describe('the General tile', () => {
@@ -37,6 +39,17 @@ describe('the General tile', () => {
     expect(screen.getByRole('switch', { name: 'Start with the system' })).toBeTruthy()
     expect(screen.queryByRole('switch', { name: 'Update automatically' })).toBeNull()
     expect(screen.queryByText('Updates come through your software centre')).toBeNull()
+  })
+
+  it('offers always allow for open files only where the app has it', () => {
+    render(<GeneralPage window={windowSettings} onWindow={() => {}} />)
+    expect(screen.queryByRole('switch', { name: 'Copy open files without asking' })).toBeNull()
+    cleanup()
+
+    const onWindow = vi.fn()
+    render(<GeneralPage window={{ ...windowSettings, canShadowAlways: true }} onWindow={onWindow} />)
+    fireEvent.click(screen.getByRole('switch', { name: 'Copy open files without asking' }))
+    expect(onWindow).toHaveBeenCalledWith({ ...windowSettings, canShadowAlways: true, shadowAlways: true })
   })
 
   it('shows no key of its own, since the settings backup carries it', () => {

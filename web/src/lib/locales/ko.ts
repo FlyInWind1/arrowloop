@@ -801,6 +801,7 @@ const ko: Translations = {
   'reason.removeDirFailed': '폴더를 지우지 못했습니다: {error}. 그대로 둡니다.',
   'reason.heldOpen': '{side}에서 다른 프로그램이 이 파일을 열어 두고 있습니다. 닫힐 때까지 ArrowLoop가 기다립니다.',
   'reason.heldOpenAdmin': '{side}에서 다른 프로그램이 이 파일을 열어 두고 있습니다. 관리자 권한의 서비스로 실행되는 ArrowLoop라면 섀도 복사본에서 복사합니다.',
+  'reason.heldOpenDeclined': '{side}에서 다른 프로그램이 이 파일을 열어 두고 있습니다. 이번 실행에서 관리자 권한을 받지 못해 ArrowLoop가 섀도 복사본에서 복사하지 못했습니다.',
   'reason.snapshotFailed': '{side}에서 다른 프로그램이 이 파일을 열어 두고 있고, 읽어 올 섀도 복사본도 만들 수 없었습니다: {error}.',
   'reason.unsupported': '{side}에 있는 {kind}은(는) 이 엔진이 옮기지 않습니다.',
   'reason.cloudOnly': '이 파일은 클라우드 클라이언트의 자리 표시자일 뿐이며 클라이언트가 내려받지 못해서 {what}에 실패했습니다: {error}. 클라우드 클라이언트에서 이 기기에 항상 보관하도록 설정하세요. 다음 실행에서 다시 시도합니다.',
@@ -900,6 +901,9 @@ const ko: Translations = {
   'window.closeHint': '창 모서리의 닫기 단추(X)는 이제 창만 숨기고, 작업은 예정대로 계속 실행됩니다. ArrowLoop을 종료하려면 아이콘 메뉴에서 "종료"를 선택하세요. 기본은 꺼짐이므로 X를 누르면 예상대로 프로그램이 종료됩니다.',
   'window.minimise': '최소화하면 알림 영역으로',
   'window.minimiseHint': '최소화하면 창이 작업 표시줄에서 사라지고 알림 영역에서 대기합니다. 아이콘을 두 번 클릭하거나 메뉴에서 "열기"를 선택하면 다시 불러옵니다.',
+  'window.shadowAlways': '열린 파일을 묻지 않고 복사',
+  'window.shadowAlwaysHint': 'ArrowLoop는 다른 프로그램이 열어 둔 파일을 섀도 복사본에서 복사하며, 여기에는 관리자 권한이 필요합니다. 이 스위치가 꺼져 있으면 Windows가 그런 파일을 만나는 실행마다 한 번씩 권한을 요청합니다. 스위치를 바꿀 때도 Windows가 한 번 묻습니다.',
+  'window.shadowDeclined': 'ArrowLoop가 관리자 권한을 받지 못해 설정이 그대로 유지됩니다.',
 
   'tray.open': '열기',
   'tray.syncNow': '강제 동기화',

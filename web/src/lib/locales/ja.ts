@@ -801,6 +801,7 @@ const ja: Translations = {
   'reason.removeDirFailed': 'フォルダーを削除できませんでした：{error}。そのまま残します。',
   'reason.heldOpen': '{side}側で別のプログラムがこのファイルを開いたままにしています。ArrowLoopは閉じられるまで待ちます。',
   'reason.heldOpenAdmin': '{side}側で別のプログラムがこのファイルを開いたままにしています。管理者権限のサービスとして動くArrowLoopなら、シャドウコピーからコピーできます。',
+  'reason.heldOpenDeclined': '{side}側で別のプログラムがこのファイルを開いたままにしています。この実行では管理者権限が与えられなかったため、ArrowLoopはシャドウコピーからコピーできませんでした。',
   'reason.snapshotFailed': '{side}側で別のプログラムがこのファイルを開いたままにしており、読み取るためのシャドウコピーも作成できませんでした：{error}。',
   'reason.unsupported': '{side}側にある{kind}は、このエンジンでは運べません。',
   'reason.cloudOnly': 'このファイルはクラウドクライアントのプレースホルダーで、クライアントがダウンロードできなかったため、{what}に失敗しました：{error}。クライアントでこのデバイスに常に保持する設定にしてください。次回の実行で再試行します。',
@@ -900,6 +901,9 @@ const ja: Translations = {
   'window.closeHint': 'ウィンドウ右上の閉じるボタン(X)はウィンドウを隠すだけになり、ジョブは予定どおり動き続けます。ArrowLoopを終了するには、アイコンのメニューから「終了」を選んでください。既定では切ってあるので、Xを押すと期待どおりプログラムが終了します。',
   'window.minimise': '最小化すると通知領域へ',
   'window.minimiseHint': '最小化するとウィンドウはタスクバーから消え、通知領域で待機します。アイコンをダブルクリックするか、メニューの「開く」を選ぶと元に戻ります。',
+  'window.shadowAlways': '開いているファイルを確認なしでコピー',
+  'window.shadowAlwaysHint': 'ArrowLoopは、別のプログラムが開いたままにしているファイルをシャドウコピーからコピーします。これには管理者権限が必要です。このスイッチがオフのときは、そうしたファイルに出会った実行ごとにWindowsが一度だけ権限を求めます。スイッチを切り替えるときにもWindowsが一度確認します。',
+  'window.shadowDeclined': 'ArrowLoopに管理者権限が与えられなかったため、設定は元のままです。',
 
   'tray.open': '開く',
   'tray.syncNow': '強制同期',

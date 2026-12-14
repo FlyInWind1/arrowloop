@@ -64,6 +64,10 @@ type Server struct {
 	// routes unregistered, which tells the interface there is no window.
 	Window *deskset.Store
 
+	// Shadow is the Windows desktop app's "always allow" setting for shadow
+	// copies; nil leaves it out.
+	Shadow ShadowSwitch
+
 	// OpenWindow brings the main window forward. Only the desktop shell sets
 	// it, for the small window at the tray icon.
 	OpenWindow func()

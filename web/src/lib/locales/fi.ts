@@ -801,6 +801,7 @@ const fi: Translations = {
   'reason.removeDirFailed': 'Kansiota ei voitu poistaa: {error}. Se jää paikalleen.',
   'reason.heldOpen': 'Toinen ohjelma pitää tiedostoa auki ({side} puoli). ArrowLoop odottaa, että se suljetaan.',
   'reason.heldOpenAdmin': 'Toinen ohjelma pitää tiedostoa auki ({side} puoli). Palveluna järjestelmänvalvojan oikeuksin ArrowLoop kopioisi sen varjokopiosta.',
+  'reason.heldOpenDeclined': 'Toinen ohjelma pitää tiedostoa auki ({side} puoli). Tälle ajolle ei annettu järjestelmänvalvojan oikeuksia, joten ArrowLoop ei voinut kopioida sitä varjokopiosta.',
   'reason.snapshotFailed': 'Toinen ohjelma pitää tiedostoa auki ({side} puoli), eikä varjokopiota, josta sen voisi lukea, saatu tehtyä: {error}.',
   'reason.unsupported': 'Täällä on {kind} ({side} puoli), jota tämä moottori ei kuljeta.',
   'reason.cloudOnly': '{what} epäonnistui, koska tiedosto on vain pilvipalvelun sovelluksen paikkamerkki, jota sovellus ei saanut ladattua: {error}. Aseta se pilvisovelluksessa pysymään tällä laitteella. Seuraava ajo yrittää uudelleen.',
@@ -900,6 +901,9 @@ const fi: Translations = {
   'window.closeHint': 'Ikkunan kulmassa oleva X piilottaa silloin vain ikkunan, ja työsi jatkuvat aikataulujensa mukaan. Lopeta ArrowLoop valitsemalla kuvakkeen valikosta ”Lopeta”. Oletuksena pois, jolloin X sulkee ohjelman odotetusti.',
   'window.minimise': 'Pienennä ilmoitusalueelle',
   'window.minimiseHint': 'Pienentäminen vie ikkunan pois tehtäväpalkista ja jättää sen odottamaan ilmoitusalueelle. Kuvakkeen kaksoisnapsautus tai sen valikon ”Avaa” tuo sen takaisin.',
+  'window.shadowAlways': 'Kopioi avoimet tiedostot kysymättä',
+  'window.shadowAlwaysHint': 'ArrowLoop kopioi tiedoston, jota toinen ohjelma pitää auki, varjokopiosta, ja siihen tarvitaan järjestelmänvalvojan oikeudet. Ilman tätä kytkintä Windows pyytää niitä kerran jokaisella ajolla, joka kohtaa tällaisen tiedoston. Windows kysyy kerran myös silloin, kun kytkintä muutetaan.',
+  'window.shadowDeclined': 'ArrowLoop ei saanut järjestelmänvalvojan oikeuksia, joten asetus pysyy ennallaan.',
 
   'tray.open': 'Avaa',
   'tray.syncNow': 'Pakota synkronointi',

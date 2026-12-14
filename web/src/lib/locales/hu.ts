@@ -801,6 +801,7 @@ const hu: Translations = {
   'reason.removeDirFailed': 'A mappát nem sikerült eltávolítani: {error}. Ott marad, ahol van.',
   'reason.heldOpen': 'Egy másik program nyitva tartja a fájlt a {side} oldalon. Az ArrowLoop megvárja, amíg bezárul.',
   'reason.heldOpenAdmin': 'Egy másik program nyitva tartja a fájlt a {side} oldalon. Rendszergazdai jogokkal, szolgáltatásként futva az ArrowLoop árnyékmásolatból másolná.',
+  'reason.heldOpenDeclined': 'Egy másik program nyitva tartja a fájlt a {side} oldalon. Ehhez a futáshoz nem kapott rendszergazdai jogokat, ezért az ArrowLoop nem tudta árnyékmásolatból másolni.',
   'reason.snapshotFailed': 'Egy másik program nyitva tartja a fájlt a {side} oldalon, és nem sikerült árnyékmásolatot készíteni, amelyből olvasni lehetne: {error}.',
   'reason.unsupported': 'A {side} oldalon {kind} van, amit ez a motor nem visz tovább.',
   'reason.cloudOnly': '{what} nem sikerült, mert a fájl csak egy felhőkliens helyőrzője, amelyet a kliens nem tudott letölteni: {error}. A felhőkliensben állítsa be, hogy maradjon ezen az eszközön. A következő futás újra megpróbálja.',
@@ -900,6 +901,9 @@ const hu: Translations = {
   'window.closeHint': 'Az ablak sarkában lévő X ekkor csak elrejti az ablakot, a feladataid pedig a saját ütemezésük szerint futnak tovább. Az ArrowLoop bezárásához válaszd a „Kilépés” parancsot az ikon menüjében. Alapból ki, így az X a várt módon zárja be a programot.',
   'window.minimise': 'Kicsinyítés az értesítési területre',
   'window.minimiseHint': 'A kicsinyítés kiveszi az ablakot a tálcáról, és az értesítési területen várakoztatja. Dupla kattintás az ikonra vagy a menüjében a „Megnyitás” visszahozza.',
+  'window.shadowAlways': 'Nyitott fájlok másolása kérdés nélkül',
+  'window.shadowAlwaysHint': 'Az ArrowLoop árnyékmásolatból másolja azt a fájlt, amelyet egy másik program nyitva tart, és ehhez rendszergazdai jogok kellenek. E kapcsoló nélkül a Windows minden olyan futásban egyszer kéri őket, amely ilyen fájlra talál. A kapcsoló módosításakor is egyszer kérdez a Windows.',
+  'window.shadowDeclined': 'Az ArrowLoop nem kapott rendszergazdai jogokat, így a beállítás marad, ahogy volt.',
 
   'tray.open': 'Megnyitás',
   'tray.syncNow': 'Szinkronizálás kényszerítése',

@@ -801,6 +801,7 @@ const sv: Translations = {
   'reason.removeDirFailed': 'Mappen gick inte att ta bort: {error}. Den lämnas kvar.',
   'reason.heldOpen': 'Ett annat program håller filen öppen på {side} sida. ArrowLoop väntar tills den stängs.',
   'reason.heldOpenAdmin': 'Ett annat program håller filen öppen på {side} sida. Som tjänst med administratörsrättigheter skulle ArrowLoop kopiera den från en skuggkopia.',
+  'reason.heldOpenDeclined': 'Ett annat program håller filen öppen på {side} sida. Inga administratörsrättigheter gavs för den här körningen, så ArrowLoop kunde inte kopiera den från en skuggkopia.',
   'reason.snapshotFailed': 'Ett annat program håller filen öppen på {side} sida, och ingen skuggkopia kunde tas att läsa den från: {error}.',
   'reason.unsupported': 'På {side} sida ligger {kind}, som den här motorn inte tar med.',
   'reason.cloudOnly': '{what} misslyckades eftersom filen bara är en platshållare från en molnklient som inte kunde hämta den: {error}. Ställ in att den alltid ska finnas på den här enheten i molnklienten. Nästa körning försöker igen.',
@@ -900,6 +901,9 @@ const sv: Translations = {
   'window.closeHint': 'Krysset i fönstrets hörn döljer då bara fönstret, och dina jobb fortsätter enligt schemat. För att avsluta ArrowLoop väljer du ”Avsluta” i ikonens meny. Av från början, så krysset avslutar programmet som du förväntar dig.',
   'window.minimise': 'Minimera till meddelandefältet',
   'window.minimiseHint': 'Minimering tar bort fönstret från aktivitetsfältet och låter det vänta i meddelandefältet. Ett dubbelklick på ikonen, eller ”Öppna” i dess meny, tar tillbaka det.',
+  'window.shadowAlways': 'Kopiera öppna filer utan att fråga',
+  'window.shadowAlwaysHint': 'ArrowLoop kopierar en fil som ett annat program håller öppen från en skuggkopia, och det kräver administratörsrättigheter. Utan den här brytaren ber Windows om dem en gång i varje körning som stöter på en sådan fil. Windows frågar också en gång när brytaren ändras.',
+  'window.shadowDeclined': 'ArrowLoop fick inga administratörsrättigheter, så inställningen förblir som den var.',
 
   'tray.open': 'Öppna',
   'tray.syncNow': 'Tvinga synkronisering',

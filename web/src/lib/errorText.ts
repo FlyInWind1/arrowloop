@@ -19,5 +19,6 @@ export function errorText(t: Translate, e: unknown): string {
   if (code === 'group-side-share') return t('job.sideShare', values)
   if (code === 'group-side-private') return t('job.sidePrivate', values)
   if (code === 'group-commands') return t('job.commandsFixed', values)
+  if (code === 'shadow-declined') return t('window.shadowDeclined')
   return (e as Error).message
 }

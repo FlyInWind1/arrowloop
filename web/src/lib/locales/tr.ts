@@ -801,6 +801,7 @@ const tr: Translations = {
   'reason.removeDirFailed': 'Klasör kaldırılamadı: {error}. Olduğu gibi bırakıldı.',
   'reason.heldOpen': '{side} tarafta başka bir program dosyayı açık tutuyor. ArrowLoop kapanmasını bekliyor.',
   'reason.heldOpenAdmin': '{side} tarafta başka bir program dosyayı açık tutuyor. Yönetici haklarıyla hizmet olarak çalışan ArrowLoop onu bir gölge kopyadan kopyalardı.',
+  'reason.heldOpenDeclined': '{side} tarafta başka bir program dosyayı açık tutuyor. Bu çalıştırma için yönetici hakları verilmedi, bu yüzden ArrowLoop onu gölge kopyadan kopyalayamadı.',
   'reason.snapshotFailed': '{side} tarafta başka bir program dosyayı açık tutuyor ve okunabilecek bir gölge kopya alınamadı: {error}.',
   'reason.unsupported': '{side} tarafta {kind} var ve bu motor bunu taşımıyor.',
   'reason.cloudOnly': '{what} başarısız oldu, çünkü dosya yalnızca bir bulut istemcisinin yer tutucusu ve istemci onu indiremedi: {error}. Bulut istemcisinde dosyayı bu cihazda tutacak şekilde ayarla. Sonraki çalışma yeniden deneyecek.',
@@ -900,6 +901,9 @@ const tr: Translations = {
   'window.closeHint': 'Pencerenin köşesindeki X artık yalnızca pencereyi gizler, işlerin ise zamanlamasına göre çalışmaya devam eder. ArrowLoop\'u kapatmak için simgenin menüsünden "Çıkış"ı seç. Varsayılan olarak kapalı, bu yüzden X programı beklediğin gibi kapatır.',
   'window.minimise': 'Bildirim alanına küçült',
   'window.minimiseHint': 'Küçültmek pencereyi görev çubuğundan çıkarır ve bildirim alanında beklemeye bırakır. Simgeye çift tıklamak ya da menüsündeki "Aç" onu geri getirir.',
+  'window.shadowAlways': 'Açık dosyaları sormadan kopyala',
+  'window.shadowAlwaysHint': 'ArrowLoop başka bir programın açık tuttuğu dosyayı bir gölge kopyadan kopyalar ve bunun için yönetici hakları gerekir. Bu anahtar kapalıyken Windows böyle bir dosyayla karşılaşan her çalıştırmada bunları bir kez ister. Anahtar değiştirildiğinde de Windows bir kez sorar.',
+  'window.shadowDeclined': 'ArrowLoop yönetici hakları alamadı, bu yüzden ayar olduğu gibi kalıyor.',
 
   'tray.open': 'Aç',
   'tray.syncNow': 'Eşitlemeyi zorla',

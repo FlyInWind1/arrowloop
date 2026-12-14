@@ -84,6 +84,20 @@ func (t updateTask) openToSignedIn() (bool, error) {
 // withTask calls f with the registered task, on a thread of its own with COM
 // set up for it.
 func withTask(name string, f func(task *ole.IDispatch) error) error {
+	return withScheduler(func(root *ole.IDispatch) error {
+		got, err := oleutil.CallMethod(root, "GetTask", name)
+		if err != nil {
+			return taskError("find", err)
+		}
+		task := got.ToIDispatch()
+		defer task.Release()
+		return f(task)
+	})
+}
+
+// withScheduler calls f with the Task Scheduler's root folder, on a thread of
+// its own with COM set up for it.
+func withScheduler(f func(root *ole.IDispatch) error) error {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	if err := ole.CoInitializeEx(0, ole.COINIT_MULTITHREADED); err == nil {
@@ -114,13 +128,7 @@ func withTask(name string, f func(task *ole.IDispatch) error) error {
 	}
 	root := folder.ToIDispatch()
 	defer root.Release()
-	got, err := oleutil.CallMethod(root, "GetTask", name)
-	if err != nil {
-		return taskError("find", err)
-	}
-	task := got.ToIDispatch()
-	defer task.Release()
-	return f(task)
+	return f(root)
 }
 
 // taskError says what could not be done with the update task, and marks a

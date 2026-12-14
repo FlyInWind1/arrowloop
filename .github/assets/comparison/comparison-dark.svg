@@ -127,7 +127,7 @@
   <use href="#unknown" x="720.62" y="389"/>
   <use href="#yes" x="760.69" y="389"/>
   <text transform="translate(10 427.4)" font-size="15" fill="#ffffff">Copies files another program holds open</text>
-  <use href="#partly-on" x="360.03" y="423"/>
+  <use href="#yes-on" x="360.03" y="423"/>
   <use href="#yes" x="400.1" y="423"/>
   <use href="#yes" x="440.16" y="423"/>
   <use href="#no" x="480.23" y="423"/>

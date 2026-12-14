@@ -91,6 +91,20 @@ func TestWithoutAdministratorRightsTheReasonSaysWhatWouldCopyIt(t *testing.T) {
 	}
 }
 
+func TestWhenTheRightsWereDeclinedTheReasonSaysSo(t *testing.T) {
+	j := newLockJob(t)
+	writeTo(t, j.left, "notes.txt", "an edit made while the document is open")
+	defer lockFile(t, filepath.Join(j.left, "notes.txt"))()
+
+	res := runWith(t, j, frozen{err: shadow.ErrDeclined})
+	if len(res.Skipped) != 1 || res.Skipped[0].Reason.Code != "heldOpenDeclined" {
+		t.Fatalf("skipped %+v, want the file postponed as heldOpenDeclined", res.Skipped)
+	}
+	if side := res.Skipped[0].Reason.Vars["side"]; side != "left" {
+		t.Errorf("the reason names the %q side, want left", side)
+	}
+}
+
 func TestAFailedSnapshotIsReportedWithItsError(t *testing.T) {
 	j := newLockJob(t)
 	writeTo(t, j.left, "notes.txt", "an edit made while the document is open")

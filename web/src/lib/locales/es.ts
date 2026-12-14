@@ -801,6 +801,7 @@ const es: Translations = {
   'reason.removeDirFailed': 'No se pudo quitar la carpeta: {error}. Se queda donde está.',
   'reason.heldOpen': 'Otro programa tiene el archivo abierto a la {side}. ArrowLoop espera a que se cierre.',
   'reason.heldOpenAdmin': 'Otro programa tiene el archivo abierto a la {side}. Como servicio con derechos de administrador, ArrowLoop lo copiaría desde una instantánea de volumen.',
+  'reason.heldOpenDeclined': 'Otro programa tiene el archivo abierto a la {side}. No se concedieron derechos de administrador para esta ejecución, así que ArrowLoop no pudo copiarlo desde una instantánea de volumen.',
   'reason.snapshotFailed': 'Otro programa tiene el archivo abierto a la {side}, y no se pudo crear una instantánea de volumen desde la que leerlo: {error}.',
   'reason.unsupported': 'A la {side} hay {kind}, que este motor no se lleva.',
   'reason.cloudOnly': '{what} ha fallado porque el archivo es solo un marcador de un cliente de nube que no pudo descargarlo: {error}. Mantenlo en este dispositivo desde el cliente de nube. La siguiente ejecución lo volverá a intentar.',
@@ -900,6 +901,9 @@ const es: Translations = {
   'window.closeHint': 'La X de la esquina de la ventana entonces solo oculta la ventana, y tus tareas siguen su horario con normalidad. Para cerrar ArrowLoop, elige «Salir» en el menú del icono. Desactivado por omisión, así que la X cierra el programa como esperarías.',
   'window.minimise': 'Minimizar al área de notificación',
   'window.minimiseHint': 'Minimizar saca la ventana de la barra de tareas y la deja esperando en el área de notificación. Un doble clic en el icono, o «Abrir» en su menú, la trae de vuelta.',
+  'window.shadowAlways': 'Copiar archivos abiertos sin preguntar',
+  'window.shadowAlwaysHint': 'ArrowLoop copia desde una instantánea de volumen los archivos que otro programa tiene abiertos, y eso necesita derechos de administrador. Sin este interruptor, Windows los pide una vez en cada ejecución que encuentra uno. Windows también pregunta una vez al cambiar el interruptor.',
+  'window.shadowDeclined': 'ArrowLoop no recibió derechos de administrador, así que el ajuste queda como estaba.',
 
   'tray.open': 'Abrir',
   'tray.syncNow': 'Forzar sincronización',

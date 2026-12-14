@@ -68,6 +68,8 @@ func copyHeldOpen(ctx context.Context, ends Ends, rec recorder, act plan.Action,
 	case errors.Is(err, errNoSnapshot):
 	case errors.Is(err, shadow.ErrNeedsAdmin):
 		why = plan.Because("heldOpenAdmin", "side", act.Src.String())
+	case errors.Is(err, shadow.ErrDeclined):
+		why = plan.Because("heldOpenDeclined", "side", act.Src.String())
 	default:
 		why = plan.Because("snapshotFailed", "side", act.Src.String(), "error", err.Error())
 	}

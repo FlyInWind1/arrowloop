@@ -801,6 +801,7 @@ const pt: Translations = {
   'reason.removeDirFailed': 'Não foi possível remover a pasta: {error}. Fica onde está.',
   'reason.heldOpen': 'Outro programa mantém o ficheiro aberto à {side}. O ArrowLoop espera que seja fechado.',
   'reason.heldOpenAdmin': 'Outro programa mantém o ficheiro aberto à {side}. Como serviço com direitos de administrador, o ArrowLoop copiá-lo-ia a partir de uma cópia sombra.',
+  'reason.heldOpenDeclined': 'Outro programa mantém o ficheiro aberto à {side}. Não foram concedidos direitos de administrador para esta execução, por isso o ArrowLoop não o pôde copiar a partir de uma cópia sombra.',
   'reason.snapshotFailed': 'Outro programa mantém o ficheiro aberto à {side}, e não foi possível criar uma cópia sombra a partir da qual o ler: {error}.',
   'reason.unsupported': 'À {side} existe {kind}, que este motor não leva.',
   'reason.cloudOnly': '{what} falhou porque o ficheiro é só um marcador de um cliente da nuvem que não o conseguiu transferir: {error}. Mantenha-o sempre neste dispositivo no cliente da nuvem. A execução seguinte volta a tentar.',
@@ -900,6 +901,9 @@ const pt: Translations = {
   'window.closeHint': 'O X no canto da janela passa a esconder apenas a janela, e as tuas tarefas continuam conforme previsto. Para fechar o ArrowLoop, escolhe «Sair» no menu do ícone. Desligado por omissão, por isso o X fecha o programa como esperarias.',
   'window.minimise': 'Minimizar para a área de notificação',
   'window.minimiseHint': 'Minimizar tira a janela da barra de tarefas e deixa-a à espera na área de notificação. Um duplo clique no ícone, ou «Abrir» no seu menu, traz-a de volta.',
+  'window.shadowAlways': 'Copiar ficheiros abertos sem perguntar',
+  'window.shadowAlwaysHint': 'O ArrowLoop copia a partir de uma cópia sombra os ficheiros que outro programa mantém abertos, e isso precisa de direitos de administrador. Sem este interruptor, o Windows pede-os uma vez em cada execução que encontra um ficheiro assim. O Windows também pergunta uma vez quando o interruptor muda.',
+  'window.shadowDeclined': 'O ArrowLoop não obteve direitos de administrador, por isso a definição fica como estava.',
 
   'tray.open': 'Abrir',
   'tray.syncNow': 'Forçar sincronização',

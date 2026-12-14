@@ -801,6 +801,7 @@ const zh: Translations = {
   'reason.removeDirFailed': '文件夹无法移除：{error}。先把它留在原处。',
   'reason.heldOpen': '{side}有另一个程序开着这个文件。ArrowLoop正在等它关闭。',
   'reason.heldOpenAdmin': '{side}有另一个程序开着这个文件。以管理员权限作为服务运行时，ArrowLoop会从卷影副本复制它。',
+  'reason.heldOpenDeclined': '{side}有另一个程序开着这个文件。本次运行未获得管理员权限，因此ArrowLoop无法从卷影副本复制它。',
   'reason.snapshotFailed': '{side}有另一个程序开着这个文件，而且无法创建卷影副本来读取它：{error}。',
   'reason.unsupported': '{side}有一个{kind}，这个引擎不带它走。',
   'reason.cloudOnly': '该文件只是云客户端的占位符，客户端未能下载它，因此{what}失败：{error}。请在云客户端中将其设为始终保留在此设备上。下一次运行会再试。',
@@ -900,6 +901,9 @@ const zh: Translations = {
   'window.closeHint': '这样窗口角上的关闭按钮就只会隐藏窗口，你的任务仍按计划继续运行。要退出 ArrowLoop，在图标菜单里选择「退出」。默认关闭，所以关闭按钮会像预期那样直接退出程序。',
   'window.minimise': '最小化到通知区域',
   'window.minimiseHint': '最小化会把窗口从任务栏移开，留在通知区域等待。双击图标，或在它的菜单里选择「打开」，可以把它找回来。',
+  'window.shadowAlways': '无需询问即可复制已打开的文件',
+  'window.shadowAlwaysHint': 'ArrowLoop会从卷影副本复制被其他程序开着的文件，这需要管理员权限。不开这个开关时，每次运行遇到这样的文件，Windows都会询问一次。切换这个开关时，Windows也会询问一次。',
+  'window.shadowDeclined': 'ArrowLoop未获得管理员权限，因此设置保持不变。',
 
   'tray.open': '打开',
   'tray.syncNow': '强制同步',

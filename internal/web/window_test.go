@@ -12,6 +12,7 @@ import (
 
 	"github.com/junkerderprovinz/arrowloop/internal/autostart"
 	"github.com/junkerderprovinz/arrowloop/internal/deskset"
+	"github.com/junkerderprovinz/arrowloop/internal/shadow"
 	"github.com/junkerderprovinz/arrowloop/internal/web"
 )
 
@@ -388,5 +389,81 @@ func TestADesktopAnswersEveryWindowCallThePageMakes(t *testing.T) {
 		if resp.StatusCode == http.StatusNotFound || resp.StatusCode == http.StatusMethodNotAllowed {
 			t.Errorf("the page calls %s %s, which a desktop build answers with %s %s", method, path, resp.Status, said)
 		}
+	}
+}
+
+// fakeShadowSwitch plays the desktop app's "always allow" setting, which on
+// Windows asks for administrator rights to change.
+type fakeShadowSwitch struct {
+	on      bool
+	set     []bool
+	decline bool
+}
+
+func (f *fakeShadowSwitch) Enabled() (bool, error) { return f.on, nil }
+
+func (f *fakeShadowSwitch) Set(on bool) error {
+	f.set = append(f.set, on)
+	if f.decline {
+		return shadow.ErrDeclined
+	}
+	f.on = on
+	return nil
+}
+
+func TestAlwaysAllowIsShownWhereTheAppOffersIt(t *testing.T) {
+	h := newHarness(t)
+	store := deskset.Open(filepath.Join(t.TempDir(), "arrowloop.json"))
+	var view struct {
+		ShadowAlways    bool `json:"shadowAlways"`
+		CanShadowAlways bool `json:"canShadowAlways"`
+	}
+
+	getJSON(t, newServer(t, &web.Server{History: h.history, Runner: h.runner, Window: store}), "/api/window", &view)
+	if view.CanShadowAlways {
+		t.Error("offers always allow where the app has no such setting")
+	}
+
+	getJSON(t, newServer(t, &web.Server{History: h.history, Runner: h.runner, Window: store, Shadow: &fakeShadowSwitch{on: true}}), "/api/window", &view)
+	if !view.CanShadowAlways || !view.ShadowAlways {
+		t.Errorf("got %+v, want the setting offered and on", view)
+	}
+}
+
+func TestAlwaysAllowChangesOnlyWhenThePageChangesIt(t *testing.T) {
+	h := newHarness(t)
+	store := deskset.Open(filepath.Join(t.TempDir(), "arrowloop.json"))
+	sw := &fakeShadowSwitch{}
+	srv := newServer(t, &web.Server{History: h.history, Runner: h.runner, Window: store, Shadow: sw})
+
+	// A page that does not know the setting leaves it alone, since a change
+	// asks Windows for administrator rights.
+	putJSON(t, srv, "/api/window", `{"tray":true}`)
+	putJSON(t, srv, "/api/window", `{"tray":true,"shadowAlways":false}`)
+	if len(sw.set) != 0 {
+		t.Errorf("changed the setting to %v with nobody asking", sw.set)
+	}
+
+	if resp, said := putJSON(t, srv, "/api/window", `{"tray":true,"shadowAlways":true}`); resp.StatusCode != http.StatusOK {
+		t.Fatalf("switching on: %s %s", resp.Status, said)
+	}
+	if len(sw.set) != 1 || !sw.set[0] {
+		t.Errorf("changed the setting to %v, want on once", sw.set)
+	}
+}
+
+func TestADeclinedAlwaysAllowIsAnsweredWithACode(t *testing.T) {
+	h := newHarness(t)
+	store := deskset.Open(filepath.Join(t.TempDir(), "arrowloop.json"))
+	srv := newServer(t, &web.Server{History: h.history, Runner: h.runner, Window: store, Shadow: &fakeShadowSwitch{decline: true}})
+
+	resp, said := putJSON(t, srv, "/api/window", `{"tray":true,"closeToTray":true,"shadowAlways":true}`)
+	if resp.StatusCode != http.StatusConflict || !regexp.MustCompile(`"code":\s*"shadow-declined"`).MatchString(said) {
+		t.Errorf("answered %s %s, want a conflict with the code shadow-declined", resp.Status, said)
+	}
+	var got deskset.Settings
+	getJSON(t, srv, "/api/window", &got)
+	if got.CloseToTray {
+		t.Error("kept the other settings of a save that was refused")
 	}
 }

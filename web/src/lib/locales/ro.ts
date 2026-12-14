@@ -801,6 +801,7 @@ const ro: Translations = {
   'reason.removeDirFailed': 'Dosarul nu a putut fi eliminat: {error}. Rămâne pe loc.',
   'reason.heldOpen': 'Un alt program ține fișierul deschis în {side}. ArrowLoop așteaptă să fie închis.',
   'reason.heldOpenAdmin': 'Un alt program ține fișierul deschis în {side}. Ca serviciu, cu drepturi de administrator, ArrowLoop l-ar copia dintr-o copie umbră.',
+  'reason.heldOpenDeclined': 'Un alt program ține fișierul deschis în {side}. Pentru această rulare nu s-au acordat drepturi de administrator, așa că ArrowLoop nu l-a putut copia dintr-o copie umbră.',
   'reason.snapshotFailed': 'Un alt program ține fișierul deschis în {side}, și nu s-a putut crea o copie umbră din care să fie citit: {error}.',
   'reason.unsupported': 'În {side} se află {kind}, iar acest motor nu duce așa ceva mai departe.',
   'reason.cloudOnly': '{what} a eșuat, deoarece fișierul este doar un substituent al unui client cloud, care nu l-a putut descărca: {error}. Setați în clientul cloud să rămână pe acest dispozitiv. Rularea următoare va încerca din nou.',
@@ -900,6 +901,9 @@ const ro: Translations = {
   'window.closeHint': 'X-ul din colțul ferestrei ascunde atunci doar fereastra, iar sarcinile tale continuă conform programării lor. Pentru a închide ArrowLoop, alege „Ieșire” din meniul pictogramei. Dezactivat implicit, deci X-ul închide programul așa cum te aștepți.',
   'window.minimise': 'Minimizează în zona de notificare',
   'window.minimiseHint': 'Minimizarea scoate fereastra din bara de activități și o lasă să aștepte în zona de notificare. Un dublu clic pe pictogramă sau „Deschide” din meniul ei o aduce înapoi.',
+  'window.shadowAlways': 'Copiază fișierele deschise fără să întrebe',
+  'window.shadowAlwaysHint': 'ArrowLoop copiază dintr-o copie umbră fișierul pe care alt program îl ține deschis, iar pentru asta are nevoie de drepturi de administrator. Fără acest comutator, Windows le cere o dată în fiecare rulare care dă de un astfel de fișier. Windows întreabă o dată și când se schimbă comutatorul.',
+  'window.shadowDeclined': 'ArrowLoop nu a primit drepturi de administrator, așa că setarea rămâne cum era.',
 
   'tray.open': 'Deschide',
   'tray.syncNow': 'Forțează sincronizarea',

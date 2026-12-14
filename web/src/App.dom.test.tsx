@@ -18,6 +18,8 @@ const settled: WindowSettings = {
   canStartWithSystem: false,
   autoUpdate: false,
   updatesFromStore: false,
+  shadowAlways: false,
+  canShadowAlways: false,
 }
 const saveWindow = vi.fn((_next: WindowSettings) => Promise.resolve(settled))
 const trashAll = vi.fn(() => Promise.resolve({ sides: [] as TrashSide[] }))

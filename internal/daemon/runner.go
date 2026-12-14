@@ -96,6 +96,9 @@ type Runner struct {
 
 	// shadows lists the shadow copies runs have taken and not yet removed.
 	shadows string
+	// taker gives each run the way to take shadow copies through another
+	// process; nil takes them in this one.
+	taker func() shadow.Taker
 
 	slots slots
 
@@ -192,6 +195,25 @@ func New(cfg *job.Config, hist *history.DB, log func(string, ...any)) *Runner {
 	// The file may have been edited by hand while the engine was off.
 	r.relabel(cfg)
 	return r
+}
+
+// TakeShadowsThrough has every run take its shadow copies through the Taker
+// that next returns, for a process without the rights to take them itself.
+func (r *Runner) TakeShadowsThrough(next func() shadow.Taker) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.taker = next
+}
+
+// shadowSet returns the shadow copies of one run, or nil where there are none.
+func (r *Runner) shadowSet() *shadow.Set {
+	r.mu.Lock()
+	next := r.taker
+	r.mu.Unlock()
+	if next != nil {
+		return shadow.Through(next())
+	}
+	return shadow.New(r.shadows)
 }
 
 // relabel gives the runs and findings of every job the name it goes by in cfg.
@@ -738,7 +760,7 @@ func (r *Runner) executeOnce(ctx context.Context, j job.Job, only []string, show
 	ctx = scan.WithWatch(ctx, reading.report)
 	// A shadow copy is taken only once a file is found held open, and removed
 	// with the run, since it holds space on its volume.
-	if shots := shadow.New(r.shadows); shots != nil {
+	if shots := r.shadowSet(); shots != nil {
 		ctx = apply.WithSnapshots(ctx, shots)
 		defer func() {
 			if err := shots.Close(context.WithoutCancel(ctx)); err != nil {
