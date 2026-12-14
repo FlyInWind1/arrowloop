@@ -51,7 +51,7 @@
   <use href="#partly" x="600.43" y="165"/>
   <use href="#yes" x="640.49" y="165"/>
   <use href="#partly" x="680.56" y="165"/>
-  <use href="#partly" x="720.62" y="165"/>
+  <use href="#no" x="720.62" y="165"/>
   <use href="#no" x="760.69" y="165"/>
   <text transform="translate(10 203.4)" font-size="15" fill="#1f2328">An empty or unmounted side is refused</text>
   <use href="#yes-on" x="360.03" y="199"/>
@@ -81,7 +81,7 @@
   <text transform="translate(10 291.4)" font-size="15" fill="#1f2328">both versions by itself</text>
   <use href="#yes-on" x="360.03" y="277"/>
   <use href="#partly" x="400.1" y="277"/>
-  <use href="#partly" x="440.16" y="277"/>
+  <use href="#no" x="440.16" y="277"/>
   <use href="#yes" x="480.23" y="277"/>
   <use href="#partly" x="520.3" y="277"/>
   <use href="#yes" x="560.36" y="277"/>
@@ -147,7 +147,7 @@
   <use href="#no" x="560.36" y="457"/>
   <use href="#partly" x="600.43" y="457"/>
   <use href="#yes" x="640.49" y="457"/>
-  <use href="#partly" x="680.56" y="457"/>
+  <use href="#yes" x="680.56" y="457"/>
   <use href="#partly" x="720.62" y="457"/>
   <use href="#yes" x="760.69" y="457"/>
   <text transform="translate(10 495.4)" font-size="15" fill="#1f2328">Real-time watching</text>
