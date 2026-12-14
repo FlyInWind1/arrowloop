@@ -6,6 +6,7 @@
 import Constants from "expo-constants";
 import type { BackupKey, BackupTargets } from "./backupFile";
 import { engine } from "./engine";
+import type { FlipRun } from "./planFlip";
 import type { EngineSettings } from "./settings";
 import type { Built } from "./toolRows";
 import type { FindingListing, JobLearning } from "../../web/src/lib/anomalies";
@@ -644,7 +645,9 @@ export const api = {
   jobs: () => call<Job[]>("/api/jobs"),
   /** The registered drives, for naming one in the log. */
   volumes: () => call<{ volumes: { id: string; label: string }[] }>("/api/volumes"),
-  run: (job: string) => call<void>(`/api/jobs/${name(job)}/run`, { method: "POST" }),
+  /** `choice` holds the rows a preview showed to what they showed and names those turned around. */
+  run: (job: string, choice?: FlipRun) =>
+    call<void>(`/api/jobs/${name(job)}/run`, { method: "POST", ...(choice ? { body: JSON.stringify(choice) } : {}) }),
   stop: (job: string) => call<void>(`/api/jobs/${name(job)}/stop`, { method: "POST" }),
   /** A dry run: what would happen, without doing any of it. */
   /** Aborting the signal stops the preview, unless another screen waits for it too. */
