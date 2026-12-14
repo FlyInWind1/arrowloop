@@ -1,6 +1,5 @@
 {
   "repo": "junkerderprovinz/arrowloop",
-  "accent": "#FCC419",
   "alt": "ArrowLoop compared with ten other sync tools on 24 points. It has 21 of them, copies files another program holds open only with a catch, and lacks two: sending only the changed part of a file, and an iOS app. Syncovery comes closest with 15, then GoodSync with 14. The same table follows as text.",
   "note": "Checked against each project's own documentation in September 2026, FolderSync and luckyBackup in November 2026.",
   "legend": {
