@@ -16,6 +16,7 @@ const { RunDetail } = await import('./RunDetail')
 afterEach(cleanup)
 
 const code = { name: 'code', left: 'V:\\', right: 'E:\\backup\\code' } as Job
+const STARTED = new Date(2026, 10, 16, 20, 0, 0).toISOString()
 
 describe('a run that met a folder it could not read', () => {
   it('names the folder, the side and that nothing in it was touched', async () => {
@@ -26,7 +27,7 @@ describe('a run that met a folder it could not read', () => {
     ])
     render(
       <Places.Provider value={{ jobs: [code], drives: [], targets: [] }}>
-        <RunDetail run={7} job="code" />
+        <RunDetail run={7} job="code" started={STARTED} />
       </Places.Provider>,
     )
 
@@ -59,7 +60,7 @@ describe('a run that only read both sides', () => {
     ])
     render(
       <Places.Provider value={{ jobs: [code], drives: [], targets: [] }}>
-        <RunDetail run={7} job="code" />
+        <RunDetail run={7} job="code" started={STARTED} />
       </Places.Provider>,
     )
 
@@ -72,7 +73,7 @@ describe('a run that only read both sides', () => {
     entries.mockResolvedValueOnce([listed])
     render(
       <Places.Provider value={{ jobs: [code], drives: [], targets: [] }}>
-        <RunDetail run={-1} job="code" running />
+        <RunDetail run={-1} job="code" started={STARTED} running />
       </Places.Provider>,
     )
 
@@ -91,7 +92,7 @@ describe('the line about the check after a run', () => {
     ])
     render(
       <Places.Provider value={{ jobs: [code], drives: [], targets: [] }}>
-        <RunDetail run={8} job="code" />
+        <RunDetail run={8} job="code" started={STARTED} />
       </Places.Provider>,
     )
 
@@ -110,7 +111,7 @@ describe('the lines in a narrow window', () => {
     ])
     render(
       <Places.Provider value={{ jobs: [code], drives: [], targets: [] }}>
-        <RunDetail run={9} job="code" />
+        <RunDetail run={9} job="code" started={STARTED} />
       </Places.Provider>,
     )
 
@@ -139,12 +140,60 @@ describe('the line about a file written to while it was copied', () => {
     ])
     render(
       <Places.Provider value={{ jobs: [code], drives: [], targets: [] }}>
-        <RunDetail run={8} job="code" />
+        <RunDetail run={8} job="code" started={STARTED} />
       </Places.Provider>,
     )
 
     const badge = await screen.findByText('Written to while copied')
     expect(badge.closest('.glim-badge')?.className).toContain('glim-badge--warn')
     expect(screen.getByText('logs/app.log')).toBeTruthy()
+  })
+})
+
+describe('the time of a line', () => {
+  const at = (day: number, h: number, m: number, s: number) => new Date(2026, 10, day, h, m, s).toISOString()
+
+  it('stands before the line, to the second', async () => {
+    entries.mockResolvedValueOnce([{ Kind: 'copy', Side: 'right', Path: 'notes.md', Note: '', Size: 12, At: at(16, 20, 27, 4) }])
+    const { container } = render(
+      <Places.Provider value={{ jobs: [code], drives: [], targets: [] }}>
+        <RunDetail run={7} job="code" started={at(16, 20, 27, 0)} />
+      </Places.Provider>,
+    )
+
+    await screen.findByText('notes.md')
+    const time = container.querySelector('li time')!
+    expect(time.getAttribute('datetime')).toBe(at(16, 20, 27, 4))
+    expect(time.textContent).toMatch(/27:04/)
+    expect(time.compareDocumentPosition(screen.getByText('notes.md')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('carries the date once a run has gone past midnight', async () => {
+    entries.mockResolvedValueOnce([
+      { Kind: 'copy', Side: 'right', Path: 'a.md', Note: '', Size: 1, At: at(16, 23, 59, 55) },
+      { Kind: 'copy', Side: 'right', Path: 'b.md', Note: '', Size: 1, At: at(17, 0, 0, 5) },
+    ])
+    const { container } = render(
+      <Places.Provider value={{ jobs: [code], drives: [], targets: [] }}>
+        <RunDetail run={7} job="code" started={at(16, 23, 59, 50)} />
+      </Places.Provider>,
+    )
+
+    await screen.findByText('b.md')
+    const times = [...container.querySelectorAll('li time')].map((t) => t.textContent)
+    expect(times[0]).toMatch(/16/)
+    expect(times[1]).toMatch(/17/)
+  })
+
+  it('is left out for lines an older engine kept without one', async () => {
+    entries.mockResolvedValueOnce([{ Kind: 'copy', Side: 'right', Path: 'notes.md', Note: '', Size: 12 }])
+    const { container } = render(
+      <Places.Provider value={{ jobs: [code], drives: [], targets: [] }}>
+        <RunDetail run={7} job="code" started={at(16, 20, 27, 0)} />
+      </Places.Provider>,
+    )
+
+    await screen.findByText('notes.md')
+    expect(container.querySelector('time')).toBeNull()
   })
 })

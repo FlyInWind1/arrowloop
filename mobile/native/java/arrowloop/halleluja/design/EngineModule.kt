@@ -545,6 +545,32 @@ class EngineModule(private val context: ReactApplicationContext) :
         }
     }
 
+    /**
+     * Asks through Android's file picker where a text file goes, offering the
+     * given name, and writes it there. Resolves true once written and false
+     * on Back. The picker reaches a cloud app's folders as well as the phone's.
+     */
+    @ReactMethod
+    fun saveText(name: String, text: String, promise: Promise) {
+        val activity = context.currentActivity
+        if (activity == null) {
+            promise.reject("save", "there is no screen to ask in front of")
+            return
+        }
+        saving?.second?.reject("save", "another file was already being saved")
+        saving = text to promise
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("text/plain")
+            .putExtra(Intent.EXTRA_TITLE, name)
+        try {
+            activity.startActivityForResult(intent, SAVE_REQUEST)
+        } catch (e: ActivityNotFoundException) {
+            saving = null
+            promise.reject("save", "this phone has no file picker")
+        }
+    }
+
     private fun readPicked(uri: Uri): WritableMap {
         val resolver = context.contentResolver
         val name = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
@@ -691,6 +717,27 @@ class EngineModule(private val context: ReactApplicationContext) :
             }.start()
             return
         }
+        if (requestCode == SAVE_REQUEST) {
+            val (text, waiting) = saving ?: return
+            saving = null
+            val uri = data?.data
+            if (resultCode != Activity.RESULT_OK || uri == null) {
+                waiting.resolve(false)
+                return
+            }
+            // A long log written to a cloud app's folder can take a while.
+            Thread {
+                try {
+                    val out = context.contentResolver.openOutputStream(uri, "wt")
+                        ?: throw IOException("could not open $uri")
+                    out.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+                    waiting.resolve(true)
+                } catch (e: Exception) {
+                    waiting.reject("save", e.message ?: "could not write the file")
+                }
+            }.start()
+            return
+        }
         if (requestCode == PICK_REQUEST) {
             val waiting = picking ?: return
             picking = null
@@ -725,6 +772,7 @@ class EngineModule(private val context: ReactApplicationContext) :
         private const val UNLOCK_REQUEST = 8422
         private const val PICK_REQUEST = 8425
         private const val FILE_REQUEST = 8426
+        private const val SAVE_REQUEST = 8427
 
         /** In bytes, per log. Both together stay well inside what Android's share sheet takes. */
         private const val LOG_TAIL = 24 * 1024
@@ -735,4 +783,7 @@ class EngineModule(private val context: ReactApplicationContext) :
     private var picking: Promise? = null
 
     private var choosing: Promise? = null
+
+    /** The text waiting for the place the picker gives it, and who hears how it went. */
+    private var saving: Pair<String, Promise>? = null
 }

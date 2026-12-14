@@ -94,10 +94,10 @@ test("an engine that cannot count still shows the page", async () => {
 test("sharing reads the whole run, not the page the sheet holds", async () => {
   const all = Array.from({ length: 5000 }, (_, i) => copy(i));
   const { api, asked } = engine(all);
-  const lines = await sharedLines(api, 12, (e) => ({ what: e.Kind, path: e.Path, note: "" }));
+  const lines = await sharedLines(api, 12);
   assert.deepEqual(asked, [{ id: 12, limit: undefined }]);
   assert.equal(lines.length, 5000);
-  assert.equal(lines[0].path, "foto-0.jpg");
+  assert.equal(lines[0].Path, "foto-0.jpg");
 });
 
 const said = (key: string, vars?: Record<string, string | number>) => (vars ? `${key} ${JSON.stringify(vars)}` : key);
