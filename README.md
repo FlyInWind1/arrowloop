@@ -147,36 +147,47 @@ If it has earned a place on your server or computer, toss a coin to your knight:
 
 [GoodSync](https://www.goodsync.com) is the tool ArrowLoop was built to replace. [FreeFileSync](https://freefilesync.org), [Syncovery](https://www.syncovery.com) and [SyncBack](https://www.2brightsparks.com/syncback/) work the same way, a job you run or schedule, and are desktop programs first. [Syncthing](https://syncthing.net) and [Resilio Sync](https://www.resilio.com/sync/) keep folders identical between devices in real time, with nothing to review before it happens. [Unison](https://github.com/bcpierce00/unison) and [rclone bisync](https://rclone.org/bisync/) are two-way sync for the command line. [FolderSync](https://foldersync.io) is a sync app for Android that also comes as a desktop program, and [luckyBackup](https://luckybackup.sourceforge.net) is an rsync front end for backups on Linux. ArrowLoop takes GoodSync's way of working and rclone's reach, runs as a container or a desktop app, and keeps a record of what both sides last agreed on.
 
+<!-- comparison-table: written by .github/assets/gen-comparison-table.mjs -->
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/arrowloop/main/.github/assets/comparison/comparison-dark.svg"><img src="https://raw.githubusercontent.com/junkerderprovinz/arrowloop/main/.github/assets/comparison/comparison.svg" alt="ArrowLoop compared with ten other sync tools on 24 points. It has 22 of them and lacks two: sending only the changed part of a file, and an iOS app. Syncovery comes closest with 15, then GoodSync with 14. The same table follows as text." width="100%"></picture></p>
+
+Checked against each project's own documentation in September 2026, FolderSync and luckyBackup in November 2026.
+
+<details>
+<summary>The table as text</summary>
+
 | | **ArrowLoop** | GoodSync | FreeFileSync | Syncthing | Resilio | bisync | Unison | Syncovery | SyncBack | FolderSync | luckyBackup |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| Every change shown before the run, single ones can be dropped | ✅ | ✅ | ✅ | ❌ | ❓ | ❌ | ✅ | ✅ | ✅ | ⚠️ | ❌ |
-| Brake on a run that deletes too much | ✅ | ⚠️ | ⚠️ | ❌ | ❓ | ✅ | ⚠️ | ✅ | ⚠️ | ⚠️ | ❌ |
-| An empty or unmounted side is refused | ✅ | ⚠️ | ⚠️ | ✅ | ⚠️ | ✅ | ✅ | ✅ | ⚠️ | ❌ | ✅ |
-| Deletions go to a trash by default | ✅ | ✅ | ✅ | ⚠️ | ✅ | ⚠️ | ⚠️ | ✅ | ⚠️ | ⚠️ | ⚠️ |
-| An edit on both sides keeps both versions by itself | ✅ | ⚠️ | ⚠️ | ✅ | ⚠️ | ✅ | ⚠️ | ⚠️ | ❌ | ❌ | ❌ |
-| Cloud and server targets without a mount | ✅ | ✅ | ⚠️ | ❌ | ❌ | ✅ | ⚠️ | ✅ | ✅ | ✅ | ⚠️ |
-| Encryption at the destination | ✅ | ⚠️ | ❌ | ⚠️ | ✅ | ✅ | ❌ | ✅ | ✅ | ⚠️ | ❌ |
-| Sends only the changed part of a file | ❌ | ⚠️ | ❌ | ✅ | ✅ | ❌ | ✅ | ✅ | ⚠️ | ❓ | ✅ |
-| Copies files another program holds open | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ | ❓ |
-| Built-in schedule | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ⚠️ | ✅ | ⚠️ | ⚠️ | ✅ |
-| Real-time watching | ✅ | ✅ | ⚠️ | ✅ | ✅ | ❌ | ✅ | ⚠️ | ✅ | ⚠️ | ❌ |
-| Scripts before and after a run | ✅ | ✅ | ⚠️ | ❌ | ❓ | ❌ | ❌ | ✅ | ✅ | ⚠️ | ✅ |
-| Notification when a run fails | ✅ | ✅ | ⚠️ | ⚠️ | ⚠️ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ |
-| Device to device over the internet, no port forwarding | ❌ | ✅ | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Official container image | ✅ | ❌ | ❌ | ✅ | ⚠️ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Web interface | ✅ | ⚠️ | ❌ | ✅ | ⚠️ | ❌ | ❌ | ⚠️ | ❌ | ❌ | ❌ |
-| Desktop app | ✅ | ✅ | ✅ | ⚠️ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Windows, macOS and Linux | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ⚠️ |
-| Android | ✅ | ✅ | ❌ | ⚠️ | ✅ | ⚠️ | ❌ | ❌ | ⚠️ | ✅ | ❌ |
-| iOS | ❌ | ✅ | ❌ | ⚠️ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| No account and no vendor relay | ✅ | ❌ | ✅ | ⚠️ | ⚠️ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Open source | ✅ | ❌ | ⚠️ | ✅ | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ | ✅ |
-| Free, with every feature | ✅ | ❌ | ⚠️ | ✅ | ⚠️ | ✅ | ✅ | ❌ | ⚠️ | ⚠️ | ✅ |
+| Every change shown before the run, single ones can be dropped | ✅ | ✅ | ✅ | ❌ | ❓ Not mentioned in the Sync docs. | ❌ | ✅ | ✅ | ✅ | ⚠️ Analyze shows the changes, dropping single ones is not documented. | ❌ |
+| Brake on a run that deletes too much | ✅ | ⚠️ Only on automatic two-way runs that change over half the files. | ⚠️ Warns when over half the items differ, the limit is fixed. | ❌ | ❓ Not mentioned in the Sync docs. | ✅ | ⚠️ Only asks when a whole replica has been deleted. | ✅ | ⚠️ The default threshold is 100%, so it stops only a total wipe. | ❌ No delete limit, it only deletes files it synced itself. | ❌ |
+| An empty or unmounted side is refused | ✅ | ⚠️ Stops on a missing folder, nothing documented for an empty one. | ⚠️ A missing folder stops the run, an empty one does not. | ✅ | ⚠️ Stops on a missing folder, not on an emptied one. | ✅ | ✅ | ✅ | ⚠️ Recreates a missing folder, only the delete warning stops a wipe. | ❌ | ✅ |
+| Deletions go to a trash by default | ✅ | ✅ | ✅ | ⚠️ Versioning is off until you set it per folder. | ✅ | ⚠️ Only with the backup-dir flags or a backend's own trash. | ⚠️ Keeps backups only when the backup preference is set. | ✅ | ⚠️ Versioning is opt-in and only in SE and Pro. | ⚠️ Only where the target service has its own trash. | ⚠️ Keeps deleted files only with more than one snapshot. |
+| An edit on both sides keeps both versions by itself | ✅ | ⚠️ Only with the Rename Losing File option, off by default. | ❌ Leaves the conflict unsynced until you pick a side. | ✅ | ⚠️ The newest version wins, the other goes to the Archive. | ✅ | ⚠️ Keeps a copy only with copyonconflict, off by default. | ⚠️ Keeping both is a SmartTracking option you switch on first. | ❌ | ❌ | ❌ |
+| Cloud and server targets without a mount | ✅ | ✅ | ⚠️ Only SFTP, FTP and Google Drive are built in. | ❌ | ❌ | ✅ | ⚠️ Only over SSH or a socket to a host running Unison. | ✅ | ✅ | ✅ | ⚠️ Only rsync over SSH or an rsync daemon. |
+| Encryption at the destination | ✅ | ⚠️ Off by default, set for each side of a job. | ❌ | ⚠️ Untrusted encrypted devices are still marked beta. | ✅ | ✅ | ❌ | ✅ | ✅ | ⚠️ Only for one-way folder pairs, set when the pair is created. | ❌ |
+| Sends only the changed part of a file | ❌ | ⚠️ Only between two devices running GoodSync Connect. | ❌ | ✅ | ✅ | ❌ | ✅ | ✅ | ⚠️ Only in the paid SE and Pro editions. | ❓ Not mentioned in the docs. | ✅ |
+| Copies files another program holds open | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ | ❓ Not in the manual, only the old Windows port lists VSS. |
+| Built-in schedule | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ⚠️ Repeats on an interval while it runs, text interface only. | ✅ | ✅ | ⚠️ The free desktop edition only syncs by hand. | ✅ |
+| Real-time watching | ✅ | ✅ | ⚠️ Only through the separate RealTimeSync tool. | ✅ | ✅ | ❌ | ✅ | ⚠️ Only in the Professional and Premium editions. | ✅ | ⚠️ Only for local device folders, and only with a schedule. | ❌ |
+| Scripts before and after a run | ✅ | ✅ | ⚠️ Only a command after the run, none before it. | ❌ | ❓ Not mentioned in the Sync docs. | ❌ | ❌ | ✅ | ✅ | ⚠️ Only webhooks in the paid edition, no local scripts. | ✅ |
+| Notification when a run fails | ✅ | ✅ | ⚠️ Email reports only in the Donation Edition. | ⚠️ Errors show only in the web GUI or event API. | ⚠️ Desktop pop-ups only, on Linux only inside the web UI. | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ |
+| Device to device over the internet, no port forwarding | ✅ | ✅ | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Official container image | ✅ | ❌ | ❌ | ✅ | ⚠️ The official image stays at 2.8.1, Docker support is deprecated. | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Web interface | ✅ | ⚠️ A browser interface is documented only for the Linux version. | ❌ | ✅ | ⚠️ Only the Linux and NAS builds have the web UI. | ❌ | ❌ | ⚠️ Only in Professional and Premium, on Windows and Linux. | ❌ | ❌ | ❌ |
+| Desktop app | ✅ | ✅ | ✅ | ⚠️ A browser GUI, desktop wrappers are mostly community projects. | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Windows, macOS and Linux | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ⚠️ Windows and macOS only as old community builds. |
+| Android | ✅ | ✅ | ❌ | ⚠️ The official app ended in 2024, community forks remain. | ✅ | ⚠️ Android builds exist only as test builds. | ❌ | ❌ | ⚠️ Only as a SyncBack Touch target for the paid SE or Pro. | ✅ | ❌ |
+| iOS | ❌ | ✅ | ❌ | ⚠️ Only third-party apps such as Möbius Sync or Synctrain. | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| No account | ✅ | ❌ | ✅ | ✅ | ⚠️ Sync 3 needs a free license you register for by email. | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Open source | ✅ | ❌ | ⚠️ The source is GPL, the Donation Edition's extras are closed. | ✅ | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ | ✅ |
+| Free, with every feature | ✅ | ❌ | ⚠️ Email reports, parallel copying and auto-update need a donation. | ✅ | ⚠️ Free for non-commercial use only. | ✅ | ✅ | ❌ | ⚠️ SyncBackFree lacks versioning, real-time sync and delta copy. | ⚠️ Ads in the free Android app, two folder pairs on desktop. | ✅ |
 | Past 1.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
 
-✅ yes · ⚠️ with a catch: off by default, a paid edition, one platform only or a community build · ❌ no · ❓ undocumented. Checked against each project's own documentation in September 2026, FolderSync and luckyBackup in November 2026.
+✅ yes · ⚠️ with a catch: off by default, a paid edition, one platform only or a community build · ❌ no · ❓ undocumented.
 
-ArrowLoop connects to a server or a cloud itself, so those files never go through a relay. Between paired devices the files go directly when the two reach each other and through the relay of the pairing otherwise, sealed so that the relay cannot read them. To sync between two places over the internet, put both machines in one private network, as [Installing](https://junkerderprovinz.github.io/arrowloop/installing/#syncing-between-two-places-over-the-internet) describes.
+</details>
+<!-- /comparison-table -->
+
+ArrowLoop connects to a server or a cloud itself, so those files never go through a relay. Between paired devices the files go directly when the two reach each other and through the relay of the pairing otherwise, sealed so that the relay cannot read them. Paired devices find each other through the relay of the pairing wherever they are. A server or share at home that is not a paired device needs both machines in one private network, as [Installing](https://junkerderprovinz.github.io/arrowloop/installing/#syncing-between-two-places-over-the-internet) describes.
 
 <br>
 

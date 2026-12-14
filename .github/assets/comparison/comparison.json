@@ -1,0 +1,50 @@
+{
+  "repo": "junkerderprovinz/arrowloop",
+  "alt": "ArrowLoop compared with ten other sync tools on 24 points. It has 22 of them and lacks two: sending only the changed part of a file, and an iOS app. Syncovery comes closest with 15, then GoodSync with 14. The same table follows as text.",
+  "note": "Checked against each project's own documentation in September 2026, FolderSync and luckyBackup in November 2026.",
+  "legend": {
+    "yes": "yes",
+    "partly": "with a catch: off by default, a paid edition, one platform only or a community build",
+    "no": "no",
+    "unknown": "undocumented"
+  },
+  "programs": [
+    { "name": "ArrowLoop", "self": true },
+    { "name": "GoodSync", "title": "GoodSync", "url": "https://www.goodsync.com" },
+    { "name": "FreeFileSync", "title": "FreeFileSync", "url": "https://freefilesync.org" },
+    { "name": "Syncthing", "title": "Syncthing", "url": "https://syncthing.net" },
+    { "name": "Resilio", "title": "Resilio Sync", "url": "https://www.resilio.com/sync/" },
+    { "name": "bisync", "title": "rclone bisync", "url": "https://rclone.org/bisync/" },
+    { "name": "Unison", "title": "Unison", "url": "https://github.com/bcpierce00/unison" },
+    { "name": "Syncovery", "title": "Syncovery", "url": "https://www.syncovery.com" },
+    { "name": "SyncBack", "title": "SyncBack", "url": "https://www.2brightsparks.com/syncback/" },
+    { "name": "FolderSync", "title": "FolderSync", "url": "https://foldersync.io" },
+    { "name": "luckyBackup", "title": "luckyBackup", "url": "https://luckybackup.sourceforge.net" }
+  ],
+  "rows": [
+    { "label": "Every change shown before the run, single ones can be dropped", "values": ["yes", "yes", "yes", "no", { "mark": "unknown", "note": "Not mentioned in the Sync docs." }, "no", "yes", "yes", "yes", { "mark": "partly", "note": "Analyze shows the changes, dropping single ones is not documented." }, "no"] },
+    { "label": "Brake on a run that deletes too much", "values": ["yes", { "mark": "partly", "note": "Only on automatic two-way runs that change over half the files." }, { "mark": "partly", "note": "Warns when over half the items differ, the limit is fixed." }, "no", { "mark": "unknown", "note": "Not mentioned in the Sync docs." }, "yes", { "mark": "partly", "note": "Only asks when a whole replica has been deleted." }, "yes", { "mark": "partly", "note": "The default threshold is 100%, so it stops only a total wipe." }, { "mark": "no", "note": "No delete limit, it only deletes files it synced itself." }, "no"] },
+    { "label": "An empty or unmounted side is refused", "values": ["yes", { "mark": "partly", "note": "Stops on a missing folder, nothing documented for an empty one." }, { "mark": "partly", "note": "A missing folder stops the run, an empty one does not." }, "yes", { "mark": "partly", "note": "Stops on a missing folder, not on an emptied one." }, "yes", "yes", "yes", { "mark": "partly", "note": "Recreates a missing folder, only the delete warning stops a wipe." }, "no", "yes"] },
+    { "label": "Deletions go to a trash by default", "values": ["yes", "yes", "yes", { "mark": "partly", "note": "Versioning is off until you set it per folder." }, "yes", { "mark": "partly", "note": "Only with the backup-dir flags or a backend's own trash." }, { "mark": "partly", "note": "Keeps backups only when the backup preference is set." }, "yes", { "mark": "partly", "note": "Versioning is opt-in and only in SE and Pro." }, { "mark": "partly", "note": "Only where the target service has its own trash." }, { "mark": "partly", "note": "Keeps deleted files only with more than one snapshot." }] },
+    { "label": "An edit on both sides keeps both versions by itself", "values": ["yes", { "mark": "partly", "note": "Only with the Rename Losing File option, off by default." }, { "mark": "no", "note": "Leaves the conflict unsynced until you pick a side." }, "yes", { "mark": "partly", "note": "The newest version wins, the other goes to the Archive." }, "yes", { "mark": "partly", "note": "Keeps a copy only with copyonconflict, off by default." }, { "mark": "partly", "note": "Keeping both is a SmartTracking option you switch on first." }, "no", "no", "no"] },
+    { "label": "Cloud and server targets without a mount", "values": ["yes", "yes", { "mark": "partly", "note": "Only SFTP, FTP and Google Drive are built in." }, "no", "no", "yes", { "mark": "partly", "note": "Only over SSH or a socket to a host running Unison." }, "yes", "yes", "yes", { "mark": "partly", "note": "Only rsync over SSH or an rsync daemon." }] },
+    { "label": "Encryption at the destination", "values": ["yes", { "mark": "partly", "note": "Off by default, set for each side of a job." }, "no", { "mark": "partly", "note": "Untrusted encrypted devices are still marked beta." }, "yes", "yes", "no", "yes", "yes", { "mark": "partly", "note": "Only for one-way folder pairs, set when the pair is created." }, "no"] },
+    { "label": "Sends only the changed part of a file", "values": ["no", { "mark": "partly", "note": "Only between two devices running GoodSync Connect." }, "no", "yes", "yes", "no", "yes", "yes", { "mark": "partly", "note": "Only in the paid SE and Pro editions." }, { "mark": "unknown", "note": "Not mentioned in the docs." }, "yes"] },
+    { "label": "Copies files another program holds open", "values": ["yes", "yes", "yes", "no", "no", "no", "no", "yes", "yes", "no", { "mark": "unknown", "note": "Not in the manual, only the old Windows port lists VSS." }] },
+    { "label": "Built-in schedule", "values": ["yes", "yes", "no", "no", "no", "no", { "mark": "partly", "note": "Repeats on an interval while it runs, text interface only." }, "yes", "yes", { "mark": "partly", "note": "The free desktop edition only syncs by hand." }, "yes"] },
+    { "label": "Real-time watching", "values": ["yes", "yes", { "mark": "partly", "note": "Only through the separate RealTimeSync tool." }, "yes", "yes", "no", "yes", { "mark": "partly", "note": "Only in the Professional and Premium editions." }, "yes", { "mark": "partly", "note": "Only for local device folders, and only with a schedule." }, "no"] },
+    { "label": "Scripts before and after a run", "values": ["yes", "yes", { "mark": "partly", "note": "Only a command after the run, none before it." }, "no", { "mark": "unknown", "note": "Not mentioned in the Sync docs." }, "no", "no", "yes", "yes", { "mark": "partly", "note": "Only webhooks in the paid edition, no local scripts." }, "yes"] },
+    { "label": "Notification when a run fails", "values": ["yes", "yes", { "mark": "partly", "note": "Email reports only in the Donation Edition." }, { "mark": "partly", "note": "Errors show only in the web GUI or event API." }, { "mark": "partly", "note": "Desktop pop-ups only, on Linux only inside the web UI." }, "no", "no", "yes", "yes", "yes", "yes"] },
+    { "label": "Device to device over the internet, no port forwarding", "values": ["yes", "yes", "no", "yes", "yes", "no", "no", "no", "no", "no", "no"] },
+    { "label": "Official container image", "values": ["yes", "no", "no", "yes", { "mark": "partly", "note": "The official image stays at 2.8.1, Docker support is deprecated." }, "yes", "no", "no", "no", "no", "no"] },
+    { "label": "Web interface", "values": ["yes", { "mark": "partly", "note": "A browser interface is documented only for the Linux version." }, "no", "yes", { "mark": "partly", "note": "Only the Linux and NAS builds have the web UI." }, "no", "no", { "mark": "partly", "note": "Only in Professional and Premium, on Windows and Linux." }, "no", "no", "no"] },
+    { "label": "Desktop app", "values": ["yes", "yes", "yes", { "mark": "partly", "note": "A browser GUI, desktop wrappers are mostly community projects." }, "yes", "no", "yes", "yes", "yes", "yes", "yes"] },
+    { "label": "Windows, macOS and Linux", "values": ["yes", "yes", "yes", "yes", "yes", "yes", "yes", "yes", "no", "yes", { "mark": "partly", "note": "Windows and macOS only as old community builds." }] },
+    { "label": "Android", "values": ["yes", "yes", "no", { "mark": "partly", "note": "The official app ended in 2024, community forks remain." }, "yes", { "mark": "partly", "note": "Android builds exist only as test builds." }, "no", "no", { "mark": "partly", "note": "Only as a SyncBack Touch target for the paid SE or Pro." }, "yes", "no"] },
+    { "label": "iOS", "values": ["no", "yes", "no", { "mark": "partly", "note": "Only third-party apps such as Möbius Sync or Synctrain." }, "yes", "no", "no", "no", "no", "no", "no"] },
+    { "label": "No account", "values": ["yes", "no", "yes", "yes", { "mark": "partly", "note": "Sync 3 needs a free license you register for by email." }, "yes", "yes", "yes", "yes", "yes", "yes"] },
+    { "label": "Open source", "values": ["yes", "no", { "mark": "partly", "note": "The source is GPL, the Donation Edition's extras are closed." }, "yes", "no", "yes", "yes", "no", "no", "no", "yes"] },
+    { "label": "Free, with every feature", "values": ["yes", "no", { "mark": "partly", "note": "Email reports, parallel copying and auto-update need a donation." }, "yes", { "mark": "partly", "note": "Free for non-commercial use only." }, "yes", "yes", "no", { "mark": "partly", "note": "SyncBackFree lacks versioning, real-time sync and delta copy." }, { "mark": "partly", "note": "Ads in the free Android app, two folder pairs on desktop." }, "yes"] },
+    { "label": "Past 1.0", "values": ["yes", "yes", "yes", "yes", "yes", "yes", "yes", "yes", "yes", "yes", "no"] }
+  ]
+}

@@ -625,14 +625,17 @@ and every storage backend it supports.
 
 ## Syncing between two places over the internet
 
-ArrowLoop connects to the other side itself, over SFTP, SMB, WebDAV or a
-cloud's own interface, and there is no account to sign in to, so a laptop away
-from home reaches the server at home only if that server can be reached.
-Opening its SSH port to the internet is the way not to do that. Between
-[paired devices](#between-paired-devices) the relay carries the files when
-nothing else does, but the direct way is faster and has no daily limit.
+Two [paired devices](#between-paired-devices) find each other through the
+relay of the pairing wherever they are, so syncing between them over the
+internet needs nothing more. Through the project relay the files are held to
+its daily limit, and one of the private networks below lets them go directly,
+which is faster and has no limit.
 
-Put both machines in one network that reaches across the internet instead:
+ArrowLoop connects to a server or share that is not a paired device itself,
+over SFTP, SMB or WebDAV, and there is no account to sign in to, so a laptop
+away from home reaches the server at home only if that server can be reached.
+Opening its SSH port to the internet is the way not to do that. Put both
+machines in one network that reaches across the internet instead:
 
 - **Tailscale** is the quickest. Install it on both machines and they reach
   each other by name, from anywhere, with no port forwarded. It needs a

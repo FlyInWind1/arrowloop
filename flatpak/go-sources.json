@@ -2745,17 +2745,17 @@
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/zalando/go-keyring/@v/v0.2.8.mod",
+        "url": "https://proxy.golang.org/github.com/zalando/go-keyring/@v/v0.2.9.mod",
         "sha256": "582f27ac41f2bd0c05436116ff91436aa36d4687c1dad243d4d74e780f3feb87",
         "dest": "gomod/github.com/zalando/go-keyring/@v",
-        "dest-filename": "v0.2.8.mod"
+        "dest-filename": "v0.2.9.mod"
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/zalando/go-keyring/@v/v0.2.8.zip",
-        "sha256": "af9d1310d6e1eaadb6c975f2f9b1c22c8a2d1ea2497645f5ee62eac26472c97a",
+        "url": "https://proxy.golang.org/github.com/zalando/go-keyring/@v/v0.2.9.zip",
+        "sha256": "feddfba5dad954227eb3f3f935398f78dfdfe2d25b366526ea943a6f9aa726d8",
         "dest": "gomod/github.com/zalando/go-keyring/@v",
-        "dest-filename": "v0.2.8.zip"
+        "dest-filename": "v0.2.9.zip"
     },
     {
         "type": "file",
@@ -2924,13 +2924,6 @@
         "sha256": "5ec6b154ced05b5fe8b15aef1287d647a70c9a53f43aa14e42d2bb5aee6cffac",
         "dest": "gomod/go.yaml.in/yaml/v3/@v",
         "dest-filename": "v3.0.6.zip"
-    },
-    {
-        "type": "file",
-        "url": "https://proxy.golang.org/golang.org/toolchain/@v/v0.0.1-go1.27.5.windows-amd64.zip",
-        "sha256": "3c723b5608c6d2b010c6630aa84da3471880731447dc122892e004897e0f01f6",
-        "dest": "gomod/golang.org/toolchain/@v",
-        "dest-filename": "v0.0.1-go1.27.5.windows-amd64.zip"
     },
     {
         "type": "file",
@@ -3270,17 +3263,17 @@
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/modernc.org/libc/@v/v1.83.1.mod",
-        "sha256": "eb1777a846df16b01903c04ce3c034786b07663f2ad8f86b33d432b5390a14e4",
+        "url": "https://proxy.golang.org/modernc.org/libc/@v/v1.83.2.mod",
+        "sha256": "ec4bce093af61e06a90aaebd5ea21cb0783368454ff92ee9441673e918260b31",
         "dest": "gomod/modernc.org/libc/@v",
-        "dest-filename": "v1.83.1.mod"
+        "dest-filename": "v1.83.2.mod"
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/modernc.org/libc/@v/v1.83.1.zip",
-        "sha256": "dd662b729f0d0cfa3e09c02a88dae7ab453744587f142bc4863de37722d9fa4a",
+        "url": "https://proxy.golang.org/modernc.org/libc/@v/v1.83.2.zip",
+        "sha256": "7f19c0168280c435db261bfdb8d61b0ddd6a0b774ad6d82f7df928342910016b",
         "dest": "gomod/modernc.org/libc/@v",
-        "dest-filename": "v1.83.1.zip"
+        "dest-filename": "v1.83.2.zip"
     },
     {
         "type": "file",
@@ -3298,17 +3291,17 @@
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/modernc.org/memory/@v/v1.13.1.mod",
+        "url": "https://proxy.golang.org/modernc.org/memory/@v/v1.13.2.mod",
         "sha256": "e9890d3b9794d40a3703aa9809edc4e131cbb55a2831b602314076e91c5ace97",
         "dest": "gomod/modernc.org/memory/@v",
-        "dest-filename": "v1.13.1.mod"
+        "dest-filename": "v1.13.2.mod"
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/modernc.org/memory/@v/v1.13.1.zip",
-        "sha256": "6e84529a7a8e115d95cd673edbd62c8114e7d3f7f406dcd1414f6ce8d8eff130",
+        "url": "https://proxy.golang.org/modernc.org/memory/@v/v1.13.2.zip",
+        "sha256": "d62a8d0940f635aff3fc65c5d5f95bebab7e72a2001b94925074b0fc0a62c7f8",
         "dest": "gomod/modernc.org/memory/@v",
-        "dest-filename": "v1.13.1.zip"
+        "dest-filename": "v1.13.2.zip"
     },
     {
         "type": "file",
