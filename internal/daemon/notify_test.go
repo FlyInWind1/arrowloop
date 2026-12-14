@@ -502,3 +502,44 @@ func TestARunIsOverBeforeItsMessageIsSent(t *testing.T) {
 		}
 	}
 }
+
+// A note the check after a run leaves goes out once the run is recorded, so a
+// message service slow to answer does not count towards the run's time.
+func TestANoteFromTheCheckAfterARunIsSentOnceTheRunIsRecorded(t *testing.T) {
+	r, left, _ := syncedPair(t)
+	const delay = 3 * time.Second
+	var mu sync.Mutex
+	var arrived []time.Time
+	slow := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		mu.Lock()
+		arrived = append(arrived, time.Now())
+		mu.Unlock()
+		time.Sleep(delay)
+	}))
+	t.Cleanup(slow.Close)
+	cfg := *r.config()
+	cfg.Jobs = append([]job.Job(nil), cfg.Jobs...)
+	cfg.Jobs[0].CheckAfterRun = true
+	cfg.Jobs[0].QuietPeriod = "8760h"
+	cfg.Anomalies.NotifyNotes = yes()
+	cfg.Notify = job.Notify{Channels: alnotify.FromKit([]notify.Channel{slack("hook", slow.URL+"/hook", notify.OnFailure)})}
+	r.Reload(&cfg)
+	// Too fresh for the quiet period, so the check still finds it differing.
+	write(t, filepath.Join(left, "busy.txt"), "still being written")
+
+	rec, err := r.Run(context.Background(), "test")
+	if err != nil {
+		t.Fatalf("run: %v", err)
+	}
+	if took := rec.Finished.Sub(rec.Started); took >= delay {
+		t.Errorf("the run took %v, which includes the %v the message service took to answer", took, delay)
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if len(arrived) != 1 {
+		t.Fatalf("the message service heard %d times, want the one note", len(arrived))
+	}
+	if arrived[0].Before(rec.Finished) {
+		t.Errorf("the note went out at %v, before the run was recorded as finished at %v", arrived[0], rec.Finished)
+	}
+}
