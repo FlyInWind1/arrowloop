@@ -84,6 +84,7 @@ the older versions.
     <p class="al-downloads__platform">App stores</p>
     <div class="al-downloads__links">
       <a class="md-button" href="https://mos-official.net/apps.html?search=ArrowLoop">MOS</a>
+      <a class="md-button" href="https://apps.truenas.com/catalog/arrowloop_community/">TrueNAS</a>
       <a class="md-button" href="https://github.com/junkerderprovinz/zimaos-apps#install">ZimaOS and CasaOS</a>
       <a class="md-button" href="https://github.com/junkerderprovinz/umbrel-apps#install">umbrelOS</a>
     </div>
