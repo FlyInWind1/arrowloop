@@ -130,6 +130,17 @@ describe('runLog', () => {
     expect(body(text)).toBe('20:27:02\t[To the trash in NAS]\tnote-5.txt\n')
   })
 
+  it('writes a heading the line repeats with its own capital', () => {
+    const text = runLog(
+      finished,
+      [{ Kind: 'skip', Path: 'b.jpg', Note: 'gone', At: at(20, 27, 3) }],
+      t,
+      'en',
+      () => ({ what: 'left alone', note: '' }),
+    )
+    expect(body(text)).toBe('20:27:03\t[Left alone]\tb.jpg\n')
+  })
+
   it('dates every line of a run that went past midnight', () => {
     const text = runLog(
       { ...finished, Started: at(23, 59, 50), Finished: at(0, 0, 10, 17) },

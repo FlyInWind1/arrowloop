@@ -148,7 +148,9 @@ export function runLog<E extends LoggedEntry>(
     const group = heading(e.Kind)
     // A line that starts with its heading, such as a line about the run or
     // "To the trash in NAS", would read it twice.
-    const label = what.toLocaleLowerCase(lang).startsWith(group.toLocaleLowerCase(lang)) ? `[${what}]` : `[${group}] ${what}`
+    const label = what.toLocaleLowerCase(lang).startsWith(group.toLocaleLowerCase(lang))
+      ? `[${group}${what.slice(group.length)}]`
+      : `[${group}] ${what}`
     const cells = note ? [label, e.Path, note] : [label, e.Path]
     if (e.At) cells.unshift(dated ? stamp(e.At) : time(new Date(e.At)))
     return cells.join(TAB)
