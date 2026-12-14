@@ -209,6 +209,12 @@ Mount the data path read-write. A two-way job writes to both sides by
 definition, and a read-only mount produces a job that fails on every run for a
 reason that reads like a bug.
 
+### On TrueNAS
+
+ArrowLoop is in the TrueNAS
+[app catalog](https://apps.truenas.com/catalog/arrowloop_community/): open
+Apps, then Discover Apps, and search for ArrowLoop.
+
 ## As a desktop application
 
 Windows, Linux and macOS builds are on the

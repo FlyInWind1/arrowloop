@@ -26,6 +26,9 @@ export const DOWNLOADS = {
 /** ArrowLoop's entry in Unraid's Community Applications. */
 export const UNRAID_CA = 'https://ca.unraid.net/apps/arrowloop-04rvnbl1yv3wn1'
 
+/** ArrowLoop's page in the TrueNAS community app catalog. */
+export const TRUENAS_CATALOG = 'https://apps.truenas.com/catalog/arrowloop_community/'
+
 export const DOCKER_RUN =
   'docker run -d --name arrowloop -p 8422:8422 -v /path/to/config:/config -v /path/to/data:/data junkerderprovinz/arrowloop:latest'
 

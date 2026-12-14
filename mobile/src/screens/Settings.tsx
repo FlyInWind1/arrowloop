@@ -83,8 +83,8 @@ import { useOtherInstances } from "../otherInstances";
 import { useSystemAccent } from "../systemAccent";
 import { accentChoice } from "../accentRow";
 import { AppMark, BrandMark, CoffeeArt, DonateMark, ManualMark } from "../glyphs";
-import { APPLE_SVG, DOCKER_SVG, FLATPAK_SVG, LINUX_SVG, UNRAID_SVG, WINDOWS_SVG, ZIP_SVG } from "../../../web/src/lib/appMarks";
-import { DOCKER_RUN, DOWNLOADS, UNRAID_CA, sourceZip } from "../../../web/src/lib/downloads";
+import { APPLE_SVG, DOCKER_SVG, FLATPAK_SVG, LINUX_SVG, TRUENAS_SVG, UNRAID_SVG, WINDOWS_SVG, ZIP_SVG } from "../../../web/src/lib/appMarks";
+import { DOCKER_RUN, DOWNLOADS, TRUENAS_CATALOG, UNRAID_CA, sourceZip } from "../../../web/src/lib/downloads";
 import {
   AxisLabel,
   Body,
@@ -1184,6 +1184,13 @@ export function Settings() {
               tile={TILE.unraid}
               mark={(lit, ink) => <AppMark svg={UNRAID_SVG} ink={lit ? ink : p.text} />}
               onPress={() => Linking.openURL(UNRAID_CA)}
+            />
+            <ReadmeButton
+              label={t("apps.truenas")}
+              sub={t("apps.truenasSub")}
+              tile={TILE.truenas}
+              mark={(lit, ink) => <AppMark svg={TRUENAS_SVG} ink={lit ? ink : TILE.truenas.color} />}
+              onPress={() => Linking.openURL(TRUENAS_CATALOG)}
             />
             <ReadmeButton
               label={t("apps.docker")}

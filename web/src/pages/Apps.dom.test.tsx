@@ -75,6 +75,20 @@ describe('the desktop downloads', () => {
   })
 })
 
+describe('the server installs', () => {
+  it('lead to the TrueNAS app catalog right after Unraid', () => {
+    render(<Apps version="v1.8.0" desktop />)
+    const card = screen.getByRole('link', { name: 'Unraid Template' }).closest('.glim-readme-btn-rows')!
+    const names = [...card.querySelectorAll('a, button')].map((b) => b.getAttribute('aria-label') ?? b.textContent)
+    expect(names.slice(0, 2)).toEqual(['Unraid Template', 'TrueNAS App catalog'])
+    expect(download('TrueNAS App catalog')).toEqual({
+      href: 'https://apps.truenas.com/catalog/arrowloop_community/',
+      words: 'TrueNASApp catalog',
+    })
+    expect(screen.getByRole('link', { name: 'TrueNAS App catalog' }).closest('.al-tile-truenas')).not.toBeNull()
+  })
+})
+
 describe('the phone downloads', () => {
   it('link Google Play to the live listing', () => {
     render(<Apps version="v2.9.1" desktop={false} />)
