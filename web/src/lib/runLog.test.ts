@@ -119,6 +119,17 @@ describe('runLog', () => {
     expect(body(text).startsWith('20:27:01\t[Listing]\t\tFiles on the left: 2, listed in 0.1 s.\n')).toBe(true)
   })
 
+  it('keeps only the line when it begins with its heading', () => {
+    const text = runLog(
+      finished,
+      [{ Kind: 'trash', Side: 'right', Path: 'note-5.txt', Note: 'bin', At: at(20, 27, 2) }],
+      t,
+      'en',
+      () => ({ what: 'To the trash in NAS', note: '' }),
+    )
+    expect(body(text)).toBe('20:27:02\t[To the trash in NAS]\tnote-5.txt\n')
+  })
+
   it('dates every line of a run that went past midnight', () => {
     const text = runLog(
       { ...finished, Started: at(23, 59, 50), Finished: at(0, 0, 10, 17) },

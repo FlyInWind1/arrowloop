@@ -40,6 +40,7 @@ const FOLLOWED = 5;
  */
 export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; jobs: Job[]; onClose: () => void }) {
   const { t, lang, spell } = useT();
+  const { p, corners } = useTheme();
   const [run, setRun] = useState<Run | null>(null);
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [kinds, setKinds] = useState<Record<string, number> | undefined>(undefined);
@@ -152,7 +153,11 @@ export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; job
               const way = opened ? fileWay({ ...labelled, Job: opened.job }, jobs, t) : null;
               const note = entryNote(t, labelled, spell);
               return (
-                <View key={`${entry.Path}-${i}`}>
+                // Every other line is shaded, so a line with nothing in the middle can still be followed across.
+                <View
+                  key={`${entry.Path}-${i}`}
+                  style={[styles.line, corners.control, i % 2 === 1 ? { backgroundColor: p.surface2 } : null]}
+                >
                   {entry.At || entry.Path ? (
                     <View style={styles.lineHead}>
                       {entry.At ? <LineTime at={lineTime(entry.At, lang, dated)} /> : null}
@@ -224,7 +229,8 @@ export function FileWay({ way }: { way: { from: string; to: string } | { on: str
 
 const styles = StyleSheet.create({
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.sm },
-  group: { gap: space.xs },
+  group: { gap: 2 },
+  line: { paddingHorizontal: space.sm, paddingVertical: space.xs },
   way: { flexDirection: "row", alignItems: "center", gap: space.xs, flexShrink: 1, minWidth: 0 },
   place: { fontSize: text.subline, lineHeight: 18, flexShrink: 1 },
   lineHead: { flexDirection: "row", alignItems: "baseline", gap: space.sm },

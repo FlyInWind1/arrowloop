@@ -159,9 +159,11 @@ const RULES: Rule[] = [
   [/acknowledge/i, 'IconCheck'],
 
   // Above `save`: exporting hands a copy to the person's disk rather than
-  // writing the program's own file. A run's log is saved or shared the same way.
+  // writing the program's own file. Sharing a run's log hands it to another
+  // app, and saving it as a file falls through to the download arrow, so the
+  // two stand apart where they sit side by side.
   [/^apps\.qr$/i, 'IconQr'],
-  [/export|^history\.(download|share)$/i, 'IconExport'],
+  [/export|^history\.share$/i, 'IconExport'],
   [/download/i, 'IconDownload'],
   [/^history\.filter$|^list\.filter$/i, 'IconFilter'],
   [/^list\.sort$/i, 'IconSort'],

@@ -103,16 +103,17 @@ export function RunDetail({
       {/* The path takes what it needs up to 40 per cent and the note the rest,
           so in a wide window the notes start right after the paths and line up.
           On a phone three columns leave the note a sliver, so the badge stands
-          above the path and the note instead. */}
+          above the path and the note instead. Every other line is shaded, so
+          a line with nothing in the middle can still be followed across. */}
       <ul
-        className={`flex flex-col gap-2.5 sm:grid sm:gap-x-3 sm:gap-y-1 ${timed ? 'sm:grid-cols-[auto_auto_fit-content(40%)_minmax(0,1fr)]' : 'sm:grid-cols-[auto_fit-content(40%)_minmax(0,1fr)]'}`}
+        className={`flex flex-col sm:grid sm:gap-x-3 ${timed ? 'sm:grid-cols-[auto_auto_fit-content(40%)_minmax(0,1fr)]' : 'sm:grid-cols-[auto_fit-content(40%)_minmax(0,1fr)]'}`}
       >
         {entries.map((e, i) => {
           const note = entryNote(t, e, spell)
           return (
             <li
               key={`${e.Path}-${i}`}
-              className={`flex flex-col items-start text-subline max-sm:gap-1 sm:grid sm:grid-cols-subgrid ${timed ? 'sm:col-span-4' : 'sm:col-span-3'}`}
+              className={`flex flex-col items-start rounded-control px-2 py-1.5 text-subline even:bg-stone-surface2/60 max-sm:gap-1 sm:grid sm:grid-cols-subgrid ${timed ? 'sm:col-span-4' : 'sm:col-span-3'}`}
             >
               {/* On a phone the time sits beside the badge, and in columns each takes its own. */}
               <span className="flex items-center gap-2 sm:contents">
