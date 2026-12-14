@@ -13,6 +13,7 @@ vi.mock('./lib/api', async (actual) => ({
   ...(await actual<typeof import('./lib/api')>()),
   api: {
     jobs: () => jobs(),
+    working: () => Promise.resolve([]),
     history: () => Promise.resolve([] as Run[]),
     volumes: () => Promise.resolve({ volumes: [] }),
     capabilities: () => Promise.resolve({ window: false, security: true, version: 'test' }),

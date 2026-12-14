@@ -602,8 +602,8 @@ or in one private network such as Tailscale, NetBird, WireGuard or Yggdrasil,
 as [Syncing between two places over the internet](#syncing-between-two-places-over-the-internet)
 describes. Otherwise they go through the relay of the pairing. Either way they
 are sealed with the keys of the two devices, so a relay can see how much
-passes and when, but cannot read the files. The project relay carries up to
-5 MB/s and 2 GB a day for each group, the instances paired with the same twelve
+passes and when, but cannot read the files. ParleyPort, the relay the project
+runs, carries up to 5 MB/s and 2 GB a day for each group, the instances paired with the same twelve
 words. The relay card and the Paired device target say so too. A relay of your
 own, or an ArrowLoop instance that serves the relay, sets no limit.
 

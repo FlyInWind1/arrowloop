@@ -18,6 +18,7 @@ import type { JobGroup } from "../../web/src/lib/jobGroups";
 import type { RelayUsage } from "../../web/src/lib/relayUsage";
 import type { Shared } from "../../web/src/lib/shares";
 import type { RelayOnly } from "../../web/src/lib/targetCheck";
+import type { Working } from "../../web/src/lib/working";
 import type { VpnField, VpnState } from "../../web/src/lib/vpn";
 import { learnTargets } from "../../web/src/lib/targetLabels";
 
@@ -642,6 +643,8 @@ export const api = {
   alive: () => engine.answering(),
 
   jobs: () => call<Job[]>("/api/jobs"),
+  /** The runs under way with how far each has got, for a screen that opened during one. */
+  working: () => call<Working[]>("/api/working"),
   /** The registered drives, for naming one in the log. */
   volumes: () => call<{ volumes: { id: string; label: string }[] }>("/api/volumes"),
   run: (job: string) => call<void>(`/api/jobs/${name(job)}/run`, { method: "POST" }),

@@ -28,6 +28,7 @@ vi.mock('./lib/api', async (actual) => ({
   ...(await actual<typeof import('./lib/api')>()),
   api: {
     jobs: () => jobs(),
+    working: () => Promise.resolve([]),
     history: () => history(),
     volumes: () => Promise.resolve({ volumes: [] }),
     capabilities: () => Promise.resolve({ window: desktop(), version: 'test' }),

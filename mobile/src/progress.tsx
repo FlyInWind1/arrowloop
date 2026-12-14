@@ -3,6 +3,7 @@ import { percent, progressShare } from "../../web/src/lib/progressShare";
 import { stepKey } from "../../web/src/lib/runStep";
 import { speed as perSecond } from "../../web/src/lib/speed";
 import { api, type Job, type Moving, type RunEvent } from "./api";
+import { caughtUp } from "./caughtUp";
 import { useT, type T } from "./i18n";
 import { sidePair } from "./sides";
 import { stillGoing } from "./stillGoing";
@@ -109,11 +110,13 @@ export function useRunProgress(): Record<string, Progress> {
     if (!pending.current) pending.current = setTimeout(draw, DRAW_MS);
   }, () => {
     // The stream rests while the app is away, and a run that ended meanwhile
-    // sent its "finished" to nobody. A run still going keeps its counts, since
-    // during one long transfer the next count comes only when the file is done.
-    api.jobs().then(
-      (jobs) => {
-        heard.current = stillGoing(heard.current, jobs.filter((j) => j.running).map((j) => j.name));
+    // sent its "finished" to nobody. A run still going takes the engine's
+    // counts, since during one long transfer the next count comes only when
+    // the file is done.
+    Promise.all([api.jobs(), api.working()]).then(
+      ([jobs, working]) => {
+        const going = stillGoing(heard.current, jobs.filter((j) => j.running).map((j) => j.name));
+        heard.current = caughtUp(going, working);
         if (!pending.current) pending.current = setTimeout(draw, DRAW_MS);
       },
       () => {},

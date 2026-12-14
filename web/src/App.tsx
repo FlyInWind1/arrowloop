@@ -37,6 +37,7 @@ import {
 } from './lib/api'
 import type { FindingListing } from './lib/anomalies'
 import { mergeConflicts } from './lib/conflicts'
+import { engineSpeeds, joinedRuns } from './lib/joinedRuns'
 import { inJobOrder, mergeTrash, trashTotals } from './lib/trashView'
 import { GoTo, type Place } from './lib/goTo'
 import { LiveJobs } from './lib/live'
@@ -384,6 +385,15 @@ export function App({ signOut = false }: { signOut?: boolean }) {
         if (ev.held) setRefused((prev) => ({ ...prev, [ev.job]: (prev[ev.job] ?? 0) + 1 }))
       }
     })
+    // A page opened during a long transfer hears speeds at once but the next
+    // count only when the file is done, so it asks the engine where the runs are.
+    api.working().then(
+      (working) => {
+        setProgress((prev) => joinedRuns(prev, working))
+        setSpeeds((prev) => ({ ...engineSpeeds(working), ...prev }))
+      },
+      () => {},
+    )
     return () => {
       stop()
       askFindings.cancel()
