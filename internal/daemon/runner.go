@@ -411,6 +411,9 @@ func (r *Runner) runClaimed(ctx context.Context, ref string, auto bool, ans answ
 	r.publish(Event{Job: name, JobID: key, Phase: "started"})
 	var res apply.Result
 	var p *plan.Plan
+	// Findings the run raises are told once it is recorded, so a message
+	// service slow to answer does not lengthen the run.
+	var notes []raised
 	// A refused job runs neither command and is recorded as failed, so its
 	// history says why. A before command may be what mounts the drive, so the
 	// drive is looked for once it has run.
@@ -440,7 +443,7 @@ func (r *Runner) runClaimed(ctx context.Context, ref string, auto bool, ans answ
 		// waiting for either keeps no tunnel up.
 		runCtx, done, verr := r.through(ctx, j, ErrVPNDown)
 		if err = verr; err == nil {
-			res, p, err = do(runCtx, j, live)
+			res, p, err = do(context.WithValue(runCtx, runNotes{}, &notes), j, live)
 			done()
 			err = awayFrom(err)
 		}
@@ -449,15 +452,19 @@ func (r *Runner) runClaimed(ctx context.Context, ref string, auto bool, ans answ
 	// A plan a brake refused holds the job. It is not a failure, or the retries
 	// would run it again within minutes and the note about failing runs would
 	// count it.
-	noted := func() {}
 	if found, braked := refusal(j, err); braked {
 		// Raised while the job is still claimed, so no run gets in between
 		// that does not know the job is held.
 		stored, change := r.anomalies.Raise(found)
-		noted = func() { r.noted(later, stored, change) }
+		notes = append(notes, raised{stored, change})
 		err = fmt.Errorf("%w: %w", ErrHeld, err)
 	} else if p != nil {
 		r.settle(key, ans.outcome, ans.kinds...)
+	}
+	noted := func() {
+		for _, n := range notes {
+			r.noted(later, n.finding, n.change)
+		}
 	}
 
 	// Neither a drive that is not plugged in nor a held job is a run, so
@@ -543,6 +550,7 @@ func (r *Runner) runClaimed(ctx context.Context, ref string, auto bool, ans answ
 		ended.Error = err.Error()
 	}
 	return rec, func() {
+		noted()
 		said := summary(rec, res)
 		checkOut(ending(rec), said)
 		r.announce(later, rec, said)
@@ -556,6 +564,16 @@ func (r *Runner) runClaimed(ctx context.Context, ref string, auto bool, ans answ
 			}
 		}
 	}, err
+}
+
+// runNotes is the context key under which a run collects the findings it
+// raises, for runClaimed to tell once the run is recorded.
+type runNotes struct{}
+
+// raised is a finding held back with what raising it changed.
+type raised struct {
+	finding anomaly.Finding
+	change  anomaly.Raised
 }
 
 // wakeUp marks the context of a run that RunDue or RunGroup started, which
@@ -852,7 +870,8 @@ func (r *Runner) checked(ctx context.Context, j job.Job, ends apply.Ends, db *st
 			Paths:  differ[:min(len(differ), anomaly.PathLimit)],
 			Detail: fmt.Sprintf("the two sides still differ after the run and one more pass: %d files", len(differ)),
 		})
-		r.noted(ctx, stored, change)
+		notes := ctx.Value(runNotes{}).(*[]raised)
+		*notes = append(*notes, raised{stored, change})
 	}
 	return res, p, err
 }
