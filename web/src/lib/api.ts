@@ -948,9 +948,10 @@ export const api = {
    * Start a run. `only` sends exactly the ticked paths, and an empty array
    * means nothing rather than everything. `shown` says what each of them was
    * listed as doing; the engine plans afresh and leaves a path alone whose
-   * action has changed since.
+   * action has changed since. `flip` names the rows turned around, so the
+   * other side wins for them.
    */
-  run: (name: string, only?: string[], resolve?: Record<string, Resolution>, shown?: Record<string, Shown>) =>
+  run: (name: string, only?: string[], resolve?: Record<string, Resolution>, shown?: Record<string, Shown>, flip?: string[]) =>
     request<{ job: string; status: string }>(`/api/jobs/${encodeURIComponent(name)}/run`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -958,6 +959,7 @@ export const api = {
         ...(only === undefined ? {} : { only }),
         ...(resolve && Object.keys(resolve).length > 0 ? { resolve } : {}),
         ...(shown ? { shown } : {}),
+        ...(flip && flip.length > 0 ? { flip } : {}),
       }),
     }),
 

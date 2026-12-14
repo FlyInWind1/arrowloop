@@ -1,8 +1,11 @@
 type Side = 'left' | 'right'
 type Planned = { kind: string; from?: string; to?: string; side?: string; reason?: { code: string; vars?: Record<string, string> } }
 
-/** What happened to a file on one side since both sides last agreed. */
-export type Mark = 'new' | 'changed' | 'deleted' | 'renamed'
+/**
+ * What happened to a file on one side since both sides last agreed, or, on a
+ * row turned around, that the side loses a new file or gets a deleted one back.
+ */
+export type Mark = 'new' | 'changed' | 'deleted' | 'renamed' | 'trash' | 'restored'
 
 /** The way a change goes between the two columns, or a conflict nobody has decided. */
 export type Arrow = 'toRight' | 'toLeft' | 'conflict'
@@ -58,7 +61,14 @@ function arrowOf(action: Planned): Arrow {
 }
 
 /** The words for the marks, as keys both apps translate. */
-export const markKey = { new: 'lane.new', changed: 'lane.changed', deleted: 'lane.deleted', renamed: 'lane.renamed' } as const
+export const markKey = {
+  new: 'lane.new',
+  changed: 'lane.changed',
+  deleted: 'lane.deleted',
+  renamed: 'lane.renamed',
+  trash: 'lane.trash',
+  restored: 'lane.restored',
+} as const
 
 export const arrowGlyph: Record<Arrow, string> = { toRight: '→', toLeft: '←', conflict: '?' }
 

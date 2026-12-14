@@ -15,8 +15,9 @@ const plan: Plan = {
   unchanged: 0,
   agreed: 0,
 }
-const run = vi.fn((_job: string, _only?: string[], _resolve?: Record<string, Resolution>, _shown?: unknown) =>
-  Promise.resolve({ job: 'docs', status: 'started' }),
+const run = vi.fn(
+  (_job: string, _only?: string[], _resolve?: Record<string, Resolution>, _shown?: unknown, _flip?: string[]) =>
+    Promise.resolve({ job: 'docs', status: 'started' }),
 )
 
 class ApiError extends Error {
@@ -38,8 +39,8 @@ vi.mock('../lib/api', () => ({
       emit = on
       return () => undefined
     },
-    run: (job: string, only?: string[], resolve?: Record<string, Resolution>, shown?: unknown) =>
-      run(job, only, resolve, shown),
+    run: (job: string, only?: string[], resolve?: Record<string, Resolution>, shown?: unknown, flip?: string[]) =>
+      run(job, only, resolve, shown, flip),
   },
 }))
 
@@ -329,5 +330,95 @@ describe('the sides of a plan', () => {
     } finally {
       planned = () => Promise.resolve(plan)
     }
+  })
+})
+
+describe('turning a row around', () => {
+  const turnable: Plan = {
+    ...plan,
+    actions: [
+      { path: 'new.txt', kind: 'copy', from: 'right', to: 'left', reason: { code: 'newOnSide', vars: { side: 'right' }, text: '' } },
+      { path: 'report.docx', kind: 'copy', from: 'left', to: 'right', reason: { code: 'changedOnSide', vars: { side: 'left' }, text: '' } },
+      { path: 'gone.txt', kind: 'delete', to: 'right', reason: { code: 'deletedOnSide', vars: { side: 'left' }, text: '' } },
+      {
+        path: 'both.txt',
+        kind: 'conflict',
+        reason: { code: 'changedBoth', text: '' },
+        left: { path: 'both.txt', size: 5, mod: '2026-01-01T10:00:00Z' },
+        right: { path: 'both.txt', size: 6, mod: '2026-01-01T11:00:00Z' },
+      },
+    ],
+  }
+  const lanes = (row: HTMLElement) =>
+    ['left', 'way', 'right'].map((lane) => row.querySelector(`[data-lane="${lane}"]`)?.textContent ?? null)
+  const turn = (path: string) => screen.getByRole('button', { name: `Turn ${path} around` })
+  const pressed = (path: string) => turn(path).getAttribute('aria-pressed')
+
+  function open(direction: 'both' | 'leftToRight' = 'both') {
+    planned = () => Promise.resolve(turnable)
+    const job = { name: 'docs', left: '/mnt/user/Phone', right: '/mnt/user/NAS', direction }
+    render(
+      <Places.Provider value={{ jobs: [job], drives: [], targets: [] }}>
+        <Preview job="docs" onDone={() => undefined} />
+      </Places.Provider>,
+    )
+  }
+  afterEach(() => {
+    planned = () => Promise.resolve(plan)
+    run.mockClear()
+  })
+
+  it('offers it on every row but a conflict', async () => {
+    open()
+    await screen.findByText('new.txt')
+    for (const path of ['new.txt', 'report.docx', 'gone.txt']) expect(pressed(path)).toBe('false')
+    expect(screen.queryByRole('button', { name: 'Turn both.txt around' })).toBeNull()
+  })
+
+  it('turns the arrow and says a new file goes to the trash', async () => {
+    open()
+    const row = (await screen.findByText('new.txt')).closest('li')!
+    expect(lanes(row)).toEqual(['', '←', 'new'])
+    fireEvent.click(turn('new.txt'))
+    expect(pressed('new.txt')).toBe('true')
+    expect(lanes(row)).toEqual(['', '→', 'to trash'])
+    expect(row.textContent).toContain('Turned around: this file goes to the trash on NAS.')
+  })
+
+  it('says a deleted file comes back', async () => {
+    open()
+    const row = (await screen.findByText('gone.txt')).closest('li')!
+    fireEvent.click(turn('gone.txt'))
+    expect(lanes(row)).toEqual(['restored', '←', ''])
+    expect(row.textContent).toContain('Turned around: this file is copied back to Phone.')
+  })
+
+  it('sends the turned rows with the run, still held to what they showed', async () => {
+    open()
+    await screen.findByText('new.txt')
+    fireEvent.click(turn('new.txt'))
+    fireEvent.click(screen.getByRole('button', { name: /Run 4 of 4/ }))
+    await waitFor(() => expect(run).toHaveBeenCalled())
+    expect(run.mock.calls[0][4]).toEqual(['new.txt'])
+    expect((run.mock.calls[0][3] as Record<string, unknown>)['new.txt']).toEqual({ kind: 'copy', from: 'right', to: 'left' })
+  })
+
+  it('lets one side win on every row still switched on', async () => {
+    open()
+    await screen.findByText('new.txt')
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Include gone.txt' }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Phone wins for all' }))
+    expect([pressed('new.txt'), pressed('report.docx'), pressed('gone.txt')]).toEqual(['true', 'false', 'false'])
+
+    fireEvent.click(screen.getByRole('button', { name: 'NAS wins for all' }))
+    expect([pressed('new.txt'), pressed('report.docx'), pressed('gone.txt')]).toEqual(['false', 'true', 'false'])
+  })
+
+  it('is not offered on a job that only writes one way', async () => {
+    open('leftToRight')
+    await screen.findByText('new.txt')
+    expect(screen.queryByRole('button', { name: 'Turn new.txt around' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Phone wins for all' })).toBeNull()
   })
 })

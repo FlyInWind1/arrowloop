@@ -117,6 +117,9 @@ const RULES: Rule[] = [
 
   // Above the preview rule, which would otherwise claim `preview.back`.
   [/\.back$|goBack|\.return$/i, 'IconBack'],
+  // Letting one side win on every row of a preview, like a conflict's answer.
+  [/^preview\.allLeft$/i, 'IconKeepLeft'],
+  [/^preview\.allRight$/i, 'IconKeepRight'],
 
   // This app's own verbs, above anything generic.
   [/preview|dryRun/i, 'IconPreview'],

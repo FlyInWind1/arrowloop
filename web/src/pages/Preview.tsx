@@ -9,6 +9,7 @@ import { Card } from '../lib/glimstone/Card'
 import { Badge } from '../lib/glimstone/Badge'
 import { Button } from '../lib/glimstone/Button'
 import { IconAction } from '../components/IconAction'
+import { IconTipButton } from '../lib/glimstone/IconTipButton'
 import { InfoBubble } from '../lib/glimstone/InfoBubble'
 import { SubCard } from '../lib/glimstone/SubCard'
 import { Selector } from '../components/Selector'
@@ -16,6 +17,7 @@ import { actionName } from '../lib/actionName'
 import { actionLanes, arrowGlyph, markKey, type Lanes, type Mark } from '../lib/actionLanes'
 import { kindKey, moveWay } from '../lib/actionWay'
 import { dayTime } from '../lib/dayTime'
+import { allTo, canFlip, flipEffect, flippedLanes, turned } from '../lib/flip'
 import {
   ApiError,
   api,
@@ -58,6 +60,7 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
   const [error, setError] = useState<{ raw: string; failure?: Failure } | null>(null)
   const [unticked, setUnticked] = useState<Set<string>>(new Set())
   const [resolutions, setResolutions] = useState<Record<string, Resolution>>({})
+  const [flipped, setFlipped] = useState<Set<string>>(new Set())
   const [busy, setBusy] = useState(false)
   const reading = useReading(job)
   const { jobs, drives } = usePlaces()
@@ -65,6 +68,8 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
   const [leftName, rightName] = config
     ? placesOf(config, drives, t).map((p) => p.name)
     : [t('side.left'), t('side.right')]
+  // A one-way job never writes to its source, and a turned row would.
+  const oneWay = config?.direction === 'leftToRight' || config?.direction === 'rightToLeft'
   // Wide enough for the longer name, so the heading reads in full, and capped
   // so two long names still leave the file its room.
   const lane = { '--lane': `${Math.min(Math.max(leftName.length, rightName.length, 10) + 1, 22)}ch` } as CSSProperties
@@ -96,6 +101,7 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
     setError(null)
     setUnticked(new Set())
     setResolutions({})
+    setFlipped(new Set())
     api
       .plan(job, leaving.signal)
       .then((p) => !leaving.signal.aborted && setPlan(p))
@@ -106,9 +112,19 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
   const everything = useMemo(() => (plan ? [...plan.actions, ...plan.dirs] : []), [plan])
   const ticked = useMemo(() => everything.filter((a) => !unticked.has(a.path)), [everything, unticked])
   const chosen = useMemo(() => ticked.map((a) => a.path), [ticked])
+  const turnable = useMemo(() => (oneWay ? [] : everything.filter(canFlip)), [everything, oneWay])
 
   function toggle(path: string) {
     setUnticked((prev) => {
+      const next = new Set(prev)
+      if (next.has(path)) next.delete(path)
+      else next.add(path)
+      return next
+    })
+  }
+
+  function flip(path: string) {
+    setFlipped((prev) => {
       const next = new Set(prev)
       if (next.has(path)) next.delete(path)
       else next.add(path)
@@ -125,7 +141,8 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
       // differently.
       const shown: Record<string, Shown> = {}
       for (const a of ticked) shown[a.path] = { kind: a.kind, from: a.from, to: a.to }
-      await api.run(job, chosen, resolutions, shown)
+      const turnedPaths = ticked.filter((a) => flipped.has(a.path) && turnable.includes(a)).map((a) => a.path)
+      await api.run(job, chosen, resolutions, shown, turnedPaths)
       onDone()
     } catch (e) {
       setError(failed(e as Error))
@@ -171,19 +188,39 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
         {back}
-        <Button
-          label={
-            busy
-              ? t('preview.starting')
-              : t('preview.run', { chosen: chosen.length, total: everything.length })
-          }
-          labelKey={busy ? 'preview.starting' : 'preview.run'}
-          glyph={<IconPlay />}
-          variant="icon"
-          busy={busy}
-          onClick={() => void start()}
-          disabled={busy || nothingToDo || chosen.length === 0}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          {turnable.length > 0 && (
+            <>
+              <IconAction
+                title={t('preview.allLeft', { side: leftName })}
+                labelKey="preview.allLeft"
+                hint={t('preview.allHint', { side: leftName })}
+                disabled={busy}
+                onClick={() => setFlipped((prev) => allTo(turnable, 'left', prev, unticked))}
+              />
+              <IconAction
+                title={t('preview.allRight', { side: rightName })}
+                labelKey="preview.allRight"
+                hint={t('preview.allHint', { side: rightName })}
+                disabled={busy}
+                onClick={() => setFlipped((prev) => allTo(turnable, 'right', prev, unticked))}
+              />
+            </>
+          )}
+          <Button
+            label={
+              busy
+                ? t('preview.starting')
+                : t('preview.run', { chosen: chosen.length, total: everything.length })
+            }
+            labelKey={busy ? 'preview.starting' : 'preview.run'}
+            glyph={<IconPlay />}
+            variant="icon"
+            busy={busy}
+            onClick={() => void start()}
+            disabled={busy || nothingToDo || chosen.length === 0}
+          />
+        </div>
       </div>
       {nothingToDo ? (
         <Empty glyph={<IconPreview />}>{t('preview.nothing')}</Empty>
@@ -206,6 +243,8 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
                     onToggle={() => toggle(a.path)}
                     resolution={resolutions[a.path] ?? a.resolve ?? 'both'}
                     onResolve={(next) => setResolutions((prev) => ({ ...prev, [a.path]: next }))}
+                    flipped={flipped.has(a.path)}
+                    onFlip={turnable.includes(a) ? () => flip(a.path) : undefined}
                     sides={[leftName, rightName]}
                   />
                 </li>
@@ -277,6 +316,8 @@ function Row({
   onToggle,
   resolution,
   onResolve,
+  flipped,
+  onFlip,
   sides,
 }: {
   action: Action
@@ -284,28 +325,52 @@ function Row({
   onToggle: () => void
   resolution: Resolution
   onResolve: (next: Resolution) => void
+  flipped: boolean
+  /** Turns the row around; absent where it has no direction to turn. */
+  onFlip?: () => void
   sides: [string, string]
 }) {
   const { t } = useT()
   const reason = useReason()
+  const turn = flipped && !!onFlip
+  const done = turn ? turned(action) : action
+  const effect = turn ? flipEffect(action) : undefined
 
   return (
     <div className="py-2.5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:flex-nowrap">
         <SelectionMark checked={ticked} onPick={onToggle} label={t('job.pick', { path: actionName(action) })} />
 
-        <Badge tone={tone[action.kind] ?? 'neutral'}>{t(kindKey(action))}</Badge>
+        <Badge tone={tone[done.kind] ?? 'neutral'}>{t(kindKey(done))}</Badge>
 
         <span className={`min-w-0 flex-1 truncate text-subline ${ticked ? '' : 'opacity-50'}`} title={actionName(action)}>
           {actionName(action)}
         </span>
 
         <span className="hidden shrink-0 text-subline text-stone-textMuted md:inline">{reason(action.reason)}</span>
-        <ActionLanes lanes={actionLanes(action)} />
+        <ActionLanes
+          lanes={turn ? flippedLanes(action) : actionLanes(action)}
+          flip={
+            onFlip && {
+              name: t('preview.flip', { path: actionName(action) }),
+              on: turn,
+              disabled: !ticked,
+              onClick: onFlip,
+            }
+          }
+        />
       </div>
 
-      {action.kind === 'move' && (
-        <p className="truncate pl-[2.6rem] text-subline text-stone-textMuted">{moveWay(action)}</p>
+      {done.kind === 'move' && (
+        <p className="truncate pl-[2.6rem] text-subline text-stone-textMuted">{moveWay(done)}</p>
+      )}
+
+      {effect && (
+        <p className={`pl-[2.6rem] text-subline ${effect.effect === 'trash' ? 'text-statusFail' : 'text-stone-textMuted'}`}>
+          {t(effect.effect === 'trash' ? 'preview.flippedTrash' : 'preview.flippedRestore', {
+            side: sides[effect.side === 'left' ? 0 : 1],
+          })}
+        </p>
       )}
 
       {action.kind === 'conflict' && ticked && (
@@ -315,14 +380,41 @@ function Row({
   )
 }
 
-function ActionLanes({ lanes }: { lanes: Lanes }) {
+/**
+ * The marks and the arrow of one row. Where the row can be turned around the
+ * arrow is the button that turns it, so the control sits on what it changes.
+ */
+function ActionLanes({
+  lanes,
+  flip,
+}: {
+  lanes: Lanes
+  flip?: { name: string; on: boolean; disabled: boolean; onClick: () => void }
+}) {
   const { t } = useT()
   const word = (mark?: Mark) => (mark ? t(markKey[mark]) : '')
+  const arrow = arrowGlyph[lanes.arrow]
   return (
     <LaneGrid
       className="text-subline"
       left={word(lanes.left)}
-      way={arrowGlyph[lanes.arrow]}
+      way={
+        flip ? (
+          <IconTipButton
+            tip={flip.name}
+            ariaPressed={flip.on}
+            disabled={flip.disabled}
+            onClick={flip.onClick}
+            className={`h-6 w-6 rounded-full transition-colors disabled:opacity-50 ${
+              flip.on ? 'bg-stone-surface3 font-semibold text-stone-text' : 'hover:bg-hover'
+            }`}
+          >
+            {arrow}
+          </IconTipButton>
+        ) : (
+          arrow
+        )
+      }
       wayClass={lanes.arrow === 'conflict' ? 'font-semibold text-statusFail' : 'text-stone-textMuted'}
       right={word(lanes.right)}
     />
@@ -344,7 +436,7 @@ function LaneGrid({
 }: {
   left: string
   right: string
-  way?: string
+  way?: ReactNode
   wayClass?: string
   className: string
   testId?: string
