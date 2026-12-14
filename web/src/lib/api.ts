@@ -857,7 +857,10 @@ export type ConnectInfo = {
   fingerprint: string
 }
 
-export type RelayMode = 'project' | 'own' | 'off'
+export type RelayMode = 'project' | 'own'
+
+/** A change to the relay setting: only what is given is stored. */
+export type RelayChange = { mode?: RelayMode; relayUrl?: string; serve?: boolean; serveUrl?: string }
 
 export type RelayConfig = {
   mode: RelayMode
@@ -866,11 +869,13 @@ export type RelayConfig = {
   connected: boolean
   /** Whether this instance runs the relay of its group at /relay/connect on its own address. */
   serve: boolean
+  /** Where the others reach this instance from outside, which it tells them while it serves. */
+  serveUrl: string
   /** How many instances are on that relay at the moment, this one included when it dials its own. */
   serveClients: number
   /** False on a phone and in the desktop app, which nobody else reaches. */
   canServe: boolean
-  /** What the relay carried for the group today, missing when it names no daily limit. */
+  /** What the relay carried for the group today, missing until it says so. A daily of 0 means no limit. */
   usage?: RelayUsage
 }
 
@@ -1406,7 +1411,7 @@ export const api = {
 
   relay: () => request<RelayConfig>('/api/relay/config'),
 
-  saveRelay: (change: { mode?: RelayMode; relayUrl?: string; serve?: boolean }) =>
+  saveRelay: (change: RelayChange) =>
     request<RelayConfig>('/api/relay/config', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },

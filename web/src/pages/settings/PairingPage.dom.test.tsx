@@ -98,6 +98,7 @@ const relayConfig: RelayConfig = {
   projectRelayUrl: 'wss://parleyport.halleluja.design/relay/connect',
   connected: false,
   serve: false,
+  serveUrl: '',
   serveClients: 0,
   canServe: true,
 }

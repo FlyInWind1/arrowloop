@@ -51,6 +51,7 @@ const relay: RelayConfig = {
   projectRelayUrl: PROJECT,
   connected: true,
   serve: false,
+  serveUrl: '',
   serveClients: 0,
   canServe: true,
 }
@@ -75,97 +76,123 @@ afterEach(() => {
 })
 
 describe('the relay card', () => {
-  it('offers the four routes in one picker', () => {
+  it('offers the three routes in one picker', () => {
     card()
     const picker = screen.getByRole('radiogroup', { name: en['relay.title'] })
     expect(within(picker).getAllByRole('radio').map((t) => t.textContent)).toEqual([
       en['relay.project'],
       en['relay.own'],
       en['relay.instanceName'],
-      en['relay.off'],
     ])
   })
 
-  it('says what the project relay is and that it needs nothing but pairing', () => {
+  it('says that files go straight between the instances and the relay only carries them when that fails', () => {
+    card()
+    const bubble = document.querySelector('.glim-panel-heading [data-glim="InfoBubble"]')
+    expect(bubble?.getAttribute('aria-label')).toBe(en['relay.hint'])
+    expect(en['relay.hint']).toContain('straight from instance to instance')
+  })
+
+  it('says what the project relay is and what it sees in a window of its own', () => {
     card()
     expect(text()).toContain(en['relay.projectSentence'].replace('{host}', 'parleyport.halleluja.design'))
-    expect(text()).toContain(en['relay.projectNeed'])
-    expect(en['relay.projectNeed']).toContain('pair your instance')
+    expect(text()).not.toContain(en['relay.needLabel'])
     expect(screen.getByRole('img', { name: en['relay.pic.relay'] })).toBeTruthy()
+    expect(screen.getByRole('button', { name: en['relay.seesTitle'] })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: en['relay.setupTitle'] })).toBeNull()
   })
 
-  it('names the limits of the project relay as a point of their own', () => {
-    card()
-    const limit = screen.getByText(en['relay.projectLimit']).closest('li')!
-    const sentence = screen.getByText(en['relay.projectSentence'].replace('{host}', 'parleyport.halleluja.design')).closest('li')!
-    expect(limit).not.toBe(sentence)
-    expect(sentence.textContent).not.toContain('2 GB')
-  })
-
-  it('says under the limits how much of the daily allowance the group used today', () => {
+  it("shows today's use of the project relay beside the picker, its limits in a bubble", () => {
     card({ usage: { used: 800_000_000, daily: 2_000_000_000 } })
-    const usage = document.querySelector('[data-relay-fact="usage"]')!
-    expect(usage.textContent).toBe('Today 0.8 GB of 2 GB')
-    expect(usage.previousElementSibling!.textContent).toBe(en['relay.projectLimit'])
+    const readout = document.querySelector('[data-relay="readout"]')!
+    expect(readout.getAttribute('data-relay-readout')).toBe('meter')
+    expect(readout.querySelector('.glim-num')?.textContent).toBe('Today 0.8 GB of 2 GB')
+    expect(readout.querySelector('[data-glim="InfoBubble"]')?.getAttribute('aria-label')).toBe(en['relay.projectLimit'])
   })
 
-  it('names no usage where the relay sets no daily limit', () => {
+  it('shows no use before the relay has said any', () => {
     card({ mode: 'own', relayUrl: 'wss://relay.example.org' })
-    expect(document.querySelector('[data-relay-fact="usage"]')).toBeNull()
+    expect(document.querySelector('[data-relay="readout"]')).toBeNull()
+  })
+
+  it("shows what an own relay without a daily limit carried today, with no meter", () => {
+    card({ mode: 'own', relayUrl: 'wss://relay.example.org', usage: { used: 1_200_000_000, daily: 0 } })
+    const readout = document.querySelector('[data-relay="readout"]')!
+    expect(readout.getAttribute('data-relay-readout')).toBe('used')
+    expect(readout.textContent).toBe('Today 1.2 GB')
   })
 
   it("shows today's use of an own relay with a daily limit but not the project's limits", () => {
     card({ mode: 'own', relayUrl: 'wss://relay.example.org', usage: { used: 300_000_000, daily: 300_000_000 } })
-    expect(document.querySelector('[data-relay-fact="usage"]')?.textContent).toBe('Today 300 MB of 300 MB')
-    expect(text()).not.toContain(en['relay.projectLimit'])
+    const readout = document.querySelector('[data-relay="readout"]')!
+    expect(readout.querySelector('.glim-num')?.textContent).toBe('Today 300 MB of 300 MB')
+    expect(readout.querySelector('[data-glim="InfoBubble"]')).toBeNull()
   })
 
-  it('asks for the address of an own relay', () => {
+  it('asks for the address of an own relay and keeps what it needs in the setup window', () => {
     card({ mode: 'own', relayUrl: 'wss://relay.example.org' })
     expect(text()).toContain(en['relay.ownSentence'])
-    expect(text()).toContain(en['relay.ownNeed'])
+    expect(text()).not.toContain(en['relay.ownNeed'])
+    fireEvent.click(screen.getByRole('button', { name: en['relay.setupTitle'] }))
+    expect(document.querySelector('[data-relay="setup"]')!.textContent).toContain(en['relay.ownNeed'])
+    expect((within(document.querySelector('[data-relay="setup"]') as HTMLElement).getByRole('textbox') as HTMLInputElement).value).toContain('junkerderprovinz/parleyport')
     expect((screen.getByRole('textbox', { name: en['relay.address'] }) as HTMLInputElement).value).toBe('wss://relay.example.org')
     expect(screen.queryByRole('switch')).toBeNull()
   })
 
   it('lets this instance serve the relay of its group and counts who is on it', () => {
-    card({ mode: 'own', relayUrl: 'https://nas.example.org', serve: true, serveClients: 2 })
+    card({ serve: true, serveUrl: 'https://nas.example.org', serveClients: 2 })
     expect(screen.getByRole('radio', { name: en['relay.instanceName'] }).getAttribute('aria-checked')).toBe('true')
     expect(text()).toContain(en['relay.instanceSub'])
-    expect(text()).toContain(en['relay.instanceNeed'])
-    expect(text()).toContain(en['relay.instanceCert'])
-    expect((screen.getByRole('switch', { name: en['relay.serve'] }) as HTMLElement).getAttribute('aria-checked')).toBe('true')
-    expect(text()).toContain(en['relay.serveClients'].replace('{count}', '2'))
-    expect(screen.getByRole('img', { name: en['relay.pic.instance'] })).toBeTruthy()
-  })
-
-  it('reads an address at the path an instance serves under as an instance', () => {
-    card({ mode: 'own', relayUrl: 'https://nas.example.org/relay/connect' })
-    expect(screen.getByRole('radio', { name: en['relay.instanceName'] }).getAttribute('aria-checked')).toBe('true')
-    expect((screen.getByRole('switch', { name: en['relay.serve'] }) as HTMLElement).getAttribute('aria-checked')).toBe('false')
-    expect(text()).not.toContain(en['relay.serveClients'].replace('{count}', '0'))
-  })
-
-  it('leaves the switch out where nobody reaches this instance', () => {
-    card({ mode: 'own', relayUrl: 'https://nas.example.org/relay/connect', canServe: false }, { deployment: 'desktop' })
-    expect(text()).toContain(en['relay.instanceSub'])
+    expect(text()).not.toContain(en['relay.instanceNeed'])
+    expect((screen.getByRole('textbox', { name: en['relay.serveAddress'] }) as HTMLInputElement).value).toBe('https://nas.example.org')
+    expect(document.querySelector('[data-relay-readout="clients"]')?.textContent).toBe(en['relay.serveClients'].replace('{count}', '2'))
     expect(screen.queryByRole('switch')).toBeNull()
-    expect(screen.getByRole('textbox', { name: en['relay.address'] })).toBeTruthy()
+    expect(screen.getByRole('img', { name: en['relay.pic.instance'] })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: en['relay.setupTitle'] }))
+    const setup = document.querySelector('[data-relay="setup"]')!
+    expect(setup.textContent).toContain(en['relay.instanceNeed'])
+    expect(setup.textContent).toContain(en['relay.instanceCert'])
   })
 
-  it('stores an instance as an own relay and the switch on its own', async () => {
-    const onRelay = card()
+  it('reads an address at the path an instance serves under as an own relay', () => {
+    card({ mode: 'own', relayUrl: 'https://nas.example.org/relay/connect' })
+    expect(screen.getByRole('radio', { name: en['relay.own'] }).getAttribute('aria-checked')).toBe('true')
+    expect((screen.getByRole('textbox', { name: en['relay.address'] }) as HTMLInputElement).value).toBe('https://nas.example.org/relay/connect')
+  })
+
+  it('offers no instance route where nobody reaches this instance', () => {
+    card({ canServe: false }, { deployment: 'desktop' })
+    expect(screen.queryByRole('radio', { name: en['relay.instanceName'] })).toBeNull()
+  })
+
+  it('serves the relay at the address the browser shows when the instance route is picked', async () => {
+    const onRelay = card({ mode: 'own', relayUrl: 'wss://relay.example.org' })
     fireEvent.click(screen.getByRole('radio', { name: en['relay.instanceName'] }))
-    expect(saveRelay).toHaveBeenCalledWith({ mode: 'own' })
+    expect(saveRelay).toHaveBeenCalledWith({ mode: 'project', serve: true, serveUrl: window.location.origin })
     await vi.waitFor(() => expect(onRelay).toHaveBeenCalled())
-    fireEvent.click(screen.getByRole('switch', { name: en['relay.serve'] }))
-    expect(saveRelay).toHaveBeenLastCalledWith({ serve: true })
   })
 
-  it('switches serving off when another route is picked', () => {
-    card({ mode: 'own', relayUrl: 'https://nas.example.org', serve: true })
-    fireEvent.click(screen.getByRole('radio', { name: en['relay.project'] }))
-    expect(saveRelay).toHaveBeenCalledWith({ mode: 'project', serve: false })
+  it('keeps an address it served at before', () => {
+    card({ serveUrl: 'https://nas.example.org' })
+    fireEvent.click(screen.getByRole('radio', { name: en['relay.instanceName'] }))
+    expect(saveRelay).toHaveBeenCalledWith({ serve: true, serveUrl: 'https://nas.example.org' })
+  })
+
+  it('stops serving when another route is picked', () => {
+    card({ serve: true, serveUrl: 'https://nas.example.org' })
+    fireEvent.click(screen.getByRole('radio', { name: en['relay.own'] }))
+    expect(saveRelay).toHaveBeenCalledWith({ mode: 'own', serve: false })
+  })
+
+  it('saves the address the others reach a serving instance at', async () => {
+    vi.useFakeTimers()
+    card({ serve: true, serveUrl: 'https://nas.example.org' })
+    fireEvent.change(screen.getByRole('textbox', { name: en['relay.serveAddress'] }), { target: { value: 'https://loop.example.org' } })
+    await act(async () => {
+      vi.advanceTimersByTime(1000)
+    })
+    expect(saveRelay).toHaveBeenLastCalledWith({ serveUrl: 'https://loop.example.org' })
   })
 
   it('warns that an address without TLS carries the relay key in the clear', () => {
@@ -173,11 +200,13 @@ describe('the relay card', () => {
     expect(text()).toContain(en['relay.plaintextWarning'])
   })
 
-  it('lists what to check while an instance relay cannot be reached', () => {
-    card({ mode: 'own', relayUrl: 'https://nas.example.org/relay/connect', connected: false })
+  it('lists what to check while the relay of a serving instance cannot be reached', () => {
+    card({ serve: true, serveUrl: 'https://nas.example.org', connected: false })
     const check = document.querySelector('[data-relay="check"]')!
     expect(check.textContent).toContain(en['pairing.relayCheckOwn'])
     expect(document.querySelector('[data-relay="state"]')!.textContent).toBe(en['relay.notConnected'])
+    const row = document.querySelector('.glim-relay-actions')!
+    expect(within(row as HTMLElement).getAllByRole('button').map((b) => b.textContent)).toEqual([en['relay.setupTitle'], en['relay.seesTitle'], en['pairing.checkAgain']])
   })
 
   it('keeps the address being typed when an earlier one comes back saved', async () => {
@@ -219,14 +248,6 @@ describe('the relay card', () => {
     }
   })
 
-  it('says only that there is no relay when none is chosen', () => {
-    card({ mode: 'off' })
-    expect(text()).toContain(en['relay.offSentence'])
-    expect(text()).toContain(en['relay.offNeed'])
-    expect(screen.getByRole('img', { name: en['relay.pic.off'] })).toBeTruthy()
-    expect(document.querySelector('[data-relay="check"]')).toBeNull()
-  })
-
   it('draws both instances in the route picture with the ArrowLoop logo', () => {
     card()
     const marks = [...document.querySelectorAll('.glim-relay-pic image')].map((i) => i.getAttribute('href') ?? '')
@@ -237,10 +258,13 @@ describe('the relay card', () => {
     }
   })
 
-  it('lists what the relay sees and what it does not among the facts', () => {
+  it('opens what the relay sees and what it does not in a window', () => {
     card()
-    expect(document.querySelector('[data-relay-fact="sees"]')?.textContent).toContain(en['relay.sees'])
-    expect(document.querySelector('[data-relay-fact="hidden"]')?.textContent).toContain(en['relay.notSees'])
     expect(document.querySelector('[data-relay="sees"]')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: en['relay.seesTitle'] }))
+    const sees = document.querySelector('[data-relay="sees"]')!
+    expect(sees.querySelector('p')!.textContent).toBe(en['relay.seesLead'])
+    expect(sees.textContent).toContain(en['relay.sees'])
+    expect(sees.textContent).toContain(en['relay.notSees'])
   })
 })

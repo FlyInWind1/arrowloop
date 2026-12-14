@@ -17,7 +17,7 @@ require (
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/godbus/dbus/v5 v5.2.4
 	github.com/gofrs/flock v0.13.2
-	github.com/junkerderprovinz/parleyport v1.5.2
+	github.com/junkerderprovinz/parleyport v1.5.3-0.20261212203509-05ba6ebd0c36
 	github.com/nicholas-fedor/shoutrrr v0.26.0
 	github.com/pkg/sftp v1.13.13
 	github.com/rclone/gofakes3 v0.0.12

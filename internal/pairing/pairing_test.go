@@ -89,14 +89,14 @@ func TestTheRelayModeFollowsWhatWasChosen(t *testing.T) {
 		{"", ModeProject},
 		{ModeProject, ModeProject},
 		{ModeOwn, ModeOwn},
-		{ModeOff, ModeOff},
+		{"off", ModeProject},
 		{"elsewhere", ModeProject},
 	} {
 		if got := (State{RelayMode: tc.stored}).Mode(); got != tc.want {
 			t.Errorf("Mode() of %q = %q, want %q", tc.stored, got, tc.want)
 		}
 	}
-	if !ValidMode(ModeOwn) || ValidMode("elsewhere") || ValidMode("") {
+	if !ValidMode(ModeOwn) || ValidMode("elsewhere") || ValidMode("") || ValidMode("off") {
 		t.Error("ValidMode lets through a mode nobody can choose, or refuses one")
 	}
 }
@@ -111,7 +111,7 @@ func TestServingTheRelaySurvivesARestart(t *testing.T) {
 		t.Fatal("a new install serves a relay")
 	}
 	if err := s.Update(func(st *State) error {
-		st.RelayMode, st.RelayURL, st.RelayServe = ModeOwn, "https://cellar.example.org", true
+		st.RelayMode, st.RelayURL, st.RelayServe, st.RelayServeURL = ModeOwn, "https://cellar.example.org", true, "https://loop.example.org"
 		return nil
 	}); err != nil {
 		t.Fatal(err)
@@ -120,7 +120,7 @@ func TestServingTheRelaySurvivesARestart(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if st := again.Get(); !st.RelayServe || st.Mode() != ModeOwn || st.RelayURL != "https://cellar.example.org" {
+	if st := again.Get(); !st.RelayServe || st.Mode() != ModeOwn || st.RelayURL != "https://cellar.example.org" || st.RelayServeURL != "https://loop.example.org" {
 		t.Fatalf("after a restart = %+v, want it still serving its relay at its own address", st)
 	}
 }
