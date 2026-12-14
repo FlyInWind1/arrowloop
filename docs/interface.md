@@ -674,18 +674,20 @@ Everywhere else the instances find each other through a relay and then send
 files straight to each other wherever a direct link comes about. Only when both
 sit behind a router that lets nothing in does the relay carry the files too.
 **ParleyPort** is
-the relay the project runs at `parleyport.halleluja.design`, free of charge. **Own relay** takes the address of one you run yourself, from the
-Unraid Community Apps or with Docker. **ArrowLoop instance** makes this
-instance the relay of your group. Pick it on the instance that is reachable
-from outside and enter the address the others reach it at. It answers them at
+the relay the project runs at `parleyport.halleluja.design`, free of charge.
+**Self-hosted** takes the address of a ParleyPort you run yourself, from your
+server's app store or with Docker. **This instance** makes this instance the
+relay of your group. Pick it on the instance that is reachable from outside,
+opened at the address the others reach it at. It answers them at
 `/relay/connect` there, behind the same reverse proxy and certificate. The
 others switch to it by themselves, with nothing to set, and go back to their
-own relay when you pick another route here. They stay in touch on their own
+own relay when you pick another way here. They stay in touch on their own
 relay all the while, so an instance that was off during the change still finds
 the group. The phone and the desktop app are reached by nobody, so they never
-serve, but they follow like any other instance. Each route says what it needs
-beside a picture of a message on its way, and **What the relay sees** opens the rest. While the relay cannot be
-reached, the card lists what to check. Every call between your instances is
+serve, but they follow like any other instance. The card shows how the relay
+is doing under its picture of a message on its way, and **Info & setup** opens
+how to set up the chosen way, what the relay sees and what to check while it
+cannot be reached. Every call between your instances is
 sealed with a key made from the
 twelve words and signed with a key each instance makes for itself, so the
 relay cannot read or change any of it. It sees which instance a message is

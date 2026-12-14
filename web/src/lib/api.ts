@@ -2,13 +2,14 @@
 // side defines.
 
 /** Which way a job is allowed to write. */
+import type { RelayUsage } from '@glimstone/core/relayCard'
+
 import type { FindingListing, JobLearning } from './anomalies'
 import type { RunAtStart } from './atStart'
 import type { RefusedCertificate } from './certificate'
 import type { Failure } from './failure'
 import type { ImportPlan } from './importPlan'
 import type { JobGroup } from './jobGroups'
-import type { RelayUsage } from './relayUsage'
 import type { Shared, SharedFolder } from './shares'
 import type { RelayOnly } from './targetCheck'
 import type { Channel, Notify } from './notify'

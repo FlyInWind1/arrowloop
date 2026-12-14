@@ -70,7 +70,7 @@ export const RELEASES: Release[] = [
         at: ['/settings/pairing'],
         where: ['nav.settings', 'settings.pairing'],
         text: 'new.change.servedRelay',
-        names: { instance: 'relay.instanceName', pairing: 'settings.pairing' },
+        names: { instance: 'relay.instance', pairing: 'settings.pairing' },
       },
       {
         id: 'interface-zoom',

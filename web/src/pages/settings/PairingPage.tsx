@@ -57,7 +57,7 @@ export function PairingPage() {
   const load = useCallback(() => {
     const read = ++asked.current
     // A fortress that cannot be read leaves the pairing cards standing.
-    Promise.all([api.connect(), api.relay(), api.fortress().catch(() => null)])
+    return Promise.all([api.connect(), api.relay(), api.fortress().catch(() => null)])
       .then(([g, r, f]) => {
         if (read !== asked.current) return
         setGroup(g)
@@ -120,7 +120,6 @@ export function PairingPage() {
             <RelayCard
               group={group}
               relay={relay}
-              stage={stage}
               hueIndex={6}
               onRelay={(r) => {
                 setRelay(r)

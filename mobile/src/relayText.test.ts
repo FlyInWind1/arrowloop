@@ -1,0 +1,21 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { relaySaid, relayState, relayUsageLine } from "@glimstone/core/relayCard";
+import { de, en } from "../../web/src/lib/i18n.data.ts";
+import { relayText } from "../../web/src/lib/relayText.ts";
+import { translator } from "./translate.ts";
+
+test("the relay card counts today's traffic against the daily limit in the reader's language", () => {
+  assert.equal(relayUsageLine({ used: 340_000_000, daily: 2_000_000_000 }, relayText(translator(de)), "de"), "Heute übertragen: 340 MB von 2 GB");
+});
+
+test("a relay without a daily limit is counted without one", () => {
+  assert.equal(relayUsageLine({ used: 1_200_000_000, daily: 0 }, relayText(translator(en)), "en"), "Transferred today: 1.2 GB");
+});
+
+test("a self-hosted ParleyPort that answers is named by its host", () => {
+  const words = relayText(translator(en));
+  const state = relayState({ form: "own", connected: true, address: "wss://relay.example.org/relay/connect" }, words);
+  assert.equal(state.word, "Connected");
+  assert.equal(relaySaid("own", state.status, "wss://relay.example.org/relay/connect", words), "Your instances reach each other through your ParleyPort at relay.example.org.");
+});

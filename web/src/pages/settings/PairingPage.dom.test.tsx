@@ -263,7 +263,7 @@ describe('the Pairing tile', () => {
     connect.mockResolvedValue({ ...outside, active: true, joinedAgo: 600, memberSeen: true })
     relay.mockResolvedValue({ ...relayConfig, connected: true })
     render(<PairingPage />)
-    expect(await screen.findByRole('img', { name: en['relay.pic.relay'] })).toBeTruthy()
+    expect(await screen.findByRole('img', { name: en['relay.picRelay'] })).toBeTruthy()
     expect(document.querySelector('[data-relay="state"]')!.textContent).toBe(en['relay.connected'])
   })
 

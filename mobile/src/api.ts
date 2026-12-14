@@ -4,6 +4,7 @@
 // with (internal/web/guard.go).
 
 import Constants from "expo-constants";
+import type { RelayUsage } from "@glimstone/core/relayCard";
 import type { BackupKey, BackupTargets } from "./backupFile";
 import { engine } from "./engine";
 import type { FlipRun } from "./planFlip";
@@ -16,7 +17,6 @@ import type { Failure } from "../../web/src/lib/failure";
 import type { FortressInfo, FortressLeft, FortressPermission } from "../../web/src/lib/fortress";
 import type { ImportPlan } from "../../web/src/lib/importPlan";
 import type { JobGroup } from "../../web/src/lib/jobGroups";
-import type { RelayUsage } from "../../web/src/lib/relayUsage";
 import type { Shared } from "../../web/src/lib/shares";
 import type { RelayOnly } from "../../web/src/lib/targetCheck";
 import type { Working } from "../../web/src/lib/working";

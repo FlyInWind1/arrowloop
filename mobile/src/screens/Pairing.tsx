@@ -1,5 +1,6 @@
+import { relayChecks, relayHidden, relayPlaintext, relaySaid, relaySees, relayState, relayUsageLine, relayWayLines } from "@glimstone/core/relayCard";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Alert, StyleSheet, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { SettingsBack } from "../settingsNav";
@@ -16,7 +17,7 @@ import type { MoreStack, Nav } from "../nav";
 import { useEngineStream } from "../useEngine";
 import { kindName, pairStage, refusalText, seenAt, type PairStage } from "../pairing";
 import { checkPhrase, PHRASE_WORDS } from "../phraseWords";
-import { usageLine } from "../../../web/src/lib/relayUsage";
+import { relayText } from "../../../web/src/lib/relayText";
 import {
   fortressApps,
   fortressPermissions,
@@ -1141,20 +1142,11 @@ function RouteMark({ mode, ink }: { mode: RelayMode; ink: string }) {
 
 const MODES: RelayMode[] = ["project", "own"];
 
-const COPY: Record<RelayMode, { name: TranslationKey; sentence: TranslationKey; need: TranslationKey }> = {
-  project: { name: "relay.project", sentence: "relay.projectSentence", need: "relay.projectNeed" },
-  own: { name: "relay.own", sentence: "relay.ownSentence", need: "relay.ownNeed" },
-};
-
-// The relay key of an address without TLS crosses the network in the clear.
-const PLAINTEXT_RELAY = /^(ws|http):\/\//i;
-
 /**
  * Which relay carries the group when its members cannot reach each other
- * directly: the project's or one of the owner's own. A phone is reached by
- * nobody, so it never serves the relay itself, and the engine follows an
- * instance of the group that does. Each route says in one sentence what it is
- * and what it needs. Every control saves on its own.
+ * directly: ParleyPort or a self-hosted one. A phone is reached by nobody, so
+ * it never serves the relay itself, and the engine follows an instance of the
+ * group that does. Every control saves on its own.
  */
 function RelayCard({
   group,
@@ -1178,6 +1170,7 @@ function RelayCard({
   // Counts keystrokes, so only the save of the last one ends the typing.
   const edits = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const words = useMemo(() => relayText(t), [t]);
 
   // The screen reads the relay again whenever the group changes, which must not undo what is being typed or picked.
   useEffect(() => {
@@ -1213,82 +1206,55 @@ function RelayCard({
     }, SETTLE_MS);
   }
 
-  // React Native's URL has no `host`, so the scheme and the path are cut off by hand.
-  const host = relay.projectRelayUrl.replace(/^[a-z][a-z0-9+.-]*:\/\//i, "").split("/")[0] ?? "";
-  const copy = COPY[mode];
-  const state: { label: string; tone: Tone } =
-    !group.active
-      ? { label: t("relay.noGroup"), tone: "neutral" }
-      : relay.connected
-        ? { label: t("relay.connected"), tone: "ok" }
-        : { label: t("relay.notConnected"), tone: "warn" };
-
+  const state = relayState({ form: mode, connected: relay.connected, grouped: group.active, address }, words);
+  const said = relaySaid(mode, state.status, address, words);
+  const list = (items: string[]) => items.map((item) => `• ${item}`).join("\n");
   const sees = () =>
-    Alert.alert(t("relay.seesTitle"), `${t("relay.seesLabel")} ${t("relay.sees")}\n\n${t("relay.notSeesLabel")} ${t("relay.notSees")}`);
+    Alert.alert(words.seesTitle, `${words.seesLead}\n${list(relaySees(words))}\n\n${words.notSeesTitle}\n${list(relayHidden(words))}`);
 
   return (
-    <Section title={t("relay.title")} hint={t("relay.hint")} hue={6}>
+    <Section title={words.title} hue={6}>
       <Choice<RelayMode>
         hue={0}
         options={MODES.map((m) => ({
           value: m,
-          label: t(COPY[m].name),
+          label: words[m],
           mark: (ink: string) => <RouteMark mode={m} ink={ink} />,
         }))}
         value={mode}
         onChange={pick}
       />
       <View style={[styles.line, styles.end]}>
-        <Badge label={state.label} tone={state.tone} />
+        <Badge label={state.word} tone={state.tone} />
       </View>
-      <Body>{mode === "project" ? t(copy.sentence, { host }) : t(copy.sentence)}</Body>
-      {/* The project relay's own limits, which an own relay still dialled
-          through the project's must not show as its own. */}
-      {mode === "project" ? <Body>{t("relay.projectLimit")}</Body> : null}
-      {mode === "project" && relay.usage ? <Body muted>{usageLine(relay.usage, t, lang)}</Body> : null}
-      <Body>
-        <Text style={[styles.strong, { color: p.text }]}>{t("relay.needLabel")} </Text>
-        {t(copy.need)}
-      </Body>
-      {mode === "own" ? (
-        <Field label={t("relay.address")} value={address} onChange={type} placeholder="wss://relay.example.org" />
-      ) : null}
-      {PLAINTEXT_RELAY.test(address.trim()) && mode === "own" ? (
+      {said ? <Body>{said}</Body> : null}
+      {relayWayLines(mode, words).map((line) => (
+        <Body key={line}>{line}</Body>
+      ))}
+      {relay.usage ? <Body muted>{relayUsageLine(relay.usage, words, lang)}</Body> : null}
+      {mode === "own" ? <Field label={words.address} value={address} onChange={type} placeholder={words.addressExample} /> : null}
+      {mode === "own" && relayPlaintext(address) ? (
         <View accessibilityRole="alert" style={[styles.note, { backgroundColor: softOn(p.warnInk), ...corners.control }]}>
-          <Text style={[styles.noteText, { color: p.text }]}>{t("relay.plaintextWarning")}</Text>
+          <Text style={[styles.noteText, { color: p.text }]}>{words.plaintextWarning}</Text>
         </View>
       ) : null}
-      <View style={styles.line}>
-        <View style={styles.grow}>
-          <Body>{t("relay.e2e")}</Body>
-        </View>
-        <InfoBubble tip={t("relay.e2eTip")} />
-      </View>
+      <Body>{words.e2e}</Body>
       {stage !== "unpaired" && !relay.connected ? (
-        <RelayCheck mode={mode} host={host} onRefresh={onRefresh} />
+        <SubCard title={words.checkTitle}>
+          <Body>{words.checkLead}</Body>
+          {relayChecks(mode, words).map((item) => (
+            <Body key={item}>{`• ${item}`}</Body>
+          ))}
+          <View style={[styles.actions, styles.end]}>
+            <Button label={words.checkAgain} labelKey="relay.checkAgain" glyph="IconRetry" onPress={onRefresh} />
+          </View>
+        </SubCard>
       ) : null}
       {refusal ? <Refusal text={refusal} /> : null}
       <View style={[styles.actions, styles.end]}>
-        <Button label={t("relay.seesTitle")} labelKey="relay.seesTitle" glyph="IconEye" onPress={sees} />
+        <Button label={words.seesTitle} labelKey="relay.seesTitle" glyph="IconEye" onPress={sees} />
       </View>
     </Section>
-  );
-}
-
-/** What to look at on this phone while the relay cannot be reached. */
-function RelayCheck({ mode, host, onRefresh }: { mode: RelayMode; host: string; onRefresh: () => void }) {
-  const { t } = useT();
-  const items = [mode === "project" ? t("pairing.relayCheckProject", { host }) : t("pairing.relayCheckOwn"), t("pairing.relayCheckFilter")];
-  return (
-    <SubCard title={t("pairing.relayCheckOpen")}>
-      <Body>{t("pairing.relayCheckLead")}</Body>
-      {items.map((item) => (
-        <Body key={item}>{`• ${item}`}</Body>
-      ))}
-      <View style={[styles.actions, styles.end]}>
-        <Button label={t("pairing.checkAgain")} labelKey="pairing.checkAgain" glyph="IconRetry" onPress={onRefresh} />
-      </View>
-    </SubCard>
   );
 }
 
