@@ -33,6 +33,7 @@ ArrowLoop 3.3.5 lets one of your instances be the relay for its group, shows in 
 
 - **The progress bar is back as soon as the app opens during a run.** A screen opened while a run was under way, such as the Android app reopened while its service kept copying, heard the transfer speed at once but the file count only when the next file was done. With one large file that was the end of the run, so the job card showed only the speed. The app and the web page ask the engine where each run stands as soon as they open. Thanks to @NearestWater262 for the report ([#375](https://github.com/junkerderprovinz/arrowloop/issues/375)).
 - **A refused sign-in renewal says why.** When the Test button or a run finds that the provider will not renew a target's sign-in, the provider's own reason stands under the sentence: `invalid_client` for a client ID or secret it does not know, `unauthorized_client` for a token made with another client, `invalid_grant` for a sign-in that was withdrawn. Thanks to @zabrowarnyrafal for the careful testing ([#362](https://github.com/junkerderprovinz/arrowloop/issues/362)).
+- **A message service that does not answer no longer stretches a run.** When the check after a run still found files that differ, the run waited until its note had gone out, so a service that did not answer kept the run going and added seconds to its time. The note goes out once the run is recorded.
 
 ## 3.3.4 - 2026-12-12
 
