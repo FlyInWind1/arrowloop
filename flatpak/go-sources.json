@@ -2745,17 +2745,17 @@
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/zalando/go-keyring/@v/v0.2.8.mod",
+        "url": "https://proxy.golang.org/github.com/zalando/go-keyring/@v/v0.2.9.mod",
         "sha256": "582f27ac41f2bd0c05436116ff91436aa36d4687c1dad243d4d74e780f3feb87",
         "dest": "gomod/github.com/zalando/go-keyring/@v",
-        "dest-filename": "v0.2.8.mod"
+        "dest-filename": "v0.2.9.mod"
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/zalando/go-keyring/@v/v0.2.8.zip",
-        "sha256": "af9d1310d6e1eaadb6c975f2f9b1c22c8a2d1ea2497645f5ee62eac26472c97a",
+        "url": "https://proxy.golang.org/github.com/zalando/go-keyring/@v/v0.2.9.zip",
+        "sha256": "feddfba5dad954227eb3f3f935398f78dfdfe2d25b366526ea943a6f9aa726d8",
         "dest": "gomod/github.com/zalando/go-keyring/@v",
-        "dest-filename": "v0.2.8.zip"
+        "dest-filename": "v0.2.9.zip"
     },
     {
         "type": "file",
