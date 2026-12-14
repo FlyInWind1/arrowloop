@@ -90,7 +90,7 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
     onDone()
   }
   const wrap = (children: ReactNode) => (
-    <div ref={root} tabIndex={-1} onKeyDown={onKeyDown} className="flex flex-col gap-4 outline-none">
+    <div ref={root} tabIndex={-1} onKeyDown={onKeyDown} className="@container flex flex-col gap-4 outline-none">
       {children}
     </div>
   )
@@ -189,7 +189,7 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
       <div className="flex flex-wrap items-center gap-2">
         {back}
         {turnable.length > 0 && (
-          <div className="order-last grid basis-full gap-2 sm:grid-cols-2 lg:order-none lg:ml-auto lg:flex lg:basis-auto">
+          <div className="order-last grid basis-full gap-2 @2xl:grid-cols-2 @5xl:order-none @5xl:ml-auto @5xl:flex @5xl:basis-auto">
             <IconAction
               title={t('preview.allLeft', { side: leftName })}
               labelKey="preview.allLeft"
@@ -206,7 +206,7 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
             />
           </div>
         )}
-        <div className={turnable.length > 0 ? 'ml-auto lg:ml-0' : 'ml-auto'}>
+        <div className={turnable.length > 0 ? 'ml-auto @5xl:ml-0' : 'ml-auto'}>
           <Button
             label={
               busy
@@ -230,7 +230,7 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
             {t('preview.explain')}
           </p>
           <div style={lane}>
-            <div className="flex flex-wrap sm:flex-nowrap">
+            <div className="flex flex-wrap @3xl:flex-nowrap">
               <LaneGrid testId="plan-sides" className="text-subline font-medium text-stone-textMuted" left={leftName} right={rightName} />
             </div>
             <Rows className="glim-selecting flex flex-col">
@@ -338,7 +338,7 @@ function Row({
 
   return (
     <div className="py-2.5">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:flex-nowrap">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 @3xl:flex-nowrap">
         <SelectionMark checked={ticked} onPick={onToggle} label={t('job.pick', { path: actionName(action) })} />
 
         <Badge tone={tone[done.kind] ?? 'neutral'}>{t(kindKey(done))}</Badge>
@@ -347,7 +347,7 @@ function Row({
           {actionName(action)}
         </span>
 
-        <span className="hidden shrink-0 text-subline text-stone-textMuted md:inline">{reason(action.reason)}</span>
+        <span className="hidden shrink-0 text-subline text-stone-textMuted @5xl:inline">{reason(action.reason)}</span>
         <ActionLanes
           lanes={turn ? flippedLanes(action) : actionLanes(action)}
           flip={
@@ -423,7 +423,7 @@ function ActionLanes({
 
 /**
  * One column per side with the way between them. The heading and every row
- * share the widths, so a long plan reads down the columns. On a narrow screen
+ * share the widths, so a long plan reads down the columns. In a narrow card
  * the columns drop under the file name, still lined up with the heading.
  */
 function LaneGrid({
@@ -444,7 +444,7 @@ function LaneGrid({
   return (
     <div
       data-testid={testId}
-      className={`grid shrink-0 basis-full grid-cols-[var(--lane)_1.75rem_var(--lane)] items-center gap-x-1.5 pl-[2.6rem] sm:ml-auto sm:basis-auto sm:pl-0 ${className}`}
+      className={`grid shrink-0 basis-full grid-cols-[var(--lane)_1.75rem_var(--lane)] items-center gap-x-1.5 pl-[2.6rem] @3xl:ml-auto @3xl:basis-auto @3xl:pl-0 ${className}`}
     >
       <span data-lane="left" className="truncate text-right" title={left}>
         {left}
@@ -480,7 +480,7 @@ function Conflict({
 
   return (
     <div className="ml-[2.6rem] mt-2 flex flex-col gap-3">
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="grid gap-2 @md:grid-cols-2">
         <Version side={sides[0]} version={action.left} newer={leftNewer} />
         <Version side={sides[1]} version={action.right} newer={!leftNewer && !!action.right} />
       </div>
