@@ -447,6 +447,8 @@ export type RunEntry = {
    */
   Code?: string
   Vars?: Record<string, string>
+  /** When the run wrote the line. An older engine does not say. */
+  At?: string
 }
 
 /** One thing that happened to one file, with the run it belonged to. */

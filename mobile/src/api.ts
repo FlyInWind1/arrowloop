@@ -285,6 +285,8 @@ export interface Entry {
   /** A skip's reason as a code with its values, which entryNote words. An older engine sends only the Note. */
   Code?: string;
   Vars?: Record<string, string>;
+  /** When the run wrote the line. An older engine does not say. */
+  At?: string;
 }
 
 /**

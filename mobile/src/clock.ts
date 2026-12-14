@@ -6,6 +6,7 @@ import { capitalized } from "../../web/src/lib/capitalized";
 import { dateLocale } from "../../web/src/lib/dateLocale";
 import { hourCycle } from "../../web/src/lib/hourCycle";
 import { exactMoment } from "../../web/src/lib/reasonText";
+import { lineClock } from "../../web/src/lib/runLog";
 import { dayWord } from "./dayWord";
 import type { T } from "./i18n";
 
@@ -113,6 +114,11 @@ export function fullClock(iso: string, lang: string): string {
 /** A moment to the second, for a reason that compares two times a file had. */
 export function exactly(iso: string, lang: string): string {
   return exactMoment(iso, dateLocale(lang, region), hourCycle(uses24));
+}
+
+/** When a run wrote a line, to the second, and with its day for a run that went past midnight. */
+export function lineTime(iso: string, lang: string, dated: boolean): string {
+  return spelled(iso, lang, lineClock(dated));
 }
 
 /** A time of day such as a schedule's, which has no date. */

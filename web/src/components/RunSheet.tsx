@@ -9,7 +9,7 @@ import { api, type Run, type RunEntry } from '../lib/api'
 import { bytes } from '../lib/bytes'
 import { dayTime } from '../lib/dayTime'
 import { download } from '../lib/download'
-import { entryLabel, entryNote, runLine } from '../lib/entryLabel'
+import { entryLabel, entryNote } from '../lib/entryLabel'
 import { Button } from '../lib/glimstone/Button'
 import { useSpelling, useT } from '../lib/i18n'
 import { useLiveTick } from '../lib/liveTick'
@@ -81,17 +81,10 @@ export function RunSheet({ run, onClose }: { run: Run; onClose: () => void }) {
   // Worded as the window words them, so what is sent on reads like what was on screen.
   const config = jobs.find((j) => j.name === run.Job)
   const log = () =>
-    runLog(
-      run,
-      (entries ?? []).map((e) => ({
-        what: entryLabel(t, e, config, drives),
-        path: e.Path,
-        note: entryNote(t, e, spell) ?? '',
-        run: runLine(e),
-      })),
-      t,
-      lang,
-    )
+    runLog(run, entries ?? [], t, lang, (e) => ({
+      what: entryLabel(t, e, config, drives),
+      note: entryNote(t, e, spell) ?? '',
+    }))
   return (
     <Dialog
       title={`${run.Job}, ${when}`}
@@ -138,6 +131,7 @@ export function RunSheet({ run, onClose }: { run: Run; onClose: () => void }) {
         <RunDetail
           run={run.ID}
           job={run.Job}
+          started={run.Started}
           tick={run.Running ? tick : 0}
           running={!!run.Running}
           onEntries={setEntries}

@@ -17,3 +17,8 @@ test("a read that works again takes the error away", () => {
   const tried = read.slice(0, read.indexOf("} catch (e) {"));
   assert.match(tried, /setError\(""\)/);
 });
+
+test("the log is saved as the same text it shares, under the name the web gives the file", () => {
+  assert.match(sheet, /engine\.saveText\(runLogName\(run\), log\)/);
+  assert.match(sheet, /Share\.share\(\{ message: log,/);
+});

@@ -63,8 +63,10 @@ func TestAnEntryOfARunCutOffKeepsItsReasonCodeAndValues(t *testing.T) {
 	ctx := context.Background()
 	path := filepath.Join(t.TempDir(), "runs.db")
 	first := openAt(t, path)
-	start := time.Now().Add(-10 * time.Minute)
-	first.Begin(Run{Job: "logs", Started: start}).Add(skipped)
+	start := time.Now().Add(-10 * time.Minute).Round(0)
+	line := skipped
+	line.At = start.Add(time.Second)
+	first.Begin(Run{Job: "logs", Started: start}).Add(line)
 	if err := first.checkpoint(ctx, start.Add(time.Minute)); err != nil {
 		t.Fatal(err)
 	}
@@ -80,8 +82,8 @@ func TestAnEntryOfARunCutOffKeepsItsReasonCodeAndValues(t *testing.T) {
 	if err != nil || len(entries) != 1 {
 		t.Fatalf("entries: %v, %d lines", err, len(entries))
 	}
-	if !reflect.DeepEqual(entries[0], skipped) {
-		t.Errorf("the skip came back as %+v, want %+v", entries[0], skipped)
+	if !reflect.DeepEqual(entries[0], line) {
+		t.Errorf("the skip came back as %+v, want %+v", entries[0], line)
 	}
 }
 

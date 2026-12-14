@@ -2276,7 +2276,7 @@ const styles = StyleSheet.create({
   dialogGround: { flex: 1, alignItems: "center", justifyContent: "center" },
   dialog: { width: "100%", maxWidth: COLUMN, maxHeight: "100%", overflow: "hidden", elevation: 8 },
   sheetBody: { padding: space.lg, gap: space.md },
-  sheetFoot: { flexDirection: "row", justifyContent: "flex-end", gap: space.sm, padding: space.lg, paddingTop: 0 },
+  sheetFoot: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: space.sm, padding: space.lg, paddingTop: 0 },
   mark: { width: 20, height: 20, alignItems: "center", justifyContent: "center" },
   pickRow: { flexDirection: "row", alignItems: "center", gap: space.md, padding: space.md },
   pickBody: { flex: 1, minWidth: 0, gap: space.xs },

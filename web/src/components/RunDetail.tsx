@@ -6,6 +6,7 @@ import { api, type RunEntry } from '../lib/api'
 import { entryLabel, entryNote, runLine, unreadFolder } from '../lib/entryLabel'
 import { useGoTo } from '../lib/goTo'
 import { usePlaces } from '../lib/places'
+import { acrossDays, lineClock } from '../lib/runLog'
 import { useSpelling, useT } from '../lib/i18n'
 import { Button } from '../lib/glimstone/Button'
 import { IconConflict } from './glyphs'
@@ -39,12 +40,15 @@ function tone(e: RunEntry): 'ok' | 'warn' | 'fail' | 'neutral' {
 export function RunDetail({
   run,
   job,
+  started,
   tick = 0,
   running = false,
   onEntries,
 }: {
   run: number
   job: string
+  /** When the run started, which tells whether its lines need their dates. */
+  started: string
   /** Changes while the run is still going, to read its lines again. */
   tick?: number
   /** Whether the run is still going, and may yet find something to do. */
@@ -52,7 +56,7 @@ export function RunDetail({
   /** Hears the lines once they are read, for a window that offers to save them. */
   onEntries?: (entries: RunEntry[]) => void
 }) {
-  const { t } = useT()
+  const { t, locale } = useT()
   const spell = useSpelling()
   const goTo = useGoTo()
   const { jobs, drives } = usePlaces()
@@ -90,24 +94,38 @@ export function RunDetail({
   if (entries.length === 0) return nothing
 
   const keptBoth = entries.filter((e) => e.Kind === 'conflict' && e.Note === KEPT_BOTH).length
+  // A run from an older engine has no times, and its lines keep the three columns.
+  const timed = entries.some((e) => e.At)
+  const clock = lineClock(acrossDays(started, entries.map((e) => e.At)))
 
   return (
     <div className="glim-content-fade flex flex-col gap-2 pb-3">
       {/* The path takes what it needs up to 40 per cent and the note the rest,
           so in a wide window the notes start right after the paths and line up.
           On a phone three columns leave the note a sliver, so the badge stands
-          above the path and the note instead. */}
-      <ul className="flex flex-col gap-2.5 sm:grid sm:grid-cols-[auto_fit-content(40%)_minmax(0,1fr)] sm:gap-x-3 sm:gap-y-1">
+          above the path and the note instead. Every other line is shaded, so
+          a line with nothing in the middle can still be followed across. */}
+      <ul
+        className={`al-run-log flex flex-col sm:grid sm:gap-x-3 ${timed ? 'sm:grid-cols-[auto_auto_fit-content(40%)_minmax(0,1fr)]' : 'sm:grid-cols-[auto_fit-content(40%)_minmax(0,1fr)]'}`}
+      >
         {entries.map((e, i) => {
           const note = entryNote(t, e, spell)
           return (
             <li
               key={`${e.Path}-${i}`}
-              className="flex flex-col items-start text-subline max-sm:gap-1 sm:col-span-3 sm:grid sm:grid-cols-subgrid"
+              className={`flex flex-col items-start rounded-control px-2 py-1.5 text-subline even:bg-stone-surface2/60 max-sm:gap-1 sm:grid sm:grid-cols-subgrid ${timed ? 'sm:col-span-4' : 'sm:col-span-3'}`}
             >
-              <Badge tone={tone(e)} className="justify-self-start">
-                {entryLabel(t, e, config, drives)}
-              </Badge>
+              {/* On a phone the time sits beside the badge, and in columns each takes its own. */}
+              <span className="flex items-center gap-2 sm:contents">
+                {timed && (
+                  <time dateTime={e.At} className="glim-num whitespace-nowrap text-meta text-stone-textMuted">
+                    {e.At && new Date(e.At).toLocaleString(locale, clock)}
+                  </time>
+                )}
+                <Badge tone={tone(e)} className="justify-self-start">
+                  {entryLabel(t, e, config, drives)}
+                </Badge>
+              </span>
               {/* An empty path holds the middle column in the grid but would
                   leave a gap in the stack. */}
               <span className="min-w-0 break-all font-mono text-stone-text empty:max-sm:hidden" title={e.Path}>

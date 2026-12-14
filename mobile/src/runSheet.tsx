@@ -3,10 +3,11 @@ import { Share, StyleSheet, Text, View } from "react-native";
 import { entryLabel, entryNote, runLine, unreadFolder } from "../../web/src/lib/entryLabel";
 import { failureLine } from "../../web/src/lib/failure";
 import { runLength } from "../../web/src/lib/runLength";
-import { runLog, stoppedText } from "../../web/src/lib/runLog";
+import { acrossDays, runLog, runLogName, stoppedText } from "../../web/src/lib/runLog";
 import { sameRun } from "../../web/src/lib/sameRun";
 import { api, failed, type Entry, type Job, type Run } from "./api";
-import { clock } from "./clock";
+import { clock, lineTime } from "./clock";
+import { engine } from "./engine";
 import { fileWay } from "./fileWay";
 import { Glyph } from "./glyphs";
 import { useT } from "./i18n";
@@ -39,6 +40,7 @@ const FOLLOWED = 5;
  */
 export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; jobs: Job[]; onClose: () => void }) {
   const { t, lang, spell } = useT();
+  const { p, corners } = useTheme();
   const [run, setRun] = useState<Run | null>(null);
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [kinds, setKinds] = useState<Record<string, number> | undefined>(undefined);
@@ -93,19 +95,26 @@ export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; job
   const line = !run ? "" : failed(run) ? failureLine(run.Err, run.Failure, t, lang) : counters(run, t, lang);
   const job = jobs.find((j) => j.name === opened?.job);
 
-  // The share sheet covers copying, saving to a file and sending, so the phone needs no clipboard of its own.
-  const share = async () => {
+  const dated = run ? acrossDays(run.Started, (entries ?? []).map((e) => e.At)) : false;
+
+  // The whole run is read only when it leaves the sheet, which holds the newest lines alone.
+  const handOut = async (send: (run: Run, log: string) => Promise<unknown>) => {
     if (!run) return;
     try {
-      const lines = await sharedLines(api, run.ID, (entry) => {
+      const all = await sharedLines(api, run.ID);
+      const log = runLog(run, all, t, lang, (entry) => {
         const labelled = asLabelled(entry);
-        return { what: entryLabel(t, labelled, job, []), path: entry.Path, note: entryNote(t, labelled, spell) ?? "", run: runLine(entry) };
+        return { what: entryLabel(t, labelled, job, []), note: entryNote(t, labelled, spell) ?? "" };
       });
-      await Share.share({ message: runLog(run, lines, t, lang), title: run.Job });
+      await send(run, log);
     } catch (e) {
       setError((e as Error).message);
     }
   };
+  // The share sheet covers copying and sending, so the phone needs no clipboard of its own.
+  const share = () => handOut((run, log) => Share.share({ message: log, title: run.Job }));
+  // A long run's log can be more than the share sheet carries, and a file takes any length.
+  const save = () => handOut((run, log) => engine.saveText(runLogName(run), log));
 
   return (
     <Sheet
@@ -115,8 +124,9 @@ export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; job
       centred
       foot={
         <>
-          <Button label={t("common.close")} labelKey="common.close" wide={false} onPress={onClose} />
-          <Button label={t("history.share")} labelKey="history.share" wide={false} disabled={!run || !entries} onPress={() => void share()} />
+          <Button label={t("common.close")} labelKey="common.close" wide={false} snug onPress={onClose} />
+          <Button label={t("history.share")} labelKey="history.share" wide={false} snug disabled={!run || !entries} onPress={() => void share()} />
+          <Button label={t("history.download")} labelKey="history.download" wide={false} snug disabled={!run || !entries} onPress={() => void save()} />
         </>
       }
     >
@@ -143,9 +153,22 @@ export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; job
               const way = opened ? fileWay({ ...labelled, Job: opened.job }, jobs, t) : null;
               const note = entryNote(t, labelled, spell);
               return (
-                <View key={`${entry.Path}-${i}`}>
-                  {/* A line about the run itself, such as how a side was listed, names no file. */}
-                  {entry.Path ? <Mono>{entry.Path}</Mono> : null}
+                // Every other line is shaded, so a line with nothing in the middle can still be followed across.
+                <View
+                  key={`${entry.Path}-${i}`}
+                  style={[styles.line, corners.control, i % 2 === 1 ? { backgroundColor: p.surface2 } : null]}
+                >
+                  {entry.At || entry.Path ? (
+                    <View style={styles.lineHead}>
+                      {entry.At ? <LineTime at={lineTime(entry.At, lang, dated)} /> : null}
+                      {/* A line about the run itself, such as how a side was listed, names no file. */}
+                      {entry.Path ? (
+                        <View style={styles.path}>
+                          <Mono>{entry.Path}</Mono>
+                        </View>
+                      ) : null}
+                    </View>
+                  ) : null}
                   {way ? <FileWay way={way} /> : null}
                   {/* Among the paths left alone, a folder nobody could read is named as one. */}
                   {unreadFolder(labelled) ? <Caption>{entryLabel(t, labelled, undefined, [])}</Caption> : null}
@@ -161,6 +184,12 @@ export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; job
       {entries?.every(runLine) && !run?.Running ? <Empty nested glyph="IconHistory" title={t("phone.runEmpty")} /> : null}
     </Sheet>
   );
+}
+
+/** When a line was written, quieter than its path and in figures that line up. */
+function LineTime({ at }: { at: string }) {
+  const { p } = useTheme();
+  return <Text style={[styles.time, { color: p.textMuted }]}>{at}</Text>;
 }
 
 /** An entry in the shape the shared labels read, whose side is never missing. */
@@ -200,7 +229,11 @@ export function FileWay({ way }: { way: { from: string; to: string } | { on: str
 
 const styles = StyleSheet.create({
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.sm },
-  group: { gap: space.xs },
+  group: { gap: 2 },
+  line: { paddingHorizontal: space.sm, paddingVertical: space.xs },
   way: { flexDirection: "row", alignItems: "center", gap: space.xs, flexShrink: 1, minWidth: 0 },
   place: { fontSize: text.subline, lineHeight: 18, flexShrink: 1 },
+  lineHead: { flexDirection: "row", alignItems: "baseline", gap: space.sm },
+  path: { flex: 1, minWidth: 0 },
+  time: { fontSize: text.meta, fontVariant: ["tabular-nums"] },
 });

@@ -87,6 +87,7 @@ export const RELEASES: Release[] = [
         names: { always: 'window.shadowAlways', general: 'settings.general' },
       },
       { id: 'preview-flip', where: JOBS, text: 'new.change.previewFlip' },
+      { id: 'run-log-times', text: 'new.change.runLogTimes' },
     ],
   },
   {

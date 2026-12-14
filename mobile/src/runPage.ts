@@ -1,5 +1,4 @@
 import { binned, groupWord, plainKey } from "../../web/src/lib/entryLabel.ts";
-import type { LogLine } from "../../web/src/lib/runLog";
 import type { Entry, Run, Tally } from "./api";
 import type { T } from "./i18n";
 
@@ -50,8 +49,8 @@ export function runGroups(entries: Entry[], kinds: Record<string, number> | unde
 }
 
 /** Every line of a run for sharing. The sheet holds only the newest, so the rest is read once somebody shares. */
-export async function sharedLines(api: Pick<Reader, "runEntries">, id: number, line: (entry: Entry) => LogLine): Promise<LogLine[]> {
-  return (await api.runEntries(id)).map(line);
+export function sharedLines(api: Pick<Reader, "runEntries">, id: number): Promise<Entry[]> {
+  return api.runEntries(id);
 }
 
 /** A group's heading with its total. A group without lines on the page asks the run whether its files went to the trash. */

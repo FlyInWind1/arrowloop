@@ -124,6 +124,9 @@ type Entry struct {
 	// they were kept has neither.
 	Code string            `json:",omitempty"`
 	Vars map[string]string `json:",omitempty"`
+	// At is when the run wrote the line. A line recorded by an older build
+	// has none.
+	At time.Time `json:",omitzero"`
 }
 
 // storedVars is how an entry's values are kept: as JSON, or empty for none.
@@ -134,6 +137,21 @@ func storedVars(vars map[string]string) string {
 	// A map of strings always marshals.
 	text, _ := json.Marshal(vars)
 	return string(text)
+}
+
+// storedAt is how a line's time is kept: in nanoseconds, or zero for none.
+func storedAt(at time.Time) int64 {
+	if at.IsZero() {
+		return 0
+	}
+	return at.UnixNano()
+}
+
+func readAt(n int64) time.Time {
+	if n == 0 {
+		return time.Time{}
+	}
+	return time.Unix(0, n)
 }
 
 // varsColumn reads stored values back into an entry's map.
@@ -210,6 +228,7 @@ CREATE TABLE IF NOT EXISTS entries (
 	size INTEGER NOT NULL DEFAULT 0,
 	code TEXT    NOT NULL DEFAULT '',
 	vars TEXT    NOT NULL DEFAULT '',
+	at   INTEGER NOT NULL DEFAULT 0,
 	PRIMARY KEY (run, seq)
 );
 
@@ -247,6 +266,7 @@ CREATE TABLE IF NOT EXISTS going_entries (
 	size INTEGER NOT NULL,
 	code TEXT    NOT NULL DEFAULT '',
 	vars TEXT    NOT NULL DEFAULT '',
+	at   INTEGER NOT NULL DEFAULT 0,
 	PRIMARY KEY (key, seq)
 );
 
@@ -288,6 +308,8 @@ var migrations = []string{
 	`ALTER TABLE runs ADD COLUMN bytes INTEGER`,
 	`UPDATE runs SET bytes = ` + transferred + ` WHERE bytes IS NULL`,
 	`ALTER TABLE runs ADD COLUMN stop_reason TEXT NOT NULL DEFAULT ''`,
+	`ALTER TABLE entries ADD COLUMN at INTEGER NOT NULL DEFAULT 0`,
+	`ALTER TABLE going_entries ADD COLUMN at INTEGER NOT NULL DEFAULT 0`,
 }
 
 // What stopped a run, for Run.StopReason.
@@ -439,8 +461,8 @@ func (d *DB) record(ctx context.Context, r Run, entries []Entry, key string) err
 
 	for i, e := range entries {
 		if _, err := tx.ExecContext(ctx,
-			`INSERT INTO entries (run, seq, kind, side, path, note, size, code, vars) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-			id, i, e.Kind, e.Side, e.Path, e.Note, e.Size, e.Code, storedVars(e.Vars)); err != nil {
+			`INSERT INTO entries (run, seq, kind, side, path, note, size, code, vars, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			id, i, e.Kind, e.Side, e.Path, e.Note, e.Size, e.Code, storedVars(e.Vars), storedAt(e.At)); err != nil {
 			return fmt.Errorf("record entry %d for %q: %w", i, r.Job, err)
 		}
 	}
@@ -465,7 +487,7 @@ func (d *DB) Entries(ctx context.Context, run int64) ([]Entry, error) {
 		return d.liveEntries(run), nil
 	}
 	rows, err := d.sql.QueryContext(ctx,
-		`SELECT kind, side, path, note, size, code, vars FROM entries WHERE run = ? AND kind <> 'record' ORDER BY seq`, run)
+		`SELECT kind, side, path, note, size, code, vars, at FROM entries WHERE run = ? AND kind <> 'record' ORDER BY seq`, run)
 	if err != nil {
 		return nil, fmt.Errorf("read entries for run %d: %w", run, err)
 	}
@@ -480,10 +502,10 @@ func (d *DB) Newest(ctx context.Context, run int64, n int) ([]Entry, error) {
 		return d.liveNewest(run, n), nil
 	}
 	rows, err := d.sql.QueryContext(ctx,
-		`SELECT kind, side, path, note, size, code, vars FROM (
-			SELECT seq, kind, side, path, note, size, code, vars FROM entries WHERE run = ? AND kind IN (`+runKinds+`)
+		`SELECT kind, side, path, note, size, code, vars, at FROM (
+			SELECT seq, kind, side, path, note, size, code, vars, at FROM entries WHERE run = ? AND kind IN (`+runKinds+`)
 			UNION ALL
-			SELECT * FROM (SELECT seq, kind, side, path, note, size, code, vars FROM entries
+			SELECT * FROM (SELECT seq, kind, side, path, note, size, code, vars, at FROM entries
 				WHERE run = ? AND kind <> 'record' AND kind NOT IN (`+runKinds+`) ORDER BY seq DESC LIMIT ?)
 		) ORDER BY seq`, run, run, n)
 	if err != nil {
@@ -497,9 +519,11 @@ func scanEntries(rows *sql.Rows) ([]Entry, error) {
 	var out []Entry
 	for rows.Next() {
 		var e Entry
-		if err := rows.Scan(&e.Kind, &e.Side, &e.Path, &e.Note, &e.Size, &e.Code, varsColumn{&e.Vars}); err != nil {
+		var at int64
+		if err := rows.Scan(&e.Kind, &e.Side, &e.Path, &e.Note, &e.Size, &e.Code, varsColumn{&e.Vars}, &at); err != nil {
 			return nil, fmt.Errorf("scan entry: %w", err)
 		}
+		e.At = readAt(at)
 		out = append(out, e)
 	}
 	return out, rows.Err()
@@ -576,7 +600,7 @@ func (d *DB) Log(ctx context.Context, f Filter) ([]Touch, error) {
 	}
 	args = append(args, limit)
 	rows, err := d.sql.QueryContext(ctx,
-		`SELECT e.run, r.job, r.job_id, r.started, e.seq, e.kind, e.side, e.path, e.note, e.size, e.code, e.vars
+		`SELECT e.run, r.job, r.job_id, r.started, e.seq, e.kind, e.side, e.path, e.note, e.size, e.code, e.vars, e.at
 		 FROM entries e JOIN runs r ON r.id = e.run
 		 WHERE `+where+`
 		 ORDER BY r.started DESC, e.seq DESC
@@ -589,11 +613,11 @@ func (d *DB) Log(ctx context.Context, f Filter) ([]Touch, error) {
 	var out []Touch
 	for rows.Next() {
 		var t Touch
-		var started int64
-		if err := rows.Scan(&t.Run, &t.Job, &t.JobID, &started, &t.Seq, &t.Kind, &t.Side, &t.Path, &t.Note, &t.Size, &t.Code, varsColumn{&t.Vars}); err != nil {
+		var started, at int64
+		if err := rows.Scan(&t.Run, &t.Job, &t.JobID, &started, &t.Seq, &t.Kind, &t.Side, &t.Path, &t.Note, &t.Size, &t.Code, varsColumn{&t.Vars}, &at); err != nil {
 			return nil, fmt.Errorf("scan touch: %w", err)
 		}
-		t.When = time.Unix(0, started)
+		t.When, t.At = time.Unix(0, started), readAt(at)
 		out = append(out, t)
 	}
 	if err := rows.Err(); err != nil {

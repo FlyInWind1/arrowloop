@@ -13,7 +13,16 @@ vi.mock('../lib/download', () => ({ download: (name: string, body: string) => do
 vi.mock('../lib/api', () => ({
   api: {
     runEntries: () =>
-      Promise.resolve([{ Kind: 'skip', Side: 'right', Path: 'Camera/b.jpg', Note: 'permission denied', Size: 0 }] as RunEntry[]),
+      Promise.resolve([
+        {
+          Kind: 'skip',
+          Side: 'right',
+          Path: 'Camera/b.jpg',
+          Note: 'permission denied',
+          Size: 0,
+          At: new Date(2026, 10, 16, 20, 27, 9).toISOString(),
+        },
+      ] as RunEntry[]),
   },
 }))
 
@@ -59,7 +68,8 @@ describe('a run window', () => {
     await screen.findByRole('button', { name: 'Copied' })
     const [text] = copyText.mock.calls[0]!
     expect(text).toContain('Job: Photos\n')
-    expect(text).toContain('Camera/b.jpg\tpermission denied\n')
+    expect(text).toContain('\nLeft for later: 1\n')
+    expect(text).toContain('\n20:27:09\t[Left alone] Failed\tCamera/b.jpg\tpermission denied\n')
   })
 
   it('saves the same text as a file named after the job and its start', async () => {
