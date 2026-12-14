@@ -12,7 +12,7 @@ The full notes for each release are in
 
 ## 3.3.5 - 2026-12-14
 
-ArrowLoop 3.3.5 lets one of your instances be the relay for its group, shows in the preview what happens on each side and lets a row be turned around, and copies files another program holds open on Windows. A run's progress shows as soon as the app opens during it, a refused sign-in renewal says why, the free relay goes by its name, the desktop window can be zoomed and TrueNAS lists ArrowLoop in its app catalog.
+ArrowLoop 3.3.5 lets one of your instances be the relay for its group, shows in the preview what happens on each side and lets a row be turned around, and copies files another program holds open on Windows. The run log shows when each line happened, a run's progress shows as soon as the app opens during it, a refused sign-in renewal says why, the free relay goes by its name, the desktop window can be zoomed and TrueNAS lists ArrowLoop in its app catalog.
 
 ## ✨ Added
 
@@ -20,6 +20,7 @@ ArrowLoop 3.3.5 lets one of your instances be the relay for its group, shows in 
 - **The desktop window can be zoomed.** Ctrl+Plus, Ctrl+Minus and Ctrl+0, or Ctrl and the mouse wheel, make the interface larger or smaller, and Look has the same setting. The size stays after a restart. Thanks to @PONYATIN for the report ([#368](https://github.com/junkerderprovinz/arrowloop/issues/368)).
 - **The Windows desktop app copies files another program holds open.** When a run first meets such a file, Windows asks once whether ArrowLoop may have administrator rights. A small helper with those rights then takes a shadow copy of the volume, and the app reads the file from it. A no leaves those files for the next run, with that as the reason, and the run does not ask again. **Copy open files without asking** under Settings, General, sets up a scheduled task that starts the helper without the question, and switching it on or off asks Windows once. Only the copy installed for all users offers the switch.
 - **A row in the preview can be turned around.** The arrow between the two sides turns a change the other way, so a new file goes to its side's trash, an edit gets the other version back, a deleted file comes back and a rename is undone. Two buttons let one side win on every included row, on the desktop and in the phone app.
+- **The run log shows when each line happened.** Every line carries its time, and every other line is shaded so a line with an empty middle is still easy to follow. Copy and Save as a text file take the whole log, which starts with the run's totals and puts each line under its heading. The phone can save it as a text file as well as share it. Thanks to @NearestWater262 for the ideas ([#371](https://github.com/junkerderprovinz/arrowloop/issues/371)).
 
 ## ⚡ Improved
 
