@@ -186,27 +186,27 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
 
   return wrap(
     <>
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {back}
-        <div className="flex flex-wrap items-center gap-2">
-          {turnable.length > 0 && (
-            <>
-              <IconAction
-                title={t('preview.allLeft', { side: leftName })}
-                labelKey="preview.allLeft"
-                hint={t('preview.allHint', { side: leftName })}
-                disabled={busy}
-                onClick={() => setFlipped((prev) => allTo(turnable, 'left', prev, unticked))}
-              />
-              <IconAction
-                title={t('preview.allRight', { side: rightName })}
-                labelKey="preview.allRight"
-                hint={t('preview.allHint', { side: rightName })}
-                disabled={busy}
-                onClick={() => setFlipped((prev) => allTo(turnable, 'right', prev, unticked))}
-              />
-            </>
-          )}
+        {turnable.length > 0 && (
+          <div className="order-last grid basis-full gap-2 sm:grid-cols-2 lg:order-none lg:ml-auto lg:flex lg:basis-auto">
+            <IconAction
+              title={t('preview.allLeft', { side: leftName })}
+              labelKey="preview.allLeft"
+              hint={t('preview.allHint', { side: leftName })}
+              disabled={busy}
+              onClick={() => setFlipped((prev) => allTo(turnable, 'left', prev, unticked))}
+            />
+            <IconAction
+              title={t('preview.allRight', { side: rightName })}
+              labelKey="preview.allRight"
+              hint={t('preview.allHint', { side: rightName })}
+              disabled={busy}
+              onClick={() => setFlipped((prev) => allTo(turnable, 'right', prev, unticked))}
+            />
+          </div>
+        )}
+        <div className={turnable.length > 0 ? 'ml-auto lg:ml-0' : 'ml-auto'}>
           <Button
             label={
               busy
@@ -444,7 +444,7 @@ function LaneGrid({
   return (
     <div
       data-testid={testId}
-      className={`grid shrink-0 basis-full grid-cols-[var(--lane)_1.5rem_var(--lane)] items-center pl-[2.6rem] sm:ml-auto sm:basis-auto sm:pl-0 ${className}`}
+      className={`grid shrink-0 basis-full grid-cols-[var(--lane)_1.75rem_var(--lane)] items-center gap-x-1.5 pl-[2.6rem] sm:ml-auto sm:basis-auto sm:pl-0 ${className}`}
     >
       <span data-lane="left" className="truncate text-right" title={left}>
         {left}
