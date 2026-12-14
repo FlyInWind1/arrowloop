@@ -1223,3 +1223,9 @@ body {
    rather than the top layer, and a field that comes with the window puts its
    list into the page before the window itself, where the same layer hid it. */
 .glim-select-positioner { z-index: var(--z-menu); }
+
+/* A neutral badge wears the ground a shaded run log line has, so on such a
+   line it takes the next step up, as in a connection row. */
+.al-run-log > li:nth-child(even) .glim-badge--neutral {
+  background-color: color-mix(in srgb, var(--stone-surface2), var(--stone-surface3));
+}

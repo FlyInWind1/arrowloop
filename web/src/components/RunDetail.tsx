@@ -106,7 +106,7 @@ export function RunDetail({
           above the path and the note instead. Every other line is shaded, so
           a line with nothing in the middle can still be followed across. */}
       <ul
-        className={`flex flex-col sm:grid sm:gap-x-3 ${timed ? 'sm:grid-cols-[auto_auto_fit-content(40%)_minmax(0,1fr)]' : 'sm:grid-cols-[auto_fit-content(40%)_minmax(0,1fr)]'}`}
+        className={`al-run-log flex flex-col sm:grid sm:gap-x-3 ${timed ? 'sm:grid-cols-[auto_auto_fit-content(40%)_minmax(0,1fr)]' : 'sm:grid-cols-[auto_fit-content(40%)_minmax(0,1fr)]'}`}
       >
         {entries.map((e, i) => {
           const note = entryNote(t, e, spell)
