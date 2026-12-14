@@ -1,0 +1,51 @@
+{
+  "repo": "junkerderprovinz/arrowloop",
+  "accent": "#FCC419",
+  "alt": "ArrowLoop compared with ten other sync tools on 24 points. It has 21 of them, copies files another program holds open only with a catch, and lacks two: sending only the changed part of a file, and an iOS app. Syncovery comes closest with 15, then GoodSync with 14. The same table follows as text.",
+  "note": "Checked against each project's own documentation in September 2026, FolderSync and luckyBackup in November 2026.",
+  "legend": {
+    "yes": "yes",
+    "partly": "with a catch: off by default, a paid edition, one platform only or a community build",
+    "no": "no",
+    "unknown": "undocumented"
+  },
+  "programs": [
+    { "name": "ArrowLoop", "self": true },
+    { "name": "GoodSync", "title": "GoodSync", "url": "https://www.goodsync.com" },
+    { "name": "FreeFileSync", "title": "FreeFileSync", "url": "https://freefilesync.org" },
+    { "name": "Syncthing", "title": "Syncthing", "url": "https://syncthing.net" },
+    { "name": "Resilio", "title": "Resilio Sync", "url": "https://www.resilio.com/sync/" },
+    { "name": "bisync", "title": "rclone bisync", "url": "https://rclone.org/bisync/" },
+    { "name": "Unison", "title": "Unison", "url": "https://github.com/bcpierce00/unison" },
+    { "name": "Syncovery", "title": "Syncovery", "url": "https://www.syncovery.com" },
+    { "name": "SyncBack", "title": "SyncBack", "url": "https://www.2brightsparks.com/syncback/" },
+    { "name": "FolderSync", "title": "FolderSync", "url": "https://foldersync.io" },
+    { "name": "luckyBackup", "title": "luckyBackup", "url": "https://luckybackup.sourceforge.net" }
+  ],
+  "rows": [
+    { "label": "Every change shown before the run, single ones can be dropped", "values": ["yes", "yes", "yes", "no", "unknown", "no", "yes", "yes", "yes", "partly", "no"] },
+    { "label": "Brake on a run that deletes too much", "values": ["yes", "partly", "partly", "no", "unknown", "yes", "partly", "yes", "partly", "partly", "no"] },
+    { "label": "An empty or unmounted side is refused", "values": ["yes", "partly", "partly", "yes", "partly", "yes", "yes", "yes", "partly", "no", "yes"] },
+    { "label": "Deletions go to a trash by default", "values": ["yes", "yes", "yes", "partly", "yes", "partly", "partly", "yes", "partly", "partly", "partly"] },
+    { "label": "An edit on both sides keeps both versions by itself", "values": ["yes", "partly", "partly", "yes", "partly", "yes", "partly", "partly", "no", "no", "no"] },
+    { "label": "Cloud and server targets without a mount", "values": ["yes", "yes", "partly", "no", "no", "yes", "partly", "yes", "yes", "yes", "partly"] },
+    { "label": "Encryption at the destination", "values": ["yes", "partly", "no", "partly", "yes", "yes", "no", "yes", "yes", "partly", "no"] },
+    { "label": "Sends only the changed part of a file", "values": ["no", "partly", "no", "yes", "yes", "no", "yes", "yes", "partly", "unknown", "yes"] },
+    { "label": "Copies files another program holds open", "values": ["partly", "yes", "yes", "no", "no", "no", "no", "yes", "yes", "no", "unknown"] },
+    { "label": "Built-in schedule", "values": ["yes", "yes", "no", "no", "no", "no", "partly", "yes", "partly", "partly", "yes"] },
+    { "label": "Real-time watching", "values": ["yes", "yes", "partly", "yes", "yes", "no", "yes", "partly", "yes", "partly", "no"] },
+    { "label": "Scripts before and after a run", "values": ["yes", "yes", "partly", "no", "unknown", "no", "no", "yes", "yes", "partly", "yes"] },
+    { "label": "Notification when a run fails", "values": ["yes", "yes", "partly", "partly", "partly", "no", "no", "yes", "yes", "yes", "yes"] },
+    { "label": "Device to device over the internet, no port forwarding", "values": ["yes", "yes", "no", "yes", "yes", "no", "no", "no", "no", "no", "no"] },
+    { "label": "Official container image", "values": ["yes", "no", "no", "yes", "partly", "yes", "no", "no", "no", "no", "no"] },
+    { "label": "Web interface", "values": ["yes", "partly", "no", "yes", "partly", "no", "no", "partly", "no", "no", "no"] },
+    { "label": "Desktop app", "values": ["yes", "yes", "yes", "partly", "yes", "no", "yes", "yes", "yes", "yes", "yes"] },
+    { "label": "Windows, macOS and Linux", "values": ["yes", "yes", "yes", "yes", "yes", "yes", "yes", "yes", "no", "yes", "partly"] },
+    { "label": "Android", "values": ["yes", "yes", "no", "partly", "yes", "partly", "no", "no", "partly", "yes", "no"] },
+    { "label": "iOS", "values": ["no", "yes", "no", "partly", "yes", "no", "no", "no", "no", "no", "no"] },
+    { "label": "No account", "values": ["yes", "no", "yes", "yes", "partly", "yes", "yes", "yes", "yes", "yes", "yes"] },
+    { "label": "Open source", "values": ["yes", "no", "partly", "yes", "no", "yes", "yes", "no", "no", "no", "yes"] },
+    { "label": "Free, with every feature", "values": ["yes", "no", "partly", "yes", "partly", "yes", "yes", "no", "partly", "partly", "yes"] },
+    { "label": "Past 1.0", "values": ["yes", "yes", "yes", "yes", "yes", "yes", "yes", "yes", "yes", "yes", "no"] }
+  ]
+}
