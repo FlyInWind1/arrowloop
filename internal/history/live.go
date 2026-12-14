@@ -49,8 +49,13 @@ func (d *DB) Begin(r Run) *Live {
 	return l
 }
 
-// Add appends one line and counts it the way the finished record will.
+// Add appends one line and counts it the way the finished record will. A
+// line without a time gets the moment it arrives.
 func (l *Live) Add(e Entry) {
+	if e.At.IsZero() {
+		// Without the monotonic reading, so the line equals itself once read back.
+		e.At = time.Now().Round(0)
+	}
 	l.db.liveMu.Lock()
 	defer l.db.liveMu.Unlock()
 	l.entries = append(l.entries, e)
