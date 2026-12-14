@@ -8,8 +8,8 @@ import { Stack } from '../components/Shell'
 import { shownVersion } from '../lib/infoTile'
 import { Card } from '../lib/glimstone/Card'
 import { BrandMark, ReadmeButton } from '../lib/glimstone/ReadmeButton'
-import { ANDROID_SVG, APPLE_SVG, DOCKER_SVG, FDROID_SVG, FLATPAK_SVG, LINUX_SVG, PLAY_SVG, UNRAID_SVG, WINDOWS_SVG, ZIP_SVG } from '../lib/appMarks'
-import { DOCKER_RUN, DOWNLOADS, UNRAID_CA, sourceZip } from '../lib/downloads'
+import { ANDROID_SVG, APPLE_SVG, DOCKER_SVG, FDROID_SVG, FLATPAK_SVG, LINUX_SVG, PLAY_SVG, TRUENAS_SVG, UNRAID_SVG, WINDOWS_SVG, ZIP_SVG } from '../lib/appMarks'
+import { DOCKER_RUN, DOWNLOADS, TRUENAS_CATALOG, UNRAID_CA, sourceZip } from '../lib/downloads'
 import { followExternal } from '../lib/external'
 import { useT } from '../lib/i18n'
 
@@ -243,6 +243,13 @@ function ServerCard({ version }: { version: string }) {
           parts={[{ name: t('apps.unraid'), sub: t('apps.unraidSub'), href: UNRAID_CA }]}
           mark={<BrandMark svg={UNRAID_SVG} />}
           markClass="glim-unraid-mark"
+          onLinkClick={followExternal}
+        />
+        <ReadmeButton
+          brand="truenas"
+          parts={[{ name: t('apps.truenas'), sub: t('apps.truenasSub'), href: TRUENAS_CATALOG }]}
+          mark={<BrandMark svg={TRUENAS_SVG} />}
+          markClass="al-truenas-mark"
           onLinkClick={followExternal}
         />
         <ReadmeButton

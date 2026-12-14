@@ -429,6 +429,16 @@ body {
   color: var(--tile-ink);
 }
 
+/* TrueNAS has no tile in GlimStone, so it carries its own: the blue of its
+   mark, as on the README button, where white holds 3.3:1. */
+.al-tile-truenas {
+  --tile: #0095d5;
+  --tile-ink: #ffffff;
+}
+.al-truenas-mark {
+  color: var(--mark-ink, #0095d5);
+}
+
 /* Page actions (components/PageActions.tsx) stick to the bottom of the
    scroller. A page that has them fills the scroller's height, so they rest at
    its bottom edge on a page shorter than the window too. Their buttons float
