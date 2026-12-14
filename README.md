@@ -157,29 +157,29 @@ Checked against each project's own documentation in September 2026, FolderSync a
 
 | | **ArrowLoop** | GoodSync | FreeFileSync | Syncthing | Resilio | bisync | Unison | Syncovery | SyncBack | FolderSync | luckyBackup |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| Every change shown before the run, single ones can be dropped | ✅ | ✅ | ✅ | ❌ | ❓ | ❌ | ✅ | ✅ | ✅ | ⚠️ | ❌ |
-| Brake on a run that deletes too much | ✅ | ⚠️ | ⚠️ | ❌ | ❓ | ✅ | ⚠️ | ✅ | ⚠️ | ⚠️ | ❌ |
-| An empty or unmounted side is refused | ✅ | ⚠️ | ⚠️ | ✅ | ⚠️ | ✅ | ✅ | ✅ | ⚠️ | ❌ | ✅ |
-| Deletions go to a trash by default | ✅ | ✅ | ✅ | ⚠️ | ✅ | ⚠️ | ⚠️ | ✅ | ⚠️ | ⚠️ | ⚠️ |
-| An edit on both sides keeps both versions by itself | ✅ | ⚠️ | ⚠️ | ✅ | ⚠️ | ✅ | ⚠️ | ⚠️ | ❌ | ❌ | ❌ |
-| Cloud and server targets without a mount | ✅ | ✅ | ⚠️ | ❌ | ❌ | ✅ | ⚠️ | ✅ | ✅ | ✅ | ⚠️ |
-| Encryption at the destination | ✅ | ⚠️ | ❌ | ⚠️ | ✅ | ✅ | ❌ | ✅ | ✅ | ⚠️ | ❌ |
-| Sends only the changed part of a file | ❌ | ⚠️ | ❌ | ✅ | ✅ | ❌ | ✅ | ✅ | ⚠️ | ❓ | ✅ |
-| Copies files another program holds open | ⚠️ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ | ❓ |
-| Built-in schedule | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ⚠️ | ✅ | ⚠️ | ⚠️ | ✅ |
-| Real-time watching | ✅ | ✅ | ⚠️ | ✅ | ✅ | ❌ | ✅ | ⚠️ | ✅ | ⚠️ | ❌ |
-| Scripts before and after a run | ✅ | ✅ | ⚠️ | ❌ | ❓ | ❌ | ❌ | ✅ | ✅ | ⚠️ | ✅ |
-| Notification when a run fails | ✅ | ✅ | ⚠️ | ⚠️ | ⚠️ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ |
+| Every change shown before the run, single ones can be dropped | ✅ | ✅ | ✅ | ❌ | ❓ Not mentioned in the Sync docs. | ❌ | ✅ | ✅ | ✅ | ⚠️ Analyze shows the changes, dropping single ones is not documented. | ❌ |
+| Brake on a run that deletes too much | ✅ | ⚠️ Only on automatic two-way runs that change over half the files. | ⚠️ Warns when over half the items differ, the limit is fixed. | ❌ | ❓ Not mentioned in the Sync docs. | ✅ | ⚠️ Only asks when a whole replica has been deleted. | ✅ | ⚠️ The default threshold is 100%, so it stops only a total wipe. | ⚠️ No delete limit, it only deletes files it synced itself. | ❌ |
+| An empty or unmounted side is refused | ✅ | ⚠️ Stops on a missing folder, nothing documented for an empty one. | ⚠️ A missing folder stops the run, an empty one does not. | ✅ | ⚠️ Stops on a missing folder, not on an emptied one. | ✅ | ✅ | ✅ | ⚠️ Recreates a missing folder, only the delete warning stops a wipe. | ❌ | ✅ |
+| Deletions go to a trash by default | ✅ | ✅ | ✅ | ⚠️ Versioning is off until you set it per folder. | ✅ | ⚠️ Only with the backup-dir flags or a backend's own trash. | ⚠️ Keeps backups only when the backup preference is set. | ✅ | ⚠️ Versioning is opt-in and only in SE and Pro. | ⚠️ Only where the target service has its own trash. | ⚠️ Keeps deleted files only with more than one snapshot. |
+| An edit on both sides keeps both versions by itself | ✅ | ⚠️ Only with the Rename Losing File option, off by default. | ⚠️ Leaves the conflict unsynced until you pick a side. | ✅ | ⚠️ The newest version wins, the other goes to the Archive. | ✅ | ⚠️ Keeps a copy only with copyonconflict, off by default. | ⚠️ Keeping both is a SmartTracking option you switch on first. | ❌ | ❌ | ❌ |
+| Cloud and server targets without a mount | ✅ | ✅ | ⚠️ Only SFTP, FTP and Google Drive are built in. | ❌ | ❌ | ✅ | ⚠️ Only over SSH or a socket to a host running Unison. | ✅ | ✅ | ✅ | ⚠️ Only rsync over SSH or an rsync daemon. |
+| Encryption at the destination | ✅ | ⚠️ Off by default, set for each side of a job. | ❌ | ⚠️ Untrusted encrypted devices are still marked beta. | ✅ | ✅ | ❌ | ✅ | ✅ | ⚠️ Only for one-way folder pairs, set when the pair is created. | ❌ |
+| Sends only the changed part of a file | ❌ | ⚠️ Only between two devices running GoodSync Connect. | ❌ | ✅ | ✅ | ❌ | ✅ | ✅ | ⚠️ Only in the paid SE and Pro editions. | ❓ Not mentioned in the docs. | ✅ |
+| Copies files another program holds open | ⚠️ Only on Windows, from a shadow copy with administrator rights. | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ | ❓ Not in the manual, only the old Windows port lists VSS. |
+| Built-in schedule | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ⚠️ Repeats on an interval while it runs, text interface only. | ✅ | ⚠️ Timed runs go through the Windows Task Scheduler. | ⚠️ The free desktop edition only syncs by hand. | ✅ |
+| Real-time watching | ✅ | ✅ | ⚠️ Only through the separate RealTimeSync tool. | ✅ | ✅ | ❌ | ✅ | ⚠️ Only in the Professional and Premium editions. | ✅ | ⚠️ Only for local device folders, and only with a schedule. | ❌ |
+| Scripts before and after a run | ✅ | ✅ | ⚠️ Only a command after the run, none before it. | ❌ | ❓ Not in the Sync docs, only in Resilio Connect. | ❌ | ❌ | ✅ | ✅ | ⚠️ Only webhooks in the paid edition, no local scripts. | ✅ |
+| Notification when a run fails | ✅ | ✅ | ⚠️ Email reports only in the Donation Edition. | ⚠️ Errors show only in the web GUI or event API. | ⚠️ Desktop pop-ups only, on Linux only inside the web UI. | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ |
 | Device to device over the internet, no port forwarding | ✅ | ✅ | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Official container image | ✅ | ❌ | ❌ | ✅ | ⚠️ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Web interface | ✅ | ⚠️ | ❌ | ✅ | ⚠️ | ❌ | ❌ | ⚠️ | ❌ | ❌ | ❌ |
-| Desktop app | ✅ | ✅ | ✅ | ⚠️ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Windows, macOS and Linux | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ⚠️ |
-| Android | ✅ | ✅ | ❌ | ⚠️ | ✅ | ⚠️ | ❌ | ❌ | ⚠️ | ✅ | ❌ |
-| iOS | ❌ | ✅ | ❌ | ⚠️ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| No account | ✅ | ❌ | ✅ | ✅ | ⚠️ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Open source | ✅ | ❌ | ⚠️ | ✅ | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ | ✅ |
-| Free, with every feature | ✅ | ❌ | ⚠️ | ✅ | ⚠️ | ✅ | ✅ | ❌ | ⚠️ | ⚠️ | ✅ |
+| Official container image | ✅ | ❌ | ❌ | ✅ | ⚠️ The official image stays at 2.8.1, Docker support is deprecated. | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Web interface | ✅ | ⚠️ A browser interface is documented only for the Linux version. | ❌ | ✅ | ⚠️ Only the Linux and NAS builds have the web UI. | ❌ | ❌ | ⚠️ Only in Professional and Premium, on Windows and Linux. | ❌ | ❌ | ❌ |
+| Desktop app | ✅ | ✅ | ✅ | ⚠️ A browser GUI, desktop wrappers are mostly community projects. | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Windows, macOS and Linux | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ⚠️ Windows and macOS only as old community builds. |
+| Android | ✅ | ✅ | ❌ | ⚠️ The official app ended in 2024, community forks remain. | ✅ | ⚠️ Android builds exist only as test builds. | ❌ | ❌ | ⚠️ Only as a SyncBack Touch target for the paid SE or Pro. | ✅ | ❌ |
+| iOS | ❌ | ✅ | ❌ | ⚠️ Only third-party apps such as Möbius Sync or Synctrain. | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| No account | ✅ | ❌ | ✅ | ✅ | ⚠️ Sync 3 needs a free license you register for by email. | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Open source | ✅ | ❌ | ⚠️ The source is GPL, the Donation Edition's extras are closed. | ✅ | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ | ✅ |
+| Free, with every feature | ✅ | ❌ | ⚠️ Email reports, parallel copying and auto-update need a donation. | ✅ | ⚠️ Free for non-commercial use only. | ✅ | ✅ | ❌ | ⚠️ SyncBackFree lacks versioning, real-time sync and delta copy. | ⚠️ Ads in the free Android app, two folder pairs on desktop. | ✅ |
 | Past 1.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
 
 ✅ yes · ⚠️ with a catch: off by default, a paid edition, one platform only or a community build · ❌ no · ❓ undocumented.
