@@ -33,7 +33,7 @@ test("the preview's rows stand in one table with no heading card and no group pe
 });
 
 test("a preview row reads arrow, change, then the file", () => {
-  const row = between(plan, "function PlanRow(", "\nfunction Separator(");
+  const row = between(plan, "function PlanRow(", "\nconst styles");
   const way = row.indexOf("styles.way");
   const change = row.indexOf("styles.change");
   const file = row.indexOf("styles.file");

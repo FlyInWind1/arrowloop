@@ -697,9 +697,9 @@ export function Jobs() {
                   {tools}
                   <JobListNarrowed look={look} onChange={setLook} />
                 </View>
-              ) : (
+              ) : narrowed ? (
                 <JobListNarrowed look={look} onChange={setLook} />
-              )
+              ) : null
             }
             ListEmptyComponent={
               listed ? (

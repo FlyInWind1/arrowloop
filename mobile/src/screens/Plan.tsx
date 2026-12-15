@@ -128,19 +128,28 @@ export function Plan() {
               label={t("preview.allLeft", { side: leftName })}
               labelKey="preview.allLeft"
               hint={t("preview.allHint", { side: leftName })}
+              snug
               onPress={() => setFlipped((was) => allTo(turnable, "left", was, new Set()))}
             />
             <Button
               label={t("preview.allRight", { side: rightName })}
               labelKey="preview.allRight"
               hint={t("preview.allHint", { side: rightName })}
+              snug
               onPress={() => setFlipped((was) => allTo(turnable, "right", was, new Set()))}
             />
           </View>
         ) : null}
         {/* Nothing can be deselected here, so the desktop's "Run 5 of 12" count
             would always show the same number twice. */}
-        <Button label={t("jobs.runNow")} labelKey="jobs.runNow" tone="accent" busy={running} onPress={() => void run()} />
+        <Button
+          label={t("jobs.runNow")}
+          labelKey="jobs.runNow"
+          tone="accent"
+          hint={t("phone.previewExplain")}
+          busy={running}
+          onPress={() => void run()}
+        />
       </View>
 
       <MovingList<PreviewRow>
@@ -162,11 +171,16 @@ export function Plan() {
             </ListPiece>
           </>
         }
-        ItemSeparatorComponent={Separator}
-        renderItem={({ item }) => (
-          <ListPiece>
-            <PlanRow row={item} sideOf={sideOf} onFlip={() => flip(item.action.path)} />
-          </ListPiece>
+        renderItem={({ item, index }) => (
+          // Each row reaches a point under the next, so the page's ground
+          // shows no seam where a row ends between two pixels.
+          <View style={styles.overlap}>
+            <ListPiece>
+              <View style={index > 0 ? [styles.rule, { borderTopColor: p.border }] : null}>
+                <PlanRow row={item} sideOf={sideOf} onFlip={() => flip(item.action.path)} />
+              </View>
+            </ListPiece>
+          </View>
         )}
         ListFooterComponent={
           <>
@@ -221,7 +235,7 @@ function PlanRow({ row, sideOf, onFlip }: { row: PreviewRow; sideOf: (side: stri
             onPress={onFlip}
           />
         ) : (
-          <View accessible accessibilityLabel={lanes}>
+          <View accessible accessibilityLabel={row.arrow === "conflict" ? `${t("conflict.title")}, ${lanes}` : lanes}>
             <Glyph name={glyph} color={row.arrow === "conflict" ? p.warnInk : p.textSub} size={18} />
           </View>
         )}
@@ -248,15 +262,6 @@ function PlanRow({ row, sideOf, onFlip }: { row: PreviewRow; sideOf: (side: stri
   );
 }
 
-function Separator() {
-  const { p } = useTheme();
-  return (
-    <ListPiece>
-      <View style={[styles.separator, { backgroundColor: p.border }]} />
-    </ListPiece>
-  );
-}
-
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   bar: { gap: space.sm, paddingTop: space.xs, paddingBottom: space.sm },
@@ -268,12 +273,13 @@ const styles = StyleSheet.create({
   // No gap: the rows are pieces of one card.
   list: { paddingTop: space.sm, paddingBottom: space.lg },
   // The list head's gap, so the cells stand under their heads.
-  row: { flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: space.sm },
+  overlap: { marginBottom: -1 },
+  rule: { borderTopWidth: StyleSheet.hairlineWidth },
+  row: { flexDirection: "row", alignItems: "center", gap: space.md, paddingTop: space.sm, paddingBottom: space.sm + 1 },
   way: { width: WAY, alignItems: "center", justifyContent: "center" },
   change: { width: CHANGE, fontSize: text.subline, fontWeight: "600" },
   loud: { fontWeight: "700" },
   file: { flex: 1, minWidth: 0, gap: 2 },
   name: { fontSize: text.body, lineHeight: 20 },
   quiet: { fontSize: text.meta, lineHeight: 16 },
-  separator: { height: StyleSheet.hairlineWidth, opacity: 0.6 },
 });
