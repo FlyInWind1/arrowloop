@@ -66,16 +66,21 @@ func runs(t *testing.T, o Options, name string) []history.Run {
 	if err != nil {
 		t.Fatal(err)
 	}
-	hist, err := history.Open(context.Background(), cfg.History)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer hist.Close()
 	j, ok := cfg.Find(name)
 	if !ok {
 		t.Fatalf("no job called %q", name)
 	}
-	got, err := hist.Recent(context.Background(), j.Key(), history.ShowAll, 10)
+	return recentRuns(t, cfg.History, j.Key())
+}
+
+func recentRuns(t *testing.T, path, key string) []history.Run {
+	t.Helper()
+	hist, err := history.Open(context.Background(), path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer hist.Close()
+	got, err := hist.Recent(context.Background(), key, history.ShowAll, 10)
 	if err != nil {
 		t.Fatal(err)
 	}

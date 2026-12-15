@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/junkerderprovinz/arrowloop/internal/job"
 	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
 )
 
@@ -91,6 +92,16 @@ func TestAPairedDeviceJobRunAtStartFindsTheWebInterfaceHoldingTheGroup(t *testin
 	if err := os.WriteFile(o.Config, body, 0o644); err != nil {
 		t.Fatal(err)
 	}
+	// The first load writes the job ids into the file. Done here, it cannot
+	// replace the file under the engine's own read, which Windows refuses.
+	settled, err := job.Load(o.Config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	phone, ok := settled.Find("phone")
+	if !ok {
+		t.Fatal("no job called phone")
+	}
 	t.Cleanup(func() { peerfs.Use(nil) })
 
 	ctx, cancel := context.WithCancel(context.Background())
@@ -105,7 +116,7 @@ func TestAPairedDeviceJobRunAtStartFindsTheWebInterfaceHoldingTheGroup(t *testin
 
 	deadline := time.Now().Add(30 * time.Second)
 	for {
-		if got := runs(t, o, "phone"); len(got) > 0 {
+		if got := recentRuns(t, settled.History, phone.Key()); len(got) > 0 {
 			if !strings.Contains(got[0].Err, peerfs.ErrNoGroup.Error()) {
 				t.Errorf("the run at start failed with %q, want %q", got[0].Err, peerfs.ErrNoGroup)
 			}
