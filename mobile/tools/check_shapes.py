@@ -68,9 +68,10 @@ SOMETIMES = {
     # Only a skip carries its reason's code and values, and the check's runs
     # skip nothing.
     "Entry": {"Code", "Vars"},
-    # Only an own relay with a daily limit reports what it carried, and the
+    # Only an own relay with a daily limit reports what it carried, only a
+    # member on the relay another instance serves names that instance, and the
     # check's engine has no relay.
-    "RelayConfig": {"usage"},
+    "RelayConfig": {"usage", "follows"},
     # Only a move names the side it renames on, and the check's plan moves
     # nothing.
     "Action": {"side"},
