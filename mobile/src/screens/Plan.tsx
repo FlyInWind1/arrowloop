@@ -210,7 +210,7 @@ function PlanRow({ row, sideOf, onFlip }: { row: PreviewRow; sideOf: (side: stri
   const { action } = row;
   // A row runs from the right in a right-to-left language, so the arrows turn with it.
   const glyph =
-    row.arrow === "conflict" ? "IconConflict" : (row.arrow === "toRight") !== rtl ? "IconToRight" : "IconToLeft";
+    row.arrow === "conflict" ? "IconWarning" : (row.arrow === "toRight") !== rtl ? "IconToRight" : "IconToLeft";
   const lanes = laneLine(row.turned ? flippedLanes(action) : actionLanes(action), sideOf, (mark) => t(markKey[mark]));
   const loud = row.change === "deleted" || row.change === "trash";
   const ink = loud ? p.failInk : row.change === "conflict" ? p.warnInk : p.textSub;

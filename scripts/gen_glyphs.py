@@ -70,6 +70,8 @@ STANDARD = [
     "IconRetry",
     "IconStop",
     "IconUndo",
+    # A row of a run's preview that waits for somebody to choose.
+    "IconWarning",
     # The way in and the protections around it.
     "IconForgotPassword",
     "IconKey",
