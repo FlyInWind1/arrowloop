@@ -4,7 +4,7 @@ go 1.27.1
 
 toolchain go1.27.5
 
-require github.com/junkerderprovinz/pommelporter v1.3.2
+require github.com/junkerderprovinz/pommelporter v1.3.3
 
 require (
 	github.com/coder/websocket v1.8.14 // indirect
@@ -12,6 +12,6 @@ require (
 	github.com/go-ole/go-ole v1.3.0 // indirect
 	github.com/godbus/dbus/v5 v5.2.2 // indirect
 	github.com/wailsapp/wails/v3 v3.1.0 // indirect
-	golang.org/x/sys v0.50.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/term v0.46.0 // indirect
 )
