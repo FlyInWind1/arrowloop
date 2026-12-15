@@ -317,4 +317,15 @@ describe('the VPN chooser', () => {
     fireEvent.click(within(form).getByRole('button', { name: 'Back' }))
     expect(await screen.findByRole('button', { name: 'Mullvad VPN' })).toBeTruthy()
   })
+
+  it("names the provider beside its logo above the form's fields, on the window itself", async () => {
+    const chooser = await openChooser()
+    fireEvent.click(within(chooser).getByRole('button', { name: 'Mullvad VPN' }))
+    const form = await screen.findByRole('dialog')
+    const brand = form.querySelector<HTMLElement>('.al-picked-brand')!
+    expect(brand.textContent).toBe('Mullvad VPN')
+    expect(brand.querySelector('svg')).not.toBeNull()
+    expect(brand.compareDocumentPosition(within(form).getByLabelText('Account number')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(form.querySelector('.glim-subcard, .glim-well')).toBeNull()
+  })
 })

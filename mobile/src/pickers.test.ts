@@ -13,3 +13,10 @@ test("the target and VPN pickers stand without a search, as the web's picker win
     assert.doesNotMatch(screen, /searchNone/, file);
   }
 });
+
+test("the target form names the product beside its mark above the fields", () => {
+  const screen = readFileSync(join(SRC, "screens/TargetEdit.tsx"), "utf8");
+  const mark = screen.indexOf("<ProviderMark");
+  assert.ok(mark > 0);
+  assert.ok(mark < screen.indexOf('<Section title={t("targets.remoteName")}'));
+});

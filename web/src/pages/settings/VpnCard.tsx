@@ -7,6 +7,7 @@ import { PickerWindow, type PickerItem } from '@glimstone/react/PickerWindow'
 import { Dialog } from '../../components/Dialog'
 import { FieldRow, Secret, Text } from '../../components/Field'
 import { IconAdd, IconPlug } from '../../components/glyphs'
+import { PickedBrand } from '../../components/PickedBrand'
 import { Empty } from '../../components/Shell'
 import { api, ApiError } from '../../lib/api'
 import { errorText } from '../../lib/errorText'
@@ -362,9 +363,7 @@ function VpnForm({
       }
     >
       <div className="flex flex-col gap-4">
-        <span className="flex h-9 w-11 shrink-0">
-          <VpnMark id={p.id} />
-        </span>
+        <PickedBrand mark={<VpnMark id={p.id} />} name={name} />
         {note && <p className="text-subline text-stone-textSub">{t(note, { name })}</p>}
         {tunnel && <p className="text-meta text-stone-textSub">{vpnKeepHint(t, p.fields)}</p>}
         {p.fields.map((f) => (

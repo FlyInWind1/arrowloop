@@ -129,6 +129,16 @@ describe('the form after a pick', () => {
     expect(tiles(dialog)).toEqual(['WebDAV'])
   })
 
+  it('stands on the window itself, with the product picked named beside its mark above the fields', async () => {
+    const { dialog } = await openPicker('Connect a server or share')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'WebDAV' }))
+    const brand = dialog.querySelector<HTMLElement>('.al-picked-brand')!
+    expect(brand.textContent).toBe('WebDAV')
+    expect(brand.querySelector('svg')).not.toBeNull()
+    expect(brand.compareDocumentPosition(within(dialog).getByLabelText('Name')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(dialog.querySelector('.glim-subcard, .glim-well')).toBeNull()
+  })
+
   it('suggests the name of the product picked, and of the next one picked after Back', async () => {
     const { dialog } = await openPicker()
     fireEvent.click(within(dialog).getByRole('button', { name: 'Ulož.to' }))
