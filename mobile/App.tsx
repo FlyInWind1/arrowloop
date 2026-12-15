@@ -45,6 +45,7 @@ import {
 } from "./src/nav";
 import { FrameProvider } from "./src/frame";
 import { GUTTER, railWidth, sceneBox, sceneWidth, sideBarShown, titleRow } from "./src/layout";
+import { FIRST_TITLE, TitleMark } from "./src/titleBar";
 import { History } from "./src/screens/History";
 import { Instances } from "./src/screens/Instances";
 import { Dupes } from "./src/screens/Dupes";
@@ -211,10 +212,10 @@ function Shell() {
       headerShown: title.shown,
       headerBackVisible: !wide && at > 0 && routes[at - 1]?.name === "SettingsHome" ? false : undefined,
       headerStyle: { backgroundColor: p.background },
-      headerTitleStyle: { color: p.text, fontSize: text.status, fontWeight: "600" },
+      headerTitleStyle: { color: p.text, fontSize: first ? FIRST_TITLE.size : text.status, fontWeight: "600" },
       headerTintColor: p.text,
       headerShadowVisible: false,
-      headerLeft: first && !wide ? () => <Image source={MARK} style={styles.mark} accessibilityIgnoresInvertColors /> : undefined,
+      headerLeft: first && !wide ? () => <TitleMark /> : undefined,
       contentStyle: { backgroundColor: p.background, paddingTop: title.top },
     } as const;
   };
@@ -280,7 +281,8 @@ function Shell() {
             <Tabs.Screen name="JobsTab" options={{ title: t("nav.jobs") }}>
               {() => (
                 <JobsNav.Navigator screenOptions={header}>
-                  <JobsNav.Screen name="JobList" component={Jobs} options={{ title: t("jobs.title") }} />
+                  {/* The list draws its own title row, which carries Filter and Sort. */}
+                  <JobsNav.Screen name="JobList" component={Jobs} options={{ title: t("jobs.title"), headerShown: false }} />
                   {/* Opening and editing a job share one screen under two route names. */}
                   <JobsNav.Screen name="JobDetail" component={JobEdit} options={{ title: "" }} />
                   <JobsNav.Screen
@@ -840,7 +842,6 @@ function Waiting({ state, log, onRetry }: { state: string; log: string; onRetry:
 const MARK = require("./assets/icon.png");
 
 const styles = StyleSheet.create({
-  mark: { width: 28, height: 28, borderRadius: 7, marginRight: space.sm },
   centre: {
     flex: 1,
     alignItems: "center",

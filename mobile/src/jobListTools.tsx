@@ -46,55 +46,34 @@ export function useListLook(): [ListLook, (next: ListLook) => void] {
 }
 
 /**
- * The two buttons above the cards, each opening its sheet, and while a filter
- * narrows the list the line that says how and shows everything again.
+ * The two buttons beside the list's title, each opening its sheet. Beside
+ * the side bar, where the page has no title row, they stand above the cards.
  */
 export function JobListTools({ look, colors: worn, onChange }: { look: ListLook; colors: string[]; onChange: (next: ListLook) => void }) {
   const { t } = useT();
-  const { p } = useTheme();
   const [open, setOpen] = useState<"filter" | "sort" | null>(null);
-  const narrowed = filtering(look.filter);
   const colors = ["", ...worn].map((value) => ({ value, label: colorName(value, t) }));
-  const what = [
-    ...(look.filter.text.trim() ? [`${t("jobs.filterText")} "${look.filter.text.trim()}"`] : []),
-    ...(look.filter.color ? [colorName(look.filter.color, t)] : []),
-  ];
 
   return (
-    <View style={styles.tools}>
-      <View style={styles.buttons}>
-        <Button
-          label={t("list.filter")}
-          labelKey="list.filter"
-          tone={narrowed ? "accent" : "neutral"}
-          hint={t("jobs.filterHint")}
-          wide={false}
-          snug
-          onPress={() => setOpen("filter")}
-        />
-        <Button
-          label={t("list.sort")}
-          labelKey="list.sort"
-          tone={look.sort === "manual" ? "neutral" : "accent"}
-          hint={t("jobs.sortHint")}
-          wide={false}
-          snug
-          onPress={() => setOpen("sort")}
-        />
-      </View>
-      {narrowed ? (
-        <View style={styles.narrowed}>
-          <Badge label={t("list.filtered")} tone="accent" />
-          <Text style={[styles.what, { color: p.textSub }]}>{what.join(" · ")}</Text>
-          <Button
-            label={t("list.showAll")}
-            labelKey="list.showAll"
-            wide={false}
-            snug
-            onPress={() => onChange({ ...look, filter: NO_FILTER })}
-          />
-        </View>
-      ) : null}
+    <View style={styles.buttons}>
+      <Button
+        label={t("list.filter")}
+        labelKey="list.filter"
+        tone={filtering(look.filter) ? "accent" : "neutral"}
+        hint={t("jobs.filterHint")}
+        wide={false}
+        snug
+        onPress={() => setOpen("filter")}
+      />
+      <Button
+        label={t("list.sort")}
+        labelKey="list.sort"
+        tone={look.sort === "manual" ? "neutral" : "accent"}
+        hint={t("jobs.sortHint")}
+        wide={false}
+        snug
+        onPress={() => setOpen("sort")}
+      />
 
       <Sheet open={open === "filter"} title={t("list.filter")} onClose={() => setOpen(null)}>
         <Field
@@ -131,8 +110,31 @@ export function JobListTools({ look, colors: worn, onChange }: { look: ListLook;
   );
 }
 
+/** While a filter narrows the list, the line above the cards that says how and shows everything again. */
+export function JobListNarrowed({ look, onChange }: { look: ListLook; onChange: (next: ListLook) => void }) {
+  const { t } = useT();
+  const { p } = useTheme();
+  if (!filtering(look.filter)) return null;
+  const what = [
+    ...(look.filter.text.trim() ? [`${t("jobs.filterText")} "${look.filter.text.trim()}"`] : []),
+    ...(look.filter.color ? [colorName(look.filter.color, t)] : []),
+  ];
+  return (
+    <View style={styles.narrowed}>
+      <Badge label={t("list.filtered")} tone="accent" />
+      <Text style={[styles.what, { color: p.textSub }]}>{what.join(" · ")}</Text>
+      <Button
+        label={t("list.showAll")}
+        labelKey="list.showAll"
+        wide={false}
+        snug
+        onPress={() => onChange({ ...look, filter: NO_FILTER })}
+      />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  tools: { gap: space.sm, marginBottom: space.md },
   buttons: { flexDirection: "row", justifyContent: "flex-end", gap: space.sm },
   narrowed: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.sm },
   what: { fontSize: text.subline, flexGrow: 1, flexShrink: 1 },

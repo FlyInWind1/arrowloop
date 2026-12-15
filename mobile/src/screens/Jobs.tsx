@@ -32,7 +32,7 @@ import { mayRun, mayRunAll } from "../fileAccess";
 import { barFit, jobsBar, type BarButton } from "../jobsBar";
 import { useT, type T } from "../i18n";
 import { GroupHead, GroupWindow, newGroupId, useFolded, type HeadMoving } from "../jobGroups";
-import { JobListTools, SORT_NAME, useListLook } from "../jobListTools";
+import { JobListNarrowed, JobListTools, SORT_NAME, useListLook } from "../jobListTools";
 import { listOffered, MARK_WORD, markTone, shownJobView, type MarkTone } from "../jobView";
 import { ListHead, type Head } from "../listHead";
 import { animateNext, useMotion } from "../motion";
@@ -48,6 +48,7 @@ import { useAppearance, useEngineSettings } from "../settings";
 import { sidePair } from "../sides";
 import { SideRow, sideMark } from "../sideRow";
 import { space, text, TOUCH } from "../theme";
+import { TitleBar } from "../titleBar";
 import { useEngineEvents } from "../useEngine";
 import { newestRead } from "../newest";
 import { runButtonOff } from "../runButton";
@@ -110,7 +111,7 @@ export async function duplicateJob(name: string, t: T): Promise<string | undefin
  * answers, the list by instance can be chosen too: every job under column
  * heads, a section per instance. A long press lifts a job and the finger
  * carries it to its new place, or into a group let go on its heading. Filter
- * and Sort above the cards narrow and order them, and while either is on a
+ * and Sort beside the title narrow and order them, and while either is on a
  * long press says why the job stays put.
  */
 export function Jobs() {
@@ -662,8 +663,12 @@ export function Jobs() {
     </>
   );
 
+  const tools = !listed && jobs.length > 0 ? <JobListTools look={look} colors={worn} onChange={setLook} /> : null;
+
   return (
     <Floating>
+      {/* Beside the side bar the page has no title row, and the buttons stand above the cards. */}
+      {wide ? null : <TitleBar title={t("jobs.title")}>{tools}</TitleBar>}
       {/* Takes the finger over from a card once it is lifted. */}
       <View style={styles.fill} {...drag.catcher}>
         <MoveScope cells={drag.cells}>
@@ -684,7 +689,18 @@ export function Jobs() {
                 tintColor={accent}
               />
             }
-            ListHeaderComponent={listed ? head : jobs.length > 0 ? <JobListTools look={look} colors={worn} onChange={setLook} /> : null}
+            ListHeaderComponent={
+              listed ? (
+                head
+              ) : wide && tools ? (
+                <View style={styles.tools}>
+                  {tools}
+                  <JobListNarrowed look={look} onChange={setLook} />
+                </View>
+              ) : (
+                <JobListNarrowed look={look} onChange={setLook} />
+              )
+            }
             ListEmptyComponent={
               listed ? (
                 <ListPiece>
@@ -858,7 +874,7 @@ function JobCard({
   const { wide } = useFrame();
   const next = nextRunLine(job, (at) => dayClock(at, lang, t), t, lang);
 
-  const joins = (
+  const sides = (
     <>
       {/* Paths wrap rather than truncate, since the cut part is what tells
           two similar jobs apart. */}
@@ -871,51 +887,55 @@ function JobCard({
         <WayGlyph way={wayOf(job.direction)} color={p.textSub} flowing={job.running} />
       </View>
       <SideRow path={job.right} mark={rightMark} />
-      <Caption>{t("jobs.runs", { cadence: describeCadence(readCadence(job.schedule, job.watch), t) })}</Caption>
-      {next ? <Caption>{next}</Caption> : null}
-      {job.minAgeDays ? <Caption>{t("jobs.fact.minAge", { days: job.minAgeDays })}</Caption> : null}
-
-      {/* What the engine found, as one line that leads to the Anomalies
-          screen, which holds the files and the answers. */}
-      {finding ? (
-        <Press onPress={onFinding} accessibilityRole="button" style={styles.finding}>
-          <Glyph name="IconAnomalies" color={p.textSub} />
-          <Text style={[styles.findingText, { color: p.text }]} numberOfLines={2}>
-            {`${t(`anomaly.kind.${finding.kind}`)} · ${shortLine(finding, t, sidePair(job.left, job.right, t), lang)}`}
-          </Text>
-        </Press>
-      ) : null}
     </>
   );
 
-  const state = (
+  const facts = (
     <>
-      <JobStatus
-        job={job}
-        held={held}
-        noted={noted}
-        conflict={conflict}
-        onConflict={onConflict}
-        onNote={onFinding}
-        progress={progress}
-        hue={hue}
-      />
-      {jobStatus(job, { held, conflict, notes: noted }) === "failed" ? <FailedBecause run={job.recent[0]!} job={job} lines={2} /> : null}
-      {jobStatus(job, { held, conflict, notes: noted }) === "empty" ? <TakesNothing lines={3} /> : null}
-
-      {/* The one action people come to the card for, quiet, since Add at the
-          foot is the screen's one accent. A running job's button cancels the
-          run; the hold and the rest are in More at the card's top. */}
-      <View style={styles.actions}>
-        <Button
-          wide={false}
-          label={job.running ? t("jobs.cancelRun") : t("jobs.runNow")}
-          labelKey={job.running ? "jobs.cancelRun" : "jobs.runNow"}
-          busy={busy}
-          onPress={onAct}
-        />
-      </View>
+      <Caption>{t("jobs.runs", { cadence: describeCadence(readCadence(job.schedule, job.watch), t) })}</Caption>
+      {next ? <Caption>{next}</Caption> : null}
+      {job.minAgeDays ? <Caption>{t("jobs.fact.minAge", { days: job.minAgeDays })}</Caption> : null}
     </>
+  );
+
+  // What the engine found, as one line that leads to the Anomalies screen,
+  // which holds the files and the answers.
+  const found = finding ? (
+    <Press onPress={onFinding} accessibilityRole="button" style={styles.finding}>
+      <Glyph name="IconAnomalies" color={p.textSub} />
+      <Text style={[styles.findingText, { color: p.text }]} numberOfLines={2}>
+        {`${t(`anomaly.kind.${finding.kind}`)} · ${shortLine(finding, t, sidePair(job.left, job.right, t), lang)}`}
+      </Text>
+    </Press>
+  ) : null;
+
+  const status = (
+    <JobStatus
+      job={job}
+      held={held}
+      noted={noted}
+      conflict={conflict}
+      onConflict={onConflict}
+      onNote={onFinding}
+      progress={progress}
+      hue={hue}
+    />
+  );
+  const said = jobStatus(job, { held, conflict, notes: noted });
+  const why =
+    said === "failed" ? <FailedBecause run={job.recent[0]!} job={job} lines={2} /> : said === "empty" ? <TakesNothing lines={3} /> : null;
+
+  // The one action people come to the card for, quiet, since Add at the foot
+  // is the screen's one accent. A running job's button cancels the run; the
+  // hold and the rest are in More at the card's top.
+  const run = (
+    <Button
+      wide={false}
+      label={job.running ? t("jobs.cancelRun") : t("jobs.runNow")}
+      labelKey={job.running ? "jobs.cancelRun" : "jobs.runNow"}
+      busy={busy}
+      onPress={onAct}
+    />
   );
 
   return (
@@ -926,16 +946,33 @@ function JobCard({
         </View>
       </CardHead>
       {/* Beside the side bar, as the web's card: what the job joins on the
-          left, its status over its buttons on the right. */}
+          left, its status over its buttons on the right. On a phone Run now
+          stands beside the schedule and the status, which keeps the card short. */}
       {wide ? (
         <View style={styles.across}>
-          <View style={styles.joins}>{joins}</View>
-          <View style={styles.state}>{state}</View>
+          <View style={styles.joins}>
+            {sides}
+            {facts}
+            {found}
+          </View>
+          <View style={styles.state}>
+            {status}
+            {why}
+            <View style={styles.actions}>{run}</View>
+          </View>
         </View>
       ) : (
         <>
-          {joins}
-          {state}
+          {sides}
+          <View style={styles.foot}>
+            <View style={styles.footText}>
+              {facts}
+              {status}
+            </View>
+            {run}
+          </View>
+          {why}
+          {found}
         </>
       )}
     </Card>
@@ -1327,6 +1364,7 @@ const styles = StyleSheet.create({
   nested: { marginStart: space.lg },
   addGroup: { flexDirection: "row", justifyContent: "flex-end", marginTop: space.sm },
   clear: { flexDirection: "row", justifyContent: "flex-end", paddingBottom: space.md },
+  tools: { gap: space.sm },
   menuSlot: { marginStart: "auto" },
   // A compact row keeps the list's own gap rather than a card's room.
   compactList: { gap: space.sm },
@@ -1364,6 +1402,8 @@ const styles = StyleSheet.create({
   dot: { width: 8, height: 8, borderRadius: 4 },
   // The action that goes ahead sits on the right.
   actions: { flexDirection: "row", justifyContent: "flex-end", marginTop: space.xs },
+  foot: { flexDirection: "row", alignItems: "center", gap: space.md },
+  footText: { flex: 1, minWidth: 0, gap: space.xs },
   bar: { position: "absolute", left: 0, right: 0, bottom: 0, paddingTop: space.sm },
   barRow: { flexDirection: "row", gap: space.sm },
   barRowWide: { alignSelf: "flex-end", width: 480 },

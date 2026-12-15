@@ -1,0 +1,31 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const SRC = dirname(fileURLToPath(import.meta.url));
+const jobs = readFileSync(join(SRC, "screens", "Jobs.tsx"), "utf8");
+
+const between = (text: string, from: string, to: string) => {
+  const start = text.indexOf(from);
+  assert.ok(start >= 0, `missing ${from}`);
+  const end = text.indexOf(to, start);
+  assert.ok(end > start, `missing ${to}`);
+  return text.slice(start, end);
+};
+
+test("a job card on a phone has Run now beside its schedule and status", () => {
+  const card = between(jobs, "function JobCard(", "\n/** What lets a card");
+  const phone = card.slice(card.indexOf(") : ("));
+  const foot = between(phone, "<View style={styles.foot}>", "{why}");
+  assert.match(foot, /\{facts\}/);
+  assert.match(foot, /\{status\}/);
+  assert.match(foot, /\{run\}/);
+});
+
+test("Filter and Sort stand in the job list's title row on a phone", () => {
+  const screen = between(jobs, "export function Jobs()", "\nfunction JobsBar(");
+  assert.match(screen, /<TitleBar title=\{t\("jobs\.title"\)\}>\{tools\}<\/TitleBar>/);
+  assert.match(screen, /const tools = !listed && jobs\.length > 0 \? <JobListTools /);
+});
