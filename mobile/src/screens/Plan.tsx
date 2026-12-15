@@ -164,8 +164,8 @@ export function Plan() {
               <ListHead
                 page="preview"
                 heads={[
-                  { id: "left", label: leftName, width: LANE },
-                  { id: "way", label: "↔", width: WAY },
+                  { id: "left", label: leftName, width: LANE, align: "end" },
+                  { id: "way", label: "↔", width: WAY, align: "center" },
                   { id: "right", label: rightName, width: LANE },
                   { id: "file", label: t("list.head.file"), grow: true },
                 ]}
