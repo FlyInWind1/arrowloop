@@ -1760,16 +1760,20 @@ export function PickRow({
 }
 
 /**
- * A heading that shows or hides the sections under it. GlimStone opens nothing
- * in place (rule 26), and the job screen's Advanced is the one exception.
+ * A heading that shows or hides the card under it. GlimStone opens nothing in
+ * place (rule 26), and the parts of the job screen under its job card are the
+ * one exception: what it syncs, the sync, the connection, the safety brakes and
+ * the usual run.
  */
 export function Disclosure({
   label,
+  hint,
   open,
   onToggle,
   children,
 }: {
   label: string;
+  hint?: string;
   open: boolean;
   onToggle: (open: boolean) => void;
   children: ReactNode;
@@ -1788,7 +1792,10 @@ export function Disclosure({
         android_ripple={{ color: p.hover }}
         style={[styles.disclosure, corners.control]}
       >
-        <Text style={[styles.disclosureText, { color: p.text }]}>{label}</Text>
+        <View style={styles.disclosureHead}>
+          <Text style={[styles.disclosureText, { color: p.text }]}>{label}</Text>
+          {hint ? <InfoBubble tip={hint} /> : null}
+        </View>
         {/* Down while shut and up while open, the way the web's fold turns. */}
         <View style={{ transform: [{ rotate: open ? "180deg" : "0deg" }] }}>
           <Glyph name="IconExpand" color={p.textSub} size={14} />
@@ -2129,7 +2136,8 @@ const styles = StyleSheet.create({
   sub: { gap: space.sm },
   // A card's room above it, a finger's height.
   disclosure: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: TOUCH, marginTop: space.xxl - space.md, paddingHorizontal: space.xs },
-  disclosureText: { flex: 1, fontSize: text.section, fontWeight: "600" },
+  disclosureHead: { flex: 1, flexDirection: "row", alignItems: "center", gap: space.xs },
+  disclosureText: { flexShrink: 1, fontSize: text.section, fontWeight: "600" },
   // The badge is 18 tall and stands half over the top edge, so the group keeps
   // its lower half clear of the first row and a little more room above.
   subFilled: { marginTop: space.md, padding: space.lg, paddingTop: 20 },

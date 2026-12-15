@@ -15,3 +15,7 @@ test("a disclosure points down while shut and up while open, as the web's does",
 test("a disclosure's arrow does not turn with the reading direction, since it points down the page", () => {
   assert.doesNotMatch(disclosure, /isRTL/);
 });
+
+test("a disclosure can carry the (i) its section had", () => {
+  assert.match(disclosure, /hint \? <InfoBubble tip=\{hint\}/);
+});

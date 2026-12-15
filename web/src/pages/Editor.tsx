@@ -389,11 +389,11 @@ export function JobSides({
 
 /**
  * One job's settings besides its sides: its name, where it stands in the list
- * and when it runs, which with the sides is all a new job needs, and under
- * "Advanced" every other setting it carries, what it takes first. "Advanced"
- * opens in place, the one exception to GlimStone's rule
- * 26 the job window makes, so a new job stays short. It is closed for a new
- * job and open for one that is edited.
+ * and when it runs, which with the sides is all a new job needs, then every
+ * other setting in parts of its own: what it syncs, how it syncs and the
+ * connection it takes. Those parts open in place, the one exception to
+ * GlimStone's rule 26 the job window makes, so a new job stays short. They are
+ * shut for a new job and open for one that is edited.
  */
 export function JobForm({
   job,
@@ -412,7 +412,7 @@ export function JobForm({
   /** Writes a group made here, which the job then joins. Without it no group can be made here. */
   onAddGroup?: (group: JobGroup) => Promise<boolean>
   remotes: Remote[]
-  /** A job made for this window, which opens with "Advanced" closed. */
+  /** A job made for this window, which opens with its parts shut. */
   added: boolean
   patch: (next: Partial<RawJob>) => void
 }) {
@@ -471,29 +471,30 @@ export function JobForm({
         <ScheduleDetails editor={schedule} />
       </div>
 
-      <div data-new="job-advanced" className="al-job-advanced">
-        <Collapsible label={t('edit.advanced')} defaultOpen={!added}>
+      <div data-new="job-advanced" className="al-job-advanced flex flex-col gap-2">
+        <Collapsible label={t('edit.whatToSync')} defaultOpen={!added}>
+          <div className="flex flex-col gap-4 pt-2">
+            <SettingRow label={t('edit.emptyDirs')}>
+              <Toggle checked={!!job.emptyDirs} onChange={(v) => patch({ emptyDirs: v })} label={t('edit.emptyDirs')} hideLabel />
+            </SettingRow>
+            <Field label={t('edit.inclusions')} hint={t('edit.includeSetsHint')} plain>
+              <SharedListField label={t('edit.inclusions')} job={job} way="include" lists={lists} onLists={setLists} onChange={patch} />
+              {takesNothing(job, emptySets) && <p className="text-subline text-statusWarn">{t('edit.includesNothing')}</p>}
+            </Field>
+            <Field label={t('edit.ownInclude')} hint={t('edit.includeHint')}>
+              <Lines value={job.include ?? []} onChange={(v) => patch({ include: v })} placeholder={'*.tar.gz\nsrc/**'} />
+            </Field>
+            <Field label={t('edit.exclude')} hint={t('edit.excludeSetsHint')} plain>
+              <SharedListField label={t('edit.exclude')} job={job} way="exclude" lists={lists} onLists={setLists} onChange={patch} />
+            </Field>
+            <Field label={t('edit.ownExclude')} hint={t('edit.excludeHint')}>
+              <Lines value={job.exclude ?? []} onChange={(v) => patch({ exclude: v })} placeholder={'*.tmp\n**/node_modules/**'} />
+            </Field>
+          </div>
+        </Collapsible>
+        <Collapsible label={t('edit.cardSync')} defaultOpen={!added}>
           <div className="flex flex-col gap-4 pt-2">
             <Staggered>
-              <SubCard title={t('edit.whatToSync')}>
-                <SettingRow label={t('edit.emptyDirs')}>
-                  <Toggle checked={!!job.emptyDirs} onChange={(v) => patch({ emptyDirs: v })} label={t('edit.emptyDirs')} hideLabel />
-                </SettingRow>
-                <Field label={t('edit.inclusions')} hint={t('edit.includeSetsHint')} plain>
-                  <SharedListField label={t('edit.inclusions')} job={job} way="include" lists={lists} onLists={setLists} onChange={patch} />
-                  {takesNothing(job, emptySets) && <p className="text-subline text-statusWarn">{t('edit.includesNothing')}</p>}
-                </Field>
-                <Field label={t('edit.ownInclude')} hint={t('edit.includeHint')}>
-                  <Lines value={job.include ?? []} onChange={(v) => patch({ include: v })} placeholder={'*.tar.gz\nsrc/**'} />
-                </Field>
-                <Field label={t('edit.exclude')} hint={t('edit.excludeSetsHint')} plain>
-                  <SharedListField label={t('edit.exclude')} job={job} way="exclude" lists={lists} onLists={setLists} onChange={patch} />
-                </Field>
-                <Field label={t('edit.ownExclude')} hint={t('edit.excludeHint')}>
-                  <Lines value={job.exclude ?? []} onChange={(v) => patch({ exclude: v })} placeholder={'*.tmp\n**/node_modules/**'} />
-                </Field>
-              </SubCard>
-
               <SubCard title={t('edit.schedule')}>
                 {/* Zero is written as 0s, since an empty quiet period would take
                     the engine's own five seconds. */}
@@ -644,16 +645,6 @@ export function JobForm({
                 )}
               </SubCard>
 
-              {/* Another instance has VPNs of its own or none, and keeps the
-                  choice as its owner made it. */}
-              {!host.name && (
-                <VpnChoice
-                  value={typeof job.vpn === 'string' ? job.vpn : ''}
-                  network={overNetwork(job.left ?? '', remotes) || overNetwork(job.right ?? '', remotes)}
-                  onChange={(vpn) => patch({ vpn: vpn || undefined })}
-                />
-              )}
-
               {/* The state database and the commands stay as the other instance
                   has them, so a job there shows neither. */}
               {!host.name && (
@@ -686,6 +677,16 @@ export function JobForm({
             </Staggered>
           </div>
         </Collapsible>
+        {/* Another instance has VPNs of its own or none, and keeps the
+            choice as its owner made it. */}
+        {!host.name && (
+          <VpnChoice
+            value={typeof job.vpn === 'string' ? job.vpn : ''}
+            network={overNetwork(job.left ?? '', remotes) || overNetwork(job.right ?? '', remotes)}
+            onChange={(vpn) => patch({ vpn: vpn || undefined })}
+            shut={added}
+          />
+        )}
       </div>
       {making && onAddGroup && (
         <JobGroupWindow
@@ -709,9 +710,9 @@ export function JobForm({
 const NEW_GROUP = '+'
 
 /**
- * The groups of "Advanced", arriving one after another each time it opens, on
- * GlimStone's list stagger: the fold shows them again after hiding them, which
- * starts their entrance anew.
+ * The groups of a part of the job window, arriving one after another each time
+ * it opens, on GlimStone's list stagger: the fold shows them again after
+ * hiding them, which starts their entrance anew.
  */
 function Staggered({ children }: { children: ReactNode }) {
   return Children.toArray(children).map((child, i) => (
@@ -727,7 +728,18 @@ function Staggered({ children }: { children: ReactNode }) {
  * nothing, or one that is gone, as a job brought over from another machine,
  * keeps the choice, so it can be set to none.
  */
-export function VpnChoice({ value, network, onChange }: { value: string; network: boolean; onChange: (next: string) => void }) {
+export function VpnChoice({
+  value,
+  network,
+  onChange,
+  shut = false,
+}: {
+  value: string
+  network: boolean
+  onChange: (next: string) => void
+  /** Starts folded, as the other parts of a new job's window do. */
+  shut?: boolean
+}) {
   const { t } = useT()
   const [vpn, setVpn] = useState<{ offered: boolean; state?: VpnState } | null>(null)
   useEffect(() => {
@@ -744,20 +756,22 @@ export function VpnChoice({ value, network, onChange }: { value: string; network
   ]
   const note = vpnChoiceNote(vpn.offered, tunnels, value)
   return (
-    <SubCard title={t('edit.connection')}>
-      <div data-new="vpn">
-        <SettingRow label={t('edit.vpn')} hint={t('edit.vpnHint')}>
-          {/* The width of the editor's text fields, so a name and its place show in full. */}
-          <span className="grid w-72 max-w-full">
-            <Choice value={value} onChange={onChange} options={options} label={t('edit.vpn')} />
-          </span>
-        </SettingRow>
+    <Collapsible label={t('edit.connection')} defaultOpen={!shut}>
+      <div className="flex flex-col gap-4 pt-2">
+        <div data-new="vpn">
+          <SettingRow label={t('edit.vpn')} hint={t('edit.vpnHint')}>
+            {/* The width of the editor's text fields, so a name and its place show in full. */}
+            <span className="grid w-72 max-w-full">
+              <Choice value={value} onChange={onChange} options={options} label={t('edit.vpn')} />
+            </span>
+          </SettingRow>
+        </div>
+        {note && (
+          <p role="status" className={`text-subline ${note.fails ? 'text-statusWarn' : 'text-stone-textSub'}`}>
+            {t(note.said)}
+          </p>
+        )}
       </div>
-      {note && (
-        <p role="status" className={`text-subline ${note.fails ? 'text-statusWarn' : 'text-stone-textSub'}`}>
-          {t(note.said)}
-        </p>
-      )}
-    </SubCard>
+    </Collapsible>
   )
 }

@@ -155,7 +155,8 @@ describe('a job of another instance', () => {
 
   it('names the patterns a job takes and the ones it leaves together, under what it syncs', async () => {
     const dialog = await openEditor()
-    const what = within(dialog).getByRole('region', { name: 'What to sync' })
+    const opener = within(dialog).getByRole('button', { name: 'What to sync' })
+    const what = document.getElementById(opener.getAttribute('aria-controls')!)!
     expect(within(what).getByText('Own inclusions')).toBeTruthy()
     expect(within(what).getByText('Own exclusions')).toBeTruthy()
   })

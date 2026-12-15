@@ -20,7 +20,7 @@ import { DEVICE, sideMark } from "../sideRow";
 import { remoteOf, sideName, sidePair } from "../sides";
 import { isAccount } from "../space";
 import { animateNext, useMotion } from "../motion";
-import { ADVANCED_SPOTS, durationWritten, spotOf, type Spot } from "../jobSpot";
+import { durationWritten, foldOf, foldsAt, spotOf, type Fold, type Spot } from "../jobSpot";
 import { nameFromSides, startingJob } from "../jobName";
 import { rootWritten } from "../rootTarget";
 import { vpnChoiceShown, vpnOptions } from "../vpn";
@@ -259,14 +259,16 @@ export function JobEdit() {
   };
 
   // A new job shows only what it needs to run, a saved one everything.
-  const [advanced, setAdvanced] = useState(Boolean(editing));
+  const [opened, setOpened] = useState(() => foldsAt(Boolean(editing)));
+  const toggle = (part: Fold) => (open: boolean) => setOpened((o) => ({ ...o, [part]: open }));
   // The name follows the chosen folders until somebody types one.
   const named = useRef(Boolean(editing));
 
-  /** Brings a field into view, opening Advanced first when the field is in it. */
+  /** Brings a field into view, opening its part first when that is shut. */
   const reveal = (spot: Spot) => {
-    if (!ADVANCED_SPOTS.includes(spot) || advanced) return scroll.reveal(refs[spot]);
-    setAdvanced(true);
+    const part = foldOf(spot);
+    if (!part || opened[part]) return scroll.reveal(refs[spot]);
+    setOpened((o) => ({ ...o, [part]: true }));
     setTimeout(() => scroll.reveal(refs[spot]), ms.layout + 50);
   };
 
@@ -436,10 +438,10 @@ export function JobEdit() {
         </View>
       </Section>
 
-      {/* The one place on the phone where a section opens in place, agreed for
-          this screen: a new job needs only what is above it. */}
-      <Disclosure label={t("edit.advanced")} open={advanced} onToggle={setAdvanced}>
-        <Section title={t("edit.whatToSync")} hue={1}>
+      {/* The one place on the phone where sections open in place, agreed for
+          this screen: a new job needs only what is above them. */}
+      <Disclosure label={t("edit.whatToSync")} open={opened.what} onToggle={toggle("what")}>
+        <Card>
           <Toggle
             label={t("edit.emptyDirs")}
             value={Boolean(job.emptyDirs)}
@@ -468,13 +470,15 @@ export function JobEdit() {
               error={reason("exclude")}
             />
           </View>
-        </Section>
+        </Card>
+      </Disclosure>
 
-        {/* How the two sides are brought together, starting with how long a
-            changed file rests first, the part of the schedule the short form
-            leaves out. A two-way job has only one mode, so it shows the
-            conflict rule instead. */}
-        <Section title={t("edit.cardSync")} hue={2}>
+      {/* How the two sides are brought together, starting with how long a
+          changed file rests first, the part of the schedule the short form
+          leaves out. A two-way job has only one mode, so it shows the
+          conflict rule instead. */}
+      <Disclosure label={t("edit.cardSync")} open={opened.sync} onToggle={toggle("sync")}>
+        <Card>
           <View ref={quietRef} collapsable={false}>
             <DurationField
               label={t("edit.quietPeriod")}
@@ -598,17 +602,21 @@ export function JobEdit() {
               />
             </View>
           ) : null}
-        </Section>
+        </Card>
+      </Disclosure>
 
-        <ConnectionSection
-          value={typeof job.vpn === "string" ? job.vpn : ""}
-          network={acrossNetwork(job.left, remotes) || acrossNetwork(job.right, remotes)}
-          onChange={(vpn) => set({ vpn: vpn || undefined }, true)}
-        />
+      <ConnectionSection
+        value={typeof job.vpn === "string" ? job.vpn : ""}
+        network={acrossNetwork(job.left, remotes) || acrossNetwork(job.right, remotes)}
+        onChange={(vpn) => set({ vpn: vpn || undefined }, true)}
+        open={opened.connection}
+        onToggle={toggle("connection")}
+      />
 
-        {/* The brakes hold a run whether or not the anomaly notes are on, so
-            they are the job's own setting rather than the Anomalies screen's. */}
-        <Section title={t("job.brakes")} hint={t("job.brakesHint")} hue={4}>
+      {/* The brakes hold a run whether or not the anomaly notes are on, so
+          they are the job's own setting rather than the Anomalies screen's. */}
+      <Disclosure label={t("job.brakes")} hint={t("job.brakesHint")} open={opened.brakes} onToggle={toggle("brakes")}>
+        <Card>
           {BRAKES.map(({ setting, label, hint }) => (
             <NumberField
               key={setting}
@@ -621,9 +629,9 @@ export function JobEdit() {
               }}
             />
           ))}
-        </Section>
-        {editing ? <UsualSection job={editing} /> : null}
+        </Card>
       </Disclosure>
+      {editing ? <UsualSection job={editing} open={opened.usual} onToggle={toggle("usual")} /> : null}
 
       {making ? (
         <GroupWindow
@@ -855,10 +863,14 @@ function ConnectionSection({
   value,
   network,
   onChange,
+  open,
+  onToggle,
 }: {
   value: string;
   network: boolean;
   onChange: (next: string) => void;
+  open: boolean;
+  onToggle: (open: boolean) => void;
 }) {
   const { t } = useT();
   const { p } = useTheme();
@@ -875,15 +887,17 @@ function ConnectionSection({
   if (!vpn || !vpnChoiceShown(vpn.offered, value, network)) return null;
   const note = vpnChoiceNote(vpn.offered, vpn.state?.tunnels ?? [], value);
   return (
-    <Section title={t("edit.connection")} hue={5}>
-      <AxisLabel hint={t("edit.vpnHint")}>{t("edit.vpn")}</AxisLabel>
-      <Dropdown wide label={t("edit.vpn")} value={value} options={vpnOptions(vpn.state, t)} onChange={onChange} />
-      {note ? (
-        <View accessibilityLiveRegion="polite">
-          <Text style={[styles.note, { color: note.fails ? p.warnInk : p.textSub }]}>{t(note.said)}</Text>
-        </View>
-      ) : null}
-    </Section>
+    <Disclosure label={t("edit.connection")} open={open} onToggle={onToggle}>
+      <Card>
+        <AxisLabel hint={t("edit.vpnHint")}>{t("edit.vpn")}</AxisLabel>
+        <Dropdown wide label={t("edit.vpn")} value={value} options={vpnOptions(vpn.state, t)} onChange={onChange} />
+        {note ? (
+          <View accessibilityLiveRegion="polite">
+            <Text style={[styles.note, { color: note.fails ? p.warnInk : p.textSub }]}>{t(note.said)}</Text>
+          </View>
+        ) : null}
+      </Card>
+    </Disclosure>
   );
 }
 
@@ -1150,7 +1164,7 @@ const BRAKES = [
 ] as const;
 
 /** What a run of the job usually does, once enough runs were learned from to say. */
-function UsualSection({ job }: { job: string }) {
+function UsualSection({ job, open, onToggle }: { job: string; open: boolean; onToggle: (open: boolean) => void }) {
   const { t, lang } = useT();
   const [learned, setLearned] = useState<JobLearning | null>(null);
   useEffect(() => {
@@ -1161,13 +1175,15 @@ function UsualSection({ job }: { job: string }) {
   }, [job]);
   if (!learned?.usual?.length) return null;
   return (
-    <Section title={t("job.usual")} hint={t("job.usualHint")} hue={4}>
-      {learned.usual.map((u) => (
-        <Body key={u.figure}>
-          {t(`job.usual.${u.figure}`, { low: amount(u.figure, u.low, t, lang), high: amount(u.figure, u.high, t, lang) })}
-        </Body>
-      ))}
-    </Section>
+    <Disclosure label={t("job.usual")} hint={t("job.usualHint")} open={open} onToggle={onToggle}>
+      <Card>
+        {learned.usual.map((u) => (
+          <Body key={u.figure}>
+            {t(`job.usual.${u.figure}`, { low: amount(u.figure, u.low, t, lang), high: amount(u.figure, u.high, t, lang) })}
+          </Body>
+        ))}
+      </Card>
+    </Disclosure>
   );
 }
 

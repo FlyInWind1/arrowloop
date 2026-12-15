@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ADVANCED_SPOTS, durationWritten, spotOf } from "./jobSpot.ts";
+import { durationWritten, foldOf, spotOf } from "./jobSpot.ts";
 
 test("a refused timestamp tolerance is said at its own field", () => {
   assert.equal(spotOf('job "Photos": modWindow "two": time: invalid duration "two"'), "modWindow");
@@ -19,8 +19,8 @@ test("a typed tolerance is written as the engine spells it", () => {
   assert.equal(durationWritten(" 2s "), "2s");
 });
 
-test("a refused wait for a lost connection is said at its fields, under Advanced", () => {
+test("a refused wait for a lost connection is said at its fields, in the sync part", () => {
   assert.equal(spotOf('job "Photos": reconnectTries 500: it has to be a number of tries from 1 to 100'), "reconnect");
   assert.equal(spotOf('job "Photos": reconnectPause "2h": it has to be from 5s to 1h0m0s'), "reconnect");
-  assert.ok(ADVANCED_SPOTS.includes("reconnect"));
+  assert.equal(foldOf("reconnect"), "sync");
 });

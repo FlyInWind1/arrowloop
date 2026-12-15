@@ -4,7 +4,7 @@ import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { nameFromSides, startingJob } from "./jobName.ts";
-import { ADVANCED_SPOTS } from "./jobSpot.ts";
+import { foldOf, foldsAt } from "./jobSpot.ts";
 
 test("a new job is named after the folder on its left side", () => {
   assert.equal(nameFromSides("/storage/emulated/0/DCIM/Camera", "nas:backup/phone"), "Camera");
@@ -46,13 +46,13 @@ const at = (marker: string, from = 0) => {
 };
 const ascending = (order: number[]) => assert.deepEqual(order, [...order].sort((a, b) => a - b));
 
-test("the short form shows the two sides and the direction first, then the job card, before Advanced", () => {
+test("the short form shows the two sides and the direction first, then the job card, before the parts that open on their own", () => {
   ascending([
     at("onChange={(left) => setSide({ left })}"),
     at("<WayButton"),
     at("onChange={(right) => setSide({ right })}"),
     at('<Section title={t("phone.job")}'),
-    at('<Disclosure label={t("edit.advanced")}'),
+    at('<Disclosure label={t("edit.whatToSync")}'),
   ]);
 });
 
@@ -62,22 +62,34 @@ test("the job card holds the name, the group, the colour and the schedule in tha
   ascending([card, at('label={t("edit.name")}', card), at('label={t("edit.group")}', card), at("<HueRow", card), at('label={t("edit.when")}', card), end]);
 });
 
-test("Advanced starts with what is synced, then the sync, the connection, the brakes and the usual run", () => {
-  const advanced = at('<Disclosure label={t("edit.advanced")}');
+test("no single Advanced holds the rest", () => {
+  assert.doesNotMatch(form, /edit\.advanced/);
+});
+
+test("after the job card each part opens on its own: what is synced, the sync, the connection, the brakes and the usual run", () => {
+  const card = at('<Section title={t("phone.job")}');
   ascending([
-    advanced,
-    at('<Section title={t("edit.whatToSync")}', advanced),
-    at('<Section title={t("edit.cardSync")}', advanced),
-    at("<ConnectionSection", advanced),
-    at('<Section title={t("job.brakes")}', advanced),
-    at("<UsualSection", advanced),
+    card,
+    at('<Disclosure label={t("edit.whatToSync")}', card),
+    at('<Disclosure label={t("edit.cardSync")}', card),
+    at("<ConnectionSection", card),
+    at('<Disclosure label={t("job.brakes")}', card),
+    at("<UsualSection", card),
   ]);
+  at('<Disclosure label={t("edit.connection")}');
+  at('<Disclosure label={t("job.usual")}');
+});
+
+test("each part opens and shuts by itself", () => {
+  for (const fold of ["what", "sync", "brakes"]) assert.match(form, new RegExp(`open=\\{opened\\.${fold}\\}`));
+  assert.match(form, /<ConnectionSection[\s\S]*?open=\{opened\.connection\}/);
+  assert.match(form, /<UsualSection[\s\S]*?open=\{opened\.usual\}/);
 });
 
 test("what is synced holds the empty folders, then the inclusions, then the exclusions", () => {
-  const card = at('<Section title={t("edit.whatToSync")}');
-  const end = at("</Section>", card);
-  ascending([card, at('label={t("edit.emptyDirs")}', card), at('way="include"', card), at('way="exclude"', card), end]);
+  const part = at('<Disclosure label={t("edit.whatToSync")}');
+  const end = at("</Disclosure>", part);
+  ascending([part, at('label={t("edit.emptyDirs")}', part), at('way="include"', part), at('way="exclude"', part), end]);
   assert.equal(form.split('label={t("edit.emptyDirs")}').length, 2);
 });
 
@@ -85,12 +97,16 @@ test("the list's group and colour have no card of their own", () => {
   assert.doesNotMatch(form, /edit\.cardList/);
 });
 
-test("Advanced starts shut for a new job and open for a saved one", () => {
-  assert.match(form, /const \[advanced, setAdvanced\] = useState\(Boolean\(editing\)\)/);
+test("every part starts shut for a new job and open for a saved one", () => {
+  assert.match(form, /useState\(\(\) => foldsAt\(Boolean\(editing\)\)\)/);
+  assert.deepEqual(foldsAt(false), { what: false, sync: false, connection: false, brakes: false, usual: false });
+  assert.deepEqual(foldsAt(true), { what: true, sync: true, connection: true, brakes: true, usual: true });
 });
 
-test("a refusal under Advanced opens it before pointing there", () => {
-  assert.deepEqual([...ADVANCED_SPOTS].sort(), ["exclude", "modWindow", "quiet", "reconnect"]);
+test("a refusal opens the part that holds its field before pointing there", () => {
+  assert.equal(foldOf("exclude"), "what");
+  for (const spot of ["quiet", "modWindow", "reconnect"] as const) assert.equal(foldOf(spot), "sync");
+  for (const spot of ["name", "left", "right", "schedule"] as const) assert.equal(foldOf(spot), undefined);
 });
 
 function sources(dir: string): string[] {

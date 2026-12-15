@@ -191,9 +191,11 @@ under the name. The include and exclude lists keep their names above them.
 A new job asks for four things: the left side, the right side, the direction
 and the schedule. Its name fills in from the folder picked and can be changed
 next to the group and the colour the job shows in the list. Every other setting
-waits under **Advanced**, closed for a new job and open when a job is edited,
-and starts from the engine's own values. Advanced opens with what the job
-syncs: empty folders, then what it includes and what it leaves out. Each job
+sits in sections that each open on their own, shut for a new job and open when
+a job is edited, and starts from the engine's own values. **What to sync**
+comes first, with empty folders, then what the job includes and what it leaves
+out. Then come **Sync**, **Connection** where the job has one, and on the phone
+**Safety brakes** and, once a job has learned it, its **Usual run**. Each job
 keeps all of its values, so changing one job never changes another.
 
 It writes the same configuration file a person can still open in an editor,
