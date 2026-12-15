@@ -2414,6 +2414,8 @@ const sk: Translations = {
   'new.change.nextRunLeft': 'Karty úloh ukazujú ďalší beh a koľko času do neho zostáva, aj v telefóne.',
   'new.change.servedRelay': 'Inštancia, na ktorú ostatné dosiahnu zvonku, môže byť relé svojej skupiny. Vyber {instance} na karte relé v {pairing} a ostatné na ňu prejdú samy.',
   'new.change.runLogTimes': 'Každý riadok v zázname behu ukazuje, kedy sa to stalo. Skopírovaný, zdieľaný alebo uložený záznam začína súhrnom behu a každý riadok označí jeho kategóriou. Telefón ho navyše vie uložiť ako textový súbor.',
+  'new.change.housePictures': 'Každá prázdna karta ukazuje obrázok toho, čo chýba, a uvítacia stránka aj kroky párovania sú nakreslené v rovnakom štýle.',
+  'new.change.jobWayGlide': 'Šípka bežiacej úlohy kĺže k strane, kam idú jej súbory. V okne úlohy smer vyrastá z prepínača ku každej strane.',
   'new.change.fortressPairing': 'Karta {fortress} je znova na dlaždici {pairing}, hneď pri skupine, ktorú berie so sebou.',
   'new.change.pairedDevice': 'Spárované zariadenie môže byť cieľom: vyber {peer} a jeden z priečinkov, ktoré zdieľa. Súbory idú priamo medzi zariadeniami, keď sa navzájom dosiahnu, a inak cez relé, zašifrované tak, že ich relé nemôže čítať.',
   'new.change.backupPassword': '{export} sa pýta na heslo, ktoré môžete nechať prázdne. Súbor nesie kľúč inštalácie, zamknutý heslom, ak ho zadáte. Nová inštalácia kľúč prevezme pri ďalšom spustení po obnovení. Karta „Zálohovať kľúč“ už nie je.',

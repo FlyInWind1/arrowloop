@@ -2414,6 +2414,8 @@ const hr: Translations = {
   'new.change.nextRunLeft': 'Kartice poslova prikazuju sljedeće pokretanje i koliko je vremena preostalo do njega, i na telefonu.',
   'new.change.servedRelay': 'Instanca do koje ostale dolaze izvana može biti relej svoje grupe. Odaberi {instance} na kartici releja u {pairing} i ostale će same prijeći na nju.',
   'new.change.runLogTimes': 'Svaki redak u zapisniku izvođenja pokazuje kada se to dogodilo. Kopiran, podijeljen ili spremljen, zapisnik počinje zbrojevima izvođenja i svaki redak označava njegovom kategorijom, a telefon ga može spremiti kao tekstnu datoteku.',
+  'new.change.housePictures': 'Svaka prazna kartica pokazuje sliku onoga što nedostaje, a stranica dobrodošlice i koraci uparivanja nacrtani su u istom stilu.',
+  'new.change.jobWayGlide': 'Strelica zadatka koji radi klizi prema strani na koju idu njegove datoteke. U prozoru zadatka smjer izrasta iz prekidača prema svakoj strani.',
   'new.change.fortressPairing': 'Kartica {fortress} opet je na pločici {pairing}, uz skupinu koju vodi sa sobom.',
   'new.change.pairedDevice': 'Upareni uređaj može biti odredište: odaberi {peer} i jednu od mapa koje dijeli. Datoteke idu izravno između uređaja kad dođu jedan do drugoga, a inače preko releja, šifrirane tako da ih relej ne može čitati.',
   'new.change.backupPassword': '{export} traži lozinku koju možete ostaviti praznom. Datoteka nosi ključ instalacije, zaključan lozinkom ako je postavite. Nova instalacija preuzima ključ pri sljedećem pokretanju nakon vraćanja. Kartice „Sigurnosna kopija ključa” više nema.',

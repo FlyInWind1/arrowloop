@@ -2414,6 +2414,8 @@ const da: Translations = {
   'new.change.nextRunLeft': 'Opgavekortene viser næste kørsel og hvor lang tid der er til den, også på telefonen.',
   'new.change.servedRelay': 'En instans, som de andre kan nå udefra, kan være videresender for sin gruppe. Vælg {instance} på videresenderkortet under {pairing}, så skifter de andre selv til den.',
   'new.change.runLogTimes': 'Hver linje i en kørsels log viser, hvornår det skete. Kopieret, delt eller gemt begynder loggen med kørslens totaler og markerer hver linje med dens kategori, og telefonen kan gemme den som tekstfil.',
+  'new.change.housePictures': 'Hvert tomt kort viser et billede af det, der mangler, og velkomstsiden og trinene til parring er tegnet i samme stil.',
+  'new.change.jobWayGlide': 'Pilen på et job, der kører, glider mod den side, dets filer går til. I et jobs vindue vokser retningen ud af kontakten mod hver side.',
   'new.change.fortressPairing': 'Kortet {fortress} er tilbage på feltet {pairing}, lige ved den gruppe, det tager med.',
   'new.change.pairedDevice': 'En parret enhed kan være et mål: vælg {peer} og en af de mapper, den deler. Filerne går direkte mellem enhederne, når de kan nå hinanden, og ellers gennem videresenderen, krypteret, så videresenderen ikke kan læse dem.',
   'new.change.backupPassword': '{export} spørger efter en adgangskode, som du kan lade stå tom. Filen indeholder installationens nøgle, låst med adgangskoden, hvis du sætter en. En ny installation overtager nøglen ved næste start efter gendannelsen. Kortet ”Sikkerhedskopiér nøgle” er væk.',

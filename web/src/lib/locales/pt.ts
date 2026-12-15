@@ -2414,6 +2414,8 @@ const pt: Translations = {
   'new.change.nextRunLeft': 'Os cartões das tarefas mostram a próxima execução e quanto tempo falta, também no telefone.',
   'new.change.servedRelay': 'Uma instância a que as outras chegam de fora pode ser o relay do seu grupo. Escolhe {instance} no cartão do relay em {pairing}, e as outras passam para ela sozinhas.',
   'new.change.runLogTimes': 'Cada linha do registo de uma execução mostra quando aconteceu. Copiado, partilhado ou guardado, o registo começa com os totais da execução e marca cada linha com a sua categoria, e o telemóvel pode guardá-lo como ficheiro de texto.',
+  'new.change.housePictures': 'Cada cartão vazio mostra uma imagem do que falta, e a página de boas-vindas e os passos do emparelhamento estão desenhados no mesmo estilo.',
+  'new.change.jobWayGlide': 'A seta de uma tarefa em curso desliza para o lado para onde vão os seus ficheiros. Na janela de uma tarefa, a direção cresce a partir do interruptor para cada lado.',
   'new.change.fortressPairing': 'O cartão {fortress} está de volta ao mosaico {pairing}, junto ao grupo que leva consigo.',
   'new.change.pairedDevice': 'Um dispositivo emparelhado pode ser um destino: escolhe {peer} e uma das pastas que ele partilha. Os ficheiros vão diretamente entre os dispositivos quando conseguem chegar um ao outro, e caso contrário através do relay, cifrados de forma que o relay não os consegue ler.',
   'new.change.backupPassword': '{export} pede uma palavra-passe que pode deixar vazia. O ficheiro leva a chave da instalação, trancada com a palavra-passe se definir uma. Uma instalação nova adota a chave no arranque seguinte ao restauro. O cartão «Cópia de segurança da chave» desapareceu.',

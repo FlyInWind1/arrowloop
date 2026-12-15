@@ -10,6 +10,18 @@ The full notes for each release are in
 
 ## Unreleased
 
+## 3.3.6 - 2026-12-15
+
+ArrowLoop 3.3.6 draws the pictures of its web interface and desktop app in GlimStone's house style. Every empty card shows a picture of what is missing, the welcome page and the pairing steps have new pictures, a running job's arrow glides toward its target and the direction in a job's window grows out of the switch.
+
+## ⚡ Improved
+
+- **Every empty card shows a picture of what is missing.** Targets, drives, jobs, history, the run log, instances, anomalies, conflicts, the preview, the trash, lists, notifications, shared folders and VPNs each have their own picture where a small symbol stood. A card whose way out is adding something carries a yellow plus.
+- **The welcome page and the pairing steps have new pictures.** Each of their three steps is drawn in the same style, and the step marks on the welcome page are round.
+- **A running job's arrow glides toward its target.** In the job list the arrow slides toward the side the files go to, with one arrow each way for a job that syncs both ways. At Off, and wherever the system asks for less motion, it stands still.
+- **The direction in a job's window grows out of the switch.** A flat arrow joins the switch to each side and ends in a head where files arrive, and it grows again whenever the direction changes.
+- **The learning rings on the Anomalies page sit on a disc.** The job mark that turns while a job runs stands still at Off, as it does wherever the system asks for less motion.
+
 ## 3.3.5 - 2026-12-15
 
 ArrowLoop 3.3.5 lets one of your instances be the relay for its group, shows in the preview what happens on each side and lets a row be turned around, and copies files another program holds open on Windows. The run log shows when each line happened, a run's progress shows as soon as the app opens during it, a refused sign-in renewal says why, the free relay goes by its name, the desktop window can be zoomed and TrueNAS lists ArrowLoop in its app catalog.

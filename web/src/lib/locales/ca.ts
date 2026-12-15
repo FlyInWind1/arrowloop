@@ -2414,6 +2414,8 @@ const ca: Translations = {
   'new.change.nextRunLeft': 'Les targetes de les tasques mostren la propera execució i quant falta, també al mòbil.',
   'new.change.servedRelay': 'Una instància que les altres poden assolir des de fora pot ser el repetidor del seu grup. Tria {instance} a la targeta del repetidor a {pairing}, i les altres s\'hi passaran soles.',
   'new.change.runLogTimes': 'Cada línia del registre d\'una execució mostra quan va passar. Copiat, compartit o desat, el registre comença amb els totals de l\'execució i marca cada línia amb la seva categoria, i el telèfon el pot desar com a fitxer de text.',
+  'new.change.housePictures': 'Cada targeta buida mostra una imatge del que hi falta, i la pàgina de benvinguda i els passos de l\'aparellament estan dibuixats amb el mateix estil.',
+  'new.change.jobWayGlide': 'La fletxa d\'una tasca en marxa llisca cap al costat on van els seus fitxers. A la finestra d\'una tasca, la direcció creix des del commutador cap a cada costat.',
   'new.change.fortressPairing': 'La targeta {fortress} torna a ser al mosaic {pairing}, al costat del grup que s’emporta.',
   'new.change.pairedDevice': 'Un dispositiu aparellat pot ser una destinació: tria {peer} i una de les carpetes que comparteix. Els fitxers van directament entre els dispositius quan es poden connectar entre ells, i si no, a través del repetidor, xifrats de manera que el repetidor no els pot llegir.',
   'new.change.backupPassword': '{export} demana una contrasenya que podeu deixar buida. El fitxer porta la clau de la instal·lació, tancada amb la contrasenya si n\'hi poseu una. Una instal·lació nova adopta la clau en el següent inici després de restaurar. La targeta «Còpia de seguretat de la clau» ja no hi és.',

@@ -2414,6 +2414,8 @@ const nl: Translations = {
   'new.change.nextRunLeft': 'De taakkaarten tonen de volgende run en hoe lang het nog duurt, ook op de telefoon.',
   'new.change.servedRelay': 'Een instantie die de andere van buitenaf bereiken, kan de relay voor haar groep zijn. Kies {instance} op de relaykaart bij {pairing}, en de andere schakelen er vanzelf naartoe.',
   'new.change.runLogTimes': 'Elke regel in het logboek van een run toont wanneer het gebeurde. Gekopieerd, gedeeld of opgeslagen begint het logboek met de totalen van de run en krijgt elke regel zijn categorie, en de telefoon kan het als tekstbestand opslaan.',
+  'new.change.housePictures': 'Elke lege kaart toont een afbeelding van wat er ontbreekt, en de welkomstpagina en de stappen van de koppeling zijn in dezelfde stijl getekend.',
+  'new.change.jobWayGlide': 'De pijl van een lopende taak glijdt naar de kant waar zijn bestanden heen gaan. In het venster van een taak groeit de richting uit de schakelaar naar elke kant.',
   'new.change.fortressPairing': 'De kaart {fortress} staat weer op de tegel {pairing}, vlak bij de groep die ze meeneemt.',
   'new.change.pairedDevice': 'Een gekoppeld apparaat kan een doel zijn: kies {peer} en een van de mappen die het deelt. Bestanden gaan rechtstreeks tussen de apparaten als ze elkaar bereiken, en anders via de relay, versleuteld zodat de relay ze niet kan lezen.',
   'new.change.backupPassword': '{export} vraagt om een wachtwoord dat je leeg mag laten. Het bestand bevat de sleutel van de installatie, met dat wachtwoord afgesloten als je er een kiest. Een nieuwe installatie neemt de sleutel over bij de volgende start na het terugzetten. De kaart ‘Sleutel back-uppen’ is weg.',
