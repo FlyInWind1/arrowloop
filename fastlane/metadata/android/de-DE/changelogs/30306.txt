@@ -1,0 +1,1 @@
+Jede leere Karte zeigt ein Bild von dem, was fehlt. Die Auswahl für Speicher und VPN öffnet ohne Suchfeld, und der gewählte Anbieter steht mit Logo und Namen über dem Formular. Die Stärke des Grundtons steht unter Design und OLED. Die Relay-Karte nennt ihre beiden Wege und die Instanz, über die deine Gruppe läuft.
