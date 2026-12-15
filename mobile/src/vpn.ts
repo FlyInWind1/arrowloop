@@ -1,7 +1,6 @@
 import type { TileMark } from "@glimstone/core";
 import { VPN_PROVIDERS as CATALOG } from "@glimstone/core/vpnProviders";
 import type { Translate, TranslationKey } from "../../web/src/lib/i18n.data.ts";
-import { matchesQuery } from "../../web/src/lib/fold.ts";
 import {
   CUSTOM,
   tunnelName,
@@ -16,7 +15,6 @@ import type { WifiReading } from "./engine.ts";
 // web/src/lib/vpn.ts, which the browser reads too; the marks are GlimStone's.
 
 const MARKS = new Map<string, TileMark>(CATALOG.entries.flatMap((e) => (e.mark ? [[e.id, e.mark] as const] : [])));
-const TERMS = new Map<string, readonly string[]>(CATALOG.entries.flatMap((e) => (e.terms ? [[e.id, e.terms] as const] : [])));
 
 /** A provider's mark, or none for a provider the engine knows and this catalog does not yet. */
 export function vpnMark(id: string): TileMark | undefined {
@@ -82,19 +80,17 @@ export interface PickTile {
 }
 
 /**
- * The picker's tiles under the search, in the engine's order: the providers,
- * then a WireGuard server of one's own. A group nothing matches is left out.
+ * The picker's tiles in the engine's order: the providers, then a WireGuard
+ * server of one's own. An empty group is left out.
  */
-export function pickGroups(vpn: VpnState, query: string, t: Translate): { title: string; tiles: PickTile[] }[] {
+export function pickGroups(vpn: VpnState, t: Translate): { title: string; tiles: PickTile[] }[] {
   const tile = (id: string, name: string): PickTile => ({
     id,
     name,
     sub: vpn.tunnels.some((x) => x.provider === id) ? t("vpn.saved") : undefined,
     hint: id === CUSTOM ? t("vpn.customHint") : undefined,
   });
-  const found = vpn.providers
-    .filter((p) => matchesQuery(query, [p.name, p.id, ...(TERMS.get(p.id) ?? [])]))
-    .map((p) => tile(p.id, p.name));
+  const found = vpn.providers.map((p) => tile(p.id, p.name));
   return [
     { title: t("vpn.pickProviders"), tiles: found.filter((x) => x.id !== CUSTOM) },
     { title: t("vpn.pickOwn"), tiles: found.filter((x) => x.id === CUSTOM) },

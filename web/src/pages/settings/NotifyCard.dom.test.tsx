@@ -109,25 +109,10 @@ describe('the channel chooser', () => {
     expect(slack.classList).toContain('glim-brand-tile')
   })
 
-  it('narrows the tiles to what the search names, and says so when nothing is left', () => {
+  it('opens without a search, with the focus on the first tile', () => {
     const chooser = openChooser()
-    const search = within(chooser).getByRole('searchbox', { name: 'Search services' })
-    fireEvent.change(search, { target: { value: 'mail' } })
-    expect(tiles(chooser).map((b) => b.getAttribute('aria-label'))).toEqual(['Email'])
-    fireEvent.change(search, { target: { value: 'smtp' } })
-    expect(tiles(chooser).map((b) => b.getAttribute('aria-label'))).toEqual(['Email'])
-    fireEvent.change(search, { target: { value: 'carrier pigeon' } })
-    expect(tiles(chooser)).toEqual([])
-    expect(chooser.textContent).toContain('Nothing matches "carrier pigeon"')
-  })
-
-  it('finds Shoutrrr by the services it reaches', () => {
-    const chooser = openChooser()
-    const search = within(chooser).getByRole('searchbox', { name: 'Search services' })
-    for (const service of ['telegram', 'Pushover', 'teams']) {
-      fireEvent.change(search, { target: { value: service } })
-      expect(tiles(chooser).map((b) => b.getAttribute('aria-label'))).toEqual(['Shoutrrr'])
-    }
+    expect(within(chooser).queryByRole('searchbox')).toBeNull()
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Apprise')
   })
 
   it('takes the marks GlimStone carries and keeps its own drawing of Shoutrrr', () => {
@@ -150,40 +135,6 @@ describe('the channel chooser', () => {
     expect(chooser.querySelector('[data-new="notify-shoutrrr"]')?.closest('button')?.getAttribute('aria-label')).toBe('Shoutrrr')
   })
 
-  it('picks the one tile a search leaves on Enter', () => {
-    const chooser = openChooser()
-    const search = within(chooser).getByRole('searchbox', { name: 'Search services' })
-    fireEvent.change(search, { target: { value: 'pushover' } })
-    fireEvent.keyDown(search, { key: 'Enter' })
-    expect(screen.getByRole('dialog').getAttribute('data-glim')).not.toBe('PickerWindow')
-    expect(screen.getByTestId('kinds').textContent).toBe('shoutrrr')
-  })
-
-  it('goes down from the search to the first tile', () => {
-    const chooser = openChooser()
-    const search = within(chooser).getByRole('searchbox', { name: 'Search services' })
-    fireEvent.keyDown(search, { key: 'ArrowDown' })
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('Apprise')
-  })
-
-  it("empties the search with a button named in the page's language", () => {
-    const chooser = openChooser()
-    const search = within(chooser).getByRole('searchbox', { name: 'Search services' }) as HTMLInputElement
-    expect(within(chooser).queryByRole('button', { name: 'Clear the search' })).toBeNull()
-    fireEvent.change(search, { target: { value: 'slack' } })
-    fireEvent.click(within(chooser).getByRole('button', { name: 'Clear the search' }))
-    expect(search.value).toBe('')
-    expect(tiles(chooser)).toHaveLength(10)
-  })
-
-  it('empties the search on Escape before it lets the window close', () => {
-    const chooser = openChooser()
-    const search = within(chooser).getByRole('searchbox', { name: 'Search services' })
-    fireEvent.change(search, { target: { value: 'slack' } })
-    fireEvent.keyDown(search, { key: 'Escape' })
-    expect((search as HTMLInputElement).value).toBe('')
-    expect(screen.queryByRole('dialog')).not.toBeNull()
-  })
 })
 
 describe('a channel', () => {

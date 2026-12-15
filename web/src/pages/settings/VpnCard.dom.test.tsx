@@ -247,13 +247,9 @@ describe('the VPN chooser', () => {
     expect(chooser.getAttribute('data-glim')).toBe('PickerWindow')
   })
 
-  it('empties the search on Escape before it lets the window close', async () => {
+  it('opens without a search', async () => {
     const chooser = await openChooser()
-    const search = within(chooser).getByRole('searchbox') as HTMLInputElement
-    fireEvent.change(search, { target: { value: 'mull' } })
-    fireEvent.keyDown(search, { key: 'Escape' })
-    expect(search.value).toBe('')
-    expect(screen.getByRole('dialog')).toBeTruthy()
+    expect(within(chooser).queryByRole('searchbox')).toBeNull()
   })
 
   it("draws every provider with GlimStone's mark rather than a picture of its own", async () => {
@@ -268,12 +264,6 @@ describe('the VPN chooser', () => {
     const chooser = await openChooser()
     const item = within(chooser).getByRole('button', { name: 'NordVPN' }).closest('li')!
     expect(item.style.getPropertyValue('--provider-tile')).toBe(VPN_MARKS.nordvpn.tile)
-  })
-
-  it('finds a provider by name', async () => {
-    const chooser = await openChooser()
-    fireEvent.change(within(chooser).getByRole('searchbox'), { target: { value: 'mull' } })
-    expect(tiles(chooser).map((b) => b.getAttribute('aria-label'))).toEqual(['Mullvad VPN'])
   })
 
   it('adds a pasted WireGuard configuration as a VPN of its own', async () => {
@@ -325,6 +315,6 @@ describe('the VPN chooser', () => {
     expect(within(form).getByLabelText('Account number')).toBeTruthy()
     expect(within(form).getByLabelText('Server location')).toBeTruthy()
     fireEvent.click(within(form).getByRole('button', { name: 'Back' }))
-    expect(await screen.findByRole('searchbox')).toBeTruthy()
+    expect(await screen.findByRole('button', { name: 'Mullvad VPN' })).toBeTruthy()
   })
 })

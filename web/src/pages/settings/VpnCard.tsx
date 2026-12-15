@@ -266,10 +266,11 @@ function VpnPicker({ vpn, onPick, onClose }: { vpn: VpnState; onPick: (id: strin
         { id: 'providers', title: t('vpn.pickProviders') },
         { id: 'own', title: t('vpn.pickOwn') },
       ]}
+      search={false}
       text={{
-        search: t('vpn.search'),
-        clear: t('settings.searchClear'),
-        none: t('vpn.searchNone'),
+        search: '',
+        clear: '',
+        none: '',
         close: t('common.close'),
         cancel: t('vpn.cancel'),
         back: t('preview.back'),
