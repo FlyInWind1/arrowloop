@@ -66,7 +66,7 @@ test("no real mark keeps a variable or a theme function the phone cannot read", 
 });
 
 test("the picker puts the providers first and a server of one's own after them", () => {
-  const groups = pickGroups(state(), "", t);
+  const groups = pickGroups(state(), t);
   assert.deepEqual(
     groups.map((g) => g.title),
     ["Providers", "Your own server"],
@@ -76,17 +76,8 @@ test("the picker puts the providers first and a server of one's own after them",
   assert.equal(groups[1]!.tiles[0]!.hint, en["vpn.customHint"]);
 });
 
-test("the search finds a provider by a word it is also known by", () => {
-  const groups = pickGroups(state(), "nordlynx", t);
-  assert.deepEqual(groups.flatMap((g) => g.tiles.map((x) => x.id)), ["nordvpn"]);
-});
-
-test("a search that matches nothing leaves no group", () => {
-  assert.deepEqual(pickGroups(state(), "no such provider", t), []);
-});
-
 test("a provider that already has a VPN says it is set up", () => {
-  const own = pickGroups(state([home]), "wireguard", t)[0]!.tiles[0]!;
+  const own = pickGroups(state([home]), t)[1]!.tiles[0]!;
   assert.equal(own.sub, "Set up");
 });
 

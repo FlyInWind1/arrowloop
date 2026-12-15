@@ -28,6 +28,7 @@ import {
   IconTrash,
 } from '../components/glyphs'
 import { pickMark } from '../components/brandMarks'
+import { PickedBrand } from '../components/PickedBrand'
 import { Choice, FieldRow, Text } from '../components/Field'
 import { replay } from '../lib/animate'
 import {
@@ -47,7 +48,7 @@ import { groupStage } from '../lib/controls'
 import { isLocalTarget } from '../lib/localTarget'
 import { useT } from '../lib/i18n'
 import { useToast } from '../lib/toast'
-import { optionHint } from '../lib/optionHint'
+import { nameAndKind, optionHint, providerName } from '../lib/optionHint'
 import { optionLabel } from '../lib/optionNames'
 import { oneTimeCode, questionHint, questionLabel, typedAnswer } from '../lib/setupQuestion'
 import { suggestTargetName, TARGET_LABEL_MAX } from '../lib/targetName'
@@ -537,10 +538,10 @@ type Picked = { kind: string; provider: Provider | null }
 
 /**
  * A target's form, built from the option metadata rclone carries for each
- * backend, so it stays right as backends gain options. The questions most
- * targets need come first; every other setting stands below them in a
- * sub-card of its own. The fields come back as `body` for the window around
- * them, which also holds the buttons.
+ * backend, so it stays right as backends gain options. The product's mark
+ * and name stand above the questions most targets need, and every other
+ * setting is folded away below them. The fields come back as `body` for the
+ * window around them, which also holds the buttons.
  */
 function useRemoteForm({
   backends,
@@ -822,6 +823,10 @@ function useRemoteForm({
 
   const body = (
     <div className="flex flex-col gap-4 py-2">
+      <PickedBrand
+        mark={pickMark(provider?.mark) ?? <IconTabStorage />}
+        name={provider ? nameAndKind(providerName(provider, t)).name : kind}
+      />
       {/* An OAuth token needs a browser at the provider's sign-in page on the
           engine's machine, which this interface cannot open, so the form
           names the command that produces one. */}

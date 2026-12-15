@@ -20,8 +20,9 @@ import { oneTimeCode, questionHint, questionLabel, typedAnswer } from "../../../
 import { suggestTargetName, TARGET_LABEL_MAX } from "../../../web/src/lib/targetName";
 import { withTargetIds } from "../../../web/src/lib/wrappedTarget";
 import { TargetIdRow, UpstreamsField, WrapField } from "../wrappedTarget";
+import { ProviderMark } from "../glyphs";
 import { space } from "../theme";
-import { Body, Button, Caption, Choice, Empty, Page, Pair, PickRow, Row, Section, Title, Toggle } from "../ui";
+import { Body, Button, Caption, Choice, Empty, Page, Pair, PickRow, Row, Section, Title, Toggle, useTheme } from "../ui";
 
 type Option = NonNullable<Backend["options"]>[number];
 
@@ -34,6 +35,7 @@ export function TargetEdit() {
   const route = useRoute<RouteProp<MoreStack, "TargetEdit">>();
   const nav = useNavigation<Nav<MoreStack>>();
   const { t, lang } = useT();
+  const { p, scheme } = useTheme();
   const editing = route.params?.name;
   const providerId = route.params?.provider;
 
@@ -279,7 +281,14 @@ export function TargetEdit() {
 
   return (
     <Page>
-      <Title>{provider ? providerName(provider, t) : backendName}</Title>
+      <View style={styles.head}>
+        {provider ? (
+          <ProviderMark name={provider.mark} width={MARK_W} height={MARK_H} color={p.textSub} scheme={scheme} />
+        ) : null}
+        <View style={styles.headText}>
+          <Title>{provider ? providerName(provider, t) : backendName}</Title>
+        </View>
+      </View>
       {about ? <Caption>{about}</Caption> : null}
 
       <Section title={t("targets.remoteName")} hint={t("targets.remoteNameHint")}>
@@ -476,7 +485,13 @@ function prune(values: Record<string, string>): Record<string, string> {
   return out;
 }
 
+// The picker's mark box, so the mark looks as it did on the tile.
+const MARK_W = 32;
+const MARK_H = 25;
+
 const styles = StyleSheet.create({
+  head: { flexDirection: "row", alignItems: "center", gap: space.md },
+  headText: { flex: 1 },
   actions: { flexDirection: "row", gap: space.sm },
   choice: { gap: space.sm },
 });

@@ -72,14 +72,6 @@ const MARKS: Record<Kind, PickerItem['mark']> = {
   healthchecks: SERVICE_MARKS.healthchecks,
 }
 
-/**
- * What the search finds a service by beside its name. Shoutrrr is how most
- * services without a tile of their own are reached, so it answers to them.
- */
-const REACHES: Partial<Record<Kind, string[]>> = {
-  shoutrrr: ['Telegram', 'Pushover', 'Teams', 'Mattermost', 'Rocket.Chat', 'Pushbullet', 'Zulip', 'Signal', 'Google Chat', 'Bark', 'Opsgenie', 'PagerDuty', 'Twilio'],
-}
-
 /** The open standards, which stand after the services in a group of their own. */
 const STANDARDS: Kind[] = ['smtp', 'webhook']
 
@@ -183,8 +175,8 @@ export function NotifyCard({
 
 /**
  * The services as tiles with their marks, the way a target's product is
- * picked, each explained in its bubble. The search finds a service by the
- * name shown and by the kind's own name, so "smtp" finds Email.
+ * picked, each explained in its bubble. A handful of tiles fit on one
+ * screen, so the window has no search.
  */
 function ChannelPicker({
   kindLabel,
@@ -207,16 +199,16 @@ function ChannelPicker({
         mark: newOnMark(MARKS[k], k === 'shoutrrr' ? 'notify-shoutrrr' : undefined),
         group: STANDARDS.includes(k) ? 'standards' : 'services',
         hint: t(HINTS[k]),
-        terms: REACHES[k],
       }))}
       groups={[
         { id: 'services', title: t('notify.pickServices') },
         { id: 'standards', title: t('notify.pickStandards') },
       ]}
+      search={false}
       text={{
-        search: t('notify.search'),
-        clear: t('settings.searchClear'),
-        none: t('notify.searchNone'),
+        search: '',
+        clear: '',
+        none: '',
         close: t('common.close'),
         cancel: t('targets.cancel'),
         back: t('preview.back'),

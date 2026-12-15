@@ -32,8 +32,7 @@ const UNLISTED = 'unlisted'
  * Picks what a target connects to by product name rather than by protocol,
  * then shows the picked one's form in the same window. A brand lights up in
  * its colour from BRAND_TILES, a protocol wears one of the app's own glyphs
- * and lights up in the accent. The search finds a product by the name shown
- * and by rclone's own, which is what a guide online calls it.
+ * and lights up in the accent.
  */
 export function ProviderPicker({
   title,
@@ -76,7 +75,6 @@ export function ProviderPicker({
         group: p.group,
         hint: bubble ? providerHint(p.id, t) : undefined,
         tip: bubble ? undefined : providerHint(p.id, t),
-        terms: [p.name, p.backend],
       }
     }),
     ...unlisted.map((b) => ({ id: b.name, label: b.name, group: UNLISTED })),
@@ -85,21 +83,17 @@ export function ProviderPicker({
     ...Object.entries(GROUPS).map(([id, title]) => ({ id, title: t(title) })),
     { id: UNLISTED, title: t('targets.pickMore', { count: unlisted.length }) },
   ]
-  const name = (id: string, fallback: string) => {
-    const p = providers.find((x) => x.id === id)
-    return p ? providerName(p, t) : fallback
-  }
-
   return (
     <PickerWindow
       title={title ?? t('targets.addStorage')}
       hint={t('targets.addStorageHint')}
       items={items}
       groups={groups}
+      search={false}
       text={{
-        search: t('targets.search'),
-        clear: t('settings.searchClear'),
-        none: t('targets.searchNone', { s3: name('s3', 'S3'), webdav: name('webdav', 'WebDAV') }),
+        search: '',
+        clear: '',
+        none: '',
         close: t('common.close'),
         cancel: t('targets.cancel'),
         back: t('preview.back'),

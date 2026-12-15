@@ -718,6 +718,15 @@ export function Settings() {
               refused={oledRefused}
             />
           </View>
+          {/* How far the design above leans toward the ground tone. The tone's
+              colours stand under the accent, since the row starts with it. */}
+          <ChoiceRow<ToneStrength>
+            label={t("look.toneStrength")}
+            hue={1}
+            value={look.toneStrength}
+            onChange={(toneStrength) => setAppearance({ toneStrength })}
+            options={TONE_STRENGTHS.map((s) => ({ value: s, label: t(TONE_KEY[s]), glyph: TONE_GLYPH[s] }))}
+          />
 
           <AxisLabel hint={t("look.cornersHint")}>{t("look.corners")}</AxisLabel>
           <Choice<Shape>
@@ -929,13 +938,6 @@ export function Settings() {
               </View>
             </View>
           </View>
-          <ChoiceRow<ToneStrength>
-            label={t("look.toneStrength")}
-            hue={1}
-            value={look.toneStrength}
-            onChange={(toneStrength) => setAppearance({ toneStrength })}
-            options={TONE_STRENGTHS.map((s) => ({ value: s, label: t(TONE_KEY[s]), glyph: TONE_GLYPH[s] }))}
-          />
 
           <Toggle
             label={t("look.rainbowOn")}
