@@ -2321,7 +2321,7 @@ const ko: Translations = {
   'anomalies.all': '모든 발견 항목',
   'list.onlyJob': '{job}만',
   'list.everyJob': '모든 작업 보기',
-  'job.brakes': '브레이크',
+  'job.brakes': '안전 브레이크',
   'anomaly.sinceLabel': '처음 발견',
   'anomaly.closedLabel': '닫힘',
   'conflict.answerBoth': '두 파일 모두 유지',

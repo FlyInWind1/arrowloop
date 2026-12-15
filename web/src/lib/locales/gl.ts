@@ -2321,7 +2321,7 @@ const gl: Translations = {
   'anomalies.all': 'Todas as anomalías',
   'list.onlyJob': 'Só {job}',
   'list.everyJob': 'Amosar todas as tarefas',
-  'job.brakes': 'Freos',
+  'job.brakes': 'Freos de seguridade',
   'anomaly.sinceLabel': 'Visto por primeira vez',
   'anomaly.closedLabel': 'Pechado',
   'conflict.answerBoth': 'Conservar os dous ficheiros',

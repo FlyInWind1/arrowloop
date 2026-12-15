@@ -2321,7 +2321,7 @@ const et: Translations = {
   'anomalies.all': 'Kõik anomaaliad',
   'list.onlyJob': 'Ainult {job}',
   'list.everyJob': 'Näita kõiki töid',
-  'job.brakes': 'Pidurid',
+  'job.brakes': 'Turvapidurid',
   'anomaly.sinceLabel': 'Esmakordselt nähtud',
   'anomaly.closedLabel': 'Suletud',
   'conflict.answerBoth': 'Jäta mõlemad failid alles',

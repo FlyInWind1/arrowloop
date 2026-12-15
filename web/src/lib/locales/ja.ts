@@ -2321,7 +2321,7 @@ const ja: Translations = {
   'anomalies.all': 'すべての検出',
   'list.onlyJob': '{job} のみ',
   'list.everyJob': 'すべてのジョブを表示',
-  'job.brakes': 'ブレーキ',
+  'job.brakes': '安全ブレーキ',
   'anomaly.sinceLabel': '初回検出',
   'anomaly.closedLabel': 'クローズ',
   'conflict.answerBoth': '両方のファイルを残す',

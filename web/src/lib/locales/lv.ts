@@ -2321,7 +2321,7 @@ const lv: Translations = {
   'anomalies.all': 'Visi atradumi',
   'list.onlyJob': 'Tikai {job}',
   'list.everyJob': 'Rādīt visus darbus',
-  'job.brakes': 'Bremzes',
+  'job.brakes': 'Drošības bremzes',
   'anomaly.sinceLabel': 'Pirmo reizi redzēts',
   'anomaly.closedLabel': 'Slēgts',
   'conflict.answerBoth': 'Paturēt abus failus',

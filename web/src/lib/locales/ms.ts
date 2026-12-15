@@ -2321,7 +2321,7 @@ const ms: Translations = {
   'anomalies.all': 'Semua anomali',
   'list.onlyJob': 'Hanya {job}',
   'list.everyJob': 'Tunjukkan semua tugas',
-  'job.brakes': 'Brek',
+  'job.brakes': 'Brek keselamatan',
   'anomaly.sinceLabel': 'Mula dilihat',
   'anomaly.closedLabel': 'Ditutup',
   'conflict.answerBoth': 'Simpan kedua-dua fail',

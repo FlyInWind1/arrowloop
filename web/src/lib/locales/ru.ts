@@ -2321,7 +2321,7 @@ const ru: Translations = {
   'anomalies.all': 'Все аномалии',
   'list.onlyJob': 'Только {job}',
   'list.everyJob': 'Показать все задания',
-  'job.brakes': 'Тормоза',
+  'job.brakes': 'Защитные тормоза',
   'anomaly.sinceLabel': 'Впервые замечено',
   'anomaly.closedLabel': 'Закрыто',
   'conflict.answerBoth': 'Оставить оба файла',

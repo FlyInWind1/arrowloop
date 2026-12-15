@@ -2321,7 +2321,7 @@ const tr: Translations = {
   'anomalies.all': 'Tüm bulgular',
   'list.onlyJob': 'Yalnızca {job}',
   'list.everyJob': 'Tüm işleri göster',
-  'job.brakes': 'Frenler',
+  'job.brakes': 'Güvenlik frenleri',
   'anomaly.sinceLabel': 'İlk görülme',
   'anomaly.closedLabel': 'Kapatıldı',
   'conflict.answerBoth': 'İki dosyayı da tut',

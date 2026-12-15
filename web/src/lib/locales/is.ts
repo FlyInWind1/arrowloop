@@ -2321,7 +2321,7 @@ const is: Translations = {
   'anomalies.all': 'Öll frávik',
   'list.onlyJob': 'Aðeins {job}',
   'list.everyJob': 'Sýna öll verk',
-  'job.brakes': 'Hemlar',
+  'job.brakes': 'Öryggishemlar',
   'anomaly.sinceLabel': 'Fyrst séð',
   'anomaly.closedLabel': 'Lokað',
   'conflict.answerBoth': 'Halda báðum skránum',

@@ -2321,7 +2321,7 @@ const sr: Translations = {
   'anomalies.all': 'Све аномалије',
   'list.onlyJob': 'Само {job}',
   'list.everyJob': 'Прикажи све задатке',
-  'job.brakes': 'Кочнице',
+  'job.brakes': 'Безбедносне кочнице',
   'anomaly.sinceLabel': 'Први пут виђено',
   'anomaly.closedLabel': 'Затворено',
   'conflict.answerBoth': 'Задржи обе датотеке',

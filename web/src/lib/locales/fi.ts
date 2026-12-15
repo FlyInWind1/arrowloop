@@ -2321,7 +2321,7 @@ const fi: Translations = {
   'anomalies.all': 'Kaikki poikkeamat',
   'list.onlyJob': 'Vain {job}',
   'list.everyJob': 'Näytä kaikki työt',
-  'job.brakes': 'Jarrut',
+  'job.brakes': 'Turvajarrut',
   'anomaly.sinceLabel': 'Havaittu ensi kerran',
   'anomaly.closedLabel': 'Suljettu',
   'conflict.answerBoth': 'Säilytä molemmat tiedostot',

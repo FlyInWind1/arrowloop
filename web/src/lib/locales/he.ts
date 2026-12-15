@@ -2321,7 +2321,7 @@ const he: Translations = {
   'anomalies.all': 'כל החריגות',
   'list.onlyJob': 'רק {job}',
   'list.everyJob': 'הצג את כל המשימות',
-  'job.brakes': 'בלמים',
+  'job.brakes': 'בלמי בטיחות',
   'anomaly.sinceLabel': 'נראה לראשונה',
   'anomaly.closedLabel': 'נסגר',
   'conflict.answerBoth': 'שמור את שני הקבצים',

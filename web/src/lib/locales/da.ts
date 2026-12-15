@@ -2321,7 +2321,7 @@ const da: Translations = {
   'anomalies.all': 'Alle anomalier',
   'list.onlyJob': 'Kun {job}',
   'list.everyJob': 'Vis alle job',
-  'job.brakes': 'Bremser',
+  'job.brakes': 'Sikkerhedsbremser',
   'anomaly.sinceLabel': 'Først set',
   'anomaly.closedLabel': 'Lukket',
   'conflict.answerBoth': 'Behold begge filer',

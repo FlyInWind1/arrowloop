@@ -2321,7 +2321,7 @@ const zh: Translations = {
   'anomalies.all': '全部异常',
   'list.onlyJob': '仅 {job}',
   'list.everyJob': '显示所有任务',
-  'job.brakes': '制动',
+  'job.brakes': '安全制动',
   'anomaly.sinceLabel': '首次发现',
   'anomaly.closedLabel': '已关闭',
   'conflict.answerBoth': '两个文件都保留',

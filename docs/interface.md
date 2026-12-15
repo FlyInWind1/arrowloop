@@ -149,7 +149,7 @@ Back works as well.
 
 Under it, one card for each thing to see or do: **Runs**, where a click opens a
 run's details; **Files touched**, newest first (History searches across every
-job); **Preview**; **Check**; **Duplicates**; **Brakes**, with the
+job); **Preview**; **Check**; **Duplicates**; **Safety brakes**, with the
 job's own brakes; and, once the job's runs are learned, **Usual
 run**, with how many files a run
 usually deletes and copies and how long it takes.

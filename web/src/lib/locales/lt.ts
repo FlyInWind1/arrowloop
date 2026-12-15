@@ -2321,7 +2321,7 @@ const lt: Translations = {
   'anomalies.all': 'Visi radiniai',
   'list.onlyJob': 'Tik {job}',
   'list.everyJob': 'Rodyti visas užduotis',
-  'job.brakes': 'Stabdžiai',
+  'job.brakes': 'Apsauginiai stabdžiai',
   'anomaly.sinceLabel': 'Pirmą kartą pastebėta',
   'anomaly.closedLabel': 'Uždaryta',
   'conflict.answerBoth': 'Palikti abu failus',

@@ -2321,7 +2321,7 @@ const ca: Translations = {
   'anomalies.all': 'Totes les anomalies',
   'list.onlyJob': 'Només {job}',
   'list.everyJob': 'Mostra totes les tasques',
-  'job.brakes': 'Frens',
+  'job.brakes': 'Frens de seguretat',
   'anomaly.sinceLabel': 'Vist per primer cop',
   'anomaly.closedLabel': 'Tancat',
   'conflict.answerBoth': 'Conserva els dos fitxers',

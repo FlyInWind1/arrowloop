@@ -2321,7 +2321,7 @@ const el: Translations = {
   'anomalies.all': 'Όλες οι ανωμαλίες',
   'list.onlyJob': 'Μόνο {job}',
   'list.everyJob': 'Εμφάνιση όλων των εργασιών',
-  'job.brakes': 'Φρένα',
+  'job.brakes': 'Φρένα ασφαλείας',
   'anomaly.sinceLabel': 'Πρώτη εμφάνιση',
   'anomaly.closedLabel': 'Έκλεισε',
   'conflict.answerBoth': 'Κράτα και τα δύο αρχεία',

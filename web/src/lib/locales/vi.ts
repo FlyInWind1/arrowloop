@@ -2321,7 +2321,7 @@ const vi: Translations = {
   'anomalies.all': 'Tất cả bất thường',
   'list.onlyJob': 'Chỉ {job}',
   'list.everyJob': 'Hiện mọi tác vụ',
-  'job.brakes': 'Phanh',
+  'job.brakes': 'Phanh an toàn',
   'anomaly.sinceLabel': 'Thấy lần đầu',
   'anomaly.closedLabel': 'Đã đóng',
   'conflict.answerBoth': 'Giữ cả hai tệp',

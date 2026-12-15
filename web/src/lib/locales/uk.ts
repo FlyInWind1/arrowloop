@@ -2321,7 +2321,7 @@ const uk: Translations = {
   'anomalies.all': 'Усі аномалії',
   'list.onlyJob': 'Лише {job}',
   'list.everyJob': 'Показати всі завдання',
-  'job.brakes': 'Гальма',
+  'job.brakes': 'Запобіжні гальма',
   'anomaly.sinceLabel': 'Уперше помічено',
   'anomaly.closedLabel': 'Закрито',
   'conflict.answerBoth': 'Залишити обидва файли',

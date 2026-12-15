@@ -2321,7 +2321,7 @@ const sv: Translations = {
   'anomalies.all': 'Alla avvikelser',
   'list.onlyJob': 'Bara {job}',
   'list.everyJob': 'Visa alla jobb',
-  'job.brakes': 'Bromsar',
+  'job.brakes': 'Säkerhetsbromsar',
   'anomaly.sinceLabel': 'Först sedd',
   'anomaly.closedLabel': 'Stängd',
   'conflict.answerBoth': 'Behåll båda filerna',

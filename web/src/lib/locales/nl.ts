@@ -2321,7 +2321,7 @@ const nl: Translations = {
   'anomalies.all': 'Alle afwijkingen',
   'list.onlyJob': 'Alleen {job}',
   'list.everyJob': 'Alle taken tonen',
-  'job.brakes': 'Remmen',
+  'job.brakes': 'Veiligheidsremmen',
   'anomaly.sinceLabel': 'Voor het eerst gezien',
   'anomaly.closedLabel': 'Gesloten',
   'conflict.answerBoth': 'Beide bestanden houden',

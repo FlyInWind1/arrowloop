@@ -2321,7 +2321,7 @@ const ro: Translations = {
   'anomalies.all': 'Toate anomaliile',
   'list.onlyJob': 'Doar {job}',
   'list.everyJob': 'Arată toate sarcinile',
-  'job.brakes': 'Frâne',
+  'job.brakes': 'Frâne de siguranță',
   'anomaly.sinceLabel': 'Văzut prima dată',
   'anomaly.closedLabel': 'Închis',
   'conflict.answerBoth': 'Păstrează ambele fișiere',

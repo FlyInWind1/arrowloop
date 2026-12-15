@@ -2321,7 +2321,7 @@ const sk: Translations = {
   'anomalies.all': 'Všetky anomálie',
   'list.onlyJob': 'Len {job}',
   'list.everyJob': 'Zobraziť všetky úlohy',
-  'job.brakes': 'Brzdy',
+  'job.brakes': 'Bezpečnostné brzdy',
   'anomaly.sinceLabel': 'Prvýkrát zistené',
   'anomaly.closedLabel': 'Uzavreté',
   'conflict.answerBoth': 'Ponechať oba súbory',

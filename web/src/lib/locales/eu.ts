@@ -2321,7 +2321,7 @@ const eu: Translations = {
   'anomalies.all': 'Anomalia guztiak',
   'list.onlyJob': '{job} soilik',
   'list.everyJob': 'Erakutsi lan guztiak',
-  'job.brakes': 'Balaztak',
+  'job.brakes': 'Segurtasun-balaztak',
   'anomaly.sinceLabel': 'Lehen aldiz ikusia',
   'anomaly.closedLabel': 'Itxia',
   'conflict.answerBoth': 'Gorde bi fitxategiak',

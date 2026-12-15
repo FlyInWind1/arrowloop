@@ -2321,7 +2321,7 @@ const fa: Translations = {
   'anomalies.all': 'همهٔ ناهنجاری‌ها',
   'list.onlyJob': 'فقط {job}',
   'list.everyJob': 'نمایش همهٔ کارها',
-  'job.brakes': 'ترمزها',
+  'job.brakes': 'ترمزهای ایمنی',
   'anomaly.sinceLabel': 'نخستین بار دیده شد',
   'anomaly.closedLabel': 'بسته شد',
   'conflict.answerBoth': 'هر دو فایل را نگه دار',

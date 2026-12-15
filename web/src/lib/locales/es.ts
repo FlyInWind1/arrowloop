@@ -2321,7 +2321,7 @@ const es: Translations = {
   'anomalies.all': 'Todas las anomalías',
   'list.onlyJob': 'Solo {job}',
   'list.everyJob': 'Mostrar todas las tareas',
-  'job.brakes': 'Frenos',
+  'job.brakes': 'Frenos de seguridad',
   'anomaly.sinceLabel': 'Visto por primera vez',
   'anomaly.closedLabel': 'Cerrado',
   'conflict.answerBoth': 'Conservar ambos archivos',

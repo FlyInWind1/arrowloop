@@ -2321,7 +2321,7 @@ const id: Translations = {
   'anomalies.all': 'Semua temuan',
   'list.onlyJob': 'Hanya {job}',
   'list.everyJob': 'Tampilkan semua tugas',
-  'job.brakes': 'Rem',
+  'job.brakes': 'Rem pengaman',
   'anomaly.sinceLabel': 'Pertama terlihat',
   'anomaly.closedLabel': 'Ditutup',
   'conflict.answerBoth': 'Simpan kedua file',

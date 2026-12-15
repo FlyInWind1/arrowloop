@@ -652,7 +652,7 @@ A run a brake refuses holds its job until somebody answers it; see
 themselves are set per job, with `brakePercent`, `changePercent` and
 `brakeFloor`, because what is implausible depends on the folder: a download
 folder is emptied on purpose, a photo archive is not. In the interface a job's
-own brakes are set on the job's page, in its **Brakes** card, with
+own brakes are set on the job's page, in its **Safety brakes** card, with
 **Override**.
 
 `anomalies` sets the notes that hold nothing. `failingAfter` is how many

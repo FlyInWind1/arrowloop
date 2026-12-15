@@ -2321,7 +2321,7 @@ const hi: Translations = {
   'anomalies.all': 'सभी विसंगतियाँ',
   'list.onlyJob': 'केवल {job}',
   'list.everyJob': 'सभी कार्य दिखाएँ',
-  'job.brakes': 'ब्रेक',
+  'job.brakes': 'सुरक्षा ब्रेक',
   'anomaly.sinceLabel': 'पहली बार देखा गया',
   'anomaly.closedLabel': 'बंद किया गया',
   'conflict.answerBoth': 'दोनों फ़ाइलें रखें',

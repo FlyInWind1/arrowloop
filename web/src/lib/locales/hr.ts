@@ -2321,7 +2321,7 @@ const hr: Translations = {
   'anomalies.all': 'Sve anomalije',
   'list.onlyJob': 'Samo {job}',
   'list.everyJob': 'Prikaži sve zadatke',
-  'job.brakes': 'Kočnice',
+  'job.brakes': 'Sigurnosne kočnice',
   'anomaly.sinceLabel': 'Prvi put viđeno',
   'anomaly.closedLabel': 'Zatvoreno',
   'conflict.answerBoth': 'Zadrži obje datoteke',

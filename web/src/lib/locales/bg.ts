@@ -2321,7 +2321,7 @@ const bg: Translations = {
   'anomalies.all': 'Всички аномалии',
   'list.onlyJob': 'Само {job}',
   'list.everyJob': 'Покажи всички задачи',
-  'job.brakes': 'Спирачки',
+  'job.brakes': 'Предпазни спирачки',
   'anomaly.sinceLabel': 'Забелязано за първи път',
   'anomaly.closedLabel': 'Затворено',
   'conflict.answerBoth': 'Запази и двата файла',

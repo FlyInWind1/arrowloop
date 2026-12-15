@@ -2321,7 +2321,7 @@ const hu: Translations = {
   'anomalies.all': 'Minden rendellenesség',
   'list.onlyJob': 'Csak {job}',
   'list.everyJob': 'Minden feladat mutatása',
-  'job.brakes': 'Fékek',
+  'job.brakes': 'Biztonsági fékek',
   'anomaly.sinceLabel': 'Először észlelve',
   'anomaly.closedLabel': 'Lezárva',
   'conflict.answerBoth': 'Mindkét fájl megtartása',

@@ -2321,7 +2321,7 @@ const ar: Translations = {
   'anomalies.all': 'كل الحالات الشاذة',
   'list.onlyJob': '{job} فقط',
   'list.everyJob': 'عرض كل المهام',
-  'job.brakes': 'المكابح',
+  'job.brakes': 'مكابح الأمان',
   'anomaly.sinceLabel': 'رُصد أول مرة',
   'anomaly.closedLabel': 'أُغلق',
   'conflict.answerBoth': 'الاحتفاظ بالملفين',

@@ -2321,7 +2321,7 @@ const th: Translations = {
   'anomalies.all': 'ความผิดปกติทั้งหมด',
   'list.onlyJob': 'เฉพาะ {job}',
   'list.everyJob': 'แสดงงานทั้งหมด',
-  'job.brakes': 'เบรก',
+  'job.brakes': 'เบรกนิรภัย',
   'anomaly.sinceLabel': 'พบครั้งแรก',
   'anomaly.closedLabel': 'ปิดแล้ว',
   'conflict.answerBoth': 'เก็บทั้งสองไฟล์',
