@@ -32,11 +32,22 @@ test("the preview's rows stand in one table with no heading card and no group pe
   assert.match(table, /<ListHead/);
 });
 
-test("a preview row reads arrow, change, then the file", () => {
+test("a preview row puts each side's word in its own column with the arrow between, then the file", () => {
   const row = between(plan, "function PlanRow(", "\nconst styles");
+  const left = row.indexOf('mark={row.lanes.left}');
   const way = row.indexOf("styles.way");
-  const change = row.indexOf("styles.change");
+  const right = row.indexOf('mark={row.lanes.right}');
   const file = row.indexOf("styles.file");
-  assert.ok(way > 0 && way < change && change < file);
+  assert.ok(left > 0 && left < way && way < right && right < file);
   assert.match(row, /onPress=\{onFlip\}/);
+});
+
+test("the table's heads name the two sides around the arrow instead of a state", () => {
+  const table = between(plan, "<MovingList", "\nfunction PlanRow(");
+  assert.doesNotMatch(table, /list\.head\.state/);
+  const heads = between(table, "heads={[", "]}");
+  const left = heads.indexOf("label: leftName");
+  const right = heads.indexOf("label: rightName");
+  const file = heads.indexOf('t("list.head.file")');
+  assert.ok(left > 0 && left < right && right < file);
 });

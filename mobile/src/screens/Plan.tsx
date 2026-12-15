@@ -2,19 +2,19 @@ import { useNavigation, useRoute, type RouteProp } from "@react-navigation/nativ
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { actionName } from "../../../web/src/lib/actionName";
-import { actionLanes, laneLine, markKey } from "../../../web/src/lib/actionLanes";
+import { laneLine, markKey, type Mark } from "../../../web/src/lib/actionLanes";
 import { failureLine } from "../../../web/src/lib/failure";
-import { allTo, flippedLanes } from "../../../web/src/lib/flip";
+import { allTo } from "../../../web/src/lib/flip";
 import { api, EngineError, type Job, type Plan as PlanType } from "../api";
 import { BUTTON_HEIGHT } from "../buttonShape";
 import { clock } from "../clock";
 import { mayRunJob } from "../fileAccess";
 import { Glyph } from "../glyphs";
-import { useT, type TranslationKey } from "../i18n";
+import { useT } from "../i18n";
 import { ListHead } from "../listHead";
 import type { JobsStack, Nav } from "../nav";
 import { flipRun } from "../planFlip";
-import { previewRows, type Change, type PreviewRow } from "../previewRows";
+import { previewRows, type PreviewRow } from "../previewRows";
 import { readingAfter, type Reading } from "../previewReading";
 import { sidePair } from "../sides";
 import { RunProgress } from "../progress";
@@ -164,7 +164,9 @@ export function Plan() {
               <ListHead
                 page="preview"
                 heads={[
-                  { id: "change", label: t("list.head.state"), width: WAY + space.md + CHANGE },
+                  { id: "left", label: leftName, width: LANE },
+                  { id: "way", label: "↔", width: WAY },
+                  { id: "right", label: rightName, width: LANE },
                   { id: "file", label: t("list.head.file"), grow: true },
                 ]}
               />
@@ -193,16 +195,16 @@ export function Plan() {
   );
 }
 
-/** The width of the arrow's column, a finger's button, and of the change's. */
+/** The width of the arrow's column, a finger's button, and of each side's. */
 const WAY = BUTTON_HEIGHT;
-const CHANGE = 88;
-
-const CHANGE_WORD: Record<Change, TranslationKey> = { ...markKey, conflict: "kind.conflict" };
+const LANE = 64;
 
 /**
- * One planned change as a table row: the way it goes, what happened to the
- * file, and the file with its folder over the quiet line of time and size.
- * Where the row can be turned around the arrow is the button that turns it.
+ * One planned change as a table row: what happened on each side in that
+ * side's column with the way between them, as on the web, then the file with
+ * its folder over the quiet line of time and size. Where the row can be
+ * turned around the arrow is the button that turns it, and the words move
+ * with it.
  */
 function PlanRow({ row, sideOf, onFlip }: { row: PreviewRow; sideOf: (side: string) => string; onFlip: () => void }) {
   const { t, lang, rtl } = useT();
@@ -210,10 +212,8 @@ function PlanRow({ row, sideOf, onFlip }: { row: PreviewRow; sideOf: (side: stri
   const { action } = row;
   // A row runs from the right in a right-to-left language, so the arrows turn with it.
   const glyph =
-    row.arrow === "conflict" ? "IconWarning" : (row.arrow === "toRight") !== rtl ? "IconToRight" : "IconToLeft";
-  const lanes = laneLine(row.turned ? flippedLanes(action) : actionLanes(action), sideOf, (mark) => t(markKey[mark]));
-  const loud = row.change === "deleted" || row.change === "trash";
-  const ink = loud ? p.failInk : row.change === "conflict" ? p.warnInk : p.textSub;
+    row.lanes.arrow === "conflict" ? "IconWarning" : (row.lanes.arrow === "toRight") !== rtl ? "IconToRight" : "IconToLeft";
+  const lanes = laneLine(row.lanes, sideOf, (mark) => t(markKey[mark]));
   const quiet = row.versions
     .map(({ side, version }) => {
       const said = `${clock(version.mod, lang)} · ${bytes(version.size)}`;
@@ -223,6 +223,7 @@ function PlanRow({ row, sideOf, onFlip }: { row: PreviewRow; sideOf: (side: stri
 
   return (
     <View style={styles.row}>
+      <Lane mark={row.lanes.left} side="left" conflict={row.lanes.arrow === "conflict"} />
       <View style={styles.way}>
         {row.turnable ? (
           <Button
@@ -235,14 +236,12 @@ function PlanRow({ row, sideOf, onFlip }: { row: PreviewRow; sideOf: (side: stri
             onPress={onFlip}
           />
         ) : (
-          <View accessible accessibilityLabel={row.arrow === "conflict" ? `${t("conflict.title")}, ${lanes}` : lanes}>
-            <Glyph name={glyph} color={row.arrow === "conflict" ? p.warnInk : p.textSub} size={18} />
+          <View accessible accessibilityLabel={row.lanes.arrow === "conflict" ? `${t("conflict.title")}, ${lanes}` : lanes}>
+            <Glyph name={glyph} color={row.lanes.arrow === "conflict" ? p.warnInk : p.textSub} size={18} />
           </View>
         )}
       </View>
-      <Text style={[styles.change, { color: ink }, loud ? styles.loud : null]} numberOfLines={2}>
-        {t(CHANGE_WORD[row.change])}
-      </Text>
+      <Lane mark={row.lanes.right} side="right" conflict={row.lanes.arrow === "conflict"} />
       <View style={styles.file}>
         <Text style={[styles.name, { color: p.text }]} numberOfLines={2}>
           {row.name}
@@ -262,6 +261,28 @@ function PlanRow({ row, sideOf, onFlip }: { row: PreviewRow; sideOf: (side: stri
   );
 }
 
+/**
+ * What happened to the file on one side, standing next to the arrow, or
+ * nothing where that side did not change. The arrow's spoken line already
+ * says it, so the word is not read twice.
+ */
+function Lane({ mark, side, conflict }: { mark?: Mark; side: "left" | "right"; conflict: boolean }) {
+  const { t } = useT();
+  const { p } = useTheme();
+  const loud = mark === "deleted" || mark === "trash";
+  const ink = loud ? p.failInk : conflict ? p.warnInk : p.textSub;
+  return (
+    <Text
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+      style={[styles.lane, side === "left" ? styles.toWay : null, { color: ink }, loud ? styles.loud : null]}
+      numberOfLines={2}
+    >
+      {mark ? t(markKey[mark]) : ""}
+    </Text>
+  );
+}
+
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   bar: { gap: space.sm, paddingTop: space.xs, paddingBottom: space.sm },
@@ -277,7 +298,9 @@ const styles = StyleSheet.create({
   rule: { borderTopWidth: StyleSheet.hairlineWidth },
   row: { flexDirection: "row", alignItems: "center", gap: space.md, paddingTop: space.sm, paddingBottom: space.sm + 1 },
   way: { width: WAY, alignItems: "center", justifyContent: "center" },
-  change: { width: CHANGE, fontSize: text.subline, fontWeight: "600" },
+  lane: { width: LANE, fontSize: text.subline, fontWeight: "600" },
+  // The left side's word leans on the arrow, as the right side's does from its side.
+  toWay: { textAlign: "right" },
   loud: { fontWeight: "700" },
   file: { flex: 1, minWidth: 0, gap: 2 },
   name: { fontSize: text.body, lineHeight: 20 },
