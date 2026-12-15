@@ -561,17 +561,17 @@ describe("the link between a job's two sides", () => {
     return screen.findByRole('dialog')
   }
 
-  const ends = (dialog: HTMLElement) =>
-    (['left', 'right'] as const).map((side) => dialog.querySelector(`.al-way-rail[data-side="${side}"] .al-way-end`)?.getAttribute('data-end'))
+  const heads = (dialog: HTMLElement) =>
+    (['left', 'right'] as const).map((side) => dialog.querySelector(`.al-way-track[data-side="${side}"]`)?.hasAttribute('data-head'))
 
-  it('puts a dot where files leave and an arrow where they arrive, following the switch', async () => {
+  it('ends the link in a head where files arrive, following the switch', async () => {
     const dialog = await editor('leftToRight')
     const turn = () => fireEvent.click(within(dialog).getByRole('button', { name: new RegExp(`^${en['direction.label']}:`) }))
-    expect(ends(dialog)).toEqual(['dot', 'arrow'])
+    expect(heads(dialog)).toEqual([false, true])
     turn()
-    expect(ends(dialog)).toEqual(['arrow', 'dot'])
+    expect(heads(dialog)).toEqual([true, false])
     turn()
-    expect(ends(dialog)).toEqual(['arrow', 'arrow'])
+    expect(heads(dialog)).toEqual([true, true])
   })
 
   it('stands the sides above the card that holds the rest, both in the one window', async () => {
