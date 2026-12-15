@@ -419,6 +419,18 @@ describe('turning a row around', () => {
     expect([pressed('new.txt'), pressed('report.docx'), pressed('gone.txt')]).toEqual(['false', 'true', 'false'])
   })
 
+  it('keeps both answers for all rows and Run in the bar that stays at the top while the rows scroll', async () => {
+    open()
+    await screen.findByText('new.txt')
+    const bar = screen.getByTestId('plan-actions')
+    expect(bar.className).toContain('sticky')
+    expect(bar.className).toContain('top-0')
+    for (const name of ['Phone wins for all', 'NAS wins for all', 'Run 4 of 4']) {
+      expect(bar.contains(screen.getByRole('button', { name }))).toBe(true)
+    }
+    expect(bar.contains(screen.getByText('new.txt'))).toBe(false)
+  })
+
   it('is not offered on a job that only writes one way', async () => {
     open('leftToRight')
     await screen.findByText('new.txt')

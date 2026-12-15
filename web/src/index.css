@@ -339,6 +339,16 @@ body {
   box-shadow: var(--elevation), var(--hairline);
 }
 
+/* The preview's actions stick to the top of the scroller, on the fill of the
+   card they stand in, or on the page's ground where cards have none, so the
+   rows that scroll under them do not show through. */
+.al-plan-actions {
+  background-color: var(--stone-surface);
+}
+:where(:root[data-layout="flat"]) .al-plan-actions {
+  background-color: var(--stone-ground);
+}
+
 /* A toast rises above the page actions, or it would lie on the button that
    raised it. PageActions reports how far up it reaches. */
 :has(> .glim-toast) {

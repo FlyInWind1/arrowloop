@@ -185,7 +185,9 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
 
   return wrap(
     <>
-      <div className="flex flex-wrap items-center gap-2">
+      {/* Stuck to the top of the page, so the answers for every row and Run
+          stay in reach however far down the rows are read. */}
+      <div data-testid="plan-actions" className="al-plan-actions sticky top-0 z-10 -my-2 flex flex-wrap items-center gap-2 py-2">
         {back}
         {turnable.length > 0 && (
           <div className="order-last grid basis-full gap-2 @2xl:grid-cols-2 @5xl:order-none @5xl:ml-auto @5xl:flex @5xl:basis-auto">
