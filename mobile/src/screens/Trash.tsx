@@ -39,7 +39,7 @@ export function Trash() {
 
   if (!bin) return <Empty title={t("history.working")} detail={error || undefined} />;
   const items = bin.entries ?? [];
-  if (items.length === 0) return <Empty glyph="IconTrash" title={t("trash.empty")} detail={bin.dir} />;
+  if (items.length === 0) return <Empty art="trash" title={t("trash.empty")} detail={bin.dir} />;
 
   // A large bin is answered with one page, so the count comes from `total`.
   const held = bin.total || items.length;

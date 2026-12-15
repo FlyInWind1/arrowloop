@@ -61,6 +61,7 @@ import { useFrame } from "./frame";
 import { accentLight, selectionOf, type Selection } from "./selection";
 import { buttonBox } from "./buttonShape";
 import { NESTED_EMPTY } from "./emptyState";
+import { EmptyPicture, type PictureKind } from "./pictures/EmptyPicture";
 
 // GlimStone's controls for React Native, with the design language's shapes
 // and sizes: a notch 22 tall overlapping its card by half, a groove whose
@@ -1799,8 +1800,9 @@ export function Disclosure({
 
 /**
  * GlimStone's empty state, in place of a list or a card that holds nothing, or
- * one still loading, so it does not look broken: the place's glyph, what is
- * missing and one quiet line, all in the muted grey. On a page it is a card of
+ * one still loading, so it does not look broken: the place's glyph, or the
+ * house picture of what is missing where there is one, what is missing and one
+ * quiet line in the muted grey. On a page it is a card of
  * its own, standing in for a whole screen it brings the page, and `nested` in a
  * card it takes that card's surface and its compact height.
  */
@@ -1808,18 +1810,22 @@ export function Empty({
   title,
   detail,
   glyph,
+  art,
   nested = false,
 }: {
   title: string;
   detail?: string;
   /** The glyph of the place it stands on. */
   glyph?: string;
+  /** The picture of what is missing, the web's own, in the glyph's place. */
+  art?: PictureKind;
   nested?: boolean;
 }) {
-  const { p } = useTheme();
+  const theme = useTheme();
+  const { p } = theme;
   const body = (
     <View style={[styles.empty, nested ? styles.emptyNested : null]}>
-      {glyph ? <Glyph name={glyph} color={p.textMuted} size={20} /> : null}
+      {art ? <EmptyPicture kind={art} theme={theme} /> : glyph ? <Glyph name={glyph} color={p.textMuted} size={20} /> : null}
       <Text style={[styles.emptyTitle, { color: p.textMuted }]}>{title}</Text>
       {detail ? <Text style={[styles.emptyHint, { color: p.textMuted }]}>{detail}</Text> : null}
     </View>

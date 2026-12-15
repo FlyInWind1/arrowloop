@@ -58,7 +58,7 @@ export function OtherInstances({
           >
             {kind && other.name ? <Caption>{kind}</Caption> : null}
             {note ? <Body>{note}</Body> : null}
-            {other.state === "ok" && jobs.length === 0 ? <Empty nested glyph="IconSync" title={t("instances.noJobs")} /> : null}
+            {other.state === "ok" && jobs.length === 0 ? <Empty nested art="jobs" title={t("instances.noJobs")} /> : null}
             {other.state === "ok"
               ? jobs.map((job) => <OtherJob key={job.name} instance={other} job={job} onChanged={load} />)
               : null}
@@ -203,7 +203,7 @@ function LatestRuns({ runs }: { runs: Run[] }) {
   const { p } = useTheme();
   return (
     <SubCard title={t("activity.recent")}>
-      {runs.length === 0 ? <Empty nested glyph="IconHistory" title={t("history.empty")} /> : null}
+      {runs.length === 0 ? <Empty nested art="history" title={t("history.empty")} /> : null}
       {runs.map((run) => (
         <View key={run.ID} style={styles.run}>
           <Text style={[styles.runName, { color: p.text }]} numberOfLines={1}>

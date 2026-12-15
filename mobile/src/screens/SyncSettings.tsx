@@ -237,7 +237,7 @@ function SharedListsSection({ hue }: { hue: number }) {
   return (
     <Section title={t("engine.sets")} hint={t("engine.setsHint")} hue={hue}>
       {names.length === 0 && Object.keys(files.lists).length === 0 ? (
-        <Empty nested glyph="IconFilter" title={t("sets.none")} />
+        <Empty nested art="lists" title={t("sets.none")} />
       ) : null}
       {names.map((name) => (
         <View key={name} style={styles.list}>
