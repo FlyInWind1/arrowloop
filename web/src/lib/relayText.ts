@@ -1,9 +1,31 @@
-import type { RelayCardText } from '@glimstone/core/relayCard'
+import type { RelayCardText, RelayUsage } from '@glimstone/core/relayCard'
 
 import type { Translate } from './i18n.data.ts'
 
-/** The relay card's words from ArrowLoop's own tables, which the browser and the phone share. */
-export function relayText(t: Translate): RelayCardText {
+/**
+ * The relay card's words from ArrowLoop's own tables, which the browser and
+ * the phone share. An instance that follows the relay `follows` serves keeps
+ * its own way picked, so the words of that way name the instance instead.
+ */
+export function relayText(t: Translate, follows = ''): RelayCardText {
+  const text = words(t)
+  if (!follows) return text
+  const ok = t('relay.okFollowed', { name: follows })
+  return {
+    ...text,
+    okProject: ok,
+    okOwn: ok,
+    projectSentence: t('relay.followedSentence', { name: follows }),
+    projectLimits: t('relay.followedLimits'),
+  }
+}
+
+/** Today's count, which belongs to ParleyPort and not to the relay an instance follows. */
+export function relayUsageShown(relay: { follows?: string; usage?: RelayUsage }): RelayUsage | undefined {
+  return relay.follows ? undefined : relay.usage
+}
+
+function words(t: Translate): RelayCardText {
   return {
     title: t('relay.title'),
     project: t('relay.project'),

@@ -24,6 +24,7 @@ type relayState struct {
 	ServeClients int    `json:"serveClients"`
 	CanServe     bool   `json:"canServe"`
 	ServeURL     string `json:"serveUrl"`
+	Follows      string `json:"follows"`
 }
 
 func (n *node) relay(t *testing.T) relayState {
@@ -216,6 +217,30 @@ func TestTheOthersFollowTheRelayAnInstanceServesAndComeBackWhenItStops(t *testin
 		rows := a.instances(t)
 		return len(rows) == 1 && rows[0].ID == bID && rows[0].State == "ok"
 	})
+}
+
+func TestAnInstanceThatFollowsAServedRelayNamesTheInstanceServingIt(t *testing.T) {
+	r := testRelay(t)
+	a, b := newNode(t, r), newNode(t, r)
+	pair(t, a, b)
+	if status, body := a.send(t, http.MethodPut, "/api/connect", `{"name":"Cellar"}`); status != http.StatusOK {
+		t.Fatalf("rename = %d %s", status, body)
+	}
+	if v := b.relay(t); v.Follows != "" {
+		t.Errorf("before anybody serves the relay = %+v, want nobody followed", v)
+	}
+
+	a.saveRelay(t, `{"serve":true,"serveUrl":"`+a.srv.URL+`"}`)
+	eventually(t, "the other instance on the relay Cellar serves", func() bool {
+		v := b.relay(t)
+		return v.Follows == "Cellar" && v.Connected
+	})
+	if v := a.relay(t); v.Follows != "" {
+		t.Errorf("the serving instance = %+v, want it to follow nobody", v)
+	}
+
+	a.saveRelay(t, `{"serve":false}`)
+	eventually(t, "the other instance back on its own relay", func() bool { return b.relay(t).Follows == "" })
 }
 
 func TestTheServedAddressHasToBeOneTheOthersCanOpen(t *testing.T) {

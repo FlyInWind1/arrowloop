@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { relaySaid, relayState, relayUsageLine } from "@glimstone/core/relayCard";
+import { relaySaid, relayState, relayUsageLine, relayWayLines } from "@glimstone/core/relayCard";
 import { de, en } from "../../web/src/lib/i18n.data.ts";
-import { relayText } from "../../web/src/lib/relayText.ts";
+import { relayText, relayUsageShown } from "../../web/src/lib/relayText.ts";
 import { translator } from "./translate.ts";
 
 test("the relay card counts today's traffic against the daily limit in the reader's language", () => {
@@ -18,4 +18,16 @@ test("a self-hosted ParleyPort that answers is named by its host", () => {
   const state = relayState({ form: "own", connected: true, address: "wss://relay.example.org/relay/connect" }, words);
   assert.equal(state.word, "Connected");
   assert.equal(relaySaid("own", state.status, "wss://relay.example.org/relay/connect", words), "Your instances reach each other through your ParleyPort at relay.example.org.");
+});
+
+test("an instance that follows the relay another one serves names it, without ParleyPort's limits or count", () => {
+  const words = relayText(translator(en), "Cellar");
+  assert.equal(relaySaid("project", "ok", "", words), "Your instances reach each other through your instance Cellar.");
+  assert.equal(relaySaid("own", "ok", "wss://relay.example.org", words), "Your instances reach each other through your instance Cellar.");
+  assert.deepEqual(relayWayLines("project", words), [
+    "Your instance Cellar serves your group as its relay. The others switch to it on their own.",
+    "Your own relay has no daily limit.",
+  ]);
+  assert.equal(relayUsageShown({ follows: "Cellar", usage: { used: 340_000_000, daily: 2_000_000_000 } }), undefined);
+  assert.deepEqual(relayUsageShown({ usage: { used: 1, daily: 2 } }), { used: 1, daily: 2 });
 });

@@ -17,7 +17,7 @@ import type { MoreStack, Nav } from "../nav";
 import { useEngineStream } from "../useEngine";
 import { kindName, pairStage, refusalText, seenAt, type PairStage } from "../pairing";
 import { checkPhrase, PHRASE_WORDS } from "../phraseWords";
-import { relayText } from "../../../web/src/lib/relayText";
+import { relayText, relayUsageShown } from "../../../web/src/lib/relayText";
 import {
   fortressApps,
   fortressPermissions,
@@ -1170,7 +1170,8 @@ function RelayCard({
   // Counts keystrokes, so only the save of the last one ends the typing.
   const edits = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const words = useMemo(() => relayText(t), [t]);
+  const words = useMemo(() => relayText(t, relay.follows), [t, relay.follows]);
+  const usage = relayUsageShown(relay);
 
   // The screen reads the relay again whenever the group changes, which must not undo what is being typed or picked.
   useEffect(() => {
@@ -1231,7 +1232,7 @@ function RelayCard({
       {relayWayLines(mode, words).map((line) => (
         <Body key={line}>{line}</Body>
       ))}
-      {relay.usage ? <Body muted>{relayUsageLine(relay.usage, words, lang)}</Body> : null}
+      {usage ? <Body muted>{relayUsageLine(usage, words, lang)}</Body> : null}
       {mode === "own" ? <Field label={words.address} value={address} onChange={type} placeholder={words.addressExample} /> : null}
       {mode === "own" && relayPlaintext(address) ? (
         <View accessibilityRole="alert" style={[styles.note, { backgroundColor: softOn(p.warnInk), ...corners.control }]}>

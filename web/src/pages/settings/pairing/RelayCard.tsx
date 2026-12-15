@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { api, type ConnectInfo, type RelayChange, type RelayConfig } from '../../../lib/api'
 import { useT } from '../../../lib/i18n'
 import { refusalText } from '../../../lib/pairing'
-import { relayText } from '../../../lib/relayText'
+import { relayText, relayUsageShown } from '../../../lib/relayText'
 import { useToast } from '../../../lib/toast'
 import logo from '../../../../public/favicon.svg?raw'
 
@@ -46,7 +46,7 @@ export function RelayCard({ group, relay, hueIndex, onRelay, onRefresh }: {
   }, [relay.relayUrl])
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
-  const text = useMemo(() => relayText(t), [t])
+  const text = useMemo(() => relayText(t, relay.follows), [t, relay.follows])
 
   // Picking the instance route is what makes this instance serve, at the
   // address the browser reached it at unless it served before, and leaving it
@@ -103,7 +103,7 @@ export function RelayCard({ group, relay, hueIndex, onRelay, onRefresh }: {
       connected={relay.connected}
       grouped={group.active}
       checking={checking}
-      usage={relay.usage}
+      usage={relayUsageShown(relay)}
       canServe={relay.canServe}
       onPick={pick}
       onAddress={type}
