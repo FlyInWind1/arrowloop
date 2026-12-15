@@ -2582,7 +2582,6 @@ const cs: Translations = {
   'pairing.remove': 'Odebrat',
   'pairing.removeTitle': 'Odebrat {name}?',
   'pairing.removeConfirm': '{name} bude na každé instanci vyřazena ze skupiny a zapomene dvanáct slov. Když je tam zadáš znovu, nejdřív čeká na schválení.',
-  'pairing.pic.pasteWords': 'Vlož dvanáct slov',
   'pairing.notFirst': 'Už frázi máš?',
   'pairing.noPasswordTitle': 'Není nastavené přihlašovací heslo',
   'pairing.stateNew': 'Nová skupina',

@@ -4,7 +4,7 @@ import { FailureText } from '../components/FailureText'
 import { JobProgress } from '../components/JobProgress'
 import { Empty, Num, Rows, Rule } from '../components/Shell'
 import { SelectionMark } from '../components/SelectionMark'
-import { IconPlay, IconPreview } from '../components/glyphs'
+import { IconPlay } from '../components/glyphs'
 import { Card } from '../lib/glimstone/Card'
 import { Badge } from '../lib/glimstone/Badge'
 import { Button } from '../lib/glimstone/Button'
@@ -222,7 +222,7 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
         </div>
       </div>
       {nothingToDo ? (
-        <Empty glyph={<IconPreview />}>{t('preview.nothing')}</Empty>
+        <Empty art="preview">{t('preview.nothing')}</Empty>
       ) : (
         <>
           <p className="mb-2 flex items-center gap-1.5 text-subline text-stone-textMuted">

@@ -2582,7 +2582,6 @@ const id: Translations = {
   'pairing.remove': 'Hapus',
   'pairing.removeTitle': 'Hapus {name}?',
   'pairing.removeConfirm': '{name} dikeluarkan dari grup di setiap instance dan melupakan dua belas kata itu. Jika Anda memasukkannya lagi di sana, ia menunggu persetujuan dulu.',
-  'pairing.pic.pasteWords': 'Tempel dua belas kata',
   'pairing.notFirst': 'Sudah punya frasa?',
   'pairing.noPasswordTitle': 'Kata sandi login belum diatur',
   'pairing.stateNew': 'Grup baru',

@@ -2582,7 +2582,6 @@ const he: Translations = {
   'pairing.remove': 'הסר',
   'pairing.removeTitle': 'להסיר את {name}?',
   'pairing.removeConfirm': '{name} מוצא מהקבוצה בכל מופע ושוכח את שתים עשרה המילים. אם תזין אותן שם שוב, הוא ממתין קודם לאישור.',
-  'pairing.pic.pasteWords': 'הדבק שתים עשרה מילים',
   'pairing.notFirst': 'כבר יש לך ביטוי?',
   'pairing.noPasswordTitle': 'לא הוגדרה סיסמת כניסה',
   'pairing.stateNew': 'קבוצה חדשה',

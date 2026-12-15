@@ -2582,7 +2582,6 @@ const th: Translations = {
   'pairing.remove': 'นำออก',
   'pairing.removeTitle': 'นำ {name} ออกไหม',
   'pairing.removeConfirm': '{name} จะถูกนำออกจากกลุ่มในทุกอินสแตนซ์และลืมคำ 12 คำ หากป้อนคำเหล่านั้นที่นั่นอีกครั้ง จะต้องรอการอนุมัติก่อน',
-  'pairing.pic.pasteWords': 'วางคำสิบสองคำ',
   'pairing.notFirst': 'มีวลีอยู่แล้วหรือไม่',
   'pairing.noPasswordTitle': 'ยังไม่ได้ตั้งรหัสผ่านเข้าสู่ระบบ',
   'pairing.stateNew': 'กลุ่มใหม่',

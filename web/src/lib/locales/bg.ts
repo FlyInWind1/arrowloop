@@ -2582,7 +2582,6 @@ const bg: Translations = {
   'pairing.remove': 'Премахни',
   'pairing.removeTitle': 'Да премахнеш {name}?',
   'pairing.removeConfirm': '{name} се изважда от групата на всяка инстанция и забравя дванайсетте думи. Ако ги въведеш там отново, тя първо чака одобрение.',
-  'pairing.pic.pasteWords': 'Постави дванайсетте думи',
   'pairing.notFirst': 'Вече имаш фраза?',
   'pairing.noPasswordTitle': 'Няма зададена парола за вход',
   'pairing.stateNew': 'Нова група',

@@ -2582,7 +2582,6 @@ const ca: Translations = {
   'pairing.remove': 'Elimina',
   'pairing.removeTitle': 'Vols eliminar {name}?',
   'pairing.removeConfirm': '{name} surt del grup a totes les instàncies i oblida les dotze paraules. Si les hi tornes a introduir, primer espera aprovació.',
-  'pairing.pic.pasteWords': 'Enganxa dotze paraules',
   'pairing.notFirst': 'Ja tens una frase?',
   'pairing.noPasswordTitle': 'No hi ha cap contrasenya d\'accés',
   'pairing.stateNew': 'Grup nou',

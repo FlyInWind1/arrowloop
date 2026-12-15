@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import { groupRows, groupState, moveRows, type ListGroupText } from '@glimstone/core'
-import { EmptyState } from '@glimstone/react/EmptyState'
 import { ListGroupHead } from '@glimstone/react/ListGroupHead'
 import { ListTable, type ListColumn } from '@glimstone/react/ListTable'
 
@@ -9,7 +8,7 @@ import { IconAction } from '../components/IconAction'
 import { Menu, type MenuEntry } from '../components/Menu'
 import { useNarrow } from '../lib/narrow'
 import { DirectionGlyph, DirectionMark } from '../components/Direction'
-import { IconAdd, IconMoveDown, IconMoveUp, IconPencil, IconPlay, IconSync, IconTrash } from '../components/glyphs'
+import { IconAdd, IconMoveDown, IconMoveUp, IconPencil, IconPlay, IconTrash } from '../components/glyphs'
 import { useConfigErrors } from '../components/JobEditor'
 import { useJobMenu } from '../components/JobMenu'
 import { PageAction, PageActions } from '../components/PageActions'
@@ -384,7 +383,7 @@ export function Jobs({
     <Stack>
       {nothing ? (
         <Card title={t('nav.jobs')} hueIndex={0}>
-          <Empty glyph={<IconSync />}>{t('jobs.none')}</Empty>
+          <Empty art="jobs">{t('jobs.none')}</Empty>
         </Card>
       ) : listed ? (
         <>
@@ -405,7 +404,7 @@ export function Jobs({
           <JobListNarrowed look={look} onChange={setLook} />
           {hidesAll && (
             <Card title={t('nav.jobs')} hueIndex={0}>
-              <EmptyState nested glyph={<IconSync />} title={t('list.noneShown')} />
+              <Empty art="jobs">{t('list.noneShown')}</Empty>
               <div className="glim-empty-foot">
                 <Button label={t('list.showAll')} labelKey="list.showAll" tone="subtle" onClick={() => setLook({ ...look, filter: NO_FILTER })} />
               </div>

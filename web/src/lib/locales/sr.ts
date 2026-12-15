@@ -2582,7 +2582,6 @@ const sr: Translations = {
   'pairing.remove': 'Уклони',
   'pairing.removeTitle': 'Уклонити {name}?',
   'pairing.removeConfirm': '{name} се на свим инстанцама уклања из групе и заборавља дванаест речи. Ако их тамо поново унесеш, прво чека одобрење.',
-  'pairing.pic.pasteWords': 'Налепи дванаест речи',
   'pairing.notFirst': 'Већ имаш фразу?',
   'pairing.noPasswordTitle': 'Лозинка за пријаву није постављена',
   'pairing.stateNew': 'Нова група',

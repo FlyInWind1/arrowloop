@@ -2582,7 +2582,6 @@ const et: Translations = {
   'pairing.remove': 'Eemalda',
   'pairing.removeTitle': 'Kas eemaldada {name}?',
   'pairing.removeConfirm': '{name} eemaldatakse grupist kõigis eksemplarides ja see unustab kaksteist sõna. Kui sisestad need seal uuesti, ootab see kõigepealt kinnitust.',
-  'pairing.pic.pasteWords': 'Kleebi kaksteist sõna',
   'pairing.notFirst': 'Kas sul on juba fraas?',
   'pairing.noPasswordTitle': 'Sisselogimisparooli ei ole määratud',
   'pairing.stateNew': 'Uus grupp',

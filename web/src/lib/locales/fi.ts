@@ -2582,7 +2582,6 @@ const fi: Translations = {
   'pairing.remove': 'Poista',
   'pairing.removeTitle': 'Poistetaanko {name}?',
   'pairing.removeConfirm': '{name} poistetaan ryhmästä jokaisessa instanssissa, ja se unohtaa kaksitoista sanaa. Jos syötät ne siellä uudelleen, se odottaa ensin hyväksyntää.',
-  'pairing.pic.pasteWords': 'Liitä kaksitoista sanaa',
   'pairing.notFirst': 'Onko sinulla jo lause?',
   'pairing.noPasswordTitle': 'Kirjautumissalasanaa ei ole asetettu',
   'pairing.stateNew': 'Uusi ryhmä',

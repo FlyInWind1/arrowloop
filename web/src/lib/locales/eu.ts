@@ -2582,7 +2582,6 @@ const eu: Translations = {
   'pairing.remove': 'Kendu',
   'pairing.removeTitle': '{name} kendu?',
   'pairing.removeConfirm': '{name} taldetik ateratzen da instantzia guztietan eta hamabi hitzak ahazten ditu. Han berriro sartzen badituzu, lehenik onarpenaren zain geratzen da.',
-  'pairing.pic.pasteWords': 'Itsatsi hamabi hitzak',
   'pairing.notFirst': 'Esaldia baduzu jada?',
   'pairing.noPasswordTitle': 'Ez dago sarbide pasahitzik ezarrita',
   'pairing.stateNew': 'Talde berria',

@@ -145,7 +145,7 @@ export function Conflicts({
         </Card>
       ) : waiting.length === 0 && unread.length === 0 ? (
         <Card title={t('nav.conflicts')} hueIndex={0} hint={t('conflicts.hint')}>
-          <Empty glyph={<IconConflict />}>{job ? t('conflicts.noneInJob') : t('conflicts.none')}</Empty>
+          <Empty art="conflicts">{job ? t('conflicts.noneInJob') : t('conflicts.none')}</Empty>
         </Card>
       ) : (
         <>
@@ -176,7 +176,7 @@ export function Conflicts({
             <ListHead heads={heads} sort={sort} onSort={setSort} page="conflicts" search className="px-5" />
             {sorted.length === 0 && waiting.length > 0 && (
               <Card hueIndex={1}>
-                <Empty glyph={<IconConflict />}>{searching ? t('jobs.historyNoMatch', { q: query.trim() }) : t('list.noneShown')}</Empty>
+                <Empty art="conflicts">{searching ? t('jobs.historyNoMatch', { q: query.trim() }) : t('list.noneShown')}</Empty>
               </Card>
             )}
             <ul data-new="conflict-cards" className="flex flex-col gap-4">

@@ -2582,7 +2582,6 @@ const ro: Translations = {
   'pairing.remove': 'Elimină',
   'pairing.removeTitle': 'Elimini {name}?',
   'pairing.removeConfirm': '{name} este scoasă din grup pe fiecare instanță și uită cele douăsprezece cuvinte. Dacă le introduci acolo din nou, așteaptă mai întâi aprobarea.',
-  'pairing.pic.pasteWords': 'Lipește cele douăsprezece cuvinte',
   'pairing.notFirst': 'Ai deja o frază?',
   'pairing.noPasswordTitle': 'Nu este setată nicio parolă de conectare',
   'pairing.stateNew': 'Grup nou',

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 
-import { IconHistory } from '../components/glyphs'
 import { Empty, Rows } from '../components/Shell'
 import { Day, Field } from '../components/Field'
 import { IconAction } from '../components/IconAction'
@@ -359,7 +358,7 @@ function ClosedFindings({ findings, narrowed, onChanged }: { findings: Finding[]
   if (findings.length === 0) {
     return (
       <Card hueIndex={0}>
-        <Empty glyph={<IconHistory />}>{narrowed ? t('list.noneShown') : t('anomaly.noneClosed')}</Empty>
+        <Empty art="anomalies">{narrowed ? t('list.noneShown') : t('anomaly.noneClosed')}</Empty>
       </Card>
     )
   }
@@ -429,7 +428,7 @@ function Touches({
 
   if (error) return <p className="text-subline text-statusFail">{error}</p>
   if (!touches) return <Empty>{t('history.working')}</Empty>
-  if (touches.length === 0) return <Empty glyph={<IconHistory />}>{query ? t('jobs.historyNoMatch', { q: query }) : t('history.logEmpty')}</Empty>
+  if (touches.length === 0) return <Empty art="log">{query ? t('jobs.historyNoMatch', { q: query }) : t('history.logEmpty')}</Empty>
 
   return (
     <Rows className="flex flex-col md:min-w-(--list-min)">
@@ -511,7 +510,7 @@ function RunList({
   return (
     <>
       {list.length === 0 ? (
-        <Empty glyph={loading ? undefined : <IconHistory />}>{loading ? t('history.working') : narrowed ? t('history.noMatch') : t('history.empty')}</Empty>
+        <Empty art={loading ? undefined : 'history'}>{loading ? t('history.working') : narrowed ? t('history.noMatch') : t('history.empty')}</Empty>
       ) : (
         // -mx-2 lets a row's hover reach past the head, so the list is that much wider.
         <Rows className="-mx-2 flex flex-col md:min-w-[calc(var(--list-min)+1rem)]">

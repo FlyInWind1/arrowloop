@@ -2582,7 +2582,6 @@ const ja: Translations = {
   'pairing.remove': '削除',
   'pairing.removeTitle': '{name} を削除しますか？',
   'pairing.removeConfirm': '{name} はすべてのインスタンスでグループから外され、12 個の単語を忘れます。そこで単語をもう一度入力すると、まず承認を待ちます。',
-  'pairing.pic.pasteWords': '12語を貼り付け',
   'pairing.notFirst': 'すでにフレーズをお持ちですか？',
   'pairing.noPasswordTitle': 'ログインパスワードが設定されていません',
   'pairing.stateNew': '新しいグループ',

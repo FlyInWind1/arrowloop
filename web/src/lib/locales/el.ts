@@ -2582,7 +2582,6 @@ const el: Translations = {
   'pairing.remove': 'Αφαίρεση',
   'pairing.removeTitle': 'Αφαίρεση του {name};',
   'pairing.removeConfirm': 'Το {name} αφαιρείται από την ομάδα σε κάθε εγκατάσταση και ξεχνά τις δώδεκα λέξεις. Αν τις γράψεις ξανά εκεί, περιμένει πρώτα έγκριση.',
-  'pairing.pic.pasteWords': 'Επικόλλησε δώδεκα λέξεις',
   'pairing.notFirst': 'Έχεις ήδη φράση;',
   'pairing.noPasswordTitle': 'Δεν έχει οριστεί κωδικός εισόδου',
   'pairing.stateNew': 'Νέα ομάδα',

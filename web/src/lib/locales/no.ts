@@ -2582,7 +2582,6 @@ const no: Translations = {
   'pairing.remove': 'Fjern',
   'pairing.removeTitle': 'Fjerne {name}?',
   'pairing.removeConfirm': '{name} tas ut av gruppen på alle instanser og glemmer de tolv ordene. Skriver du dem inn der igjen, venter den først på godkjenning.',
-  'pairing.pic.pasteWords': 'Lim inn tolv ord',
   'pairing.notFirst': 'Har du allerede en frase?',
   'pairing.noPasswordTitle': 'Det er ikke satt noe innloggingspassord',
   'pairing.stateNew': 'Ny gruppe',

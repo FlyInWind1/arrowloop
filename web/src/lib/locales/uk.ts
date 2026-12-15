@@ -2582,7 +2582,6 @@ const uk: Translations = {
   'pairing.remove': 'Вилучити',
   'pairing.removeTitle': 'Вилучити {name}?',
   'pairing.removeConfirm': '{name} вилучається з групи на кожному екземплярі й забуває дванадцять слів. Якщо ввести їх там знову, він спершу чекає на схвалення.',
-  'pairing.pic.pasteWords': 'Встав дванадцять слів',
   'pairing.notFirst': 'Уже маєш фразу?',
   'pairing.noPasswordTitle': 'Пароль для входу не задано',
   'pairing.stateNew': 'Нова група',

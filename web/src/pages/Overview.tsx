@@ -2,7 +2,7 @@ import type { MouseEvent } from 'react'
 import { StatusSummary, type StatusNeed } from '@glimstone/react/StatusSummary'
 
 import { IconAction } from '../components/IconAction'
-import { IconAdd, IconDashboard, IconPlay, IconStop } from '../components/glyphs'
+import { IconAdd, IconPlay, IconStop } from '../components/glyphs'
 import { useConfigErrors } from '../components/JobEditor'
 import { useJobMenu } from '../components/JobMenu'
 import { JobStatusLine } from '../components/JobStatusLine'
@@ -116,7 +116,7 @@ export function Overview({
 
       {empty ? (
         <Card title={t('nav.jobs')} hueIndex={0}>
-          <Empty glyph={<IconDashboard />}>{t('jobs.none')}</Empty>
+          <Empty art="jobs">{t('jobs.none')}</Empty>
         </Card>
       ) : (
         // Side by side where there is room, the jobs taking the larger part.
@@ -140,7 +140,7 @@ export function Overview({
 
           <Card title={t('activity.recent')} hueIndex={2}>
             {runs.length === 0 ? (
-              <Empty glyph={<IconDashboard />}>{t('history.empty')}</Empty>
+              <Empty art="history">{t('history.empty')}</Empty>
             ) : (
               <div className="flex flex-col gap-4">
                 <ul className="flex flex-col gap-3">

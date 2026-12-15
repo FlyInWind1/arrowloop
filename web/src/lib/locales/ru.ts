@@ -2582,7 +2582,6 @@ const ru: Translations = {
   'pairing.remove': 'Удалить',
   'pairing.removeTitle': 'Удалить {name}?',
   'pairing.removeConfirm': '{name} исключается из группы на каждом экземпляре и забывает двенадцать слов. Если ввести их там снова, он сначала ждёт одобрения.',
-  'pairing.pic.pasteWords': 'Вставь двенадцать слов',
   'pairing.notFirst': 'Уже есть фраза?',
   'pairing.noPasswordTitle': 'Пароль для входа не задан',
   'pairing.stateNew': 'Новая группа',

@@ -2582,7 +2582,6 @@ const gl: Translations = {
   'pairing.remove': 'Quitar',
   'pairing.removeTitle': 'Quitar {name}?',
   'pairing.removeConfirm': '{name} sae do grupo en todas as instancias e esquece as doce palabras. Se llas volves introducir alí, primeiro agarda aprobación.',
-  'pairing.pic.pasteWords': 'Pega as doce palabras',
   'pairing.notFirst': 'Xa tes unha frase?',
   'pairing.noPasswordTitle': 'Non hai contrasinal de acceso',
   'pairing.stateNew': 'Grupo novo',

@@ -2582,7 +2582,6 @@ const hu: Translations = {
   'pairing.remove': 'Eltávolítás',
   'pairing.removeTitle': 'Eltávolítod ezt: {name}?',
   'pairing.removeConfirm': '{name} minden példányon kikerül a csoportból, és elfelejti a tizenkét szót. Ha ott újra megadod őket, előbb jóváhagyásra vár.',
-  'pairing.pic.pasteWords': 'Illessz be tizenkét szót',
   'pairing.notFirst': 'Már van jelmondatod?',
   'pairing.noPasswordTitle': 'Nincs beállítva belépési jelszó',
   'pairing.stateNew': 'Új csoport',

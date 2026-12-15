@@ -2582,7 +2582,6 @@ const ko: Translations = {
   'pairing.remove': '제거',
   'pairing.removeTitle': '{name}을(를) 제거할까요?',
   'pairing.removeConfirm': '{name}은(는) 모든 인스턴스에서 그룹에서 제외되고 단어 12개를 잊습니다. 그곳에서 다시 입력하면 먼저 승인을 기다립니다.',
-  'pairing.pic.pasteWords': '단어 12개 붙여넣기',
   'pairing.notFirst': '이미 문구가 있나요?',
   'pairing.noPasswordTitle': '로그인 비밀번호가 설정되어 있지 않습니다',
   'pairing.stateNew': '새 그룹',

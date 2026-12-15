@@ -2582,7 +2582,6 @@ const sl: Translations = {
   'pairing.remove': 'Odstrani',
   'pairing.removeTitle': 'Odstraniš {name}?',
   'pairing.removeConfirm': '{name} je na vseh instancah odstranjena iz skupine in pozabi dvanajst besed. Če jih tam znova vneseš, najprej čaka na odobritev.',
-  'pairing.pic.pasteWords': 'Prilepi dvanajst besed',
   'pairing.notFirst': 'Že imaš frazo?',
   'pairing.noPasswordTitle': 'Geslo za prijavo ni nastavljeno',
   'pairing.stateNew': 'Nova skupina',

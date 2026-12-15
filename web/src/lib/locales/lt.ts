@@ -2582,7 +2582,6 @@ const lt: Translations = {
   'pairing.remove': 'Pašalinti',
   'pairing.removeTitle': 'Pašalinti {name}?',
   'pairing.removeConfirm': '{name} pašalinamas iš grupės kiekviename egzemplioriuje ir pamiršta dvylika žodžių. Jei ten juos vėl įvesi, jis pirmiausia lauks patvirtinimo.',
-  'pairing.pic.pasteWords': 'Įklijuok dvylika žodžių',
   'pairing.notFirst': 'Jau turi frazę?',
   'pairing.noPasswordTitle': 'Prisijungimo slaptažodis nenustatytas',
   'pairing.stateNew': 'Nauja grupė',

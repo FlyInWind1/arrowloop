@@ -2582,7 +2582,6 @@ const ar: Translations = {
   'pairing.remove': 'إزالة',
   'pairing.removeTitle': 'إزالة {name}؟',
   'pairing.removeConfirm': 'تُخرج {name} من المجموعة على كل نسخة وتنسى الكلمات الاثنتي عشرة. إذا أدخلتها هناك مرة أخرى، تنتظر الموافقة أولاً.',
-  'pairing.pic.pasteWords': 'الصق الكلمات الاثنتي عشرة',
   'pairing.notFirst': 'لديك عبارة بالفعل؟',
   'pairing.noPasswordTitle': 'لم تُضبط كلمة مرور لتسجيل الدخول',
   'pairing.stateNew': 'مجموعة جديدة',

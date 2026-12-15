@@ -2582,7 +2582,6 @@ const fa: Translations = {
   'pairing.remove': 'حذف',
   'pairing.removeTitle': '{name} حذف شود؟',
   'pairing.removeConfirm': '{name} روی همهٔ نمونه‌ها از گروه بیرون گذاشته می‌شود و دوازده کلمه را فراموش می‌کند. اگر دوباره آنجا واردشان کنی، اول منتظر تأیید می‌ماند.',
-  'pairing.pic.pasteWords': 'دوازده کلمه را بچسبان',
   'pairing.notFirst': 'قبلاً عبارتی داری؟',
   'pairing.noPasswordTitle': 'رمز عبور ورود تنظیم نشده است',
   'pairing.stateNew': 'گروه جدید',

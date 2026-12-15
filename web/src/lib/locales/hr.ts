@@ -2582,7 +2582,6 @@ const hr: Translations = {
   'pairing.remove': 'Ukloni',
   'pairing.removeTitle': 'Ukloniti {name}?',
   'pairing.removeConfirm': '{name} se uklanja iz skupine na svakoj instanci i zaboravlja dvanaest riječi. Ako ih ondje ponovno uneseš, najprije čeka odobrenje.',
-  'pairing.pic.pasteWords': 'Zalijepi dvanaest riječi',
   'pairing.notFirst': 'Već imaš frazu?',
   'pairing.noPasswordTitle': 'Lozinka za prijavu nije postavljena',
   'pairing.stateNew': 'Nova skupina',

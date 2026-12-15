@@ -64,7 +64,7 @@ export function RemoteJob({ instance, name, back }: { instance: string; name: st
     else if (other) note = t('job.missingOn', { name: owner })
     return (
       <Card title={name} hueIndex={0}>
-        <Empty glyph={<IconServer />}>{note}</Empty>
+        <Empty art="instances">{note}</Empty>
       </Card>
     )
   }
@@ -116,7 +116,7 @@ export function RemoteJob({ instance, name, back }: { instance: string; name: st
 
           <Card title={t('activity.recent')} hint={t('job.elsewhere', { name: owner })} hueIndex={0}>
             {job.recent.length === 0 ? (
-              <Empty glyph={<IconServer />}>{t('history.empty')}</Empty>
+              <Empty art="history">{t('history.empty')}</Empty>
             ) : (
               <ul className="flex flex-col gap-3">
                 {job.recent.map((r) => (

@@ -124,7 +124,7 @@ export function Anomalies({
           </Card>
         ) : shown.length === 0 ? (
           <Card hueIndex={0}>
-            <Empty glyph={<IconAnomalies />}>{pool.length === 0 ? t('anomaly.none') : t('anomaly.noneShown')}</Empty>
+            <Empty art="anomalies">{pool.length === 0 ? t('anomaly.none') : t('anomaly.noneShown')}</Empty>
           </Card>
         ) : (
           <ul className="flex flex-col gap-4">

@@ -2582,7 +2582,6 @@ const es: Translations = {
   'pairing.remove': 'Quitar',
   'pairing.removeTitle': '¿Quitar {name}?',
   'pairing.removeConfirm': '{name} sale del grupo en todas las instancias y olvida las doce palabras. Si las vuelves a introducir allí, primero espera aprobación.',
-  'pairing.pic.pasteWords': 'Pega doce palabras',
   'pairing.notFirst': '¿Ya tienes una frase?',
   'pairing.noPasswordTitle': 'No hay contraseña de acceso',
   'pairing.stateNew': 'Grupo nuevo',

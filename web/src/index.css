@@ -40,59 +40,66 @@ body {
    is the calm default, and every other level answers every dial
    (motion.parity.test.ts). Outside the reduced-motion gate like GlimStone's
    storm block, since the storm's logo still plays there and reads its number. */
-:root { --motion-bar-dur: 2.4s; --motion-turn-dur: 4s; --motion-logo-dur: 3.8s; --motion-logo-shake: 3px; --motion-flow-dur: 2.8s; --motion-flow-dist: 1.5px; --motion-step-pop-dur: 560ms; --motion-step-pop-gap: 160ms; --motion-step-pop-scale: .8; --motion-step-ring-dur: 1100ms; --motion-scene-dur: 9s; --motion-way-dur: 260ms; --motion-way-land-scale: .6; }
-:root[data-motion='wild'] { --motion-bar-dur: 1.4s; --motion-turn-dur: 2.2s; --motion-logo-dur: 2.9s; --motion-logo-shake: 7px; --motion-flow-dur: 1.8s; --motion-flow-dist: 2px; --motion-step-pop-dur: 420ms; --motion-step-pop-gap: 120ms; --motion-step-pop-scale: .5; --motion-step-ring-dur: 900ms; --motion-scene-dur: 6s; --motion-way-dur: 220ms; --motion-way-land-scale: .35; }
+:root { --motion-bar-dur: 2.4s; --motion-turn-dur: 4s; --motion-logo-dur: 3.8s; --motion-logo-shake: 3px; --motion-flow-dur: 2.8s; --motion-flow-dist: 7px; --motion-step-pop-dur: 560ms; --motion-step-pop-gap: 160ms; --motion-step-pop-scale: .8; --motion-step-ring-dur: 1100ms; --motion-scene-dur: 9s; --motion-way-dur: 260ms; --motion-way-land-scale: .6; }
+:root[data-motion='wild'] { --motion-bar-dur: 1.4s; --motion-turn-dur: 2.2s; --motion-logo-dur: 2.9s; --motion-logo-shake: 7px; --motion-flow-dur: 1.8s; --motion-flow-dist: 7px; --motion-step-pop-dur: 420ms; --motion-step-pop-gap: 120ms; --motion-step-pop-scale: .5; --motion-step-ring-dur: 900ms; --motion-scene-dur: 6s; --motion-way-dur: 220ms; --motion-way-land-scale: .35; }
 :root[data-motion='off'] { --motion-bar-dur: 0s; --motion-turn-dur: 0s; --motion-logo-dur: 12s; --motion-logo-shake: 0px; --motion-flow-dur: 12s; --motion-flow-dist: 0px; --motion-step-pop-dur: 0s; --motion-step-pop-gap: 0s; --motion-step-pop-scale: 1; --motion-step-ring-dur: 0s; --motion-scene-dur: 12s; --motion-way-dur: 0s; --motion-way-land-scale: 1; }
-:root[data-motion='storm'] { --motion-bar-dur: 1.1s; --motion-turn-dur: 1.6s; --motion-logo-dur: 2.5s; --motion-logo-shake: 11px; --motion-flow-dur: 1.2s; --motion-flow-dist: 3px; --motion-step-pop-dur: 340ms; --motion-step-pop-gap: 90ms; --motion-step-pop-scale: .3; --motion-step-ring-dur: 700ms; --motion-scene-dur: 4s; --motion-way-dur: 160ms; --motion-way-land-scale: .1; }
+:root[data-motion='storm'] { --motion-bar-dur: 1.1s; --motion-turn-dur: 1.6s; --motion-logo-dur: 2.5s; --motion-logo-shake: 11px; --motion-flow-dur: 1.2s; --motion-flow-dist: 7px; --motion-step-pop-dur: 340ms; --motion-step-pop-gap: 90ms; --motion-step-pop-scale: .3; --motion-step-ring-dur: 700ms; --motion-scene-dur: 4s; --motion-way-dur: 160ms; --motion-way-land-scale: .1; }
 
-/* The job mark's loop turns while the job is working. */
+/* The job mark's loop turns while the job is working, and stands still at off
+   and wherever the system asks for less motion. */
 @keyframes al-turn {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
 
-.al-turning {
-  animation: al-turn var(--motion-turn-dur, 2.2s) linear infinite;
-}
-
-/* Some engines run a zero-second animation as fast as possible rather than not
-   at all, so off removes it. */
-:root[data-motion='off'] .al-turning,
-.al-turning[data-motion='off'] {
-  animation: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .al-turning {
-    animation: none;
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='off']) .al-turning {
+    animation: al-turn var(--motion-turn-dur, 2.2s) linear infinite;
   }
 }
 
-/* A running job's direction arrows travel the way the files go. Each arrow is
-   its own group inside the glyph, so both ways sends one arrow each way, half
-   a beat apart. `translate` composes with the turn the group already carries,
-   where `transform` would replace it. An arrow fades at both ends of its run
-   so the jump back to the start never shows. */
-@keyframes al-flow {
-  from { translate: calc(-1 * var(--motion-flow-dist, 2px)) 0; opacity: 0; }
+/* A running job's arrows (FlowArrows in Direction.tsx) move toward the side
+   the files go to, calmly enough to read at a glance. The wave lights the
+   heads in turn, source first. The glide carries the arrow across, fading
+   in and out so the jump back never shows. The nudge pushes the arrow
+   forward and lets it settle. The slight turn keeps Firefox from snapping a
+   slow slide to whole pixels. At rest the heads brighten toward the target. */
+.al-flow-wave {
+  opacity: calc(.45 + var(--k, 0) * .275);
+}
+@keyframes al-flow-wave {
+  from, 60%, to { opacity: .3; }
+  25% { opacity: 1; }
+}
+@keyframes al-flow-glide {
+  from { translate: calc(-.8 * var(--motion-flow-dist, 7px)) 0; opacity: 0; }
   25%, 75% { opacity: 1; }
-  to { translate: var(--motion-flow-dist, 2px) 0; opacity: 0; }
+  to { translate: calc(.8 * var(--motion-flow-dist, 7px)) 0; opacity: 0; }
+}
+@keyframes al-flow-nudge {
+  from, 60%, to { translate: none; }
+  28% { translate: calc(.35 * var(--motion-flow-dist, 7px)) 0; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :root:not([data-motion='off']) .al-flow {
-    overflow: visible;
+  :root:not([data-motion='off']) .al-flow-wave {
+    animation: al-flow-wave var(--motion-flow-dur, 1.8s) ease-in-out infinite;
+    animation-delay: calc(var(--motion-flow-dur, 1.8s) * (var(--k, 0) / 4 - 1));
   }
-  :root:not([data-motion='off']) .al-flow > g {
-    animation: al-flow var(--motion-flow-dur, 1.8s) linear infinite;
+  :root:not([data-motion='off']) .al-flow-glide {
+    rotate: .02deg;
+    animation: al-flow-glide var(--motion-flow-dur, 1.8s) linear infinite;
   }
-  :root:not([data-motion='off']) .al-flow[data-way='rightToLeft'] > g,
-  :root:not([data-motion='off']) .al-flow[data-way='both'] > g:last-child {
-    animation-direction: reverse;
+  :root:not([data-motion='off']) .al-flow-nudge {
+    rotate: .02deg;
+    animation: al-flow-nudge var(--motion-flow-dur, 1.8s) ease-in-out infinite;
   }
-  :root:not([data-motion='off']) .al-flow[data-way='both'] > g:last-child {
-    animation-delay: calc(var(--motion-flow-dur, 1.8s) / -2);
-  }
+}
+
+/* A step card lies on GlimStone's bare shadow, as an empty picture's card
+   does, so no line frames its picture. */
+.glim-card:has(.al-scene-pic) {
+  box-shadow: var(--elevation-bare, none);
 }
 
 /* The link in a job's window (JobWay.tsx): a rail from each side to the
@@ -207,7 +214,7 @@ body {
    toward the right, or down where the sides stack. A run the other way plays
    it reversed. */
 @keyframes al-way-run {
-  from { translate: 0 0; opacity: 0; }
+  from { translate: 0 0; opacity: 0; rotate: 0.02deg; }
   20%, 80% { opacity: 1; }
   to {
     translate: calc(var(--way-x) * (var(--way-rail) - var(--way-light))) calc(var(--way-y) * (var(--way-rail) - var(--way-light)));
@@ -215,8 +222,8 @@ body {
   }
 }
 @keyframes al-way-land {
-  from { opacity: 0; scale: var(--motion-way-land-scale, 1); }
-  to { opacity: 1; scale: none; }
+  from { opacity: 0; scale: var(--motion-way-land-scale, 1); rotate: 0.02deg; }
+  to { opacity: 1; scale: none; rotate: none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -803,10 +810,12 @@ body {
   from {
     opacity: 0;
     transform: scale(var(--motion-step-pop-scale, 1));
+    rotate: 0.02deg;
   }
   to {
     opacity: 1;
     transform: none;
+    rotate: none;
   }
 }
 @keyframes al-step-ring {
@@ -849,315 +858,15 @@ body {
   }
 }
 
-/* The welcome page's step pictures (pages/welcomeArt.tsx), the scene of
-   BombVault's and KnightLoader's pairing pages: one loop over two passes of
-   --motion-scene-dur, the same moments and the same easing. Corners follow the
-   shape engine, and what sits on a filled shape is cut out of it in the
-   surface colour. Without motion every part rests at its end frame. Text in
-   the pictures is sized in their own units, in welcomeArt.tsx. */
-.al-scene-frame {
-  --pic: color-mix(in oklab, var(--accent), var(--accent-ink));
-  width: 100%;
-}
+/* The step pictures of the welcome page and the Pairing tile
+   (pages/welcomeArt.tsx, settings/pairing/pairingArt.tsx) are GlimStone's
+   house pictures (.glim-art) and move on its motion engine. */
 .al-scene-pic {
   display: block;
   width: 100%;
   height: auto;
   overflow: visible;
   direction: ltr;
-}
-.al-scene-tile,
-.al-scene-button,
-.al-scene-chip {
-  fill: var(--stone-surface3);
-}
-.al-scene-tile,
-.al-scene-field,
-.al-scene-focus {
-  rx: var(--radius-control);
-}
-.al-scene-corner {
-  rx: calc(var(--radius-control) * 0.8);
-}
-.al-scene-button,
-.al-scene-chip,
-.al-scene-badge-ground {
-  rx: var(--radius-pill);
-}
-.al-scene-seal {
-  fill: var(--pic);
-}
-.al-scene-cut {
-  color: var(--stone-surface);
-}
-.al-scene-cut-line {
-  fill: none;
-  stroke: var(--stone-surface);
-  stroke-width: 1.4;
-  stroke-linecap: round;
-}
-.al-scene-title {
-  font-weight: 600;
-  fill: var(--stone-text);
-}
-.al-scene-chip-text {
-  font-weight: 600;
-  fill: var(--stone-text);
-}
-.al-scene-face {
-  color: var(--stone-text-sub);
-}
-.al-scene-face text {
-  font-weight: 600;
-  fill: var(--stone-text);
-}
-.al-scene-press {
-  fill: #000;
-  opacity: 0;
-}
-.al-scene-field {
-  fill: var(--stone-surface3);
-  stroke: var(--stone-text-muted);
-  stroke-opacity: 0.5;
-  stroke-dasharray: 3 4;
-}
-.al-scene-focus {
-  fill: none;
-  stroke: var(--pic);
-  stroke-width: 1.5;
-  opacity: 0;
-}
-.al-scene-path {
-  fill: var(--stone-text-muted);
-  opacity: 0.6;
-}
-.al-scene-arrow {
-  fill: none;
-  stroke: var(--pic);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.al-scene-blocked {
-  fill: none;
-  stroke: var(--stone-text-muted);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-dasharray: 3 5;
-}
-.al-scene-link {
-  fill: none;
-  stroke: var(--pic);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-}
-.al-scene-file,
-.al-scene-ring,
-.al-scene-confetti {
-  opacity: 0;
-}
-.al-scene-ring {
-  fill: none;
-  stroke: var(--status-ok-solid);
-  stroke-width: 2;
-}
-.al-scene-badge-ground {
-  fill: var(--status-ok-bg);
-}
-.al-scene-badge-ink {
-  color: var(--status-ok-text);
-}
-.al-scene-badge-text {
-  font-weight: 600;
-  fill: var(--status-ok-text);
-}
-.al-scene-confetti-0 {
-  fill: var(--pic);
-}
-.al-scene-confetti-1 {
-  fill: var(--status-ok-solid);
-}
-.al-scene-confetti-2 {
-  fill: var(--chart-1);
-}
-.al-scene-confetti-3 {
-  fill: var(--chart-4);
-}
-/* One pointer walks over all three cards, so it lives above their grid. The
-   page measures where its stops lie and hands them over as --at-*. */
-.al-scene-pointer {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 2;
-  pointer-events: none;
-  opacity: 0;
-  transform-origin: 0 0;
-  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35));
-}
-.al-scene-pointer > svg {
-  display: block;
-}
-.al-scene-pointer-ink {
-  fill: var(--stone-text);
-  stroke: var(--stone-surface);
-  stroke-width: 1.2;
-  stroke-linejoin: round;
-}
-
-/* A part shows at its own moment and stays until shortly before the loop
-   starts over. The first card's parts come early in the loop, the second
-   card's in its middle. */
-@keyframes al-scene-show-early {
-  0% { opacity: 0; }
-  1.2%, 80% { opacity: 1; }
-  81.2%, 100% { opacity: 0; }
-}
-@keyframes al-scene-show-mid {
-  0% { opacity: 0; }
-  1.2%, 40% { opacity: 1; }
-  41.2%, 100% { opacity: 0; }
-}
-@keyframes al-scene-press {
-  0% { opacity: 0; }
-  0.8% { opacity: 0.28; }
-  3%, 100% { opacity: 0; }
-}
-@keyframes al-scene-focus {
-  0%, 44% { opacity: 0; }
-  45.2%, 97% { opacity: 1; }
-  99%, 100% { opacity: 0; }
-}
-@keyframes al-scene-link {
-  0%, 70% { opacity: 0; }
-  71.2%, 97% { opacity: 1; }
-  99%, 100% { opacity: 0; }
-}
-@keyframes al-scene-lock {
-  0%, 72% { opacity: 0; }
-  73.2%, 97% { opacity: 1; }
-  99%, 100% { opacity: 0; }
-}
-@keyframes al-scene-file {
-  0%, 72% { opacity: 0; transform: none; }
-  72.5% { opacity: 1; }
-  78% { opacity: 1; transform: translateX(72px); }
-  78.5%, 99.9% { opacity: 0; transform: translateX(72px); }
-  100% { opacity: 0; transform: none; }
-}
-@keyframes al-scene-ring {
-  0%, 79% { opacity: 0; transform: none; }
-  79.1% { opacity: 0.7; transform: none; }
-  86%, 99.9% { opacity: 0; transform: scale(3.7); }
-  100% { opacity: 0; transform: none; }
-}
-@keyframes al-scene-badge {
-  0%, 79% { opacity: 0; }
-  80.2%, 97% { opacity: 1; }
-  99%, 100% { opacity: 0; }
-}
-@keyframes al-scene-badge-pop {
-  0%, 79% { transform: scale(0.4); }
-  81% { transform: scale(1.18); }
-  83%, 100% { transform: none; }
-}
-/* A burst from the badge that rises, spins and falls over the card. */
-@keyframes al-scene-confetti {
-  0%, 79% { opacity: 0; transform: none; }
-  79.1% { opacity: 1; }
-  83% { transform: translate(var(--peak-x, 0px), var(--peak-y, 0px)) rotate(calc(var(--spin, 0deg) * 0.3)); }
-  89% { opacity: 1; }
-  93%, 99.9% { opacity: 0; transform: translate(var(--fall-x, 0px), var(--fall-y, 0px)) rotate(var(--spin, 0deg)); }
-  100% { opacity: 0; transform: none; }
-}
-/* The pointer adds a target on the first card and saves it, adds a job on the
-   second and saves it, and waits on the third for the first sync. */
-@keyframes al-scene-pointer {
-  0% { opacity: 0; transform: translate(calc(var(--at-gen-x, 0px) - 60px), calc(var(--at-gen-y, 0px) + 40px)) scale(1); }
-  2% { opacity: 1; transform: translate(calc(var(--at-gen-x, 0px) - 60px), calc(var(--at-gen-y, 0px) + 40px)) scale(1); }
-  8% { transform: translate(var(--at-gen-x, 0px), var(--at-gen-y, 0px)) scale(1); }
-  9% { transform: translate(var(--at-gen-x, 0px), var(--at-gen-y, 0px)) scale(0.8); }
-  10.5% { transform: translate(var(--at-gen-x, 0px), var(--at-gen-y, 0px)) scale(1); }
-  20% { transform: translate(var(--at-copy-x, 0px), var(--at-copy-y, 0px)) scale(1); }
-  21% { transform: translate(var(--at-copy-x, 0px), var(--at-copy-y, 0px)) scale(0.8); }
-  22.5%, 31% { transform: translate(var(--at-copy-x, 0px), var(--at-copy-y, 0px)) scale(1); }
-  42% { transform: translate(var(--at-enter-x, 0px), var(--at-enter-y, 0px)) scale(1); }
-  43% { transform: translate(var(--at-enter-x, 0px), var(--at-enter-y, 0px)) scale(0.8); }
-  44.5% { transform: translate(var(--at-enter-x, 0px), var(--at-enter-y, 0px)) scale(1); }
-  50% { transform: translate(var(--at-paste-x, 0px), var(--at-paste-y, 0px)) scale(1); }
-  51% { transform: translate(var(--at-paste-x, 0px), var(--at-paste-y, 0px)) scale(0.8); }
-  52.5%, 62% { transform: translate(var(--at-paste-x, 0px), var(--at-paste-y, 0px)) scale(1); }
-  74% { transform: translate(var(--at-hold-x, 0px), var(--at-hold-y, 0px)) scale(1); }
-  80%, 95% { opacity: 1; transform: translate(var(--at-done-x, 0px), var(--at-done-y, 0px)) scale(1); }
-  99.9% { opacity: 0; transform: translate(var(--at-done-x, 0px), var(--at-done-y, 0px)) scale(1); }
-  100% { opacity: 0; transform: none; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  :root:not([data-motion='off']) :is(.al-scene-pic, .al-scene-pointer) {
-    --scene-loop: calc(var(--motion-scene-dur) * 2);
-  }
-  :root:not([data-motion='off']) .al-scene-show-early {
-    animation: al-scene-show-early var(--scene-loop) linear infinite backwards;
-    animation-delay: calc(var(--scene-loop) * var(--step-at, 0));
-  }
-  :root:not([data-motion='off']) .al-scene-show-mid {
-    animation: al-scene-show-mid var(--scene-loop) linear infinite backwards;
-    animation-delay: calc(var(--scene-loop) * var(--step-at, 0));
-  }
-  :root:not([data-motion='off']) .al-scene-press {
-    animation: al-scene-press var(--scene-loop) linear infinite backwards;
-    animation-delay: calc(var(--scene-loop) * var(--step-at, 0));
-  }
-  :root:not([data-motion='off']) .al-scene-focus { animation: al-scene-focus var(--scene-loop) linear infinite; }
-  :root:not([data-motion='off']) .al-scene-link { animation: al-scene-link var(--scene-loop) linear infinite; }
-  :root:not([data-motion='off']) .al-scene-lock { animation: al-scene-lock var(--scene-loop) linear infinite; }
-  :root:not([data-motion='off']) .al-scene-file { animation: al-scene-file var(--scene-loop) linear infinite; }
-  :root:not([data-motion='off']) .al-scene-ring { animation: al-scene-ring var(--scene-loop) linear infinite; }
-  :root:not([data-motion='off']) .al-scene-badge { animation: al-scene-badge var(--scene-loop) linear infinite; }
-  :root:not([data-motion='off']) .al-scene-badge-pop { animation: al-scene-badge-pop var(--scene-loop) linear infinite; }
-  :root:not([data-motion='off']) .al-scene-confetti { animation: al-scene-confetti var(--scene-loop) linear infinite; }
-  :root:not([data-motion='off']) .al-scene-pointer { animation: al-scene-pointer var(--scene-loop) ease-in-out infinite; }
-}
-
-/* The Pairing tile's step pictures (settings/pairing/pairingArt.tsx) play the
-   same scene with a few parts of their own: the words land on a field, Copy
-   answers with Copied for a while, and the field's hint gives way to the
-   pasted words. */
-.al-scene-chip-field {
-  fill: var(--stone-surface2);
-}
-.al-scene-hole {
-  fill: var(--stone-surface);
-}
-.al-scene-face-done {
-  color: var(--status-ok-text);
-  opacity: 0;
-}
-.al-scene-face-done text {
-  fill: var(--status-ok-text);
-}
-.al-scene-hint {
-  fill: var(--stone-text-muted);
-  opacity: 0;
-}
-@keyframes al-scene-face-plain {
-  0%, 21.6% { opacity: 1; }
-  21.8%, 36% { opacity: 0; }
-  36.2%, 100% { opacity: 1; }
-}
-@keyframes al-scene-face-done {
-  0%, 21.8% { opacity: 0; }
-  22%, 36% { opacity: 1; }
-  36.2%, 100% { opacity: 0; }
-}
-@keyframes al-scene-hint {
-  0%, 52% { opacity: 1; }
-  53%, 100% { opacity: 0; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  :root:not([data-motion='off']) .al-scene-face-plain { animation: al-scene-face-plain var(--scene-loop) linear infinite; }
-  :root:not([data-motion='off']) .al-scene-face-done { animation: al-scene-face-done var(--scene-loop) linear infinite; }
-  :root:not([data-motion='off']) .al-scene-hint { animation: al-scene-hint var(--scene-loop) linear infinite; }
 }
 
 /* Three dots that breathe while the group waits for its next instance. */
@@ -1169,16 +878,6 @@ body {
     animation: al-wait-breathe calc(var(--motion-scene-dur) / 4) ease-in-out infinite;
     animation-delay: calc(var(--motion-scene-dur) / 30 * var(--dot, 0));
   }
-}
-
-/* The lock on a sealed letter in the step pictures. */
-.al-route-ground {
-  fill: var(--stone-surface3);
-}
-.al-route-shackle {
-  fill: none;
-  stroke: var(--pic);
-  stroke-width: 1;
 }
 
 /* Tailwind resolves its colours once at :root, as tailwind-theme.css says, so
