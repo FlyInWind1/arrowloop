@@ -2411,6 +2411,8 @@ const lv: Translations = {
   'new.change.runLogTimes': 'Katra palaišanas žurnāla rinda rāda, kad tas notika. Nokopēts, kopīgots vai saglabāts žurnāls sākas ar palaišanas kopsummām un katru rindu atzīmē ar tās kategoriju, un tālrunis to var saglabāt kā teksta failu.',
   'new.change.housePictures': 'Katra tukšā kartīte rāda attēlu ar to, kas trūkst, un sveiciena lapa un pārošanas soļi ir zīmēti tajā pašā stilā.',
   'new.change.jobWayGlide': 'Strādājoša uzdevuma bulta slīd uz to pusi, uz kuru dodas tā faili. Uzdevuma logā virziens izaug no slēdža uz katru pusi.',
+  'new.change.previewTable': 'Tālrunī priekšskatījums ir tabula: vispirms bultiņa, blakus tai izmaiņa, konflikti augšā. Tā pogas paliek augšā, kamēr rindas ritinās, arī tīmekļa saskarnē.',
+  'new.change.jobListCompact': 'Tālrunī filtrs un kārtošana ir blakus uzdevumu saraksta virsrakstam, un poga, kas palaiž uzdevumu, ir blakus tā grafikam.',
   'new.change.fortressPairing': 'Kartīte {fortress} atkal ir flīzē {pairing}, blakus grupai, ko tā ņem līdzi.',
   'new.change.pairedDevice': 'Sapārota ierīce var būt galamērķis: izvēlies {peer} un vienu no mapēm, ko tā kopīgo. Faili iet tieši starp ierīcēm, kad tās sasniedz cita citu, un citādi caur releju, šifrēti tā, lai relejs tos nevarētu izlasīt.',
   'new.change.backupPassword': '{export} prasa paroli, ko vari atstāt tukšu. Failā ir instalācijas atslēga, aizslēgta ar paroli, ja tādu iestati. Jauna instalācija pārņem atslēgu nākamajā startā pēc atjaunošanas. Kartītes „Dublēt atslēgu” vairs nav.',

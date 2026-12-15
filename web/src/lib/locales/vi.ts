@@ -2411,6 +2411,8 @@ const vi: Translations = {
   'new.change.runLogTimes': 'Mỗi dòng trong nhật ký lần chạy cho biết thời điểm nó xảy ra. Khi sao chép, chia sẻ hoặc lưu, nhật ký bắt đầu bằng các tổng số của lần chạy và gắn cho mỗi dòng danh mục của nó, và điện thoại có thể lưu nó thành tệp văn bản.',
   'new.change.housePictures': 'Mỗi thẻ trống hiển thị một hình về thứ còn thiếu, và trang chào mừng cùng các bước ghép nối được vẽ theo cùng phong cách.',
   'new.change.jobWayGlide': 'Mũi tên của một công việc đang chạy trượt về phía bên mà tệp của nó được chuyển tới. Trong cửa sổ của một công việc, hướng mọc ra từ công tắc về mỗi bên.',
+  'new.change.previewTable': 'Trên điện thoại, bản xem trước là một bảng với mũi tên đứng đầu và thay đổi bên cạnh, xung đột ở trên cùng. Các nút của nó ở yên phía trên khi các hàng cuộn, cả trong giao diện web.',
+  'new.change.jobListCompact': 'Trên điện thoại, bộ lọc và thứ tự sắp xếp nằm cạnh tiêu đề danh sách công việc, và nút chạy một công việc nằm cạnh lịch của nó.',
   'new.change.fortressPairing': 'Thẻ {fortress} đã trở lại ô {pairing}, ngay cạnh nhóm mà thẻ mang theo.',
   'new.change.pairedDevice': 'Thiết bị đã ghép nối có thể làm đích: hãy chọn {peer} và một trong các thư mục mà thiết bị đó chia sẻ. Tệp đi thẳng giữa các thiết bị khi chúng kết nối được với nhau, còn không thì đi qua relay, được mã hóa để relay không thể đọc.',
   'new.change.backupPassword': '{export} hỏi một mật khẩu mà bạn có thể để trống. Tệp chứa khóa của bản cài đặt, được khóa bằng mật khẩu nếu bạn đặt. Bản cài đặt mới nhận khóa ở lần khởi động tiếp theo sau khi khôi phục. Thẻ “Sao lưu khóa” không còn nữa.',

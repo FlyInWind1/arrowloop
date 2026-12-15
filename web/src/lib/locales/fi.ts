@@ -2411,6 +2411,8 @@ const fi: Translations = {
   'new.change.runLogTimes': 'Ajon lokin jokainen rivi näyttää, milloin se tapahtui. Kopioitu, jaettu tai tallennettu loki alkaa ajon yhteenvedolla ja merkitsee jokaisen rivin sen luokalla, ja puhelin voi tallentaa sen tekstitiedostona.',
   'new.change.housePictures': 'Jokainen tyhjä kortti näyttää kuvan siitä, mitä puuttuu, ja tervetulosivu ja pariliitoksen vaiheet on piirretty samalla tyylillä.',
   'new.change.jobWayGlide': 'Käynnissä olevan työn nuoli liukuu sitä puolta kohti, jolle sen tiedostot menevät. Työn ikkunassa suunta kasvaa kytkimestä kumpaakin puolta kohti.',
+  'new.change.previewTable': 'Puhelimessa esikatselu on taulukko: ensin nuoli, sen vieressä muutos ja ristiriidat ylimpänä. Sen painikkeet pysyvät ylhäällä rivien vieriessä, myös verkkokäyttöliittymässä.',
+  'new.change.jobListCompact': 'Puhelimessa suodatin ja lajittelu ovat tehtäväluettelon otsikon vieressä, ja tehtävän käynnistävä painike on sen aikataulun vieressä.',
   'new.change.fortressPairing': 'Kortti {fortress} on taas ruudussa {pairing}, sen ryhmän vieressä, jonka se ottaa mukaansa.',
   'new.change.pairedDevice': 'Pariliitetty laite voi olla kohde: valitse {peer} ja jokin sen jakamista kansioista. Tiedostot kulkevat suoraan laitteiden välillä, kun ne tavoittavat toisensa, ja muuten releen kautta, salattuina niin, ettei rele pysty lukemaan niitä.',
   'new.change.backupPassword': '{export} kysyy salasanaa, jonka voit jättää tyhjäksi. Tiedostossa on asennuksen avain, lukittuna salasanalla, jos asetat sellaisen. Uusi asennus ottaa avaimen käyttöön seuraavassa käynnistyksessä palautuksen jälkeen. Korttia ”Varmuuskopioi avain” ei enää ole.',

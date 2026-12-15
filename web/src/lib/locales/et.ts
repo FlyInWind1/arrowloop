@@ -2411,6 +2411,8 @@ const et: Translations = {
   'new.change.runLogTimes': 'Iga rida käivituse logis näitab, millal see juhtus. Kopeeritud, jagatud või salvestatud logi algab käivituse kokkuvõttega ja märgib iga rea tema kategooriaga ning telefon saab selle salvestada tekstifailina.',
   'new.change.housePictures': 'Iga tühi kaart näitab pilti sellest, mis puudub, ning tervitusleht ja sidumise sammud on joonistatud samas stiilis.',
   'new.change.jobWayGlide': 'Käiva töö nool libiseb selle poole suunas, kuhu tema failid lähevad. Töö aknas kasvab suund lülitist välja kummagi poole suunas.',
+  'new.change.previewTable': 'Telefonis on eelvaade tabel: kõigepealt nool, selle kõrval muudatus, konfliktid üleval. Selle nupud jäävad üles, kui read kerivad, ka veebiliideses.',
+  'new.change.jobListCompact': 'Telefonis on filter ja sortimine tööde loendi pealkirja kõrval ning nupp, mis töö käivitab, on selle ajakava kõrval.',
   'new.change.fortressPairing': 'Kaart {fortress} on jälle paanil {pairing}, kohe selle rühma juures, mille ta kaasa võtab.',
   'new.change.pairedDevice': 'Seotud seade võib olla sihtkoht: vali {peer} ja üks kaustadest, mida see jagab. Failid liiguvad seadmete vahel otse, kui need jõuavad üksteiseni, ja muidu edastaja kaudu, krüpteeritult nii, et edastaja ei saa neid lugeda.',
   'new.change.backupPassword': '{export} küsib parooli, mille võid tühjaks jätta. Fail sisaldab paigalduse võtit, mis on parooliga lukus, kui selle määrad. Uus paigaldus võtab võtme üle järgmisel käivitusel pärast taastamist. Kaarti „Varunda võti“ enam pole.',

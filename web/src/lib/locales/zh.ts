@@ -2411,6 +2411,8 @@ const zh: Translations = {
   'new.change.runLogTimes': '运行日志的每一行都显示其发生的时间。复制、分享或保存的日志以本次运行的总计开头，并为每一行标上类别，手机还可以将其保存为文本文件。',
   'new.change.housePictures': '每张空卡片都会显示所缺内容的图画，欢迎页和配对步骤也以同样的风格绘制。',
   'new.change.jobWayGlide': '正在运行的任务的箭头会滑向其文件前往的一侧。在任务窗口中，方向从开关向两侧延伸。',
+  'new.change.previewTable': '在手机上，预览变成一张表格：箭头在前，旁边是变更，冲突排在最上面。滚动行时它的按钮留在顶部，网页界面也是如此。',
+  'new.change.jobListCompact': '在手机上，筛选和排序位于任务列表标题旁边，运行任务的按钮位于其计划旁边。',
   'new.change.fortressPairing': '{fortress}卡片回到了{pairing}磁贴，就在它带走的分组旁边。',
   'new.change.pairedDevice': '已配对的设备可以作为目标：选择 {peer}，再选一个它共享的文件夹。设备之间能直接连通时，文件直接在它们之间传输，否则经过中继，并且经过加密，中继无法读取。',
   'new.change.backupPassword': '{export} 会询问密码，可以留空。文件里带有安装的密钥，设了密码就用它锁住。新安装在恢复后的下一次启动时接管密钥。“备份密钥”卡片已经移除。',

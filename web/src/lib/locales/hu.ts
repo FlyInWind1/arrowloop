@@ -2411,6 +2411,8 @@ const hu: Translations = {
   'new.change.runLogTimes': 'A futási napló minden sora megmutatja, mikor történt. Másolva, megosztva vagy mentve a napló a futás összesítésével kezdődik, és minden sort megjelöl a kategóriájával, a telefon pedig szövegfájlként is mentheti.',
   'new.change.housePictures': 'Minden üres kártya képet mutat arról, ami hiányzik, és az üdvözlőoldal meg a párosítás lépései ugyanabban a stílusban készültek.',
   'new.change.jobWayGlide': 'Egy futó feladat nyila afelé az oldal felé siklik, ahová a fájljai mennek. A feladat ablakában az irány a kapcsolóból nő ki mindkét oldal felé.',
+  'new.change.previewTable': 'Telefonon az előnézet egy táblázat: elöl a nyíl, mellette a változás, az ütközések legfelül. A gombjai fent maradnak, miközben a sorok görögnek, a webes felületen is.',
+  'new.change.jobListCompact': 'Telefonon a szűrő és a rendezés a feladatlista címe mellett van, a feladatot futtató gomb pedig az ütemezése mellett.',
   'new.change.fortressPairing': 'A(z) {fortress} kártya ismét a(z) {pairing} csempén van, a csoport mellett, amelyet magával visz.',
   'new.change.pairedDevice': 'Egy párosított eszköz is lehet cél: válaszd a {peer} lehetőséget és az általa megosztott mappák egyikét. A fájlok közvetlenül mennek az eszközök között, ha elérik egymást, egyébként a relayen keresztül, úgy titkosítva, hogy a relay ne tudja elolvasni őket.',
   'new.change.backupPassword': 'A(z) {export} jelszót kér, amelyet üresen is hagyhat. A fájl tartalmazza a telepítés kulcsát, a jelszóval lezárva, ha megad egyet. Egy új telepítés a visszaállítás utáni következő indításkor átveszi a kulcsot. A(z) „Kulcs mentése” kártya megszűnt.',

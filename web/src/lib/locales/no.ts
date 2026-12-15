@@ -2411,6 +2411,8 @@ const no: Translations = {
   'new.change.runLogTimes': 'Hver linje i en kjørings logg viser når det skjedde. Kopiert, delt eller lagret begynner loggen med kjøringens totaler og merker hver linje med kategorien sin, og telefonen kan lagre den som tekstfil.',
   'new.change.housePictures': 'Hvert tomt kort viser et bilde av det som mangler, og velkomstsiden og trinnene for paring er tegnet i samme stil.',
   'new.change.jobWayGlide': 'Pilen til en jobb som kjører, glir mot siden filene går til. I vinduet til en jobb vokser retningen ut av bryteren mot hver side.',
+  'new.change.previewTable': 'På telefonen er forhåndsvisningen en tabell med pilen først og endringen ved siden av, konflikter øverst. Knappene blir stående øverst mens radene ruller, også i nettgrensesnittet.',
+  'new.change.jobListCompact': 'På telefonen står filteret og sorteringen ved siden av tittelen på jobblisten, og knappen som kjører en jobb står ved siden av tidsplanen.',
   'new.change.fortressPairing': 'Kortet {fortress} er tilbake på flisen {pairing}, ved gruppen det tar med seg.',
   'new.change.pairedDevice': 'En paret enhet kan være et mål: velg {peer} og en av mappene den deler. Filene går direkte mellom enhetene når de når hverandre, og ellers gjennom reléet, kryptert slik at reléet ikke kan lese dem.',
   'new.change.backupPassword': '{export} spør etter et passord, som du kan la stå tomt. Filen inneholder installasjonens nøkkel, låst med passordet hvis du setter et. En ny installasjon tar over nøkkelen ved neste oppstart etter gjenopprettingen. Kortet «Sikkerhetskopier nøkkel» er borte.',

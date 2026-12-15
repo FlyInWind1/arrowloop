@@ -2411,6 +2411,8 @@ const id: Translations = {
   'new.change.runLogTimes': 'Setiap baris di log proses menunjukkan kapan hal itu terjadi. Saat disalin, dibagikan, atau disimpan, log dimulai dengan total proses dan menandai setiap baris dengan kategorinya, dan ponsel dapat menyimpannya sebagai file teks.',
   'new.change.housePictures': 'Setiap kartu kosong menampilkan gambar dari apa yang belum ada, dan halaman sambutan serta langkah-langkah pemasangan digambar dengan gaya yang sama.',
   'new.change.jobWayGlide': 'Panah tugas yang sedang berjalan meluncur ke sisi tujuan berkasnya. Di jendela tugas, arah tumbuh dari sakelar ke setiap sisi.',
+  'new.change.previewTable': 'Di ponsel, pratinjau berupa tabel dengan panah di depan dan perubahan di sebelahnya, konflik di paling atas. Tombolnya tetap di atas saat baris digulir, di antarmuka web juga.',
+  'new.change.jobListCompact': 'Di ponsel, filter dan urutan ada di samping judul daftar tugas, dan tombol yang menjalankan tugas ada di samping jadwalnya.',
   'new.change.fortressPairing': 'Kartu {fortress} kembali ada di ubin {pairing}, di dekat grup yang dibawanya.',
   'new.change.pairedDevice': 'Perangkat yang dipasangkan bisa menjadi tujuan: pilih {peer} dan salah satu folder yang dibagikannya. File berpindah langsung antarperangkat saat keduanya bisa saling terhubung, dan lewat relay jika tidak, terenkripsi sehingga relay tidak bisa membacanya.',
   'new.change.backupPassword': '{export} meminta kata sandi yang boleh Anda kosongkan. Berkas membawa kunci instalasi, terkunci dengan kata sandi itu jika Anda mengisinya. Instalasi baru mengambil alih kunci pada start berikutnya setelah pemulihan. Kartu "Cadangkan kunci" sudah tidak ada.',

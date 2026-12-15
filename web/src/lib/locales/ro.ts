@@ -2411,6 +2411,8 @@ const ro: Translations = {
   'new.change.runLogTimes': 'Fiecare rând din jurnalul unei rulări arată când s-a întâmplat. Copiat, partajat sau salvat, jurnalul începe cu totalurile rulării și marchează fiecare rând cu categoria lui, iar telefonul îl poate salva ca fișier text.',
   'new.change.housePictures': 'Fiecare card gol arată o imagine cu ce lipsește, iar pagina de bun venit și pașii împerecherii sunt desenați în același stil.',
   'new.change.jobWayGlide': 'Săgeata unei sarcini care rulează alunecă spre partea în care merg fișierele ei. În fereastra unei sarcini, direcția crește din comutator spre fiecare parte.',
+  'new.change.previewTable': 'Pe telefon, previzualizarea este un tabel cu săgeata întâi și schimbarea alături, cu conflictele sus. Butoanele ei rămân sus în timp ce rândurile derulează, și în interfața web.',
+  'new.change.jobListCompact': 'Pe telefon, filtrul și sortarea stau lângă titlul listei de sarcini, iar butonul care rulează o sarcină stă lângă programarea ei.',
   'new.change.fortressPairing': 'Cardul {fortress} este din nou pe dala {pairing}, lângă grupul pe care îl ia cu el.',
   'new.change.pairedDevice': 'Un dispozitiv împerecheat poate fi o destinație: alege {peer} și unul dintre dosarele pe care le partajează. Fișierele merg direct între dispozitive când ajung unul la altul, iar altfel prin releu, criptate astfel încât releul să nu le poată citi.',
   'new.change.backupPassword': '{export} cere o parolă pe care o poți lăsa goală. Fișierul conține cheia instalării, încuiată cu parola dacă pui una. O instalare nouă preia cheia la următoarea pornire după restaurare. Cardul „Copie de rezervă a cheii” nu mai există.',

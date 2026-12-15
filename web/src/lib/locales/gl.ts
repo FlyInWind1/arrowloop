@@ -2411,6 +2411,8 @@ const gl: Translations = {
   'new.change.runLogTimes': 'Cada liña do rexistro dunha execución mostra cando ocorreu. Ao copialo, compartilo ou gardalo, o rexistro comeza cos totais da execución e marca cada liña coa súa categoría, e o teléfono pode gardalo como ficheiro de texto.',
   'new.change.housePictures': 'Cada tarxeta baleira mostra unha imaxe do que falta, e a páxina de benvida e os pasos do emparellamento están debuxados co mesmo estilo.',
   'new.change.jobWayGlide': 'A frecha dunha tarefa en marcha esvara cara ao lado ao que van os seus ficheiros. Na xanela dunha tarefa, a dirección medra desde o interruptor cara a cada lado.',
+  'new.change.previewTable': 'No teléfono, a vista previa é unha táboa coa frecha primeiro e o cambio ao lado, cos conflitos arriba. Os seus botóns quedan arriba mentres as filas se desprazan, tamén na interface web.',
+  'new.change.jobListCompact': 'No teléfono, o filtro e a orde están xunto ao título da lista de tarefas, e o botón que executa unha tarefa está xunto á súa programación.',
   'new.change.fortressPairing': 'A tarxeta {fortress} volve estar no mosaico {pairing}, xunto ao grupo que leva consigo.',
   'new.change.pairedDevice': 'Un dispositivo emparellado pode ser un destino: escolle {peer} e un dos cartafoles que comparte. Os ficheiros van directamente entre os dispositivos cando se poden conectar entre eles, e se non, a través do relé, cifrados de xeito que o relé non os pode ler.',
   'new.change.backupPassword': '{export} pide un contrasinal que podes deixar baleiro. O ficheiro leva a chave da instalación, bloqueada co contrasinal se pos un. Unha instalación nova adopta a chave no seguinte arranque tras restaurar. A tarxeta «Copia de seguranza da chave» xa non está.',

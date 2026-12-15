@@ -2411,6 +2411,8 @@ const pl: Translations = {
   'new.change.runLogTimes': 'Każdy wiersz w dzienniku przebiegu pokazuje, kiedy to się stało. Skopiowany, udostępniony lub zapisany dziennik zaczyna się od podsumowania przebiegu i oznacza każdy wiersz jego kategorią, a telefon może zapisać go jako plik tekstowy.',
   'new.change.housePictures': 'Każda pusta karta pokazuje obrazek tego, czego brakuje, a strona powitalna i kroki parowania są narysowane w tym samym stylu.',
   'new.change.jobWayGlide': 'Strzałka działającego zadania sunie w stronę, do której trafiają jego pliki. W oknie zadania kierunek wyrasta z przełącznika ku każdej stronie.',
+  'new.change.previewTable': 'Na telefonie podgląd jest tabelą: najpierw strzałka, obok niej zmiana, konflikty na górze. Jego przyciski zostają u góry, gdy wiersze się przewijają, także w interfejsie webowym.',
+  'new.change.jobListCompact': 'Na telefonie filtr i sortowanie są obok tytułu listy zadań, a przycisk uruchamiający zadanie jest obok jego harmonogramu.',
   'new.change.fortressPairing': 'Karta {fortress} znów jest na kafelku {pairing}, tuż przy grupie, którą zabiera ze sobą.',
   'new.change.pairedDevice': 'Sparowane urządzenie może być celem: wybierz {peer} i jeden z folderów, które udostępnia. Pliki idą bezpośrednio między urządzeniami, gdy mogą się połączyć, a w przeciwnym razie przez przekaźnik, zaszyfrowane tak, że przekaźnik nie może ich odczytać.',
   'new.change.backupPassword': '{export} pyta o hasło, które możesz zostawić puste. Plik zawiera klucz instalacji, zamknięty hasłem, jeśli je ustawisz. Nowa instalacja przejmuje klucz przy następnym uruchomieniu po przywróceniu. Karty „Kopia zapasowa klucza” już nie ma.',

@@ -2411,6 +2411,8 @@ const is: Translations = {
   'new.change.runLogTimes': 'Hver lína í keyrsluskrá sýnir hvenær það gerðist. Afrituð, deild eða vistuð byrjar skráin á samtölum keyrslunnar og merkir hverja línu með flokki sínum, og síminn getur vistað hana sem textaskrá.',
   'new.change.housePictures': 'Hvert autt spjald sýnir mynd af því sem vantar, og velkomusíðan og skref pörunar eru teiknuð í sama stíl.',
   'new.change.jobWayGlide': 'Ör verks sem er í gangi rennur í átt að hliðinni sem skrár þess fara á. Í glugga verks vex stefnan út úr rofanum í átt að hvorri hlið.',
+  'new.change.previewTable': 'Í símanum er forskoðunin tafla með örina fremst og breytinguna við hliðina, árekstrar efst. Hnappar hennar haldast efst á meðan línurnar skrunast, líka í vefviðmótinu.',
+  'new.change.jobListCompact': 'Í símanum eru sían og röðunin við hliðina á titli verkefnalistans og hnappurinn sem keyrir verkefni er við hliðina á tímaáætlun þess.',
   'new.change.fortressPairing': 'Spjaldið {fortress} er aftur á flísinni {pairing}, við hópinn sem það tekur með sér.',
   'new.change.pairedDevice': 'Parað tæki getur verið áfangastaður: veldu {peer} og eina af möppunum sem það deilir. Skrárnar fara beint á milli tækjanna þegar þau ná hvort til annars, og annars um relay, dulkóðaðar þannig að relay getur ekki lesið þær.',
   'new.change.backupPassword': '{export} biður um lykilorð sem þú mátt skilja eftir autt. Skráin geymir lykil uppsetningarinnar, læstan með lykilorðinu ef þú setur það. Ný uppsetning tekur lykilinn yfir við næstu ræsingu eftir endurheimt. Spjaldið „Taka afrit af lykli“ er horfið.',

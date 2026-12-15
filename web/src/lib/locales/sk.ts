@@ -2411,6 +2411,8 @@ const sk: Translations = {
   'new.change.runLogTimes': 'Každý riadok v zázname behu ukazuje, kedy sa to stalo. Skopírovaný, zdieľaný alebo uložený záznam začína súhrnom behu a každý riadok označí jeho kategóriou. Telefón ho navyše vie uložiť ako textový súbor.',
   'new.change.housePictures': 'Každá prázdna karta ukazuje obrázok toho, čo chýba, a uvítacia stránka aj kroky párovania sú nakreslené v rovnakom štýle.',
   'new.change.jobWayGlide': 'Šípka bežiacej úlohy kĺže k strane, kam idú jej súbory. V okne úlohy smer vyrastá z prepínača ku každej strane.',
+  'new.change.previewTable': 'Na telefóne je náhľad tabuľka: najprv šípka, vedľa nej zmena, konflikty hore. Jeho tlačidlá zostávajú hore, kým sa riadky posúvajú, aj vo webovom rozhraní.',
+  'new.change.jobListCompact': 'Na telefóne sú filter a radenie vedľa názvu zoznamu úloh a tlačidlo, ktoré úlohu spustí, je vedľa jej plánu.',
   'new.change.fortressPairing': 'Karta {fortress} je znova na dlaždici {pairing}, hneď pri skupine, ktorú berie so sebou.',
   'new.change.pairedDevice': 'Spárované zariadenie môže byť cieľom: vyber {peer} a jeden z priečinkov, ktoré zdieľa. Súbory idú priamo medzi zariadeniami, keď sa navzájom dosiahnu, a inak cez relé, zašifrované tak, že ich relé nemôže čítať.',
   'new.change.backupPassword': '{export} sa pýta na heslo, ktoré môžete nechať prázdne. Súbor nesie kľúč inštalácie, zamknutý heslom, ak ho zadáte. Nová inštalácia kľúč prevezme pri ďalšom spustení po obnovení. Karta „Zálohovať kľúč“ už nie je.',

@@ -2411,6 +2411,8 @@ const lt: Translations = {
   'new.change.runLogTimes': 'Kiekviena paleidimo žurnalo eilutė rodo, kada tai įvyko. Nukopijuotas, bendrinamas ar įrašytas žurnalas prasideda paleidimo suvestine ir kiekvieną eilutę pažymi jos kategorija, o telefonas gali jį įrašyti kaip tekstinį failą.',
   'new.change.housePictures': 'Kiekviena tuščia kortelė rodo paveikslėlį to, ko trūksta, o pasveikinimo puslapis ir susiejimo žingsniai nupiešti tuo pačiu stiliumi.',
   'new.change.jobWayGlide': 'Vykdomos užduoties rodyklė slenka į tą pusę, į kurią keliauja jos failai. Užduoties lange kryptis išauga iš jungiklio į kiekvieną pusę.',
+  'new.change.previewTable': 'Telefone peržiūra yra lentelė: pirmiausia rodyklė, šalia jos pakeitimas, konfliktai viršuje. Jos mygtukai lieka viršuje, kol eilutės slenka, ir žiniatinklio sąsajoje.',
+  'new.change.jobListCompact': 'Telefone filtras ir rikiavimas yra šalia užduočių sąrašo pavadinimo, o mygtukas, paleidžiantis užduotį, yra šalia jos tvarkaraščio.',
   'new.change.fortressPairing': 'Kortelė {fortress} vėl yra plytelėje {pairing}, šalia grupės, kurią pasiima su savimi.',
   'new.change.pairedDevice': 'Susietas įrenginys gali būti paskirtis: pasirink {peer} ir vieną iš aplankų, kuriuos jis bendrina. Failai keliauja tiesiai tarp įrenginių, kai jie pasiekia vienas kitą, o kitu atveju per relę, užšifruoti taip, kad relė negalėtų jų perskaityti.',
   'new.change.backupPassword': '{export} klausia slaptažodžio, kurį gali palikti tuščią. Faile yra diegimo raktas, užrakintas slaptažodžiu, jei jį nustatai. Naujas diegimas perima raktą kito paleidimo metu po atkūrimo. Kortelės „Atsarginė rakto kopija“ nebėra.',

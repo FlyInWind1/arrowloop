@@ -2411,6 +2411,8 @@ const ms: Translations = {
   'new.change.runLogTimes': 'Setiap baris dalam log larian menunjukkan bila ia berlaku. Apabila disalin, dikongsi atau disimpan, log bermula dengan jumlah larian dan menandakan setiap baris dengan kategorinya, dan telefon boleh menyimpannya sebagai fail teks.',
   'new.change.housePictures': 'Setiap kad kosong menunjukkan gambar perkara yang tiada, dan halaman alu-aluan serta langkah gandingan dilukis dalam gaya yang sama.',
   'new.change.jobWayGlide': 'Anak panah tugas yang sedang berjalan meluncur ke arah sisi yang dituju failnya. Dalam tetingkap tugas, arah tumbuh keluar dari suis ke setiap sisi.',
+  'new.change.previewTable': 'Pada telefon, pratonton ialah jadual dengan anak panah di hadapan dan perubahan di sebelahnya, konflik di atas sekali. Butangnya kekal di atas semasa baris ditatal, dalam antara muka web juga.',
+  'new.change.jobListCompact': 'Pada telefon, penapis dan susunan berada di sebelah tajuk senarai tugas, dan butang yang menjalankan tugas berada di sebelah jadualnya.',
   'new.change.fortressPairing': 'Kad {fortress} kembali pada jubin {pairing}, di sebelah kumpulan yang dibawanya.',
   'new.change.pairedDevice': 'Peranti yang digandingkan boleh menjadi destinasi: pilih {peer} dan salah satu folder yang dikongsinya. Fail bergerak terus antara peranti apabila peranti itu dapat berhubung antara satu sama lain, dan melalui relay jika tidak, disulitkan supaya relay tidak dapat membacanya.',
   'new.change.backupPassword': '{export} meminta kata laluan yang boleh anda biarkan kosong. Fail membawa kunci pemasangan, dikunci dengan kata laluan itu jika anda menetapkannya. Pemasangan baharu mengambil alih kunci pada permulaan seterusnya selepas pemulihan. Kad "Sandarkan kunci" sudah tiada.',

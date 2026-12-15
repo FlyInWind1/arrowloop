@@ -2411,6 +2411,8 @@ const tr: Translations = {
   'new.change.runLogTimes': 'Bir çalışmanın günlüğündeki her satır ne zaman olduğunu gösterir. Kopyalanan, paylaşılan ya da kaydedilen günlük çalışmanın toplamlarıyla başlar ve her satırı kategorisiyle işaretler, telefon da onu metin dosyası olarak kaydedebilir.',
   'new.change.housePictures': 'Her boş kart eksik olanın bir resmini gösterir, karşılama sayfası ve eşleştirme adımları da aynı tarzda çizilmiştir.',
   'new.change.jobWayGlide': 'Çalışan bir işin oku, dosyalarının gittiği tarafa doğru kayar. Bir işin penceresinde yön, anahtardan her iki tarafa doğru büyür.',
+  'new.change.previewTable': 'Telefonda önizleme bir tablodur: önce ok, yanında değişiklik, çakışmalar en üstte. Satırlar kayarken düğmeleri üstte kalır, web arayüzünde de.',
+  'new.change.jobListCompact': 'Telefonda filtre ve sıralama iş listesinin başlığının yanında durur, bir işi çalıştıran düğme de zamanlamasının yanındadır.',
   'new.change.fortressPairing': '{fortress} kartı yeniden {pairing} karosunda, birlikte götürdüğü grubun hemen yanında.',
   'new.change.pairedDevice': 'Eşleştirilmiş bir cihaz hedef olabilir: {peer} seçeneğini ve onun paylaştığı klasörlerden birini seç. Dosyalar, cihazlar birbirine ulaşabildiğinde doğrudan aralarında, ulaşamadığında röle üzerinden gider ve rölenin okuyamayacağı şekilde şifrelenir.',
   'new.change.backupPassword': '{export} boş bırakabileceğin bir parola soruyor. Dosya kurulumun anahtarını taşır, parola koyarsan onunla kilitli olarak. Yeni bir kurulum, geri yüklemeden sonraki ilk açılışta anahtarı devralır. “Anahtarı yedekle” kartı artık yok.',

@@ -2411,6 +2411,8 @@ const cs: Translations = {
   'new.change.runLogTimes': 'Každý řádek v záznamu běhu ukazuje, kdy k tomu došlo. Zkopírovaný, sdílený nebo uložený záznam začíná souhrnem běhu a každý řádek označí jeho kategorií. Telefon ho navíc umí uložit jako textový soubor.',
   'new.change.housePictures': 'Každá prázdná karta ukazuje obrázek toho, co chybí, a uvítací stránka i kroky párování jsou nakreslené ve stejném stylu.',
   'new.change.jobWayGlide': 'Šipka běžící úlohy klouže ke straně, kam jdou její soubory. V okně úlohy směr vyrůstá z přepínače ke každé straně.',
+  'new.change.previewTable': 'Na telefonu je náhled tabulka: nejdřív šipka, vedle ní změna, konflikty nahoře. Jeho tlačítka zůstávají nahoře, zatímco se řádky posouvají, i ve webovém rozhraní.',
+  'new.change.jobListCompact': 'Na telefonu jsou filtr a řazení vedle názvu seznamu úloh a tlačítko, které úlohu spustí, je vedle jejího plánu.',
   'new.change.fortressPairing': 'Karta {fortress} je zase na dlaždici {pairing}, hned u skupiny, kterou bere s sebou.',
   'new.change.pairedDevice': 'Spárované zařízení může být cílem: vyber {peer} a jednu ze složek, které sdílí. Soubory jdou přímo mezi zařízeními, když se k sobě dostanou, a jinak přes přeposílač, zašifrované tak, že je přeposílač nemůže přečíst.',
   'new.change.backupPassword': '{export} se ptá na heslo, které můžete nechat prázdné. Soubor nese klíč instalace, zamčený heslem, pokud ho zadáte. Nová instalace klíč převezme při dalším spuštění po obnovení. Karta „Zálohovat klíč“ už není.',

@@ -2411,6 +2411,8 @@ const sl: Translations = {
   'new.change.runLogTimes': 'Vsaka vrstica v dnevniku zagona pokaže, kdaj se je zgodilo. Kopiran, deljen ali shranjen dnevnik se začne s seštevki zagona in vsako vrstico označi z njeno kategorijo, telefon pa ga lahko shrani kot besedilno datoteko.',
   'new.change.housePictures': 'Vsaka prazna kartica pokaže sliko tistega, kar manjka, stran dobrodošlice in koraki seznanjanja pa so narisani v istem slogu.',
   'new.change.jobWayGlide': 'Puščica opravila, ki teče, drsi proti strani, kamor gredo njegove datoteke. V oknu opravila smer zraste iz stikala proti vsaki strani.',
+  'new.change.previewTable': 'Na telefonu je predogled tabela: najprej puščica, ob njej sprememba, spori na vrhu. Njegovi gumbi ostanejo zgoraj, medtem ko se vrstice pomikajo, tudi v spletnem vmesniku.',
+  'new.change.jobListCompact': 'Na telefonu sta filter in razvrščanje ob naslovu seznama opravil, gumb, ki zažene opravilo, pa je ob njegovem urniku.',
   'new.change.fortressPairing': 'Kartica {fortress} je spet na ploščici {pairing}, ob skupini, ki jo vzame s sabo.',
   'new.change.pairedDevice': 'Seznanjena naprava je lahko cilj: izberi {peer} in eno od map, ki jih deli. Datoteke gredo neposredno med napravama, ko se dosežeta, sicer pa prek releja, šifrirane tako, da jih rele ne more prebrati.',
   'new.change.backupPassword': '{export} vpraša za geslo, ki ga lahko pustite prazno. Datoteka nosi ključ namestitve, zaklenjen z geslom, če ga nastavite. Nova namestitev ključ prevzame ob naslednjem zagonu po obnovitvi. Kartice »Varnostna kopija ključa« ni več.',
