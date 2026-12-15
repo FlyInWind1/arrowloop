@@ -81,7 +81,7 @@
   <releases>
     <release version="3.3.6" date="2026-12-15">
       <description>
-        <p>Every empty card shows a picture of what is missing, and the welcome page and the pairing steps have new pictures in the same style. A running job's arrow glides toward the side its files go to, and in a job's window the direction grows out of the switch toward each side. The learning rings of the anomalies sit on a disc, and nothing turns or glides at Off.</p>
+        <p>Every empty card shows a picture of what is missing, in the Android app too, and the welcome page and the pairing steps have new pictures in the same style. A running job's arrow glides toward the side its files go to, and in a job's window the direction grows out of the switch toward each side. The learning rings of the anomalies sit on a disc, and nothing turns or glides at Off. The storage, channel and VPN pickers open without a search field, and a picked product's logo and name stand above its form. When another of your instances is the group's relay, the relay card names it and leaves out ParleyPort's daily limit.</p>
       </description>
       <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.3.6</url>
     </release>
