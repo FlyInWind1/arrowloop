@@ -388,9 +388,10 @@ export function JobSides({
 }
 
 /**
- * One job's settings besides its sides: its name and when it runs, which with
- * the sides is all a new job needs, and under "Advanced" every other setting
- * it carries. "Advanced" opens in place, the one exception to GlimStone's rule
+ * One job's settings besides its sides: its name, where it stands in the list
+ * and when it runs, which with the sides is all a new job needs, and under
+ * "Advanced" every other setting it carries, what it takes first. "Advanced"
+ * opens in place, the one exception to GlimStone's rule
  * 26 the job window makes, so a new job stays short. It is closed for a new
  * job and open for one that is edited.
  */
@@ -445,6 +446,23 @@ export function JobForm({
         <FieldRow label={t('edit.name')} width="w-72 max-sm:grow">
           <Text value={job.name ?? ''} onChange={(v) => patch({ name: v })} label={t('edit.name')} />
         </FieldRow>
+        <SettingRow label={t('edit.group')} hint={t('edit.groupHint')}>
+          <span className="grid w-72 max-w-full">
+            <Choice
+              value={job.group ?? ''}
+              onChange={(v) => (v === NEW_GROUP ? setMaking({ id: newGroupId(), name: '' }) : patch({ group: v || undefined }))}
+              label={t('edit.group')}
+              options={[
+                { value: '', label: t('edit.groupNone') },
+                ...groups.map((g) => ({ value: g.id, label: g.name })),
+                ...(onAddGroup ? [{ value: NEW_GROUP, label: t('groups.add') }] : []),
+              ]}
+            />
+          </span>
+        </SettingRow>
+        <SettingRow label={t('edit.color')} hint={t('edit.colorHint')}>
+          <HueChoice value={job.color} onChange={(color) => patch({ color })} label={t('edit.color')} text={hues} />
+        </SettingRow>
         <SettingRow label={t('edit.when')}>
           <span data-new="schedule-hs" className="flex max-w-full">
             <ScheduleKinds editor={schedule} />
@@ -457,15 +475,24 @@ export function JobForm({
         <Collapsible label={t('edit.advanced')} defaultOpen={!added}>
           <div className="flex flex-col gap-4 pt-2">
             <Staggered>
-              {/* Another instance has VPNs of its own or none, and keeps the
-                  choice as its owner made it. */}
-              {!host.name && (
-                <VpnChoice
-                  value={typeof job.vpn === 'string' ? job.vpn : ''}
-                  network={overNetwork(job.left ?? '', remotes) || overNetwork(job.right ?? '', remotes)}
-                  onChange={(vpn) => patch({ vpn: vpn || undefined })}
-                />
-              )}
+              <SubCard title={t('edit.whatToSync')}>
+                <SettingRow label={t('edit.emptyDirs')}>
+                  <Toggle checked={!!job.emptyDirs} onChange={(v) => patch({ emptyDirs: v })} label={t('edit.emptyDirs')} hideLabel />
+                </SettingRow>
+                <Field label={t('edit.inclusions')} hint={t('edit.includeSetsHint')} plain>
+                  <SharedListField label={t('edit.inclusions')} job={job} way="include" lists={lists} onLists={setLists} onChange={patch} />
+                  {takesNothing(job, emptySets) && <p className="text-subline text-statusWarn">{t('edit.includesNothing')}</p>}
+                </Field>
+                <Field label={t('edit.ownInclude')} hint={t('edit.includeHint')}>
+                  <Lines value={job.include ?? []} onChange={(v) => patch({ include: v })} placeholder={'*.tar.gz\nsrc/**'} />
+                </Field>
+                <Field label={t('edit.exclude')} hint={t('edit.excludeSetsHint')} plain>
+                  <SharedListField label={t('edit.exclude')} job={job} way="exclude" lists={lists} onLists={setLists} onChange={patch} />
+                </Field>
+                <Field label={t('edit.ownExclude')} hint={t('edit.excludeHint')}>
+                  <Lines value={job.exclude ?? []} onChange={(v) => patch({ exclude: v })} placeholder={'*.tmp\n**/node_modules/**'} />
+                </Field>
+              </SubCard>
 
               <SubCard title={t('edit.schedule')}>
                 {/* Zero is written as 0s, since an empty quiet period would take
@@ -502,26 +529,6 @@ export function JobForm({
                     </span>
                   </SettingRow>
                 </div>
-              </SubCard>
-
-              <SubCard title={t('edit.cardList')}>
-                <SettingRow label={t('edit.group')} hint={t('edit.groupHint')}>
-                  <span className="grid w-72 max-w-full">
-                    <Choice
-                      value={job.group ?? ''}
-                      onChange={(v) => (v === NEW_GROUP ? setMaking({ id: newGroupId(), name: '' }) : patch({ group: v || undefined }))}
-                      label={t('edit.group')}
-                      options={[
-                        { value: '', label: t('edit.groupNone') },
-                        ...groups.map((g) => ({ value: g.id, label: g.name })),
-                        ...(onAddGroup ? [{ value: NEW_GROUP, label: t('groups.add') }] : []),
-                      ]}
-                    />
-                  </span>
-                </SettingRow>
-                <SettingRow label={t('edit.color')} hint={t('edit.colorHint')}>
-                  <HueChoice value={job.color} onChange={(color) => patch({ color })} label={t('edit.color')} text={hues} />
-                </SettingRow>
               </SubCard>
 
               <SubCard title={t('settings.transfer')}>
@@ -591,9 +598,6 @@ export function JobForm({
                     </SettingRow>
                   </div>
                 )}
-                <SettingRow label={t('edit.emptyDirs')}>
-                  <Toggle checked={!!job.emptyDirs} onChange={(v) => patch({ emptyDirs: v })} label={t('edit.emptyDirs')} hideLabel />
-                </SettingRow>
                 <SettingRow label={t('edit.metadata')} hint={t('edit.metadataHint')}>
                   <Toggle checked={!!job.metadata} onChange={(v) => patch({ metadata: v })} label={t('edit.metadata')} hideLabel />
                 </SettingRow>
@@ -640,24 +644,15 @@ export function JobForm({
                 )}
               </SubCard>
 
-              <SubCard title={t('edit.inclusions')}>
-                <Field label={t('edit.excludeSets')} hint={t('edit.includeSetsHint')} plain>
-                  <SharedListField label={t('edit.inclusions')} job={job} way="include" lists={lists} onLists={setLists} onChange={patch} />
-                  {takesNothing(job, emptySets) && <p className="text-subline text-statusWarn">{t('edit.includesNothing')}</p>}
-                </Field>
-                <Field label={t('edit.ownInclude')} hint={t('edit.includeHint')}>
-                  <Lines value={job.include ?? []} onChange={(v) => patch({ include: v })} placeholder={'*.tar.gz\nsrc/**'} />
-                </Field>
-              </SubCard>
-
-              <SubCard title={t('edit.exclude')}>
-                <Field label={t('edit.excludeSets')} hint={t('edit.excludeSetsHint')} plain>
-                  <SharedListField label={t('edit.exclude')} job={job} way="exclude" lists={lists} onLists={setLists} onChange={patch} />
-                </Field>
-                <Field label={t('edit.ownExclude')} hint={t('edit.excludeHint')}>
-                  <Lines value={job.exclude ?? []} onChange={(v) => patch({ exclude: v })} placeholder={'*.tmp\n**/node_modules/**'} />
-                </Field>
-              </SubCard>
+              {/* Another instance has VPNs of its own or none, and keeps the
+                  choice as its owner made it. */}
+              {!host.name && (
+                <VpnChoice
+                  value={typeof job.vpn === 'string' ? job.vpn : ''}
+                  network={overNetwork(job.left ?? '', remotes) || overNetwork(job.right ?? '', remotes)}
+                  onChange={(vpn) => patch({ vpn: vpn || undefined })}
+                />
+              )}
 
               {/* The state database and the commands stay as the other instance
                   has them, so a job there shows neither. */}

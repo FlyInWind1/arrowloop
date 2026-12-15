@@ -38,21 +38,51 @@ test("an engine that sends no values for a new job leaves it empty", () => {
 const SRC = dirname(fileURLToPath(import.meta.url));
 const form = readFileSync(join(SRC, "screens", "JobEdit.tsx"), "utf8");
 
-test("the short form shows the two sides and the direction first, then the name and the schedule, before Advanced", () => {
-  const at = (marker: string) => {
-    const i = form.indexOf(marker);
-    assert.ok(i >= 0, marker);
-    return i;
-  };
-  const order = [
+/** Where a marker stands in the job screen's source, failing when it is not there. */
+const at = (marker: string, from = 0) => {
+  const i = form.indexOf(marker, from);
+  assert.ok(i >= 0, marker);
+  return i;
+};
+const ascending = (order: number[]) => assert.deepEqual(order, [...order].sort((a, b) => a - b));
+
+test("the short form shows the two sides and the direction first, then the job card, before Advanced", () => {
+  ascending([
     at("onChange={(left) => setSide({ left })}"),
     at("<WayButton"),
     at("onChange={(right) => setSide({ right })}"),
-    at('label={t("edit.name")}'),
-    at('label={t("edit.when")}'),
+    at('<Section title={t("phone.job")}'),
     at('<Disclosure label={t("edit.advanced")}'),
-  ];
-  assert.deepEqual(order, [...order].sort((a, b) => a - b));
+  ]);
+});
+
+test("the job card holds the name, the group, the colour and the schedule in that order", () => {
+  const card = at('<Section title={t("phone.job")}');
+  const end = at("</Section>", card);
+  ascending([card, at('label={t("edit.name")}', card), at('label={t("edit.group")}', card), at("<HueRow", card), at('label={t("edit.when")}', card), end]);
+});
+
+test("Advanced starts with what is synced, then the sync, the connection, the brakes and the usual run", () => {
+  const advanced = at('<Disclosure label={t("edit.advanced")}');
+  ascending([
+    advanced,
+    at('<Section title={t("edit.whatToSync")}', advanced),
+    at('<Section title={t("edit.cardSync")}', advanced),
+    at("<ConnectionSection", advanced),
+    at('<Section title={t("job.brakes")}', advanced),
+    at("<UsualSection", advanced),
+  ]);
+});
+
+test("what is synced holds the empty folders, then the inclusions, then the exclusions", () => {
+  const card = at('<Section title={t("edit.whatToSync")}');
+  const end = at("</Section>", card);
+  ascending([card, at('label={t("edit.emptyDirs")}', card), at('way="include"', card), at('way="exclude"', card), end]);
+  assert.equal(form.split('label={t("edit.emptyDirs")}').length, 2);
+});
+
+test("the list's group and colour have no card of their own", () => {
+  assert.doesNotMatch(form, /edit\.cardList/);
 });
 
 test("Advanced starts shut for a new job and open for a saved one", () => {

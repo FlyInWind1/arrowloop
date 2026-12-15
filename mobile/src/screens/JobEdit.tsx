@@ -409,6 +409,21 @@ export function JobEdit() {
             error={reason("name")}
           />
         </View>
+        <AxisLabel hint={t("edit.groupHint")}>{t("edit.group")}</AxisLabel>
+        <Dropdown
+          wide
+          label={t("edit.group")}
+          value={job.group ?? ""}
+          options={[
+            { value: "", label: t("edit.groupNone") },
+            ...groups.map((g) => ({ value: g.id, label: g.name })),
+            { value: NEW_GROUP, label: t("groups.add") },
+          ]}
+          onChange={(group) => (group === NEW_GROUP ? setMaking({ id: newGroupId(), name: "" }) : set({ group: group || undefined }, true))}
+        />
+        <AxisLabel hint={t("edit.colorHint")}>{t("edit.color")}</AxisLabel>
+        {/* Written after a pause, since the picker hands over every colour it passes. */}
+        <HueRow value={job.color} onChange={(color) => set({ color })} />
         <View ref={scheduleRef} collapsable={false} style={styles.stack}>
           <Schedule
             label={t("edit.when")}
@@ -424,11 +439,36 @@ export function JobEdit() {
       {/* The one place on the phone where a section opens in place, agreed for
           this screen: a new job needs only what is above it. */}
       <Disclosure label={t("edit.advanced")} open={advanced} onToggle={setAdvanced}>
-        <ConnectionSection
-          value={typeof job.vpn === "string" ? job.vpn : ""}
-          network={acrossNetwork(job.left, remotes) || acrossNetwork(job.right, remotes)}
-          onChange={(vpn) => set({ vpn: vpn || undefined }, true)}
-        />
+        <Section title={t("edit.whatToSync")} hue={1}>
+          <Toggle
+            label={t("edit.emptyDirs")}
+            value={Boolean(job.emptyDirs)}
+            onChange={(emptyDirs) => set({ emptyDirs }, true)}
+          />
+          <AxisLabel hint={t("edit.includeSetsHint")}>{t("edit.inclusions")}</AxisLabel>
+          <SharedListPicker job={job} lists={lists} jobs={jobs} way="include" set={set} onLists={reloadSettings} onManage={manageLists} />
+          {takesNothing(job, emptySets) ? <TakesNothing /> : null}
+          <LinesField
+            label={t("edit.ownInclude")}
+            hint={t("edit.includeHint")}
+            value={job.include ?? []}
+            onChange={(list) => set({ include: list })}
+            placeholder={"*.jpg\nDCIM/**"}
+          />
+          {/* A shared list adds its patterns to the job's own. */}
+          <AxisLabel hint={t("edit.excludeSetsHint")}>{t("edit.exclude")}</AxisLabel>
+          <SharedListPicker job={job} lists={lists} jobs={jobs} way="exclude" set={set} onLists={reloadSettings} onManage={manageLists} />
+          <View ref={excludeRef} collapsable={false}>
+            <LinesField
+              label={t("edit.ownExclude")}
+              hint={t("edit.excludeHint")}
+              value={job.exclude ?? []}
+              onChange={(list) => set({ exclude: list })}
+              placeholder={"*.tmp\n.thumbnails/"}
+              error={reason("exclude")}
+            />
+          </View>
+        </Section>
 
         {/* How the two sides are brought together, starting with how long a
             changed file rests first, the part of the schedule the short form
@@ -514,11 +554,6 @@ export function JobEdit() {
             />
           </View>
           <Toggle
-            label={t("edit.emptyDirs")}
-            value={Boolean(job.emptyDirs)}
-            onChange={(emptyDirs) => set({ emptyDirs }, true)}
-          />
-          <Toggle
             label={t("edit.metadata")}
             hint={t("edit.metadataHint")}
             value={Boolean(job.metadata)}
@@ -565,52 +600,11 @@ export function JobEdit() {
           ) : null}
         </Section>
 
-        <Section title={t("edit.cardList")} hue={1}>
-          <AxisLabel hint={t("edit.groupHint")}>{t("edit.group")}</AxisLabel>
-          <Dropdown
-            wide
-            label={t("edit.group")}
-            value={job.group ?? ""}
-            options={[
-              { value: "", label: t("edit.groupNone") },
-              ...groups.map((g) => ({ value: g.id, label: g.name })),
-              { value: NEW_GROUP, label: t("groups.add") },
-            ]}
-            onChange={(group) => (group === NEW_GROUP ? setMaking({ id: newGroupId(), name: "" }) : set({ group: group || undefined }, true))}
-          />
-          <AxisLabel hint={t("edit.colorHint")}>{t("edit.color")}</AxisLabel>
-          {/* Written after a pause, since the picker hands over every colour it passes. */}
-          <HueRow value={job.color} onChange={(color) => set({ color })} />
-        </Section>
-
-        <Section title={t("edit.inclusions")} hue={3}>
-          <AxisLabel hint={t("edit.includeSetsHint")}>{t("edit.excludeSets")}</AxisLabel>
-          <SharedListPicker job={job} lists={lists} jobs={jobs} way="include" set={set} onLists={reloadSettings} onManage={manageLists} />
-          {takesNothing(job, emptySets) ? <TakesNothing /> : null}
-          <LinesField
-            label={t("edit.ownInclude")}
-            hint={t("edit.includeHint")}
-            value={job.include ?? []}
-            onChange={(list) => set({ include: list })}
-            placeholder={"*.jpg\nDCIM/**"}
-          />
-        </Section>
-
-        {/* A shared list adds its patterns to the job's own. */}
-        <Section title={t("edit.exclude")} hue={3}>
-          <AxisLabel hint={t("edit.excludeSetsHint")}>{t("edit.excludeSets")}</AxisLabel>
-          <SharedListPicker job={job} lists={lists} jobs={jobs} way="exclude" set={set} onLists={reloadSettings} onManage={manageLists} />
-          <View ref={excludeRef} collapsable={false}>
-            <LinesField
-              label={t("edit.ownExclude")}
-              hint={t("edit.excludeHint")}
-              value={job.exclude ?? []}
-              onChange={(list) => set({ exclude: list })}
-              placeholder={"*.tmp\n.thumbnails/"}
-              error={reason("exclude")}
-            />
-          </View>
-        </Section>
+        <ConnectionSection
+          value={typeof job.vpn === "string" ? job.vpn : ""}
+          network={acrossNetwork(job.left, remotes) || acrossNetwork(job.right, remotes)}
+          onChange={(vpn) => set({ vpn: vpn || undefined }, true)}
+        />
 
         {/* The brakes hold a run whether or not the anomaly notes are on, so
             they are the job's own setting rather than the Anomalies screen's. */}

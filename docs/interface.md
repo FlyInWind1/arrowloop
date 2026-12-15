@@ -189,9 +189,11 @@ the end of its row with its name at the start, and in a narrow window it moves
 under the name. The include and exclude lists keep their names above them.
 
 A new job asks for four things: the left side, the right side, the direction
-and the schedule. Its name fills in from the folder picked and can be changed at
-the top. Every other setting waits under **Advanced**, closed for a new job and
-open when a job is edited, and starts from the engine's own values. Each job
+and the schedule. Its name fills in from the folder picked and can be changed
+next to the group and the colour the job shows in the list. Every other setting
+waits under **Advanced**, closed for a new job and open when a job is edited,
+and starts from the engine's own values. Advanced opens with what the job
+syncs: empty folders, then what it includes and what it leaves out. Each job
 keeps all of its values, so changing one job never changes another.
 
 It writes the same configuration file a person can still open in an editor,

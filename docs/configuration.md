@@ -598,8 +598,8 @@ says how many of its jobs last ran well, and shows a failure in its colour.
 one works in light and dark and in every colour mode. A colour mixed in the
 picker beside them is written as `#rrggbb` and stays the same in every mode.
 A job can have one of
-its own under **In the list** in the job window, and a job without one takes
-its group's. A group has no schedule of its own: give the first job one and
+its own, set beside its name and group in the job window, and a job without
+one takes its group's. A group has no schedule of its own: give the first job one and
 start the others with [Then start](#one-job-after-another).
 
 ## A job never overlaps itself
