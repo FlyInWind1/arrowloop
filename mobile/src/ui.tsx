@@ -5,7 +5,6 @@ import {
   Animated,
   Easing,
   FlatList,
-  I18nManager,
   Keyboard,
   Modal,
   Pressable,
@@ -1790,10 +1789,9 @@ export function Disclosure({
         style={[styles.disclosure, corners.control]}
       >
         <Text style={[styles.disclosureText, { color: p.text }]}>{label}</Text>
-        {/* IconBack points left: turned it points down when open and ahead,
-            the way the reading goes, when shut. */}
-        <View style={{ transform: [{ rotate: open ? "-90deg" : I18nManager.isRTL ? "0deg" : "180deg" }] }}>
-          <Glyph name="IconBack" color={p.textSub} size={14} />
+        {/* Down while shut and up while open, the way the web's fold turns. */}
+        <View style={{ transform: [{ rotate: open ? "180deg" : "0deg" }] }}>
+          <Glyph name="IconExpand" color={p.textSub} size={14} />
         </View>
       </Press>
       {open ? children : null}
