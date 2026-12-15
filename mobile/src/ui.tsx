@@ -60,6 +60,7 @@ import { revealScroll } from "./reveal";
 import { useFrame } from "./frame";
 import { accentLight, selectionOf, type Selection } from "./selection";
 import { buttonBox } from "./buttonShape";
+import { segmentFace } from "./segmentFace";
 import { NESTED_EMPTY } from "./emptyState";
 
 // GlimStone's controls for React Native, with the design language's shapes
@@ -1542,16 +1543,16 @@ export function Choice<T extends string>({
   /**
    * `hint` puts an (i) in its segment that explains that one option. `mark`
    * is drawn in place of the label, which is then only read out. `glyph`
-   * names a glyph that stands beside the label or for it, as the label
-   * setting says, like a button's. A `disabled` option is dimmed and cannot
-   * be chosen; the screen says why.
+   * names a glyph, or draws one of the screen's own, that stands beside the
+   * label or for it, as the label setting says, like a button's. A
+   * `disabled` option is dimmed and cannot be chosen; the screen says why.
    */
   options: {
     value: T;
     label: string;
     hint?: string;
     mark?: (ink: string) => ReactNode;
-    glyph?: string;
+    glyph?: string | ((ink: string) => ReactNode);
     disabled?: boolean;
   }[];
   value: T;
@@ -1616,7 +1617,7 @@ function Segment({
   byContent,
   onPress,
 }: {
-  option: { label: string; hint?: string; mark?: (ink: string) => ReactNode; glyph?: string; disabled?: boolean };
+  option: { label: string; hint?: string; mark?: (ink: string) => ReactNode; glyph?: string | ((ink: string) => ReactNode); disabled?: boolean };
   on: boolean;
   chosen: Selection;
   share?: DimensionValue;
@@ -1626,8 +1627,10 @@ function Segment({
   const { p, corners, labels, scheme } = useTheme();
   const press = usePress();
   const ink = on ? chosen.ink : p.textSub;
-  const glyph = option.glyph && labels !== "text" ? <Glyph name={option.glyph} color={on ? chosen.glyph : ink} /> : null;
-  const word = !option.mark && (!glyph || labels !== "glyph");
+  const face = segmentFace(option, labels);
+  const glyphInk = on ? chosen.glyph : ink;
+  const glyph = !face.glyph ? null : typeof option.glyph === "string" ? <Glyph name={option.glyph} color={glyphInk} /> : option.glyph?.(glyphInk);
+  const word = face.word;
   return (
     <AnimatedPressable
       onPress={onPress}

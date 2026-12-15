@@ -1219,7 +1219,7 @@ function RelayCard({
         options={MODES.map((m) => ({
           value: m,
           label: words[m],
-          mark: (ink: string) => <RouteMark mode={m} ink={ink} />,
+          glyph: (ink: string) => <RouteMark mode={m} ink={ink} />,
         }))}
         value={mode}
         onChange={pick}
