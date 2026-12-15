@@ -6,7 +6,7 @@ import { DupesPanel } from '../components/DupesPanel'
 import { FailureText } from '../components/FailureText'
 import { FindingCard } from '../components/FindingCard'
 import { IconAction } from '../components/IconAction'
-import { IconBack, IconPreview, IconSync } from '../components/glyphs'
+import { IconBack, IconPreview } from '../components/glyphs'
 import { BrakesCard } from '../components/JobBrakes'
 import { JobEditor, RemoveJobDialog, useConfigErrors } from '../components/JobEditor'
 import { JobProgress } from '../components/JobProgress'
@@ -84,7 +84,7 @@ export function JobPage({ name }: { name: string }) {
   if (!job) {
     return (
       <Card title={name} hueIndex={0}>
-        {live.jobs.length === 0 || renamed === name ? <Empty>{t('history.working')}</Empty> : <Empty glyph={<IconSync />}>{t('job.missing')}</Empty>}
+        {live.jobs.length === 0 || renamed === name ? <Empty>{t('history.working')}</Empty> : <Empty art="jobs">{t('job.missing')}</Empty>}
       </Card>
     )
   }
@@ -416,7 +416,7 @@ function RunsCard({ job, event, speed }: { job: Job; event?: RunEvent; speed?: n
       {runs === null ? (
         <Empty>{t('history.working')}</Empty>
       ) : runs.length === 0 ? (
-        <Empty glyph={<IconSync />}>{t('jobs.historyEmpty')}</Empty>
+        <Empty art="history">{t('jobs.historyEmpty')}</Empty>
       ) : (
         <div
           ref={(el) => {
@@ -525,7 +525,7 @@ function FilesCard({ job }: { job: Job }) {
           ) : !touches ? (
             <Empty>{t('jobs.historyLoading')}</Empty>
           ) : touches.length === 0 ? (
-            <Empty glyph={<IconSync />}>{query ? t('jobs.historyNoMatch', { q: query }) : t('jobs.historyEmpty')}</Empty>
+            <Empty art="history">{query ? t('jobs.historyNoMatch', { q: query }) : t('jobs.historyEmpty')}</Empty>
           ) : (
             // Loads more near the bottom; 40px rather than the exact end, which a
             // trackpad stops a pixel or two short of.

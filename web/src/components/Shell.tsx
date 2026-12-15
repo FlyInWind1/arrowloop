@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 
 import { useStagger } from '../lib/animate'
 import { subscribeRainbow } from '../lib/appearance'
+import { EmptyPicture, type EmptyKind } from './emptyArt'
 
 // The app's own small layout pieces. The controls themselves are GlimStone's,
 // copied unedited into lib/glimstone/.
@@ -68,10 +69,15 @@ export function StateLine({ on, children }: { on: boolean; children: ReactNode }
 
 /**
  * What a list or card shows while it holds nothing, as GlimStone's empty state
- * with the glyph of the page it is on and a title, so every empty card looks
- * alike. The way out sits in the page's action bar. A wait passes no glyph,
+ * with a picture of what is missing and a title, so every empty card looks
+ * alike. The way out sits in the page's action bar. A wait passes neither,
  * since nothing is known to be missing yet.
  */
-export function Empty({ children, glyph }: { children: string; glyph?: ReactNode }) {
-  return <EmptyState nested glyph={glyph} title={children} />
+export function Empty({ children, art }: { children: string; art?: EmptyKind }) {
+  const picture = art && (
+    <span className="glim-empty-art">
+      <EmptyPicture kind={art} />
+    </span>
+  )
+  return <EmptyState nested glyph={picture} title={children} />
 }

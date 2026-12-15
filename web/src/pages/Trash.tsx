@@ -208,7 +208,7 @@ export function Trash({
       {sides === null || (totals.entries === 0 && shown.every((s) => !s.error && !s.unchecked)) ? (
         <div data-new="trash-bin">
           <Card title={t('nav.trash')} hueIndex={0} hint={t('trash.hint')}>
-            <Empty glyph={sides === null ? undefined : <IconTrash />}>{sides === null ? t('history.working') : job ? t('trash.nothingInJob') : t('trash.nothing')}</Empty>
+            <Empty art={sides === null ? undefined : 'trash'}>{sides === null ? t('history.working') : job ? t('trash.nothingInJob') : t('trash.nothing')}</Empty>
           </Card>
         </div>
       ) : (
@@ -240,7 +240,7 @@ export function Trash({
             <ListSearch value={query} onChange={setQuery} placeholder={t('history.pathHint')} area={area} />
             {groups.length === 0 && (
               <Card hueIndex={1}>
-                <Empty glyph={<IconTrash />}>{searching ? t('jobs.historyNoMatch', { q: query.trim() }) : t('list.noneShown')}</Empty>
+                <Empty art="trash">{searching ? t('jobs.historyNoMatch', { q: query.trim() }) : t('list.noneShown')}</Empty>
               </Card>
             )}
             {groups.map((group, i) => (

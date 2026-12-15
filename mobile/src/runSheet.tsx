@@ -181,7 +181,7 @@ export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; job
         );
       })}
       {/* A run that has only just started has touched nothing yet, which its badge says already. */}
-      {entries?.every(runLine) && !run?.Running ? <Empty nested glyph="IconHistory" title={t("phone.runEmpty")} /> : null}
+      {entries?.every(runLine) && !run?.Running ? <Empty nested art="history" title={t("phone.runEmpty")} /> : null}
     </Sheet>
   );
 }

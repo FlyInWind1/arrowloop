@@ -688,11 +688,11 @@ export function Jobs() {
             ListEmptyComponent={
               listed ? (
                 <ListPiece>
-                  <Empty nested glyph="IconSync" title={t("jobs.none")} />
+                  <Empty nested art="jobs" title={t("jobs.none")} />
                 </ListPiece>
               ) : jobs.length > 0 && narrowed ? (
                 <Card>
-                  <Empty nested glyph="IconSync" title={t("list.noneShown")} />
+                  <Empty nested art="jobs" title={t("list.noneShown")} />
                   <View style={styles.clear}>
                     <Button
                       label={t("list.showAll")}
@@ -703,7 +703,7 @@ export function Jobs() {
                   </View>
                 </Card>
               ) : (
-                <Empty glyph="IconSync" title={t("jobs.none")} />
+                <Empty art="jobs" title={t("jobs.none")} />
               )
             }
             ListFooterComponent={

@@ -481,6 +481,7 @@ function RunLog({ mode, onMode }: { mode: Mode; onMode: (next: Mode) => void }) 
             <Empty
               nested
               glyph="IconHistory"
+              art={runs === null ? undefined : "history"}
               title={runs === null ? t("history.loading") : runs.length === 0 ? t("history.empty") : t("history.noMatch")}
               detail={error || undefined}
             />
@@ -642,6 +643,7 @@ function FindingLog({ mode, onMode }: { mode: Mode; onMode: (next: Mode) => void
             <Empty
               nested
               glyph="IconAnomalies"
+              art={closed === null ? undefined : "anomalies"}
               title={closed === null ? t("history.working") : narrowing.length > 0 ? t("list.noneShown") : t("anomaly.noneClosed")}
               detail={error || undefined}
             />

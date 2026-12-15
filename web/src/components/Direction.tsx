@@ -23,17 +23,55 @@ export function DirectionGlyph({
 }: {
   direction: Direction
   size?: number
-  /** While the job runs, the arrows travel the way the files go (`.al-flow` in index.css). */
+  /** While the job runs, its arrows move toward the side the files go to. */
   flowing?: boolean
 }) {
+  if (flowing) return <FlowArrows direction={direction} size={size} />
   // Where the two sides are set larger, the arrow between them grows too.
-  const box = {
-    ...(size ? { width: size, height: size } : {}),
-    ...(flowing ? { className: 'al-flow shrink-0', 'data-way': direction } : {}),
-  }
+  const box = size ? { width: size, height: size } : {}
   if (direction === 'leftToRight') return <IconToRight {...box} />
   if (direction === 'rightToLeft') return <IconToLeft {...box} />
   return <IconBothWays {...box} />
+}
+
+/** The app's direction arrow (IconToRight's drawing), pointing up in a 14 by 14 box. */
+const ARROW =
+  'M6.64645 0.146447c0.19526 -0.1952625 0.51184 -0.1952625 0.7071 0L10.8536 3.64645c0.143 0.143 0.1857 0.35805 0.1083 0.54489 -0.0774 0.18684 -0.2597 0.30866 -0.4619 0.30866H8V13c0 0.5523 -0.44772 1 -1 1 -0.55229 0 -1 -0.4477 -1 -1V4.5H3.5c-0.20223 0 -0.38455 -0.12182 -0.46194 -0.30866 -0.07739 -0.18684 -0.03461 -0.40189 0.10839 -0.54489l3.5 -3.500003Z'
+
+/** One lane of a running job, drawn pointing right in a 20 by 10 band and
+ *  mirrored for a lane toward the left. Its arrow glides toward the side the
+ *  files go to (`.al-flow` in index.css). */
+function Lane({ toward }: { toward: 'left' | 'right' }) {
+  return (
+    <g data-lane={toward} transform={toward === 'left' ? 'translate(20 0) scale(-1 1)' : undefined}>
+      <g className="al-flow">
+        <path className="glim-art-fill-accent" fillRule="evenodd" d={ARROW} transform="translate(3 -2) rotate(90 7 7)" />
+      </g>
+    </g>
+  )
+}
+
+/** A running job's direction as arrows that show where the files go: one
+ *  lane toward that side, or one each way, the right above the left, for a
+ *  job that syncs both ways. At rest the arrows stand still and still point the way. */
+function FlowArrows({ direction, size = 20 }: { direction: Direction; size?: number }) {
+  const lane = (toward: 'left' | 'right', y: number, scale: number) => (
+    <g transform={`translate(${10 - 10 * scale} ${y}) scale(${scale})`}>
+      <Lane toward={toward} />
+    </g>
+  )
+  return (
+    <svg viewBox="0 0 20 20" width={size} height={size} aria-hidden="true" className="glim-art shrink-0">
+      {direction === 'both' ? (
+        <>
+          {lane('right', 1.5, 0.75)}
+          {lane('left', 11, 0.75)}
+        </>
+      ) : (
+        lane(direction === 'leftToRight' ? 'right' : 'left', 5, 1)
+      )}
+    </svg>
+  )
 }
 
 /** The direction of a job as it appears between the two sides in a list. */

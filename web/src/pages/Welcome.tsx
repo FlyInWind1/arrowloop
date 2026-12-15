@@ -11,9 +11,8 @@ import { FIRST_STEPS, foundLine, stepStates, type FirstStep, type Found, type St
 import { Button } from '../lib/glimstone/Button'
 import { useT, type TranslationKey } from '../lib/i18n'
 import { Link, navigate } from '../lib/router'
-import { useSceneStops } from '../lib/sceneStops'
 import { openSetting } from './settings/SettingsSearch'
-import { SCENE_STOPS, ScenePointer, StepPicture } from './welcomeArt'
+import { StepPicture } from './welcomeArt'
 
 const STEP: Record<FirstStep, { title: TranslationKey; sub: TranslationKey; to?: string }> = {
   target: { title: 'welcome.target', sub: 'welcome.targetSub', to: '/targets' },
@@ -38,7 +37,7 @@ function StepMark({ n, state }: { n: number; state: StepState }) {
       aria-hidden
       data-state={state}
       style={{ '--step': n - 1 } as CSSProperties}
-      className={`al-step-mark glim-num relative grid h-7 w-7 flex-none place-items-center rounded-[var(--radius-pill)] bg-accent text-subline font-semibold text-accentContrast [&_svg]:h-3.5 [&_svg]:w-3.5${fresh ? ' al-step-fresh' : ''}`}
+      className={`al-step-mark glim-num relative grid h-7 w-7 flex-none place-items-center rounded-full bg-accent text-subline font-semibold text-accentContrast [&_svg]:h-3.5 [&_svg]:w-3.5${fresh ? ' al-step-fresh' : ''}`}
     >
       <span className="al-step-ring" />
       <span className="al-step-face al-step-number">{n}</span>
@@ -79,7 +78,6 @@ export function Welcome({ fresh }: { fresh: boolean | null }) {
   const { found, hasTarget } = useFound()
   const states = stepStates(hasTarget)
   const line = foundLine(found, t)
-  const { grid, stops } = useSceneStops(SCENE_STOPS)
 
   useEffect(() => {
     if (fresh === false) navigate('/jobs', { replace: true })
@@ -99,53 +97,49 @@ export function Welcome({ fresh }: { fresh: boolean | null }) {
           <span>{line}</span>
         </p>
       )}
-      {/* The pictures play one scene, and one pointer walks through all three cards. */}
-      <div ref={grid} className="relative w-full">
-        <ol className="grid w-full gap-4 text-start md:grid-cols-3">
-          {FIRST_STEPS.map((step, i) => {
-            const { title, sub, to } = STEP[step]
-            const state = states[step]
-            const name = (
-              <>
-                {t(title)}
-                {state === 'done' && <span className="sr-only">{` (${t('welcome.done')})`}</span>}
-              </>
-            )
-            return (
-              <li
-                key={step}
-                data-step={step}
-                data-state={state}
-                aria-current={state === 'next' ? 'step' : undefined}
-                style={hueVars(i) as CSSProperties}
-                className="glim-card glim-hue relative flex flex-col gap-3 p-[18px]"
-              >
-                <div className="flex gap-3">
-                  <StepMark n={i + 1} state={state} />
-                  <div className="flex min-w-0 flex-col gap-0.5">
-                    {/* The link's box covers the whole card, so the picture and the line under the title lead there too. */}
-                    {to && state !== 'done' ? (
-                      <Link
-                        to={to}
-                        className="text-body font-semibold text-stone-text hover:underline after:absolute after:inset-0 after:rounded-card"
-                      >
-                        {name}
-                      </Link>
-                    ) : (
-                      <span className="text-body font-semibold text-stone-text">{name}</span>
-                    )}
-                    <span className="text-subline text-stone-textMuted">{t(sub)}</span>
-                  </div>
+      <ol className="grid w-full gap-4 text-start md:grid-cols-3">
+        {FIRST_STEPS.map((step, i) => {
+          const { title, sub, to } = STEP[step]
+          const state = states[step]
+          const name = (
+            <>
+              {t(title)}
+              {state === 'done' && <span className="sr-only">{` (${t('welcome.done')})`}</span>}
+            </>
+          )
+          return (
+            <li
+              key={step}
+              data-step={step}
+              data-state={state}
+              aria-current={state === 'next' ? 'step' : undefined}
+              style={hueVars(i) as CSSProperties}
+              className="glim-card glim-hue relative flex flex-col gap-3 p-[18px]"
+            >
+              <div className="flex gap-3">
+                <StepMark n={i + 1} state={state} />
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  {/* The link's box covers the whole card, so the picture and the line under the title lead there too. */}
+                  {to && state !== 'done' ? (
+                    <Link
+                      to={to}
+                      className="text-body font-semibold text-stone-text hover:underline after:absolute after:inset-0 after:rounded-card"
+                    >
+                      {name}
+                    </Link>
+                  ) : (
+                    <span className="text-body font-semibold text-stone-text">{name}</span>
+                  )}
+                  <span className="text-subline text-stone-textMuted">{t(sub)}</span>
                 </div>
-                <div data-step-frame className="al-scene-frame mx-auto mt-auto max-w-[280px]">
-                  <StepPicture step={(i + 1) as 1 | 2 | 3} t={t} />
-                </div>
-              </li>
-            )
-          })}
-        </ol>
-        <ScenePointer style={stops} />
-      </div>
+              </div>
+              <div className="mx-auto mt-auto w-full max-w-[280px]">
+                <StepPicture step={(i + 1) as 1 | 2 | 3} />
+              </div>
+            </li>
+          )
+        })}
+      </ol>
       <div className="flex flex-wrap justify-center gap-3">
         <Button
           label={t('welcome.restore')}

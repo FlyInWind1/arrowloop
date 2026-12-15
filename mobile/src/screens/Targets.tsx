@@ -59,7 +59,7 @@ export function Targets() {
       <Page fab spread>
       <SettingsBack />
       {!rows ? <Empty title={t("history.working")} detail={error || undefined} /> : null}
-      {rows?.length === 0 ? <Empty glyph="IconTabStorage" title={t("phone.targetsNone")} /> : null}
+      {rows?.length === 0 ? <Empty art="cloud" title={t("phone.targetsNone")} /> : null}
       {(rows ?? []).map(({ remote }, index) => (
         <TargetCard
           key={remote.name}

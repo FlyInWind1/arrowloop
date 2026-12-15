@@ -179,7 +179,7 @@ export function JobLive({
       </Section>
 
       <Section title={t("jobs.history")}>
-        {runs.length === 0 ? <Empty nested glyph="IconHistory" title={t("jobs.historyEmpty")} /> : null}
+        {runs.length === 0 ? <Empty nested art="history" title={t("jobs.historyEmpty")} /> : null}
         {runs.map((run) => {
           const line = failed(run) ? failureLine(run.Err, run.Failure, t, lang) : counters(run, t, lang);
           return (

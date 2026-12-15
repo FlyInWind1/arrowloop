@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
 
+import { LitPath } from './art'
 import { brandMark } from './brandMarks'
 import { DirectionSwitch } from './Direction'
 import { Text } from './Field'
@@ -115,10 +116,9 @@ export function JobWay({
 }
 
 /**
- * The direction switch on the rails that join it to both sides: a dot where
- * files leave, an arrow where they arrive. Whenever the direction changes,
- * and once as the window opens, a light runs the way the files go (`.al-way`
- * in index.css).
+ * The direction switch with a flat arrow body joining it to each side, ending
+ * in a head where files arrive. Whenever the direction changes, and once as
+ * the window opens, the bodies grow out of the switch (`.al-way` in index.css).
  */
 function WayLink({ direction, onChange, stacked }: { direction: Direction; onChange: (next: Direction) => void; stacked: boolean }) {
   const [initial] = useState(direction)
@@ -132,31 +132,44 @@ function WayLink({ direction, onChange, stacked }: { direction: Direction; onCha
       data-opening={opening.current || undefined}
       style={hueVars(0) as CSSProperties}
     >
-      <Rail side="left" direction={direction} />
+      <Track side="left" direction={direction} stacked={stacked} />
       <DirectionSwitch direction={direction} onChange={onChange} vertical={stacked} />
-      <Rail side="right" direction={direction} />
+      <Track side="right" direction={direction} stacked={stacked} />
     </div>
   )
 }
 
+/** The outline of a body `long` units long and 24 across, as points along it
+ *  from the switch and across it, with a head at the far end where files arrive. */
+function body(long: number, head: boolean): [along: number, across: number][] {
+  if (!head) return [[0, 8], [long, 8], [long, 16], [0, 16]]
+  return [[0, 8], [long - 12, 8], [long - 12, 2], [long, 12], [long - 12, 22], [long - 12, 16], [0, 16]]
+}
+
 /**
- * The stretch of the link between the switch and one side. Each light that
- * crosses it is keyed on the direction, so a change starts it afresh: on the
- * side files leave it runs first, toward the switch, and on the side they
- * reach it runs second, away from it. The end mark is keyed on its kind, so
- * only an arrow that was not there before lands.
+ * The stretch of the link between the switch and one side, in the flat lit
+ * style of the house pictures. It is keyed on the direction, so a change
+ * grows it afresh. Where the sides stack it stands upright and shorter.
  */
-function Rail({ side, direction }: { side: Side; direction: Direction }) {
-  const lands = arrivesAt(direction, side)
-  const leaves = arrivesAt(direction, side === 'left' ? 'right' : 'left')
+function Track({ side, direction, stacked }: { side: Side; direction: Direction; stacked: boolean }) {
+  const long = stacked ? 28 : 52
+  const head = arrivesAt(direction, side)
+  const points = body(long, head).map(([along, across]) => {
+    const at = side === 'left' ? long - along : along
+    return stacked ? `${across} ${at}` : `${at} ${across}`
+  })
   return (
-    <span className="al-way-rail" data-side={side} aria-hidden>
-      <span className="al-way-line">
-        {leaves && <span key={`out-${direction}`} className="al-way-light" data-run="in" />}
-        {lands && <span key={`in-${direction}`} className="al-way-light" data-run="out" />}
-      </span>
-      <span key={lands ? 'arrow' : 'dot'} className="al-way-end" data-end={lands ? 'arrow' : 'dot'} />
-    </span>
+    <svg
+      viewBox={stacked ? `0 0 24 ${long}` : `0 0 ${long} 24`}
+      className="al-way-track glim-art"
+      data-side={side}
+      data-head={head || undefined}
+      aria-hidden="true"
+    >
+      <g key={direction} className="al-way-grow">
+        <LitPath tone="accent" d={`M${points.join('L')}Z`} box={stacked ? [2, 0, 20, long] : [0, 2, long, 20]} />
+      </g>
+    </svg>
   )
 }
 

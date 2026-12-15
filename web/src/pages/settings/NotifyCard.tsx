@@ -7,7 +7,7 @@ import { BRAND_TILES, IconShoutrrr } from '../../components/brandGlyphs'
 import { newOnMark, tileMark } from '../../components/brandMarks'
 import { Dialog } from '../../components/Dialog'
 import { Choice, FieldRow, Lines, NumberField, Text } from '../../components/Field'
-import { IconAdd, IconLink, IconMail, IconNotifications } from '../../components/glyphs'
+import { IconAdd, IconLink, IconMail } from '../../components/glyphs'
 import { Selector } from '../../components/Selector'
 import { ToggleRow } from '../../components/ToggleRow'
 import { Empty } from '../../components/Shell'
@@ -144,7 +144,7 @@ export function NotifyCard({
 
   return (
     <Card title={t('settings.notifications')} hueIndex={hueIndex}>
-      {channels.length === 0 && <Empty glyph={<IconNotifications />}>{t('notify.empty')}</Empty>}
+      {channels.length === 0 && <Empty art="notify">{t('notify.empty')}</Empty>}
 
       {channels.map((c, i) => (
         <ChannelRow

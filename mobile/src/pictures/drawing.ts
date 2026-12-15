@@ -1,0 +1,111 @@
+import { oklabOf, srgbOf } from "../../../web/src/lib/oklab.ts";
+import type { MotionLevel } from "../motionNative.ts";
+
+/** A part that pops in and then moves on its own, and the point it turns about. */
+export interface Moving {
+  markup: string;
+  at: [number, number];
+}
+
+/** An empty picture in the parts the web's motion engine moves one by one. */
+export interface Drawing {
+  body: string;
+  detail?: string;
+  /** The yellow plus of a card whose way out is adding something. */
+  add?: Moving;
+  /** A yellow part of the thing that pops and drifts in place of the plus. */
+  mark?: Moving;
+  motes: Moving[];
+}
+
+/** The picture's own units, as the web draws it. */
+export const VIEW = { width: 200, height: 150 } as const;
+
+/** How wide the phone draws a picture, as the gallery showed it: 4.5rem. */
+export const PICTURE_WIDTH = 72;
+
+export type ArtRole = "accent" | "accent-shade" | "stone" | "stone-shade" | "deep" | "detail" | "cut" | "ok" | "ok-shade";
+
+export type ArtPalette = Record<ArtRole, string>;
+
+/** `color-mix(in oklab, a share, b)` for two #rrggbb colours. */
+export function mixOklab(a: string, share: number, b: string): string {
+  const x = oklabOf(a);
+  const y = oklabOf(b);
+  return srgbOf([0, 1, 2].map((i) => x[i]! * share + y[i]! * (1 - share)) as [number, number, number]);
+}
+
+/** The picture palette GlimStone's tokens.css gives `.glim-art`, from the theme's colours. */
+export function artPalette(c: {
+  accent: string;
+  accentInk: string;
+  surface3: string;
+  background: string;
+  textMuted: string;
+  text: string;
+  okSolid: string;
+}): ArtPalette {
+  const accent = mixOklab(c.accent, 0.5, c.accentInk);
+  const ok = c.okSolid;
+  return {
+    accent,
+    "accent-shade": mixOklab(accent, 0.76, "#000000"),
+    stone: c.surface3,
+    "stone-shade": mixOklab(c.surface3, 0.55, c.background),
+    deep: c.background,
+    detail: c.textMuted,
+    cut: c.text,
+    ok,
+    "ok-shade": mixOklab(ok, 0.78, "#000000"),
+  };
+}
+
+/** One part as a picture of its own, its classes turned into the palette's colours. */
+export function partXml(markup: string, palette: ArtPalette): string {
+  const painted = markup.replace(/class="glim-art-(fill|stroke)-([a-z-]+)"/g, (whole, how: string, role: string) => {
+    const colour = palette[role as ArtRole];
+    return colour ? `${how}="${colour}"` : whole;
+  });
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VIEW.width} ${VIEW.height}">${painted}</svg>`;
+}
+
+/**
+ * The numbers a picture moves by at each level, GlimStone's --motion-art-*
+ * dials: how long a part takes and how long the next one waits, in ms, how far
+ * a layer rises from its depth and how far the scene tilts, and how far the
+ * plus drifts and a spark circles once it has landed.
+ */
+export interface ArtMotion {
+  dur: number;
+  step: number;
+  depth: number;
+  tilt: number;
+  idle: number;
+}
+
+export const ART_MOTION: Record<MotionLevel, ArtMotion> = {
+  off: { dur: 0, step: 0, depth: 0, tilt: 0, idle: 0 },
+  subtle: { dur: 520, step: 110, depth: 0.018, tilt: 8, idle: 0.6 },
+  wild: { dur: 760, step: 160, depth: 0.032, tilt: 16, idle: 1 },
+  storm: { dur: 1100, step: 230, depth: 0.05, tilt: 26, idle: 1.5 },
+};
+
+/** The layer each part comes in on, deeper ones later, as the web numbers them. */
+export function layerOf(part: "body" | "detail" | "accent" | "mote", mote = 0): number {
+  return { body: 1, detail: 2, accent: 3, mote: 4 + 2 * mote }[part];
+}
+
+/** When a part pops, in ms after the picture appears. */
+export function popDelay(layer: number, m: ArtMotion): number {
+  return m.dur * 0.6 + layer * m.step;
+}
+
+/** When a popped part starts to idle, and how long one round of it takes. */
+export function idleOf(layer: number, m: ArtMotion, kind: "drift" | "orbit"): { from: number; round: number } {
+  const from = m.dur * 1.6 + layer * m.step;
+  return { from, round: kind === "drift" ? m.dur * 4.5 : m.dur * (4.5 + layer * 0.75) };
+}
+
+/** The reach of a small picture's drift and of a spark's circle, in the picture's units. */
+export const DRIFT = { x: 14, y: -12 } as const;
+export const ORBIT_RADIUS = 12;

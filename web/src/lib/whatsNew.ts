@@ -63,6 +63,13 @@ const JOBS: TranslationKey[] = ['nav.jobs']
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    after: '3.3.5',
+    changes: [
+      { id: 'house-pictures', text: 'new.change.housePictures' },
+      { id: 'job-way-glide', where: JOBS, text: 'new.change.jobWayGlide' },
+    ],
+  },
+  {
     after: '3.3.4',
     changes: [
       {

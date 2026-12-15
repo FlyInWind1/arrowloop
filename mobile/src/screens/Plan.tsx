@@ -80,7 +80,7 @@ export function Plan() {
 
   if (actions.length === 0) {
     const identical = t("preview.identical", { count: plan.unchanged });
-    return <Empty glyph="IconPreview" title={t("preview.nothing")} detail={young ? `${identical} · ${young}` : identical} />;
+    return <Empty art="preview" title={t("preview.nothing")} detail={young ? `${identical} · ${young}` : identical} />;
   }
 
   // Which side a change happens on, by the names the job's sides go by.

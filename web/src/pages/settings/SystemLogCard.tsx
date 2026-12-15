@@ -7,7 +7,6 @@ import { Badge } from '../../lib/glimstone/Badge'
 import { Card } from '../../lib/glimstone/Card'
 import { useT, type TranslationKey } from '../../lib/i18n'
 import { Reading } from './engineSettings'
-import { IconTabGeneral } from '../../components/glyphs'
 import { Empty } from '../../components/Shell'
 
 const SOURCE: Record<SystemLine['Source'], TranslationKey> = {
@@ -38,7 +37,7 @@ export function SystemLogCard({ hueIndex }: { hueIndex: number }) {
   return (
     <Card title={t('systemLog.title')} hint={t('systemLog.hint')} hueIndex={hueIndex}>
       {lines.length === 0 ? (
-        <Empty glyph={<IconTabGeneral />}>{t('systemLog.empty')}</Empty>
+        <Empty art="log">{t('systemLog.empty')}</Empty>
       ) : (
         <ul
           className="flex max-h-96 flex-col divide-y divide-stone-border/60 overflow-y-auto"

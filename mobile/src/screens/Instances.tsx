@@ -16,7 +16,7 @@ export function Instances() {
         )}
         empty={
           <Section title={t("nav.instances")} hue={0}>
-            <Empty nested glyph="IconServer" title={t("instances.none")} />
+            <Empty nested art="instances" title={t("instances.none")} />
           </Section>
         }
       />

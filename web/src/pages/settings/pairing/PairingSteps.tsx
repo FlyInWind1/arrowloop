@@ -2,9 +2,8 @@ import { Fragment, type CSSProperties, type ReactNode } from 'react'
 
 import { StepCard } from '../../../components/StepCard'
 import { useT } from '../../../lib/i18n'
-import { useSceneStops } from '../../../lib/sceneStops'
-import { ScenePointer } from '../../welcomeArt'
-import { STEP_STOPS, StepPicture } from './pairingArt'
+import { useStepMin } from '../../../lib/stepWidth'
+import { StepPicture } from './pairingArt'
 
 /** A bold copy of `what` wherever the text says {token}. */
 export function emphasize(text: string, token: string, what: string): ReactNode {
@@ -19,8 +18,7 @@ export function emphasize(text: string, token: string, what: string): ReactNode 
 
 /**
  * Three numbered cards open the tile before any button does anything: make a
- * phrase on the first instance, enter it on every other, approve. Their
- * pictures play one scene, and one pointer walks through all three.
+ * phrase on the first instance, enter it on every other, approve.
  */
 export function PairingSteps({ hues }: { hues: [number, number, number] }) {
   const { t } = useT()
@@ -29,7 +27,7 @@ export function PairingSteps({ hues }: { hues: [number, number, number] }) {
     { title: t('pairing.step2Title'), body: emphasize(t('pairing.step2Body'), 'button', t('pairing.enter')) },
     { title: t('pairing.step3Title'), body: t('pairing.step3Body') },
   ]
-  const { grid, stops, stepMin } = useSceneStops(STEP_STOPS, steps.map((s) => s.title).join('\n'))
+  const { grid, stepMin } = useStepMin(steps.map((s) => s.title).join('\n'))
   return (
     <section aria-label={t('pairing.howTitle')} data-new="pairing">
       {/* The number badges straddle the cards' top edge, so stacked cards keep
@@ -46,14 +44,13 @@ export function PairingSteps({ hues }: { hues: [number, number, number] }) {
           <StepCard key={i} n={i + 1} title={s.title} hueIndex={hues[i]}>
             {/* On a phone the picture moves beside the words, so three cards do not take three screens. */}
             <div className="grid grid-cols-[132px_minmax(0,1fr)] items-center gap-4 md:flex md:flex-col md:items-stretch md:gap-3">
-              <div data-step-frame className="al-scene-frame mx-auto max-w-[280px]">
-                <StepPicture step={(i + 1) as 1 | 2 | 3} t={t} />
+              <div className="mx-auto w-full max-w-[280px]">
+                <StepPicture step={(i + 1) as 1 | 2 | 3} />
               </div>
               <p className="[overflow-wrap:anywhere] hyphens-auto">{s.body}</p>
             </div>
           </StepCard>
         ))}
-        <ScenePointer style={stops} />
       </div>
     </section>
   )
