@@ -845,6 +845,9 @@ type relayView struct {
 	ServeURL     string `json:"serveUrl"`
 	ServeClients int    `json:"serveClients"`
 	CanServe     bool   `json:"canServe"`
+	// Follows names the instance of the group whose served relay this one
+	// is connected to and calls over first, "" while it calls over its own.
+	Follows string `json:"follows,omitempty"`
 	// Usage is how much the relay carried for the group today, left out
 	// until the relay has said so. Daily is 0 when it names no limit.
 	Usage *relayUsage `json:"usage,omitempty"`
@@ -870,8 +873,29 @@ func (s *Server) relayView() relayView {
 		if use, ok := g.RelayUsage(); ok {
 			v.Usage = &relayUsage{Used: use.Used, Daily: use.Daily}
 		}
+		if !v.Serve {
+			v.Follows = followedBy(g)
+		}
 	}
 	return v
+}
+
+// followedBy names the member serving the relay g follows, while g is
+// connected there. A member without a name goes by the relay's host.
+func followedBy(g *group.Group) string {
+	addr, connected := g.Following()
+	if addr == "" || !connected {
+		return ""
+	}
+	for _, m := range g.Members() {
+		if m.ServedRelay == addr && m.Name != "" {
+			return m.Name
+		}
+	}
+	if u, err := url.Parse(addr); err == nil && u.Host != "" {
+		return u.Hostname()
+	}
+	return addr
 }
 
 func (s *Server) readRelay(w http.ResponseWriter, _ *http.Request) {

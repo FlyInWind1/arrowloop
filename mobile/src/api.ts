@@ -143,6 +143,8 @@ export interface RelayConfig {
   serve: boolean;
   serveClients: number;
   canServe: boolean;
+  /** The instance of the group whose served relay the phone calls over first, missing while it uses its own. */
+  follows?: string;
   /** What the relay carried for the group today, missing when it names no daily limit. */
   usage?: RelayUsage;
 }

@@ -886,6 +886,8 @@ export type RelayConfig = {
   serveClients: number
   /** False on a phone and in the desktop app, which nobody else reaches. */
   canServe: boolean
+  /** The instance of the group whose served relay this one calls over first, missing while it uses its own. */
+  follows?: string
   /** What the relay carried for the group today, missing until it says so. A daily of 0 means no limit. */
   usage?: RelayUsage
 }

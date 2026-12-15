@@ -128,6 +128,15 @@ describe('the relay card', () => {
     expect(count.querySelector('[role="meter"], [role="progressbar"]')).not.toBeNull()
   })
 
+  it('names the instance whose relay the group follows, without ParleyPort or its limits', () => {
+    card({ mode: 'project', follows: 'Cellar', usage: { used: 340_000_000, daily: 2_000_000_000 } })
+    expect(said()).toBe('Your instances reach each other through your instance Cellar.')
+    expect(text()).toContain('Your instance Cellar serves your group as its relay.')
+    expect(text()).toContain(en['relay.followedLimits'])
+    expect(text()).not.toContain(en['relay.projectLimits'])
+    expect(document.querySelector('[data-relay="count"]')).toBeNull()
+  })
+
   it('shows no count before the relay has said any', () => {
     card({ mode: 'own', relayUrl: 'wss://relay.example.org' })
     expect(document.querySelector('[data-relay="count"]')).toBeNull()
