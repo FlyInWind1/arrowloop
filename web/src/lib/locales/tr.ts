@@ -452,7 +452,6 @@ const tr: Translations = {
   'history.empty': 'Henüz hiçbir şey çalışmadı.',
   'history.loading': 'Bu çalıştırmanın ne yaptığı okunuyor…',
   'history.nothing': 'Bu çalıştırmanın yapacak bir şeyi yoktu.',
-  'history.conflictHint': 'Zamanlanmış bir çalıştırma her iki sürümü de saklar, çünkü soracağı kimse yoktur. Burada seç, yeni bir çalıştırma yalnızca bu yolları işlesin; yukarıdaki çalıştırmanın yaptığı kayıtta kalır.',
   'history.keptBoth': 'İki sürüm de saklandı: {count}',
   'history.keptBothHint': 'Zamanlanmış bir çalıştırma bir çakışmanın iki sürümünü de saklar, çünkü soracağı kimse yoktur. Hâlâ açık olanlar Çakışmalar sekmesinde bekler, hangi sürümün kalacağını orada seçersin.',
   'history.toConflicts': 'Çakışmalar sekmesine git',

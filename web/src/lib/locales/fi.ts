@@ -452,7 +452,6 @@ const fi: Translations = {
   'history.empty': 'Mitään ei ole vielä suoritettu.',
   'history.loading': 'Luetaan, mitä tämä ajo teki…',
   'history.nothing': 'Tällä ajolla ei ollut mitään tehtävää.',
-  'history.conflictHint': 'Ajastettu ajo säilyttää molemmat versiot, koska sillä ei ole ketään kysyttävänä. Valitse tässä, niin uusi ajo käsittelee vain nämä polut; se mitä yllä oleva ajo teki jää lokiin.',
   'history.keptBoth': 'Molemmat versiot säilytetty: {count}',
   'history.keptBothHint': 'Ajastettu ajo säilyttää ristiriidan molemmat versiot, koska sillä ei ole ketään kysyttävänä. Vielä avoimet odottavat kohdassa Ristiriidat, jossa valitset, kumpi versio jää.',
   'history.toConflicts': 'Siirry kohtaan Ristiriidat',

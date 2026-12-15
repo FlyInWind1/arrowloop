@@ -452,7 +452,6 @@ const gl: Translations = {
   'history.empty': 'Aínda non se executou nada.',
   'history.loading': 'Lendo o que fixo esta execución…',
   'history.nothing': 'Esta execución non tiña nada que facer.',
-  'history.conflictHint': 'Unha execución programada garda as dúas versións, porque non ten a quen preguntar. Escolle aquí e unha execución nova ocuparase só destas rutas; o que fixo a de arriba queda no rexistro.',
   'history.keptBoth': 'Mantidas as dúas versións: {count}',
   'history.keptBothHint': 'Unha execución programada mantén as dúas versións dun conflito, porque non ten a quen preguntar. Os que seguen abertos agardan en Conflitos, onde escolles que versión queda.',
   'history.toConflicts': 'Ir a Conflitos',

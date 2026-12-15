@@ -683,7 +683,6 @@ export const en = {
   'history.empty': 'Nothing has run yet.',
   'history.loading': 'Reading what this run did…',
   'history.nothing': 'This run found nothing to do.',
-  'history.conflictHint': 'A scheduled run keeps both versions, because it has nobody to ask. Choose here and a fresh run applies just these paths; what the run above did stays on the record.',
   'history.keptBoth': 'Kept both versions: {count}',
   'history.keptBothHint':
     'A scheduled run keeps both versions of a conflict, since it has nobody to ask. The ones still open wait under Conflicts, where you choose which version stays.',
@@ -3581,7 +3580,6 @@ export const de: Translations = {
   'history.empty': 'Es ist noch nichts gelaufen.',
   'history.loading': 'Lese, was dieser Lauf gemacht hat…',
   'history.nothing': 'Dieser Lauf hatte nichts zu tun.',
-  'history.conflictHint': 'Ein geplanter Lauf behält beide Fassungen, weil er niemanden fragen kann. Wählst du hier, läuft ein neuer Lauf nur über diese Pfade; was der Lauf darüber getan hat, bleibt so im Protokoll stehen.',
   'history.keptBoth': 'Beide Fassungen behalten: {count}',
   'history.keptBothHint':
     'Ein geplanter Lauf behält bei einem Konflikt beide Fassungen, weil er niemanden fragen kann. Die noch offenen warten unter „Konflikte“, dort entscheidest du, welche Fassung bleibt.',

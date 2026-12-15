@@ -452,7 +452,6 @@ const cs: Translations = {
   'history.empty': 'Zatím nic neproběhlo.',
   'history.loading': 'Čtu, co tento běh udělal…',
   'history.nothing': 'Tento běh neměl co dělat.',
-  'history.conflictHint': 'Naplánovaný běh ponechá obě verze, protože se nemá koho zeptat. Vyber zde a nový běh se dotkne jen těchto cest; co udělal běh výše, zůstane v záznamu.',
   'history.keptBoth': 'Ponechány obě verze: {count}',
   'history.keptBothHint': 'Naplánovaný běh ponechá u konfliktu obě verze, protože se nemá koho zeptat. Ty, které jsou ještě otevřené, čekají v záložce Konflikty, kde vybereš, která verze zůstane.',
   'history.toConflicts': 'Přejít na Konflikty',

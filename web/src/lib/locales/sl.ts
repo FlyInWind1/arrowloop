@@ -452,7 +452,6 @@ const sl: Translations = {
   'history.empty': 'Nič še ni teklo.',
   'history.loading': 'Berem, kaj je ta zagon naredil…',
   'history.nothing': 'Ta zagon ni imel kaj početi.',
-  'history.conflictHint': 'Načrtovani zagon obdrži obe različici, ker nima koga vprašati. Izberi tukaj in nov zagon bo zajel samo te poti; kar je naredil zgornji zagon, ostane v dnevniku.',
   'history.keptBoth': 'Obdržani obe različici: {count}',
   'history.keptBothHint': 'Načrtovani zagon pri sporu obdrži obe različici, ker nima koga vprašati. Tisti, ki so še odprti, čakajo v zavihku Spori, kjer izbereš, katera različica ostane.',
   'history.toConflicts': 'Odpri zavihek Spori',

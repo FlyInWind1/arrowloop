@@ -452,7 +452,6 @@ const es: Translations = {
   'history.empty': 'Todavía no se ha ejecutado nada.',
   'history.loading': 'Leyendo lo que hizo esta ejecución…',
   'history.nothing': 'Esta ejecución no tenía nada que hacer.',
-  'history.conflictHint': 'Una ejecución programada conserva ambas versiones porque no tiene a quién preguntar. Elige aquí y una nueva ejecución aplica solo estas rutas; lo que hizo la de arriba queda tal cual en el registro.',
   'history.keptBoth': 'Ambas versiones conservadas: {count}',
   'history.keptBothHint': 'Una ejecución programada conserva ambas versiones de un conflicto porque no tiene a quién preguntar. Los que siguen abiertos esperan en Conflictos, donde eliges qué versión se queda.',
   'history.toConflicts': 'Ir a Conflictos',

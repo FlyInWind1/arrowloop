@@ -452,7 +452,6 @@ const ja: Translations = {
   'history.empty': 'まだ何も実行されていません。',
   'history.loading': 'この実行の内容を読み込み中…',
   'history.nothing': 'この実行に行うことはありませんでした。',
-  'history.conflictHint': '予定された実行は尋ねる相手がいないため、両方の版を残します。ここで選ぶと、新しい実行がこれらのパスだけを処理します。上の実行が行ったことは記録にそのまま残ります。',
   'history.keptBoth': '両方の版を残しました: {count}',
   'history.keptBothHint': '予定された実行は尋ねる相手がいないため、競合では両方の版を残します。まだ決まっていないものは「競合」で待っていて、そこでどちらの版を残すかを選べます。',
   'history.toConflicts': '競合へ移動',

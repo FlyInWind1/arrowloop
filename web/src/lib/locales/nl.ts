@@ -452,7 +452,6 @@ const nl: Translations = {
   'history.empty': 'Er is nog niets uitgevoerd.',
   'history.loading': 'Lezen wat deze run heeft gedaan…',
   'history.nothing': 'Deze run had niets te doen.',
-  'history.conflictHint': 'Een geplande run bewaart beide versies, want hij kan niemand vragen. Kies hier en een nieuwe run behandelt alleen deze paden; wat de run hierboven deed blijft in het logboek staan.',
   'history.keptBoth': 'Beide versies bewaard: {count}',
   'history.keptBothHint': 'Een geplande run bewaart beide versies van een conflict, want hij kan niemand vragen. De conflicten die nog open staan wachten onder Conflicten, waar je kiest welke versie blijft.',
   'history.toConflicts': 'Naar Conflicten',

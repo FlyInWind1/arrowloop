@@ -452,7 +452,6 @@ const it: Translations = {
   'history.empty': 'Non è ancora stato eseguito nulla.',
   'history.loading': 'Lettura di ciò che ha fatto questa esecuzione…',
   'history.nothing': 'Questa esecuzione non aveva nulla da fare.',
-  'history.conflictHint': 'Un\'esecuzione pianificata tiene entrambe le versioni, perché non ha nessuno a cui chiedere. Scegli qui e una nuova esecuzione tratta solo questi percorsi; ciò che ha fatto quella sopra resta a registro.',
   'history.keptBoth': 'Tenute entrambe le versioni: {count}',
   'history.keptBothHint': 'Un\'esecuzione pianificata tiene entrambe le versioni di un conflitto, perché non ha nessuno a cui chiedere. Quelli ancora aperti aspettano in Conflitti, dove scegli quale versione resta.',
   'history.toConflicts': 'Vai a Conflitti',

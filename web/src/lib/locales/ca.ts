@@ -452,7 +452,6 @@ const ca: Translations = {
   'history.empty': 'Encara no s\'ha executat res.',
   'history.loading': 'S\'està llegint què ha fet aquesta execució…',
   'history.nothing': 'Aquesta execució no tenia res a fer.',
-  'history.conflictHint': 'Una execució planificada conserva les dues versions, perquè no té ningú a qui preguntar. Tria aquí i una execució nova s\'ocuparà només d\'aquests camins; el que va fer la de dalt queda al registre.',
   'history.keptBoth': 'Totes dues versions conservades: {count}',
   'history.keptBothHint': 'Una execució planificada conserva les dues versions d\'un conflicte, perquè no té ningú a qui preguntar. Els que encara estan oberts esperen a Conflictes, on tries quina versió es queda.',
   'history.toConflicts': 'Ves a Conflictes',

@@ -452,7 +452,6 @@ const vi: Translations = {
   'history.empty': 'Chưa có gì chạy cả.',
   'history.loading': 'Đang đọc lần chạy này đã làm gì…',
   'history.nothing': 'Lần chạy này không có gì để làm.',
-  'history.conflictHint': 'Lần chạy theo lịch giữ cả hai phiên bản vì không có ai để hỏi. Chọn ở đây và một lần chạy mới sẽ chỉ xử lý các đường dẫn này; những gì lần chạy phía trên đã làm vẫn nằm trong nhật ký.',
   'history.keptBoth': 'Đã giữ cả hai bản: {count}',
   'history.keptBothHint': 'Lần chạy theo lịch giữ cả hai bản của một xung đột vì không có ai để hỏi. Những xung đột còn mở đang chờ trong mục Xung đột, nơi bạn chọn bản nào được giữ lại.',
   'history.toConflicts': 'Đến Xung đột',

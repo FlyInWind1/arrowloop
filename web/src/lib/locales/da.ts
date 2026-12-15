@@ -452,7 +452,6 @@ const da: Translations = {
   'history.empty': 'Der er endnu ikke kørt noget.',
   'history.loading': 'Læser hvad denne kørsel gjorde…',
   'history.nothing': 'Denne kørsel havde intet at lave.',
-  'history.conflictHint': 'En planlagt kørsel beholder begge versioner, for den har ingen at spørge. Vælg her, og en ny kørsel tager kun disse stier; hvad kørslen ovenfor gjorde, bliver stående i loggen.',
   'history.keptBoth': 'Begge versioner beholdt: {count}',
   'history.keptBothHint': 'En planlagt kørsel beholder begge versioner af en konflikt, for den har ingen at spørge. Dem, der stadig er åbne, venter under Konflikter, hvor du vælger, hvilken version der bliver.',
   'history.toConflicts': 'Gå til Konflikter',

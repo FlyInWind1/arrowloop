@@ -452,7 +452,6 @@ const lt: Translations = {
   'history.empty': 'Kol kas niekas nebuvo vykdyta.',
   'history.loading': 'Skaitoma, ką padarė šis paleidimas…',
   'history.nothing': 'Šiam paleidimui nebuvo ką veikti.',
-  'history.conflictHint': 'Suplanuotas paleidimas palieka abi versijas, nes neturi ko paklausti. Pasirink čia ir naujas paleidimas apims tik šiuos kelius; tai, ką padarė aukščiau esantis, lieka žurnale.',
   'history.keptBoth': 'Paliktos abi versijos: {count}',
   'history.keptBothHint': 'Suplanuotas paleidimas konflikto atveju palieka abi versijas, nes neturi ko paklausti. Dar neišspręsti konfliktai laukia kortelėje Konfliktai, kur pasirenkate, kuri versija lieka.',
   'history.toConflicts': 'Atverti kortelę Konfliktai',

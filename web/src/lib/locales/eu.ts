@@ -452,7 +452,6 @@ const eu: Translations = {
   'history.empty': 'Oraindik ez da ezer exekutatu.',
   'history.loading': 'Exekuzio honek zer egin duen irakurtzen…',
   'history.nothing': 'Exekuzio honek ez zuen ezer egiteko.',
-  'history.conflictHint': 'Programatutako exekuzio batek bi bertsioak gordetzen ditu, ez baitu nori galdetu. Aukeratu hemen eta exekuzio berri batek bide hauek bakarrik landuko ditu; goikoak egindakoa erregistroan geratzen da.',
   'history.keptBoth': 'Bi bertsioak gorde dira: {count}',
   'history.keptBothHint': 'Programatutako exekuzio batek gatazka baten bi bertsioak gordetzen ditu, ez baitu nori galdetu. Oraindik irekita daudenak Gatazkak atalean daude zain, eta han aukeratzen duzu zein bertsio geratzen den.',
   'history.toConflicts': 'Joan Gatazkak atalera',

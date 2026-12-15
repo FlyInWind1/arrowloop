@@ -452,7 +452,6 @@ const lv: Translations = {
   'history.empty': 'Vēl nekas nav izpildīts.',
   'history.loading': 'Nolasu, ko paveica šī palaišana…',
   'history.nothing': 'Šai palaišanai nebija ko darīt.',
-  'history.conflictHint': 'Ieplānota palaišana patur abas versijas, jo tai nav kam pajautāt. Izvēlies šeit, un jauna palaišana skars tikai šos ceļus; tas, ko izdarīja augšējā, paliek žurnālā.',
   'history.keptBoth': 'Paturētas abas versijas: {count}',
   'history.keptBothHint': 'Ieplānota palaišana konflikta gadījumā patur abas versijas, jo tai nav kam pajautāt. Vēl neizlemtie gaida cilnē Konflikti, kur jūs izvēlaties, kura versija paliek.',
   'history.toConflicts': 'Atvērt cilni Konflikti',

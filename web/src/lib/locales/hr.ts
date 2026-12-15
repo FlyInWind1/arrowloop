@@ -452,7 +452,6 @@ const hr: Translations = {
   'history.empty': 'Još ništa nije pokrenuto.',
   'history.loading': 'Čitam što je ovo izvođenje napravilo…',
   'history.nothing': 'Ovo izvođenje nije imalo što raditi.',
-  'history.conflictHint': 'Zakazano izvođenje zadržava obje verzije jer nema koga pitati. Odaberi ovdje i novo izvođenje obradit će samo ove putanje; ono što je gornje izvođenje učinilo ostaje u zapisu.',
   'history.keptBoth': 'Zadržane obje inačice: {count}',
   'history.keptBothHint': 'Zakazano izvođenje zadržava obje inačice sukoba jer nema koga pitati. Oni koji su još otvoreni čekaju pod „Sukobi“, gdje biraš koja inačica ostaje.',
   'history.toConflicts': 'Idi na „Sukobi“',

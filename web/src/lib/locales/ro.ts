@@ -452,7 +452,6 @@ const ro: Translations = {
   'history.empty': 'Nu a rulat încă nimic.',
   'history.loading': 'Se citește ce a făcut această rulare…',
   'history.nothing': 'Această rulare nu a avut nimic de făcut.',
-  'history.conflictHint': 'O rulare programată păstrează ambele versiuni, pentru că nu are pe cine întreba. Alege aici și o rulare nouă se ocupă doar de aceste căi; ce a făcut cea de sus rămâne în jurnal.',
   'history.keptBoth': 'Ambele versiuni păstrate: {count}',
   'history.keptBothHint': 'O rulare programată păstrează ambele versiuni ale unui conflict, pentru că nu are pe cine întreba. Cele încă deschise așteaptă în Conflicte, unde alegi ce versiune rămâne.',
   'history.toConflicts': 'Mergi la Conflicte',

@@ -452,7 +452,6 @@ const fr: Translations = {
   'history.empty': 'Rien n\'a encore été exécuté.',
   'history.loading': 'Lecture de ce qu\'a fait cette exécution…',
   'history.nothing': 'Cette exécution n\'avait rien à faire.',
-  'history.conflictHint': 'Une exécution planifiée garde les deux versions, faute de pouvoir demander. Choisissez ici et une nouvelle exécution ne traite que ces chemins ; ce qu\'a fait l\'exécution ci-dessus reste au journal.',
   'history.keptBoth': 'Les deux versions gardées : {count}',
   'history.keptBothHint': 'Une exécution planifiée garde les deux versions d\'un conflit, faute de pouvoir demander. Ceux qui restent ouverts attendent dans Conflits, où vous choisissez la version qui reste.',
   'history.toConflicts': 'Ouvrir Conflits',

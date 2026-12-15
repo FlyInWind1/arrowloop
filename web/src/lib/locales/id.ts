@@ -452,7 +452,6 @@ const id: Translations = {
   'history.empty': 'Belum ada yang dijalankan.',
   'history.loading': 'Membaca apa yang dilakukan proses ini…',
   'history.nothing': 'Proses ini tidak menemukan apa pun untuk dikerjakan.',
-  'history.conflictHint': 'Proses terjadwal menyimpan kedua versi, karena tidak ada yang bisa ditanya. Pilih di sini dan proses baru hanya menangani jalur-jalur ini; apa yang dilakukan proses di atas tetap tercatat.',
   'history.keptBoth': 'Kedua versi disimpan: {count}',
   'history.keptBothHint': 'Proses terjadwal menyimpan kedua versi sebuah konflik, karena tidak ada yang bisa ditanya. Yang masih terbuka menunggu di Konflik, tempat Anda memilih versi mana yang tetap.',
   'history.toConflicts': 'Ke Konflik',

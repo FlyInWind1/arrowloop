@@ -452,7 +452,6 @@ const et: Translations = {
   'history.empty': 'Midagi pole veel käivitatud.',
   'history.loading': 'Loen, mida see käivitus tegi…',
   'history.nothing': 'Sellel käivitusel polnud midagi teha.',
-  'history.conflictHint': 'Ajastatud käivitus hoiab alles mõlemad versioonid, sest tal pole kellegi käest küsida. Vali siin ja uus käivitus võtab ette ainult need teed; see, mida ülalolev tegi, jääb logisse.',
   'history.keptBoth': 'Mõlemad versioonid säilitati: {count}',
   'history.keptBothHint': 'Ajastatud käivitus hoiab vastuolu korral alles mõlemad versioonid, sest tal pole kellegi käest küsida. Lahtised vastuolud ootavad kaardil Vastuolud, kus te valite, milline versioon jääb.',
   'history.toConflicts': 'Ava Vastuolud',

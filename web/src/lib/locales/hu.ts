@@ -452,7 +452,6 @@ const hu: Translations = {
   'history.empty': 'Még semmi nem futott le.',
   'history.loading': 'Beolvasás, mit tett ez a futás…',
   'history.nothing': 'Ennek a futásnak nem volt dolga.',
-  'history.conflictHint': 'Az ütemezett futás mindkét változatot megtartja, mert nincs kit megkérdeznie. Válassz itt, és egy új futás csak ezeket az útvonalakat érinti; ami a fenti futásban történt, az a naplóban marad.',
   'history.keptBoth': 'Mindkét változat megtartva: {count}',
   'history.keptBothHint': 'Az ütemezett futás egy ütközés mindkét változatát megtartja, mert nincs kit megkérdeznie. A még nyitottak az Ütközések lapon várnak, ahol kiválasztod, melyik változat maradjon.',
   'history.toConflicts': 'Ugrás az Ütközések lapra',

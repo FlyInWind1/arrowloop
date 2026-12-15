@@ -452,7 +452,6 @@ const zh: Translations = {
   'history.empty': '还没有执行过任何内容。',
   'history.loading': '正在读取本次运行的内容…',
   'history.nothing': '本次运行没有需要处理的内容。',
-  'history.conflictHint': '计划运行会保留两个版本，因为无人可问。在这里选择后，新的运行只处理这些路径；上面那次运行做过的事仍留在记录中。',
   'history.keptBoth': '保留了两个版本：{count}',
   'history.keptBothHint': '计划运行会保留冲突的两个版本，因为无人可问。尚未解决的冲突在“冲突”里等着，你可以在那里选择留下哪个版本。',
   'history.toConflicts': '前往冲突',

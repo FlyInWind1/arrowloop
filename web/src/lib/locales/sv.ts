@@ -452,7 +452,6 @@ const sv: Translations = {
   'history.empty': 'Ingenting har körts än.',
   'history.loading': 'Läser vad körningen gjorde…',
   'history.nothing': 'Körningen hade inget att göra.',
-  'history.conflictHint': 'En schemalagd körning behåller båda versionerna, för den har ingen att fråga. Välj här så tar en ny körning bara dessa sökvägar; vad körningen ovan gjorde står kvar i loggen.',
   'history.keptBoth': 'Båda versionerna behölls: {count}',
   'history.keptBothHint': 'En schemalagd körning behåller båda versionerna av en konflikt, för den har ingen att fråga. De som fortfarande är öppna väntar under Konflikter, där du väljer vilken version som blir kvar.',
   'history.toConflicts': 'Gå till Konflikter',

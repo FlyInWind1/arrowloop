@@ -452,7 +452,6 @@ const ko: Translations = {
   'history.empty': '아직 아무것도 실행되지 않았습니다.',
   'history.loading': '이 실행이 한 일을 읽는 중…',
   'history.nothing': '이 실행에는 할 일이 없었습니다.',
-  'history.conflictHint': '예약 실행은 물어볼 사람이 없어 두 버전을 모두 남깁니다. 여기서 고르면 새 실행이 이 경로만 처리합니다. 위 실행이 한 일은 기록에 그대로 남습니다.',
   'history.keptBoth': '두 판을 모두 남김: {count}',
   'history.keptBothHint': '예약 실행은 물어볼 사람이 없어 충돌의 두 판을 모두 남깁니다. 아직 열려 있는 충돌은 충돌에서 기다리며, 거기서 어느 판을 남길지 고릅니다.',
   'history.toConflicts': '충돌로 이동',

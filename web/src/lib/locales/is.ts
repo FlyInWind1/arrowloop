@@ -452,7 +452,6 @@ const is: Translations = {
   'history.empty': 'Ekkert hefur enn keyrt.',
   'history.loading': 'Les hvað þessi keyrsla gerði…',
   'history.nothing': 'Þessi keyrsla hafði ekkert að gera.',
-  'history.conflictHint': 'Áætluð keyrsla heldur báðum útgáfum, því hún hefur engan til að spyrja. Veldu hér og ný keyrsla tekur aðeins þessar slóðir; það sem keyrslan að ofan gerði stendur áfram í skránni.',
   'history.keptBoth': 'Báðum útgáfum haldið: {count}',
   'history.keptBothHint': 'Áætluð keyrsla heldur báðum útgáfum árekstrar, því hún hefur engan til að spyrja. Þeir sem enn eru opnir bíða á flipanum Árekstrar, þar sem þú velur hvaða útgáfa verður eftir.',
   'history.toConflicts': 'Fara á flipann Árekstrar',

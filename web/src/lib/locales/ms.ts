@@ -452,7 +452,6 @@ const ms: Translations = {
   'history.empty': 'Belum ada apa-apa yang dijalankan.',
   'history.loading': 'Membaca apa yang larian ini lakukan…',
   'history.nothing': 'Larian ini tiada apa-apa untuk dilakukan.',
-  'history.conflictHint': 'Larian berjadual menyimpan kedua-dua versi kerana tiada sesiapa untuk ditanya. Pilih di sini dan larian baharu hanya mengendalikan laluan ini; apa yang dilakukan larian di atas kekal dalam rekod.',
   'history.keptBoth': 'Kedua-dua versi disimpan: {count}',
   'history.keptBothHint': 'Larian berjadual menyimpan kedua-dua versi sesuatu percanggahan kerana tiada sesiapa untuk ditanya. Yang masih terbuka menunggu di tab Percanggahan, tempat anda memilih versi mana yang kekal.',
   'history.toConflicts': 'Pergi ke Percanggahan',

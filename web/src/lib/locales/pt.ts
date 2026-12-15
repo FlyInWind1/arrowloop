@@ -452,7 +452,6 @@ const pt: Translations = {
   'history.empty': 'Ainda não correu nada.',
   'history.loading': 'A ler o que esta execução fez…',
   'history.nothing': 'Esta execução não tinha nada a fazer.',
-  'history.conflictHint': 'Uma execução agendada mantém as duas versões, porque não tem a quem perguntar. Escolhe aqui e uma nova execução trata só estes caminhos; o que a de cima fez fica no registo.',
   'history.keptBoth': 'Ambas as versões mantidas: {count}',
   'history.keptBothHint': 'Uma execução agendada mantém as duas versões de um conflito, porque não tem a quem perguntar. Os que continuam em aberto esperam em Conflitos, onde escolhes que versão fica.',
   'history.toConflicts': 'Ir para Conflitos',

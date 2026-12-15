@@ -452,7 +452,6 @@ const sk: Translations = {
   'history.empty': 'Zatiaľ nič nebežalo.',
   'history.loading': 'Čítam, čo tento beh urobil…',
   'history.nothing': 'Tento beh nemal čo robiť.',
-  'history.conflictHint': 'Naplánovaný beh ponechá obe verzie, lebo sa nemá koho spýtať. Vyber tu a nový beh sa dotkne len týchto ciest; čo urobil beh vyššie, zostáva v zázname.',
   'history.keptBoth': 'Ponechané obe verzie: {count}',
   'history.keptBothHint': 'Naplánovaný beh ponechá pri konflikte obe verzie, lebo sa nemá koho spýtať. Tie, ktoré sú ešte otvorené, čakajú v záložke Konflikty, kde vyberieš, ktorá verzia zostane.',
   'history.toConflicts': 'Prejsť na Konflikty',

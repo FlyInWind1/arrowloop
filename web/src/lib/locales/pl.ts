@@ -452,7 +452,6 @@ const pl: Translations = {
   'history.empty': 'Nic jeszcze nie zostało wykonane.',
   'history.loading': 'Odczytywanie, co zrobił ten przebieg…',
   'history.nothing': 'Ten przebieg nie miał nic do zrobienia.',
-  'history.conflictHint': 'Zaplanowany przebieg zachowuje obie wersje, bo nie ma kogo zapytać. Wybierz tutaj, a nowy przebieg obejmie tylko te ścieżki; to, co zrobił powyższy, zostaje w dzienniku.',
   'history.keptBoth': 'Zachowano obie wersje: {count}',
   'history.keptBothHint': 'Zaplanowany przebieg zachowuje obie wersje konfliktu, bo nie ma kogo zapytać. Te wciąż otwarte czekają w zakładce Konflikty, gdzie wybierasz, która wersja zostaje.',
   'history.toConflicts': 'Otwórz Konflikty',
