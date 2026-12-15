@@ -1105,6 +1105,13 @@ describe('adding a job', () => {
     settings.mockImplementation(() => Promise.resolve({}))
   })
 
+  it('shows the two sides above the name, the group, the colour and the schedule', async () => {
+    const window = await open()
+    const right = within(window).getByRole('textbox', { name: 'Right side' })
+    const name = within(window).getByRole('textbox', { name: en['edit.name'] })
+    expect(right.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it('takes its name from the folder chosen for it, until a name of its own is typed', async () => {
     const window = await open()
     fireEvent.change(within(window).getByRole('textbox', { name: 'Left side' }), { target: { value: '/mnt/user/Pictures' } })
