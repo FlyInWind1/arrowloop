@@ -1,32 +1,39 @@
 import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
 import { useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { actionName } from "../../../web/src/lib/actionName";
 import { actionLanes, laneLine, markKey } from "../../../web/src/lib/actionLanes";
-import { kindKey, moveWay } from "../../../web/src/lib/actionWay";
 import { failureLine } from "../../../web/src/lib/failure";
-import { allTo, canFlip, flipEffect, flippedLanes, turned } from "../../../web/src/lib/flip";
-import { api, EngineError, type Action, type Job, type Plan as PlanType } from "../api";
+import { allTo, flippedLanes } from "../../../web/src/lib/flip";
+import { api, EngineError, type Job, type Plan as PlanType } from "../api";
+import { BUTTON_HEIGHT } from "../buttonShape";
+import { clock } from "../clock";
 import { mayRunJob } from "../fileAccess";
-import { useT } from "../i18n";
+import { Glyph } from "../glyphs";
+import { useT, type TranslationKey } from "../i18n";
+import { ListHead } from "../listHead";
 import type { JobsStack, Nav } from "../nav";
 import { flipRun } from "../planFlip";
+import { previewRows, type Change, type PreviewRow } from "../previewRows";
 import { readingAfter, type Reading } from "../previewReading";
 import { sidePair } from "../sides";
 import { RunProgress } from "../progress";
-import { space } from "../theme";
+import { space, text } from "../theme";
+import { bytes } from "../usage";
 import { useEngineStream } from "../useEngine";
-import { Badge, Body, Button, Caption, Card, Empty, InfoBubble, Mono, Page, Title } from "../ui";
+import { Button, Caption, Card, Empty, ListEnd, ListPiece, ListTop, MovingList, Page, useSideRoom, useTheme } from "../ui";
 
 /**
- * Lists what a job would do without changing anything. Actions are grouped by
- * kind, since a hundred copies and one deletion is a different plan from the
- * reverse.
+ * Lists what a job would do without changing anything, as a table read from
+ * top to bottom: first which way each file goes, then what happened to it,
+ * so a stray deletion or a backwards arrow stands out before the names do.
  */
 export function Plan() {
   const route = useRoute<RouteProp<JobsStack, "Plan">>();
   const nav = useNavigation<Nav<JobsStack>>();
   const { t, lang } = useT();
+  const { p } = useTheme();
+  const room = useSideRoom(space.lg, true);
   const job = route.params.name;
 
   const [plan, setPlan] = useState<PlanType | null>(null);
@@ -43,7 +50,7 @@ export function Plan() {
   useEffect(() => {
     const leaving = new AbortController();
     api.plan(job, leaving.signal).then(
-      (p) => !leaving.signal.aborted && setPlan(p),
+      (answer) => !leaving.signal.aborted && setPlan(answer),
       (e: Error) => {
         if (leaving.signal.aborted) return;
         setAway(e instanceof EngineError && e.status === 0);
@@ -71,8 +78,6 @@ export function Plan() {
   }
 
   const actions = plan.actions ?? [];
-  const conflicts = actions.filter((a) => a.kind === "conflict");
-  const rest = actions.filter((a) => a.kind !== "conflict");
 
   // A file kept back for its age is counted beside the unchanged ones, so a
   // job that waits does not look as if it had nothing to send.
@@ -86,13 +91,11 @@ export function Plan() {
   // Which side a change happens on, by the names the job's sides go by.
   const [leftName, rightName] = sidePair(listed?.left, listed?.right, t);
   const sideOf = (side: string) => (side === "left" ? leftName : rightName);
-  const turnedOn = (action: Action) => flipped.has(action.path) && canFlip(action);
-  const lanes = (action: Action) =>
-    laneLine(turnedOn(action) ? flippedLanes(action) : actionLanes(action), sideOf, (mark) => t(markKey[mark]));
   // A one-way job never writes to its source, and a turned row would. Until
   // the job is known nothing is offered.
   const twoWay = listed !== undefined && listed.direction !== "leftToRight" && listed.direction !== "rightToLeft";
-  const turnable = twoWay ? rest.filter(canFlip) : [];
+  const rows = previewRows(actions, flipped, twoWay);
+  const turnable = rows.filter((row) => row.turnable).map((row) => row.action);
   const flip = (path: string) =>
     setFlipped((was) => {
       const next = new Set(was);
@@ -101,141 +104,176 @@ export function Plan() {
       return next;
     });
 
-  const groups = new Map<ReturnType<typeof kindKey>, Action[]>();
-  for (const action of rest) {
-    const key = kindKey(action);
-    const list = groups.get(key) ?? [];
-    list.push(action);
-    groups.set(key, list);
-  }
+  const run = async () => {
+    setRunning(true);
+    try {
+      if (!(await mayRunJob(job, t))) return;
+      await api.run(job, flipRun(plan, flipped));
+      nav.goBack();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setRunning(false);
+    }
+  };
 
   return (
-    <Page spread>
-      <Card>
-        <View style={styles.head}>
-          <Title>{t("preview.for", { job })}</Title>
-          <InfoBubble tip={t("phone.previewExplain")} />
-        </View>
-      </Card>
-
-      {conflicts.length > 0 ? (
-        <Card>
-          <View style={styles.head}>
-            <Title>{t("conflict.title")}</Title>
-            <Badge label={String(conflicts.length)} tone="warn" />
-            <InfoBubble tip={t("history.conflictHint")} />
+    <View style={[styles.screen, { backgroundColor: p.background }]}>
+      {/* Outside the list, so the answers for every row and Run now stay in
+          reach however far down the rows are read. */}
+      <View style={[styles.bar, { paddingHorizontal: room }]}>
+        {turnable.length > 0 ? (
+          <View style={styles.choices}>
+            <Button
+              label={t("preview.allLeft", { side: leftName })}
+              labelKey="preview.allLeft"
+              hint={t("preview.allHint", { side: leftName })}
+              onPress={() => setFlipped((was) => allTo(turnable, "left", was, new Set()))}
+            />
+            <Button
+              label={t("preview.allRight", { side: rightName })}
+              labelKey="preview.allRight"
+              hint={t("preview.allHint", { side: rightName })}
+              onPress={() => setFlipped((was) => allTo(turnable, "right", was, new Set()))}
+            />
           </View>
-          {conflicts.slice(0, 30).map((action) => (
-            <View key={action.path}>
-              <Mono>{actionName(action)}</Mono>
-              <Caption>{lanes(action)}</Caption>
-            </View>
-          ))}
-        </Card>
-      ) : null}
+        ) : null}
+        {/* Nothing can be deselected here, so the desktop's "Run 5 of 12" count
+            would always show the same number twice. */}
+        <Button label={t("jobs.runNow")} labelKey="jobs.runNow" tone="accent" busy={running} onPress={() => void run()} />
+      </View>
 
-      {[...groups.entries()].map(([key, list]) => (
-        <Card key={key}>
-          <View style={styles.head}>
-            <Title>{t(key)}</Title>
-            <Badge label={String(list.length)} />
-          </View>
-          {/* Capped, since hundreds of monospace rows stall the scroll. */}
-          {list.slice(0, 30).map((action) => {
-            const on = turnedOn(action);
-            const done = on ? turned(action) : action;
-            const effect = on ? flipEffect(action) : undefined;
-            return (
-              <View key={action.path} style={styles.row}>
-                <View style={styles.rowText}>
-                  <Mono>{actionName(action)}</Mono>
-                  {done.kind === "move" ? <Caption>{moveWay(done)}</Caption> : null}
-                  <Caption>{lanes(action)}</Caption>
-                  {effect ? (
-                    <Caption>
-                      {effect.effect === "trash"
-                        ? t("preview.flippedTrash", { side: sideOf(effect.side) })
-                        : t("preview.flippedRestore", { side: sideOf(effect.side) })}
-                    </Caption>
-                  ) : null}
-                </View>
-                {turnable.includes(action) ? (
-                  <Button
-                    label={t("preview.flip", { path: actionName(action) })}
-                    glyph="IconTransfer"
-                    glyphOnly
-                    snug
-                    tone={on ? "accent" : "neutral"}
-                    onPress={() => flip(action.path)}
-                  />
-                ) : null}
-              </View>
-            );
-          })}
-          {list.length > 30 ? <Caption>{t("common.shownOf", { total: list.length, shown: 30 })}</Caption> : null}
-        </Card>
-      ))}
-      {young ? <Caption>{young}</Caption> : null}
-
-      {turnable.length > 0 ? (
-        <View style={styles.choices}>
-          <Button
-            label={t("preview.allLeft", { side: leftName })}
-            labelKey="preview.allLeft"
-            hint={t("preview.allHint", { side: leftName })}
-            onPress={() => setFlipped((was) => allTo(turnable, "left", was, new Set()))}
-          />
-          <Button
-            label={t("preview.allRight", { side: rightName })}
-            labelKey="preview.allRight"
-            hint={t("preview.allHint", { side: rightName })}
-            onPress={() => setFlipped((was) => allTo(turnable, "right", was, new Set()))}
-          />
-        </View>
-      ) : null}
-
-      {/* Nothing can be deselected here, so the desktop's "Run 5 of 12" count
-          would always show the same number twice. */}
-      <Button
-        label={t("jobs.runNow")}
-        labelKey="jobs.runNow"
-        tone="accent"
-        busy={running}
-        onPress={async () => {
-          setRunning(true);
-          try {
-            if (!(await mayRunJob(job, t))) return;
-            await api.run(job, flipRun(plan, flipped));
-            nav.goBack();
-          } catch (e) {
-            setError((e as Error).message);
-          } finally {
-            setRunning(false);
-          }
-        }}
+      <MovingList<PreviewRow>
+        data={rows}
+        keyExtractor={(row) => row.action.path}
+        contentContainerStyle={styles.list}
+        ListHeaderComponent={
+          <>
+            {/* The two sides in the order the arrows run between them. */}
+            <ListTop title={`${leftName} ↔ ${rightName}`} hue={0} />
+            <ListPiece>
+              <ListHead
+                page="preview"
+                heads={[
+                  { id: "change", label: t("list.head.state"), width: WAY + space.md + CHANGE },
+                  { id: "file", label: t("list.head.file"), grow: true },
+                ]}
+              />
+            </ListPiece>
+          </>
+        }
+        ItemSeparatorComponent={Separator}
+        renderItem={({ item }) => (
+          <ListPiece>
+            <PlanRow row={item} sideOf={sideOf} onFlip={() => flip(item.action.path)} />
+          </ListPiece>
+        )}
+        ListFooterComponent={
+          <>
+            <ListEnd />
+            {young ? <Caption>{young}</Caption> : null}
+          </>
+        }
       />
-    </Page>
+    </View>
+  );
+}
+
+/** The width of the arrow's column, a finger's button, and of the change's. */
+const WAY = BUTTON_HEIGHT;
+const CHANGE = 88;
+
+const CHANGE_WORD: Record<Change, TranslationKey> = { ...markKey, conflict: "kind.conflict" };
+
+/**
+ * One planned change as a table row: the way it goes, what happened to the
+ * file, and the file with its folder over the quiet line of time and size.
+ * Where the row can be turned around the arrow is the button that turns it.
+ */
+function PlanRow({ row, sideOf, onFlip }: { row: PreviewRow; sideOf: (side: string) => string; onFlip: () => void }) {
+  const { t, lang, rtl } = useT();
+  const { p } = useTheme();
+  const { action } = row;
+  // A row runs from the right in a right-to-left language, so the arrows turn with it.
+  const glyph =
+    row.arrow === "conflict" ? "IconConflict" : (row.arrow === "toRight") !== rtl ? "IconToRight" : "IconToLeft";
+  const lanes = laneLine(row.turned ? flippedLanes(action) : actionLanes(action), sideOf, (mark) => t(markKey[mark]));
+  const loud = row.change === "deleted" || row.change === "trash";
+  const ink = loud ? p.failInk : row.change === "conflict" ? p.warnInk : p.textSub;
+  const quiet = row.versions
+    .map(({ side, version }) => {
+      const said = `${clock(version.mod, lang)} · ${bytes(version.size)}`;
+      return row.versions.length > 1 ? `${sideOf(side)} ${said}` : said;
+    })
+    .join("   ");
+
+  return (
+    <View style={styles.row}>
+      <View style={styles.way}>
+        {row.turnable ? (
+          <Button
+            label={t("preview.flip", { path: actionName(action) })}
+            spoken={`${t("preview.flip", { path: actionName(action) })}, ${lanes}`}
+            glyph={glyph}
+            glyphOnly
+            wide={false}
+            tone={row.turned ? "accent" : "neutral"}
+            onPress={onFlip}
+          />
+        ) : (
+          <View accessible accessibilityLabel={lanes}>
+            <Glyph name={glyph} color={row.arrow === "conflict" ? p.warnInk : p.textSub} size={18} />
+          </View>
+        )}
+      </View>
+      <Text style={[styles.change, { color: ink }, loud ? styles.loud : null]} numberOfLines={2}>
+        {t(CHANGE_WORD[row.change])}
+      </Text>
+      <View style={styles.file}>
+        <Text style={[styles.name, { color: p.text }]} numberOfLines={2}>
+          {row.name}
+          {row.folder ? <Text style={{ color: p.textSub }}>{`  ${row.folder}`}</Text> : null}
+        </Text>
+        {row.way ? <Text style={[styles.quiet, { color: p.textSub }]}>{row.way}</Text> : null}
+        {row.effect ? (
+          <Text style={[styles.quiet, { color: row.effect.effect === "trash" ? p.failInk : p.textSub }]}>
+            {row.effect.effect === "trash"
+              ? t("preview.flippedTrash", { side: sideOf(row.effect.side) })
+              : t("preview.flippedRestore", { side: sideOf(row.effect.side) })}
+          </Text>
+        ) : null}
+        {quiet ? <Text style={[styles.quiet, { color: p.textMuted }]}>{quiet}</Text> : null}
+      </View>
+    </View>
+  );
+}
+
+function Separator() {
+  const { p } = useTheme();
+  return (
+    <ListPiece>
+      <View style={[styles.separator, { backgroundColor: p.border }]} />
+    </ListPiece>
   );
 }
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.sm,
-  },
-  rowText: {
-    flex: 1,
-  },
+  screen: { flex: 1 },
+  bar: { gap: space.sm, paddingTop: space.xs, paddingBottom: space.sm },
   choices: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: space.sm,
   },
-  head: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: space.sm,
-  },
+  // No gap: the rows are pieces of one card.
+  list: { paddingTop: space.sm, paddingBottom: space.lg },
+  // The list head's gap, so the cells stand under their heads.
+  row: { flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: space.sm },
+  way: { width: WAY, alignItems: "center", justifyContent: "center" },
+  change: { width: CHANGE, fontSize: text.subline, fontWeight: "600" },
+  loud: { fontWeight: "700" },
+  file: { flex: 1, minWidth: 0, gap: 2 },
+  name: { fontSize: text.body, lineHeight: 20 },
+  quiet: { fontSize: text.meta, lineHeight: 16 },
+  separator: { height: StyleSheet.hairlineWidth, opacity: 0.6 },
 });
