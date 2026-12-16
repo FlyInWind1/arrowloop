@@ -14,17 +14,20 @@ const card = screen.slice(screen.indexOf("function GroupCard("), screen.indexOf(
 const relayCard = screen.slice(screen.indexOf("function RelayCard("), screen.indexOf("const styles = StyleSheet.create("));
 const rendered = row.slice(row.indexOf("return ("));
 
-test("every instance of the group is a connection row with the app's mark on its tile", () => {
+test("every instance of the group is a connection row with the glyph of its kind on its tile, or the logo without one", () => {
   const rows = card.match(/<ConnectionRow\b/g) ?? [];
   assert.equal(rows.length, 5, "pending, behind, this phone, the members and the away ones");
-  assert.equal((card.match(/mark=\{logo\}/g) ?? []).length, rows.length);
+  assert.equal((card.match(/mark=\{markOf\(/g) ?? []).length, rows.length);
+  assert.match(screen, /import \{ instanceKindOf, kindGlyphSvg \} from "@glimstone\/core\/kindGlyph"/);
+  assert.match(card, /<SvgXml xml=\{kindGlyphSvg\(kind, MARK_SIZE\)\}/);
   assert.match(card, /const logo = <Image source=\{LOGO\}/);
+  assert.match(card, /: logo;/);
   assert.doesNotMatch(card, /<Member\b/);
 });
 
 test("the vpn rows and the instance rows share one connection row", () => {
   assert.match(vpn, /<ConnectionRow\b/);
-  assert.match(screen, /import \{ ConnectionRow \} from "\.\.\/connectionRow"/);
+  assert.match(screen, /import \{ ConnectionRow\b[^}]*\} from "\.\.\/connectionRow"/);
 });
 
 test("a connection row's head holds the name and then its badges, its foot what it says and then its buttons", () => {

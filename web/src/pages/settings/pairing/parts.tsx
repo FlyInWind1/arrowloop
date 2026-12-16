@@ -1,5 +1,7 @@
 // The small pieces the pairing cards share.
+import type { InstanceKind } from '@glimstone/core'
 import { ConnectionRow, type ConnectionAction } from '@glimstone/react/ConnectionRow'
+import { KindGlyph } from '@glimstone/react/KindGlyph'
 import type { CSSProperties, ReactNode } from 'react'
 
 import { LogoMark } from '../../../components/LogoMark'
@@ -14,15 +16,17 @@ export function Rows({ children }: { children: ReactNode }) {
 const NO_STOCK = { test: '', edit: '', remove: '' }
 
 /**
- * One instance of the group as a connection row: the logo on its tile, the
- * name with its route or the mark of this instance, its kind and anything
- * amiss in the line under that, and its buttons at the end. Being in the list
- * already says it is paired. The rings take the tile's ink, since the gold of
- * the drawing would vanish on the default yellow accent.
+ * One instance of the group as a connection row: the glyph of where it runs
+ * on its tile, the name with its route or the mark of this instance, its kind
+ * and anything amiss in the line under that, and its buttons at the end. Being
+ * in the list already says it is paired. An instance that named no kind keeps
+ * the logo, whose rings take the tile's ink, since the gold of the drawing
+ * would vanish on the default yellow accent.
  */
 export function Instance({
   name,
   kind,
+  glyph,
   badges,
   state,
   note,
@@ -30,13 +34,14 @@ export function Instance({
 }: {
   name: string
   kind?: string
+  glyph?: InstanceKind
   badges?: ReactNode
   state?: ReactNode
   note?: string
   actions?: ConnectionAction[]
 }) {
   return (
-    <ConnectionRow name={name} mark={<LogoMark />} badges={badges} actions={actions} text={NO_STOCK}>
+    <ConnectionRow name={name} mark={glyph ? <KindGlyph kind={glyph} size={32} /> : <LogoMark />} badges={badges} actions={actions} text={NO_STOCK}>
       {(kind || state) && (
         <div className="flex flex-wrap items-center gap-2">
           {kind && <Badge>{kind}</Badge>}

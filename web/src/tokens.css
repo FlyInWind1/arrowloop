@@ -5028,10 +5028,10 @@
   }
   .glim-notify-header > .glim-btn { flex: none; }
 
-  /* The relay card (RelayCard): the route picture with the state on it and
-     the sentence under it, and beside it the three ways, what the chosen one
-     is, today's traffic and the card's two buttons. Everything else waits in
-     its window. */
+  /* The relay card (RelayCard): the state at the card's top right, where a
+     connection row has its badges, the route picture with the sentence under
+     it, and beside it the three ways, what the chosen one is, today's traffic
+     and the card's two buttons. Everything else waits in its window. */
   .glim-relay-body {
     container: glim-relay / inline-size;
     min-width: 0;
@@ -5065,11 +5065,7 @@
     .glim-relay-side { justify-content: center; }
     .glim-relay-foot { margin-top: auto; }
   }
-  .glim-relay-state {
-    position: absolute;
-    top: var(--space-6);
-    inset-inline-end: var(--space-6);
-  }
+  .glim-relay-state { display: flex; }
   .glim-relay-said {
     margin: var(--space-4) 0 0;
     text-align: center;
@@ -5241,9 +5237,8 @@
 
   /* The route picture on its panel, the one BombVault, KnightLoader and
      ArrowLoop share: who runs the relay, and that only sealed letters pass
-     it. The state badge sits in the panel's corner. Without motion
-     every letter rests at its place in the picture. Text is sized in the
-     picture's own units by relayRouteSvg. */
+     it. Without motion every letter rests at its place in the picture.
+     Text is sized in the picture's own units by relayRouteSvg. */
   .glim-relay-pic {
     --pic: color-mix(in oklab, var(--accent), var(--accent-ink));
     position: relative;
@@ -8512,6 +8507,28 @@
     margin-block: var(--space-8) var(--space-7);
     margin-inline-start: var(--space-8);
     object-fit: contain;
+  }
+  /* The glyph of a kind of instance (KindGlyph). */
+  .glim-kind-glyph {
+    display: inline-flex;
+    flex: none;
+  }
+  /* Without a logo the kind of instance stands in its box, lit on the card's
+     hue as one of the app's glyphs stands on a connection row's tile. */
+  .glim-instance-mark--kind {
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius-card);
+    background-color: var(--accent);
+    color: var(--accent-contrast);
+  }
+  .glim-instance-mark--kind > .glim-kind-glyph {
+    width: 56%;
+    height: 56%;
+  }
+  .glim-instance-mark--kind svg {
+    width: 100%;
+    height: 100%;
   }
   .glim-instance-main {
     flex: 1;

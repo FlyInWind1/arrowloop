@@ -273,7 +273,7 @@ describe('the Pairing tile', () => {
     expect([en['pairing.routeYggdrasil'], en['pairing.routeRelay']]).toEqual(['Direct via Yggdrasil', 'Via the relay'])
     expect([de['pairing.routeYggdrasil'], de['pairing.routeRelay']]).toEqual(['Direkt via Yggdrasil', 'Via Relay'])
   })
-  it('draws every instance of the group as a connection row with the ArrowLoop logo on its tile and its kind first under the name', async () => {
+  it('draws every instance of the group as a connection row with the glyph of its kind on its tile and its kind first under the name', async () => {
     connect.mockResolvedValue({
       ...outside,
       active: true,
@@ -288,9 +288,24 @@ describe('the Pairing tile', () => {
     await screen.findByText('Tower')
     for (const [name, kind] of [['Desk', 'desktop'], ['Tower', 'container'], ['Attic', 'server']] as const) {
       const row = instanceRow(name)
-      expect(row.querySelector('.glim-connection-tile svg .al-logo-rings')).toBeTruthy()
+      expect(row.querySelector(`.glim-connection-tile [data-glim="KindGlyph"][data-kind="${kind}"] svg`)).toBeTruthy()
+      expect(row.querySelector('.glim-connection-tile .al-logo-rings')).toBeNull()
       expect(stateBadges(row)[0]).toBe(en[`instances.kind.${kind}`])
     }
+  })
+  it('keeps the ArrowLoop logo on the tile of an instance that named no kind', async () => {
+    connect.mockResolvedValue({
+      ...outside,
+      active: true,
+      joinedAgo: 30,
+      name: 'Desk',
+      deployment: 'desktop',
+      members: [{ id: 'd'.repeat(40), name: 'Tower', deployment: '', approved: true, reached: true, route: 'lan' }],
+      pending: [],
+    })
+    render(<PairingPage />)
+    await screen.findByText('Tower')
+    expect(instanceRow('Tower').querySelector('.glim-connection-tile svg .al-logo-rings')).toBeTruthy()
   })
   it('marks this instance in the place of a route, and says nothing more of a paired one than its kind', async () => {
     connect.mockResolvedValue({

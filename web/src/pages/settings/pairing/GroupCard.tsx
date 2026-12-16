@@ -1,4 +1,5 @@
 import type { ConnectionAction } from '@glimstone/react/ConnectionRow'
+import { instanceKindOf } from '@glimstone/core'
 import { Notice } from '@glimstone/react/Notice'
 import { useState } from 'react'
 
@@ -60,7 +61,7 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh }: {
     disabled: busy,
     onClick: () => setAsked({ kind: 'remove', id, name }),
   })
-  const kind = (deployment: string | undefined) => kindName(t, deployment ?? '')
+  const kind = (deployment: string | undefined) => ({ kind: kindName(t, deployment ?? ''), glyph: instanceKindOf(deployment ?? '') })
   const routeBadge = (m: GroupMember) => {
     const route = m.approved && m.route ? ROUTE_BADGE[m.route] : null
     return route ? <Badge tone={route.tone}>{t(route.key)}</Badge> : undefined
@@ -83,7 +84,7 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh }: {
                 <Instance
                   key={p.id}
                   name={shownName(p.name)}
-                  kind={kind(group.members.find((m) => m.id === p.id)?.deployment)}
+                  {...kind(group.members.find((m) => m.id === p.id)?.deployment)}
                   note={t('pairing.fingerprint', { fingerprint: p.fingerprint })}
                   actions={[
                     {
@@ -113,7 +114,7 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh }: {
           <SubCard title={t('pairing.behindTitle')} hint={t('pairing.behindTip')}>
             <Rows>
               {group.behind.map((m) => (
-                <Instance key={m.id} name={m.name || m.id} kind={kind(m.deployment)} actions={[remove(m.id, m.name)]} />
+                <Instance key={m.id} name={m.name || m.id} {...kind(m.deployment)} actions={[remove(m.id, m.name)]} />
               ))}
             </Rows>
           </SubCard>
@@ -123,7 +124,7 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh }: {
           <Rows>
             <Instance
               name={shownName(group.name)}
-              kind={kind(group.deployment)}
+              {...kind(group.deployment)}
               badges={<Badge>{t('pairing.thisInstance')}</Badge>}
               state={
                 badge && (
@@ -137,7 +138,7 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh }: {
               <Instance
                 key={m.id}
                 name={m.name || m.id}
-                kind={kind(m.deployment)}
+                {...kind(m.deployment)}
                 badges={routeBadge(m)}
                 state={!m.approved && <Badge tone="warn">{t(m.reached ? 'pairing.pendingTitle' : 'pairing.notReached')}</Badge>}
                 note={memberNote(t, m)}
@@ -148,7 +149,7 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh }: {
               <Instance
                 key={m.id}
                 name={m.name || m.id}
-                kind={kind(m.deployment)}
+                {...kind(m.deployment)}
                 state={<Badge tone="neutral">{t('pairing.notReachable')}</Badge>}
                 note={m.lastSeen > 0 ? t('pairing.lastSeen', { time: seenAgo(lang, m.lastSeen) }) : undefined}
                 actions={[remove(m.id, m.name)]}
