@@ -1,13 +1,16 @@
+import { InstanceCard, type InstanceFigure } from '@glimstone/react/InstanceCard'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 
 import { IconAction } from './IconAction'
 import { JobStatusLine } from './JobStatusLine'
+import { LOGO_GOLD, LogoMark } from './LogoMark'
 import { Menu, type MenuItem } from './Menu'
 import { RecentRun } from './RecentRun'
 import { Empty } from './Shell'
 import { api, type Job, type OtherInstance } from '../lib/api'
 import { dayTime } from '../lib/dayTime'
-import { Card } from '../lib/glimstone/Card'
+import { Badge } from '../lib/glimstone/Badge'
+import { InfoBubble } from '../lib/glimstone/InfoBubble'
 import { SubCard } from '../lib/glimstone/SubCard'
 import { useT, type Translate, type TranslationKey } from '../lib/i18n'
 import { jobStatus, latestRuns } from '../lib/jobList'
@@ -25,10 +28,10 @@ const REFRESH_MS = 15_000
 const RECENT = 5
 
 /**
- * The jobs and latest runs of every instance paired with this one, a card per
- * instance laid out as this one's Overview lays out its own. A job there can be
- * started or stopped from here, and its name opens it to be edited. Without
- * another instance it draws `empty`.
+ * The jobs and latest runs of every instance paired with this one, each on the
+ * instance card the sibling apps stand theirs on, in the same grid. A job there
+ * can be started or stopped from here, and its name opens it to be edited.
+ * Without another instance it draws `empty`.
  */
 export function OtherInstances({ firstHue, empty = null }: { firstHue: number; empty?: ReactNode }) {
   const { t, lang } = useT()
@@ -36,25 +39,59 @@ export function OtherInstances({ firstHue, empty = null }: { firstHue: number; e
 
   if (instances.length === 0) return empty
   return (
-    <section className="flex flex-col gap-8" aria-label={t('instances.title')}>
+    <section
+      className="grid auto-rows-fr grid-cols-[repeat(auto-fill,minmax(min(100%,24rem),1fr))] gap-8"
+      aria-label={t('instances.title')}
+    >
       {instances.map((other, i) => {
         const kind = kindName(t, other.deployment)
         const note = instanceNote(other, t, lang)
+        const jobs = other.jobs ?? []
         return (
-          <Card key={other.id} title={other.name || kind} hint={i === 0 ? t('instances.hintOpen') : undefined} hueIndex={firstHue + i}>
+          <InstanceCard
+            key={other.id}
+            logo={<LogoMark className="h-full w-full" style={{ color: LOGO_GOLD }} />}
+            name={other.name || kind}
+            eyebrow={other.name ? kind : undefined}
+            badges={
+              <>
+                <StateBadge state={other.state} />
+                {i === 0 && <InfoBubble tip={t('instances.hintOpen')} />}
+              </>
+            }
+            facts={[other.address]}
+            figures={other.state === 'ok' ? jobFigures(jobs, t) : undefined}
+            hueIndex={firstHue + i}
+          >
             <div className="flex flex-col gap-3">
-              {kind && other.name && <p className="text-subline text-stone-textMuted">{kind}</p>}
               {note && <p className="text-subline text-stone-textSub">{note}</p>}
-              {other.state === 'ok' && (other.jobs ?? []).length === 0 && (
-                <Empty art="jobs">{t('instances.noJobs')}</Empty>
-              )}
-              {other.state === 'ok' && (other.jobs ?? []).length > 0 && <Insides instance={other} onChanged={load} />}
+              {other.state === 'ok' && jobs.length === 0 && <Empty art="jobs">{t('instances.noJobs')}</Empty>}
+              {other.state === 'ok' && jobs.length > 0 && <Insides instance={other} onChanged={load} />}
             </div>
-          </Card>
+          </InstanceCard>
         )
       })}
     </section>
   )
+}
+
+/**
+ * Whether the instance answers. Away is grey, since a closed desktop app is no
+ * fault, and an approval either way waits for somebody.
+ */
+function StateBadge({ state }: { state: OtherInstance['state'] }) {
+  const { t } = useT()
+  if (state === 'ok') return <Badge tone="ok">{t('relay.connected')}</Badge>
+  if (state === 'approve' || state === 'waiting') return <Badge tone="warn">{t('pairing.pendingTitle')}</Badge>
+  return <Badge tone={state === 'error' ? 'fail' : 'neutral'}>{t('pairing.notReachable')}</Badge>
+}
+
+function jobFigures(jobs: Job[], t: Translate): InstanceFigure[] {
+  const running = jobs.filter((job) => job.running).length
+  return [
+    { value: String(jobs.length), label: t('nav.jobs') },
+    { value: String(running), label: t('status.running') },
+  ]
 }
 
 /** Every instance paired with this one, asked for again every little while, and a way to ask at once. */

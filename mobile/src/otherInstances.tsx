@@ -1,15 +1,17 @@
 import { useFocusEffect } from "@react-navigation/native";
 import { useCallback, useState, type ReactNode } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, Text, View } from "react-native";
 import { jobStatus, latestRuns } from "../../web/src/lib/jobList";
 import { api, failed, type Job, type OtherInstance, type Run } from "./api";
 import { clock } from "./clock";
 import { Refusal } from "./fields";
-import { useT } from "./i18n";
+import { useT, type T } from "./i18n";
 import { kindName, seenAt } from "./pairing";
 import { runButtonOff } from "./runButton";
 import { space, text } from "./theme";
-import { Badge, Body, Button, Caption, Empty, Section, SubCard, useTheme } from "./ui";
+import { Badge, Body, Button, Caption, Empty, InfoBubble, InstanceCard, SubCard, useTheme } from "./ui";
+
+const MARK = require("../assets/icon.png");
 
 // How often the overview asks the other instances again. Their runs reach the
 // phone only by asking.
@@ -50,24 +52,51 @@ export function OtherInstances({
         if (other.state === "error") note = t("instances.error", { reason: other.error ?? "" });
         const jobs = other.jobs ?? [];
         return (
-          <Section
+          <InstanceCard
             key={other.id}
-            title={other.name || kind}
-            hint={i === 0 ? t("instances.hint") : undefined}
+            logo={<Image source={MARK} style={styles.mark} accessibilityIgnoresInvertColors />}
+            name={other.name || kind}
+            eyebrow={other.name ? kind : undefined}
+            badges={
+              <>
+                <StateBadge state={other.state} />
+                {i === 0 ? <InfoBubble tip={t("instances.hint")} /> : null}
+              </>
+            }
+            facts={[other.address]}
+            figures={other.state === "ok" ? jobFigures(jobs, t) : undefined}
             hue={firstHue + i}
           >
-            {kind && other.name ? <Caption>{kind}</Caption> : null}
             {note ? <Body>{note}</Body> : null}
             {other.state === "ok" && jobs.length === 0 ? <Empty nested art="jobs" title={t("instances.noJobs")} /> : null}
             {other.state === "ok"
               ? jobs.map((job) => <OtherJob key={job.name} instance={other} job={job} onChanged={load} />)
               : null}
             {other.state === "ok" && jobs.length > 0 ? <LatestRuns runs={latestRuns(jobs, RECENT)} /> : null}
-          </Section>
+          </InstanceCard>
         );
       })}
     </>
   );
+}
+
+/**
+ * Whether the instance answers. Away is grey, since a closed desktop app is no
+ * fault, and an approval either way waits for somebody.
+ */
+function StateBadge({ state }: { state: OtherInstance["state"] }) {
+  const { t } = useT();
+  if (state === "ok") return <Badge label={t("relay.connected")} tone="ok" />;
+  if (state === "approve" || state === "waiting") return <Badge label={t("pairing.pendingTitle")} tone="warn" />;
+  return <Badge label={t("pairing.notReachable")} tone={state === "error" ? "fail" : "neutral"} />;
+}
+
+function jobFigures(jobs: Job[], t: T): { value: string; label: string }[] {
+  const running = jobs.filter((job) => job.running).length;
+  return [
+    { value: String(jobs.length), label: t("nav.jobs") },
+    { value: String(running), label: t("status.running") },
+  ];
 }
 
 /**
@@ -224,7 +253,8 @@ function LatestRuns({ runs }: { runs: Run[] }) {
 }
 
 const styles = StyleSheet.create({
-  job: { gap: space.xs, paddingVertical: space.xs },
+  mark: { width: "100%", height: "100%" },
+  job:{ gap: space.xs, paddingVertical: space.xs },
   row: { flexDirection: "row", alignItems: "center", gap: space.md },
   text: { flex: 1, minWidth: 0, gap: space.xs, alignItems: "flex-start" },
   name: { fontSize: text.body, fontWeight: "600" },

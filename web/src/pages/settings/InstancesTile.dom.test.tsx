@@ -32,9 +32,11 @@ describe('the Instances tile', () => {
     expect(screen.queryByRole('button', { name: en['settings.open'] })).toBeNull()
   })
 
-  it('counts the approved instances, here or away, and not one still waiting', async () => {
+  it('shows no count of the other instances', async () => {
     render(<InstancesTile page={null} />)
-    expect(await screen.findByText('2')).toBeTruthy()
+    await act(() => Promise.resolve())
+    expect(screen.queryByText(en['instances.title'])).toBeNull()
+    expect(screen.queryByText('2')).toBeNull()
   })
 
   it('pins the page to the sidebar from its switch', () => {

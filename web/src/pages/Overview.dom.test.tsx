@@ -181,7 +181,7 @@ describe('the overview', () => {
       Promise.resolve([{ id: 'n1', name: 'Attic NAS', deployment: 'server', state: 'ok', jobs: [backup, mail] } as OtherInstance]),
     )
     page()
-    const card = (await screen.findByText('Attic NAS')).closest('.glim-panel') as HTMLElement
+    const card = (await screen.findByText('Attic NAS')).closest('[data-glim="InstanceCard"]') as HTMLElement
     expect(card.querySelector('li[data-job="backup"]')!.textContent).toMatch(/last run .*next run/)
     const runs = within(card).getByTestId('instance-runs')
     expect(within(runs).getByText('Last runs')).toBeTruthy()
@@ -194,7 +194,7 @@ describe('the overview', () => {
       Promise.resolve([{ id: 'n1', name: 'Attic NAS', deployment: 'server', state: 'away', lastSeen: seen } as OtherInstance]),
     )
     page()
-    const card = (await screen.findByText('Attic NAS')).closest('.glim-panel') as HTMLElement
+    const card = (await screen.findByText('Attic NAS')).closest('[data-glim="InstanceCard"]') as HTMLElement
     expect(within(card).getByText(/Not reachable, last seen/)).toBeTruthy()
     expect(within(card).queryByTestId('instance-runs')).toBeNull()
     expect(within(card).queryByRole('button', { name: 'Run now' })).toBeNull()
