@@ -1994,7 +1994,6 @@ const it: Translations = {
   'look.sidebarHint': 'Le pagine che la barra laterale mostra oltre a quelle che ci sono sempre. La barra di una finestra stretta la segue.',
   'look.overviewHint': 'ArrowLoop si apre sulla Panoramica. Se lo disattivi, si apre su Lavori, e Impostazioni prende il posto della Panoramica nella barra.',
   'look.pinTileHint': 'Se lo disattivi, la pagina ti aspetta nel suo riquadro in Impostazioni.',
-  'look.instancesPinHint': 'Se lo disattivi, le altre istanze compaiono solo nella Panoramica.',
   'look.overviewOnBar': 'Panoramica nella barra',
   'look.instancesInMore': 'Istanze in Altro',
   'workload.retries': 'Nuovi tentativi',

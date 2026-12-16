@@ -1994,7 +1994,6 @@ const nl: Translations = {
   'look.sidebarHint': 'De pagina\'s die de zijbalk toont naast de pagina\'s die er altijd staan. De balk van een smal venster volgt hem.',
   'look.overviewHint': 'ArrowLoop opent op het Overzicht. Uitgeschakeld opent het op Taken, en Instellingen neemt de plek van het Overzicht in de balk in.',
   'look.pinTileHint': 'Uitgeschakeld wacht de pagina op haar tegel in Instellingen.',
-  'look.instancesPinHint': 'Uitgeschakeld staan de andere instanties alleen in het Overzicht.',
   'look.overviewOnBar': 'Overzicht in de balk',
   'look.instancesInMore': 'Instanties onder Meer',
   'workload.retries': 'Nieuwe pogingen',

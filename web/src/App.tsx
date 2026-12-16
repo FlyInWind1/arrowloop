@@ -60,7 +60,7 @@ import { useNavPins } from './lib/navPins'
 import { followSettings, useAnomaliesOn } from './lib/anomalyModule'
 import { coalesce } from './lib/coalesce'
 import { navigate, useLocation } from './lib/router'
-import { home, jobPlace, resolveRoute } from './lib/routes'
+import { jobPlace, resolveRoute } from './lib/routes'
 import { followDevice, paintTheme, storedTheme, storeTheme, type ThemeChoice } from './lib/themeSetting'
 import { wireTooltips } from './lib/tooltip'
 import { isActivityView, useTrayWords } from './lib/desk'
@@ -524,7 +524,7 @@ export function App({ signOut = false }: { signOut?: boolean }) {
   ) : view.page === 'job' ? (
     <JobPage name={view.name} />
   ) : view.page === 'remoteJob' ? (
-    <RemoteJob instance={view.instance} name={view.name} back={pins.instances ? '/instances' : home(pins)} />
+    <RemoteJob instance={view.instance} name={view.name} back="/instances" />
   ) : view.page === 'targets' ? (
     <Targets />
   ) : view.page === 'instances' ? (
@@ -588,6 +588,7 @@ export function App({ signOut = false }: { signOut?: boolean }) {
                         })
                     }}
                     targets={<Targets />}
+                    instances={<Instances firstHue={1} />}
                   />
                 </main>
               ) : (

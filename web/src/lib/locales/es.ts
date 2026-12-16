@@ -1994,7 +1994,6 @@ const es: Translations = {
   'look.sidebarHint': 'Las páginas que muestra la barra lateral, además de las que siempre están ahí. La barra de una ventana estrecha la sigue.',
   'look.overviewHint': 'ArrowLoop se abre en el Resumen. Si lo desactivas, se abre en Tareas, y Ajustes ocupa el lugar del Resumen en la barra.',
   'look.pinTileHint': 'Si lo desactivas, la página te espera en su mosaico de Ajustes.',
-  'look.instancesPinHint': 'Si lo desactivas, las demás instancias solo aparecen en Resumen.',
   'look.overviewOnBar': 'Resumen en la barra',
   'look.instancesInMore': 'Instancias en Más',
   'workload.retries': 'Reintentos',

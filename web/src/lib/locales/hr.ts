@@ -1994,7 +1994,6 @@ const hr: Translations = {
   'look.sidebarHint': 'Stranice koje bočna traka prikazuje uz one koje su ondje uvijek. Traka uskog prozora prati je.',
   'look.overviewHint': 'ArrowLoop se otvara na Pregledu. Kad je isključeno, otvara se na Zadacima, a Postavke preuzimaju mjesto Pregleda na traci.',
   'look.pinTileHint': 'Kad je isključeno, stranica te čeka na svojoj pločici u Postavkama.',
-  'look.instancesPinHint': 'Kad je isključeno, ostale instance prikazuju se samo u Pregledu.',
   'look.overviewOnBar': 'Pregled na traci',
   'look.instancesInMore': 'Instance pod Više',
   'workload.retries': 'Ponovni pokušaji',

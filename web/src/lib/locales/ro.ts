@@ -1994,7 +1994,6 @@ const ro: Translations = {
   'look.sidebarHint': 'Paginile pe care bara laterală le arată pe lângă cele care stau mereu acolo. Bara unei ferestre înguste o urmează.',
   'look.overviewHint': 'ArrowLoop se deschide pe Privire de ansamblu. Dacă îl dezactivezi, se deschide pe Sarcini, iar Setări ia locul paginii Privire de ansamblu în bară.',
   'look.pinTileHint': 'Dacă îl dezactivezi, pagina te așteaptă în dala ei din Setări.',
-  'look.instancesPinHint': 'Dacă e oprit, celelalte instanțe apar doar în Privire de ansamblu.',
   'look.overviewOnBar': 'Privire de ansamblu în bară',
   'look.instancesInMore': 'Instanțe în Mai mult',
   'workload.retries': 'Reîncercări',

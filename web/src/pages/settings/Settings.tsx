@@ -12,6 +12,7 @@ import { Apps } from '../Apps'
 import { Security } from '../Security'
 import { GeneralPage } from './GeneralPage'
 import { InfoPage } from './InfoPage'
+import { InstancesTile } from './InstancesTile'
 import { IntegrationsPage } from './IntegrationsPage'
 import { LookPage, type LookProps } from './LookPage'
 import { NotificationsPage } from './NotificationsPage'
@@ -32,6 +33,8 @@ export interface SettingsProps {
   onWindow: (next: WindowSettings) => void
   /** The Targets page, which its tile draws whole. */
   targets: ReactNode
+  /** The Instances page, which its tile draws whole. */
+  instances: ReactNode
 }
 
 /** How long a search result waits for its tile's cards, which may still be reading the settings. */
@@ -156,7 +159,7 @@ export function Settings(props: SettingsProps) {
   )
 }
 
-function TilePage({ tile, tiles, look, version, window, onWindow, targets }: SettingsProps & { tile: TileId }) {
+function TilePage({ tile, tiles, look, version, window, onWindow, targets, instances }: SettingsProps & { tile: TileId }) {
   switch (tile) {
     case 'general':
       return <GeneralPage window={window} onWindow={onWindow} />
@@ -170,6 +173,8 @@ function TilePage({ tile, tiles, look, version, window, onWindow, targets }: Set
       return <NotificationsPage />
     case 'targets':
       return <TargetsTile page={targets} shares={tiles.some((x) => x.id === 'pairing')} />
+    case 'instances':
+      return <InstancesTile page={instances} />
     case 'integrations':
       return <IntegrationsPage />
     case 'security':

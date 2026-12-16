@@ -1994,7 +1994,6 @@ const hu: Translations = {
   'look.sidebarHint': 'Azok az oldalak, amelyeket az oldalsáv a mindig ott lévők mellett mutat. A keskeny ablak sávja követi.',
   'look.overviewHint': 'Az ArrowLoop az Áttekintéssel nyílik meg. Kikapcsolva a Feladatokkal nyílik meg, és a sávon a Beállítások veszi át az Áttekintés helyét.',
   'look.pinTileHint': 'Kikapcsolva az oldal a csempéjén vár rád a Beállításokban.',
-  'look.instancesPinHint': 'Kikapcsolva a többi példány csak az Áttekintésben látszik.',
   'look.overviewOnBar': 'Áttekintés a sávon',
   'look.instancesInMore': 'Példányok a Továbbiak alatt',
   'workload.retries': 'Újrapróbálkozások',

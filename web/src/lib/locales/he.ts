@@ -1994,7 +1994,6 @@ const he: Translations = {
   'look.sidebarHint': 'הדפים שסרגל הצד מציג, מלבד אלה שתמיד נמצאים בו. הסרגל של חלון צר הולך אחריו.',
   'look.overviewHint': 'ArrowLoop נפתח בסקירה. כשהאפשרות כבויה, הוא נפתח במשימות, והגדרות תופסות את מקומה של הסקירה בסרגל.',
   'look.pinTileHint': 'כשהאפשרות כבויה, הדף מחכה לך באריח שלו בהגדרות.',
-  'look.instancesPinHint': 'כשהאפשרות כבויה, המופעים האחרים מוצגים רק בסקירה.',
   'look.overviewOnBar': 'סקירה בסרגל',
   'look.instancesInMore': 'מופעים תחת עוד',
   'workload.retries': 'ניסיונות חוזרים',

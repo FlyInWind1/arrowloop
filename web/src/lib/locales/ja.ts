@@ -1994,7 +1994,6 @@ const ja: Translations = {
   'look.sidebarHint': '常に表示されるページに加えて、サイドバーに表示するページです。幅の狭いウィンドウのバーもこれに従います。',
   'look.overviewHint': 'ArrowLoop は概要を開いて起動します。オフにするとジョブを開いて起動し、バーでは概要の代わりに設定が表示されます。',
   'look.pinTileHint': 'オフにすると、このページは設定のタイルから開けます。',
-  'look.instancesPinHint': 'オフにすると、ほかのインスタンスは概要にだけ表示されます。',
   'look.overviewOnBar': 'バーに概要を表示',
   'look.instancesInMore': '「その他」にインスタンス',
   'workload.retries': '再試行',

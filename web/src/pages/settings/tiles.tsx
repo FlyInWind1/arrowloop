@@ -5,6 +5,7 @@ import {
   IconLink,
   IconNotifications,
   IconPlug,
+  IconServer,
   IconShieldOn,
   IconSync,
   IconTabApp,
@@ -33,6 +34,7 @@ const TILES: Record<TileId, Tile> = {
   sync: { id: 'sync', labelKey: 'settings.sync', icon: IconSync, group: 'sync' },
   safety: { id: 'safety', labelKey: 'settings.safetyNet', icon: IconShieldOn, group: 'sync' },
   targets: { id: 'targets', labelKey: 'nav.targets', icon: IconTabStorage, group: 'sync' },
+  instances: { id: 'instances', labelKey: 'nav.instances', icon: IconServer, group: 'sync' },
   integrations: { id: 'integrations', labelKey: 'settings.integrations', icon: IconPlug, group: 'sync' },
   security: { id: 'security', labelKey: 'settings.security', icon: IconTabSecurity, group: 'access' },
   pairing: { id: 'pairing', labelKey: 'settings.pairing', icon: IconLink, group: 'access' },
@@ -60,13 +62,13 @@ export function groupTiles(tiles: Tile[]): { group: TileGroup; tiles: Tile[] }[]
 
 /**
  * The tiles this build offers. Security is left out where the interface cannot
- * keep a password of its own, the desktop window, Pairing where the engine
- * cannot be paired and Integrations where it has no built-in VPN; each is null
- * while nobody has asked yet, which keeps the tile so its address does not
- * bounce.
+ * keep a password of its own, the desktop window, Pairing and Instances where
+ * the engine cannot be paired and Integrations where it has no built-in VPN;
+ * each is null while nobody has asked yet, which keeps the tile so its address
+ * does not bounce.
  */
 export function settingsTiles(security: boolean | null, pairing: boolean | null = null, vpn: boolean | null = null): Tile[] {
-  const offered: Partial<Record<TileId, boolean | null>> = { security, pairing, integrations: vpn }
+  const offered: Partial<Record<TileId, boolean | null>> = { security, pairing, instances: pairing, integrations: vpn }
   return TILE_IDS.filter((id) => offered[id] !== false).map((id) => TILES[id])
 }
 

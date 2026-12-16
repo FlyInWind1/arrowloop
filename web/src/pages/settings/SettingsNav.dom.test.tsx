@@ -32,7 +32,16 @@ const look = {} as Parameters<typeof Settings>[0]['look']
 
 function open(tile: TileId | null) {
   render(
-    <Settings tile={tile} tiles={settingsTiles(true, true, true)} look={look} version="1.0.0" window={null} onWindow={() => undefined} targets={<p>every target</p>} />,
+    <Settings
+      tile={tile}
+      tiles={settingsTiles(true, true, true)}
+      look={look}
+      version="1.0.0"
+      window={null}
+      onWindow={() => undefined}
+      targets={<p>every target</p>}
+      instances={<p>every instance</p>}
+    />,
   )
 }
 

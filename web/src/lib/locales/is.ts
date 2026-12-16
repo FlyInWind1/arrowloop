@@ -1994,7 +1994,6 @@ const is: Translations = {
   'look.sidebarHint': 'Síðurnar sem hliðarstikan sýnir til viðbótar við þær sem eru þar alltaf. Stikan í þröngum glugga fylgir henni.',
   'look.overviewHint': 'ArrowLoop opnast á Yfirliti. Sé slökkt á þessu opnast það á Verkum, og Stillingar taka sæti Yfirlits á stikunni.',
   'look.pinTileHint': 'Sé slökkt á þessu bíður síðan þín á reitnum sínum í Stillingum.',
-  'look.instancesPinHint': 'Þegar slökkt er á þessu birtast hin tilvikin aðeins í Yfirliti.',
   'look.overviewOnBar': 'Yfirlit á stikunni',
   'look.instancesInMore': 'Tilvik undir Meira',
   'workload.retries': 'Endurtilraunir',

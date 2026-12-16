@@ -1994,7 +1994,6 @@ const lt: Translations = {
   'look.sidebarHint': 'Puslapiai, kuriuos šoninė juosta rodo šalia tų, kurie joje yra visada. Siauro lango juosta elgiasi taip pat.',
   'look.overviewHint': 'ArrowLoop atsidaro Apžvalgoje. Išjungus atsidaro Užduotyse, o Nustatymai užima Apžvalgos vietą juostoje.',
   'look.pinTileHint': 'Išjungus puslapis laukia tavęs savo plytelėje Nustatymuose.',
-  'look.instancesPinHint': 'Išjungus kiti egzemplioriai rodomi tik Apžvalgoje.',
   'look.overviewOnBar': 'Apžvalga juostoje',
   'look.instancesInMore': 'Egzemplioriai skiltyje Daugiau',
   'workload.retries': 'Kartojimai',

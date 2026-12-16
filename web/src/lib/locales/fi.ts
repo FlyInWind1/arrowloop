@@ -1994,7 +1994,6 @@ const fi: Translations = {
   'look.sidebarHint': 'Sivut, jotka sivupalkki näyttää niiden lisäksi, jotka ovat siinä aina. Kapean ikkunan palkki seuraa sitä.',
   'look.overviewHint': 'ArrowLoop avautuu Yleiskatsaukseen. Kun tämä on pois päältä, se avautuu Töihin, ja Asetukset ottaa Yleiskatsauksen paikan palkissa.',
   'look.pinTileHint': 'Kun tämä on pois päältä, sivu odottaa ruudussaan Asetuksissa.',
-  'look.instancesPinHint': 'Kun tämä on pois päältä, muut instanssit näkyvät vain Yleiskatsauksessa.',
   'look.overviewOnBar': 'Yleiskatsaus palkissa',
   'look.instancesInMore': 'Instanssit kohdassa Lisää',
   'workload.retries': 'Uudelleenyritykset',

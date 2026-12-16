@@ -73,8 +73,8 @@ describe('the addresses', () => {
     expect(go('/instances', { pins: { dashboard: false, targets: false, instances: true } })).toEqual({ view: { page: 'instances' } })
   })
 
-  it('lead an unpinned Instances page to the Pairing tile that holds it', () => {
-    expect(go('/instances')).toEqual({ redirect: '/settings/pairing' })
+  it('lead an unpinned Instances page to its own tile', () => {
+    expect(go('/instances')).toEqual({ redirect: '/settings/instances' })
     expect(go('/instances/x', { pins: { dashboard: false, targets: false, instances: true } })).toEqual({ redirect: '/instances' })
   })
 

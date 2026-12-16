@@ -253,6 +253,7 @@ describe('the settings search', { timeout: 20000 }, () => {
           window={null}
           onWindow={() => undefined}
           targets={null}
+          instances={null}
         />
         {extra}
       </>,

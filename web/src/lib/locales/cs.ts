@@ -1994,7 +1994,6 @@ const cs: Translations = {
   'look.sidebarHint': 'Stránky, které postranní panel ukazuje kromě těch, které jsou v něm vždy. Lišta úzkého okna se jím řídí.',
   'look.overviewHint': 'ArrowLoop se otevírá na Přehledu. Když to vypneš, otevře se na Úlohách a Nastavení zaujme místo Přehledu na liště.',
   'look.pinTileHint': 'Když to vypneš, stránka na tebe čeká na své dlaždici v Nastavení.',
-  'look.instancesPinHint': 'Když je vypnuto, ostatní instance se zobrazují jen v Přehledu.',
   'look.overviewOnBar': 'Přehled na liště',
   'look.instancesInMore': 'Instance v nabídce Více',
   'workload.retries': 'Opakování',
