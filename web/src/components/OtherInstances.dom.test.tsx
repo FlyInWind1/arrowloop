@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { Job, OtherInstance } from '../lib/api'
@@ -85,6 +85,59 @@ describe('the other instances', () => {
     render(<OtherInstances firstHue={1} />)
     fireEvent.click(await screen.findByRole('button', { name: 'Cancel the run' }))
     await waitFor(() => expect(stopOnInstance).toHaveBeenCalledWith('c'.repeat(40), 'Photos'))
+  })
+
+  it('stands each instance on an instance card with the logo, its kind and its jobs', async () => {
+    instances.mockResolvedValue([cellar, { id: 'a'.repeat(40), name: 'Laptop', deployment: 'desktop', state: 'approve' }])
+    render(<OtherInstances firstHue={1} />)
+    await screen.findByText('Cellar')
+    const cards = document.querySelectorAll<HTMLElement>('[data-glim="InstanceCard"]')
+    expect(cards).toHaveLength(2)
+    const [first, second] = [...cards]
+    expect(first.dataset.glimTitle).toBe('Cellar')
+    expect(first.querySelector('.glim-instance-mark svg')).toBeTruthy()
+    expect(first.querySelector('.glim-eyebrow')?.textContent).toBe('Container')
+    expect(within(first).getByRole('link', { name: 'Photos' })).toBeTruthy()
+    expect(within(first).getByRole('button', { name: 'Run now' })).toBeTruthy()
+    expect(second.querySelector('.glim-eyebrow')?.textContent).toBe('Desktop app')
+    expect(within(second).queryByRole('link')).toBeNull()
+  })
+
+  it('says on the card whether the instance answers', async () => {
+    instances.mockResolvedValue([cellar, { id: 'd'.repeat(40), name: 'Attic', deployment: 'server', state: 'away', lastSeen: 1 }])
+    render(<OtherInstances firstHue={1} />)
+    await screen.findByText('Cellar')
+    const [here, away] = [...document.querySelectorAll<HTMLElement>('[data-glim="InstanceCard"]')]
+    expect(here.querySelector('.glim-instance-badges')?.textContent).toContain('Connected')
+    expect(away.querySelector('.glim-instance-badges')?.textContent).toContain('Not reachable')
+  })
+
+  it('counts the jobs of an instance and those running among its figures', async () => {
+    instances.mockResolvedValue([{ ...cellar, jobs: [photos, { ...photos, name: 'Music', running: true }] }])
+    render(<OtherInstances firstHue={1} />)
+    await screen.findByText('Cellar')
+    const figures = [...document.querySelectorAll('.glim-instance-figures > div')].map((f) => [
+      f.querySelector('dt')?.textContent,
+      f.querySelector('dd')?.textContent,
+    ])
+    expect(figures).toContainEqual(['Jobs', '2'])
+    expect(figures).toContainEqual(['Running', '1'])
+  })
+
+  it('shows the address it reaches an instance at', async () => {
+    instances.mockResolvedValue([{ ...cellar, address: '192.168.1.20:7878' }])
+    render(<OtherInstances firstHue={1} />)
+    await screen.findByText('Cellar')
+    expect(document.querySelector('.glim-instance-facts')?.textContent).toBe('192.168.1.20:7878')
+  })
+
+  it('lays the cards in the grid of the other apps', async () => {
+    instances.mockResolvedValue([cellar])
+    render(<OtherInstances firstHue={1} />)
+    await screen.findByText('Cellar')
+    const grid = screen.getByRole('region', { name: 'Other instances' })
+    expect(grid.className).toContain('auto-rows-fr')
+    expect(grid.className).toContain('grid-cols-[repeat(auto-fill,minmax(min(100%,24rem),1fr))]')
   })
 
   it('says why an instance shows no jobs', async () => {
