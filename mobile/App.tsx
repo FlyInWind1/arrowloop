@@ -12,7 +12,7 @@ import {
 } from "@react-navigation/material-top-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { StatusBar } from "expo-status-bar";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   Animated,
   AppState,
@@ -30,7 +30,7 @@ import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-cont
 import { I18nProvider, useT } from "./src/i18n";
 import {
   BAR,
-  MORE,
+  morePlaces,
   railCurrent,
   railPlaces,
   type BarPlace,
@@ -69,7 +69,8 @@ import { Anomalies } from "./src/screens/Anomalies";
 import { Conflicts } from "./src/screens/Conflicts";
 import { askNotifications, notificationsGranted } from "./src/screens/Settings";
 import { useDiscoWalk } from "./src/disco";
-import { useMotion } from "./src/motion";
+import { springOf, useMotion } from "./src/motion";
+import { arrivalDelay } from "./src/motionNative";
 import { loadAppearance, useAppearance } from "./src/settings";
 import { pluginLook } from "./src/pluginLook";
 import { tileLabel } from "./src/settingsTiles";
@@ -361,8 +362,8 @@ const BAR_H = 48;
  * The bottom bar, drawn by hand because react-navigation's bar cannot follow
  * the label setting, fill the current tab, or centre a glyph when no label is
  * drawn. It is a card inset from the edges, with four equal places and More,
- * which opens the rest as a sheet. Without the overview, Settings
- * leaves the sheet for the fourth place, as on the web.
+ * which opens the rest as buttons of their own. Without the overview, Settings
+ * leaves them for the fourth place, as on the web.
  */
 function TabBar({ state, navigation }: MaterialTopTabBarProps) {
   const { p, corners, edge } = useTheme();
@@ -370,7 +371,7 @@ function TabBar({ state, navigation }: MaterialTopTabBarProps) {
   const { running, conflicts } = useWaiting();
   const { overviewOnBar } = useAppearance();
   const inset = useSafeAreaInsets();
-  const [sheet, setSheet] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const current = state.routes[state.index]?.name;
   const places = BAR.filter((place) => place.tab !== "OverviewTab" || overviewOnBar);
   const settingsOnBar = !overviewOnBar;
@@ -390,7 +391,7 @@ function TabBar({ state, navigation }: MaterialTopTabBarProps) {
   const moves = tabMoves(state, navigation);
   const go = moves.go;
   const openMore = (screen: MorePlace["screen"]) => {
-    setSheet(false);
+    setMoreOpen(false);
     moves.openMore(screen);
   };
 
@@ -407,7 +408,7 @@ function TabBar({ state, navigation }: MaterialTopTabBarProps) {
               label={t(place.label)}
               glyph={place.glyph}
               index={index}
-              on={!sheet && current === place.tab}
+              on={!moreOpen && current === place.tab}
               count={counts[place.tab]}
               onPress={() => go(place.tab)}
             />
@@ -417,25 +418,25 @@ function TabBar({ state, navigation }: MaterialTopTabBarProps) {
               label={t("nav.settings")}
               glyph="IconGear"
               index={places.length}
-              on={!sheet && onSettings}
+              on={!moreOpen && onSettings}
               onPress={() => openMore("SettingsHome")}
             />
           ) : null}
-          {/* Filled while its sheet is open, since that is where the person is. */}
+          {/* Filled while its column is open, since that is where the person is. */}
           <BarSegment
             label={t("more.title")}
             glyph="IconMore"
             index={places.length + (settingsOnBar ? 1 : 0)}
-            on={sheet || (current === "MoreTab" && !(settingsOnBar && onSettings))}
-            onPress={() => setSheet(true)}
+            on={moreOpen || (current === "MoreTab" && !(settingsOnBar && onSettings))}
+            onPress={() => setMoreOpen(true)}
           />
         </View>
       </View>
-      <MoreSheet
-        open={sheet}
+      <MoreColumn
+        open={moreOpen}
         above={below + BAR_H + 6}
         settingsOnBar={settingsOnBar}
-        onClose={() => setSheet(false)}
+        onClose={() => setMoreOpen(false)}
         onPick={openMore}
       />
     </View>
@@ -691,10 +692,11 @@ function BarSegment({
 }
 
 /**
- * The places that do not fit on the bar, as a sheet standing just above it.
- * A tap outside or Android's back closes it, as it closes a card's menu.
+ * The places that do not fit on the bar, each a button of its own in a column
+ * standing just above More, the last place nearest the thumb. A tap outside or
+ * Android's back closes it, as it closes a card's menu.
  */
-function MoreSheet({
+function MoreColumn({
   open,
   above,
   settingsOnBar,
@@ -704,7 +706,7 @@ function MoreSheet({
   open: boolean;
   /** How far the bar reaches up from the bottom edge. */
   above: number;
-  /** Whether Settings has a place on the bar, which takes it out of the sheet. */
+  /** Whether Settings has a place on the bar, which keeps it out of the column. */
   settingsOnBar: boolean;
   onClose: () => void;
   onPick: (screen: MorePlace["screen"]) => void;
@@ -723,40 +725,70 @@ function MoreSheet({
     SettingsHome: null,
   };
   const held = findings?.some((f) => f.held) ?? false;
+  const places = morePlaces({ anomalies: anomaliesOn !== false, instances: instancesInMore, settings: !settingsOnBar });
 
   return (
     <Modal visible={open} transparent animationType={ms.fade ? "fade" : "none"} onRequestClose={onClose}>
-      <Pressable style={[styles.ground, { backgroundColor: p.scrim, paddingHorizontal: room, paddingBottom: above }]} onPress={onClose}>
-        {/* Swallows presses, so a tap between the rows does not close it. */}
-        <Pressable onPress={() => {}} style={[styles.sheet, { backgroundColor: p.surface, ...corners.card }]}>
-          {MORE.filter(
-            (place) =>
-              (place.screen !== "Anomalies" || anomaliesOn !== false) &&
-              (place.screen !== "Instances" || instancesInMore) &&
-              (place.screen !== "SettingsHome" || !settingsOnBar),
-          ).map((place) => {
-            const count = counts[place.screen];
-            return (
+      {/* In line with the More slot, which sits inside the bar by its padding. */}
+      <Pressable
+        style={[styles.ground, { backgroundColor: p.scrim, paddingEnd: room + styles.bar.padding, paddingBottom: above }]}
+        onPress={onClose}
+      >
+        {places.map((place, index) => {
+          const count = counts[place.screen];
+          return (
+            <Rise key={place.screen} fromBar={places.length - 1 - index}>
               <Press
-                key={place.screen}
                 accessibilityRole="button"
                 onPress={() => onPick(place.screen)}
                 android_ripple={{ color: p.hover }}
-                style={[styles.sheetRow, corners.control]}
+                style={[styles.pill, { backgroundColor: p.surface, ...corners.pill }]}
               >
                 <Glyph name={place.glyph} color={p.textSub} size={20} />
-                <Text style={[styles.sheetText, { color: p.text }]} numberOfLines={1}>
+                <Text style={[styles.pillText, { color: p.text }]} numberOfLines={1}>
                   {t(place.label)}
                 </Text>
                 {count ? (
                   <Badge label={String(count)} tone={place.screen === "Anomalies" && held ? "warn" : "neutral"} />
                 ) : null}
               </Press>
-            );
-          })}
-        </Pressable>
+            </Rise>
+          );
+        })}
       </Pressable>
     </Modal>
+  );
+}
+
+/**
+ * A button of the More column rising out of the bar, the ones nearer it first.
+ * It travels as far as the motion level lets a card, so at off it stands at once.
+ */
+function Rise({ fromBar, children }: { fromBar: number; children: ReactNode }) {
+  const { ms } = useMotion();
+  const v = useRef(new Animated.Value(ms.travel > 0 ? 0 : 1)).current;
+
+  useEffect(() => {
+    if (ms.travel === 0) return;
+    const run = Animated.spring(v, {
+      toValue: 1,
+      delay: arrivalDelay(fromBar, ms),
+      useNativeDriver: true,
+      ...springOf(ms.bounce),
+    });
+    run.start();
+    return () => run.stop();
+  }, [fromBar, ms, v]);
+
+  return (
+    <Animated.View
+      style={{
+        opacity: v.interpolate({ inputRange: [0, 0.35, 1], outputRange: [0, 1, 1], extrapolate: "clamp" }),
+        transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [ms.travel, 0] }) }],
+      }}
+    >
+      {children}
+    </Animated.View>
   );
 }
 
@@ -907,16 +939,17 @@ const styles = StyleSheet.create({
   },
   countText: { fontSize: text.meta, lineHeight: 14, fontWeight: "600", fontVariant: ["tabular-nums"] },
 
-  // Fills the screen so a tap anywhere closes the sheet; the sheet itself
-  // stands at the bottom, over the bar's end.
-  ground: { flex: 1, justifyContent: "flex-end" },
-  sheet: { padding: space.sm, elevation: 8 },
-  sheetRow: {
+  // Fills the screen so a tap anywhere but a button closes the column, which
+  // stands at the bottom over the bar's end.
+  ground: { flex: 1, justifyContent: "flex-end", alignItems: "flex-end", gap: 10 },
+  pill: {
     flexDirection: "row",
     alignItems: "center",
-    gap: space.md,
-    minHeight: TOUCH,
-    paddingHorizontal: space.lg,
+    gap: 10,
+    height: TOUCH,
+    paddingStart: space.lg,
+    paddingEnd: 18,
+    elevation: 6,
   },
-  sheetText: { flex: 1, fontSize: text.body },
+  pillText: { fontSize: text.body },
 });

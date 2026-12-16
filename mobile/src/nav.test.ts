@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { BAR, MORE, railCurrent, railPlaces } from "./nav.ts";
+import { BAR, MORE, morePlaces, railCurrent, railPlaces } from "./nav.ts";
 
 const ALL = { overview: true, anomalies: true, instances: true };
 
@@ -34,7 +34,7 @@ test("the side bar leaves out the overview, the findings and the instances while
   ]);
 });
 
-test("the side bar holds every place the bar and the More sheet hold", () => {
+test("the side bar holds every place the bar and More hold", () => {
   const rail = new Set(keys(ALL));
   for (const place of BAR) assert.ok(rail.has(place.tab), place.tab);
   for (const place of MORE) assert.ok(rail.has(place.screen), place.screen);
@@ -95,4 +95,20 @@ test("each place says where it leads, a tab or a screen behind More", () => {
   const rail = railPlaces(ALL);
   assert.deepEqual(rail.find((p) => p.key === "JobsTab")?.go, { tab: "JobsTab" });
   assert.deepEqual(rail.find((p) => p.key === "TrashAll")?.go, { more: "TrashAll" });
+});
+
+const behind = (shown: Parameters<typeof morePlaces>[0]) => morePlaces(shown).map((p) => p.screen);
+
+test("behind More the places stand in the rail's order, Settings last and nearest the bar", () => {
+  assert.deepEqual(behind({ anomalies: true, instances: true, settings: true }), [
+    "Anomalies",
+    "TrashAll",
+    "TargetList",
+    "Instances",
+    "SettingsHome",
+  ]);
+});
+
+test("More leaves out the findings and the instances while they are switched off, and Settings while the bar holds it", () => {
+  assert.deepEqual(behind({ anomalies: false, instances: false, settings: false }), ["TrashAll", "TargetList"]);
 });

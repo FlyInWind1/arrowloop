@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 
 import { signOutHere } from '../lib/signIn'
@@ -9,7 +9,7 @@ import { useT } from '../lib/i18n'
 import { useModal } from '../lib/modal'
 import { barDestinations, moreDestinations, onDestination, type NavCounts, type NavDestination, type NavExtras } from '../lib/navModel'
 import { Link } from '../lib/router'
-import { IconClose, IconMore, IconSignOut } from './glyphs'
+import { IconMore, IconSignOut } from './glyphs'
 import { NavCount } from './NavCount'
 import { useRainbow } from './Shell'
 
@@ -86,7 +86,7 @@ export function BottomBar({
   const moreButton = useRef<HTMLButtonElement>(null)
   const slots = barDestinations(extras)
   const more = moreDestinations(extras)
-  // Filled for the pages its sheet leads to, so somebody on one of them still
+  // Filled for the pages its buttons lead to, so somebody on one of them still
   // sees where they are.
   const moreActive = more.some((d) => onDestination(pathname, d))
 
@@ -137,8 +137,8 @@ export function BottomBar({
         </button>
       </div>
       {open && (
-        <MoreSheet
-          rows={more}
+        <MoreColumn
+          places={more}
           counts={counts}
           pathname={pathname}
           signOut={signOut}
@@ -152,11 +152,12 @@ export function BottomBar({
 }
 
 /**
- * The places without a slot, as a sheet from the bottom edge. Sign out is its
- * last row, since a narrow window has no rail to carry it.
+ * The places without a slot, each a button of its own in a column above More,
+ * the last place nearest the thumb. Sign out stands at the top, farthest from
+ * it, since a narrow window has no rail to carry it.
  */
-function MoreSheet({
-  rows,
+function MoreColumn({
+  places,
   counts,
   pathname,
   signOut,
@@ -164,46 +165,54 @@ function MoreSheet({
   opener,
   onClose,
 }: {
-  rows: NavDestination[]
+  places: NavDestination[]
   counts: NavCounts
   pathname: string
   signOut: boolean
-  /** Where the rows continue the bar's palette, so no colour shows twice. */
+  /** Where the places continue the bar's palette, so no colour shows twice. */
   hueOffset: number
   /** The More button, where the focus goes back to; a tap does not always focus it. */
   opener: RefObject<HTMLButtonElement | null>
   onClose: () => void
 }) {
   const { t } = useT()
-  const sheet = useRef<HTMLDivElement>(null)
+  const column = useRef<HTMLDivElement>(null)
+  const firstPlace = useRef<HTMLAnchorElement>(null)
 
-  useModal(sheet, onClose, { focus: 'first', returnTo: opener })
+  // The first place takes the focus rather than sign out above it, which a
+  // stray Enter would otherwise trigger.
+  useModal(column, onClose, { focus: 'keep', returnTo: opener })
+  useEffect(() => firstPlace.current?.focus(), [])
 
-  const row = 'flex min-h-12 items-center gap-3 rounded-control px-3 text-body hover:bg-hover'
+  const pill = 'al-rise flex h-12 max-w-full items-center gap-2.5 rounded-pill ps-4 pe-[18px] text-body shadow-xl'
+  // Counted from the bar up, so the button nearest the thumb rises first.
+  const rise = (fromBar: number) => ({ '--rise-i': fromBar }) as CSSProperties
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex flex-col justify-end">
+    <div className="fixed inset-0 z-50">
       <div aria-hidden className="glim-fade absolute inset-0 bg-black/50" onClick={onClose} />
       <div
-        ref={sheet}
+        ref={column}
         role="dialog"
         aria-modal="true"
         aria-label={t('nav.more')}
         data-nav-rail
-        className="glim-page-enter relative m-2 flex flex-col gap-1 rounded-card bg-stone-surface p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+        className="absolute end-3.5 bottom-[calc(var(--page-gutter)+3.75rem)] flex flex-col items-end gap-2.5"
       >
-        <div className="flex items-center justify-between ps-3">
-          <h2 className="text-title font-semibold text-stone-text">{t('nav.more')}</h2>
+        {signOut && (
           <button
             type="button"
-            onClick={onClose}
-            aria-label={t('common.close')}
-            className="glim-btn-bare flex h-10 w-10 items-center justify-center rounded-control text-stone-textSub"
+            onClick={signOutHere}
+            className={`${pill} bg-stone-surface text-stone-textMuted hover:bg-hover`}
+            style={rise(places.length)}
           >
-            <IconClose />
+            <span className="flex h-5 w-5 items-center justify-center [&_svg]:h-5 [&_svg]:w-5">
+              <IconSignOut />
+            </span>
+            <span className="min-w-0 truncate">{t('login.logout')}</span>
           </button>
-        </div>
-        {rows.map((d, i) => {
+        )}
+        {places.map((d, i) => {
           const active = onDestination(pathname, d)
           const count = d.count ? counts[d.count] : 0
           const Icon = d.icon
@@ -212,30 +221,19 @@ function MoreSheet({
               key={d.to}
               to={d.to}
               onClick={onClose}
+              ref={i === 0 ? firstPlace : undefined}
               aria-current={active ? 'page' : undefined}
-              className={`${row} glim-hue glim-hue-icon ${active ? 'glim-active al-chosen' : 'text-stone-text'}`}
-              style={hueVars(hueOffset + i) as CSSProperties}
+              className={`${pill} glim-hue glim-hue-icon ${active ? 'glim-active al-chosen' : 'bg-stone-surface text-stone-text hover:bg-hover'}`}
+              style={{ ...hueVars(hueOffset + i), ...rise(places.length - 1 - i) }}
             >
               <span className="flex h-5 w-5 items-center justify-center [&_svg]:h-5 [&_svg]:w-5">
                 <Icon />
               </span>
-              <span className="min-w-0 flex-1 truncate">{t(d.labelKey)}</span>
+              <span className="min-w-0 truncate">{t(d.labelKey)}</span>
               {count > 0 && <NavCount value={count} />}
             </Link>
           )
         })}
-        {signOut && (
-          <button
-            type="button"
-            onClick={signOutHere}
-            className={`${row} mt-2 text-stone-textMuted`}
-          >
-            <span className="flex h-5 w-5 items-center justify-center [&_svg]:h-5 [&_svg]:w-5">
-              <IconSignOut />
-            </span>
-            <span className="min-w-0 truncate">{t('login.logout')}</span>
-          </button>
-        )}
       </div>
     </div>,
     document.body,

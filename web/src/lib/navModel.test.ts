@@ -37,7 +37,7 @@ describe('the navigation', () => {
     ])
   })
 
-  it('keeps Instances out of the rail and the More sheet until it is pinned', () => {
+  it('keeps Instances out of the rail and from behind More until it is pinned', () => {
     const pinnedTargets = { dashboard: false, targets: true, instances: false, anomalies: true }
     expect(to(sidebarDestinations(pinnedTargets))).not.toContain('/instances')
     expect(to(moreDestinations(pinnedTargets))).toEqual(['/anomalies', '/trash', '/targets'])

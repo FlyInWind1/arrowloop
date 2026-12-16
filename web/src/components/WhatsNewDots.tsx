@@ -18,7 +18,7 @@ import { useLocation } from '../lib/router'
 import { isAt, matchRoute, placed, sentenceOf, trail, type PlacedChange } from '../lib/whatsNew'
 import { markSeen, type WhatsNew } from '../lib/whatsNewStore'
 
-/** The navigation: the rail, the bottom bar, its More sheet and the settings column. */
+/** The navigation: the rail, the bottom bar, the places behind its More and the settings column. */
 const NAV_LINKS = 'nav a[href], [data-nav-rail] a[href], [role="tablist"] a[href]'
 
 // A page's entrance, a tab's slide and a card's arrival move what the dots
