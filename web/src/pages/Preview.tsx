@@ -13,7 +13,7 @@ import { IconTipButton } from '../lib/glimstone/IconTipButton'
 import { InfoBubble } from '../lib/glimstone/InfoBubble'
 import { SubCard } from '../lib/glimstone/SubCard'
 import { actionName } from '../lib/actionName'
-import { actionLanes, arrowGlyph, laneWords, type Lanes } from '../lib/actionLanes'
+import { actionLanes, arrowGlyph, dueKey, laneWords, markKey, type Lanes } from '../lib/actionLanes'
 import { kindKey, moveWay } from '../lib/actionWay'
 import { dayTime } from '../lib/dayTime'
 import { allTo, canFlip, flipEffect, flippedLanes, turned } from '../lib/flip'
@@ -37,6 +37,8 @@ import { usePlaces } from '../lib/places'
 function failed(e: Error): { raw: string; failure?: Failure } {
   return { raw: e.message, failure: e instanceof ApiError ? e.failure : undefined }
 }
+
+const laneKeys = [...Object.values(markKey), ...Object.values(dueKey)]
 
 /** A job's plan as a page of its own, for a shell that opens it there. */
 export function Preview({ job, onDone }: { job: string; onDone: () => void }) {
@@ -69,9 +71,11 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
     : [t('side.left'), t('side.right')]
   // A one-way job never writes to its source, and a turned row would.
   const oneWay = config?.direction === 'leftToRight' || config?.direction === 'rightToLeft'
-  // Wide enough for the longer name, so the heading reads in full, and capped
-  // so two long names still leave the file its room.
-  const lane = { '--lane': `${Math.min(Math.max(leftName.length, rightName.length, 10) + 1, 22)}ch` } as CSSProperties
+  // Wide enough for the longer name and for every word a column can show, so
+  // turning a row never shifts the table, and capped so two long names still
+  // leave the file its room.
+  const widest = Math.max(leftName.length, rightName.length, 10, ...laneKeys.map((key) => t(key).length))
+  const lane = { '--lane': `${Math.min(widest + 1, 22)}ch` } as CSSProperties
 
   const root = useRef<HTMLDivElement>(null)
 
@@ -394,7 +398,7 @@ function ActionLanes({
 }) {
   const { t } = useT()
   // What happened stays in the text's colour, and what the run is about to do
-  // stands under it a step quieter.
+  // stands under it a step quieter, wrapping where a language says it at length.
   const words = (side: 'left' | 'right') => {
     const { mark, due } = laneWords(lanes, side)
     return (
@@ -405,7 +409,7 @@ function ActionLanes({
           </span>
         )}
         {due && (
-          <span data-word data-due={lanes.due} className="block truncate text-stone-textSub">
+          <span data-word data-due={lanes.due} className="block whitespace-normal text-stone-textSub">
             {t(due)}
           </span>
         )}

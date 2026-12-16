@@ -299,13 +299,28 @@ describe('the sides of a plan', () => {
     planned = () => Promise.resolve(twoSides)
     try {
       render(
-        <Places.Provider value={{ jobs: [{ name: 'docs', left: '/data/Dokumente', right: '/data/Laptop/Dokumente' }], drives: [], targets: [] }}>
+        <Places.Provider value={{ jobs: [{ name: 'docs', left: '/data/Dokumente', right: '/data/Laptop/Dokumente-Sicherung' }], drives: [], targets: [] }}>
           <Preview job="docs" onDone={() => undefined} />
         </Places.Provider>,
       )
       const heads = await screen.findByTestId('plan-sides')
-      expect(lanes(heads)).toEqual(['data/Dokumente', '', 'Laptop/Dokumente'])
-      expect(heads.closest<HTMLElement>('[style*="--lane"]')?.style.getPropertyValue('--lane')).toBe('17ch')
+      expect(lanes(heads)).toEqual(['Dokumente', '', 'Dokumente-Sicherung'])
+      expect(heads.closest<HTMLElement>('[style*="--lane"]')?.style.getPropertyValue('--lane')).toBe('20ch')
+    } finally {
+      planned = () => Promise.resolve(plan)
+    }
+  })
+
+  it('makes the side columns wide enough for the longest word that can stand in them', async () => {
+    planned = () => Promise.resolve(twoSides)
+    try {
+      render(
+        <Places.Provider value={{ jobs: [{ name: 'docs', left: '/data/A', right: '/data/B' }], drives: [], targets: [] }}>
+          <Preview job="docs" onDone={() => undefined} />
+        </Places.Provider>,
+      )
+      const heads = await screen.findByTestId('plan-sides')
+      expect(heads.closest<HTMLElement>('[style*="--lane"]')?.style.getPropertyValue('--lane')).toBe(`${'goes to the trash'.length + 1}ch`)
     } finally {
       planned = () => Promise.resolve(plan)
     }
