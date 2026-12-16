@@ -5047,9 +5047,18 @@
   .glim-relay-layout,
   .glim-relay-side { gap: var(--space-8); }
   .glim-relay-control { gap: var(--space-2); }
-  .glim-relay-control > label {
+  /* A grid row can be sized while a line under a field still wraps, and the
+     field would then give up the height the line takes. */
+  .glim-relay-control > * { flex: none; }
+  .glim-relay-control > label,
+  .glim-relay-label {
     font-size: var(--text-subline);
     color: var(--stone-text-sub);
+  }
+  .glim-relay-label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
   }
   /* In a wide card the picture keeps the left half and the choice sits beside
      it, so the card does not stretch into one long strip. */
