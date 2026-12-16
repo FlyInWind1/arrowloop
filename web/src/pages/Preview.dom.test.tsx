@@ -350,6 +350,7 @@ describe('the sides of a plan', () => {
       expect(within(group).getByRole('button', { name: 'Keep both files' })).toBeTruthy()
       expect(within(group).getAllByText('report.docx').length).toBe(3)
       expect(within(group).queryByText('new.txt')).toBeNull()
+      expect(group.className).not.toMatch(/(^|\s)border(\s|-)/)
     } finally {
       planned = () => Promise.resolve(plan)
     }

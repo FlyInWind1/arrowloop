@@ -278,9 +278,9 @@ function PlanRow({ row, sideOf, onFlip }: { row: PreviewRow; sideOf: (side: stri
 }
 
 /**
- * A conflict's row with its answer under it, both inside one frame in the
- * warning colour, so the answer reads as settling that row and no other. The
- * frame reaches into the list's margin, so the row's columns stay under
+ * A conflict's row with its answer under it, both on one ground tinted with
+ * the warning colour, so the answer reads as settling that row and no other.
+ * The ground reaches into the list's margin, so the row's columns stay under
  * their heads.
  */
 function ConflictFrame({
@@ -295,15 +295,11 @@ function ConflictFrame({
   children: ReactNode;
 }) {
   const { t } = useT();
-  const { p, corners } = useTheme();
+  const { p, corners, scheme } = useTheme();
+  // The web's --status-warn-bg: a touch more of the hue on the dark ground.
+  const tint = mixHex(p.surface, p.warnSolid, scheme === "dark" ? 0.12 : 0.08);
   return (
-    <View
-      style={[
-        styles.frame,
-        corners.control,
-        { borderColor: mixHex(p.surface, p.warnSolid, 0.55), backgroundColor: mixHex(p.surface, p.warnSolid, 0.08) },
-      ]}
-    >
+    <View style={[styles.frame, corners.card, { backgroundColor: tint }]}>
       {children}
       <Choice<Keep>
         options={[
@@ -367,9 +363,8 @@ const styles = StyleSheet.create({
   overlap: { marginBottom: -1 },
   rule: { borderTopWidth: StyleSheet.hairlineWidth },
   frame: {
-    borderWidth: 1,
     marginHorizontal: -space.sm,
-    paddingHorizontal: space.sm - 1,
+    paddingHorizontal: space.sm,
     marginVertical: space.xs,
     paddingBottom: space.sm,
   },

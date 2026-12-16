@@ -52,7 +52,7 @@ test("an answer for a row that is not a conflict is not sent", () => {
   assert.equal(flipRun(plan, new Set(), { "new.txt": "left" }), undefined);
 });
 
-test("a conflict in the preview is answered inside the frame it shares with its row", () => {
+test("a conflict in the preview is answered on the ground it shares with its row, without an outline", () => {
   const screen = readFileSync(join(SRC, "screens/Plan.tsx"), "utf8");
   const frame = screen.slice(screen.indexOf("function ConflictFrame"));
   assert.match(screen, /<ConflictFrame\b[\s\S]*?\{line\}\s*<\/ConflictFrame>/);
@@ -60,7 +60,8 @@ test("a conflict in the preview is answered inside the frame it shares with its 
   assert.match(frame, /<Choice<Keep>/);
   assert.match(frame, /t\("conflict\.keepSide", \{ side: sideOf\("left"\) \}\)/);
   assert.match(frame, /t\("conflict\.answerBoth"\)/);
-  assert.match(frame, /borderColor/);
+  assert.match(frame, /backgroundColor/);
+  assert.doesNotMatch(frame.slice(0, frame.indexOf("\n}\n")), /border/);
 });
 
 test("the preview offers a turn per row and one side for all", () => {
