@@ -365,3 +365,24 @@ func TestTheBugReportNamesNoAddress(t *testing.T) {
 		t.Errorf("the report lost which settings are filled in: %+v", got.Settings.Notify)
 	}
 }
+
+func TestTheVersionsNameTheSystemTheHostPassedIn(t *testing.T) {
+	t.Setenv("HOST_OS", "Unraid")
+	h := newHarness(t)
+	srv := httptest.NewServer((&web.Server{History: h.history, Runner: h.runner, Deployment: "container"}).Handler())
+	t.Cleanup(srv.Close)
+	resp, err := srv.Client().Get(srv.URL + "/api/versions")
+	if err != nil {
+		t.Fatalf("GET: %v", err)
+	}
+	defer resp.Body.Close()
+	var got struct {
+		System string `json:"system"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&got); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if got.System != "Unraid" {
+		t.Errorf("system = %q, want Unraid", got.System)
+	}
+}

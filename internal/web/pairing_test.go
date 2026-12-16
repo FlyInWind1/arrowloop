@@ -271,10 +271,11 @@ func pair(t *testing.T, a, b *node) (string, string) {
 }
 
 type instanceRow struct {
-	ID    string `json:"id"`
-	Name  string `json:"name"`
-	State string `json:"state"`
-	Jobs  []struct {
+	ID     string `json:"id"`
+	Name   string `json:"name"`
+	State  string `json:"state"`
+	System string `json:"system"`
+	Jobs   []struct {
 		Name string `json:"name"`
 	} `json:"jobs"`
 }
@@ -308,6 +309,18 @@ func TestPairedInstancesSeeAndRunEachOthersJobs(t *testing.T) {
 	if status, _ := a.send(t, http.MethodPost, "/api/instances/"+bID+"/jobs/photos/delete", ""); status != http.StatusNotFound {
 		t.Errorf("another action than run or stop = %d, want 404", status)
 	}
+}
+
+func TestAnotherInstanceSaysWhichSystemItRunsOn(t *testing.T) {
+	t.Setenv("HOST_OS", "Unraid")
+	url := testRelay(t)
+	a, b := newNode(t, url), newNode(t, url)
+	_, bID := pair(t, a, b)
+
+	eventually(t, "the other instance's system on the overview", func() bool {
+		rows := a.instances(t)
+		return len(rows) == 1 && rows[0].ID == bID && rows[0].State == "ok" && rows[0].System == "Unraid"
+	})
 }
 
 func TestAnInstanceIsServedOnlyOnceApproved(t *testing.T) {
