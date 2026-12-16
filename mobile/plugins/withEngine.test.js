@@ -1,7 +1,14 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const app = require("../app.json");
-const { addLegacyStorage, addOptionalHardware, addRotation, addStartJob, leaveOutDependencyInfo } = require("./withEngine.js");
+const {
+  addLegacyStorage,
+  addOptionalHardware,
+  addRotation,
+  addStartJob,
+  leaveOutDependencyInfo,
+  pinDevServer,
+} = require("./withEngine.js");
 
 // The part of Expo's MainActivity template the plugin edits.
 const TEMPLATE = `package arrowloop.halleluja.design
@@ -156,4 +163,14 @@ test("the APK leaves out the dependency block F-Droid refuses", () => {
   const out = leaveOutDependencyInfo("android {\n}\n");
   assert.match(out, /dependenciesInfo\s*\{\s*includeInApk = false\s*\}/);
   assert.equal(leaveOutDependencyInfo(out), out);
+});
+
+test("the build writes the same dev server address on every machine", () => {
+  const before = [{ type: "property", key: "reactNativeDevServerIp", value: "10.1.0.127" }];
+  const out = pinDevServer(before);
+  assert.deepEqual(
+    out.filter((item) => item.key === "reactNativeDevServerIp"),
+    [{ type: "property", key: "reactNativeDevServerIp", value: "127.0.0.1" }],
+  );
+  assert.deepEqual(pinDevServer(out), out);
 });

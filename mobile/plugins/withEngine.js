@@ -695,6 +695,25 @@ function withGradleMemory(config) {
 }
 
 /**
+ * React Native writes the build machine's address into the APK as the dev
+ * server's, which only a debug build reads. A fixed one keeps F-Droid's
+ * rebuild of the release identical to ours.
+ */
+function pinDevServer(properties) {
+  const key = "reactNativeDevServerIp";
+  const out = properties.filter((item) => !("key" in item && item.key === key));
+  out.push({ type: "property", key, value: "127.0.0.1" });
+  return out;
+}
+
+function withPinnedDevServer(config) {
+  return withGradleProperties(config, (cfg) => {
+    cfg.modResults = pinDevServer(cfg.modResults);
+    return cfg;
+  });
+}
+
+/**
  * Puts back android/app/.gitkeep, the one committed file under android/:
  * F-Droid checks that the build directory exists before it runs prebuild.
  */
@@ -719,6 +738,7 @@ module.exports = function withEngine(config) {
   config = withEngineGradle(config);
   config = withLegacyPackaging(config);
   config = withGradleMemory(config);
+  config = withPinnedDevServer(config);
   return config;
 };
 
@@ -727,3 +747,4 @@ module.exports.addStartJob = addStartJob;
 module.exports.addOptionalHardware = addOptionalHardware;
 module.exports.addLegacyStorage = addLegacyStorage;
 module.exports.leaveOutDependencyInfo = leaveOutDependencyInfo;
+module.exports.pinDevServer = pinDevServer;

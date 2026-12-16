@@ -30,6 +30,10 @@ on:
         description: "Build the test copy that installs next to the released app (mobile/app.config.js)"
         type: boolean
         default: false
+      version:
+        description: "Stamp the engine with this version, as F-Droid's recipe does, to compare with its rebuild"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -61,6 +65,10 @@ jobs:
       # Read by app.config.js at prebuild and again while Gradle runs, so it is
       # set for the whole job. Never on a release, whatever the input says.
       ARROWLOOP_SIDE_BY_SIDE: ${{ inputs.side_by_side == true && !(github.event_name == 'push' && github.ref_type == 'tag') && '1' || '' }}
+      # F-Droid rebuilds the release here, and the native libraries keep these
+      # paths in their build IDs, so the runner builds in the same places.
+      FDROID_SRC: /home/vagrant/build/arrowloop.halleluja.design
+      GRADLE_USER_HOME: /home/vagrant/.gradle
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -70,6 +78,17 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "24"
+
+      # Before tools/build_like_fdroid.sh edits the tree, which would add
+      # "-dirty".
+      - name: Decide the version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [ -z "$VERSION" ]; then
+            VERSION="$(node --input-type=module -e "import { version } from './scripts/stamp.mjs'; console.log(version())")"
+          fi
+          echo "ARROWLOOP_VERSION=$VERSION" >> "$GITHUB_ENV"
 
       - name: Install the app's dependencies
         working-directory: mobile
@@ -107,6 +126,12 @@ jobs:
           go-version-file: go.mod
           cache: true
 
+      # Before the engine, since F-Droid edits the tree before it builds one and
+      # Go records that in the binary.
+      - name: Prepare the build as F-Droid's recipe does
+        working-directory: mobile
+        run: sh tools/build_like_fdroid.sh
+
       # The phone never shows it, but the engine serves it to a browser pointed
       # at the phone, and without it serves a placeholder.
       - name: Build the interface the engine embeds
@@ -127,9 +152,9 @@ jobs:
           CGO_ENABLED: "0"
         run: |
           set -eux
-          # The same stamp as the desktop and the container, so the About card
-          # names the release rather than "dev".
-          stamp="$(node --input-type=module -e "import { version } from './scripts/stamp.mjs'; console.log(version())")"
+          # The release rather than "dev" in the About card, without the "v",
+          # as F-Droid stamps the app's own version.
+          stamp="${ARROWLOOP_VERSION#v}"
           for pair in "arm64:arm64-v8a" "arm:armeabi-v7a" "amd64:x86_64"; do
             goarch="${pair%%:*}"
             abi="${pair##*:}"
@@ -203,6 +228,16 @@ jobs:
       # 21, the JDK of F-Droid's build server, which the modules target after
       # tools/build_like_fdroid.sh. React Native's CMake step fails on 25 over
       # restricted-method warnings.
+      - name: Build where F-Droid builds
+        run: |
+          set -eux
+          sudo mkdir -p "$FDROID_SRC" "$GRADLE_USER_HOME" /opt/android-sdk
+          sudo chown -R "$(id -u):$(id -g)" /home/vagrant
+          sudo mount --bind "$GITHUB_WORKSPACE" "$FDROID_SRC"
+          sudo mount --bind "$ANDROID_HOME" /opt/android-sdk
+          echo "ANDROID_HOME=/opt/android-sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=/opt/android-sdk" >> "$GITHUB_ENV"
+
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
@@ -253,14 +288,10 @@ jobs:
             console.log("version", version, "versionCode", code);
           '
 
-      - name: Prepare the build as F-Droid's recipe does
-        working-directory: mobile
-        run: sh tools/build_like_fdroid.sh
-
       # android/ is not committed, so any native change has to live in
       # plugins/withEngine.js to survive to here.
       - name: Generate the Android project
-        working-directory: mobile
+        working-directory: ${{ env.FDROID_SRC }}/mobile
         run: npx expo prebuild --platform android --clean
 
       # prebuild --clean throws android/ away, engine included.
@@ -288,7 +319,7 @@ jobs:
       # key as its upload key, with both ARM architectures for phones and
       # x86_64 for Chromebooks.
       - name: Assemble
-        working-directory: mobile/android
+        working-directory: ${{ env.FDROID_SRC }}/mobile/android
         env:
           ARROWLOOP_ANDROID_KEYSTORE: ${{ env.SIGNED == 'true' && format('{0}/release.jks', runner.temp) || '' }}
           ARROWLOOP_ANDROID_STORE_PASSWORD: ${{ env.SIGNED == 'true' && secrets.ANDROID_KEYSTORE_PASSWORD || '' }}
@@ -306,7 +337,7 @@ jobs:
       # ACCESS_FINE_LOCATION a location provider. faketouch is the default
       # every app requires.
       - name: The app requires no hardware but a touchscreen
-        working-directory: mobile/android
+        working-directory: ${{ env.FDROID_SRC }}/mobile/android
         run: |
           set -eu
           aapt2=$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
@@ -323,7 +354,7 @@ jobs:
       # project. Only the app's, since the libraries bring test sources of
       # their own, and after the build, so its Kotlin is compiled once.
       - name: The native code's own tests pass
-        working-directory: mobile/android
+        working-directory: ${{ env.FDROID_SRC }}/mobile/android
         run: ./gradlew :app:testReleaseUnitTest --no-daemon
 
       - name: Name the outputs

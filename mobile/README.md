@@ -67,7 +67,10 @@ than 21.
 The APK on the release page is the one F-Droid rebuilds and checks, so it is
 built the way F-Droid's recipe builds it: `sh tools/build_like_fdroid.sh` after
 `npm ci` builds the Expo modules from source and has every module target
-Java 21, which takes a JDK 21. A build of your own can skip it.
+Java 21, which takes a JDK 21. CI also builds in F-Droid's paths
+(`/home/vagrant/build/arrowloop.halleluja.design`, Gradle's home in
+`/home/vagrant/.gradle`, the SDK in `/opt/android-sdk`), since the native
+libraries keep them in their build IDs. A build of your own can skip all of it.
 
 ```sh
 cd mobile
