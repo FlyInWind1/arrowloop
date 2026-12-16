@@ -166,7 +166,9 @@ describe('the relay card', () => {
     card({ mode: 'own', relayUrl: 'wss://relay.example.org', relayProxy: 'socks5://10.0.0.2:1080' })
     const box = screen.getByRole('textbox', { name: en['relay.proxy'] }) as HTMLInputElement
     expect(box.value).toBe('socks5://10.0.0.2:1080')
-    expect(text()).toContain(en['relay.proxyHint'])
+    const proxy = document.querySelector('[data-relay="proxy"]')!
+    expect(within(proxy as HTMLElement).getByRole('img', { name: en['relay.proxyHint'] })).toBeTruthy()
+    expect(proxy.querySelector('p')).toBeNull()
 
     fireEvent.change(box, { target: { value: 'socks5h://127.0.0.1:9050' } })
     expect(saveRelay).not.toHaveBeenCalled()
@@ -192,9 +194,10 @@ describe('the relay card', () => {
     expect(screen.queryByRole('textbox', { name: en['relay.proxy'] })).toBeNull()
   })
 
-  it('says the address is missing while a self-hosted ParleyPort has none', () => {
+  it('says at its field that the address is missing while a self-hosted ParleyPort has none', () => {
     card({ mode: 'own', relayUrl: '', connected: false })
-    expect(state()).toBe(en['relay.addressMissing'])
+    expect(state()).toBe(en['relay.notConnected'])
+    expect(document.querySelector('[data-relay="address"]')!.textContent).toContain(en['relay.addressMissing'])
     expect(said()).toBe(en['relay.unsetOwn'])
   })
 
