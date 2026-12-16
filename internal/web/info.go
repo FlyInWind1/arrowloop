@@ -19,6 +19,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/boot"
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
 	"github.com/junkerderprovinz/arrowloop/internal/history"
+	"github.com/junkerderprovinz/arrowloop/internal/hostos"
 	"github.com/junkerderprovinz/arrowloop/internal/notify"
 	"github.com/junkerderprovinz/arrowloop/internal/releasenotes"
 	"github.com/junkerderprovinz/arrowloop/internal/scrub"
@@ -46,6 +47,8 @@ type versions struct {
 	Go         string `json:"go"`
 	// Deployment is what kind of instance answers, as in Server.Deployment.
 	Deployment string `json:"deployment,omitempty"`
+	// System is the system it runs on, such as "Unraid" or "Windows 11".
+	System string `json:"system,omitempty"`
 	// NewRelease is the newer release the last check found, if any.
 	NewRelease string `json:"newRelease,omitempty"`
 	// CheckedAt is when the last check asked GitHub, for "Last checked".
@@ -103,6 +106,7 @@ func moduleVersion(path string) string {
 func (s *Server) versions(w http.ResponseWriter, _ *http.Request) {
 	v := currentVersions()
 	v.Deployment = s.Deployment
+	v.System = s.hostSystem()
 	v.Installer = s.Installer
 	s.newReleaseMu.Lock()
 	v.NewRelease = s.newRelease
@@ -112,6 +116,13 @@ func (s *Server) versions(w http.ResponseWriter, _ *http.Request) {
 	}
 	s.newReleaseMu.Unlock()
 	writeJSON(w, http.StatusOK, v)
+}
+
+// hostSystem works out the system once, since asking Android or the registry
+// takes a moment and the answer does not change while the engine runs.
+func (s *Server) hostSystem() string {
+	s.systemOnce.Do(func() { s.system = hostos.Name(s.Deployment) })
+	return s.system
 }
 
 func (s *Server) releaseNotes(w http.ResponseWriter, _ *http.Request) {

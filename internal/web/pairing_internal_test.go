@@ -19,6 +19,7 @@ import (
 var groupAllowlist = []string{
 	"GET " + legacyHelloPath,
 	"GET /api/jobs",
+	"GET /api/versions",
 	"POST /api/jobs/{name}/run",
 	"POST /api/jobs/{name}/stop",
 	"GET /api/jobs/{name}/config",
@@ -61,6 +62,7 @@ func TestTheGroupReachesNothingElse(t *testing.T) {
 		want         int
 	}{
 		{http.MethodGet, legacyHelloPath, http.StatusOK},
+		{http.MethodGet, "/api/versions", http.StatusOK},
 		{http.MethodGet, "/api/config", http.StatusNotFound},
 		{http.MethodPut, "/api/config", http.StatusNotFound},
 		{http.MethodGet, "/api/config/raw", http.StatusNotFound},

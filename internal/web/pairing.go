@@ -1140,6 +1140,7 @@ func groupRoutes() []groupRoute {
 	return []groupRoute{
 		{"GET " + legacyHelloPath, (*Server).groupHello},
 		{"GET /api/jobs", (*Server).listJobs},
+		{"GET /api/versions", (*Server).versions},
 		{"POST /api/jobs/{name}/run", (*Server).groupRunJob},
 		{"POST /api/jobs/{name}/stop", (*Server).groupStopJob},
 		{"GET /api/jobs/{name}/config", (*Server).groupReadJob},
@@ -1300,7 +1301,9 @@ type instanceView struct {
 	ID         string `json:"id"`
 	Name       string `json:"name"`
 	Deployment string `json:"deployment"`
-	Address    string `json:"address,omitempty"`
+	// System is the system it runs on, for one that answers and says.
+	System  string `json:"system,omitempty"`
+	Address string `json:"address,omitempty"`
 	// State is "ok" with Jobs, "approve" while it waits for approval here,
 	// "waiting" while this instance waits for approval there, "away" when
 	// neither the network nor the relay reaches it, and "error" when it did
@@ -1312,8 +1315,8 @@ type instanceView struct {
 	Error    string `json:"error,omitempty"`
 }
 
-// listInstances asks every other instance of the group for its jobs, side by
-// side, so one that is slow does not hold up the others.
+// listInstances asks every other instance of the group for its jobs and its
+// system, side by side, so one that is slow does not hold up the others.
 func (s *Server) listInstances(w http.ResponseWriter, r *http.Request) {
 	s.noteAddress(r)
 	g := s.joined()
@@ -1342,6 +1345,11 @@ func (s *Server) listInstances(w http.ResponseWriter, r *http.Request) {
 			defer cancel()
 			online[i].State, online[i].Jobs, online[i].Error = memberJobs(ctx, g, online[i].ID)
 		})
+		wg.Go(func() {
+			ctx, cancel := context.WithTimeout(r.Context(), relayTimeout)
+			defer cancel()
+			online[i].System = memberSystem(ctx, g, online[i].ID)
+		})
 	}
 	wg.Wait()
 	writeJSON(w, http.StatusOK, append(append([]instanceView{}, online...), away...))
@@ -1369,6 +1377,22 @@ func memberJobs(ctx context.Context, g *group.Group, id string) (string, []json.
 		jobs = []json.RawMessage{}
 	}
 	return "ok", jobs, ""
+}
+
+// memberSystem is the system a member runs on, or "" from one that does not
+// say, such as a release before it could.
+func memberSystem(ctx context.Context, g *group.Group, id string) string {
+	status, body, err := g.Call(ctx, id, http.MethodGet, "/api/versions", nil)
+	if err != nil || status != http.StatusOK {
+		return ""
+	}
+	var v struct {
+		System string `json:"system"`
+	}
+	if json.Unmarshal(body, &v) != nil {
+		return ""
+	}
+	return v.System
 }
 
 // instanceJob starts or stops a job on another instance of the group.

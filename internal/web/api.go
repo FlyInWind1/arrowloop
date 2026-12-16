@@ -209,6 +209,10 @@ type Server struct {
 	tailsMu     sync.Mutex
 	tails       map[string]*logTail
 
+	// systemOnce guards system, which hostSystem works out on first ask.
+	systemOnce sync.Once
+	system     string
+
 	// saving keeps two writes to the configuration apart. Each one reads the
 	// file, edits it and writes it back, so two at once would lose one edit.
 	saving sync.Mutex

@@ -908,6 +908,8 @@ export type OtherInstance = {
   id: string
   name: string
   deployment: Deployment
+  /** The system it runs on, such as "Unraid" or "Windows 11", missing for one that does not say. */
+  system?: string
   address?: string
   state: 'ok' | 'approve' | 'waiting' | 'away' | 'error'
   jobs?: Job[]
@@ -1259,6 +1261,8 @@ export const api = {
       yggdrasil?: string
       go: string
       deployment?: Deployment
+      /** The system this instance runs on, missing where it cannot tell. */
+      system?: string
       newRelease?: string
       checkedAt?: string
       installer?: string

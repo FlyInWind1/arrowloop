@@ -171,6 +171,8 @@ export interface OtherInstance {
   id: string;
   name: string;
   deployment: Deployment;
+  /** The system it runs on, such as "Unraid" or "Windows 11", missing for one that does not say. */
+  system?: string;
   address?: string;
   state: "ok" | "approve" | "waiting" | "away" | "error";
   jobs?: Job[];
@@ -827,8 +829,8 @@ export const api = {
     }),
   aboutRemote: (remote: string) => call<Usage>(`/api/remotes/${name(remote)}/about`),
 
-  /** The versions the engine is made of, for the Components card. */
-  buildVersions: () => call<{ arrowloop: string } & Built>("/api/versions"),
+  /** The versions the engine is made of, for the Components card, and the system it runs on. */
+  buildVersions: () => call<{ arrowloop: string; deployment?: string; system?: string } & Built>("/api/versions"),
 
   /** The engine build's version, whether it has a window, whether it can pair and whether it has the built-in VPN. */
   capabilities: () =>

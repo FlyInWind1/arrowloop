@@ -104,6 +104,28 @@ describe('the other instances', () => {
     expect(within(second).queryByRole('link')).toBeNull()
   })
 
+  it('names the system an instance runs on in place of its kind, and keeps the glyph of its kind', async () => {
+    instances.mockResolvedValue([{ ...cellar, system: 'Unraid' }, { id: 'a'.repeat(40), name: 'Laptop', deployment: 'desktop', state: 'ok', jobs: [] }])
+    render(<OtherInstances firstHue={1} />)
+    await screen.findByText('Cellar')
+    const [tower, laptop] = [...document.querySelectorAll<HTMLElement>('[data-glim="InstanceCard"]')]
+    expect(tower.querySelector('.glim-eyebrow')?.textContent).toBe('Unraid')
+    expect(tower.querySelector('.glim-instance-mark [data-glim="KindGlyph"][data-kind="container"]')).toBeTruthy()
+    expect(laptop.querySelector('.glim-eyebrow')?.textContent).toBe('Desktop app')
+  })
+
+  it('names the system of an unnamed instance under its kind', async () => {
+    instances.mockResolvedValue([{ ...cellar, name: '', system: 'Ubuntu 24.04' }])
+    render(<OtherInstances firstHue={1} />)
+    const card = await waitFor(() => {
+      const found = document.querySelector<HTMLElement>('[data-glim="InstanceCard"]')
+      if (!found) throw new Error('no card yet')
+      return found
+    })
+    expect(card.dataset.glimTitle).toBe('Container')
+    expect(card.querySelector('.glim-eyebrow')?.textContent).toBe('Ubuntu 24.04')
+  })
+
   it('keeps the ArrowLoop logo on the card of an instance that named no kind', async () => {
     instances.mockResolvedValue([{ ...cellar, deployment: '' }])
     render(<OtherInstances firstHue={1} />)
