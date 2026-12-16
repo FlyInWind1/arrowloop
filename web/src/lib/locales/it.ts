@@ -581,7 +581,6 @@ const it: Translations = {
   'sets.none': 'Ancora nessun elenco condiviso',
   'sets.noneYet': 'Ancora nessun elenco condiviso. Puoi aggiungerli nelle Impostazioni, sotto Sincronizzazione.',
   'sets.add': 'Aggiungi questo elenco',
-  'sets.remove': 'Rimuovi questo elenco',
   'sets.newName': 'Nome di un nuovo elenco',
   'sets.usedBy': 'Le modifiche qui valgono per tutti i lavori con questo elenco: {count}',
   'sets.saveList': 'Salva elenco',

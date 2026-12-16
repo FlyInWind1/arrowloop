@@ -581,7 +581,6 @@ const es: Translations = {
   'sets.none': 'Todavía no hay listas compartidas',
   'sets.noneYet': 'Todavía no hay listas compartidas. Puedes añadirlas en Ajustes, en Sincronización.',
   'sets.add': 'Añadir esta lista',
-  'sets.remove': 'Quitar esta lista',
   'sets.newName': 'Nombre de una lista nueva',
   'sets.usedBy': 'Los cambios aquí se aplican a todas las tareas con esta lista: {count}',
   'sets.saveList': 'Guardar lista',

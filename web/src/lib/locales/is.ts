@@ -581,7 +581,6 @@ const is: Translations = {
   'sets.none': 'Engir sameiginlegir listar enn',
   'sets.noneYet': 'Engir sameiginlegir listar enn. Þú getur bætt þeim við í Stillingum, undir Samstilling.',
   'sets.add': 'Bæta við þessum lista',
-  'sets.remove': 'Fjarlægja þennan lista',
   'sets.newName': 'Nafn á nýjum lista',
   'sets.usedBy': 'Breytingar hér gilda um öll verk með þessum lista: {count}',
   'sets.saveList': 'Vista lista',

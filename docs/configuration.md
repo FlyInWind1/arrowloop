@@ -366,7 +366,10 @@ any include patterns would, and the interface shows a warning on the job until
 one of its lists gets a pattern. Without that, emptying a list would turn a job
 that moves the photos out of a camera folder into one that moves the whole
 folder. In the interface the lists are kept on the **Sync** tile under
-**Settings**, on the desktop, in the browser and on the phone.
+**Settings**, on the desktop, in the browser and on the phone. Each list
+stands in a box of its own with its patterns and **Delete**, which asks
+**Really delete?** and only deletes on the second press. Jobs that used the
+list keep its patterns as their own.
 
 ### Lists from files
 

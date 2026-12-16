@@ -581,7 +581,6 @@ const nl: Translations = {
   'sets.none': 'Nog geen gedeelde lijsten',
   'sets.noneYet': 'Nog geen gedeelde lijsten. Je kunt ze toevoegen in Instellingen, onder Synchronisatie.',
   'sets.add': 'Deze lijst toevoegen',
-  'sets.remove': 'Deze lijst weghalen',
   'sets.newName': 'Naam voor een nieuwe lijst',
   'sets.usedBy': 'Wijzigingen hier gelden voor elke taak met deze lijst: {count}',
   'sets.saveList': 'Lijst opslaan',

@@ -581,7 +581,6 @@ const cs: Translations = {
   'sets.none': 'Zatím žádné sdílené seznamy',
   'sets.noneYet': 'Zatím žádné sdílené seznamy. Přidáš je v Nastavení, v části Synchronizace.',
   'sets.add': 'Přidat tento seznam',
-  'sets.remove': 'Odebrat tento seznam',
   'sets.newName': 'Název nového seznamu',
   'sets.usedBy': 'Změny tady platí pro každou úlohu s tímto seznamem: {count}',
   'sets.saveList': 'Uložit seznam',

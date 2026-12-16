@@ -581,7 +581,6 @@ const pl: Translations = {
   'sets.none': 'Nie ma jeszcze wspólnych list',
   'sets.noneYet': 'Nie ma jeszcze wspólnych list. Możesz je dodać w Ustawieniach, w części Synchronizacja.',
   'sets.add': 'Dodaj tę listę',
-  'sets.remove': 'Usuń tę listę',
   'sets.newName': 'Nazwa nowej listy',
   'sets.usedBy': 'Zmiany tutaj dotyczą każdego zadania z tą listą: {count}',
   'sets.saveList': 'Zapisz listę',

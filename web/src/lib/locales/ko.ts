@@ -581,7 +581,6 @@ const ko: Translations = {
   'sets.none': '아직 공용 목록이 없습니다',
   'sets.noneYet': '아직 공용 목록이 없습니다. 설정의 동기화에서 추가할 수 있습니다.',
   'sets.add': '이 목록 추가',
-  'sets.remove': '이 목록 제거',
   'sets.newName': '새 목록의 이름',
   'sets.usedBy': '여기서 바꾼 내용은 이 목록을 쓰는 모든 작업에 적용됩니다: {count}',
   'sets.saveList': '목록 저장',

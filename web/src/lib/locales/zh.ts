@@ -581,7 +581,6 @@ const zh: Translations = {
   'sets.none': '还没有共享列表',
   'sets.noneYet': '还没有共享列表。可以在设置的同步里添加。',
   'sets.add': '添加这个列表',
-  'sets.remove': '移除这个列表',
   'sets.newName': '新列表的名字',
   'sets.usedBy': '这里的修改适用于所有使用此列表的任务：{count}',
   'sets.saveList': '保存列表',

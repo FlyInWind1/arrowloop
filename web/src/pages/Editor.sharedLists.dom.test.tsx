@@ -152,9 +152,9 @@ describe('shared lists in the job form', () => {
     const patch = form({ ...base, includeSets: ['Photos'] })
     fireEvent.click((await screen.findAllByRole('button', { name: 'Manage lists' }))[0]!)
     const dialog = await screen.findByRole('dialog', { name: 'Shared lists' })
-    fireEvent.click(within(dialog).getAllByRole('button', { name: 'Remove this list' })[0]!)
-    expect(await screen.findByText(/Jobs that use this list: 2/)).toBeTruthy()
-    fireEvent.click(screen.getAllByRole('button', { name: 'Remove this list' }).at(-1)!)
+    const photos = within(dialog).getByRole('textbox', { name: 'Photos' }).closest('[data-glim="SubCard"]') as HTMLElement
+    fireEvent.click(within(photos).getByRole('button', { name: 'Delete' }))
+    fireEvent.click(await within(photos).findByRole('button', { name: 'Really delete?' }))
     await waitFor(() =>
       expect(saveConfig).toHaveBeenCalledWith([{ ...OTHERS[0], exclude: ['*.jpg', '*.heic'], excludeSets: undefined }]),
     )

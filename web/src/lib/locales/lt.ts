@@ -581,7 +581,6 @@ const lt: Translations = {
   'sets.none': 'Bendrų sąrašų dar nėra',
   'sets.noneYet': 'Bendrų sąrašų dar nėra. Juos gali pridėti Nustatymuose, dalyje Sinchronizavimas.',
   'sets.add': 'Pridėti šį sąrašą',
-  'sets.remove': 'Pašalinti šį sąrašą',
   'sets.newName': 'Naujo sąrašo pavadinimas',
   'sets.usedBy': 'Pakeitimai čia galioja kiekvienai užduočiai su šiuo sąrašu: {count}',
   'sets.saveList': 'Įrašyti sąrašą',

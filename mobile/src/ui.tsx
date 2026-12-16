@@ -47,6 +47,8 @@ import {
   type Radii,
 } from "./theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { componentText } from "@glimstone/core/componentTexts";
+import { CONFIRM_ARMED_MS, confirmLabel, confirmPress, type ConfirmVerb } from "@glimstone/core/confirmButton";
 import { useT } from "./i18n";
 import { useAppearance, type BarLabelMode, type LabelMode } from "./settings";
 import { useSystemAccent } from "./systemAccent";
@@ -800,7 +802,8 @@ export function SubCard({
   onPress,
   children,
 }: {
-  title: string;
+  /** Left out, the group is a plain box, for one that names itself inside. */
+  title?: string;
   hint?: string;
   end?: ReactNode;
   onPress?: () => void;
@@ -812,28 +815,36 @@ export function SubCard({
   const filled = layout !== "flat";
   const body = filled ? (
     <OnWell.Provider value>
-      <View style={[styles.subNotch, { backgroundColor: fill, ...corners.pill }]}>
-        <Text style={[styles.notchText, { color: contrastOn(fill) }]} numberOfLines={2}>
-          {title}
-        </Text>
-        {hint ? <InfoBubble tip={hint} on={contrastOn(fill)} /> : null}
-      </View>
+      {title ? (
+        <View style={[styles.subNotch, { backgroundColor: fill, ...corners.pill }]}>
+          <Text style={[styles.notchText, { color: contrastOn(fill) }]} numberOfLines={2}>
+            {title}
+          </Text>
+          {hint ? <InfoBubble tip={hint} on={contrastOn(fill)} /> : null}
+        </View>
+      ) : null}
       {end ? <View style={styles.subEnd}>{end}</View> : null}
       {children}
     </OnWell.Provider>
   ) : (
     <>
-      <View style={styles.subHead}>
-        <Text style={[styles.subTitle, { color: p.text }]} numberOfLines={2}>
-          {title}
-        </Text>
-        {hint ? <InfoBubble tip={hint} /> : null}
-        {end}
-      </View>
+      {title || end ? (
+        <View style={styles.subHead}>
+          {title ? (
+            <Text style={[styles.subTitle, { color: p.text }]} numberOfLines={2}>
+              {title}
+            </Text>
+          ) : null}
+          {hint ? <InfoBubble tip={hint} /> : null}
+          {end}
+        </View>
+      ) : null}
       {children}
     </>
   );
-  const style = filled ? [styles.sub, styles.subFilled, { backgroundColor: p.surface2, ...nested(corners.card) }] : styles.sub;
+  const style = filled
+    ? [styles.sub, styles.subFilled, title ? null : styles.subPlain, { backgroundColor: p.surface2, ...nested(corners.card) }]
+    : styles.sub;
   if (!onPress) return <View style={style}>{body}</View>;
   return (
     <Press onPress={onPress} accessibilityRole="button" android_ripple={{ color: p.hover }} style={style}>
@@ -1244,6 +1255,48 @@ export function Button({
 
 /** A button's end with its (i): the bubble's offset and width and a gap before the word. */
 const HINT_ROOM = 10 + 18 + space.sm;
+
+/**
+ * GlimStone's confirm button, for what cannot be undone: the first press turns
+ * its words into the question, such as "Really delete?", and the second does
+ * it. Left alone it falls back after CONFIRM_ARMED_MS, so a stray press later
+ * does nothing.
+ */
+export function ConfirmButton({
+  label,
+  labelKey,
+  verb = "delete",
+  onConfirm,
+}: {
+  label: string;
+  labelKey?: string;
+  verb?: ConfirmVerb;
+  onConfirm: () => void;
+}) {
+  const { lang } = useT();
+  const words = useMemo(() => componentText(lang).confirmButton, [lang]);
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    if (!armed) return;
+    const timer = setTimeout(() => setArmed(false), CONFIRM_ARMED_MS);
+    return () => clearTimeout(timer);
+  }, [armed]);
+  const asked = confirmLabel(words, verb);
+  return (
+    <Button
+      label={armed ? asked : label}
+      labelKey={labelKey}
+      tone="accent"
+      wide={false}
+      spoken={armed ? `${asked} ${words.armed}` : undefined}
+      onPress={() => {
+        const next = confirmPress(armed);
+        setArmed(next.armed);
+        if (next.fire) onConfirm();
+      }}
+    />
+  );
+}
 
 /** The width of the README's own buttons. */
 export const README_W = 160;
@@ -2157,6 +2210,8 @@ const styles = StyleSheet.create({
     shadowRadius: 2,
     shadowOffset: { width: 0, height: 1 },
   },
+  // Without a badge there is nothing to keep clear above the first row.
+  subPlain: { paddingTop: space.lg },
   subEnd: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", gap: space.sm },
   subHead: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: 24 },
   subTitle: { flexShrink: 1, fontSize: text.section, fontWeight: "600" },

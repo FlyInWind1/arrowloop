@@ -581,7 +581,6 @@ const hu: Translations = {
   'sets.none': 'Még nincsenek közös listák',
   'sets.noneYet': 'Még nincs közös lista. A Beállításokban, a Szinkronizálás résznél adhatod hozzá őket.',
   'sets.add': 'Lista hozzáadása',
-  'sets.remove': 'Lista eltávolítása',
   'sets.newName': 'Új lista neve',
   'sets.usedBy': 'Az itteni változások minden olyan feladatra érvényesek, amely ezt a listát használja: {count}',
   'sets.saveList': 'Lista mentése',

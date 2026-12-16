@@ -581,7 +581,6 @@ const ja: Translations = {
   'sets.none': '共通のリストはまだありません',
   'sets.noneYet': '共通のリストはまだありません。設定の同期で追加できます。',
   'sets.add': 'このリストを追加',
-  'sets.remove': 'このリストを削除',
   'sets.newName': '新しいリストの名前',
   'sets.usedBy': 'ここでの変更は、このリストを使うすべてのジョブに反映されます: {count}',
   'sets.saveList': 'リストを保存',

@@ -581,7 +581,6 @@ const hr: Translations = {
   'sets.none': 'Još nema zajedničkih lista',
   'sets.noneYet': 'Još nema zajedničkih lista. Možeš ih dodati u Postavkama, pod Sinkronizacija.',
   'sets.add': 'Dodaj ovu listu',
-  'sets.remove': 'Ukloni ovu listu',
   'sets.newName': 'Naziv nove liste',
   'sets.usedBy': 'Promjene ovdje vrijede za svaki zadatak s ovom listom: {count}',
   'sets.saveList': 'Spremi listu',

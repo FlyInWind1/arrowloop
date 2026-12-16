@@ -581,7 +581,6 @@ const tr: Translations = {
   'sets.none': 'Henüz ortak liste yok',
   'sets.noneYet': 'Henüz ortak liste yok. Onları Ayarlar bölümünde, Eşitleme altında ekleyebilirsin.',
   'sets.add': 'Bu listeyi ekle',
-  'sets.remove': 'Bu listeyi kaldır',
   'sets.newName': 'Yeni listenin adı',
   'sets.usedBy': 'Buradaki değişiklikler bu listeyi kullanan her iş için geçerli: {count}',
   'sets.saveList': 'Listeyi kaydet',

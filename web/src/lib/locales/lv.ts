@@ -581,7 +581,6 @@ const lv: Translations = {
   'sets.none': 'Kopīgu sarakstu vēl nav',
   'sets.noneYet': 'Kopīgo sarakstu vēl nav. Tos vari pievienot Iestatījumos, sadaļā Sinhronizācija.',
   'sets.add': 'Pievienot šo sarakstu',
-  'sets.remove': 'Noņemt šo sarakstu',
   'sets.newName': 'Jauna saraksta nosaukums',
   'sets.usedBy': 'Šeit veiktās izmaiņas attiecas uz katru uzdevumu ar šo sarakstu: {count}',
   'sets.saveList': 'Saglabāt sarakstu',

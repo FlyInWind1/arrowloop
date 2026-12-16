@@ -581,7 +581,6 @@ const et: Translations = {
   'sets.none': 'Jagatud loendeid veel ei ole',
   'sets.noneYet': 'Jagatud loendeid veel pole. Saad neid lisada Seadetes, jaotises Sünkroonimine.',
   'sets.add': 'Lisa see loend',
-  'sets.remove': 'Eemalda see loend',
   'sets.newName': 'Uue loendi nimi',
   'sets.usedBy': 'Siinsed muudatused kehtivad igale selle loendiga tööle: {count}',
   'sets.saveList': 'Salvesta loend',

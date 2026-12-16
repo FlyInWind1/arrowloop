@@ -581,7 +581,6 @@ const ca: Translations = {
   'sets.none': 'Encara no hi ha llistes compartides',
   'sets.noneYet': 'Encara no hi ha llistes compartides. Les pots afegir a Configuració, dins de Sincronització.',
   'sets.add': 'Afegeix aquesta llista',
-  'sets.remove': 'Treu aquesta llista',
   'sets.newName': 'Nom d\'una llista nova',
   'sets.usedBy': 'Els canvis aquí s\'apliquen a totes les tasques amb aquesta llista: {count}',
   'sets.saveList': 'Desa la llista',

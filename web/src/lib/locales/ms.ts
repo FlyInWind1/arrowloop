@@ -581,7 +581,6 @@ const ms: Translations = {
   'sets.none': 'Belum ada senarai dikongsi',
   'sets.noneYet': 'Belum ada senarai dikongsi. Anda boleh menambahnya dalam Tetapan, di bahagian Penyegerakan.',
   'sets.add': 'Tambah senarai ini',
-  'sets.remove': 'Buang senarai ini',
   'sets.newName': 'Nama untuk senarai baharu',
   'sets.usedBy': 'Perubahan di sini terpakai pada setiap tugas dengan senarai ini: {count}',
   'sets.saveList': 'Simpan senarai',

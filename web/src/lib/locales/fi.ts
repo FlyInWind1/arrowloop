@@ -581,7 +581,6 @@ const fi: Translations = {
   'sets.none': 'Ei vielä jaettuja listoja',
   'sets.noneYet': 'Jaettuja listoja ei vielä ole. Voit lisätä niitä Asetuksissa, kohdassa Synkronointi.',
   'sets.add': 'Lisää tämä lista',
-  'sets.remove': 'Poista tämä lista',
   'sets.newName': 'Uuden listan nimi',
   'sets.usedBy': 'Täällä tehdyt muutokset koskevat jokaista tätä listaa käyttävää työtä: {count}',
   'sets.saveList': 'Tallenna lista',

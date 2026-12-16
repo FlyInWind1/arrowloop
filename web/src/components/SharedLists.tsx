@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { componentText } from '@glimstone/core'
+import { ConfirmButton } from '@glimstone/react/ConfirmButton'
 import { MultiSelect } from '@glimstone/react/MultiSelect'
 
-import { ConfirmWindow } from './ConfirmWindow'
 import { Dialog } from './Dialog'
 import { Lines, Text } from './Field'
-import { IconAdd, IconTrash } from './glyphs'
+import { IconAdd } from './glyphs'
 import { IconAction } from './IconAction'
 import { Empty } from './Shell'
-import { api, type RawJob } from '../lib/api'
+import { api } from '../lib/api'
 import { Button } from '../lib/glimstone/Button'
+import { SubCard } from '../lib/glimstone/SubCard'
 import { errorText } from '../lib/errorText'
 import { listNames, useHost, type SharedLists } from '../lib/host'
 import { useT } from '../lib/i18n'
@@ -51,21 +52,17 @@ export function SharedListEditor({
   /** Lets the lists read from files be edited, which writes their files at once. */
   editFiles?: boolean
 }) {
-  const { t } = useT()
+  const { t, lang } = useT()
+  const push = useToast()
   const [adding, setAdding] = useState('')
-  const [asking, setAsking] = useState<{ name: string; jobs: RawJob[]; count: number } | null>(null)
   const [refused, setRefused] = useState<{ name: string; text: string } | null>(null)
+  const confirmWords = useMemo(() => componentText(lang).confirmButton, [lang])
 
   const names = Object.keys(sets).sort()
-  const without = (name: string) => {
-    const next = { ...sets }
-    delete next[name]
-    return next
-  }
   // A list still named by a job would make the engine refuse the settings,
-  // so the jobs take over its patterns first, once somebody has seen how many
-  // there are. An empty list a job takes all its files from cannot go: the
-  // job would be left taking every file.
+  // so the jobs take over its patterns first, which changes nothing for them.
+  // An empty list a job takes all its files from cannot go: the job would be
+  // left taking every file.
   const remove = async (name: string) => {
     const { jobs } = await api.config()
     const named = jobs as (Choice & { name: string })[]
@@ -74,52 +71,18 @@ export function SharedListEditor({
     if (blocked.length > 0) return setRefused({ name, text: t('sets.removeStranded', { name: blocked.join(', ') }) })
     setRefused(null)
     const count = jobsUsing(named, name, editing)
-    if (count === 0) gone(name)
-    else setAsking({ name, jobs, count })
-  }
-  const gone = (name: string) => {
-    onChange(without(name))
+    if (count > 0) {
+      await api.saveConfig(handOver(jobs, name, sets[name] ?? []))
+      push(t('sets.removeUsed', { count }), 'success')
+    }
+    const next = { ...sets }
+    delete next[name]
+    onChange(next)
     onRemoved?.(name, sets[name] ?? [])
-  }
-  const removeFromJobs = async () => {
-    if (!asking) return
-    const { name, jobs } = asking
-    setAsking(null)
-    await api.saveConfig(handOver(jobs, name, sets[name] ?? []))
-    gone(name)
   }
 
   return (
     <div className="flex flex-col gap-4">
-      {names.length === 0 && Object.keys(files).length === 0 && <Empty art="lists">{t('sets.none')}</Empty>}
-
-      {names.map((name) => (
-        <div key={name} className="flex flex-col gap-1.5">
-          <div className="flex items-center gap-2">
-            <span className="min-w-0 flex-1 truncate font-mono text-subline font-medium">{name}</span>
-            <IconAction
-              title={t('sets.remove')}
-              labelKey="sets.remove"
-              onClick={() => void remove(name)}
-            >
-              <IconTrash />
-            </IconAction>
-          </div>
-          <Lines
-            value={sets[name]}
-            rows={4}
-            onChange={(list) => onChange({ ...sets, [name]: list })}
-          />
-          {refused?.name === name && <p className="text-subline text-statusFail">{refused.text}</p>}
-        </div>
-      ))}
-
-      {Object.keys(files)
-        .sort()
-        .map((name) => (
-          <FileList key={name} name={name} patterns={files[name]!} folder={folder} editable={editFiles} />
-        ))}
-
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
           <Text value={adding} onChange={setAdding} placeholder={t('sets.newName')} mono />
@@ -138,17 +101,33 @@ export function SharedListEditor({
         </IconAction>
       </div>
 
-      {asking && (
-        <ConfirmWindow
-          title={`${t('sets.remove')}: ${asking.name}`}
-          message={t('sets.removeUsed', { count: asking.count })}
-          confirmLabel={t('sets.remove')}
-          confirmLabelKey="sets.remove"
-          cancelLabel={t('confirm.cancel')}
-          onCancel={() => setAsking(null)}
-          onConfirm={() => void removeFromJobs()}
-        />
-      )}
+      {names.length === 0 && Object.keys(files).length === 0 && <Empty art="lists">{t('sets.none')}</Empty>}
+
+      {names.map((name) => (
+        <SubCard key={name}>
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-2">
+              <span className="min-w-0 flex-1 truncate font-mono text-subline font-medium text-stone-text">{name}</span>
+              <ConfirmButton
+                label={t('action.delete')}
+                labelKey="action.delete"
+                text={confirmWords}
+                onConfirm={() => void remove(name)}
+              />
+            </div>
+            <Lines label={name} value={sets[name]} rows={4} onChange={(list) => onChange({ ...sets, [name]: list })} />
+            {refused?.name === name && <p className="text-subline text-statusFail">{refused.text}</p>}
+          </div>
+        </SubCard>
+      ))}
+
+      {Object.keys(files)
+        .sort()
+        .map((name) => (
+          <SubCard key={name}>
+            <FileList name={name} patterns={files[name]!} folder={folder} editable={editFiles} />
+          </SubCard>
+        ))}
     </div>
   )
 }

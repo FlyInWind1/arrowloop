@@ -581,7 +581,6 @@ const da: Translations = {
   'sets.none': 'Ingen delte lister endnu',
   'sets.noneYet': 'Ingen delte lister endnu. Du kan tilføje dem i Indstillinger, under Synkronisering.',
   'sets.add': 'Tilføj denne liste',
-  'sets.remove': 'Fjern denne liste',
   'sets.newName': 'Navn på en ny liste',
   'sets.usedBy': 'Ændringer her gælder for alle job med denne liste: {count}',
   'sets.saveList': 'Gem liste',

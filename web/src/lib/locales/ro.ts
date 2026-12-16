@@ -581,7 +581,6 @@ const ro: Translations = {
   'sets.none': 'Încă nu există liste comune',
   'sets.noneYet': 'Încă nu există liste comune. Le poți adăuga în Setări, la Sincronizare.',
   'sets.add': 'Adaugă această listă',
-  'sets.remove': 'Elimină această listă',
   'sets.newName': 'Numele unei liste noi',
   'sets.usedBy': 'Modificările de aici se aplică fiecărei sarcini cu această listă: {count}',
   'sets.saveList': 'Salvează lista',

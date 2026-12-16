@@ -581,7 +581,6 @@ const gl: Translations = {
   'sets.none': 'Aínda non hai listas compartidas',
   'sets.noneYet': 'Aínda non hai listas compartidas. Podes engadilas en Axustes, en Sincronización.',
   'sets.add': 'Engadir esta lista',
-  'sets.remove': 'Quitar esta lista',
   'sets.newName': 'Nome dunha lista nova',
   'sets.usedBy': 'Os cambios aquí aplícanse a todas as tarefas con esta lista: {count}',
   'sets.saveList': 'Gardar lista',

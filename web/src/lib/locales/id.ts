@@ -581,7 +581,6 @@ const id: Translations = {
   'sets.none': 'Belum ada daftar bersama',
   'sets.noneYet': 'Belum ada daftar bersama. Kamu bisa menambahkannya di Pengaturan, bagian Sinkronisasi.',
   'sets.add': 'Tambah daftar ini',
-  'sets.remove': 'Buang daftar ini',
   'sets.newName': 'Nama untuk daftar baru',
   'sets.usedBy': 'Perubahan di sini berlaku untuk setiap tugas dengan daftar ini: {count}',
   'sets.saveList': 'Simpan daftar',

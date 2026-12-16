@@ -581,7 +581,6 @@ const sl: Translations = {
   'sets.none': 'Deljenih seznamov še ni',
   'sets.noneYet': 'Deljenih seznamov še ni. Dodaš jih v Nastavitvah, pod Sinhronizacija.',
   'sets.add': 'Dodaj ta seznam',
-  'sets.remove': 'Odstrani ta seznam',
   'sets.newName': 'Ime novega seznama',
   'sets.usedBy': 'Spremembe tukaj veljajo za vsako opravilo s tem seznamom: {count}',
   'sets.saveList': 'Shrani seznam',

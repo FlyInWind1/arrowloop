@@ -581,7 +581,6 @@ const sk: Translations = {
   'sets.none': 'Zatiaľ žiadne zdieľané zoznamy',
   'sets.noneYet': 'Zatiaľ žiadne zdieľané zoznamy. Pridáš ich v Nastaveniach, v časti Synchronizácia.',
   'sets.add': 'Pridať tento zoznam',
-  'sets.remove': 'Odobrať tento zoznam',
   'sets.newName': 'Názov nového zoznamu',
   'sets.usedBy': 'Zmeny tu platia pre každú úlohu s týmto zoznamom: {count}',
   'sets.saveList': 'Uložiť zoznam',

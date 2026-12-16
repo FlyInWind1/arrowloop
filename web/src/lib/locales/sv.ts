@@ -581,7 +581,6 @@ const sv: Translations = {
   'sets.none': 'Inga delade listor ännu',
   'sets.noneYet': 'Inga delade listor ännu. Du kan lägga till dem i Inställningar, under Synkronisering.',
   'sets.add': 'Lägg till den här listan',
-  'sets.remove': 'Ta bort den här listan',
   'sets.newName': 'Namn på en ny lista',
   'sets.usedBy': 'Ändringar här gäller för alla jobb med den här listan: {count}',
   'sets.saveList': 'Spara listan',

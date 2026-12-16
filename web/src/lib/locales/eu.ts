@@ -581,7 +581,6 @@ const eu: Translations = {
   'sets.none': 'Oraindik ez dago zerrenda partekaturik',
   'sets.noneYet': 'Oraindik ez dago zerrenda partekaturik. Ezarpenetan gehi ditzakezu, Sinkronizazioa atalean.',
   'sets.add': 'Gehitu zerrenda hau',
-  'sets.remove': 'Kendu zerrenda hau',
   'sets.newName': 'Zerrenda berriaren izena',
   'sets.usedBy': 'Hemengo aldaketak zerrenda hau duen lan guztiei aplikatzen zaizkie: {count}',
   'sets.saveList': 'Gorde zerrenda',

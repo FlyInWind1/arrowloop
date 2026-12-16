@@ -581,7 +581,6 @@ const vi: Translations = {
   'sets.none': 'Chưa có danh sách dùng chung nào',
   'sets.noneYet': 'Chưa có danh sách dùng chung nào. Bạn có thể thêm chúng trong Cài đặt, mục Đồng bộ.',
   'sets.add': 'Thêm danh sách này',
-  'sets.remove': 'Bỏ danh sách này',
   'sets.newName': 'Tên cho danh sách mới',
   'sets.usedBy': 'Thay đổi ở đây áp dụng cho mọi công việc dùng danh sách này: {count}',
   'sets.saveList': 'Lưu danh sách',

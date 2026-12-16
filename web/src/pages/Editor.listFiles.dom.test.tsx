@@ -63,7 +63,7 @@ describe('lists read from files', () => {
     const patterns = screen.getByDisplayValue(/\*\.log/)
     expect(patterns).toHaveProperty('readOnly', true)
     expect(screen.getByText(/lists\/rsync\.txt/)).toBeTruthy()
-    expect(screen.getAllByRole('button', { name: 'Remove this list' })).toHaveLength(1)
+    expect(screen.getAllByRole('button', { name: 'Delete' })).toHaveLength(1)
   })
 
   it('name the whole path of their file inside the container, and where it lies on the host', () => {
