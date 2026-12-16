@@ -260,10 +260,8 @@ function SharedListsSection({ hue }: { hue: number }) {
               setDrafts(({ [name]: _, ...rest }) => rest);
               void save({ ...sets, [name]: draft });
             }}
+            end={<ConfirmButton label={t("action.delete")} labelKey="action.delete" onConfirm={() => void remove(name)} />}
           />
-          <View style={styles.end}>
-            <ConfirmButton label={t("action.delete")} labelKey="action.delete" onConfirm={() => void remove(name)} />
-          </View>
         </SubCard>
       ))}
       {Object.keys(files.lists)

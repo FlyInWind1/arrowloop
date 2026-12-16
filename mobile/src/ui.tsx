@@ -33,6 +33,7 @@ import {
   contrastOn,
   DEFAULT_ACCENT,
   inkFor,
+  layOn,
   mixHex,
   paletteFor,
   RAINBOW,
@@ -46,6 +47,7 @@ import {
   type Corners,
   type Radii,
 } from "./theme";
+import { DEEP_FIELD } from "./stone";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { componentText } from "@glimstone/core/componentTexts";
 import { CONFIRM_ARMED_MS, confirmLabel, confirmPress, type ConfirmVerb } from "@glimstone/core/confirmButton";
@@ -449,6 +451,15 @@ const CardFill = createContext<string | null>(null);
  * and a track would vanish into, so they step up to surface3.
  */
 const OnWell = createContext(false);
+/**
+ * A text field's ground. In a filled sub-card it takes the deeper wash on the
+ * well, since its usual ground is the well's own surface2.
+ */
+export function useFieldFill(): string {
+  const { p, scheme } = useTheme();
+  return useContext(OnWell) ? layOn(p.surface2, DEEP_FIELD[scheme]) : p.field;
+}
+
 /**
  * A card whose title is a notch: a filled badge sitting half over the top
  * edge, with the card's (i) beside the title. Without cards the notch alone

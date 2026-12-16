@@ -22,14 +22,29 @@ test("the field for a new list and its button stand above the lists", () => {
   assert.ok(at('labelKey="sets.add"') < lists);
 });
 
-test("each list is a box of its own holding its patterns and a Delete that asks first", () => {
+test("each list is a box of its own: its name with Delete at the end of that line, then its patterns", () => {
   const lists = at("{names.map(");
   const box = at("<SubCard", lists);
   const end = at("</SubCard>", box);
-  for (const part of ["<LinesField", '<ConfirmButton label={t("action.delete")}']) {
-    const i = at(part, box);
-    assert.ok(i < end, part);
-  }
+  const field = at("<LinesField", box);
+  const button = at('end={<ConfirmButton label={t("action.delete")}', field);
+  assert.ok(button < end);
+  assert.doesNotMatch(section.slice(box, end), /styles\.end/);
+});
+
+const fields = readFileSync(join(SRC, "fields.tsx"), "utf8");
+
+test("a field puts what belongs to it, such as a button, at the end of its name's line", () => {
+  assert.match(fields, /end\?: ReactNode;/);
+  assert.match(fields, /\{end \? <View style=\{styles\.labelEnd\}>\{end\}<\/View> : null\}/);
+});
+
+test("a field on a well takes the deeper wash, or it would vanish into the well", () => {
+  assert.doesNotMatch(fields, /backgroundColor: p\.field/);
+  assert.match(fields, /useFieldFill\(\)/);
+  const fill = /export function useFieldFill\([\s\S]*?\r?\n\}\r?\n/.exec(ui)?.[0] ?? "";
+  assert.match(fill, /useContext\(OnWell\)/);
+  assert.match(fill, /DEEP_FIELD/);
 });
 
 test("a list goes on the second press, without a window that asks again", () => {
