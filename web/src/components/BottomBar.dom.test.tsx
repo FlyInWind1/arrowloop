@@ -32,7 +32,7 @@ describe('the bottom bar', () => {
     expect(bar.className).not.toMatch(/\b(rounded-card|bg-stone-sidebar)\b/)
   })
 
-  it('gives the Overview the first place and moves Settings into the sheet while it is pinned', () => {
+  it('gives the Overview the first place and moves Settings behind More while it is pinned', () => {
     render(<BottomBar extras={{ ...extras, dashboard: true }} counts={counts} pathname="/dashboard" signOut={false} />)
     const bar = screen.getByRole('navigation')
     expect(within(bar).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual([
@@ -45,25 +45,36 @@ describe('the bottom bar', () => {
     expect(within(screen.getByRole('dialog', { name: 'More' })).getByRole('link', { name: 'Settings' })).toBeTruthy()
   })
 
-  it('opens the rest in a sheet, sign out last where a password is set', () => {
+  it('shows each place behind More as a button of its own, sign out at the top where a password is set', () => {
     render(<BottomBar extras={extras} counts={counts} pathname="/jobs" signOut />)
     fireEvent.click(screen.getByRole('button', { name: 'More' }))
-    const sheet = screen.getByRole('dialog', { name: 'More' })
-    expect(within(sheet).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual([
-      '/anomalies',
-      '/trash',
-      '/targets',
-    ])
-    expect(within(sheet).getByRole('button', { name: 'Sign out' })).toBeTruthy()
+    const column = screen.getByRole('dialog', { name: 'More' })
+    const places = within(column).getAllByRole('link')
+    expect(places.map((a) => a.getAttribute('href'))).toEqual(['/anomalies', '/trash', '/targets'])
+    for (const place of places) expect(place.parentElement).toBe(column)
+    const signOut = within(column).getByRole('button', { name: 'Sign out' })
+    expect(signOut.parentElement).toBe(column)
+    expect(signOut.className).toMatch(/\border-first\b/)
+    expect(within(column).queryByRole('heading')).toBeNull()
+    expect(within(column).queryByRole('button', { name: 'Close' })).toBeNull()
   })
 
-  it('leaves the focus where it is in the sheet when the bar draws again, and Escape takes it back to More', () => {
+  it('lets the button nearest the bar rise first and sign out last', () => {
+    render(<BottomBar extras={extras} counts={counts} pathname="/jobs" signOut />)
+    fireEvent.click(screen.getByRole('button', { name: 'More' }))
+    const column = screen.getByRole('dialog', { name: 'More' })
+    const order = (el: HTMLElement) => el.style.getPropertyValue('--rise-i')
+    expect(within(column).getAllByRole('link').map(order)).toEqual(['2', '1', '0'])
+    expect(order(within(column).getByRole('button', { name: 'Sign out' }))).toBe('3')
+  })
+
+  it('starts on the first place, leaves the focus where it is when the bar draws again, and Escape takes it back to More', () => {
     const { rerender } = render(<BottomBar extras={extras} counts={counts} pathname="/jobs" signOut={false} />)
     const more = screen.getByRole('button', { name: 'More' })
     fireEvent.click(more)
-    const sheet = screen.getByRole('dialog', { name: 'More' })
-    expect(document.activeElement).toBe(within(sheet).getByRole('button', { name: 'Close' }))
-    const trash = within(sheet).getByRole('link', { name: 'Trash' })
+    const column = screen.getByRole('dialog', { name: 'More' })
+    expect(document.activeElement).toBe(within(column).getByRole('link', { name: 'Anomalies' }))
+    const trash = within(column).getByRole('link', { name: 'Trash' })
     trash.focus()
     rerender(<BottomBar extras={extras} counts={{ ...counts, trash: 2 }} pathname="/jobs" signOut={false} />)
     expect(document.activeElement).toBe(trash)

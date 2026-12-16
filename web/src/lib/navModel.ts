@@ -1,5 +1,5 @@
 // The one ordered list of the app's places. The sidebar, the bar a narrow
-// window shows instead and that bar's More sheet are filters of it, so no two
+// window shows instead and the places behind its More are filters of it, so no two
 // of them can name, order or draw a place differently.
 //
 // The list holds no colour: a rainbow position is an entry's rank among the
@@ -33,9 +33,9 @@ export interface NavDestination {
   sidebar: boolean
   /** Stands at the foot of the sidebar, below sign out. */
   footer: boolean
-  /** A slot of the bottom bar; every other entry waits in the More sheet. */
+  /** A slot of the bottom bar; every other entry waits behind More. */
   bar: boolean
-  /** Listed where the window is narrow, on the bar or in the More sheet. */
+  /** Listed where the window is narrow, on the bar or behind More. */
   phone: boolean
 }
 
@@ -51,7 +51,7 @@ export type NavExtras = { dashboard: boolean; targets: boolean; instances: boole
  * Anomalies stands beside Conflicts, since both list what waits for an answer.
  *
  * The bar holds four places. The Overview takes the first one while it is
- * pinned and Settings moves into the More sheet for it, as on the phone app.
+ * pinned and Settings moves behind More for it, as on the phone app.
  */
 export function destinations(extras: NavExtras): NavDestination[] {
   return [
@@ -91,8 +91,8 @@ export function destinations(extras: NavExtras): NavDestination[] {
       : []),
     { to: '/trash', labelKey: 'nav.trash', icon: IconTrash, count: 'trash', sidebar: true, footer: false, bar: false, phone: true },
     { to: '/history', labelKey: 'nav.history', icon: IconHistory, sidebar: true, footer: false, bar: true, phone: true },
-    // Targets is in the More sheet pinned or not, which keeps the sheet
-    // from ever being empty.
+    // Targets is behind More pinned or not, so More never opens on
+    // nothing.
     { to: '/targets', labelKey: 'nav.targets', icon: IconTabStorage, sidebar: extras.targets, footer: false, bar: false, phone: true },
     {
       to: '/instances',
@@ -115,7 +115,7 @@ export function barDestinations(extras: NavExtras): NavDestination[] {
   return destinations(extras).filter((d) => d.phone && d.bar)
 }
 
-/** The More sheet lists every page without a slot that a narrow window shows. */
+/** Behind More waits every page without a slot that a narrow window shows. */
 export function moreDestinations(extras: NavExtras): NavDestination[] {
   return destinations(extras).filter((d) => d.phone && !d.bar)
 }

@@ -149,6 +149,18 @@ body {
   }
 }
 
+/* The buttons behind More rise out of its slot one after another. The fade
+   shares the keyframe, on a curve without spring, as a staggered row's does. */
+@keyframes al-rise {
+  from { opacity: 0; transform: translateY(1.5rem); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='off']) .al-rise {
+    animation: al-rise var(--motion-stagger-dur) ease-out backwards;
+    animation-delay: calc(var(--rise-i, 0) * var(--motion-stagger-step));
+  }
+}
+
 /* "Advanced" in a job's window starts under a hairline, like an accordion's
    next item. */
 .al-job-advanced {

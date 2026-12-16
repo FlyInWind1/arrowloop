@@ -79,9 +79,9 @@ export interface MorePlace {
 }
 
 /**
- * The phone's navigation in one table: four places on the bar and the rest in
- * the More sheet, so the bar and the sheet cannot disagree about either. While
- * the overview is switched off, Settings moves from the sheet to its place.
+ * The phone's navigation in one table: four places on the bar and the rest
+ * behind More, so the bar and More cannot disagree about either. While the
+ * overview is switched off, Settings moves from behind More to its place.
  */
 export const BAR: BarPlace[] = [
   { tab: "OverviewTab", label: "nav.overview", glyph: "IconDashboard" },
@@ -102,6 +102,16 @@ export const MORE: MorePlace[] = [
   { screen: "SettingsHome", label: "nav.settings", glyph: "IconGear" },
 ];
 
+/** The places More opens, top to bottom, so the last stands nearest the bar. */
+export function morePlaces(shown: { anomalies: boolean; instances: boolean; settings: boolean }): MorePlace[] {
+  return MORE.filter(
+    (place) =>
+      (place.screen !== "Anomalies" || shown.anomalies) &&
+      (place.screen !== "Instances" || shown.instances) &&
+      (place.screen !== "SettingsHome" || shown.settings),
+  );
+}
+
 /** What a place on the side bar counts beside its name. */
 export type RailCount = "running" | "conflicts" | "trash" | "findings";
 
@@ -117,9 +127,9 @@ export interface RailPlace {
 }
 
 /**
- * The side bar a wide window shows instead of the bar and its sheet, in the
+ * The side bar a wide window shows instead of the bar and its More, in the
  * web rail's order. It lists Targets always, since a wide window has no More
- * sheet to keep them in.
+ * to keep them behind.
  */
 export function railPlaces(shown: { overview: boolean; anomalies: boolean; instances: boolean }): RailPlace[] {
   const tab = (place: BarPlace, count?: RailCount): RailPlace => ({
