@@ -10,6 +10,7 @@ const screen = readFileSync(join(SRC, "screens", "Pairing.tsx"), "utf8");
 const row = readFileSync(join(SRC, "connectionRow.tsx"), "utf8");
 const vpn = readFileSync(join(SRC, "vpnSection.tsx"), "utf8");
 const ui = readFileSync(join(SRC, "ui.tsx"), "utf8");
+const fields = readFileSync(join(SRC, "fields.tsx"), "utf8");
 const card = screen.slice(screen.indexOf("function GroupCard("), screen.indexOf("function Member("));
 const relayCard = screen.slice(screen.indexOf("function RelayCard("), screen.indexOf("const styles = StyleSheet.create("));
 const rendered = row.slice(row.indexOf("return ("));
@@ -88,4 +89,22 @@ test("the relay card shows its state at the top end of the card, level with the 
   const section = ui.slice(ui.indexOf("export function Section("), ui.indexOf("export function ListTop("));
   assert.match(section, /\{action \? <View style=\{\[styles\.notchAction/);
   assert.match(ui, /notchAction: \{\s*position: "absolute",\s*top: -11,\s*end: space\.lg,/);
+});
+
+test("the relay card says a missing or refused address under the address field", () => {
+  assert.match(screen, /import \{[^}]*\brelayAddressError\b[^}]*\} from "@glimstone\/core\/relayCard"/);
+  assert.match(relayCard, /const addressNote = relayAddressError\(address\.value, address\.error, words\);/);
+  const field = /<Field\s+label=\{words\.address\}[^>]*\/>/.exec(relayCard)?.[0] ?? "";
+  assert.match(field, /error=\{addressNote\}/);
+  assert.match(relayCard, /!addressNote && relayPlaintext\(address\.value\)/, "a refused address is not also warned about");
+});
+
+test("the proxy field names its hint in a bubble beside its label and takes the address field's height", () => {
+  const field = /<Field\s+label=\{words\.proxy\}[^>]*\/>/.exec(relayCard)?.[0] ?? "";
+  assert.match(field, /hint=\{words\.proxyHint\}/);
+  assert.match(field, /error=\{proxy\.error\}/);
+  assert.doesNotMatch(field, /\b(multiline|short)\b/);
+  assert.equal((relayCard.match(/proxyHint/g) ?? []).length, 1, "no line under the field repeats the hint");
+  const shared = fields.slice(fields.indexOf("export function Field("), fields.indexOf("export function LinesField("));
+  assert.match(shared, /styles\.labelRow[\s\S]*?\{label\}<\/Text>\s*\{hint \? <InfoBubble tip=\{hint\} \/> : null\}/);
 });

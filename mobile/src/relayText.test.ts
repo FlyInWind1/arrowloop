@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { relaySaid, relayState, relayUsageLine, relayWayLines } from "@glimstone/core/relayCard";
+import { relayAddressError, relaySaid, relayState, relayUsageLine, relayWayLines } from "@glimstone/core/relayCard";
 import { de, en } from "../../web/src/lib/i18n.data.ts";
 import { relayText, relayUsageShown } from "../../web/src/lib/relayText.ts";
 import { translator } from "./translate.ts";
@@ -18,6 +18,14 @@ test("a self-hosted ParleyPort that answers is named by its host", () => {
   const state = relayState({ form: "own", connected: true, address: "wss://relay.example.org/relay/connect" }, words);
   assert.equal(state.word, "Connected");
   assert.equal(relaySaid("own", state.status, "wss://relay.example.org/relay/connect", words), "Your instances reach each other through your ParleyPort at relay.example.org.");
+});
+
+test("a self-hosted ParleyPort without an address says no connection in its badge and the missing address at its field", () => {
+  const words = relayText(translator(en));
+  assert.equal(relayState({ form: "own", connected: false, address: "  " }, words).word, words.notConnected);
+  assert.equal(relayAddressError("", undefined, words), words.addressMissing);
+  assert.equal(relayAddressError("wss://relay.example.org", undefined, words), undefined);
+  assert.equal(relayAddressError("", "Not a relay address", words), "Not a relay address", "a refusal outranks the missing address");
 });
 
 test("an instance that follows the relay another one serves names it, without ParleyPort's limits or count", () => {
