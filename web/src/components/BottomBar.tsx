@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 
 import { signOutHere } from '../lib/signIn'
@@ -177,8 +177,12 @@ function MoreColumn({
 }) {
   const { t } = useT()
   const column = useRef<HTMLDivElement>(null)
+  const firstPlace = useRef<HTMLAnchorElement>(null)
 
-  useModal(column, onClose, { focus: 'first', returnTo: opener })
+  // The first place takes the focus rather than sign out above it, which a
+  // stray Enter would otherwise trigger.
+  useModal(column, onClose, { focus: 'keep', returnTo: opener })
+  useEffect(() => firstPlace.current?.focus(), [])
 
   const pill = 'al-rise flex h-12 max-w-full items-center gap-2.5 rounded-pill ps-4 pe-[18px] text-body shadow-xl'
   // Counted from the bar up, so the button nearest the thumb rises first.
@@ -195,6 +199,19 @@ function MoreColumn({
         data-nav-rail
         className="absolute end-3.5 bottom-[calc(var(--page-gutter)+3.75rem)] flex flex-col items-end gap-2.5"
       >
+        {signOut && (
+          <button
+            type="button"
+            onClick={signOutHere}
+            className={`${pill} bg-stone-surface text-stone-textMuted hover:bg-hover`}
+            style={rise(places.length)}
+          >
+            <span className="flex h-5 w-5 items-center justify-center [&_svg]:h-5 [&_svg]:w-5">
+              <IconSignOut />
+            </span>
+            <span className="min-w-0 truncate">{t('login.logout')}</span>
+          </button>
+        )}
         {places.map((d, i) => {
           const active = onDestination(pathname, d)
           const count = d.count ? counts[d.count] : 0
@@ -204,6 +221,7 @@ function MoreColumn({
               key={d.to}
               to={d.to}
               onClick={onClose}
+              ref={i === 0 ? firstPlace : undefined}
               aria-current={active ? 'page' : undefined}
               className={`${pill} glim-hue glim-hue-icon ${active ? 'glim-active al-chosen' : 'bg-stone-surface text-stone-text hover:bg-hover'}`}
               style={{ ...hueVars(hueOffset + i), ...rise(places.length - 1 - i) }}
@@ -216,21 +234,6 @@ function MoreColumn({
             </Link>
           )
         })}
-        {/* Last for the keyboard and a screen reader, as on the rail, so the
-            focus that opens the column lands on a place and not on sign out. */}
-        {signOut && (
-          <button
-            type="button"
-            onClick={signOutHere}
-            className={`${pill} order-first bg-stone-surface text-stone-textMuted hover:bg-hover`}
-            style={rise(places.length)}
-          >
-            <span className="flex h-5 w-5 items-center justify-center [&_svg]:h-5 [&_svg]:w-5">
-              <IconSignOut />
-            </span>
-            <span className="min-w-0 truncate">{t('login.logout')}</span>
-          </button>
-        )}
       </div>
     </div>,
     document.body,

@@ -54,9 +54,16 @@ describe('the bottom bar', () => {
     for (const place of places) expect(place.parentElement).toBe(column)
     const signOut = within(column).getByRole('button', { name: 'Sign out' })
     expect(signOut.parentElement).toBe(column)
-    expect(signOut.className).toMatch(/\border-first\b/)
+    expect(column.firstElementChild).toBe(signOut)
     expect(within(column).queryByRole('heading')).toBeNull()
     expect(within(column).queryByRole('button', { name: 'Close' })).toBeNull()
+  })
+
+  it('opens on the first place even with sign out above it', () => {
+    render(<BottomBar extras={extras} counts={counts} pathname="/jobs" signOut />)
+    fireEvent.click(screen.getByRole('button', { name: 'More' }))
+    const column = screen.getByRole('dialog', { name: 'More' })
+    expect(document.activeElement).toBe(within(column).getByRole('link', { name: 'Anomalies' }))
   })
 
   it('lets the button nearest the bar rise first and sign out last', () => {
