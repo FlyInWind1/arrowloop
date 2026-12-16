@@ -5,6 +5,7 @@ package main
 
 import (
 	"embed"
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
@@ -61,6 +62,7 @@ func main() {
 				ChoiceKeys: []string{`Software\` + name},
 			},
 		})
+		err = errors.Join(err, settle())
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)

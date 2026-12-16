@@ -92,6 +92,26 @@ jobs:
       - run: go test -count=1 ./update/
         working-directory: desktop
 
+  # The installer is a module of its own, outside the desktop shell's ./...,
+  # and its firewall rules only show on Windows.
+  installer:
+    name: Installer on Windows
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run: { shell: bash, working-directory: desktop/installer }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with: { go-version: '1.27.5' }
+      # The desktop build fills payload/, and the tests need only something to
+      # embed.
+      - run: mkdir -p payload && echo test > payload/ArrowLoop.exe
+      - run: go vet .
+      # The runner is a throwaway machine, so the test may change its firewall.
+      - run: go test -count=1 .
+        env: { ARROWLOOP_FIREWALL_TESTS: "1" }
+
   # Android 10 kills a 32-bit app on calls a 64-bit build never makes, and an
   # ARM runner runs the armv7 test binary as the phone runs the engine.
   arm32:
