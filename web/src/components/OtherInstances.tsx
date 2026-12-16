@@ -1,3 +1,4 @@
+import { instanceKindOf } from '@glimstone/core'
 import { InstanceCard, type InstanceFigure } from '@glimstone/react/InstanceCard'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 
@@ -45,12 +46,14 @@ export function OtherInstances({ firstHue, empty = null }: { firstHue: number; e
     >
       {instances.map((other, i) => {
         const kind = kindName(t, other.deployment)
+        const glyph = instanceKindOf(other.deployment)
         const note = instanceNote(other, t, lang)
         const jobs = other.jobs ?? []
         return (
           <InstanceCard
             key={other.id}
-            logo={<LogoMark className="h-full w-full" style={{ color: LOGO_GOLD }} />}
+            kind={glyph}
+            logo={glyph ? undefined : <LogoMark className="h-full w-full" style={{ color: LOGO_GOLD }} />}
             name={other.name || kind}
             eyebrow={other.name ? kind : undefined}
             badges={

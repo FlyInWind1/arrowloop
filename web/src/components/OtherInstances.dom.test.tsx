@@ -87,7 +87,7 @@ describe('the other instances', () => {
     await waitFor(() => expect(stopOnInstance).toHaveBeenCalledWith('c'.repeat(40), 'Photos'))
   })
 
-  it('stands each instance on an instance card with the logo, its kind and its jobs', async () => {
+  it('stands each instance on an instance card with the glyph of its kind, its kind and its jobs', async () => {
     instances.mockResolvedValue([cellar, { id: 'a'.repeat(40), name: 'Laptop', deployment: 'desktop', state: 'approve' }])
     render(<OtherInstances firstHue={1} />)
     await screen.findByText('Cellar')
@@ -95,12 +95,22 @@ describe('the other instances', () => {
     expect(cards).toHaveLength(2)
     const [first, second] = [...cards]
     expect(first.dataset.glimTitle).toBe('Cellar')
-    expect(first.querySelector('.glim-instance-mark svg')).toBeTruthy()
+    expect(first.querySelector('.glim-instance-mark [data-glim="KindGlyph"][data-kind="container"] svg')).toBeTruthy()
+    expect(second.querySelector('.glim-instance-mark [data-glim="KindGlyph"][data-kind="desktop"] svg')).toBeTruthy()
     expect(first.querySelector('.glim-eyebrow')?.textContent).toBe('Container')
     expect(within(first).getByRole('link', { name: 'Photos' })).toBeTruthy()
     expect(within(first).getByRole('button', { name: 'Run now' })).toBeTruthy()
     expect(second.querySelector('.glim-eyebrow')?.textContent).toBe('Desktop app')
     expect(within(second).queryByRole('link')).toBeNull()
+  })
+
+  it('keeps the ArrowLoop logo on the card of an instance that named no kind', async () => {
+    instances.mockResolvedValue([{ ...cellar, deployment: '' }])
+    render(<OtherInstances firstHue={1} />)
+    await screen.findByText('Cellar')
+    const card = document.querySelector<HTMLElement>('[data-glim="InstanceCard"]')
+    expect(card?.querySelector('.glim-instance-mark [data-glim="KindGlyph"]')).toBeNull()
+    expect(card?.querySelector('.glim-instance-mark svg')).toBeTruthy()
   })
 
   it('says on the card whether the instance answers', async () => {
