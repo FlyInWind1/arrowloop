@@ -13,7 +13,7 @@ import { IconTipButton } from '../lib/glimstone/IconTipButton'
 import { InfoBubble } from '../lib/glimstone/InfoBubble'
 import { SubCard } from '../lib/glimstone/SubCard'
 import { actionName } from '../lib/actionName'
-import { actionLanes, arrowGlyph, markKey, type Lanes, type Mark } from '../lib/actionLanes'
+import { actionLanes, arrowGlyph, laneWords, type Lanes } from '../lib/actionLanes'
 import { kindKey, moveWay } from '../lib/actionWay'
 import { dayTime } from '../lib/dayTime'
 import { allTo, canFlip, flipEffect, flippedLanes, turned } from '../lib/flip'
@@ -393,12 +393,30 @@ function ActionLanes({
   flip?: { name: string; on: boolean; disabled: boolean; onClick: () => void }
 }) {
   const { t } = useT()
-  const word = (mark?: Mark) => (mark ? t(markKey[mark]) : '')
+  // What happened stays in the text's colour, and what the run is about to do
+  // stands under it a step quieter.
+  const words = (side: 'left' | 'right') => {
+    const { mark, due } = laneWords(lanes, side)
+    return (
+      <>
+        {mark && (
+          <span data-word className="block truncate">
+            {t(mark)}
+          </span>
+        )}
+        {due && (
+          <span data-word data-due={lanes.due} className="block truncate text-stone-textSub">
+            {t(due)}
+          </span>
+        )}
+      </>
+    )
+  }
   const arrow = arrowGlyph[lanes.arrow]
   return (
     <LaneGrid
       className="text-subline"
-      left={word(lanes.left)}
+      left={words('left')}
       way={
         flip ? (
           <IconTipButton
@@ -417,7 +435,7 @@ function ActionLanes({
         )
       }
       wayClass={lanes.arrow === 'conflict' ? 'font-semibold text-statusFail' : 'text-stone-textMuted'}
-      right={word(lanes.right)}
+      right={words('right')}
     />
   )
 }
@@ -435,8 +453,8 @@ function LaneGrid({
   className,
   testId,
 }: {
-  left: string
-  right: string
+  left: ReactNode
+  right: ReactNode
   way?: ReactNode
   wayClass?: string
   className: string
@@ -447,13 +465,13 @@ function LaneGrid({
       data-testid={testId}
       className={`grid shrink-0 basis-full grid-cols-[var(--lane)_1.75rem_var(--lane)] items-center gap-x-1.5 pl-[2.6rem] @3xl:ml-auto @3xl:basis-auto @3xl:pl-0 ${className}`}
     >
-      <span data-lane="left" className="truncate text-right" title={left}>
+      <span data-lane="left" className="truncate text-right" title={typeof left === 'string' ? left : undefined}>
         {left}
       </span>
       <span data-lane="way" className={`text-center ${wayClass}`}>
         {way}
       </span>
-      <span data-lane="right" className="truncate" title={right}>
+      <span data-lane="right" className="truncate" title={typeof right === 'string' ? right : undefined}>
         {right}
       </span>
     </div>

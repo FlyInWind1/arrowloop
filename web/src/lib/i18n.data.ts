@@ -530,8 +530,13 @@ export const en = {
   'lane.changed': 'changed',
   'lane.deleted': 'deleted',
   'lane.renamed': 'renamed',
-  'lane.trash': 'to trash',
-  'lane.restored': 'restored',
+  'lane.due.copy': 'will be copied',
+  'lane.due.update': 'will be updated',
+  'lane.due.delete': 'will be deleted',
+  'lane.due.rename': 'will be renamed',
+  'lane.due.move': 'will be moved',
+  'lane.due.restore': 'will be restored',
+  'lane.due.trash': 'goes to the trash',
 
   // Conflicts
   'conflict.title': 'Both sides changed this file',
@@ -3431,8 +3436,13 @@ export const de: Translations = {
   'lane.changed': 'geändert',
   'lane.deleted': 'gelöscht',
   'lane.renamed': 'umbenannt',
-  'lane.trash': 'Papierkorb',
-  'lane.restored': 'zurückgeholt',
+  'lane.due.copy': 'wird kopiert',
+  'lane.due.update': 'wird aktualisiert',
+  'lane.due.delete': 'wird gelöscht',
+  'lane.due.rename': 'wird umbenannt',
+  'lane.due.move': 'wird verschoben',
+  'lane.due.restore': 'wird zurückgeholt',
+  'lane.due.trash': 'kommt in den Papierkorb',
 
   'conflict.title': 'Beide Seiten haben diese Datei geändert',
   'conflict.keepBothHint':

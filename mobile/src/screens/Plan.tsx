@@ -2,14 +2,13 @@ import { useNavigation, useRoute, type RouteProp } from "@react-navigation/nativ
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { actionName } from "../../../web/src/lib/actionName";
-import { laneLine, markKey, type Mark } from "../../../web/src/lib/actionLanes";
+import { dueKey, laneLine, laneWords, markKey, type LaneKey, type Lanes } from "../../../web/src/lib/actionLanes";
 import { failureLine } from "../../../web/src/lib/failure";
 import { allTo } from "../../../web/src/lib/flip";
 import { api, EngineError, type Job, type Plan as PlanType } from "../api";
 import { BUTTON_HEIGHT } from "../buttonShape";
 import { clock } from "../clock";
 import { mayRunJob } from "../fileAccess";
-import { Glyph } from "../glyphs";
 import { useT } from "../i18n";
 import { ListHead } from "../listHead";
 import type { JobsStack, Nav } from "../nav";
@@ -21,7 +20,7 @@ import { RunProgress } from "../progress";
 import { space, text } from "../theme";
 import { bytes } from "../usage";
 import { useEngineStream } from "../useEngine";
-import { Button, Caption, Card, Empty, ListEnd, ListPiece, ListTop, MovingList, Page, useSideRoom, useTheme } from "../ui";
+import { Button, Caption, Card, Empty, GlyphTile, ListEnd, ListPiece, ListTop, MovingList, Page, useSideRoom, useTheme } from "../ui";
 
 /**
  * Lists what a job would do without changing anything, as a table read from
@@ -197,7 +196,7 @@ export function Plan() {
 
 /** The width of the arrow's column, a finger's button, and of each side's. */
 const WAY = BUTTON_HEIGHT;
-const LANE = 64;
+const LANE = 72;
 
 /**
  * One planned change as a table row: what happened on each side in that
@@ -213,7 +212,7 @@ function PlanRow({ row, sideOf, onFlip }: { row: PreviewRow; sideOf: (side: stri
   // A row runs from the right in a right-to-left language, so the arrows turn with it.
   const glyph =
     row.lanes.arrow === "conflict" ? "IconWarning" : (row.lanes.arrow === "toRight") !== rtl ? "IconToRight" : "IconToLeft";
-  const lanes = laneLine(row.lanes, sideOf, (mark) => t(markKey[mark]));
+  const lanes = laneLine(row.lanes, sideOf, (key) => t(key));
   const quiet = row.versions
     .map(({ side, version }) => {
       const said = `${clock(version.mod, lang)} · ${bytes(version.size)}`;
@@ -223,7 +222,7 @@ function PlanRow({ row, sideOf, onFlip }: { row: PreviewRow; sideOf: (side: stri
 
   return (
     <View style={styles.row}>
-      <Lane mark={row.lanes.left} side="left" conflict={row.lanes.arrow === "conflict"} />
+      <Lane lanes={row.lanes} side="left" />
       <View style={styles.way}>
         {row.turnable ? (
           <Button
@@ -236,12 +235,14 @@ function PlanRow({ row, sideOf, onFlip }: { row: PreviewRow; sideOf: (side: stri
             onPress={onFlip}
           />
         ) : (
-          <View accessible accessibilityLabel={row.lanes.arrow === "conflict" ? `${t("conflict.title")}, ${lanes}` : lanes}>
-            <Glyph name={glyph} color={row.lanes.arrow === "conflict" ? p.warnInk : p.textSub} size={18} />
-          </View>
+          <GlyphTile
+            spoken={row.lanes.arrow === "conflict" ? `${t("conflict.title")}, ${lanes}` : lanes}
+            glyph={glyph}
+            color={row.lanes.arrow === "conflict" ? p.warnInk : p.text}
+          />
         )}
       </View>
-      <Lane mark={row.lanes.right} side="right" conflict={row.lanes.arrow === "conflict"} />
+      <Lane lanes={row.lanes} side="right" />
       <View style={styles.file}>
         <Text style={[styles.name, { color: p.text }]} numberOfLines={2}>
           {row.name}
@@ -261,25 +262,36 @@ function PlanRow({ row, sideOf, onFlip }: { row: PreviewRow; sideOf: (side: stri
   );
 }
 
+/** The words that say a file goes away, which stand in the fail colour. */
+const GONE: readonly LaneKey[] = [markKey.deleted, dueKey.delete, dueKey.trash];
+
 /**
- * What happened to the file on one side, standing next to the arrow, or
- * nothing where that side did not change. The arrow's spoken line already
- * says it, so the word is not read twice.
+ * One side's column: what happened to the file there, and under it, a step
+ * quieter, what the run will do there. A side with neither stays empty. The
+ * arrow's spoken line already says both, so they are not read twice.
  */
-function Lane({ mark, side, conflict }: { mark?: Mark; side: "left" | "right"; conflict: boolean }) {
+function Lane({ lanes, side }: { lanes: Lanes; side: "left" | "right" }) {
   const { t } = useT();
   const { p } = useTheme();
-  const loud = mark === "deleted" || mark === "trash";
-  const ink = loud ? p.failInk : conflict ? p.warnInk : p.textSub;
+  const { mark, due } = laneWords(lanes, side);
+  const lean = side === "left" ? styles.toWay : null;
+  const ink = (key: LaneKey, calm: string) => (GONE.includes(key) ? p.failInk : calm);
   return (
-    <Text
-      importantForAccessibility="no-hide-descendants"
-      accessibilityElementsHidden
-      style={[styles.lane, side === "left" ? styles.toWay : null, { color: ink }, loud ? styles.loud : null]}
-      numberOfLines={2}
-    >
-      {mark ? t(markKey[mark]) : ""}
-    </Text>
+    <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={styles.lane}>
+      {mark ? (
+        <Text
+          style={[styles.mark, lean, { color: ink(mark, lanes.arrow === "conflict" ? p.warnInk : p.textSub) }, GONE.includes(mark) ? styles.loud : null]}
+          numberOfLines={2}
+        >
+          {t(mark)}
+        </Text>
+      ) : null}
+      {due ? (
+        <Text style={[styles.due, lean, { color: ink(due, p.textSub) }]} numberOfLines={3}>
+          {t(due)}
+        </Text>
+      ) : null}
+    </View>
   );
 }
 
@@ -298,7 +310,9 @@ const styles = StyleSheet.create({
   rule: { borderTopWidth: StyleSheet.hairlineWidth },
   row: { flexDirection: "row", alignItems: "center", gap: space.md, paddingTop: space.sm, paddingBottom: space.sm + 1 },
   way: { width: WAY, alignItems: "center", justifyContent: "center" },
-  lane: { width: LANE, fontSize: text.subline, fontWeight: "600" },
+  lane: { width: LANE, gap: 2 },
+  mark: { fontSize: text.subline, fontWeight: "600" },
+  due: { fontSize: text.meta, lineHeight: 16 },
   // The left side's word leans on the arrow, as the right side's does from its side.
   toWay: { textAlign: "right" },
   loud: { fontWeight: "700" },

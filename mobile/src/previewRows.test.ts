@@ -39,9 +39,9 @@ const both: Action = {
   right: version("both.txt", 2),
 };
 
-test("a file new on the right says so in the right column, the arrow points left and the left column stays empty", () => {
+test("a file new on the right says so in the right column, and the left column says it will be copied there", () => {
   const [row] = previewRows([fresh], new Set(), true);
-  assert.deepEqual(row!.lanes, { arrow: "toLeft", right: "new" });
+  assert.deepEqual(row!.lanes, { arrow: "toLeft", right: "new", due: "copy" });
   assert.equal(row!.name, "new.jpg");
   assert.equal(row!.folder, "photos");
 });
@@ -50,12 +50,12 @@ test("a file at the top of the job has no folder", () => {
   assert.equal(previewRows([edited], new Set(), true)[0]!.folder, "");
 });
 
-test("a file changed on the left says so in the left column, with the arrow toward the right", () => {
-  assert.deepEqual(previewRows([edited], new Set(), true)[0]!.lanes, { arrow: "toRight", left: "changed" });
+test("a file changed on the left says so in the left column, and the right column says it will be updated", () => {
+  assert.deepEqual(previewRows([edited], new Set(), true)[0]!.lanes, { arrow: "toRight", left: "changed", due: "update" });
 });
 
-test("a file deleted on one side shows as deleted in that side's column", () => {
-  assert.deepEqual(previewRows([gone], new Set(), true)[0]!.lanes, { arrow: "toRight", left: "deleted" });
+test("a file deleted on one side shows as deleted there, and the other side says it will be deleted too", () => {
+  assert.deepEqual(previewRows([gone], new Set(), true)[0]!.lanes, { arrow: "toRight", left: "deleted", due: "delete" });
 });
 
 test("a file deleted on one side and changed on the other names both, each in its own column", () => {
@@ -67,7 +67,7 @@ test("a file deleted on one side and changed on the other names both, each in it
     reason: reason("restoredOnSide", "right"),
     right: version("plan.odt", 40),
   };
-  assert.deepEqual(previewRows([back], new Set(), true)[0]!.lanes, { arrow: "toLeft", left: "deleted", right: "changed" });
+  assert.deepEqual(previewRows([back], new Set(), true)[0]!.lanes, { arrow: "toLeft", left: "deleted", right: "changed", due: "restore" });
 });
 
 test("the columns come from the same reading of a change as the web's preview", () => {
@@ -89,13 +89,13 @@ test("conflicts come first, before the plan's own order", () => {
 test("a turned row points back and says what it does to the file", () => {
   const [row] = previewRows([fresh], new Set([fresh.path]), true);
   assert.equal(row!.turned, true);
-  assert.deepEqual(row!.lanes, { arrow: "toRight", right: "trash" });
+  assert.deepEqual(row!.lanes, { arrow: "toRight", right: "new", due: "trash" });
   assert.deepEqual(row!.effect, { effect: "trash", side: "right" });
 });
 
 test("a turned deletion brings the file back", () => {
   const [row] = previewRows([gone], new Set([gone.path]), true);
-  assert.deepEqual(row!.lanes, { arrow: "toLeft", left: "restored" });
+  assert.deepEqual(row!.lanes, { arrow: "toLeft", left: "deleted", due: "restore" });
 });
 
 test("a one-way job offers no row for turning and ignores a stale turn", () => {
@@ -124,9 +124,9 @@ test("a mirror's change without a side in its reason is named on the side it com
   const mirrored: Action = { path: "a.txt", kind: "copy", from: "left", to: "right", reason: reason("mirror"), left: version("a.txt") };
   const over: Action = { ...mirrored, right: version("a.txt", 3) };
   const dropped: Action = { path: "b.txt", kind: "delete", to: "right", reason: reason("mirror"), right: version("b.txt") };
-  assert.deepEqual(previewRows([mirrored], new Set(), false)[0]!.lanes, { arrow: "toRight", left: "new" });
-  assert.deepEqual(previewRows([over], new Set(), false)[0]!.lanes, { arrow: "toRight", left: "changed" });
-  assert.deepEqual(previewRows([dropped], new Set(), false)[0]!.lanes, { arrow: "toRight", left: "deleted" });
+  assert.deepEqual(previewRows([mirrored], new Set(), false)[0]!.lanes, { arrow: "toRight", left: "new", due: "copy" });
+  assert.deepEqual(previewRows([over], new Set(), false)[0]!.lanes, { arrow: "toRight", left: "changed", due: "update" });
+  assert.deepEqual(previewRows([dropped], new Set(), false)[0]!.lanes, { arrow: "toRight", left: "deleted", due: "delete" });
 });
 
 test("a rename keeps the two names it goes between", () => {
@@ -139,6 +139,6 @@ test("a rename keeps the two names it goes between", () => {
     reason: reason("renamedOnSide", "left"),
   };
   const [row] = previewRows([renamed], new Set(), true);
-  assert.deepEqual(row!.lanes, { arrow: "toRight", left: "renamed" });
+  assert.deepEqual(row!.lanes, { arrow: "toRight", left: "renamed", due: "rename" });
   assert.equal(row!.way, "Notes.md → Notes old.md");
 });

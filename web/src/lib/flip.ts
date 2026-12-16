@@ -1,7 +1,16 @@
 import { actionLanes, type Lanes } from './actionLanes.ts'
 
 type Side = 'left' | 'right'
-type Planned = { path: string; kind: string; from?: string; to?: string; side?: string; reason?: { code: string; vars?: Record<string, string> } }
+type Planned = {
+  path: string
+  kind: string
+  from?: string
+  to?: string
+  side?: string
+  reason?: { code: string; vars?: Record<string, string> }
+  left?: unknown
+  right?: unknown
+}
 
 // The changes the engine can turn around (plan.Action.Flipped). A conflict has
 // no direction of its own, and a one-way job's rewrites carry other reasons.
@@ -50,13 +59,15 @@ export function turned<A extends Planned>(action: A): A {
 }
 
 /**
- * The two columns of a turned row: the arrow points back, and a side that
- * loses a new file or gets a deleted one back says so in place of its mark.
+ * The two columns of a turned row: the marks stay where the changes happened,
+ * and the arrow and what the run does follow the turned way, so a side that
+ * loses a new file or gets a deleted one back says so.
  */
 export function flippedLanes(action: Planned): Lanes {
-  const lanes = { ...actionLanes(action), arrow: actionLanes(turned(action)).arrow }
+  const way = actionLanes(turned(action))
+  const lanes: Lanes = { ...actionLanes(action), arrow: way.arrow, due: way.due }
   const effect = flipEffect(action)
-  if (effect) lanes[effect.side] = effect.effect === 'trash' ? 'trash' : 'restored'
+  if (effect) lanes.due = effect.effect === 'trash' ? 'trash' : 'restore'
   return lanes
 }
 

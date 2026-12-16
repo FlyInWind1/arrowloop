@@ -274,7 +274,11 @@ describe('the sides of a plan', () => {
     ],
   }
   const lanes = (row: HTMLElement) =>
-    ['left', 'way', 'right'].map((lane) => row.querySelector(`[data-lane="${lane}"]`)?.textContent ?? null)
+    ['left', 'way', 'right'].map((lane) => {
+      const cell = row.querySelector(`[data-lane="${lane}"]`)
+      const words = [...(cell?.querySelectorAll('[data-word]') ?? [])].map((w) => w.textContent)
+      return words.length ? words.join(' / ') : (cell?.textContent ?? null)
+    })
 
   it('heads the rows with the names of both sides', async () => {
     planned = () => Promise.resolve(twoSides)
@@ -323,12 +327,12 @@ describe('the sides of a plan', () => {
     }
   })
 
-  it('marks what happened on each side and points the way the file goes', async () => {
+  it('marks what happened on each side, points the way the file goes and says what it does there', async () => {
     planned = () => Promise.resolve(twoSides)
     try {
       render(<Preview job="docs" onDone={() => undefined} />)
       const copied = (await screen.findByText('new.txt')).closest('li')!
-      expect(lanes(copied)).toEqual(['', '←', 'new'])
+      expect(lanes(copied)).toEqual(['will be copied', '←', 'new'])
       const clash = screen.getAllByText('report.docx')[0]!.closest('li')!
       expect(lanes(clash)).toEqual(['changed', '?', 'changed'])
     } finally {
@@ -354,7 +358,11 @@ describe('turning a row around', () => {
     ],
   }
   const lanes = (row: HTMLElement) =>
-    ['left', 'way', 'right'].map((lane) => row.querySelector(`[data-lane="${lane}"]`)?.textContent ?? null)
+    ['left', 'way', 'right'].map((lane) => {
+      const cell = row.querySelector(`[data-lane="${lane}"]`)
+      const words = [...(cell?.querySelectorAll('[data-word]') ?? [])].map((w) => w.textContent)
+      return words.length ? words.join(' / ') : (cell?.textContent ?? null)
+    })
   const turn = (path: string) => screen.getByRole('button', { name: `Turn ${path} around` })
   const pressed = (path: string) => turn(path).getAttribute('aria-pressed')
 
@@ -382,10 +390,10 @@ describe('turning a row around', () => {
   it('turns the arrow and says a new file goes to the trash', async () => {
     open()
     const row = (await screen.findByText('new.txt')).closest('li')!
-    expect(lanes(row)).toEqual(['', '←', 'new'])
+    expect(lanes(row)).toEqual(['will be copied', '←', 'new'])
     fireEvent.click(turn('new.txt'))
     expect(pressed('new.txt')).toBe('true')
-    expect(lanes(row)).toEqual(['', '→', 'to trash'])
+    expect(lanes(row)).toEqual(['', '→', 'new / goes to the trash'])
     expect(row.textContent).toContain('Turned around: this file goes to the trash on NAS.')
   })
 
@@ -393,7 +401,7 @@ describe('turning a row around', () => {
     open()
     const row = (await screen.findByText('gone.txt')).closest('li')!
     fireEvent.click(turn('gone.txt'))
-    expect(lanes(row)).toEqual(['restored', '←', ''])
+    expect(lanes(row)).toEqual(['deleted / will be restored', '←', ''])
     expect(row.textContent).toContain('Turned around: this file is copied back to Phone.')
   })
 

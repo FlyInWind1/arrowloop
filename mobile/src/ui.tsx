@@ -1061,6 +1061,25 @@ export function Tip({ open, text, onClose }: { open: boolean; text: string; onCl
 }
 
 /**
+ * A glyph in the tile of a glyph-only button, for a sign that stands among
+ * such buttons and does nothing when touched, so a column of them reads as
+ * one. Screen readers hear it as text, not as a button.
+ */
+export function GlyphTile({ glyph, color, spoken }: { glyph: string; color: string; spoken: string }) {
+  const { p, corners } = useTheme();
+  const raised = useContext(OnWell);
+  return (
+    <View
+      accessible
+      accessibilityLabel={spoken}
+      style={[styles.button, { backgroundColor: raised ? p.surface3 : p.surface2, ...corners.pill, ...buttonBox({ glyphAlone: true }) }]}
+    >
+      <Glyph name={glyph} color={color} />
+    </View>
+  );
+}
+
+/**
  * A labelled button that follows the label setting. Its glyph comes from the
  * translation key through the web app's rule table; a button without a glyph
  * shows its word in every mode.
