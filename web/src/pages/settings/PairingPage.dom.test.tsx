@@ -220,22 +220,52 @@ describe('the Pairing tile', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Approve' }))
     await waitFor(() => expect(approveMember).toHaveBeenCalledWith('b'.repeat(40)))
   })
-  it('says under each approved instance whether its files go direct or through the relay', async () => {
+  it('ends each approved instance with a badge of its own colour for its route, then one for its kind', async () => {
     connect.mockResolvedValue({
       ...outside,
       active: true,
       joinedAgo: 30,
       members: [
-        { id: 'd'.repeat(40), name: 'Tower', deployment: 'unraid', approved: true, reached: true, route: 'lan' },
-        { id: 'e'.repeat(40), name: 'Cabin', deployment: 'docker', approved: true, reached: true, route: 'yggdrasil' },
+        { id: 'd'.repeat(40), name: 'Tower', deployment: 'container', approved: true, reached: true, route: 'lan' },
+        { id: 'e'.repeat(40), name: 'Cabin', deployment: 'desktop', approved: true, reached: true, route: 'yggdrasil' },
         { id: 'f'.repeat(40), name: 'Pocket', deployment: 'phone', approved: true, reached: true, route: 'relay' },
       ],
       pending: [],
     })
     render(<PairingPage />)
-    expect(await screen.findByText('Direct on the same network')).toBeTruthy()
-    expect(screen.getByText('Direct over Yggdrasil')).toBeTruthy()
-    expect(screen.getByText('Through the relay')).toBeTruthy()
+    await screen.findByText('Tower')
+    const ends = ['Tower', 'Cabin', 'Pocket'].map((name) => {
+      const row = screen.getByText(name).closest('li')!
+      const badges = [...row.lastElementChild!.querySelectorAll('[data-glim="Badge"]')]
+      return badges.map((b) => b.textContent)
+    })
+    expect(ends).toEqual([
+      [en['pairing.routeLan'], en['instances.kind.container']],
+      [en['pairing.routeYggdrasil'], en['instances.kind.desktop']],
+      [en['pairing.routeRelay'], en['instances.kind.phone']],
+    ])
+    const tones = ['routeLan', 'routeYggdrasil', 'routeRelay'].map(
+      (key) => [...screen.getByText(en[`pairing.${key}` as 'pairing.routeLan']).classList].find((c) => /^glim-badge--(?!medium)/.test(c)),
+    )
+    expect(new Set(tones).size).toBe(3)
+  })
+  it('starts every instance of the group with the ArrowLoop logo, this one included', async () => {
+    connect.mockResolvedValue({
+      ...outside,
+      active: true,
+      joinedAgo: 30,
+      name: 'Desk',
+      deployment: 'desktop',
+      members: [{ id: 'd'.repeat(40), name: 'Tower', deployment: 'container', approved: true, reached: true, route: 'lan' }],
+      pending: [],
+    })
+    render(<PairingPage />)
+    await screen.findByText('Tower')
+    for (const name of ['Desk', 'Tower']) {
+      const row = screen.getByText(name).closest('li')!
+      expect(row.firstElementChild!.querySelector('svg .al-logo-rings')).toBeTruthy()
+      expect(row.lastElementChild!.textContent).toContain(name === 'Desk' ? en['instances.kind.desktop'] : en['instances.kind.container'])
+    }
   })
   it('says an instance the relay lists but no call came from is not reached yet, and points at the clocks', async () => {
     connect.mockResolvedValue({

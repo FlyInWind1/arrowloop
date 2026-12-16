@@ -2,14 +2,14 @@ import { Notice } from '@glimstone/react/Notice'
 import { useState } from 'react'
 
 import { ConfirmWindow } from '../../../components/ConfirmWindow'
-import { IconApp, IconClose, IconConfirm, IconKeyRevoke, IconPhone, IconServer } from '../../../components/glyphs'
-import { api, type ConnectInfo, type Deployment } from '../../../lib/api'
+import { IconClose, IconConfirm, IconKeyRevoke } from '../../../components/glyphs'
+import { api, type ConnectInfo, type GroupMember } from '../../../lib/api'
 import { Badge, type BadgeTone } from '../../../lib/glimstone/Badge'
 import { Button } from '../../../lib/glimstone/Button'
 import { Card } from '../../../lib/glimstone/Card'
 import { SubCard } from '../../../lib/glimstone/SubCard'
 import { useT, type TranslationKey } from '../../../lib/i18n'
-import { kindName, memberNote, refusalText, seenAgo, type PairStage } from '../../../lib/pairing'
+import { kindName, memberNote, refusalText, ROUTE_BADGE, seenAgo, type PairStage } from '../../../lib/pairing'
 import { useToast } from '../../../lib/toast'
 import { Mark, Row, Rows, WaitRow } from './parts'
 
@@ -21,11 +21,6 @@ const STAGE_BADGE: Record<Exclude<PairStage, 'unpaired' | 'paired'>, { tone: Bad
   alone: { tone: 'warn', key: 'pairing.stateAlone' },
 }
 
-function glyphFor(deployment: Deployment) {
-  if (deployment === 'phone' || deployment === 'android') return <IconPhone />
-  if (deployment === 'desktop') return <IconApp />
-  return <IconServer />
-}
 
 /** Paired is a state and nothing to press, so it is a dot and a word. */
 function Approved({ label }: { label: string }) {
@@ -77,6 +72,22 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh }: {
       onClick={() => setAsked({ kind: 'remove', id, name })}
     />
   )
+  // A sub card's ground is the neutral badge's own colour, so there it sits a step higher.
+  const kindBadge = (deployment: string | undefined, onSubCard = false) => {
+    const word = kindName(t, deployment ?? '')
+    return word ? <Badge className={onSubCard ? 'bg-stone-surface3' : undefined}>{word}</Badge> : undefined
+  }
+  const memberBadges = (m: GroupMember) => {
+    const route = m.approved && m.route ? ROUTE_BADGE[m.route] : null
+    const kind = kindBadge(m.deployment)
+    if (!route) return kind
+    return (
+      <>
+        <Badge tone={route.tone}>{t(route.key)}</Badge>
+        {kind}
+      </>
+    )
+  }
   const badge = stage !== 'unpaired' && stage !== 'paired' ? STAGE_BADGE[stage] : null
 
   return (
@@ -92,7 +103,12 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh }: {
           <SubCard title={t('pairing.pendingTitle')} hint={t('pairing.pendingTip')}>
             <Rows>
               {group.pending.map((p) => (
-                <Row key={p.id} glyph={<IconServer />} name={shownName(p.name)} note={t('pairing.fingerprint', { fingerprint: p.fingerprint })}>
+                <Row
+                  key={p.id}
+                  name={shownName(p.name)}
+                  note={t('pairing.fingerprint', { fingerprint: p.fingerprint })}
+                  badges={kindBadge(group.members.find((m) => m.id === p.id)?.deployment, true)}
+                >
                   <Button
                     label={t('pairing.refuse')}
                     labelKey="pairing.refuse"
@@ -118,8 +134,7 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh }: {
           <SubCard title={t('pairing.behindTitle')} hint={t('pairing.behindTip')}>
             <Rows>
               {group.behind.map((m) => (
-                <Row key={m.id} glyph={glyphFor(m.deployment)} name={m.name || m.id}>
-                  {kindName(t, m.deployment) && <Mark>{kindName(t, m.deployment)}</Mark>}
+                <Row key={m.id} name={m.name || m.id} badges={kindBadge(m.deployment, true)}>
                   {remove(m.id, m.name)}
                 </Row>
               ))}
@@ -129,7 +144,7 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh }: {
 
         <div className="flex min-w-0 flex-col gap-2">
           <Rows>
-            <Row glyph={glyphFor(group.deployment)} name={shownName(group.name)}>
+            <Row name={shownName(group.name)} badges={kindBadge(group.deployment)}>
               <Mark>{t('pairing.thisInstance')}</Mark>
               {stage === 'paired' && <Approved label={t('pairing.paired')} />}
               {badge && (
@@ -141,11 +156,10 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh }: {
             {group.members.map((m) => (
               <Row
                 key={m.id}
-                glyph={glyphFor(m.deployment)}
                 name={m.name || m.id}
                 note={memberNote(t, m)}
+                badges={memberBadges(m)}
               >
-                {kindName(t, m.deployment) && <Mark>{kindName(t, m.deployment)}</Mark>}
                 {m.approved ? (
                   <Approved label={t('pairing.approved')} />
                 ) : (
@@ -157,11 +171,10 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh }: {
             {group.away.map((m) => (
               <Row
                 key={m.id}
-                glyph={glyphFor(m.deployment)}
                 name={m.name || m.id}
                 note={m.lastSeen > 0 ? t('pairing.lastSeen', { time: seenAgo(lang, m.lastSeen) }) : undefined}
+                badges={kindBadge(m.deployment)}
               >
-                {kindName(t, m.deployment) && <Mark>{kindName(t, m.deployment)}</Mark>}
                 <Badge tone="neutral">{t('pairing.notReachable')}</Badge>
                 {remove(m.id, m.name)}
               </Row>
