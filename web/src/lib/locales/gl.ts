@@ -1994,7 +1994,6 @@ const gl: Translations = {
   'look.sidebarHint': 'As páxinas que mostra a barra lateral, ademais das que sempre están alí. A barra dunha xanela estreita séguea.',
   'look.overviewHint': 'ArrowLoop ábrese no Resumo. Se o desactivas, ábrese en Tarefas, e Axustes ocupa o lugar do Resumo na barra.',
   'look.pinTileHint': 'Se o desactivas, a páxina agárdate no seu mosaico de Axustes.',
-  'look.instancesPinHint': 'Se o desactivas, as outras instancias só aparecen no Resumo.',
   'look.overviewOnBar': 'Resumo na barra',
   'look.instancesInMore': 'Instancias en Máis',
   'workload.retries': 'Reintentos',

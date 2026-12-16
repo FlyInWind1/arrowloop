@@ -1994,7 +1994,6 @@ const pt: Translations = {
   'look.sidebarHint': 'As páginas que a barra lateral mostra além das que estão sempre lá. A barra de uma janela estreita segue-a.',
   'look.overviewHint': 'O ArrowLoop abre no Resumo. Se o desligares, abre em Tarefas, e Definições ocupa o lugar do Resumo na barra.',
   'look.pinTileHint': 'Se o desligares, a página espera por ti no seu mosaico em Definições.',
-  'look.instancesPinHint': 'Se o desligares, as outras instâncias só aparecem no Resumo.',
   'look.overviewOnBar': 'Resumo na barra',
   'look.instancesInMore': 'Instâncias em Mais',
   'workload.retries': 'Novas tentativas',

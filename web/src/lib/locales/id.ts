@@ -1994,7 +1994,6 @@ const id: Translations = {
   'look.sidebarHint': 'Halaman yang ditampilkan bilah sisi selain yang selalu ada di sana. Bilah di jendela sempit mengikutinya.',
   'look.overviewHint': 'ArrowLoop terbuka di Ringkasan. Jika dimatikan, ArrowLoop terbuka di Tugas, dan Pengaturan mengambil tempat Ringkasan di bilah.',
   'look.pinTileHint': 'Jika dimatikan, halaman ini menunggu Anda di petaknya di Pengaturan.',
-  'look.instancesPinHint': 'Jika dimatikan, instance lain hanya tampil di Ringkasan.',
   'look.overviewOnBar': 'Ringkasan di bilah',
   'look.instancesInMore': 'Instance di Lainnya',
   'workload.retries': 'Percobaan ulang',

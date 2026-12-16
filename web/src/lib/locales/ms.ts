@@ -1994,7 +1994,6 @@ const ms: Translations = {
   'look.sidebarHint': 'Halaman yang dipaparkan oleh bar sisi selain yang sentiasa ada di situ. Bar dalam tetingkap sempit mengikutnya.',
   'look.overviewHint': 'ArrowLoop dibuka pada Gambaran. Jika dimatikan, ia dibuka pada Tugas, dan Tetapan mengambil tempat Gambaran pada bar.',
   'look.pinTileHint': 'Jika dimatikan, halaman ini menunggu anda pada jubinnya dalam Tetapan.',
-  'look.instancesPinHint': 'Jika dimatikan, instans lain hanya dipaparkan dalam Gambaran.',
   'look.overviewOnBar': 'Gambaran pada bar',
   'look.instancesInMore': 'Instans di bawah Lagi',
   'workload.retries': 'Cuba semula',

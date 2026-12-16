@@ -1994,7 +1994,6 @@ const pl: Translations = {
   'look.sidebarHint': 'Strony, które panel boczny pokazuje oprócz tych, które są w nim zawsze. Pasek wąskiego okna idzie za nim.',
   'look.overviewHint': 'ArrowLoop otwiera się na Przeglądzie. Po wyłączeniu otwiera się na Zadaniach, a Ustawienia zajmują miejsce Przeglądu na pasku.',
   'look.pinTileHint': 'Po wyłączeniu strona czeka na ciebie na swoim kafelku w Ustawieniach.',
-  'look.instancesPinHint': 'Po wyłączeniu pozostałe instancje widać tylko w Przeglądzie.',
   'look.overviewOnBar': 'Przegląd na pasku',
   'look.instancesInMore': 'Instancje w sekcji Więcej',
   'workload.retries': 'Ponowne próby',

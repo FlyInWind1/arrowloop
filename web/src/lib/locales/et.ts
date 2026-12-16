@@ -1994,7 +1994,6 @@ const et: Translations = {
   'look.sidebarHint': 'Lehed, mida külgriba näitab lisaks neile, mis on seal alati. Kitsa akna riba järgib seda.',
   'look.overviewHint': 'ArrowLoop avaneb Ülevaatega. Kui selle välja lülitad, avaneb see Töödega ja Seaded võtab ribal Ülevaate koha.',
   'look.pinTileHint': 'Kui selle välja lülitad, ootab leht sind oma paanil Seadetes.',
-  'look.instancesPinHint': 'Väljalülitatuna on teised eksemplarid näha ainult ülevaates.',
   'look.overviewOnBar': 'Ülevaade ribal',
   'look.instancesInMore': 'Eksemplarid jaotises Veel',
   'workload.retries': 'Kordusproovid',

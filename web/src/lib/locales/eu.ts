@@ -1994,7 +1994,6 @@ const eu: Translations = {
   'look.sidebarHint': 'Alboko barrak erakusten dituen orriak, beti bertan daudenez gain. Leiho estu bateko barrak hari jarraitzen dio.',
   'look.overviewHint': 'ArrowLoop Ikuspegian irekitzen da. Desaktibatuz gero, Lanak atalean irekitzen da, eta Ezarpenak Ikuspegiaren lekua hartzen du barran.',
   'look.pinTileHint': 'Desaktibatuz gero, orria zure zain dago Ezarpenetako bere lauzan.',
-  'look.instancesPinHint': 'Desaktibatuta, beste instantziak Ikuspegian bakarrik agertzen dira.',
   'look.overviewOnBar': 'Ikuspegia barran',
   'look.instancesInMore': 'Instantziak Gehiago atalean',
   'workload.retries': 'Saiakera berriak',

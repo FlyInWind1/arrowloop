@@ -1994,7 +1994,6 @@ const fr: Translations = {
   'look.sidebarHint': 'Les pages que la barre latérale affiche en plus de celles qui y sont toujours. La barre d\'une fenêtre étroite la suit.',
   'look.overviewHint': 'ArrowLoop s\'ouvre sur l\'Aperçu. Si vous le désactivez, il s\'ouvre sur Tâches, et Réglages prend la place de l\'Aperçu dans la barre.',
   'look.pinTileHint': 'Si vous le désactivez, la page vous attend sur sa tuile dans Réglages.',
-  'look.instancesPinHint': 'Si vous le désactivez, les autres instances n’apparaissent que dans l’Aperçu.',
   'look.overviewOnBar': 'Aperçu dans la barre',
   'look.instancesInMore': 'Instances dans Plus',
   'workload.retries': 'Nouvelles tentatives',

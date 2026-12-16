@@ -94,7 +94,7 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
       rows: [
         { key: 'nav.overview', hint: 'look.overviewHint' },
         { key: 'nav.targets', hint: 'look.pinTileHint' },
-        { key: 'nav.instances', hint: 'look.instancesPinHint' },
+        { key: 'nav.instances', hint: 'look.pinTileHint' },
       ],
     },
     {
@@ -160,6 +160,7 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
     { title: 'targets.pageCard', rows: [SIDEBAR_ROW, { key: 'nav.targets' }, { key: 'targets.drives' }] },
     { title: 'shares.title', hint: 'shares.hint', rows: [{ key: 'shares.add' }], body: ['shares.accessHint'] },
   ],
+  instances: [{ title: 'targets.pageCard', rows: [SIDEBAR_ROW, { key: 'instances.title' }] }],
   integrations: [
     {
       title: 'vpn.title',

@@ -3,7 +3,7 @@
 import type { NavPins } from './navPins'
 
 /** The settings pages in their list's order, Info last. */
-export const TILE_IDS = ['general', 'look', 'notifications', 'sync', 'safety', 'targets', 'integrations', 'security', 'pairing', 'apps', 'info'] as const
+export const TILE_IDS = ['general', 'look', 'notifications', 'sync', 'safety', 'targets', 'instances', 'integrations', 'security', 'pairing', 'apps', 'info'] as const
 
 export type TileId = (typeof TILE_IDS)[number]
 
@@ -88,7 +88,7 @@ export function resolveRoute(pathname: string, search: URLSearchParams, ctx: Rou
       // does not wait for Instances to be pinned.
       if (parts.length === 4 && second && third === 'jobs' && fourth) return { view: { page: 'remoteJob', instance: second, name: fourth } }
       if (parts.length > 1) return { redirect: '/instances' }
-      return ctx.pins.instances ? { view: { page: 'instances' } } : { redirect: `/settings/pairing${query}` }
+      return ctx.pins.instances ? { view: { page: 'instances' } } : { redirect: `/settings/instances${query}` }
   }
   return { redirect: home(ctx.pins) }
 }

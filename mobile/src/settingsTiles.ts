@@ -1,7 +1,7 @@
 import { settingsNavOrder, settingsNavReordered } from "@glimstone/core/settingsNav";
 import type { TranslationKey } from "./i18n";
 
-export type TileId = "general" | "look" | "sync" | "targets" | "integrations" | "pairing" | "apps" | "info";
+export type TileId = "general" | "look" | "sync" | "targets" | "instances" | "integrations" | "pairing" | "apps" | "info";
 
 /**
  * A page of the settings as the web divides them. A page that is a screen of
@@ -12,7 +12,7 @@ export interface SettingsTile {
   id: TileId;
   label: TranslationKey;
   glyph: string;
-  screen?: "Sync" | "TargetList" | "Pairing";
+  screen?: "Sync" | "TargetList" | "Instances" | "Pairing";
 }
 
 const TILES: SettingsTile[] = [
@@ -20,6 +20,7 @@ const TILES: SettingsTile[] = [
   { id: "look", label: "settings.look", glyph: "IconTabLook" },
   { id: "sync", label: "settings.sync", glyph: "IconSync", screen: "Sync" },
   { id: "targets", label: "nav.targets", glyph: "IconTabStorage", screen: "TargetList" },
+  { id: "instances", label: "nav.instances", glyph: "IconServer", screen: "Instances" },
   { id: "integrations", label: "settings.integrations", glyph: "IconPlug" },
   { id: "pairing", label: "settings.pairing", glyph: "IconLink", screen: "Pairing" },
   { id: "apps", label: "settings.apps", glyph: "IconTabApp" },
@@ -30,11 +31,14 @@ const TILES: SettingsTile[] = [
  * The settings pages in the web's order. The web's Safety and Security have
  * no phone counterpart: the phone's lock sits with the phone's other
  * permissions under General, and the key's backup beside the settings' own.
- * Integrations holds the VPNs and the fortress, which comes with pairing.
+ * Instances comes with pairing, and Integrations holds the VPNs and the
+ * fortress, which comes with it too.
  */
 export function settingsTiles(can: { pairable: boolean; vpn: boolean }): SettingsTile[] {
   return TILES.filter(
-    (tile) => (tile.id !== "pairing" || can.pairable) && (tile.id !== "integrations" || can.vpn || can.pairable),
+    (tile) =>
+      ((tile.id !== "pairing" && tile.id !== "instances") || can.pairable) &&
+      (tile.id !== "integrations" || can.vpn || can.pairable),
   );
 }
 
@@ -53,7 +57,7 @@ export interface SettingsGroup {
 // is the last page, in a group of its own.
 const GROUPS: { title: TranslationKey; ids: TileId[] }[] = [
   { title: "settings.group.app", ids: ["general", "look"] },
-  { title: "settings.group.sync", ids: ["sync", "targets", "integrations"] },
+  { title: "settings.group.sync", ids: ["sync", "targets", "instances", "integrations"] },
   { title: "settings.group.access", ids: ["pairing", "apps"] },
   { title: "settings.group.about", ids: ["info"] },
 ];

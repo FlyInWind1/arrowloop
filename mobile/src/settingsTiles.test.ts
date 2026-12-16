@@ -31,7 +31,7 @@ test("the tiles stand in the web's order, General first and Info last", () => {
 });
 
 test("the phone offers every web tile it has something for", () => {
-  assert.deepEqual(ids(true), ["general", "look", "sync", "targets", "integrations", "pairing", "apps", "info"]);
+  assert.deepEqual(ids(true), ["general", "look", "sync", "targets", "instances", "integrations", "pairing", "apps", "info"]);
 });
 
 test("an engine without the built-in VPN keeps the integrations tile for the fortress where it pairs", () => {
@@ -44,6 +44,10 @@ test("an engine that neither pairs nor has the built-in VPN has no integrations 
 
 test("an engine that cannot be paired has no pairing tile", () => {
   assert.ok(!ids(false).includes("pairing"));
+});
+
+test("an engine that cannot be paired has no instances tile", () => {
+  assert.ok(!ids(false).includes("instances"));
 });
 
 test("the tiles carry the web's words and glyphs", () => {
@@ -60,13 +64,14 @@ test("the tiles carry the web's words and glyphs", () => {
   assert.equal(byId.integrations?.glyph, "IconPlug");
 });
 
-test("sync, targets and pairing show their own screens beside the tiles", () => {
+test("sync, targets, instances and pairing show their own screens beside the tiles", () => {
   const byId = Object.fromEntries(settingsTiles(every).map((tile) => [tile.id, tile.screen]));
   assert.deepEqual(byId, {
     general: undefined,
     look: undefined,
     sync: "Sync",
     targets: "TargetList",
+    instances: "Instances",
     integrations: undefined,
     pairing: "Pairing",
     apps: undefined,
@@ -117,7 +122,7 @@ test("the pages stand in the web's four groups under short titles, Info alone at
     groups.map((g) => [g.title, g.tiles.map((tile) => tile.id)]),
     [
       ["settings.group.app", ["general", "look"]],
-      ["settings.group.sync", ["sync", "targets", "integrations"]],
+      ["settings.group.sync", ["sync", "targets", "instances", "integrations"]],
       ["settings.group.access", ["pairing", "apps"]],
       ["settings.group.about", ["info"]],
     ],
@@ -141,12 +146,12 @@ test("a group keeps only the pages that are offered", () => {
 const column = (order: string[], can = every) => orderedTiles(settingsGroups(settingsTiles(can)), order).map((tile) => tile.id);
 
 test("without an order of their own the tiles stand in the groups' order", () => {
-  assert.deepEqual(column([]), ["general", "look", "sync", "targets", "integrations", "pairing", "apps", "info"]);
+  assert.deepEqual(column([]), ["general", "look", "sync", "targets", "instances", "integrations", "pairing", "apps", "info"]);
   assert.equal(tilesReordered(settingsGroups(settingsTiles(every)), []), false);
 });
 
 test("the tiles follow the person's order", () => {
-  const order = ["info", "general", "look", "sync", "targets", "integrations", "pairing", "apps"];
+  const order = ["info", "general", "look", "sync", "targets", "instances", "integrations", "pairing", "apps"];
   assert.deepEqual(column(order), order);
   assert.equal(tilesReordered(settingsGroups(settingsTiles(every)), order), true);
 });
@@ -157,6 +162,7 @@ test("a page the order does not know goes in after the page before it in the gro
     "general",
     "sync",
     "targets",
+    "instances",
     "integrations",
     "pairing",
     "apps",

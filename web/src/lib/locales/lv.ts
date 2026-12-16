@@ -1994,7 +1994,6 @@ const lv: Translations = {
   'look.sidebarHint': 'Lapas, ko sānjosla rāda papildus tām, kas tur ir vienmēr. Šaura loga josla seko tai.',
   'look.overviewHint': 'ArrowLoop atveras Pārskatā. Ja to izslēdz, tas atveras Uzdevumos, un Iestatījumi ieņem Pārskata vietu joslā.',
   'look.pinTileHint': 'Ja to izslēdz, lapa tevi gaida savā flīzē Iestatījumos.',
-  'look.instancesPinHint': 'Ja izslēgts, pārējās instances redzamas tikai Pārskatā.',
   'look.overviewOnBar': 'Pārskats joslā',
   'look.instancesInMore': 'Instances sadaļā Vairāk',
   'workload.retries': 'Atkārtojumi',

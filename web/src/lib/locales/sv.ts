@@ -1994,7 +1994,6 @@ const sv: Translations = {
   'look.sidebarHint': 'Sidorna som sidofältet visar utöver dem som alltid finns där. Raden i ett smalt fönster följer det.',
   'look.overviewHint': 'ArrowLoop öppnas på Översikt. Avstängt öppnas det på Jobb, och Inställningar tar platsen för Översikt på raden.',
   'look.pinTileHint': 'Avstängt väntar sidan på sin ruta i Inställningar.',
-  'look.instancesPinHint': 'Avstängt visas de andra instanserna bara i Översikt.',
   'look.overviewOnBar': 'Översikt på raden',
   'look.instancesInMore': 'Instanser under Mer',
   'workload.retries': 'Nya försök',

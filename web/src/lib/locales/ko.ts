@@ -1994,7 +1994,6 @@ const ko: Translations = {
   'look.sidebarHint': '항상 표시되는 페이지 외에 사이드바에 보여 줄 페이지입니다. 좁은 창의 바도 이 설정을 따릅니다.',
   'look.overviewHint': 'ArrowLoop은 개요 화면으로 열립니다. 끄면 작업 화면으로 열리고, 바에서는 개요 자리에 설정이 표시됩니다.',
   'look.pinTileHint': '끄면 이 페이지는 설정의 타일에서 열 수 있습니다.',
-  'look.instancesPinHint': '끄면 다른 인스턴스는 개요에만 표시됩니다.',
   'look.overviewOnBar': '바에 개요 표시',
   'look.instancesInMore': '더 보기에 인스턴스',
   'workload.retries': '재시도',

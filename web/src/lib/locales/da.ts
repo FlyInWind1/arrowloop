@@ -1994,7 +1994,6 @@ const da: Translations = {
   'look.sidebarHint': 'De sider, sidepanelet viser ud over dem, der altid står der. Linjen i et smalt vindue følger det.',
   'look.overviewHint': 'ArrowLoop åbner på Oversigt. Slået fra åbner det på Job, og Indstillinger tager pladsen for Oversigt på linjen.',
   'look.pinTileHint': 'Slået fra venter siden på sit felt i Indstillinger.',
-  'look.instancesPinHint': 'Slået fra vises de andre instanser kun på Oversigt.',
   'look.overviewOnBar': 'Oversigt på linjen',
   'look.instancesInMore': 'Instanser under Mere',
   'workload.retries': 'Nye forsøg',

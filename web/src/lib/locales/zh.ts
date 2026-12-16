@@ -1994,7 +1994,6 @@ const zh: Translations = {
   'look.sidebarHint': '除了始终显示的页面外，侧边栏还显示哪些页面。窄窗口中的栏也随之变化。',
   'look.overviewHint': 'ArrowLoop 打开时显示概览。关闭后会打开任务，栏中概览的位置由设置代替。',
   'look.pinTileHint': '关闭后，该页面会在设置中自己的磁贴里等你。',
-  'look.instancesPinHint': '关闭后，其他实例只在概览中显示。',
   'look.overviewOnBar': '栏中显示概览',
   'look.instancesInMore': '“更多”中的实例',
   'workload.retries': '重试',

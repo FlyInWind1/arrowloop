@@ -251,7 +251,7 @@ describe('the Pairing tile', () => {
     expect(container.querySelectorAll('svg.al-scene-pic')).toHaveLength(3)
   })
 
-  it('leaves the sidebar switch for Instances to the Look tile', async () => {
+  it('leaves the sidebar switch for Instances to the Instances tile', async () => {
     connect.mockResolvedValue(outside)
     render(<PairingPage />)
     await screen.findByRole('button', { name: /make a phrase/i })

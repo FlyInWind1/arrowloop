@@ -1994,7 +1994,6 @@ const sl: Translations = {
   'look.sidebarHint': 'Strani, ki jih stranska vrstica prikazuje poleg tistih, ki so v njej vedno. Vrstica ozkega okna ji sledi.',
   'look.overviewHint': 'ArrowLoop se odpre na Pregledu. Ko je izklopljeno, se odpre na Opravilih, Nastavitve pa zasedejo mesto Pregleda v vrstici.',
   'look.pinTileHint': 'Ko je izklopljeno, te stran čaka na svoji ploščici v Nastavitvah.',
-  'look.instancesPinHint': 'Ko je izklopljeno, so druge instance vidne samo v Pregledu.',
   'look.overviewOnBar': 'Pregled v vrstici',
   'look.instancesInMore': 'Instance pod Več',
   'workload.retries': 'Ponovni poskusi',

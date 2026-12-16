@@ -588,6 +588,7 @@ export function App({ signOut = false }: { signOut?: boolean }) {
                         })
                     }}
                     targets={<Targets />}
+                    instances={<Instances firstHue={1} />}
                   />
                 </main>
               ) : (

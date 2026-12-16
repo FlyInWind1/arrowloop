@@ -1994,7 +1994,6 @@ const sk: Translations = {
   'look.sidebarHint': 'Stránky, ktoré bočný panel zobrazuje okrem tých, ktoré sú v ňom vždy. Lišta úzkeho okna sa ním riadi.',
   'look.overviewHint': 'ArrowLoop sa otvára na Prehľade. Keď to vypneš, otvorí sa na Úlohách a Nastavenia zaujmú miesto Prehľadu na lište.',
   'look.pinTileHint': 'Keď to vypneš, stránka na teba čaká na svojej dlaždici v Nastaveniach.',
-  'look.instancesPinHint': 'Keď je vypnuté, ostatné inštancie sa zobrazujú len v Prehľade.',
   'look.overviewOnBar': 'Prehľad na lište',
   'look.instancesInMore': 'Inštancie v ponuke Viac',
   'workload.retries': 'Opakovania',

@@ -1994,7 +1994,6 @@ const vi: Translations = {
   'look.sidebarHint': 'Các trang thanh bên hiển thị ngoài những trang luôn có ở đó. Thanh của cửa sổ hẹp cũng làm theo.',
   'look.overviewHint': 'ArrowLoop mở ở Tổng quan. Khi tắt, ứng dụng mở ở Công việc, và Cài đặt thế chỗ Tổng quan trên thanh.',
   'look.pinTileHint': 'Khi tắt, trang này chờ bạn ở ô của nó trong Cài đặt.',
-  'look.instancesPinHint': 'Khi tắt, các phiên bản khác chỉ hiện trong Tổng quan.',
   'look.overviewOnBar': 'Tổng quan trên thanh',
   'look.instancesInMore': 'Phiên bản trong Thêm',
   'workload.retries': 'Thử lại',

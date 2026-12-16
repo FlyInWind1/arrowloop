@@ -1994,7 +1994,6 @@ const ca: Translations = {
   'look.sidebarHint': 'Les pàgines que mostra la barra lateral, a més de les que sempre hi són. La barra d\'una finestra estreta la segueix.',
   'look.overviewHint': 'ArrowLoop s\'obre amb el Resum. Si ho desactives, s\'obre amb Tasques, i Configuració ocupa el lloc del Resum a la barra.',
   'look.pinTileHint': 'Si ho desactives, la pàgina t\'espera a la seva fitxa de Configuració.',
-  'look.instancesPinHint': 'Si ho desactives, les altres instàncies només surten al Resum.',
   'look.overviewOnBar': 'Resum a la barra',
   'look.instancesInMore': 'Instàncies a Més',
   'workload.retries': 'Reintents',

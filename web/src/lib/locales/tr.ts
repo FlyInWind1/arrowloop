@@ -1994,7 +1994,6 @@ const tr: Translations = {
   'look.sidebarHint': 'Kenar çubuğunun, her zaman orada duranların yanında gösterdiği sayfalar. Dar penceredeki çubuk da onu izler.',
   'look.overviewHint': 'ArrowLoop Genel bakış ile açılır. Kapatırsan İşler ile açılır ve çubukta Genel bakış\'ın yerini Ayarlar alır.',
   'look.pinTileHint': 'Kapatırsan sayfa, Ayarlar\'daki kendi karosunda seni bekler.',
-  'look.instancesPinHint': 'Kapatırsan diğer örnekler yalnızca Genel bakış\'ta görünür.',
   'look.overviewOnBar': 'Çubukta Genel bakış',
   'look.instancesInMore': 'Daha fazla altında Örnekler',
   'workload.retries': 'Yeniden denemeler',

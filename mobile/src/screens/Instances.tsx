@@ -2,7 +2,7 @@ import { useT } from "../i18n";
 import { OtherInstances } from "../otherInstances";
 import { Empty, Page, Section } from "../ui";
 
-/** The other instances of the group with their jobs, the page More leads to once it is pinned. */
+/** The other instances of the group with their jobs, opened from its settings tile and from More once it is pinned. */
 export function Instances() {
   const { t } = useT();
   return (

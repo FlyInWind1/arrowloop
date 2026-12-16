@@ -37,6 +37,7 @@ import { FrameProvider, useFrame } from "../frame";
 import { Glyph } from "../glyphs";
 import { SettingsBack, SettingsColumn, SettingsRoot } from "../settingsNav";
 import { SECTION_TILE, paneWidth, settingsGroups, settingsTiles, shownTile, tilesReordered, type SectionId, type TileId } from "../settingsTiles";
+import { Instances } from "./Instances";
 import { FortressSection, Pairing } from "./Pairing";
 import { SyncSettings } from "./SyncSettings";
 import { Targets } from "./Targets";
@@ -827,7 +828,7 @@ export function Settings() {
           {pairable ? (
             <Toggle
               label={t("look.instancesInMore")}
-              hint={t("look.instancesPinHint")}
+              hint={t("look.pinTileHint")}
               value={look.instancesInMore}
               onChange={(instancesInMore) => setAppearance({ instancesInMore })}
             />
@@ -1469,11 +1470,11 @@ export function Settings() {
   );
 
   // Beside the side bar, the web's Settings: the navigation in a column and
-  // the page picked in it beside. Sync, Targets and Pairing are screens of
-  // their own on the phone and show whole. The page keeps its place in the
-  // tree either way, so turning the tablet keeps where it was scrolled to.
-  // A phone's page is the one its row opened, even before the engine has
-  // said whether it offers it.
+  // the page picked in it beside. Sync, Targets, Instances and Pairing are
+  // screens of their own on the phone and show whole. The page keeps its
+  // place in the tree either way, so turning the tablet keeps where it was
+  // scrolled to. A phone's page is the one its row opened, even before the
+  // engine has said whether it offers it.
   const shown = !frame.wide && opened ? opened : shownTile(tiles, picked ?? opened);
   const screen = frame.wide ? tiles.find((tile) => tile.id === shown)?.screen : undefined;
   const pane = useMemo(() => (frame.wide ? { wide: true, width: paneWidth(frame.width), fill: true } : frame), [frame]);
@@ -1493,7 +1494,17 @@ export function Settings() {
       <FrameProvider value={pane}>
         <View style={styles.fill}>
           <ShownTile.Provider value={shown}>
-            {screen === "Sync" ? <SyncSettings /> : screen === "TargetList" ? <Targets /> : screen === "Pairing" ? <Pairing /> : page}
+            {screen === "Sync" ? (
+              <SyncSettings />
+            ) : screen === "TargetList" ? (
+              <Targets />
+            ) : screen === "Instances" ? (
+              <Instances />
+            ) : screen === "Pairing" ? (
+              <Pairing />
+            ) : (
+              page
+            )}
           </ShownTile.Provider>
         </View>
       </FrameProvider>
