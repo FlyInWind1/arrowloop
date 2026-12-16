@@ -46,6 +46,12 @@ describe('the job part of the window', () => {
     }
   })
 
+  it('draws no line between itself and the sections under it', () => {
+    form()
+    const first = screen.getByRole('button', { name: en['edit.whatToSync'] })
+    for (let at: HTMLElement | null = first; at; at = at.parentElement) expect(at.classList.contains('al-job-advanced')).toBe(false)
+  })
+
   it('leaves no card of its own for where the job stands in the list', () => {
     form()
     expect(card('In the list')).toBeNull()

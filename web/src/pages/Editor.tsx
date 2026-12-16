@@ -471,7 +471,7 @@ export function JobForm({
         <ScheduleDetails editor={schedule} />
       </div>
 
-      <div data-new="job-advanced" className="al-job-advanced flex flex-col gap-2">
+      <div data-new="job-advanced" className="flex flex-col gap-2">
         <Collapsible label={t('edit.whatToSync')} defaultOpen={!added}>
           <div className="flex flex-col gap-4 pt-2">
             <SettingRow label={t('edit.emptyDirs')}>

@@ -149,13 +149,6 @@ body {
   }
 }
 
-/* The parts of a job's window that open in place start under a hairline,
-   like an accordion's next item. */
-.al-job-advanced {
-  border-top: 1px solid color-mix(in srgb, var(--stone-border) 60%, transparent);
-  padding-top: var(--space-2);
-}
-
 /* The easter egg, painted by LogoLoop.tsx. The flying arrows leave the mark's
    box, and the rail's edge is what cuts them off. */
 .al-logo-morph {
