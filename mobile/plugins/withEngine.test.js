@@ -1,7 +1,7 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const app = require("../app.json");
-const { addLegacyStorage, addOptionalHardware, addRotation, addStartJob } = require("./withEngine.js");
+const { addLegacyStorage, addOptionalHardware, addRotation, addStartJob, leaveOutDependencyInfo } = require("./withEngine.js");
 
 // The part of Expo's MainActivity template the plugin edits.
 const TEMPLATE = `package arrowloop.halleluja.design
@@ -150,4 +150,10 @@ test("no blocked permission takes the storage permission away again", () => {
   for (const name of STORAGE) {
     assert.ok(!app.expo.android.blockedPermissions.includes(name), name);
   }
+});
+
+test("the APK leaves out the dependency block F-Droid refuses", () => {
+  const out = leaveOutDependencyInfo("android {\n}\n");
+  assert.match(out, /dependenciesInfo\s*\{\s*includeInApk = false\s*\}/);
+  assert.equal(leaveOutDependencyInfo(out), out);
 });
