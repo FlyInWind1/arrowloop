@@ -843,6 +843,75 @@ export function SubCard({
   );
 }
 
+/**
+ * GlimStone's instance card, drawn here since its React package does not run
+ * on the phone. The name heads it, so it has no notch, and its `hue` reaches
+ * the sub-cards it holds.
+ */
+export function InstanceCard({
+  logo,
+  name,
+  eyebrow,
+  badges,
+  facts,
+  figures,
+  hue,
+  children,
+  actions,
+}: {
+  logo?: ReactNode;
+  name: string;
+  eyebrow?: string;
+  badges?: ReactNode;
+  /** Joined with a dot, the empty ones left out. */
+  facts?: (string | undefined)[];
+  figures?: { value: string; label: string }[];
+  /** This card's position among the page's cards, 0-based. */
+  hue?: number;
+  children?: ReactNode;
+  actions?: ReactNode;
+}) {
+  const { p, corners, accent, hueAt, edge, flat } = useTheme();
+  const fill = (hue !== undefined ? hueAt(hue) : undefined) ?? accent;
+  const arrival = useArrival();
+  const shown = facts?.filter(Boolean) ?? [];
+  return (
+    <Animated.View style={[styles.cardRoom, arrival]}>
+      <View style={[styles.instance, corners.card, flat ? null : [{ backgroundColor: p.surface }, edge]]}>
+        <InCard.Provider value>
+          <CardFill.Provider value={fill}>
+            <View style={styles.instanceTop}>
+              {logo ? <View style={styles.instanceMark}>{logo}</View> : null}
+              <View style={styles.instanceMain}>
+                <View style={styles.instanceName}>
+                  <Text style={[styles.title, styles.instanceTitle, { color: p.text }]} accessibilityRole="header">
+                    {name}
+                  </Text>
+                  {badges ? <View style={styles.instanceBadges}>{badges}</View> : null}
+                </View>
+                {eyebrow ? <Text style={[styles.eyebrow, { color: p.textMuted }]}>{eyebrow}</Text> : null}
+                {shown.length > 0 ? <Text style={[styles.caption, { color: p.textMuted }]}>{shown.join(" · ")}</Text> : null}
+                {figures && figures.length > 0 ? (
+                  <View style={styles.instanceFigures}>
+                    {figures.map((figure) => (
+                      <View key={figure.label}>
+                        <Text style={[styles.figureValue, { color: p.text }]}>{figure.value}</Text>
+                        <Text style={[styles.axis, { color: p.textMuted }]}>{figure.label}</Text>
+                      </View>
+                    ))}
+                  </View>
+                ) : null}
+              </View>
+            </View>
+            {children}
+            {actions ? <View style={styles.instanceActs}>{actions}</View> : null}
+          </CardFill.Provider>
+        </InCard.Provider>
+      </View>
+    </Animated.View>
+  );
+}
+
 export function Mono({ children, lines }: { children: ReactNode; lines?: number }) {
   const { p } = useTheme();
   return (
@@ -2156,6 +2225,20 @@ const styles = StyleSheet.create({
   subTitle: { flexShrink: 1, fontSize: text.section, fontWeight: "600" },
   axisRow: { flexDirection: "row", alignItems: "center", gap: space.sm },
   mono: { fontFamily: "monospace", fontSize: text.meta },
+
+  instance: { padding: space.lg, gap: space.md, overflow: "hidden" },
+  instanceTop: { flexDirection: "row", alignItems: "flex-start", gap: space.lg },
+  instanceMark: { width: 56, height: 56 },
+  instanceMain: { flex: 1, minWidth: 0, gap: space.xs },
+  // The badges go under the name when the two do not fit one line, so the
+  // name is never cut short.
+  instanceName: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", columnGap: space.md, rowGap: space.xs },
+  instanceTitle: { flexShrink: 1 },
+  instanceBadges: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.sm, marginStart: "auto" },
+  eyebrow: { fontSize: text.meta, fontWeight: "500", textTransform: "uppercase", letterSpacing: 1.2 },
+  instanceFigures: { flexDirection: "row", flexWrap: "wrap", columnGap: space.xl, rowGap: space.sm, marginTop: space.xs },
+  figureValue: { fontSize: text.body, fontWeight: "600", fontVariant: ["tabular-nums", "lining-nums"] },
+  instanceActs: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", gap: space.sm },
 
   cardHead: { flexDirection: "row", alignItems: "center", gap: space.sm },
   cardHeadMark: { width: 36, alignItems: "center" },
