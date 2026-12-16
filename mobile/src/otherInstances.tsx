@@ -32,18 +32,29 @@ export function OtherInstances({
   firstHue,
   empty = null,
   reading,
+  lead,
 }: {
   firstHue: number;
   empty?: ReactNode;
   reading?: (reason: string) => ReactNode;
+  /** Stands before the others, also while they are read and when there are none. */
+  lead?: ReactNode;
 }) {
   const { t, lang } = useT();
   const { instances, error, load } = useOtherInstances();
 
-  if (!instances) return reading?.(error) ?? null;
-  if (instances.length === 0) return empty;
+  if (!instances || instances.length === 0) {
+    return (
+      <>
+        {lead}
+        {instances ? empty : (reading?.(error) ?? null)}
+      </>
+    );
+  }
+  const offset = lead ? 1 : 0;
   return (
     <>
+      {lead}
       {instances.map((other, i) => {
         const kind = kindName(t, other.deployment);
         const glyph = instanceKindOf(other.deployment);
@@ -59,7 +70,7 @@ export function OtherInstances({
             kind={glyph}
             logo={glyph ? undefined : <Image source={MARK} style={styles.mark} accessibilityIgnoresInvertColors />}
             name={other.name || kind}
-            eyebrow={other.name ? kind : undefined}
+            eyebrow={other.system || (other.name ? kind : undefined)}
             badges={
               <>
                 <StateBadge state={other.state} />
@@ -68,7 +79,7 @@ export function OtherInstances({
             }
             facts={[other.address]}
             figures={other.state === "ok" ? jobFigures(jobs, t) : undefined}
-            hue={firstHue + i}
+            hue={firstHue + offset + i}
           >
             {note ? <Body>{note}</Body> : null}
             {other.state === "ok" && jobs.length === 0 ? <Empty nested art="jobs" title={t("instances.noJobs")} /> : null}
@@ -100,6 +111,45 @@ function jobFigures(jobs: Job[], t: T): { value: string; label: string }[] {
     { value: String(jobs.length), label: t("nav.jobs") },
     { value: String(running), label: t("status.running") },
   ];
+}
+
+/**
+ * This phone's own engine on the card the others stand on, as the web page
+ * leads with its own: its name, the system it runs on, its version and how
+ * many of its jobs run.
+ */
+export function ThisInstance({ hue }: { hue: number }) {
+  const { t } = useT();
+  const [self, setSelf] = useState<{ name: string; deployment: string; system: string; version: string }>();
+  const [jobs, setJobs] = useState<Job[]>([]);
+
+  const load = useCallback(() => {
+    Promise.all([api.buildVersions(), api.connect().catch(() => null)]).then(
+      ([v, group]) => setSelf({ name: group?.name ?? "", deployment: v.deployment ?? "", system: v.system ?? "", version: v.arrowloop }),
+      () => {},
+    );
+    api.jobs().then(setJobs, () => {});
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      load();
+      const id = setInterval(load, REFRESH_MS);
+      return () => clearInterval(id);
+    }, [load]),
+  );
+
+  return (
+    <InstanceCard
+      logo={<Image source={MARK} style={styles.mark} accessibilityIgnoresInvertColors />}
+      name={self?.name || t("pairing.thisInstance")}
+      eyebrow={self?.system || kindName(t, self?.deployment ?? "") || undefined}
+      badges={self?.name ? <Badge label={t("pairing.thisInstance")} /> : undefined}
+      facts={[self?.version]}
+      figures={jobFigures(jobs, t)}
+      hue={hue}
+    />
+  );
 }
 
 /**

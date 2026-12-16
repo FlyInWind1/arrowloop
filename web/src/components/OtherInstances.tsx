@@ -15,6 +15,7 @@ import { InfoBubble } from '../lib/glimstone/InfoBubble'
 import { SubCard } from '../lib/glimstone/SubCard'
 import { useT, type Translate, type TranslationKey } from '../lib/i18n'
 import { jobStatus, latestRuns } from '../lib/jobList'
+import { useLive } from '../lib/live'
 import { useNarrow } from '../lib/narrow'
 import { kindName, seenAgo } from '../lib/pairing'
 import { Link, navigate } from '../lib/router'
@@ -32,49 +33,92 @@ const RECENT = 5
  * The jobs and latest runs of every instance paired with this one, each on the
  * instance card the sibling apps stand theirs on, in the same grid. A job there
  * can be started or stopped from here, and its name opens it to be edited.
- * Without another instance it draws `empty`.
+ * `lead` stands first in the grid, also while no other instance is paired;
+ * without another instance `empty` follows it.
  */
-export function OtherInstances({ firstHue, empty = null }: { firstHue: number; empty?: ReactNode }) {
+export function OtherInstances({ firstHue, empty = null, lead }: { firstHue: number; empty?: ReactNode; lead?: ReactNode }) {
   const { t, lang } = useT()
   const [instances, load] = useOtherInstances()
 
-  if (instances.length === 0) return empty
+  if (instances.length === 0 && !lead) return empty
+  const offset = lead ? 1 : 0
   return (
-    <section
-      className="grid auto-rows-fr grid-cols-[repeat(auto-fill,minmax(min(100%,24rem),1fr))] gap-8"
-      aria-label={t('instances.title')}
-    >
-      {instances.map((other, i) => {
-        const kind = kindName(t, other.deployment)
-        const glyph = instanceKindOf(other.deployment)
-        const note = instanceNote(other, t, lang)
-        const jobs = other.jobs ?? []
-        return (
-          <InstanceCard
-            key={other.id}
-            kind={glyph}
-            logo={glyph ? undefined : <LogoMark className="h-full w-full" style={{ color: LOGO_GOLD }} />}
-            name={other.name || kind}
-            eyebrow={other.name ? kind : undefined}
-            badges={
-              <>
-                <StateBadge state={other.state} />
-                {i === 0 && <InfoBubble tip={t('instances.hintOpen')} />}
-              </>
-            }
-            facts={[other.address]}
-            figures={other.state === 'ok' ? jobFigures(jobs, t) : undefined}
-            hueIndex={firstHue + i}
-          >
-            <div className="flex flex-col gap-3">
-              {note && <p className="text-subline text-stone-textSub">{note}</p>}
-              {other.state === 'ok' && jobs.length === 0 && <Empty art="jobs">{t('instances.noJobs')}</Empty>}
-              {other.state === 'ok' && jobs.length > 0 && <Insides instance={other} onChanged={load} />}
-            </div>
-          </InstanceCard>
-        )
-      })}
-    </section>
+    <>
+      <section
+        className="grid auto-rows-fr grid-cols-[repeat(auto-fill,minmax(min(100%,24rem),1fr))] gap-8"
+        aria-label={t(lead ? 'nav.instances' : 'instances.title')}
+      >
+        {lead}
+        {instances.map((other, i) => {
+          const kind = kindName(t, other.deployment)
+          const glyph = instanceKindOf(other.deployment)
+          const note = instanceNote(other, t, lang)
+          const jobs = other.jobs ?? []
+          return (
+            <InstanceCard
+              key={other.id}
+              kind={glyph}
+              logo={glyph ? undefined : <LogoMark className="h-full w-full" style={{ color: LOGO_GOLD }} />}
+              name={other.name || kind}
+              // An unnamed instance already goes by its kind.
+              eyebrow={other.system || (other.name ? kind : undefined)}
+              badges={
+                <>
+                  <StateBadge state={other.state} />
+                  {i === 0 && <InfoBubble tip={t('instances.hintOpen')} />}
+                </>
+              }
+              facts={[other.address]}
+              figures={other.state === 'ok' ? jobFigures(jobs, t) : undefined}
+              hueIndex={firstHue + offset + i}
+            >
+              <div className="flex flex-col gap-3">
+                {note && <p className="text-subline text-stone-textSub">{note}</p>}
+                {other.state === 'ok' && jobs.length === 0 && <Empty art="jobs">{t('instances.noJobs')}</Empty>}
+                {other.state === 'ok' && jobs.length > 0 && <Insides instance={other} onChanged={load} />}
+              </div>
+            </InstanceCard>
+          )
+        })}
+      </section>
+      {instances.length === 0 && empty}
+    </>
+  )
+}
+
+/**
+ * This instance on the card the others stand on, as BombVault and KnightLoader
+ * lead their Instances page with their own: its name, the system it runs on,
+ * its version and how many of its jobs run.
+ */
+export function ThisInstance({ hueIndex }: { hueIndex: number }) {
+  const { t } = useT()
+  const { jobs } = useLive()
+  const [self, setSelf] = useState<{ name: string; deployment: string; system: string; version: string }>()
+
+  useEffect(() => {
+    let live = true
+    Promise.all([api.versions(), api.connect().catch(() => null)])
+      .then(([v, group]) => {
+        if (live) setSelf({ name: group?.name ?? '', deployment: v.deployment ?? '', system: v.system ?? '', version: v.arrowloop })
+      })
+      // Without its versions the card still stands, under its plain name.
+      .catch(() => {})
+    return () => {
+      live = false
+    }
+  }, [])
+
+  return (
+    <InstanceCard
+      logo={<LogoMark className="h-full w-full" style={{ color: LOGO_GOLD }} />}
+      name={self?.name || t('pairing.thisInstance')}
+      eyebrow={self?.system || kindName(t, self?.deployment ?? '') || undefined}
+      badges={self?.name ? <Badge tone="neutral">{t('pairing.thisInstance')}</Badge> : undefined}
+      facts={[self?.version]}
+      figures={jobFigures(jobs, t)}
+      hueIndex={hueIndex}
+    />
   )
 }
 
