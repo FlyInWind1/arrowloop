@@ -58,10 +58,16 @@ than loaded, and one stable signing key.
 
 ## Building it
 
-This needs a JDK 17: React Native's CMake step fails on JDK 25 over
-restricted-method warnings. Set `JAVA_HOME` to a JDK 17 for this build rather
-than relying on whichever Java is the default; the generated `build.gradle`
-stops early and names the Java Gradle found if it is anything other than 17.
+This needs a JDK 17 to 21. React Native's CMake step fails on JDK 25 over
+restricted-method warnings, so set `JAVA_HOME` to such a JDK for this build
+rather than relying on whichever Java is the default; the generated
+`build.gradle` stops early and names the Java Gradle found if it is newer
+than 21.
+
+The APK on the release page is the one F-Droid rebuilds and checks, so it is
+built the way F-Droid's recipe builds it: `sh tools/build_like_fdroid.sh` after
+`npm ci` builds the Expo modules from source and has every module target
+Java 21, which takes a JDK 21. A build of your own can skip it.
 
 ```sh
 cd mobile
@@ -69,13 +75,13 @@ npm ci
 # the engine, into mobile/native/jniLibs/<abi>/libarrowloop.so
 npx expo prebuild --platform android --clean
 cd android
-JAVA_HOME=/path/to/jdk-17 ./gradlew assembleRelease
+JAVA_HOME=/path/to/jdk-21 ./gradlew assembleRelease
 ```
 
 On Windows, in PowerShell:
 
 ```powershell
-$env:JAVA_HOME = "C:\path\to\jdk-17"
+$env:JAVA_HOME = "C:\path\to\jdk-21"
 .\gradlew.bat assembleRelease
 ```
 

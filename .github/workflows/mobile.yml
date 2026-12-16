@@ -200,12 +200,13 @@ jobs:
           curl -sf -m 10 -X PUT -H 'Content-Type: application/json' -d '{"type":"sftp","settings":{"host":"example.org","user":"nobody"}}' http://127.0.0.1:18423/api/remotes/somewhere
           python mobile/tools/check_shapes.py http://127.0.0.1:18423
 
-      # 17, since React Native's CMake step fails on 25 over
+      # 21, the JDK of F-Droid's build server, which the modules target after
+      # tools/build_like_fdroid.sh. React Native's CMake step fails on 25 over
       # restricted-method warnings.
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
 
@@ -251,6 +252,10 @@ jobs:
             }
             console.log("version", version, "versionCode", code);
           '
+
+      - name: Prepare the build as F-Droid's recipe does
+        working-directory: mobile
+        run: sh tools/build_like_fdroid.sh
 
       # android/ is not committed, so any native change has to live in
       # plugins/withEngine.js to survive to here.

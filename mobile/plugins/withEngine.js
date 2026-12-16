@@ -396,6 +396,24 @@ function withNetworkConfig(config) {
 }
 
 /**
+ * Keeps the dependency metadata block out of the APK. F-Droid ships the APK
+ * we sign and refuses one that carries the block, which only Google can
+ * read; the bundle for Play keeps it.
+ */
+function leaveOutDependencyInfo(gradle) {
+  const marker = "// arrowloop: no dependency metadata in the APK";
+  if (gradle.includes(marker)) return gradle;
+  return `${gradle}
+${marker}
+android {
+    dependenciesInfo {
+        includeInApk = false
+    }
+}
+`;
+}
+
+/**
  * Adds build-time checks, ABI splits and the signing keys to the app's
  * build.gradle. The debug key is the repository's mobile/debug.keystore, so
  * every build carries the same key and installs over the previous one.
@@ -429,7 +447,7 @@ if (JavaVersion.current() > JavaVersion.VERSION_21) {
     throw new GradleException(
         'mobile/ builds with a JDK 17 to 21, but Gradle runs on Java ' + JavaVersion.current() +
         ' from ' + System.getProperty('java.home') + '. React Native\\'s CMake step fails on newer JDKs. ' +
-        'Point JAVA_HOME at a JDK 17 and run the build again.')
+        'Point JAVA_HOME at a JDK 21 and run the build again.')
 }
 
 copy {
@@ -640,7 +658,7 @@ $1`,
       }
     }
 
-    cfg.modResults.contents = gradle;
+    cfg.modResults.contents = leaveOutDependencyInfo(gradle);
     return cfg;
   });
 }
@@ -708,3 +726,4 @@ module.exports.addRotation = addRotation;
 module.exports.addStartJob = addStartJob;
 module.exports.addOptionalHardware = addOptionalHardware;
 module.exports.addLegacyStorage = addLegacyStorage;
+module.exports.leaveOutDependencyInfo = leaveOutDependencyInfo;
