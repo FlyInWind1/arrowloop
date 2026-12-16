@@ -43,3 +43,7 @@ test("the confirm button asks GlimStone's question and does it on the second pre
   assert.match(confirm, /CONFIRM_ARMED_MS/);
   assert.match(ui, /from "@glimstone\/core\/confirmButton"/);
 });
+
+test("the confirm button shows its glyph alone until it asks, so it is no wider than it has to be", () => {
+  assert.match(confirm, /glyphOnly=\{!armed\}/);
+});

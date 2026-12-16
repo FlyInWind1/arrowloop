@@ -1257,10 +1257,10 @@ export function Button({
 const HINT_ROOM = 10 + 18 + space.sm;
 
 /**
- * GlimStone's confirm button, for what cannot be undone: the first press turns
- * its words into the question, such as "Really delete?", and the second does
- * it. Left alone it falls back after CONFIRM_ARMED_MS, so a stray press later
- * does nothing.
+ * GlimStone's confirm button, for what cannot be undone: its glyph alone at
+ * rest, and the first press turns it into the question, such as "Really
+ * delete?", which the second press does. Left alone it falls back after
+ * CONFIRM_ARMED_MS, so a stray press later does nothing.
  */
 export function ConfirmButton({
   label,
@@ -1288,6 +1288,7 @@ export function ConfirmButton({
       labelKey={labelKey}
       tone="accent"
       wide={false}
+      glyphOnly={!armed}
       spoken={armed ? `${asked} ${words.armed}` : undefined}
       onPress={() => {
         const next = confirmPress(armed);

@@ -52,6 +52,13 @@ describe('a shared list in the editor', () => {
     }
   })
 
+  it('keeps its Delete as small as its glyph until it asks, instead of as wide as the question', () => {
+    render(<SharedListEditor sets={{ junk: [] }} onChange={vi.fn()} />)
+    const button = within(unit('junk')).getByRole('button', { name: 'Delete' })
+    expect(button.className).toMatch(/glim-btn-icon/)
+    expect(button.style.width).toBe('')
+  })
+
   it('puts the field for a new list and its button above the lists', () => {
     render(<SharedListEditor sets={{ Photos: ['*.jpg'] }} onChange={vi.fn()} />)
     const field = screen.getByPlaceholderText('Name for a new list')

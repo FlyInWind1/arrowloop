@@ -5,7 +5,7 @@ import { MultiSelect } from '@glimstone/react/MultiSelect'
 
 import { Dialog } from './Dialog'
 import { Lines, Text } from './Field'
-import { IconAdd } from './glyphs'
+import { IconAdd, IconTrash } from './glyphs'
 import { IconAction } from './IconAction'
 import { Empty } from './Shell'
 import { api } from '../lib/api'
@@ -108,10 +108,13 @@ export function SharedListEditor({
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-2">
               <span className="min-w-0 flex-1 truncate font-mono text-subline font-medium text-stone-text">{name}</span>
+              {/* Its glyph alone at rest, so the box does not keep room for the question. */}
               <ConfirmButton
                 label={t('action.delete')}
                 labelKey="action.delete"
                 text={confirmWords}
+                glyph={<IconTrash />}
+                compact
                 onConfirm={() => void remove(name)}
               />
             </div>
