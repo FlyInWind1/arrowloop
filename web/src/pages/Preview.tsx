@@ -467,7 +467,7 @@ function LaneGrid({
   return (
     <div
       data-testid={testId}
-      className={`grid shrink-0 basis-full grid-cols-[var(--lane)_1.75rem_var(--lane)] items-center gap-x-1.5 pl-[2.6rem] @3xl:ml-auto @3xl:basis-auto @3xl:pl-0 ${className}`}
+      className={`grid shrink-0 basis-full grid-cols-[minmax(0,var(--lane))_1.75rem_minmax(0,var(--lane))] items-center gap-x-1.5 pl-[2.6rem] @3xl:ml-auto @3xl:basis-auto @3xl:pl-0 ${className}`}
     >
       <span data-lane="left" className="truncate text-right" title={typeof left === 'string' ? left : undefined}>
         {left}
