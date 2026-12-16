@@ -45,7 +45,7 @@ export function OtherInstances({ firstHue, empty = null, lead }: { firstHue: num
   return (
     <>
       <section
-        className="grid auto-rows-fr grid-cols-[repeat(auto-fill,minmax(min(100%,24rem),1fr))] gap-8"
+        className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,24rem),1fr))] gap-8"
         aria-label={t(lead ? 'nav.instances' : 'instances.title')}
       >
         {lead}

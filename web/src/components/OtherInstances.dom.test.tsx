@@ -163,12 +163,12 @@ describe('the other instances', () => {
     expect(document.querySelector('.glim-instance-facts')?.textContent).toBe('192.168.1.20:7878')
   })
 
-  it('lays the cards in the grid of the other apps', async () => {
+  it('lays the cards in the grid of the other apps, each row only as tall as its tallest card', async () => {
     instances.mockResolvedValue([cellar])
     render(<OtherInstances firstHue={1} />)
     await screen.findByText('Cellar')
     const grid = screen.getByRole('region', { name: 'Other instances' })
-    expect(grid.className).toContain('auto-rows-fr')
+    expect(grid.className).not.toContain('auto-rows-fr')
     expect(grid.className).toContain('grid-cols-[repeat(auto-fill,minmax(min(100%,24rem),1fr))]')
   })
 
