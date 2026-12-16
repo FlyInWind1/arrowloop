@@ -506,10 +506,13 @@ body {
    The design language states the rule but its stylesheet has no line for it,
    so it stands here until tokens.css carries one. The individual `scale`
    property leaves any transform a button already has alone. The give row and
-   the three donation windows stay as they are. */
+   the three donation windows stay as they are, and so does a fold's head row:
+   as wide as its card, it would pull the arrow at its end from under the
+   pointer, and the click would land beside it. */
 @media (prefers-reduced-motion: no-preference) {
   :root:not([data-motion='off'])
     :is(button, [role='button'], a.glim-readme-btn, a.glim-nav-row):not(:disabled):not(
+      .glim-disclosure-trigger,
       .glim-about-give *,
       [aria-labelledby='coffee-title'] *,
       [aria-labelledby='paypal-window-title'] *,
