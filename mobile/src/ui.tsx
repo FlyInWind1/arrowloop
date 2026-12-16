@@ -459,6 +459,7 @@ export function Section({
   hue,
   step,
   onTitlePress,
+  action,
   children,
 }: {
   title: string;
@@ -469,6 +470,8 @@ export function Section({
   step?: number;
   /** A tap on the title, which looks the same whether or not this is set. */
   onTitlePress?: () => void;
+  /** One thing for the whole card, such as its state, at the end of the top edge level with the notch. */
+  action?: ReactNode;
   children: ReactNode;
 }) {
   const { p, corners, accent, accentContrast, hueAt, edge, flat } = useTheme();
@@ -499,6 +502,7 @@ export function Section({
         </Text>
         {hint ? <InfoBubble tip={hint} on={ink} /> : null}
       </View>
+      {action ? <View style={[styles.notchAction, corners.pill, flat ? null : [styles.notchLift, { backgroundColor: p.surface }]]}>{action}</View> : null}
     </Animated.View>
   );
 }
@@ -2080,6 +2084,14 @@ export function Floating({ children }: { children: ReactNode }) {
   return <View style={styles.screen}>{children}</View>;
 }
 
+const NOTCH_LIFT = {
+  elevation: 3,
+  shadowColor: "#000",
+  shadowOpacity: 0.25,
+  shadowRadius: 3,
+  shadowOffset: { width: 0, height: 1 },
+};
+
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   page: { padding: space.lg, gap: space.md },
@@ -2104,12 +2116,17 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.xs,
-    elevation: 3,
-    shadowColor: "#000",
-    shadowOpacity: 0.25,
-    shadowRadius: 3,
-    shadowOffset: { width: 0, height: 1 },
+    ...NOTCH_LIFT,
   },
+  // Without cards it lies on the ground with no surface of its own, as on the web.
+  notchAction: {
+    position: "absolute",
+    top: -11,
+    end: space.lg,
+    minHeight: 22,
+    justifyContent: "center",
+  },
+  notchLift: NOTCH_LIFT,
   notchText: { fontSize: text.meta, fontWeight: "500", textTransform: "uppercase", letterSpacing: 1.2 },
   // Letter spacing follows the last character and would push a lone digit off centre.
   notchNumber: { letterSpacing: 0, fontVariant: ["tabular-nums"] },

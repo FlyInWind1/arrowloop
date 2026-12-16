@@ -11,7 +11,7 @@ import { SubCard } from '../../../lib/glimstone/SubCard'
 import { useT, type TranslationKey } from '../../../lib/i18n'
 import { kindName, memberNote, refusalText, ROUTE_BADGE, seenAgo, type PairStage } from '../../../lib/pairing'
 import { useToast } from '../../../lib/toast'
-import { Instance, Mark, Rows, WaitRow } from './parts'
+import { Instance, Rows, WaitRow } from './parts'
 
 /** The badge each stage shows on this instance's row once there is a group. */
 const STAGE_BADGE: Record<Exclude<PairStage, 'unpaired' | 'paired'>, { tone: BadgeTone; key: TranslationKey }> = {
@@ -19,16 +19,6 @@ const STAGE_BADGE: Record<Exclude<PairStage, 'unpaired' | 'paired'>, { tone: Bad
   searching: { tone: 'neutral', key: 'pairing.stateSearching' },
   gone: { tone: 'neutral', key: 'pairing.stateSearching' },
   alone: { tone: 'warn', key: 'pairing.stateAlone' },
-}
-
-/** Paired is a state and nothing to press, so it is a dot and a word. */
-function Approved({ label }: { label: string }) {
-  return (
-    <span className="inline-flex items-center gap-2 whitespace-nowrap text-subline text-stone-textSub">
-      <i aria-hidden="true" className="h-[7px] w-[7px] flex-none rounded-full bg-statusOkSolid" />
-      {label}
-    </span>
-  )
 }
 
 /**
@@ -70,20 +60,10 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh }: {
     disabled: busy,
     onClick: () => setAsked({ kind: 'remove', id, name }),
   })
-  const kindBadge = (deployment: string | undefined) => {
-    const word = kindName(t, deployment ?? '')
-    return word ? <Badge>{word}</Badge> : undefined
-  }
-  const memberBadges = (m: GroupMember) => {
+  const kind = (deployment: string | undefined) => kindName(t, deployment ?? '')
+  const routeBadge = (m: GroupMember) => {
     const route = m.approved && m.route ? ROUTE_BADGE[m.route] : null
-    const kind = kindBadge(m.deployment)
-    if (!route) return kind
-    return (
-      <>
-        <Badge tone={route.tone}>{t(route.key)}</Badge>
-        {kind}
-      </>
-    )
+    return route ? <Badge tone={route.tone}>{t(route.key)}</Badge> : undefined
   }
   const badge = stage !== 'unpaired' && stage !== 'paired' ? STAGE_BADGE[stage] : null
 
@@ -103,7 +83,7 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh }: {
                 <Instance
                   key={p.id}
                   name={shownName(p.name)}
-                  badges={kindBadge(group.members.find((m) => m.id === p.id)?.deployment)}
+                  kind={kind(group.members.find((m) => m.id === p.id)?.deployment)}
                   note={t('pairing.fingerprint', { fingerprint: p.fingerprint })}
                   actions={[
                     {
@@ -133,7 +113,7 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh }: {
           <SubCard title={t('pairing.behindTitle')} hint={t('pairing.behindTip')}>
             <Rows>
               {group.behind.map((m) => (
-                <Instance key={m.id} name={m.name || m.id} badges={kindBadge(m.deployment)} actions={[remove(m.id, m.name)]} />
+                <Instance key={m.id} name={m.name || m.id} kind={kind(m.deployment)} actions={[remove(m.id, m.name)]} />
               ))}
             </Rows>
           </SubCard>
@@ -143,31 +123,23 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh }: {
           <Rows>
             <Instance
               name={shownName(group.name)}
-              badges={kindBadge(group.deployment)}
+              kind={kind(group.deployment)}
+              badges={<Badge>{t('pairing.thisInstance')}</Badge>}
               state={
-                <>
-                  <Mark>{t('pairing.thisInstance')}</Mark>
-                  {stage === 'paired' && <Approved label={t('pairing.paired')} />}
-                  {badge && (
-                    <span data-testid="pair-state" className="flex">
-                      <Badge tone={badge.tone}>{t(badge.key)}</Badge>
-                    </span>
-                  )}
-                </>
+                badge && (
+                  <span data-testid="pair-state" className="flex">
+                    <Badge tone={badge.tone}>{t(badge.key)}</Badge>
+                  </span>
+                )
               }
             />
             {group.members.map((m) => (
               <Instance
                 key={m.id}
                 name={m.name || m.id}
-                badges={memberBadges(m)}
-                state={
-                  m.approved ? (
-                    <Approved label={t('pairing.approved')} />
-                  ) : (
-                    <Badge tone="warn">{t(m.reached ? 'pairing.pendingTitle' : 'pairing.notReached')}</Badge>
-                  )
-                }
+                kind={kind(m.deployment)}
+                badges={routeBadge(m)}
+                state={!m.approved && <Badge tone="warn">{t(m.reached ? 'pairing.pendingTitle' : 'pairing.notReached')}</Badge>}
                 note={memberNote(t, m)}
                 actions={[remove(m.id, m.name)]}
               />
@@ -176,7 +148,7 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh }: {
               <Instance
                 key={m.id}
                 name={m.name || m.id}
-                badges={kindBadge(m.deployment)}
+                kind={kind(m.deployment)}
                 state={<Badge tone="neutral">{t('pairing.notReachable')}</Badge>}
                 note={m.lastSeen > 0 ? t('pairing.lastSeen', { time: seenAgo(lang, m.lastSeen) }) : undefined}
                 actions={[remove(m.id, m.name)]}
