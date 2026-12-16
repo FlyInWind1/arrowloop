@@ -1,5 +1,5 @@
 import { instanceKindOf, kindGlyphSvg } from "@glimstone/core/kindGlyph";
-import { relayChecks, relayHidden, relayPlaintext, relaySaid, relaySees, relayState, relayUsageLine, relayWayLines } from "@glimstone/core/relayCard";
+import { relayAddressError, relayChecks, relayHidden, relayPlaintext, relaySaid, relaySees, relayState, relayUsageLine, relayWayLines } from "@glimstone/core/relayCard";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Alert, Image, StyleSheet, Text, View } from "react-native";
@@ -1201,12 +1201,9 @@ function RelayCard({
   const { p, corners } = useTheme();
   const [mode, setMode] = useState<RelayMode>(relay.mode);
   const [refusal, setRefusal] = useState<string | null>(null);
-  const save = (change: RelayChange) =>
-    api.saveRelay(change).then(onRelay, (e: unknown) => {
-      setRefusal(refusalText(t, e));
-    });
-  const [address, type] = useTyped(relay.relayUrl, (relayUrl) => save({ relayUrl }), () => setRefusal(null));
-  const [proxy, typeProxy] = useTyped(relay.relayProxy ?? "", (relayProxy) => save({ relayProxy }), () => setRefusal(null));
+  const save = (change: RelayChange) => api.saveRelay(change).then(onRelay);
+  const address = useTyped(relay.relayUrl, (relayUrl) => save({ relayUrl }));
+  const proxy = useTyped(relay.relayProxy ?? "", (relayProxy) => save({ relayProxy }));
   const words = useMemo(() => relayText(t, relay.follows), [t, relay.follows]);
   const usage = relayUsageShown(relay);
 
@@ -1224,8 +1221,9 @@ function RelayCard({
     });
   }
 
-  const state = relayState({ form: mode, connected: relay.connected, grouped: group.active, address }, words);
-  const said = relaySaid(mode, state.status, address, words);
+  const state = relayState({ form: mode, connected: relay.connected, grouped: group.active, address: address.value }, words);
+  const said = relaySaid(mode, state.status, address.value, words);
+  const addressNote = relayAddressError(address.value, address.error, words);
   const list = (items: string[]) => items.map((item) => `• ${item}`).join("\n");
   const sees = () =>
     Alert.alert(words.seesTitle, `${words.seesLead}\n${list(relaySees(words))}\n\n${words.notSeesTitle}\n${list(relayHidden(words))}`);
@@ -1247,14 +1245,23 @@ function RelayCard({
         <Body key={line}>{line}</Body>
       ))}
       {usage ? <Body muted>{relayUsageLine(usage, words, lang)}</Body> : null}
-      {mode === "own" ? <Field label={words.address} value={address} onChange={type} placeholder={words.addressExample} /> : null}
       {mode === "own" ? (
-        <Field label={words.proxy} hint={words.proxyHint} value={proxy} onChange={typeProxy} placeholder={words.proxyExample} />
+        <Field label={words.address} value={address.value} onChange={address.type} placeholder={words.addressExample} error={addressNote} />
       ) : null}
-      {mode === "own" && relayPlaintext(address) ? (
+      {mode === "own" && !addressNote && relayPlaintext(address.value) ? (
         <View accessibilityRole="alert" style={[styles.note, { backgroundColor: softOn(p.warnInk), ...corners.control }]}>
           <Text style={[styles.noteText, { color: p.text }]}>{words.plaintextWarning}</Text>
         </View>
+      ) : null}
+      {mode === "own" ? (
+        <Field
+          label={words.proxy}
+          hint={words.proxyHint}
+          value={proxy.value}
+          onChange={proxy.type}
+          placeholder={words.proxyExample}
+          error={proxy.error}
+        />
       ) : null}
       <Body>{words.e2e}</Body>
       {stage !== "unpaired" && !relay.connected ? (
@@ -1315,11 +1322,14 @@ const styles = StyleSheet.create({
 });
 
 /**
- * A text field that saves once typing pauses. The screen reads the relay again
- * whenever the group changes, which must not undo what is being typed.
+ * A text field that saves once typing pauses, with why its last save was
+ * refused. The screen reads the relay again whenever the group changes, which
+ * must not undo what is being typed.
  */
-function useTyped(saved: string, store: (value: string) => Promise<unknown>, onType: () => void): [string, (next: string) => void] {
+function useTyped(saved: string, store: (value: string) => Promise<unknown>) {
+  const { t } = useT();
   const [value, setValue] = useState(saved);
+  const [error, setError] = useState<string | undefined>();
   const typing = useRef(false);
   // Counts keystrokes, so only the save of the last one ends the typing.
   const edits = useRef(0);
@@ -1334,14 +1344,16 @@ function useTyped(saved: string, store: (value: string) => Promise<unknown>, onT
     const edit = ++edits.current;
     typing.current = true;
     setValue(next);
-    onType();
+    setError(undefined);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
-      void store(next).finally(() => {
-        if (edit === edits.current) typing.current = false;
-      });
+      store(next)
+        .catch((e: unknown) => setError(refusalText(t, e)))
+        .finally(() => {
+          if (edit === edits.current) typing.current = false;
+        });
     }, SETTLE_MS);
   }
 
-  return [value, type];
+  return { value, error, type };
 }
