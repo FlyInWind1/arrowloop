@@ -122,6 +122,19 @@ describe('the sections under the job card', () => {
     expect(within(part).getAllByText(en['edit.minAge']).length).toBeGreaterThan(0)
   })
 
+  it('hold everything an open section shows on a ground of its own, so it is clear where the section starts and ends', () => {
+    form()
+    for (const label of FOLDS) {
+      const part = fold(label)
+      const controls = part.querySelectorAll('input, textarea, button, [role="switch"], [role="combobox"]')
+      expect(controls.length).toBeGreaterThan(0)
+      for (const control of controls) {
+        const ground = control.closest('[data-glim="SubCard"]')
+        expect(ground && part.contains(ground), `${label}: ${control.outerHTML.slice(0, 80)}`).toBe(true)
+      }
+    }
+  })
+
   it('carry empty folders in "Files and folders" alone', () => {
     form()
     expect(screen.getAllByRole('switch', { name: en['edit.emptyDirs'] })).toHaveLength(1)

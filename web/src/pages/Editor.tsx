@@ -472,7 +472,7 @@ export function JobForm({
       </div>
 
       <div data-new="job-advanced" className="flex flex-col gap-2">
-        <Fold label={t('edit.whatToSync')} shut={added}>
+        <Fold label={t('edit.whatToSync')} shut={added} boxes>
           <SubCard title={t('edit.inclusions')}>
             <Field label={t('engine.sets')} hint={t('edit.includeSetsHint')} plain>
               <SharedListField label={t('edit.inclusions')} job={job} way="include" lists={lists} onLists={setLists} onChange={patch} />
@@ -712,21 +712,25 @@ export function JobForm({
 const NEW_GROUP = '+'
 
 /**
- * One part of the job window that opens in place, shut for a new job. Its
- * rows arrive one after another each time it opens, on GlimStone's list
- * stagger: the fold shows them again after hiding them, which starts their
- * entrance anew.
+ * One part of the job window that opens in place, shut for a new job. Open,
+ * its rows lie on a well of their own, so it is clear where the part ends and
+ * the next one starts; a part made of boxes already has that. Its rows arrive
+ * one after another each time it opens, on GlimStone's list stagger: the fold
+ * shows them again after hiding them, which starts their entrance anew.
  */
-function Fold({ label, shut, children }: { label: string; shut: boolean; children: ReactNode }) {
+function Fold({ label, shut, boxes = false, children }: { label: string; shut: boolean; boxes?: boolean; children: ReactNode }) {
+  const rows = (
+    <div className="flex flex-col gap-4">
+      {Children.toArray(children).map((child, i) => (
+        <div key={isValidElement(child) ? child.key : i} className="glim-stagger-row" style={{ '--row-i': i } as CSSProperties}>
+          {child}
+        </div>
+      ))}
+    </div>
+  )
   return (
     <Collapsible label={label} defaultOpen={!shut}>
-      <div className="flex flex-col gap-4 pt-2">
-        {Children.toArray(children).map((child, i) => (
-          <div key={isValidElement(child) ? child.key : i} className="glim-stagger-row" style={{ '--row-i': i } as CSSProperties}>
-            {child}
-          </div>
-        ))}
-      </div>
+      <div className="pt-2">{boxes ? rows : <SubCard>{rows}</SubCard>}</div>
     </Collapsible>
   )
 }
@@ -766,22 +770,20 @@ export function VpnChoice({
   ]
   const note = vpnChoiceNote(vpn.offered, tunnels, value)
   return (
-    <Collapsible label={t('edit.connection')} defaultOpen={!shut}>
-      <div className="flex flex-col gap-4 pt-2">
-        <div data-new="vpn">
-          <SettingRow label={t('edit.vpn')} hint={t('edit.vpnHint')}>
-            {/* The width of the editor's text fields, so a name and its place show in full. */}
-            <span className="grid w-72 max-w-full">
-              <Choice value={value} onChange={onChange} options={options} label={t('edit.vpn')} />
-            </span>
-          </SettingRow>
-        </div>
-        {note && (
-          <p role="status" className={`text-subline ${note.fails ? 'text-statusWarn' : 'text-stone-textSub'}`}>
-            {t(note.said)}
-          </p>
-        )}
+    <Fold label={t('edit.connection')} shut={shut}>
+      <div data-new="vpn">
+        <SettingRow label={t('edit.vpn')} hint={t('edit.vpnHint')}>
+          {/* The width of the editor's text fields, so a name and its place show in full. */}
+          <span className="grid w-72 max-w-full">
+            <Choice value={value} onChange={onChange} options={options} label={t('edit.vpn')} />
+          </span>
+        </SettingRow>
       </div>
-    </Collapsible>
+      {note && (
+        <p role="status" className={`text-subline ${note.fails ? 'text-statusWarn' : 'text-stone-textSub'}`}>
+          {t(note.said)}
+        </p>
+      )}
+    </Fold>
   )
 }
