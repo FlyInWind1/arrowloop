@@ -52,11 +52,11 @@ describe('a shared list in the editor', () => {
     }
   })
 
-  it('keeps its Delete as small as its glyph until it asks, instead of as wide as the question', () => {
+  it('shows its Delete with the word beside the glyph', () => {
     render(<SharedListEditor sets={{ junk: [] }} onChange={vi.fn()} />)
     const button = within(unit('junk')).getByRole('button', { name: 'Delete' })
-    expect(button.className).toMatch(/glim-btn-icon/)
-    expect(button.style.width).toBe('')
+    expect(button.className).not.toMatch(/glim-btn-icon/)
+    expect(button.querySelector('.glim-btn-label')?.textContent).toBe('Delete')
   })
 
   it('puts the field for a new list and its button above the lists', () => {
