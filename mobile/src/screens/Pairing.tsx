@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Alert, Image, StyleSheet, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { SettingsBack } from "../settingsNav";
+import { ConnectionRow } from "../connectionRow";
 import { api, EngineError, type ConnectInfo, type GroupMember, type RelayChange, type RelayConfig, type RelayMode } from "../api";
 import { QR } from "../donate";
 import { engine } from "../engine";
@@ -888,7 +889,7 @@ const LOGO = require("../../assets/icon.png");
  */
 function GroupCard({ group, stage, onRefresh }: { group: ConnectInfo; stage: PairStage; onRefresh: () => void }) {
   const { t, lang } = useT();
-  const { p, corners } = useTheme();
+  const { p, corners, accentContrast } = useTheme();
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
 
@@ -922,11 +923,22 @@ function GroupCard({ group, stage, onRefresh }: { group: ConnectInfo; stage: Pai
 
   const shownName = (n: string) => n || t("pairing.thisInstance");
   const remove = (id: string, who: string) => (
-    <Button label={t("pairing.remove")} labelKey="pairing.remove" glyph="IconKeyRevoke" disabled={busy} onPress={() => ask("remove", id, who)} />
+    <Button
+      label={t("pairing.remove")}
+      labelKey="pairing.remove"
+      glyph="IconKeyRevoke"
+      glyphOnly
+      inWell
+      wide={false}
+      disabled={busy}
+      onPress={() => ask("remove", id, who)}
+    />
   );
+  // The rings take the tile's ink, since the gold of the drawing would vanish on the default yellow accent.
+  const logo = <Image source={LOGO} style={[styles.logo, { tintColor: accentContrast }]} accessibilityIgnoresInvertColors />;
   const kindBadge = (deployment: string | undefined) => {
     const word = kindName(t, deployment ?? "");
-    return word ? <Badge label={word} /> : null;
+    return word ? <Badge label={word} inRow /> : null;
   };
   const memberBadges = (m: GroupMember) => {
     const route = m.approved && m.route ? ROUTE_BADGE[m.route] : null;
@@ -934,7 +946,7 @@ function GroupCard({ group, stage, onRefresh }: { group: ConnectInfo; stage: Pai
     if (!route) return kind;
     return (
       <>
-        <Badge label={t(route.key)} tone={route.tone} />
+        <Badge label={t(route.key)} tone={route.tone} inRow />
         {kind}
       </>
     );
@@ -952,28 +964,39 @@ function GroupCard({ group, stage, onRefresh }: { group: ConnectInfo; stage: Pai
       {group.pending.length > 0 ? (
         <SubCard title={t("pairing.pendingTitle")} hint={t("pairing.pendingTip")}>
           {group.pending.map((m) => (
-            <Member
+            <ConnectionRow
               key={m.id}
               name={shownName(m.name)}
-              note={t("pairing.fingerprint", { fingerprint: m.fingerprint })}
+              mark={logo}
               badges={kindBadge(group.members.find((other) => other.id === m.id)?.deployment)}
+              actions={
+                <>
+                  <Button
+                    label={t("pairing.refuse")}
+                    labelKey="pairing.refuse"
+                    glyph="IconClose"
+                    glyphOnly
+                    inWell
+                    wide={false}
+                    disabled={busy}
+                    onPress={() => ask("refuse", m.id, shownName(m.name))}
+                  />
+                  <Button
+                    label={t("pairing.approve")}
+                    labelKey="pairing.approve"
+                    glyph="IconConfirm"
+                    tone="accent"
+                    glyphOnly
+                    inWell
+                    wide={false}
+                    disabled={busy}
+                    onPress={() => void run(() => api.approveMember(m.id))}
+                  />
+                </>
+              }
             >
-              <Button
-                label={t("pairing.refuse")}
-                labelKey="pairing.refuse"
-                glyph="IconClose"
-                disabled={busy}
-                onPress={() => ask("refuse", m.id, shownName(m.name))}
-              />
-              <Button
-                label={t("pairing.approve")}
-                labelKey="pairing.approve"
-                glyph="IconConfirm"
-                tone="accent"
-                disabled={busy}
-                onPress={() => void run(() => api.approveMember(m.id))}
-              />
-            </Member>
+              <Caption>{t("pairing.fingerprint", { fingerprint: m.fingerprint })}</Caption>
+            </ConnectionRow>
           ))}
         </SubCard>
       ) : null}
@@ -981,37 +1004,40 @@ function GroupCard({ group, stage, onRefresh }: { group: ConnectInfo; stage: Pai
       {group.behind.length > 0 ? (
         <SubCard title={t("pairing.behindTitle")} hint={t("pairing.behindTip")}>
           {group.behind.map((m) => (
-            <Member key={m.id} name={m.name || m.id} badges={kindBadge(m.deployment)}>
-              {remove(m.id, m.name)}
-            </Member>
+            <ConnectionRow key={m.id} name={m.name || m.id} mark={logo} badges={kindBadge(m.deployment)} actions={remove(m.id, m.name)} />
           ))}
         </SubCard>
       ) : null}
 
-      <Member name={shownName(group.name)} mark={t("pairing.thisInstance")} badges={kindBadge(group.deployment)}>
-        {stage === "paired" ? <Approved label={t("pairing.paired")} /> : null}
-        {badge ? <Badge label={t(badge.key)} tone={badge.tone} /> : null}
-      </Member>
-      {group.members.map((m) => (
-        <Member key={m.id} name={m.name || m.id} note={memberNote(t, m)} badges={memberBadges(m)}>
-          {m.approved ? (
-            <Approved label={t("pairing.approved")} />
-          ) : (
-            <Badge label={t(m.reached ? "pairing.pendingTitle" : "pairing.notReached")} tone="warn" />
-          )}
-          {remove(m.id, m.name)}
-        </Member>
-      ))}
+      <ConnectionRow name={shownName(group.name)} mark={logo} badges={kindBadge(group.deployment)}>
+        <View style={styles.line}>
+          <Text style={[styles.mark, { color: p.textSub }]}>{t("pairing.thisInstance")}</Text>
+          {stage === "paired" ? <Approved label={t("pairing.paired")} /> : null}
+          {badge ? <Badge label={t(badge.key)} tone={badge.tone} /> : null}
+        </View>
+      </ConnectionRow>
+      {group.members.map((m) => {
+        const note = memberNote(t, m);
+        return (
+          <ConnectionRow key={m.id} name={m.name || m.id} mark={logo} badges={memberBadges(m)} actions={remove(m.id, m.name)}>
+            {m.approved ? (
+              <Approved label={t("pairing.approved")} />
+            ) : (
+              <View style={styles.line}>
+                <Badge label={t(m.reached ? "pairing.pendingTitle" : "pairing.notReached")} tone="warn" />
+              </View>
+            )}
+            {note ? <Caption>{note}</Caption> : null}
+          </ConnectionRow>
+        );
+      })}
       {group.away.map((m) => (
-        <Member
-          key={m.id}
-          name={m.name || m.id}
-          note={m.lastSeen > 0 ? t("pairing.lastSeen", { time: seenAt(lang, m.lastSeen) }) : undefined}
-          badges={kindBadge(m.deployment)}
-        >
-          <Badge label={t("pairing.notReachable")} />
-          {remove(m.id, m.name)}
-        </Member>
+        <ConnectionRow key={m.id} name={m.name || m.id} mark={logo} badges={kindBadge(m.deployment)} actions={remove(m.id, m.name)}>
+          <View style={styles.line}>
+            <Badge label={t("pairing.notReachable")} />
+          </View>
+          {m.lastSeen > 0 ? <Caption>{t("pairing.lastSeen", { time: seenAt(lang, m.lastSeen) })}</Caption> : null}
+        </ConnectionRow>
       ))}
       {stage === "new" ? <WaitRow text={t("pairing.waitNext")} /> : null}
       {stage === "searching" || stage === "alone" || stage === "gone" ? <WaitRow text={t("pairing.searching")} /> : null}
@@ -1032,30 +1058,27 @@ function Approved({ label }: { label: string }) {
 }
 
 /**
- * One instance: the app's logo, or the glyph of its device where it belongs to
- * another app, its name with a line under it, how it stands and what can be
- * done about it, and its badges at the very end.
+ * One instance of an app in the fortress: the glyph of its device, its name
+ * with what it is and a line under it, and how it stands.
  */
 function Member({
   glyph,
   name,
   mark,
   note,
-  badges,
   children,
 }: {
-  glyph?: string;
+  glyph: string;
   name: string;
   mark?: string;
   note?: string;
-  badges?: ReactNode;
   children?: ReactNode;
 }) {
   const { p, accentInk } = useTheme();
   return (
     <View style={[styles.member, { borderTopColor: p.border }]}>
       <View style={styles.who}>
-        {glyph ? <Glyph name={glyph} color={accentInk} size={18} /> : <Image source={LOGO} style={styles.logo} accessibilityIgnoresInvertColors />}
+        <Glyph name={glyph} color={accentInk} size={18} />
         <View style={styles.grow}>
           <View style={styles.line}>
             <Text style={[styles.strong, styles.grow, { color: p.text }]}>{name}</Text>
@@ -1064,12 +1087,7 @@ function Member({
           {note ? <Caption>{note}</Caption> : null}
         </View>
       </View>
-      {children || badges ? (
-        <View style={[styles.actions, styles.end, styles.center]}>
-          {children}
-          {badges ? <View style={styles.actions}>{badges}</View> : null}
-        </View>
-      ) : null}
+      {children ? <View style={[styles.actions, styles.end, styles.center]}>{children}</View> : null}
     </View>
   );
 }

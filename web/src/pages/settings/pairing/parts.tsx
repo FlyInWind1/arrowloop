@@ -1,35 +1,41 @@
-// The small pieces the pairing cards share, drawn as BombVault's settings rows.
+// The small pieces the pairing cards share.
+import { ConnectionRow, type ConnectionAction } from '@glimstone/react/ConnectionRow'
 import type { CSSProperties, ReactNode } from 'react'
 
-import { LOGO_GOLD, LogoMark } from '../../../components/LogoMark'
+import { LogoMark } from '../../../components/LogoMark'
 
-/** A list of rows with a hairline between them. */
-export function Rows({ children, label }: { children: ReactNode; label?: string }) {
-  return (
-    <ul aria-label={label} className="flex flex-col divide-y divide-stone-border/60">
-      {children}
-    </ul>
-  )
+/** A stack of instance rows. */
+export function Rows({ children }: { children: ReactNode }) {
+  return <div className="flex min-w-0 flex-col gap-3">{children}</div>
 }
 
+// The rows carry only buttons of their own, never the stock test, edit and remove.
+const NO_STOCK = { test: '', edit: '', remove: '' }
+
 /**
- * One instance of the group: the logo, its name with a line under it, what to
- * say or do about it, and its badges at the very end. On a narrow card the
- * parts wrap under the name rather than squeeze it.
+ * One instance of the group as a connection row: the logo on its tile, the
+ * name with its route and kind, how it stands with a line under that, and its
+ * buttons at the end. The rings take the tile's ink, since the gold of the
+ * drawing would vanish on the default yellow accent.
  */
-export function Row({ name, note, badges, children }: { name: string; note?: string; badges?: ReactNode; children?: ReactNode }) {
+export function Instance({
+  name,
+  badges,
+  state,
+  note,
+  actions,
+}: {
+  name: string
+  badges?: ReactNode
+  state?: ReactNode
+  note?: string
+  actions?: ConnectionAction[]
+}) {
   return (
-    <li className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0">
-      <div className="flex min-w-0 flex-1 basis-48 items-center gap-3">
-        <LogoMark size={32} style={{ color: LOGO_GOLD }} className="flex-none" />
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <span className="text-body text-stone-text [overflow-wrap:anywhere]">{name}</span>
-          {note && <span className="text-meta text-stone-textMuted [overflow-wrap:anywhere]">{note}</span>}
-        </div>
-      </div>
-      {children && <div className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2">{children}</div>}
-      {badges && <div className="flex flex-wrap items-center justify-end gap-1.5 whitespace-nowrap">{badges}</div>}
-    </li>
+    <ConnectionRow name={name} mark={<LogoMark />} badges={badges} actions={actions} text={NO_STOCK}>
+      {state && <div className="flex flex-wrap items-center gap-2">{state}</div>}
+      {note && <p className="glim-connection-status text-meta text-stone-textMuted">{note}</p>}
+    </ConnectionRow>
   )
 }
 

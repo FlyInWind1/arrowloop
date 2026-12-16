@@ -2,6 +2,7 @@ import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useCallback, useState } from "react";
 import { Alert, StyleSheet, Text, View } from "react-native";
 import { api } from "./api";
+import { ConnectionRow, MARK, TILE } from "./connectionRow";
 import { VpnMark, vpnTile } from "./glyphs";
 import { useT } from "./i18n";
 import type { MoreStack, Nav } from "./nav";
@@ -103,7 +104,7 @@ function TunnelRow({
   onRemove: () => void;
 }) {
   const { t } = useT();
-  const { p, corners, scheme, accent, accentContrast } = useTheme();
+  const { p, scheme, accent, accentContrast } = useTheme();
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [testing, setTesting] = useState(false);
   // A counter, so every failed test shakes the button.
@@ -131,9 +132,11 @@ function TunnelRow({
   };
 
   return (
-    <View style={[styles.row, { backgroundColor: p.surface2, ...corners.card }]}>
-      <View style={[styles.tile, { backgroundColor: tile.color }]}>
-        {/* A name written out takes the tile's width less a symbol's margin, at a name's height. */}
+    <ConnectionRow
+      name={name}
+      tile={tile.color}
+      mark={
+        // A name written out takes the tile's width less a symbol's margin, at a name's height.
         <VpnMark
           provider={tunnel.provider}
           width={vpnWordmark(tunnel.provider) ? TILE - 16 : MARK}
@@ -142,31 +145,10 @@ function TunnelRow({
           lit
           color={tile.ink}
         />
-      </View>
-      <View style={styles.main}>
-        <View style={styles.head}>
-          <Text style={[styles.name, { color: p.text }]} numberOfLines={1}>
-            {name}
-          </Text>
-          {status.badge ? <Badge label={t(status.word)} tone={status.badge} inRow /> : null}
-        </View>
-        {/* Kept mounted, since TalkBack announces a live region when its text changes. */}
-        <View accessibilityLiveRegion="polite">
-          <Text style={[styles.status, { color: line.failed ? p.failInk : p.textSub }]}>{line.said}</Text>
-        </View>
-        <View style={styles.jobs}>
-          <Text style={[styles.jobsLabel, { color: p.textMuted }]}>{t("vpn.jobs")}</Text>
-          <InfoBubble tip={t("vpn.jobsHint")} />
-          <Text style={[styles.jobsNames, { color: p.textSub }]} numberOfLines={1}>
-            {jobs.length > 0 ? jobs.join(", ") : t("vpn.jobsNone")}
-          </Text>
-        </View>
-        {direct ? (
-          <Text style={[styles.status, { color: p.textSub }]} numberOfLines={2}>
-            {direct}
-          </Text>
-        ) : null}
-        <View style={styles.actions}>
+      }
+      badges={status.badge ? <Badge label={t(status.word)} tone={status.badge} inRow /> : null}
+      actions={
+        <>
           <Button
             label={t("vpn.test")}
             labelKey="vpn.test"
@@ -183,27 +165,32 @@ function TunnelRow({
           <Button label={t("vpn.edit")} labelKey="vpn.edit" glyphOnly inWell wide={false} onPress={onEdit} />
           <Button label={t("vpn.wifi.title")} labelKey="vpn.wifi.title" glyphOnly inWell wide={false} onPress={onWifi} />
           <Button label={t("edit.remove")} labelKey="edit.remove" glyphOnly inWell wide={false} onPress={onRemove} />
-        </View>
+        </>
+      }
+    >
+      {/* Kept mounted, since TalkBack announces a live region when its text changes. */}
+      <View accessibilityLiveRegion="polite">
+        <Text style={[styles.status, { color: line.failed ? p.failInk : p.textSub }]}>{line.said}</Text>
       </View>
-    </View>
+      <View style={styles.jobs}>
+        <Text style={[styles.jobsLabel, { color: p.textMuted }]}>{t("vpn.jobs")}</Text>
+        <InfoBubble tip={t("vpn.jobsHint")} />
+        <Text style={[styles.jobsNames, { color: p.textSub }]} numberOfLines={1}>
+          {jobs.length > 0 ? jobs.join(", ") : t("vpn.jobsNone")}
+        </Text>
+      </View>
+      {direct ? (
+        <Text style={[styles.status, { color: p.textSub }]} numberOfLines={2}>
+          {direct}
+        </Text>
+      ) : null}
+    </ConnectionRow>
   );
 }
 
-/** GlimStone's tile and mark on a narrow row, 4.5rem and 2rem. */
-const TILE = 72;
-const MARK = 32;
-
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", overflow: "hidden" },
-  tile: { width: TILE, alignItems: "center", justifyContent: "center" },
-  main: { flex: 1, minWidth: 0, gap: space.xs, padding: space.md },
-  head: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.sm },
-  // The name keeps its width and the badge moves under it, as GlimStone's
-  // connection row does; only a name wider than the row is cut.
-  name: { flexGrow: 1, flexShrink: 0, maxWidth: "100%", fontSize: text.body, fontWeight: "500" },
   status: { fontSize: text.meta },
   jobs: { flexDirection: "row", alignItems: "center", gap: space.xs },
   jobsLabel: { fontSize: text.meta, flexShrink: 0 },
   jobsNames: { flex: 1, minWidth: 0, fontSize: text.meta },
-  actions: { flexDirection: "row", justifyContent: "flex-end", gap: space.sm, marginTop: space.xs },
 });
