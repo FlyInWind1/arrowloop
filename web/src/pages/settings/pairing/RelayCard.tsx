@@ -32,19 +32,10 @@ export function RelayCard({ group, relay, hueIndex, onRelay, onRefresh }: {
   // The route just picked, until the engine has stored it.
   const [picked, setPicked] = useState<RelayForm | null>(null)
   const form: RelayForm = picked ?? relayFormOf(relay)
-  const [address, setAddress] = useState(relay.relayUrl)
-  const [addressError, setAddressError] = useState<string | undefined>()
+  const save = (change: RelayChange) => api.saveRelay(change).then(onRelay)
+  const address = useTyped(relay.relayUrl, (relayUrl) => save({ relayUrl }))
+  const proxy = useTyped(relay.relayProxy ?? '', (relayProxy) => save({ relayProxy }))
   const [checking, setChecking] = useState(false)
-  const typing = useRef(false)
-  // Counts keystrokes, so only the save of the last one ends the typing.
-  const edits = useRef(0)
-  const timer = useRef<number | undefined>(undefined)
-
-  // The page reads the relay again whenever the group changes, which must not undo what is being typed.
-  useEffect(() => {
-    if (!typing.current) setAddress(relay.relayUrl)
-  }, [relay.relayUrl])
-  useEffect(() => () => window.clearTimeout(timer.current), [])
 
   const text = useMemo(() => relayText(t, relay.follows), [t, relay.follows])
 
@@ -69,23 +60,6 @@ export function RelayCard({ group, relay, hueIndex, onRelay, onRefresh }: {
       .finally(() => setPicked(null))
   }
 
-  function type(next: string) {
-    const edit = ++edits.current
-    typing.current = true
-    setAddress(next)
-    setAddressError(undefined)
-    window.clearTimeout(timer.current)
-    timer.current = window.setTimeout(() => {
-      api
-        .saveRelay({ relayUrl: next })
-        .then(onRelay)
-        .catch((e: unknown) => setAddressError(refusalText(t, e)))
-        .finally(() => {
-          if (edit === edits.current) typing.current = false
-        })
-    }, SETTLE_MS)
-  }
-
   function check() {
     setChecking(true)
     void onRefresh().finally(() => setChecking(false))
@@ -98,17 +72,56 @@ export function RelayCard({ group, relay, hueIndex, onRelay, onRefresh }: {
       mark={MARK}
       lang={lang}
       form={form}
-      address={address}
-      addressError={addressError}
+      address={address.value}
+      addressError={address.error}
+      proxy={proxy.value}
+      proxyError={proxy.error}
       connected={relay.connected}
       grouped={group.active}
       checking={checking}
       usage={relayUsageShown(relay)}
       canServe={relay.canServe}
       onPick={pick}
-      onAddress={type}
+      onAddress={address.type}
+      onProxy={proxy.type}
       onRefresh={check}
       hueIndex={hueIndex}
     />
   )
+}
+
+/**
+ * A text field that saves once typing pauses. The page reads the relay again
+ * whenever the group changes, which must not undo what is being typed.
+ */
+function useTyped(saved: string, store: (value: string) => Promise<unknown>) {
+  const { t } = useT()
+  const [value, setValue] = useState(saved)
+  const [error, setError] = useState<string | undefined>()
+  const typing = useRef(false)
+  // Counts keystrokes, so only the save of the last one ends the typing.
+  const edits = useRef(0)
+  const timer = useRef<number | undefined>(undefined)
+
+  useEffect(() => {
+    if (!typing.current) setValue(saved)
+  }, [saved])
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+
+  function type(next: string) {
+    const edit = ++edits.current
+    typing.current = true
+    setValue(next)
+    setError(undefined)
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => {
+      store(next)
+        .catch((e: unknown) => setError(refusalText(t, e)))
+        .finally(() => {
+          if (edit === edits.current) typing.current = false
+        })
+    }, SETTLE_MS)
+  }
+
+  return { value, error, type }
 }

@@ -160,6 +160,38 @@ describe('the relay card', () => {
     expect(setup.textContent).toContain(en['relay.setupOwnAddress'].replace('{field}', en['relay.address']))
   })
 
+  it('takes a SOCKS5 proxy for a self-hosted ParleyPort and saves it once typing stops', async () => {
+    saveRelay.mockResolvedValue({ ...relay, mode: 'own', relayProxy: 'socks5h://127.0.0.1:9050' })
+    vi.useFakeTimers()
+    card({ mode: 'own', relayUrl: 'wss://relay.example.org', relayProxy: 'socks5://10.0.0.2:1080' })
+    const box = screen.getByRole('textbox', { name: en['relay.proxy'] }) as HTMLInputElement
+    expect(box.value).toBe('socks5://10.0.0.2:1080')
+    expect(text()).toContain(en['relay.proxyHint'])
+
+    fireEvent.change(box, { target: { value: 'socks5h://127.0.0.1:9050' } })
+    expect(saveRelay).not.toHaveBeenCalled()
+    await act(async () => {
+      await vi.runOnlyPendingTimersAsync()
+    })
+    expect(saveRelay).toHaveBeenCalledWith({ relayProxy: 'socks5h://127.0.0.1:9050' })
+  })
+
+  it('shows why a proxy was refused under its field', async () => {
+    saveRelay.mockRejectedValue(new Error('"tor:9050" has to start with socks5:// or socks5h://'))
+    vi.useFakeTimers()
+    card({ mode: 'own', relayUrl: 'wss://relay.example.org' })
+    fireEvent.change(screen.getByRole('textbox', { name: en['relay.proxy'] }), { target: { value: 'tor:9050' } })
+    await act(async () => {
+      await vi.runOnlyPendingTimersAsync()
+    })
+    expect(text()).toContain('has to start with socks5://')
+  })
+
+  it('asks for no proxy on the project relay', () => {
+    card()
+    expect(screen.queryByRole('textbox', { name: en['relay.proxy'] })).toBeNull()
+  })
+
   it('says the address is missing while a self-hosted ParleyPort has none', () => {
     card({ mode: 'own', relayUrl: '', connected: false })
     expect(state()).toBe(en['relay.addressMissing'])

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Alert, StyleSheet, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { SettingsBack } from "../settingsNav";
-import { api, EngineError, type ConnectInfo, type RelayConfig, type RelayMode } from "../api";
+import { api, EngineError, type ConnectInfo, type RelayChange, type RelayConfig, type RelayMode } from "../api";
 import { QR } from "../donate";
 import { engine } from "../engine";
 import { Field, Refusal } from "../fields";
@@ -1165,21 +1165,18 @@ function RelayCard({
   const { t, lang } = useT();
   const { p, corners } = useTheme();
   const [mode, setMode] = useState<RelayMode>(relay.mode);
-  const [address, setAddress] = useState(relay.relayUrl);
   const [refusal, setRefusal] = useState<string | null>(null);
-  const typing = useRef(false);
-  // Counts keystrokes, so only the save of the last one ends the typing.
-  const edits = useRef(0);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const save = (change: RelayChange) =>
+    api.saveRelay(change).then(onRelay, (e: unknown) => {
+      setRefusal(refusalText(t, e));
+    });
+  const [address, type] = useTyped(relay.relayUrl, (relayUrl) => save({ relayUrl }), () => setRefusal(null));
+  const [proxy, typeProxy] = useTyped(relay.relayProxy ?? "", (relayProxy) => save({ relayProxy }), () => setRefusal(null));
   const words = useMemo(() => relayText(t, relay.follows), [t, relay.follows]);
   const usage = relayUsageShown(relay);
 
-  // The screen reads the relay again whenever the group changes, which must not undo what is being typed or picked.
-  useEffect(() => {
-    if (!typing.current) setAddress(relay.relayUrl);
-  }, [relay.relayUrl]);
+  // The screen reads the relay again whenever the group changes, which must not undo what is picked.
   useEffect(() => setMode(relay.mode), [relay.mode]);
-  useEffect(() => () => clearTimeout(timer.current), []);
 
   function pick(next: RelayMode) {
     if (next === mode) return;
@@ -1190,22 +1187,6 @@ function RelayCard({
       setMode(before);
       setRefusal(refusalText(t, e));
     });
-  }
-
-  function type(next: string) {
-    const edit = ++edits.current;
-    typing.current = true;
-    setAddress(next);
-    setRefusal(null);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
-      api
-        .saveRelay({ relayUrl: next })
-        .then(onRelay, (e: unknown) => setRefusal(refusalText(t, e)))
-        .finally(() => {
-          if (edit === edits.current) typing.current = false;
-        });
-    }, SETTLE_MS);
   }
 
   const state = relayState({ form: mode, connected: relay.connected, grouped: group.active, address }, words);
@@ -1235,6 +1216,9 @@ function RelayCard({
       ))}
       {usage ? <Body muted>{relayUsageLine(usage, words, lang)}</Body> : null}
       {mode === "own" ? <Field label={words.address} value={address} onChange={type} placeholder={words.addressExample} /> : null}
+      {mode === "own" ? (
+        <Field label={words.proxy} hint={words.proxyHint} value={proxy} onChange={typeProxy} placeholder={words.proxyExample} />
+      ) : null}
       {mode === "own" && relayPlaintext(address) ? (
         <View accessibilityRole="alert" style={[styles.note, { backgroundColor: softOn(p.warnInk), ...corners.control }]}>
           <Text style={[styles.noteText, { color: p.text }]}>{words.plaintextWarning}</Text>
@@ -1295,3 +1279,35 @@ const styles = StyleSheet.create({
   dot: { width: 7, height: 7, borderRadius: 4 },
   waitDot: { width: 6, height: 6, borderRadius: 3 },
 });
+
+/**
+ * A text field that saves once typing pauses. The screen reads the relay again
+ * whenever the group changes, which must not undo what is being typed.
+ */
+function useTyped(saved: string, store: (value: string) => Promise<unknown>, onType: () => void): [string, (next: string) => void] {
+  const [value, setValue] = useState(saved);
+  const typing = useRef(false);
+  // Counts keystrokes, so only the save of the last one ends the typing.
+  const edits = useRef(0);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  useEffect(() => {
+    if (!typing.current) setValue(saved);
+  }, [saved]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  function type(next: string) {
+    const edit = ++edits.current;
+    typing.current = true;
+    setValue(next);
+    onType();
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      void store(next).finally(() => {
+        if (edit === edits.current) typing.current = false;
+      });
+    }, SETTLE_MS);
+  }
+
+  return [value, type];
+}

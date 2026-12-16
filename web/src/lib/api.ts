@@ -873,11 +873,13 @@ export type ConnectInfo = {
 export type RelayMode = 'project' | 'own'
 
 /** A change to the relay setting: only what is given is stored. */
-export type RelayChange = { mode?: RelayMode; relayUrl?: string; serve?: boolean; serveUrl?: string }
+export type RelayChange = { mode?: RelayMode; relayUrl?: string; relayProxy?: string; serve?: boolean; serveUrl?: string }
 
 export type RelayConfig = {
   mode: RelayMode
   relayUrl: string
+  /** The SOCKS5 proxy an own relay is reached through, "" for none; the project relay ignores it. */
+  relayProxy?: string
   projectRelayUrl: string
   connected: boolean
   /** Whether this instance runs the relay of its group at /relay/connect on its own address. */

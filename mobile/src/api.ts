@@ -139,6 +139,8 @@ export type RelayMode = "project" | "own";
 export interface RelayConfig {
   mode: RelayMode;
   relayUrl: string;
+  /** The SOCKS5 proxy an own relay is reached through, "" for none. */
+  relayProxy?: string;
   projectRelayUrl: string;
   connected: boolean;
   /** Whether this engine runs the relay of its group, which a phone never does. */
@@ -149,6 +151,13 @@ export interface RelayConfig {
   follows?: string;
   /** What the relay carried for the group today, missing when it names no daily limit. */
   usage?: RelayUsage;
+}
+
+/** A change to the relay setting: only what is given is stored. */
+export interface RelayChange {
+  mode?: RelayMode;
+  relayUrl?: string;
+  relayProxy?: string;
 }
 
 /** The words and the text for the QR code beside them. */
@@ -874,7 +883,7 @@ export const api = {
   /** Leaves the fortress, and with it the pairing its phrase holds. */
   leaveFortress: () => call<FortressInfo>("/api/fortress", { method: "DELETE" }),
   relay: () => call<RelayConfig>("/api/relay/config"),
-  saveRelay: (change: { mode?: RelayMode; relayUrl?: string }) =>
+  saveRelay: (change: RelayChange) =>
     call<RelayConfig>("/api/relay/config", { method: "PUT", body: JSON.stringify(change) }),
   /** The other instances of the group with their jobs. */
   instances: () => call<OtherInstance[]>("/api/instances"),
