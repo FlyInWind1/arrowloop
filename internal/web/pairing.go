@@ -226,14 +226,15 @@ func (s *Server) openGroupLocked() {
 		return
 	}
 	g, err := group.Open(group.Config{
-		Domain:   pairing.Domain,
-		Secret:   st.Secret,
-		Identity: id,
-		Self:     s.self(st),
-		Relay:    mode,
-		RelayURL: relayURL,
-		LAN:      s.network(),
-		Store:    s.Pairing.GroupStore(),
+		Domain:     pairing.Domain,
+		Secret:     st.Secret,
+		Identity:   id,
+		Self:       s.self(st),
+		Relay:      mode,
+		RelayURL:   relayURL,
+		RelayProxy: relayProxyOf(st),
+		LAN:        s.network(),
+		Store:      s.Pairing.GroupStore(),
 		// Every ArrowLoop is an instance, its phone and desktop app included,
 		// so a device of another kind holds the phrase and nothing else.
 		Kinds:  []member.Kind{member.KindInstance},
@@ -273,6 +274,16 @@ func relayOf(st pairing.State) (group.RelayMode, string) {
 		return group.RelayOwn, strings.TrimSpace(st.RelayURL)
 	}
 	return group.RelayProject, ""
+}
+
+// relayProxyOf is the proxy st reaches its relay through. The kit takes one
+// for an own relay alone, so a proxy kept while the project relay is chosen
+// stays out of the group.
+func relayProxyOf(st pairing.State) string {
+	if st.Mode() != pairing.ModeOwn {
+		return ""
+	}
+	return strings.TrimSpace(st.RelayProxy)
 }
 
 // GroupChanged is the phase of an event on the stream that says the group
@@ -849,6 +860,7 @@ func (s *Server) passOn(g *group.Group, to []string, method, path string, body [
 type relayView struct {
 	Mode            string `json:"mode"`
 	RelayURL        string `json:"relayUrl"`
+	RelayProxy      string `json:"relayProxy"`
 	ProjectRelayURL string `json:"projectRelayUrl"`
 	Connected       bool   `json:"connected"`
 	// Serve is whether this instance runs the relay of its group, and
@@ -875,7 +887,7 @@ type relayUsage struct {
 func (s *Server) relayView() relayView {
 	st := s.Pairing.Get()
 	v := relayView{
-		Mode: st.Mode(), RelayURL: st.RelayURL, ProjectRelayURL: relay.DefaultURL, Connected: s.relayConnected(),
+		Mode: st.Mode(), RelayURL: st.RelayURL, RelayProxy: st.RelayProxy, ProjectRelayURL: relay.DefaultURL, Connected: s.relayConnected(),
 		Serve: st.RelayServe, ServeURL: st.RelayServeURL, CanServe: s.canServe(),
 	}
 	// Sockets admitted before the switch went off are dropped when the group
@@ -919,10 +931,11 @@ func (s *Server) readRelay(w http.ResponseWriter, _ *http.Request) {
 func (s *Server) writeRelay(w http.ResponseWriter, r *http.Request) {
 	// Pointers, so a save from one control does not carry the other back.
 	var req struct {
-		Mode     *string `json:"mode"`
-		RelayURL *string `json:"relayUrl"`
-		Serve    *bool   `json:"serve"`
-		ServeURL *string `json:"serveUrl"`
+		Mode       *string `json:"mode"`
+		RelayURL   *string `json:"relayUrl"`
+		RelayProxy *string `json:"relayProxy"`
+		Serve      *bool   `json:"serve"`
+		ServeURL   *string `json:"serveUrl"`
 	}
 	if !readBody(w, r, &req) {
 		return
@@ -943,12 +956,21 @@ func (s *Server) writeRelay(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
+	if req.RelayProxy != nil && strings.TrimSpace(*req.RelayProxy) != "" {
+		if err := checkRelayProxy(*req.RelayProxy); err != nil {
+			writeError(w, http.StatusBadRequest, err)
+			return
+		}
+	}
 	if err := s.Pairing.Update(func(st *pairing.State) error {
 		if req.Mode != nil {
 			st.RelayMode = *req.Mode
 		}
 		if req.RelayURL != nil {
 			st.RelayURL = strings.TrimSpace(*req.RelayURL)
+		}
+		if req.RelayProxy != nil {
+			st.RelayProxy = strings.TrimSpace(*req.RelayProxy)
 		}
 		if req.Serve != nil {
 			st.RelayServe = *req.Serve
@@ -976,6 +998,18 @@ func checkRelayURL(raw string) error {
 		return nil
 	}
 	return fmt.Errorf("%q has to start with https:// or wss://", raw)
+}
+
+// checkRelayProxy refuses a proxy the kit could not dial through.
+func checkRelayProxy(raw string) error {
+	u, err := url.Parse(strings.TrimSpace(raw))
+	if err != nil || (u.Scheme != "socks5" && u.Scheme != "socks5h") {
+		return fmt.Errorf("%q has to start with socks5:// or socks5h://", raw)
+	}
+	if u.Hostname() == "" || u.Port() == "" {
+		return fmt.Errorf("%q needs a host and a port", raw)
+	}
+	return nil
 }
 
 // relayTarget is the relay this instance dials, "" for an own relay without

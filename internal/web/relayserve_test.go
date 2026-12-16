@@ -25,6 +25,7 @@ type relayState struct {
 	CanServe     bool   `json:"canServe"`
 	ServeURL     string `json:"serveUrl"`
 	Follows      string `json:"follows"`
+	RelayProxy   string `json:"relayProxy"`
 }
 
 func (n *node) relay(t *testing.T) relayState {

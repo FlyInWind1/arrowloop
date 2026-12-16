@@ -56,6 +56,10 @@ type State struct {
 	RelayMode string
 	// RelayURL is the owner's own relay, used only in ModeOwn.
 	RelayURL string
+	// RelayProxy is the SOCKS5 proxy the own relay is reached through, as a
+	// socks5:// or socks5h:// address, "" for none. The project relay never
+	// goes through it.
+	RelayProxy string
 	// RelayServe is whether this instance runs a relay for its group at
 	// /relay/connect on its own address. It is kept apart from the mode: the
 	// instance that serves dials its own relay like any other member.
@@ -115,6 +119,7 @@ type onDisk struct {
 	Member       string    `json:"member,omitempty"`
 	RelayMode    string    `json:"relayMode,omitempty"`
 	RelayURL     string    `json:"relayUrl,omitempty"`
+	RelayProxy   string    `json:"relayProxy,omitempty"`
 	RelayServe   bool      `json:"relayServe,omitempty"`
 	ServeURL     string    `json:"relayServeUrl,omitempty"`
 	Name         string    `json:"name,omitempty"`
@@ -190,7 +195,7 @@ func (s *Store) read(body []byte) (outdated bool, err error) {
 		return false, fmt.Errorf("%s is damaged (%v); delete it to leave the group and pair again", s.path, err)
 	}
 	st := State{
-		RelayMode: d.RelayMode, RelayURL: d.RelayURL, RelayServe: d.RelayServe, RelayServeURL: d.ServeURL, Name: d.Name,
+		RelayMode: d.RelayMode, RelayURL: d.RelayURL, RelayProxy: d.RelayProxy, RelayServe: d.RelayServe, RelayServeURL: d.ServeURL, Name: d.Name,
 		JoinedAt: d.JoinedAt, MemberSeenAt: d.MemberSeenAt, Fortress: d.Fortress, FortressChanged: d.FortressChanged,
 		RemovedHere: d.RemovedHere,
 	}
@@ -407,7 +412,7 @@ func (g blobStore) Save(raw []byte) error {
 
 func (s *Store) write(st State, b blobs) error {
 	d := onDisk{
-		RelayMode: st.RelayMode, RelayURL: st.RelayURL, RelayServe: st.RelayServe, ServeURL: st.RelayServeURL, Name: st.Name,
+		RelayMode: st.RelayMode, RelayURL: st.RelayURL, RelayProxy: st.RelayProxy, RelayServe: st.RelayServe, ServeURL: st.RelayServeURL, Name: st.Name,
 		JoinedAt: st.JoinedAt, MemberSeenAt: st.MemberSeenAt, Fortress: st.Fortress, FortressChanged: st.FortressChanged,
 		RemovedHere: st.RemovedHere,
 	}

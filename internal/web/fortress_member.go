@@ -125,19 +125,20 @@ func (s *Server) fortressConfig(st pairing.State, id member.Identity, mode group
 		App: kitfortress.App{ID: string(pairing.Domain), Name: "ArrowLoop", Version: memberVersion(), Icon: appIcon},
 		// Unraid names its server to every container, and the apps of a
 		// fortress on one server find each other by it.
-		Host:     strings.TrimSpace(os.Getenv("HOST_HOSTNAME")),
-		Secret:   st.Secret,
-		Identity: id,
-		Self:     s.self(st),
-		Relay:    mode,
-		RelayURL: relayURL,
-		LAN:      network,
-		Status:   fortressSource{s},
-		Actions:  s.FortressActions(),
-		Uses:     []string{kitfortress.OpenAction},
-		UI:       s.fortressUI(),
-		Export:   s.FortressExport,
-		Import:   s.FortressImport,
+		Host:       strings.TrimSpace(os.Getenv("HOST_HOSTNAME")),
+		Secret:     st.Secret,
+		Identity:   id,
+		Self:       s.self(st),
+		Relay:      mode,
+		RelayURL:   relayURL,
+		RelayProxy: relayProxyOf(st),
+		LAN:        network,
+		Status:     fortressSource{s},
+		Actions:    s.FortressActions(),
+		Uses:       []string{kitfortress.OpenAction},
+		UI:         s.fortressUI(),
+		Export:     s.FortressExport,
+		Import:     s.FortressImport,
 	}
 }
 
@@ -232,7 +233,7 @@ func (k movedKeeper) Keep(secret []byte) error {
 func (s *Server) move(ctx context.Context, st pairing.State, id member.Identity, mode group.RelayMode, relayURL string) {
 	old, err := group.Open(group.Config{
 		Domain: pairing.Domain, Secret: st.MoveFrom, Identity: id, Self: s.self(st),
-		Relay: mode, RelayURL: relayURL, Store: s.Pairing.MoveStore(),
+		Relay: mode, RelayURL: relayURL, RelayProxy: relayProxyOf(st), Store: s.Pairing.MoveStore(),
 		Kinds: []member.Kind{member.KindInstance},
 	}, s.moversHandler())
 	if err != nil {

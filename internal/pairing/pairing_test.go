@@ -125,6 +125,27 @@ func TestServingTheRelaySurvivesARestart(t *testing.T) {
 	}
 }
 
+func TestTheRelayProxySurvivesARestart(t *testing.T) {
+	dir := t.TempDir()
+	s, err := Open(dir, key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Update(func(st *State) error {
+		st.RelayMode, st.RelayURL, st.RelayProxy = ModeOwn, "https://cellar.example.org", "socks5h://127.0.0.1:9050"
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	again, err := Open(dir, key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if st := again.Get(); st.RelayProxy != "socks5h://127.0.0.1:9050" {
+		t.Fatalf("after a restart the proxy = %q, want the one saved", st.RelayProxy)
+	}
+}
+
 func TestADamagedFileStopsTheStart(t *testing.T) {
 	dir := t.TempDir()
 	if err := os.WriteFile(filepath.Join(dir, FileName), []byte(`{"secret":`), 0o600); err != nil {
