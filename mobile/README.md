@@ -58,12 +58,16 @@ than loaded, and one stable signing key.
 
 ## Building it
 
-This needs a JDK 21, the one the published APK and F-Droid's rebuild of it
-are made with. JDK 17 builds too, but its APK differs from the published one.
-React Native's CMake step fails on JDK 25 over restricted-method warnings, so
-set `JAVA_HOME` to a JDK 21 for this build rather than relying on whichever
-Java is the default; the generated `build.gradle` stops early and names the
-Java Gradle found if it is newer than 21.
+This needs a JDK 17 to 21. React Native's CMake step fails on JDK 25 over
+restricted-method warnings, so set `JAVA_HOME` to such a JDK for this build
+rather than relying on whichever Java is the default; the generated
+`build.gradle` stops early and names the Java Gradle found if it is newer
+than 21.
+
+The APK on the release page is the one F-Droid rebuilds and checks, so it is
+built the way F-Droid's recipe builds it: `sh tools/build_like_fdroid.sh` after
+`npm ci` builds the Expo modules from source and has every module target
+Java 21, which takes a JDK 21. A build of your own can skip it.
 
 ```sh
 cd mobile
