@@ -1,10 +1,11 @@
+import { instanceKindOf, kindGlyphSvg } from "@glimstone/core/kindGlyph";
 import { relayChecks, relayHidden, relayPlaintext, relaySaid, relaySees, relayState, relayUsageLine, relayWayLines } from "@glimstone/core/relayCard";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Alert, Image, StyleSheet, Text, View } from "react-native";
-import Svg, { Path } from "react-native-svg";
+import Svg, { Path, SvgXml } from "react-native-svg";
 import { SettingsBack } from "../settingsNav";
-import { ConnectionRow } from "../connectionRow";
+import { ConnectionRow, MARK as MARK_SIZE } from "../connectionRow";
 import { api, EngineError, type ConnectInfo, type GroupMember, type RelayChange, type RelayConfig, type RelayMode } from "../api";
 import { QR } from "../donate";
 import { engine } from "../engine";
@@ -936,19 +937,25 @@ function GroupCard({ group, stage, onRefresh }: { group: ConnectInfo; stage: Pai
   );
   // The rings take the tile's ink, since the gold of the drawing would vanish on the default yellow accent.
   const logo = <Image source={LOGO} style={[styles.logo, { tintColor: accentContrast }]} accessibilityIgnoresInvertColors />;
-  const kindBadge = (deployment: string | undefined) => {
-    const word = kindName(t, deployment ?? "");
-    return word ? <Badge label={word} inRow /> : null;
+  // The tile shows where an instance runs, and the logo where it named no kind.
+  const markOf = (deployment: string | undefined) => {
+    const kind = instanceKindOf(deployment ?? "");
+    return kind ? <SvgXml xml={kindGlyphSvg(kind, MARK_SIZE)} width={MARK_SIZE} height={MARK_SIZE} color={accentContrast} /> : logo;
   };
-  const memberBadges = (m: GroupMember) => {
+  const routeBadge = (m: GroupMember) => {
     const route = m.approved && m.route ? ROUTE_BADGE[m.route] : null;
-    const kind = kindBadge(m.deployment);
-    if (!route) return kind;
+    return route ? <Badge label={t(route.key)} tone={route.tone} inRow /> : null;
+  };
+  // Being in the list already says an instance is paired, so the line under its
+  // name holds its kind and only what is amiss.
+  const stateLine = (deployment: string | undefined, amiss?: ReactNode) => {
+    const kind = kindName(t, deployment ?? "");
+    if (!kind && !amiss) return null;
     return (
-      <>
-        <Badge label={t(route.key)} tone={route.tone} inRow />
-        {kind}
-      </>
+      <View style={styles.line}>
+        {kind ? <Badge label={kind} /> : null}
+        {amiss}
+      </View>
     );
   };
   const badge = stage !== "unpaired" && stage !== "paired" ? STAGE_BADGE[stage] : null;
@@ -967,8 +974,7 @@ function GroupCard({ group, stage, onRefresh }: { group: ConnectInfo; stage: Pai
             <ConnectionRow
               key={m.id}
               name={shownName(m.name)}
-              mark={logo}
-              badges={kindBadge(group.members.find((other) => other.id === m.id)?.deployment)}
+              mark={markOf(group.members.find((other) => other.id === m.id)?.deployment)}
               actions={
                 <>
                   <Button
@@ -995,6 +1001,7 @@ function GroupCard({ group, stage, onRefresh }: { group: ConnectInfo; stage: Pai
                 </>
               }
             >
+              {stateLine(group.members.find((other) => other.id === m.id)?.deployment)}
               <Caption>{t("pairing.fingerprint", { fingerprint: m.fingerprint })}</Caption>
             </ConnectionRow>
           ))}
@@ -1004,38 +1011,31 @@ function GroupCard({ group, stage, onRefresh }: { group: ConnectInfo; stage: Pai
       {group.behind.length > 0 ? (
         <SubCard title={t("pairing.behindTitle")} hint={t("pairing.behindTip")}>
           {group.behind.map((m) => (
-            <ConnectionRow key={m.id} name={m.name || m.id} mark={logo} badges={kindBadge(m.deployment)} actions={remove(m.id, m.name)} />
+            <ConnectionRow key={m.id} name={m.name || m.id} mark={markOf(m.deployment)} actions={remove(m.id, m.name)}>
+              {stateLine(m.deployment)}
+            </ConnectionRow>
           ))}
         </SubCard>
       ) : null}
 
-      <ConnectionRow name={shownName(group.name)} mark={logo} badges={kindBadge(group.deployment)}>
-        <View style={styles.line}>
-          <Text style={[styles.mark, { color: p.textSub }]}>{t("pairing.thisInstance")}</Text>
-          {stage === "paired" ? <Approved label={t("pairing.paired")} /> : null}
-          {badge ? <Badge label={t(badge.key)} tone={badge.tone} /> : null}
-        </View>
+      <ConnectionRow name={shownName(group.name)} mark={markOf(group.deployment)} badges={<Badge label={t("pairing.thisInstance")} inRow />}>
+        {stateLine(group.deployment, badge ? <Badge label={t(badge.key)} tone={badge.tone} /> : null)}
       </ConnectionRow>
       {group.members.map((m) => {
         const note = memberNote(t, m);
         return (
-          <ConnectionRow key={m.id} name={m.name || m.id} mark={logo} badges={memberBadges(m)} actions={remove(m.id, m.name)}>
-            {m.approved ? (
-              <Approved label={t("pairing.approved")} />
-            ) : (
-              <View style={styles.line}>
-                <Badge label={t(m.reached ? "pairing.pendingTitle" : "pairing.notReached")} tone="warn" />
-              </View>
+          <ConnectionRow key={m.id} name={m.name || m.id} mark={markOf(m.deployment)} badges={routeBadge(m)} actions={remove(m.id, m.name)}>
+            {stateLine(
+              m.deployment,
+              m.approved ? null : <Badge label={t(m.reached ? "pairing.pendingTitle" : "pairing.notReached")} tone="warn" />,
             )}
             {note ? <Caption>{note}</Caption> : null}
           </ConnectionRow>
         );
       })}
       {group.away.map((m) => (
-        <ConnectionRow key={m.id} name={m.name || m.id} mark={logo} badges={kindBadge(m.deployment)} actions={remove(m.id, m.name)}>
-          <View style={styles.line}>
-            <Badge label={t("pairing.notReachable")} />
-          </View>
+        <ConnectionRow key={m.id} name={m.name || m.id} mark={markOf(m.deployment)} actions={remove(m.id, m.name)}>
+          {stateLine(m.deployment, <Badge label={t("pairing.notReachable")} />)}
           {m.lastSeen > 0 ? <Caption>{t("pairing.lastSeen", { time: seenAt(lang, m.lastSeen) })}</Caption> : null}
         </ConnectionRow>
       ))}
@@ -1043,17 +1043,6 @@ function GroupCard({ group, stage, onRefresh }: { group: ConnectInfo; stage: Pai
       {stage === "searching" || stage === "alone" || stage === "gone" ? <WaitRow text={t("pairing.searching")} /> : null}
       {refusal ? <Refusal text={refusal} /> : null}
     </Section>
-  );
-}
-
-/** Approved is a state and nothing to press, so it is a dot and a word. */
-function Approved({ label }: { label: string }) {
-  const { p } = useTheme();
-  return (
-    <View style={styles.line}>
-      <View style={[styles.dot, { backgroundColor: p.okSolid }]} />
-      <Caption>{label}</Caption>
-    </View>
   );
 }
 
@@ -1242,7 +1231,7 @@ function RelayCard({
     Alert.alert(words.seesTitle, `${words.seesLead}\n${list(relaySees(words))}\n\n${words.notSeesTitle}\n${list(relayHidden(words))}`);
 
   return (
-    <Section title={words.title} hue={6}>
+    <Section title={words.title} hue={6} action={<Badge label={state.word} tone={state.tone} />}>
       <Choice<RelayMode>
         hue={0}
         options={MODES.map((m) => ({
@@ -1253,9 +1242,6 @@ function RelayCard({
         value={mode}
         onChange={pick}
       />
-      <View style={[styles.line, styles.end]}>
-        <Badge label={state.word} tone={state.tone} />
-      </View>
       {said ? <Body>{said}</Body> : null}
       {relayWayLines(mode, words).map((line) => (
         <Body key={line}>{line}</Body>
@@ -1325,7 +1311,6 @@ const styles = StyleSheet.create({
   slotWord: { flex: 1, fontFamily: "monospace", fontSize: text.subline },
   qr: { alignItems: "center", paddingTop: space.sm },
   count: { fontSize: text.meta, alignSelf: "flex-end" },
-  dot: { width: 7, height: 7, borderRadius: 4 },
   waitDot: { width: 6, height: 6, borderRadius: 3 },
 });
 

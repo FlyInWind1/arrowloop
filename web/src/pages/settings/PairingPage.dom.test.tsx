@@ -48,7 +48,7 @@ vi.mock('../../lib/api', async (original) => ({
 import { SignInReauthWindow } from '@glimstone/react/SignInReauthWindow'
 
 import { ApiError } from '../../lib/api'
-import { en, useT } from '../../lib/i18n'
+import { de, en, useT } from '../../lib/i18n'
 import { reauthClient } from '../../lib/signIn'
 import { reauthText } from '../../lib/signInWords'
 import { PairingPage } from './PairingPage'
@@ -108,6 +108,16 @@ function instanceRow(name: string): HTMLElement {
   const row = screen.getByRole('group', { name })
   expect(row.getAttribute('data-glim')).toBe('ConnectionRow')
   return row
+}
+
+/** The badges at the end of a row's head, after the name. */
+function headBadges(row: HTMLElement): (string | null)[] {
+  return [...row.querySelectorAll('.glim-connection-head [data-glim="Badge"]')].map((b) => b.textContent)
+}
+
+/** The badges in the line under a row's name. */
+function stateBadges(row: HTMLElement): (string | null)[] {
+  return [...row.querySelectorAll('.glim-connection-about [data-glim="Badge"]')].map((b) => b.textContent)
 }
 
 const noFortress: FortressInfo = { joined: false, phrase: false, device: 'nas', defaultDevice: 'nas', passwordSet: true, members: [], permissions: [], removed: [], removedHere: false, phraseChanged: false }
@@ -226,13 +236,15 @@ describe('the Pairing tile', () => {
     const section = await screen.findByRole('region', { name: en['pairing.pendingTitle'] })
     const row = within(section).getByRole('group', { name: 'Laptop' })
     expect(row.getAttribute('data-glim')).toBe('ConnectionRow')
+    expect(headBadges(row)).toEqual([])
+    expect(stateBadges(row)).toEqual([en['instances.kind.desktop']])
     expect(row.querySelector('.glim-connection-about')!.textContent).toContain('Key 1a2b 3c4d 5e6f 7a8b')
     const actions = row.querySelector('.glim-connection-foot > .glim-connection-actions')!
     expect([...actions.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Refuse', 'Approve'])
     fireEvent.click(within(row).getByRole('button', { name: 'Approve' }))
     await waitFor(() => expect(approveMember).toHaveBeenCalledWith('b'.repeat(40)))
   })
-  it('puts after each approved instance name a badge of its own colour for its route, then one for its kind', async () => {
+  it('puts after each other instance name a badge of its own colour for its route and nothing else', async () => {
     connect.mockResolvedValue({
       ...outside,
       active: true,
@@ -249,19 +261,19 @@ describe('the Pairing tile', () => {
     const heads = ['Tower', 'Cabin', 'Pocket'].map((name) => {
       const head = instanceRow(name).querySelector('.glim-connection-head')!
       expect(head.firstElementChild!.textContent).toBe(name)
-      return [...head.querySelectorAll('.glim-connection-badges [data-glim="Badge"]')].map((b) => b.textContent)
+      return headBadges(instanceRow(name))
     })
-    expect(heads).toEqual([
-      [en['pairing.routeLan'], en['instances.kind.container']],
-      [en['pairing.routeYggdrasil'], en['instances.kind.desktop']],
-      [en['pairing.routeRelay'], en['instances.kind.phone']],
-    ])
+    expect(heads).toEqual([[en['pairing.routeLan']], [en['pairing.routeYggdrasil']], [en['pairing.routeRelay']]])
     const tones = ['routeLan', 'routeYggdrasil', 'routeRelay'].map(
       (key) => [...screen.getByText(en[`pairing.${key}` as 'pairing.routeLan']).classList].find((c) => /^glim-badge--(?!medium)/.test(c)),
     )
     expect(new Set(tones).size).toBe(3)
   })
-  it('draws every instance of the group as a connection row with the ArrowLoop logo on its tile, this one included', async () => {
+  it('names the route as the way the files go via', () => {
+    expect([en['pairing.routeYggdrasil'], en['pairing.routeRelay']]).toEqual(['Direct via Yggdrasil', 'Via the relay'])
+    expect([de['pairing.routeYggdrasil'], de['pairing.routeRelay']]).toEqual(['Direkt via Yggdrasil', 'Via Relay'])
+  })
+  it('draws every instance of the group as a connection row with the glyph of its kind on its tile and its kind first under the name', async () => {
     connect.mockResolvedValue({
       ...outside,
       active: true,
@@ -276,16 +288,32 @@ describe('the Pairing tile', () => {
     await screen.findByText('Tower')
     for (const [name, kind] of [['Desk', 'desktop'], ['Tower', 'container'], ['Attic', 'server']] as const) {
       const row = instanceRow(name)
-      expect(row.querySelector('.glim-connection-tile svg .al-logo-rings')).toBeTruthy()
-      expect(row.querySelector('.glim-connection-badges')!.textContent).toContain(en[`instances.kind.${kind}`])
+      expect(row.querySelector(`.glim-connection-tile [data-glim="KindGlyph"][data-kind="${kind}"] svg`)).toBeTruthy()
+      expect(row.querySelector('.glim-connection-tile .al-logo-rings')).toBeNull()
+      expect(stateBadges(row)[0]).toBe(en[`instances.kind.${kind}`])
     }
   })
-  it('says how each instance stands under its name and ends the row with its Remove, but not the row of this one', async () => {
+  it('keeps the ArrowLoop logo on the tile of an instance that named no kind', async () => {
     connect.mockResolvedValue({
       ...outside,
       active: true,
       joinedAgo: 30,
       name: 'Desk',
+      deployment: 'desktop',
+      members: [{ id: 'd'.repeat(40), name: 'Tower', deployment: '', approved: true, reached: true, route: 'lan' }],
+      pending: [],
+    })
+    render(<PairingPage />)
+    await screen.findByText('Tower')
+    expect(instanceRow('Tower').querySelector('.glim-connection-tile svg .al-logo-rings')).toBeTruthy()
+  })
+  it('marks this instance in the place of a route, and says nothing more of a paired one than its kind', async () => {
+    connect.mockResolvedValue({
+      ...outside,
+      active: true,
+      joinedAgo: 30,
+      name: 'Desk',
+      deployment: 'desktop',
       members: [{ id: 'd'.repeat(40), name: 'Tower', deployment: 'container', approved: true, reached: true, route: 'lan' }],
       pending: [],
     })
@@ -293,15 +321,42 @@ describe('the Pairing tile', () => {
     await screen.findByText('Tower')
 
     const here = instanceRow('Desk')
-    expect(here.querySelector('.glim-connection-about')!.textContent).toContain(en['pairing.thisInstance'])
-    expect(here.querySelector('.glim-connection-about')!.textContent).toContain(en['pairing.paired'])
+    expect(headBadges(here)).toEqual([en['pairing.thisInstance']])
+    expect(here.querySelector('.glim-connection-about')!.textContent).toBe(en['instances.kind.desktop'])
     expect(within(here).queryByRole('button')).toBeNull()
 
     const tower = instanceRow('Tower')
+    expect(tower.querySelector('.glim-connection-about')!.textContent).toBe(en['instances.kind.container'])
     const foot = tower.querySelector('.glim-connection-foot')!
-    expect(foot.firstElementChild!.textContent).toContain(en['pairing.approved'])
     expect(foot.lastElementChild!.classList.contains('glim-connection-actions')).toBe(true)
     expect(foot.lastElementChild!.lastElementChild!.textContent).toBe(en['pairing.remove'])
+  })
+  it('puts the stage of this instance after its kind while it is still alone', async () => {
+    connect.mockResolvedValue({ ...outside, active: true, joinedAgo: 600, name: 'Desk', deployment: 'desktop', members: [], pending: [] })
+    render(<PairingPage />)
+    await screen.findByText(en['pairing.stateAlone'])
+    const here = instanceRow('Desk')
+    expect(headBadges(here)).toEqual([en['pairing.thisInstance']])
+    expect(stateBadges(here)).toEqual([en['instances.kind.desktop'], en['pairing.stateAlone']])
+  })
+  it('gives a waiting, an unreached and an away instance its kind and then what is amiss, with no route', async () => {
+    connect.mockResolvedValue({
+      ...outside,
+      active: true,
+      joinedAgo: 30,
+      members: [
+        { id: 'b'.repeat(40), name: 'Laptop', deployment: 'desktop', approved: false, reached: true },
+        { id: 'c'.repeat(40), name: 'Pocket', deployment: 'phone', approved: false, reached: false },
+      ],
+      away: [{ id: 'a'.repeat(40), name: 'Attic', deployment: 'server', lastSeen: 1 }],
+      pending: [],
+    })
+    render(<PairingPage />)
+    await screen.findByText('Laptop')
+    expect(stateBadges(instanceRow('Laptop'))).toEqual([en['instances.kind.desktop'], en['pairing.pendingTitle']])
+    expect(stateBadges(instanceRow('Pocket'))).toEqual([en['instances.kind.phone'], en['pairing.notReached']])
+    expect(stateBadges(instanceRow('Attic'))).toEqual([en['instances.kind.server'], en['pairing.notReachable']])
+    for (const name of ['Laptop', 'Pocket', 'Attic']) expect(headBadges(instanceRow(name))).toEqual([])
   })
   it('says an instance the relay lists but no call came from is not reached yet, and points at the clocks', async () => {
     connect.mockResolvedValue({
@@ -327,8 +382,9 @@ describe('the Pairing tile', () => {
     removeMember.mockResolvedValue(undefined)
     render(<PairingPage />)
     const section = await screen.findByRole('region', { name: en['pairing.behindTitle'] })
-    expect(within(section).getByText('Old laptop')).toBeTruthy()
-    expect(within(section).getByText(en['instances.kind.desktop'])).toBeTruthy()
+    const row = within(section).getByRole('group', { name: 'Old laptop' })
+    expect(headBadges(row)).toEqual([])
+    expect(stateBadges(row)).toEqual([en['instances.kind.desktop']])
     fireEvent.click(within(section).getByRole('button', { name: en['pairing.remove'] }))
     fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: en['pairing.remove'] }))
     await waitFor(() => expect(removeMember).toHaveBeenCalledWith('c'.repeat(40)))
