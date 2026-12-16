@@ -2536,6 +2536,7 @@ const ar: Translations = {
   'pairing.createSub': 'تبدأ هذه النسخة المجموعة وتعرض عليك اثنتي عشرة كلمة.',
   'pairing.enter': 'إدخال عبارة',
   'pairing.enterSub': 'أدخل الكلمات الاثنتي عشرة من نسختك الأولى.',
+  'pairing.relayFromHere': 'بمجرد أن تنشئ عبارة أو تدخلها، تبدأ هذه النسخة بالتواصل مع المُرحِّل المضبوط أدناه.',
   'pairing.enterLabel': 'الكلمات الاثنتا عشرة من نسختك الأولى',
   'pairing.enterTip': 'تجدها هناك في {path}.',
   'pairing.enterPlaceholder': 'الصق الكلمات أو اكتبها، مفصولة بمسافات',

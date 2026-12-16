@@ -2536,6 +2536,7 @@ const sv: Translations = {
   'pairing.createSub': 'Den här instansen startar gruppen och visar dig tolv ord.',
   'pairing.enter': 'Ange fras',
   'pairing.enterSub': 'Ange de tolv orden från din första instans.',
+  'pairing.relayFromHere': 'Så fort du skapar eller anger en fras börjar den här instansen prata med reläet som är valt nedan.',
   'pairing.enterLabel': 'De tolv orden från din första instans',
   'pairing.enterTip': 'Där hittar du dem under {path}.',
   'pairing.enterPlaceholder': 'Klistra in eller skriv orden, åtskilda med mellanslag',

@@ -2536,6 +2536,7 @@ const hu: Translations = {
   'pairing.createSub': 'Ez a példány indítja el a csoportot, és megmutat neked tizenkét szót.',
   'pairing.enter': 'Jelmondat megadása',
   'pairing.enterSub': 'Add meg az első példányod tizenkét szavát.',
+  'pairing.relayFromHere': 'Amint létrehozol vagy megadsz egy jelmondatot, ez a példány kapcsolatba lép a lent beállított relayjel.',
   'pairing.enterLabel': 'Az első példányod tizenkét szava',
   'pairing.enterTip': 'Ott találod őket a {path} alatt.',
   'pairing.enterPlaceholder': 'Illeszd be vagy írd be a szavakat, szóközzel elválasztva',

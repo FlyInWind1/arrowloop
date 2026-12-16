@@ -2536,6 +2536,7 @@ const he: Translations = {
   'pairing.createSub': 'המופע הזה יוצר את הקבוצה ומציג לך שתים עשרה מילים.',
   'pairing.enter': 'הזנת ביטוי',
   'pairing.enterSub': 'הזן את שתים עשרה המילים מהמופע הראשון שלך.',
+  'pairing.relayFromHere': 'ברגע שתיצור או תזין ביטוי, המופע הזה מתחיל לדבר עם הממסר שמוגדר למטה.',
   'pairing.enterLabel': 'שתים עשרה המילים מהמופע הראשון שלך',
   'pairing.enterTip': 'תמצא אותן שם תחת {path}.',
   'pairing.enterPlaceholder': 'הדבק או הקלד את המילים, מופרדות ברווחים',

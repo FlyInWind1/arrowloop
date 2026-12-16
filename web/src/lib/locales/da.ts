@@ -2536,6 +2536,7 @@ const da: Translations = {
   'pairing.createSub': 'Denne instans starter gruppen og viser dig tolv ord.',
   'pairing.enter': 'Indtast sætning',
   'pairing.enterSub': 'Indtast de tolv ord fra din første instans.',
+  'pairing.relayFromHere': 'Når du laver eller indtaster en sætning, begynder denne instans at tale med videresenderen, der er valgt herunder.',
   'pairing.enterLabel': 'De tolv ord fra din første instans',
   'pairing.enterTip': 'Du finder dem der under {path}.',
   'pairing.enterPlaceholder': 'Indsæt eller skriv ordene, adskilt af mellemrum',

@@ -2536,6 +2536,7 @@ const no: Translations = {
   'pairing.createSub': 'Denne instansen starter gruppen og viser deg tolv ord.',
   'pairing.enter': 'Skriv inn frase',
   'pairing.enterSub': 'Skriv inn de tolv ordene fra den første instansen din.',
+  'pairing.relayFromHere': 'Så snart du lager eller skriver inn en frase, begynner denne instansen å snakke med relayet som er valgt nedenfor.',
   'pairing.enterLabel': 'De tolv ordene fra den første instansen din',
   'pairing.enterTip': 'Der finner du dem under {path}.',
   'pairing.enterPlaceholder': 'Lim inn eller skriv ordene, skilt med mellomrom',

@@ -2536,6 +2536,7 @@ const th: Translations = {
   'pairing.createSub': 'อินสแตนซ์นี้จะเริ่มกลุ่มและแสดงคำ 12 คำให้คุณ',
   'pairing.enter': 'ป้อนวลี',
   'pairing.enterSub': 'ป้อนคำ 12 คำจากอินสแตนซ์แรกของคุณ',
+  'pairing.relayFromHere': 'เมื่อคุณสร้างหรือป้อนวลี อินสแตนซ์นี้จะเริ่มติดต่อกับรีเลย์ที่ตั้งไว้ด้านล่าง',
   'pairing.enterLabel': 'คำ 12 คำจากอินสแตนซ์แรกของคุณ',
   'pairing.enterTip': 'คุณจะพบคำเหล่านี้ที่นั่นใน {path}',
   'pairing.enterPlaceholder': 'วางหรือพิมพ์คำ โดยคั่นด้วยช่องว่าง',

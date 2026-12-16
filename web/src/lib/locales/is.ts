@@ -2536,6 +2536,7 @@ const is: Translations = {
   'pairing.createSub': 'Þetta tilvik stofnar hópinn og sýnir þér tólf orð.',
   'pairing.enter': 'Slá inn setningu',
   'pairing.enterSub': 'Sláðu inn orðin tólf frá fyrsta tilvikinu þínu.',
+  'pairing.relayFromHere': 'Um leið og þú býrð til eða slærð inn setningu byrjar þetta tilvik að tala við relayið sem er stillt hér fyrir neðan.',
   'pairing.enterLabel': 'Orðin tólf frá fyrsta tilvikinu þínu',
   'pairing.enterTip': 'Þú finnur þau þar undir {path}.',
   'pairing.enterPlaceholder': 'Límdu inn eða skrifaðu orðin, aðskilin með bilum',

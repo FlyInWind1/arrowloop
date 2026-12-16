@@ -2536,6 +2536,7 @@ const sk: Translations = {
   'pairing.createSub': 'Táto inštancia založí skupinu a ukáže ti dvanásť slov.',
   'pairing.enter': 'Zadať frázu',
   'pairing.enterSub': 'Zadaj dvanásť slov zo svojej prvej inštancie.',
+  'pairing.relayFromHere': 'Hneď ako vytvoríš alebo zadáš frázu, táto inštancia začne komunikovať s relayom nastaveným nižšie.',
   'pairing.enterLabel': 'Dvanásť slov z tvojej prvej inštancie',
   'pairing.enterTip': 'Nájdeš ich tam v {path}.',
   'pairing.enterPlaceholder': 'Vlož alebo napíš slová oddelené medzerami',

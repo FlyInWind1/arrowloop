@@ -2536,6 +2536,7 @@ const et: Translations = {
   'pairing.createSub': 'See eksemplar loob grupi ja näitab sulle kaksteist sõna.',
   'pairing.enter': 'Sisesta fraas',
   'pairing.enterSub': 'Sisesta kaksteist sõna oma esimesest eksemplarist.',
+  'pairing.relayFromHere': 'Kui lood või sisestad fraasi, hakkab see eksemplar suhtlema allpool määratud edastajaga.',
   'pairing.enterLabel': 'Kaksteist sõna sinu esimesest eksemplarist',
   'pairing.enterTip': 'Leiad need sealt {path} alt.',
   'pairing.enterPlaceholder': 'Kleebi või kirjuta sõnad, tühikutega eraldatud',

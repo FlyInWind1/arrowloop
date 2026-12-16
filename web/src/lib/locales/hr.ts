@@ -2536,6 +2536,7 @@ const hr: Translations = {
   'pairing.createSub': 'Ova instanca pokreće skupinu i prikazuje ti dvanaest riječi.',
   'pairing.enter': 'Unesi frazu',
   'pairing.enterSub': 'Unesi dvanaest riječi sa svoje prve instance.',
+  'pairing.relayFromHere': 'Čim izradiš ili uneseš frazu, ova instanca počinje razgovarati s relejem postavljenim niže.',
   'pairing.enterLabel': 'Dvanaest riječi s tvoje prve instance',
   'pairing.enterTip': 'Ondje ih nalaziš pod {path}.',
   'pairing.enterPlaceholder': 'Zalijepi ili upiši riječi, odvojene razmacima',

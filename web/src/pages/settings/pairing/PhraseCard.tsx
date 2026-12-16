@@ -167,6 +167,7 @@ export function PhraseCard({
           />
           <Choice glyph={<PhraseGlyph kind="enter" size={22} />} title={t('pairing.enter')} sub={t('pairing.enterSub')} onClick={() => setShown('enter')} />
         </div>
+        <p className="text-meta text-stone-textMuted">{t('pairing.relayFromHere')}</p>
       </>
     )
   } else {

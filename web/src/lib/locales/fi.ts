@@ -2536,6 +2536,7 @@ const fi: Translations = {
   'pairing.createSub': 'Tämä instanssi aloittaa ryhmän ja näyttää sinulle kaksitoista sanaa.',
   'pairing.enter': 'Syötä lause',
   'pairing.enterSub': 'Syötä kaksitoista sanaa ensimmäiseltä instanssiltasi.',
+  'pairing.relayFromHere': 'Kun luot tai syötät lauseen, tämä instanssi alkaa keskustella alla asetetun releen kanssa.',
   'pairing.enterLabel': 'Kaksitoista sanaa ensimmäiseltä instanssiltasi',
   'pairing.enterTip': 'Löydät ne sieltä kohdasta {path}.',
   'pairing.enterPlaceholder': 'Liitä tai kirjoita sanat, välilyönnein erotettuna',

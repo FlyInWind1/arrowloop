@@ -2536,6 +2536,7 @@ const tr: Translations = {
   'pairing.createSub': 'Bu örnek grubu başlatır ve sana on iki kelime gösterir.',
   'pairing.enter': 'İfade gir',
   'pairing.enterSub': 'İlk örneğindeki on iki kelimeyi gir.',
+  'pairing.relayFromHere': 'Bir ifade oluşturduğun ya da girdiğin anda bu örnek aşağıda ayarlı röleyle konuşmaya başlar.',
   'pairing.enterLabel': 'İlk örneğindeki on iki kelime',
   'pairing.enterTip': 'Onları orada {path} altında bulursun.',
   'pairing.enterPlaceholder': 'Kelimeleri boşlukla ayırarak yapıştır ya da yaz',

@@ -2536,6 +2536,7 @@ const fa: Translations = {
   'pairing.createSub': 'این نمونه گروه را شروع می‌کند و دوازده کلمه به تو نشان می‌دهد.',
   'pairing.enter': 'وارد کردن عبارت',
   'pairing.enterSub': 'دوازده کلمهٔ نمونهٔ اولت را وارد کن.',
+  'pairing.relayFromHere': 'به‌محض اینکه عبارتی بسازی یا وارد کنی، این نمونه با رله‌ای که پایین تنظیم شده ارتباط می‌گیرد.',
   'pairing.enterLabel': 'دوازده کلمهٔ نمونهٔ اولت',
   'pairing.enterTip': 'آنجا در {path} پیدایشان می‌کنی.',
   'pairing.enterPlaceholder': 'کلمه‌ها را جای‌گذاری یا تایپ کن، با فاصله جدا شده',

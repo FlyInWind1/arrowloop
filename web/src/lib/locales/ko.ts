@@ -2536,6 +2536,7 @@ const ko: Translations = {
   'pairing.createSub': '이 인스턴스가 그룹을 시작하고 단어 12개를 보여 줍니다.',
   'pairing.enter': '문구 입력',
   'pairing.enterSub': '첫 번째 인스턴스의 단어 12개를 입력합니다.',
+  'pairing.relayFromHere': '문구를 만들거나 입력하면 이 인스턴스가 아래에 설정된 릴레이와 통신을 시작합니다.',
   'pairing.enterLabel': '첫 번째 인스턴스의 단어 12개',
   'pairing.enterTip': '그곳의 {path}에서 찾을 수 있습니다.',
   'pairing.enterPlaceholder': '단어를 공백으로 구분해 붙여넣거나 입력하세요',

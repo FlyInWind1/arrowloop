@@ -2536,6 +2536,7 @@ const es: Translations = {
   'pairing.createSub': 'Esta instancia inicia el grupo y te muestra doce palabras.',
   'pairing.enter': 'Introducir frase',
   'pairing.enterSub': 'Introduce las doce palabras de tu primera instancia.',
+  'pairing.relayFromHere': 'En cuanto crees o introduzcas una frase, esta instancia empieza a hablar con el repetidor configurado abajo.',
   'pairing.enterLabel': 'Las doce palabras de tu primera instancia',
   'pairing.enterTip': 'Las encontrarás allí en {path}.',
   'pairing.enterPlaceholder': 'Pega o escribe las palabras, separadas por espacios',

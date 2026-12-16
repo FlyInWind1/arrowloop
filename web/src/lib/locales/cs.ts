@@ -2536,6 +2536,7 @@ const cs: Translations = {
   'pairing.createSub': 'Tato instance založí skupinu a zobrazí ti dvanáct slov.',
   'pairing.enter': 'Zadat frázi',
   'pairing.enterSub': 'Zadej dvanáct slov ze své první instance.',
+  'pairing.relayFromHere': 'Jakmile vytvoříš nebo zadáš frázi, začne tahle instance komunikovat s přeposílačem nastaveným níže.',
   'pairing.enterLabel': 'Dvanáct slov z tvé první instance',
   'pairing.enterTip': 'Najdeš je tam pod {path}.',
   'pairing.enterPlaceholder': 'Vlož nebo napiš slova, oddělená mezerami',

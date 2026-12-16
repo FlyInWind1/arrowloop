@@ -2536,6 +2536,7 @@ const ca: Translations = {
   'pairing.createSub': 'Aquesta instància inicia el grup i et mostra dotze paraules.',
   'pairing.enter': 'Introdueix una frase',
   'pairing.enterSub': 'Introdueix les dotze paraules de la teva primera instància.',
+  'pairing.relayFromHere': 'Quan creïs o introdueixis una frase, aquesta instància comença a parlar amb el repetidor configurat a sota.',
   'pairing.enterLabel': 'Les dotze paraules de la teva primera instància',
   'pairing.enterTip': 'Les trobaràs allà a {path}.',
   'pairing.enterPlaceholder': 'Enganxa o escriu les paraules, separades per espais',

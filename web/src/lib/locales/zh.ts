@@ -2536,6 +2536,7 @@ const zh: Translations = {
   'pairing.createSub': '此实例创建组，并向你显示十二个单词。',
   'pairing.enter': '输入口令',
   'pairing.enterSub': '输入你第一个实例的十二个单词。',
+  'pairing.relayFromHere': '一旦你生成或输入口令，此实例就会开始与下方设置的中继通信。',
   'pairing.enterLabel': '你第一个实例的十二个单词',
   'pairing.enterTip': '你可以在那里的 {path} 中找到它们。',
   'pairing.enterPlaceholder': '粘贴或输入这些单词，用空格分隔',

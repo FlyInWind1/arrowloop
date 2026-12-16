@@ -2536,6 +2536,7 @@ const ro: Translations = {
   'pairing.createSub': 'Această instanță pornește grupul și îți arată douăsprezece cuvinte.',
   'pairing.enter': 'Introdu fraza',
   'pairing.enterSub': 'Introdu cele douăsprezece cuvinte de pe prima ta instanță.',
+  'pairing.relayFromHere': 'Imediat ce creezi sau introduci o frază, această instanță începe să comunice cu relay-ul setat mai jos.',
   'pairing.enterLabel': 'Cele douăsprezece cuvinte de pe prima ta instanță',
   'pairing.enterTip': 'Le găsești acolo în {path}.',
   'pairing.enterPlaceholder': 'Lipește sau tastează cuvintele, separate prin spații',

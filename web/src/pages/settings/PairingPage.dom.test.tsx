@@ -135,6 +135,18 @@ describe('the Pairing tile', () => {
     expect(screen.getByText('Now, on the other instance')).toBeTruthy()
   })
 
+  it('tells, until there is a phrase, that making one connects to the relay set below', async () => {
+    connect.mockResolvedValue(outside)
+    makePhrase.mockResolvedValue({ phrase: WORDS, code: WORDS, info: { ...outside, active: true } })
+    render(<PairingPage />)
+    const note = 'Once you make or enter a phrase, this instance starts talking to the relay set below.'
+    expect(await screen.findByText(note)).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: /make a phrase/i }))
+    await screen.findByRole('list', { name: 'The twelve words' })
+    expect(screen.queryByText(note)).toBeNull()
+  })
+
   it('names a mistyped word before anything is sent, and pairs with twelve good ones', async () => {
     connect.mockResolvedValue(outside)
     joinGroup.mockResolvedValue({ ...outside, active: true })

@@ -2536,6 +2536,7 @@ const lv: Translations = {
   'pairing.createSub': 'Šī instance sāk grupu un parāda tev divpadsmit vārdus.',
   'pairing.enter': 'Ievadīt frāzi',
   'pairing.enterSub': 'Ievadi divpadsmit vārdus no savas pirmās instances.',
+  'pairing.relayFromHere': 'Tiklīdz izveido vai ievadi frāzi, šī instance sāk sazināties ar zemāk iestatīto relay.',
   'pairing.enterLabel': 'Divpadsmit vārdi no tavas pirmās instances',
   'pairing.enterTip': 'Tur tos atradīsi sadaļā {path}.',
   'pairing.enterPlaceholder': 'Ielīmē vai ieraksti vārdus, atdalot tos ar atstarpēm',

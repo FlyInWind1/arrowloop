@@ -2536,6 +2536,7 @@ const eu: Translations = {
   'pairing.createSub': 'Instantzia honek taldea hasten du eta hamabi hitz erakusten dizkizu.',
   'pairing.enter': 'Sartu esaldia',
   'pairing.enterSub': 'Sartu zure lehen instantziako hamabi hitzak.',
+  'pairing.relayFromHere': 'Esaldi bat sortu edo sartu bezain laster, instantzia hau behean ezarritako bitartekariarekin hitz egiten hasten da.',
   'pairing.enterLabel': 'Zure lehen instantziako hamabi hitzak',
   'pairing.enterTip': 'Han aurkituko dituzu, {path} atalean.',
   'pairing.enterPlaceholder': 'Itsatsi edo idatzi hitzak, zuriunez bereizita',

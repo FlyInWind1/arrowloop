@@ -2536,6 +2536,7 @@ const uk: Translations = {
   'pairing.createSub': 'Цей екземпляр створює групу і показує тобі дванадцять слів.',
   'pairing.enter': 'Ввести фразу',
   'pairing.enterSub': 'Введи дванадцять слів з першого екземпляра.',
+  'pairing.relayFromHere': 'Щойно ти створиш або введеш фразу, цей екземпляр почне зв’язуватися з реле, заданим нижче.',
   'pairing.enterLabel': 'Дванадцять слів з першого екземпляра',
   'pairing.enterTip': 'Там вони в розділі {path}.',
   'pairing.enterPlaceholder': 'Встав або введи слова через пробіл',

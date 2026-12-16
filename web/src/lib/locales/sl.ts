@@ -2536,6 +2536,7 @@ const sl: Translations = {
   'pairing.createSub': 'Ta instanca ustanovi skupino in ti pokaže dvanajst besed.',
   'pairing.enter': 'Vnesi frazo',
   'pairing.enterSub': 'Vnesi dvanajst besed s svoje prve instance.',
+  'pairing.relayFromHere': 'Ko ustvariš ali vneseš frazo, začne ta instanca komunicirati z relayem, nastavljenim spodaj.',
   'pairing.enterLabel': 'Dvanajst besed s tvoje prve instance',
   'pairing.enterTip': 'Tam jih najdeš pod {path}.',
   'pairing.enterPlaceholder': 'Prilepi ali vtipkaj besede, ločene s presledki',

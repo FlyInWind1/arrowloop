@@ -2536,6 +2536,7 @@ const gl: Translations = {
   'pairing.createSub': 'Esta instancia inicia o grupo e amósache doce palabras.',
   'pairing.enter': 'Introducir frase',
   'pairing.enterSub': 'Introduce as doce palabras da túa primeira instancia.',
+  'pairing.relayFromHere': 'En canto crees ou introduzas unha frase, esta instancia comeza a falar co relé configurado abaixo.',
   'pairing.enterLabel': 'As doce palabras da túa primeira instancia',
   'pairing.enterTip': 'Atópaas alí en {path}.',
   'pairing.enterPlaceholder': 'Pega ou escribe as palabras, separadas por espazos',

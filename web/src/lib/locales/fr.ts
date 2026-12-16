@@ -2536,6 +2536,7 @@ const fr: Translations = {
   'pairing.createSub': 'Cette instance crée le groupe et vous montre douze mots.',
   'pairing.enter': 'Saisir une phrase',
   'pairing.enterSub': 'Saisissez les douze mots de votre première instance.',
+  'pairing.relayFromHere': 'Dès que vous créez ou saisissez une phrase, cette instance commence à échanger avec le relais défini plus bas.',
   'pairing.enterLabel': 'Les douze mots de votre première instance',
   'pairing.enterTip': 'Vous les trouvez là-bas sous {path}.',
   'pairing.enterPlaceholder': 'Collez ou saisissez les mots, séparés par des espaces',

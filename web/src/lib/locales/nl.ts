@@ -2536,6 +2536,7 @@ const nl: Translations = {
   'pairing.createSub': 'Deze instantie start de groep en toont je twaalf woorden.',
   'pairing.enter': 'Frase invoeren',
   'pairing.enterSub': 'Je voert de twaalf woorden van je eerste instantie in.',
+  'pairing.relayFromHere': 'Zodra je een frase maakt of invoert, gaat deze instantie praten met de relay die hieronder staat ingesteld.',
   'pairing.enterLabel': 'De twaalf woorden van je eerste instantie',
   'pairing.enterTip': 'Je vindt ze daar onder {path}.',
   'pairing.enterPlaceholder': 'Plak of typ de woorden, gescheiden door spaties',

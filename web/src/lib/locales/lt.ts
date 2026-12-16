@@ -2536,6 +2536,7 @@ const lt: Translations = {
   'pairing.createSub': 'Šis egzempliorius pradeda grupę ir parodo tau dvylika žodžių.',
   'pairing.enter': 'Įvesti frazę',
   'pairing.enterSub': 'Įvesk dvylika žodžių iš pirmojo egzemplioriaus.',
+  'pairing.relayFromHere': 'Kai tik sukursi arba įvesi frazę, šis egzempliorius pradės bendrauti su žemiau nustatytu relay.',
   'pairing.enterLabel': 'Dvylika žodžių iš pirmojo egzemplioriaus',
   'pairing.enterTip': 'Ten juos rasi skiltyje {path}.',
   'pairing.enterPlaceholder': 'Įklijuok arba įvesk žodžius, atskirtus tarpais',

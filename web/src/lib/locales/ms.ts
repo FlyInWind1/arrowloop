@@ -2536,6 +2536,7 @@ const ms: Translations = {
   'pairing.createSub': 'Instans ini memulakan kumpulan dan menunjukkan dua belas perkataan kepada anda.',
   'pairing.enter': 'Masukkan frasa',
   'pairing.enterSub': 'Masukkan dua belas perkataan daripada instans pertama anda.',
+  'pairing.relayFromHere': 'Sebaik sahaja anda membuat atau memasukkan frasa, instans ini mula berhubung dengan relay yang ditetapkan di bawah.',
   'pairing.enterLabel': 'Dua belas perkataan daripada instans pertama anda',
   'pairing.enterTip': 'Anda menemuinya di sana di bawah {path}.',
   'pairing.enterPlaceholder': 'Tampal atau taip perkataan, dipisahkan dengan ruang',

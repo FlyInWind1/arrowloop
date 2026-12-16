@@ -2536,6 +2536,7 @@ const id: Translations = {
   'pairing.createSub': 'Instance ini memulai grup dan menunjukkan dua belas kata kepada Anda.',
   'pairing.enter': 'Masukkan frasa',
   'pairing.enterSub': 'Masukkan dua belas kata dari instance pertama Anda.',
+  'pairing.relayFromHere': 'Begitu Anda membuat atau memasukkan frasa, instance ini mulai berkomunikasi dengan relay yang diatur di bawah.',
   'pairing.enterLabel': 'Dua belas kata dari instance pertama Anda',
   'pairing.enterTip': 'Anda menemukannya di sana di {path}.',
   'pairing.enterPlaceholder': 'Tempel atau ketik kata-katanya, dipisahkan dengan spasi',

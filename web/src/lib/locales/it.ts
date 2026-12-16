@@ -2536,6 +2536,7 @@ const it: Translations = {
   'pairing.createSub': 'Questa istanza avvia il gruppo e ti mostra dodici parole.',
   'pairing.enter': 'Inserisci frase',
   'pairing.enterSub': 'Inserisci le dodici parole della tua prima istanza.',
+  'pairing.relayFromHere': 'Appena crei o inserisci una frase, questa istanza inizia a comunicare con il relay impostato qui sotto.',
   'pairing.enterLabel': 'Le dodici parole della tua prima istanza',
   'pairing.enterTip': 'Le trovi lì sotto {path}.',
   'pairing.enterPlaceholder': 'Incolla o digita le parole, separate da spazi',

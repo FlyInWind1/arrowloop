@@ -2536,6 +2536,7 @@ const vi: Translations = {
   'pairing.createSub': 'Phiên bản này bắt đầu nhóm và cho bạn xem mười hai từ.',
   'pairing.enter': 'Nhập cụm từ',
   'pairing.enterSub': 'Nhập mười hai từ của phiên bản đầu tiên.',
+  'pairing.relayFromHere': 'Ngay khi bạn tạo hoặc nhập cụm từ, phiên bản này bắt đầu liên lạc với relay được đặt bên dưới.',
   'pairing.enterLabel': 'Mười hai từ của phiên bản đầu tiên',
   'pairing.enterTip': 'Bạn tìm thấy chúng ở đó trong {path}.',
   'pairing.enterPlaceholder': 'Dán hoặc gõ các từ, cách nhau bằng dấu cách',

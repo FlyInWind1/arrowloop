@@ -2536,6 +2536,7 @@ const ja: Translations = {
   'pairing.createSub': 'このインスタンスがグループを始め、12 個の単語を表示します。',
   'pairing.enter': 'フレーズを入力',
   'pairing.enterSub': '最初のインスタンスの 12 個の単語を入力します。',
+  'pairing.relayFromHere': 'フレーズを作成または入力すると、このインスタンスは下で設定したリレーとの通信を始めます。',
   'pairing.enterLabel': '最初のインスタンスの 12 個の単語',
   'pairing.enterTip': 'そちらの {path} にあります。',
   'pairing.enterPlaceholder': '単語をスペースで区切って貼り付けるか入力してください',

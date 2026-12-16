@@ -2536,6 +2536,7 @@ const pl: Translations = {
   'pairing.createSub': 'Ta instancja zakłada grupę i pokazuje ci dwanaście słów.',
   'pairing.enter': 'Wpisz frazę',
   'pairing.enterSub': 'Wpisz dwanaście słów z pierwszej instancji.',
+  'pairing.relayFromHere': 'Gdy tylko utworzysz lub wpiszesz frazę, ta instancja zacznie łączyć się z relayem ustawionym poniżej.',
   'pairing.enterLabel': 'Dwanaście słów z pierwszej instancji',
   'pairing.enterTip': 'Znajdziesz je tam w {path}.',
   'pairing.enterPlaceholder': 'Wklej lub wpisz słowa oddzielone spacjami',

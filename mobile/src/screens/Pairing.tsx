@@ -288,6 +288,7 @@ function PhraseCard({
       <>
         <Way glyph="IconAdd" title={t("pairing.create")} sub={t("pairing.createSub")} disabled={busy} onPress={() => void create()} />
         <Way glyph="IconPencil" title={t("pairing.enter")} sub={t("pairing.enterSub")} onPress={() => setEntering(true)} />
+        <Body>{t("pairing.relayFromHere")}</Body>
       </>
     );
   } else if (shown) {
