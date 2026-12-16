@@ -90,7 +90,7 @@ func Rename(id, label string) error {
 	}
 	was, _ := data.GetValue(id, LabelKey)
 	setLabel(data, id, label)
-	if err := data.Save(); err != nil {
+	if err := saveConfig(data); err != nil {
 		if was == "" {
 			data.DeleteKey(id, LabelKey)
 		} else {
