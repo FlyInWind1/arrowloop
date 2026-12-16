@@ -33,7 +33,11 @@ func rules(t *testing.T, name string) []string {
 	return lines
 }
 
-func TestTheRuleLetsTheAppTakeItsGroupsCallsAndGoesAway(t *testing.T) {
+// program copies the test binary to name in a folder of its own, since netsh
+// wants a program that exists, and gives the rules of the test a name of
+// their own.
+func program(t *testing.T, name string) string {
+	t.Helper()
 	if os.Getenv("ARROWLOOP_FIREWALL_TESTS") == "" {
 		t.Skip("set ARROWLOOP_FIREWALL_TESTS on an elevated Windows that may change its firewall")
 	}
@@ -52,11 +56,16 @@ func TestTheRuleLetsTheAppTakeItsGroupsCallsAndGoesAway(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	exe := filepath.Join(dir, executable)
+	exe := filepath.Join(dir, name)
 	if err := os.WriteFile(exe, body, 0o600); err != nil { //nolint:gosec // G703: a file in the test's own temp folder
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = closeFirewall() })
+	return exe
+}
+
+func TestTheRuleLetsTheAppTakeItsGroupsCallsAndGoesAway(t *testing.T) {
+	exe := program(t, executable)
 
 	for range 2 {
 		if err := openFirewall(exe); err != nil {
@@ -80,5 +89,39 @@ func TestTheRuleLetsTheAppTakeItsGroupsCallsAndGoesAway(t *testing.T) {
 	}
 	if err := closeFirewall(); err != nil {
 		t.Fatalf("closing with no rule left: %v", err)
+	}
+}
+
+// Windows adds block rules like these for the program when someone cancels
+// its prompt, and a block rule wins over any rule that allows.
+func TestAnInstallLiftsTheBlockOnTheAppAndNothingElse(t *testing.T) {
+	exe := program(t, executable)
+	other := program(t, "other.exe")
+	blocked := fmt.Sprintf("ArrowLoop test %d blocked", os.Getpid())
+	kept := fmt.Sprintf("ArrowLoop test %d kept", os.Getpid())
+	t.Cleanup(func() {
+		_ = netsh(fmt.Sprintf(`delete rule name="%s"`, blocked))
+		_ = netsh(fmt.Sprintf(`delete rule name="%s"`, kept))
+	})
+	for _, add := range []string{
+		fmt.Sprintf(`add rule name="%s" dir=in action=block program="%s" protocol=TCP`, blocked, exe),
+		fmt.Sprintf(`add rule name="%s" dir=in action=block program="%s" protocol=UDP`, blocked, exe),
+		fmt.Sprintf(`add rule name="%s" dir=out action=block program="%s"`, kept, exe),
+		fmt.Sprintf(`add rule name="%s" dir=in action=allow program="%s" profile=public`, kept, exe),
+		fmt.Sprintf(`add rule name="%s" dir=in action=block program="%s"`, kept, other),
+	} {
+		if err := netsh(add); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	if err := openFirewall(exe); err != nil {
+		t.Fatal(err)
+	}
+	if got := rules(t, blocked); len(got) != 0 {
+		t.Fatalf("after the install the app is still blocked by %q", got)
+	}
+	if got := rules(t, kept); len(got) != 3 {
+		t.Fatalf("after the install the other rules are %q, want all three", got)
 	}
 }
