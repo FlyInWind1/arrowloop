@@ -561,7 +561,7 @@ through others, is refused when the file is read, since that chain would never
 stop.
 
 On the phone a wake-up runs the whole chain before the phone goes back to
-sleep. In the job window the setting is **Then start**, under **Sync**.
+sleep. In the job window the setting is **Then start**, under **Timing**.
 
 ## Groups
 

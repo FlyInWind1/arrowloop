@@ -19,8 +19,8 @@ test("a typed tolerance is written as the engine spells it", () => {
   assert.equal(durationWritten(" 2s "), "2s");
 });
 
-test("a refused wait for a lost connection is said at its fields, in the sync part", () => {
+test("a refused wait for a lost connection is said at its fields, in the transfer part", () => {
   assert.equal(spotOf('job "Photos": reconnectTries 500: it has to be a number of tries from 1 to 100'), "reconnect");
   assert.equal(spotOf('job "Photos": reconnectPause "2h": it has to be from 5s to 1h0m0s'), "reconnect");
-  assert.equal(foldOf("reconnect"), "sync");
+  assert.equal(foldOf("reconnect"), "transfer");
 });

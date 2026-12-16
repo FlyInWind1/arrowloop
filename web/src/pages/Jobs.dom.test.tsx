@@ -1097,7 +1097,7 @@ describe('adding a job', () => {
       Promise.resolve({ newJob: { direction: 'both', mode: 'sync', schedule: '', quietPeriod: '5s', transfers: 4, brakePercent: 50, emptyDirs: false } }),
     )
     const window = await open()
-    for (const label of [en['edit.whatToSync'], en['edit.cardSync']]) {
+    for (const label of [en['edit.whatToSync'], en['edit.foldFiles'], en['edit.foldConflicts'], en['edit.foldTiming'], en['settings.transfer'], en['edit.foldState']]) {
       expect(within(window).getByRole('button', { name: label }).getAttribute('aria-expanded')).toBe('false')
     }
     expect(within(window).getByRole('tablist', { name: 'Schedule' })).toBeTruthy()

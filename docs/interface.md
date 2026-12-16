@@ -193,10 +193,15 @@ and the schedule. Its name fills in from the folder picked and can be changed
 next to the group and the colour the job shows in the list. Every other setting
 sits in sections that each open on their own, shut for a new job and open when
 a job is edited, and starts from the engine's own values. **What to sync**
-comes first, with empty folders, then what the job includes and what it leaves
-out. Then come **Sync**, **Connection** where the job has one, and on the phone
-**Safety brakes** and, once a job has learned it, its **Usual run**. Each job
-keeps all of its values, so changing one job never changes another.
+comes first, with a box for what the job includes and one for what it leaves
+out, each holding its shared lists and the job's own patterns. Then come
+**Files and folders** (empty folders, links, permissions, letter case and the
+timestamp tolerance), **Conflicts and deleting** (the mode, the conflict rule
+and the trash), **Timing** (the quiet period, the program start and the next
+job), **Transfer**, **What the job remembers** with its state file,
+**Connection** where the job has one, and on the phone **Safety brakes** and,
+once a job has learned it, its **Usual run**. Each job keeps all of its
+values, so changing one job never changes another.
 
 It writes the same configuration file a person can still open in an editor,
 and it validates through the same function that guards it there. A refused edit

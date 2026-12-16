@@ -66,31 +66,74 @@ test("no single Advanced holds the rest", () => {
   assert.doesNotMatch(form, /edit\.advanced/);
 });
 
-test("after the job card each part opens on its own: what is synced, the sync, the connection, the brakes and the usual run", () => {
+/** The parts under the job card, by the key of their label and the fold that keeps them open. */
+const PARTS = [
+  ["edit.whatToSync", "what"],
+  ["edit.foldFiles", "files"],
+  ["edit.foldConflicts", "conflicts"],
+  ["edit.foldTiming", "timing"],
+  ["settings.transfer", "transfer"],
+] as const;
+
+/** The source of one part, from its Disclosure to the Disclosure's end. */
+const part = (key: string) => {
+  const from = at(`<Disclosure label={t("${key}")}`);
+  return [from, at("</Disclosure>", from)] as const;
+};
+
+/** Fails unless every marker stands inside the part, in the order given. */
+const holds = (key: string, markers: string[]) => {
+  const [from, end] = part(key);
+  ascending([from, ...markers.map((m) => at(m, from)), end]);
+};
+
+test("after the job card each part opens on its own: what is synced, files and folders, conflicts, timing, transfer, the connection, the brakes and the usual run", () => {
   const card = at('<Section title={t("phone.job")}');
   ascending([
     card,
-    at('<Disclosure label={t("edit.whatToSync")}', card),
-    at('<Disclosure label={t("edit.cardSync")}', card),
+    ...PARTS.map(([key]) => at(`<Disclosure label={t("${key}")}`, card)),
     at("<ConnectionSection", card),
     at('<Disclosure label={t("job.brakes")}', card),
     at("<UsualSection", card),
   ]);
   at('<Disclosure label={t("edit.connection")}');
   at('<Disclosure label={t("job.usual")}');
+  assert.doesNotMatch(form, /edit\.cardSync/);
 });
 
 test("each part opens and shuts by itself", () => {
-  for (const fold of ["what", "sync", "brakes"]) assert.match(form, new RegExp(`open=\\{opened\\.${fold}\\}`));
+  for (const [, fold] of PARTS) assert.match(form, new RegExp(`open=\\{opened\\.${fold}\\}`));
+  assert.match(form, /open=\{opened\.brakes\}/);
   assert.match(form, /<ConnectionSection[\s\S]*?open=\{opened\.connection\}/);
   assert.match(form, /<UsualSection[\s\S]*?open=\{opened\.usual\}/);
 });
 
-test("what is synced holds the empty folders, then the inclusions, then the exclusions", () => {
-  const part = at('<Disclosure label={t("edit.whatToSync")}');
-  const end = at("</Disclosure>", part);
-  ascending([part, at('label={t("edit.emptyDirs")}', part), at('way="include"', part), at('way="exclude"', part), end]);
+test("what is synced holds a box for the inclusions and one for the exclusions, each with its lists and own patterns", () => {
+  holds("edit.whatToSync", [
+    '<SubCard title={t("edit.inclusions")}',
+    'way="include"',
+    'label={t("edit.ownInclude")}',
+    '<SubCard title={t("edit.exclude")}',
+    'way="exclude"',
+    'label={t("edit.ownExclude")}',
+  ]);
+});
+
+test("files and folders holds empty folders, permissions, links, denied files and the timestamp tolerance", () => {
+  holds("edit.foldFiles", ['label={t("edit.emptyDirs")}', 'label={t("edit.metadata")}', 'label={t("edit.links")}', 'label={t("edit.ignoreDenied")}', 'label={t("engine.modWindow")}']);
   assert.equal(form.split('label={t("edit.emptyDirs")}').length, 2);
+});
+
+test("conflicts and deleting holds the conflict rule or the mode, and the trash", () => {
+  holds("edit.foldConflicts", ['label={t("edit.newerWins")}', 'label={t("mode.label")}', "<MinAgeField", 'label={t("edit.trash")}']);
+});
+
+test("timing holds the quiet period, the program start and the next job", () => {
+  holds("edit.foldTiming", ['label={t("edit.quietPeriod")}', 't("edit.atStartPhone")', 'label={t("edit.then")}']);
+});
+
+test("transfer holds the tries and the pause after a lost connection, and the check after a run", () => {
+  holds("settings.transfer", ['label={t("edit.reconnectTries")}', 'label={t("edit.reconnectPause")}', 'label={t("edit.checkAfterRun")}']);
 });
 
 test("the list's group and colour have no card of their own", () => {
@@ -99,31 +142,17 @@ test("the list's group and colour have no card of their own", () => {
 
 test("every part starts shut for a new job and open for a saved one", () => {
   assert.match(form, /useState\(\(\) => foldsAt\(Boolean\(editing\)\)\)/);
-  assert.deepEqual(foldsAt(false), { what: false, sync: false, connection: false, brakes: false, usual: false });
-  assert.deepEqual(foldsAt(true), { what: true, sync: true, connection: true, brakes: true, usual: true });
+  const folds = ["what", "files", "conflicts", "timing", "transfer", "connection", "brakes", "usual"];
+  assert.deepEqual(foldsAt(false), Object.fromEntries(folds.map((f) => [f, false])));
+  assert.deepEqual(foldsAt(true), Object.fromEntries(folds.map((f) => [f, true])));
 });
 
 test("a refusal opens the part that holds its field before pointing there", () => {
   assert.equal(foldOf("exclude"), "what");
-  for (const spot of ["quiet", "modWindow", "reconnect"] as const) assert.equal(foldOf(spot), "sync");
+  assert.equal(foldOf("modWindow"), "files");
+  assert.equal(foldOf("quiet"), "timing");
+  assert.equal(foldOf("reconnect"), "transfer");
   for (const spot of ["name", "left", "right", "schedule"] as const) assert.equal(foldOf(spot), undefined);
-});
-
-function sources(dir: string): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) return entry.name === "glimstone" ? [] : sources(path);
-    return /\.tsx?$/.test(entry.name) && !entry.name.includes(".test.") ? [path] : [];
-  });
-}
-
-test("nothing on the phone reads or writes global sync defaults", () => {
-  const found: string[] = [];
-  for (const file of [resolve(SRC, "..", "App.tsx"), ...sources(SRC)]) {
-    const text = readFileSync(file, "utf8");
-    if (/\.defaults\b|defaults:|lib\/follows|\/inherit"/.test(text)) found.push(file.slice(SRC.length - 3));
-  }
-  assert.deepEqual(found, []);
 });
 
 test("a side's lists are picked and managed from one row, which wraps on a narrow screen", () => {

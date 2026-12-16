@@ -19,8 +19,15 @@ const before = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Nod
 
 const card = (title: string) => document.querySelector(`[data-glim="SubCard"][data-glim-title="${title}"]`) as HTMLElement | null
 
-/** The sections under the job card that open on their own, by their labels. */
-const FOLDS = [en['edit.whatToSync'], en['edit.cardSync']]
+/** The sections under the job card that open on their own, by their labels, in their order. */
+const FOLDS = [
+  en['edit.whatToSync'],
+  en['edit.foldFiles'],
+  en['edit.foldConflicts'],
+  en['edit.foldTiming'],
+  en['settings.transfer'],
+  en['edit.foldState'],
+]
 
 /** The body a fold opens, found through the button that opens it. */
 const fold = (label: string) => {
@@ -59,11 +66,12 @@ describe('the job part of the window', () => {
 })
 
 describe('the sections under the job card', () => {
-  it('stand in their own folds instead of one "Advanced": what to sync first, then sync', () => {
+  it('stand in their own folds instead of one "Advanced", in the order of what they hold', () => {
     form()
     expect(screen.queryByRole('button', { name: en['edit.advanced'] })).toBeNull()
+    expect(screen.queryByRole('button', { name: en['edit.cardSync'] })).toBeNull()
     const folds = FOLDS.map((label) => screen.getByRole('button', { name: label }))
-    expect(before(folds[0]!, folds[1]!)).toBe(true)
+    for (let i = 1; i < folds.length; i++) expect(before(folds[i - 1]!, folds[i]!)).toBe(true)
   })
 
   it('are all shut for a new job and all open for a saved one', () => {
@@ -76,34 +84,47 @@ describe('the sections under the job card', () => {
 
   it('open one at a time, leaving the others as they are', async () => {
     render(<JobForm job={photos} remotes={[]} added patch={vi.fn()} />)
-    fireEvent.click(screen.getByRole('button', { name: en['edit.cardSync'] }))
-    await waitFor(() => expect(screen.getByRole('button', { name: en['edit.cardSync'] }).getAttribute('aria-expanded')).toBe('true'))
-    expect(screen.getByRole('button', { name: en['edit.whatToSync'] }).getAttribute('aria-expanded')).toBe('false')
+    fireEvent.click(screen.getByRole('button', { name: en['edit.foldTiming'] }))
+    await waitFor(() => expect(screen.getByRole('button', { name: en['edit.foldTiming'] }).getAttribute('aria-expanded')).toBe('true'))
+    for (const label of FOLDS.filter((l) => l !== en['edit.foldTiming'])) {
+      expect(screen.getByRole('button', { name: label }).getAttribute('aria-expanded')).toBe('false')
+    }
   })
 
-  it('start with what is synced: empty folders, then the inclusions, then the exclusions', () => {
+  it('show what is synced as a box for the inclusions and one for the exclusions, each with its lists and its own patterns', () => {
     form()
     const what = fold(en['edit.whatToSync'])
-    const empty = within(what).getByRole('switch', { name: en['edit.emptyDirs'] })
-    const include = within(what).getByText(en['edit.ownInclude'])
-    const exclude = within(what).getByText(en['edit.ownExclude'])
-    expect(before(empty, include)).toBe(true)
-    expect(before(include, exclude)).toBe(true)
+    const titles = Array.from(what.querySelectorAll('[data-glim="SubCard"]'), (c) => c.getAttribute('data-glim-title'))
+    expect(titles).toEqual([en['edit.inclusions'], en['edit.exclude']])
+    const inclusions = what.querySelector(`[data-glim-title="${en['edit.inclusions']}"]`) as HTMLElement
+    const exclusions = what.querySelector(`[data-glim-title="${en['edit.exclude']}"]`) as HTMLElement
+    expect(within(inclusions).getByText(en['edit.ownInclude'])).toBeTruthy()
+    expect(within(exclusions).getByText(en['edit.ownExclude'])).toBeTruthy()
+    expect(within(inclusions).queryByText(en['edit.ownExclude'])).toBeNull()
   })
 
-  it('keep when, how fast and how a job syncs together under sync', () => {
+  it.each([
+    ['edit.foldFiles', ['edit.emptyDirs', 'edit.links', 'edit.metadata', 'edit.ignoreDenied', 'engine.foldCase', 'engine.modWindow']],
+    ['edit.foldConflicts', ['edit.newerWins', 'edit.trash']],
+    ['edit.foldTiming', ['edit.quietPeriod', 'edit.runAtStart', 'edit.then']],
+    ['settings.transfer', ['engine.transfers', 'edit.reconnectTries', 'edit.reconnectPause', 'edit.checkAfterRun']],
+    ['edit.foldState', ['edit.state']],
+  ] as const)('keep together under %s what belongs there', (label, fields) => {
     form()
-    const sync = fold(en['edit.cardSync'])
-    for (const field of [en['edit.quietPeriod'], en['engine.modWindow'], en['edit.reconnectTries']]) {
-      expect(within(sync).getAllByText(field).length).toBeGreaterThan(0)
-    }
-    const titles = Array.from(sync.querySelectorAll('[data-glim="SubCard"]'), (c) => c.getAttribute('data-glim-title'))
-    expect(titles).toEqual([en['edit.schedule'], en['settings.transfer'], en['edit.matching']])
+    const part = fold(en[label])
+    for (const field of fields) expect(within(part).getAllByText(en[field]).length).toBeGreaterThan(0)
   })
 
-  it('carry empty folders in "What to sync" alone', () => {
+  it('ask a job with a source for its mode and how old a file must be, under conflicts and deleting', () => {
+    render(<JobForm job={{ ...photos, direction: 'leftToRight' }} remotes={[]} added={false} patch={vi.fn()} />)
+    const part = fold(en['edit.foldConflicts'])
+    expect(within(part).getAllByText(en['mode.label']).length).toBeGreaterThan(0)
+    expect(within(part).getAllByText(en['edit.minAge']).length).toBeGreaterThan(0)
+  })
+
+  it('carry empty folders in "Files and folders" alone', () => {
     form()
     expect(screen.getAllByRole('switch', { name: en['edit.emptyDirs'] })).toHaveLength(1)
-    expect(within(fold(en['edit.cardSync'])).queryByRole('switch', { name: en['edit.emptyDirs'] })).toBeNull()
+    expect(within(fold(en['edit.foldFiles'])).getByRole('switch', { name: en['edit.emptyDirs'] })).toBeTruthy()
   })
 })

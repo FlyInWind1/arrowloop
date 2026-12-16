@@ -410,7 +410,7 @@ describe('a job page', () => {
     const editor = await screen.findByRole('dialog')
     expect(within(editor).queryByRole('switch', { name: 'Use global settings' })).toBeNull()
     expect(within(editor).queryByText('global')).toBeNull()
-    for (const label of [en['edit.whatToSync'], en['edit.cardSync']]) {
+    for (const label of [en['edit.whatToSync'], en['edit.foldFiles'], en['edit.foldConflicts'], en['edit.foldTiming'], en['settings.transfer'], en['edit.foldState']]) {
       expect(within(editor).getByRole('button', { name: label }).getAttribute('aria-expanded')).toBe('true')
     }
     expect(within(editor).getByRole('switch', { name: 'Keep a trash on each side' })).toBeTruthy()

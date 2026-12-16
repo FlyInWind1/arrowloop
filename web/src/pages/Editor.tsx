@@ -472,211 +472,213 @@ export function JobForm({
       </div>
 
       <div data-new="job-advanced" className="flex flex-col gap-2">
-        <Collapsible label={t('edit.whatToSync')} defaultOpen={!added}>
-          <div className="flex flex-col gap-4 pt-2">
-            <SettingRow label={t('edit.emptyDirs')}>
-              <Toggle checked={!!job.emptyDirs} onChange={(v) => patch({ emptyDirs: v })} label={t('edit.emptyDirs')} hideLabel />
-            </SettingRow>
-            <Field label={t('edit.inclusions')} hint={t('edit.includeSetsHint')} plain>
+        <Fold label={t('edit.whatToSync')} shut={added}>
+          <SubCard title={t('edit.inclusions')}>
+            <Field label={t('engine.sets')} hint={t('edit.includeSetsHint')} plain>
               <SharedListField label={t('edit.inclusions')} job={job} way="include" lists={lists} onLists={setLists} onChange={patch} />
               {takesNothing(job, emptySets) && <p className="text-subline text-statusWarn">{t('edit.includesNothing')}</p>}
             </Field>
             <Field label={t('edit.ownInclude')} hint={t('edit.includeHint')}>
               <Lines value={job.include ?? []} onChange={(v) => patch({ include: v })} placeholder={'*.tar.gz\nsrc/**'} />
             </Field>
-            <Field label={t('edit.exclude')} hint={t('edit.excludeSetsHint')} plain>
+          </SubCard>
+          <SubCard title={t('edit.exclude')}>
+            <Field label={t('engine.sets')} hint={t('edit.excludeSetsHint')} plain>
               <SharedListField label={t('edit.exclude')} job={job} way="exclude" lists={lists} onLists={setLists} onChange={patch} />
             </Field>
             <Field label={t('edit.ownExclude')} hint={t('edit.excludeHint')}>
               <Lines value={job.exclude ?? []} onChange={(v) => patch({ exclude: v })} placeholder={'*.tmp\n**/node_modules/**'} />
             </Field>
+          </SubCard>
+        </Fold>
+
+        <Fold label={t('edit.foldFiles')} shut={added}>
+          <SettingRow label={t('edit.emptyDirs')}>
+            <Toggle checked={!!job.emptyDirs} onChange={(v) => patch({ emptyDirs: v })} label={t('edit.emptyDirs')} hideLabel />
+          </SettingRow>
+          <div data-new="keep-links">
+            <SettingRow label={t('edit.links')} hint={t('edit.linksHint')}>
+              <Toggle checked={!!job.links} onChange={(v) => patch({ links: v })} label={t('edit.links')} hideLabel />
+            </SettingRow>
           </div>
-        </Collapsible>
-        <Collapsible label={t('edit.cardSync')} defaultOpen={!added}>
-          <div className="flex flex-col gap-4 pt-2">
-            <Staggered>
-              <SubCard title={t('edit.schedule')}>
-                {/* Zero is written as 0s, since an empty quiet period would take
-                    the engine's own five seconds. */}
-                <SettingRow label={t('edit.quietPeriod')} hint={t('edit.quietHint')}>
-                  <QuietPeriod value={job.quietPeriod ?? ''} onChange={(v) => patch({ quietPeriod: v || '0s' })} />
-                </SettingRow>
-                <SettingRow label={t('edit.runAtStart')}>
-                  <span data-new="at-start-due" className="flex max-w-full">
-                    <Selector<AtStartChoice>
-                      scale="small"
-                      low
-                      hug
-                      label={t('edit.runAtStart')}
-                      hueOffset={HUE_OFFSET.atStart}
-                      value={atStartOf(job.runAtStart)}
-                      onChange={(v) => patch({ runAtStart: runAtStartFor(v) })}
-                      options={AT_START.map((c) => ({ value: c, label: t(`atStart.${c}`), hint: t(`atStart.${c}Hint`) }))}
-                    />
-                  </span>
-                </SettingRow>
-                <div data-new="job-chain">
-                  <SettingRow label={t('edit.then')} hint={t('edit.thenHint')}>
-                    <span className="grid w-72 max-w-full">
-                      <Choice
-                        value={job.then ?? ''}
-                        onChange={(v) => patch({ then: v || undefined })}
-                        label={t('edit.then')}
-                        options={[
-                          { value: '', label: t('edit.thenNone') },
-                          ...others.filter((o) => o.name).map((o) => ({ value: o.id ?? o.name!, label: o.name! })),
-                        ]}
-                      />
-                    </span>
-                  </SettingRow>
-                </div>
-              </SubCard>
-
-              <SubCard title={t('settings.transfer')}>
-                <SettingRow label={t('engine.transfers')} hint={t('engine.transfersHint')}>
-                  <NumberField value={job.transfers ?? 4} min={1} max={64} label={t('engine.transfers')} onChange={(v) => patch({ transfers: v })} />
-                </SettingRow>
-                <SettingRow label={t('engine.modWindow')} hint={t('engine.modWindowHint')}>
-                  <div className="w-32">
-                    <Text value={job.modWindow ?? ''} onChange={(v) => patch({ modWindow: v })} placeholder="1s" label={t('engine.modWindow')} mono />
-                  </div>
-                </SettingRow>
-                <div data-new="reconnect-tries">
-                  <SettingRow label={t('edit.reconnectTries')} hint={t('edit.reconnectTriesHint')}>
-                    <NumberField
-                      value={job.reconnectTries ?? RECONNECT_TRIES}
-                      min={MIN_RECONNECT_TRIES}
-                      max={MAX_RECONNECT_TRIES}
-                      label={t('edit.reconnectTries')}
-                      onChange={(v) => patch({ reconnectTries: reconnectTries(v) })}
-                    />
-                  </SettingRow>
-                </div>
-                {/* Cleared, the pause leaves the file and the engine's own minute applies. */}
-                <SettingRow label={t('edit.reconnectPause')} hint={t('edit.reconnectPauseHint')}>
-                  <DurationField
-                    value={job.reconnectPause ?? RECONNECT_PAUSE}
-                    onChange={(v) => patch({ reconnectPause: v || undefined })}
-                    label={t('edit.reconnectPause')}
-                    unitLabel={`${t('edit.reconnectPause')}: ${t('edit.quietUnit')}`}
-                  />
-                </SettingRow>
-              </SubCard>
-
-              <SubCard title={t('edit.matching')}>
-                {/* The mode exists only once one side is the source, and a newer
-                    version can only win where both sides change. */}
-                {direction !== 'both' && (
-                  <SettingRow label={t('mode.label')}>
-                    <span data-new="mode-hs" className="flex max-w-full">
-                      <Selector<Mode>
-                        scale="small"
-                        low
-                        hug
-                        label={t('mode.label')}
-                        hueOffset={HUE_OFFSET.mode}
-                        value={job.mode ?? 'sync'}
-                        onChange={(v) => patch({ mode: v })}
-                        options={MODES.map((m) => ({ value: m, label: t(`mode.${m}`), hint: t(`mode.${m}Hint`) }))}
-                      />
-                    </span>
-                  </SettingRow>
-                )}
-                {/* A file kept back on one side of a two-way job would look
-                    deleted there, so only a job with a source waits for a file
-                    to age. */}
-                {direction !== 'both' && (
-                  <div data-new="min-age">
-                    <SettingRow label={t('edit.minAge')} hint={t('edit.minAgeHint')}>
-                      <MinAge value={job.minAgeDays} onChange={(days) => patch({ minAgeDays: days })} />
-                    </SettingRow>
-                  </div>
-                )}
-                {direction === 'both' && (
-                  <div data-new="newer-wins">
-                    <SettingRow label={t('edit.newerWins')} hint={t('edit.newerWinsHint')}>
-                      <Toggle checked={!!job.newerWins} onChange={(v) => patch({ newerWins: v })} label={t('edit.newerWins')} hideLabel />
-                    </SettingRow>
-                  </div>
-                )}
-                <SettingRow label={t('edit.metadata')} hint={t('edit.metadataHint')}>
-                  <Toggle checked={!!job.metadata} onChange={(v) => patch({ metadata: v })} label={t('edit.metadata')} hideLabel />
-                </SettingRow>
-                <div data-new="keep-links">
-                  <SettingRow label={t('edit.links')} hint={t('edit.linksHint')}>
-                    <Toggle checked={!!job.links} onChange={(v) => patch({ links: v })} label={t('edit.links')} hideLabel />
-                  </SettingRow>
-                </div>
-                <div data-new="ignore-denied">
-                  <SettingRow label={t('edit.ignoreDenied')} hint={t('edit.ignoreDeniedHint')}>
-                    <Toggle checked={!!job.ignoreDenied} onChange={(v) => patch({ ignoreDenied: v })} label={t('edit.ignoreDenied')} hideLabel />
-                  </SettingRow>
-                </div>
-                <div data-new="check-after-run">
-                  <SettingRow label={t('edit.checkAfterRun')} hint={t('edit.checkAfterRunHint')}>
-                    <Toggle checked={!!job.checkAfterRun} onChange={(v) => patch({ checkAfterRun: v })} label={t('edit.checkAfterRun')} hideLabel />
-                  </SettingRow>
-                </div>
-                {/* Three answers rather than a switch, since asking the two sides
-                    differs from never folding. */}
-                <SettingRow label={t('engine.foldCase')} hint={t('engine.foldCaseHint')}>
-                  <Selector<'auto' | 'on' | 'off'>
-                    scale="small"
-                    low
-                    hug
-                    label={t('engine.foldCase')}
-                    value={job.foldCase === undefined ? 'auto' : job.foldCase ? 'on' : 'off'}
-                    onChange={(next) => patch({ foldCase: next === 'auto' ? undefined : next === 'on' })}
-                    options={[
-                      { value: 'auto', label: t('engine.foldAuto') },
-                      { value: 'on', label: t('engine.foldOn') },
-                      { value: 'off', label: t('engine.foldOff') },
-                    ]}
-                  />
-                </SettingRow>
-                {/* Inverted from the stored `noTrash`, since a switch labelled
-                    with a negative gets flipped the wrong way, and here that
-                    deletes files. Another instance keeps its trash as its owner
-                    set it. */}
-                {!host.name && (
-                  <SettingRow label={t('edit.trash')} hint={t('edit.trashHint')}>
-                    <Toggle checked={!job.noTrash} onChange={(v) => patch({ noTrash: !v })} label={t('edit.trash')} hideLabel />
-                  </SettingRow>
-                )}
-              </SubCard>
-
-              {/* The state database and the commands stay as the other instance
-                  has them, so a job there shows neither. */}
-              {!host.name && (
-                <FieldRow label={t('edit.state')} hint={t('edit.stateHint')} width={PATH_W}>
-                  <Text value={job.state ?? ''} onChange={(v) => patch({ state: v })} label={t('edit.state')} mono />
-                </FieldRow>
-              )}
-              {/* Shown and never edited: the server keeps what the file says,
-                  since a command set here would run with the rights of the
-                  process. */}
-              {!host.name && (job.before || job.after) && (
-                <Field label={t('edit.commands')} hint={t('edit.commandsHint')} plain>
-                  <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-body">
-                    {(
-                      [
-                        ['edit.before', job.before],
-                        ['edit.after', job.after],
-                      ] as const
-                    )
-                      .filter(([, command]) => command)
-                      .map(([key, command]) => (
-                        <Fragment key={key}>
-                          <dt className="text-stone-textMuted">{t(key)}</dt>
-                          <dd className="min-w-0 break-all font-mono">{command}</dd>
-                        </Fragment>
-                      ))}
-                  </dl>
-                </Field>
-              )}
-            </Staggered>
+          <SettingRow label={t('edit.metadata')} hint={t('edit.metadataHint')}>
+            <Toggle checked={!!job.metadata} onChange={(v) => patch({ metadata: v })} label={t('edit.metadata')} hideLabel />
+          </SettingRow>
+          <div data-new="ignore-denied">
+            <SettingRow label={t('edit.ignoreDenied')} hint={t('edit.ignoreDeniedHint')}>
+              <Toggle checked={!!job.ignoreDenied} onChange={(v) => patch({ ignoreDenied: v })} label={t('edit.ignoreDenied')} hideLabel />
+            </SettingRow>
           </div>
-        </Collapsible>
+          {/* Three answers rather than a switch, since asking the two sides
+              differs from never folding. */}
+          <SettingRow label={t('engine.foldCase')} hint={t('engine.foldCaseHint')}>
+            <Selector<'auto' | 'on' | 'off'>
+              scale="small"
+              low
+              hug
+              label={t('engine.foldCase')}
+              value={job.foldCase === undefined ? 'auto' : job.foldCase ? 'on' : 'off'}
+              onChange={(next) => patch({ foldCase: next === 'auto' ? undefined : next === 'on' })}
+              options={[
+                { value: 'auto', label: t('engine.foldAuto') },
+                { value: 'on', label: t('engine.foldOn') },
+                { value: 'off', label: t('engine.foldOff') },
+              ]}
+            />
+          </SettingRow>
+          <SettingRow label={t('engine.modWindow')} hint={t('engine.modWindowHint')}>
+            <div className="w-32">
+              <Text value={job.modWindow ?? ''} onChange={(v) => patch({ modWindow: v })} placeholder="1s" label={t('engine.modWindow')} mono />
+            </div>
+          </SettingRow>
+        </Fold>
+
+        <Fold label={t('edit.foldConflicts')} shut={added}>
+          {/* The mode exists only once one side is the source, and a newer
+              version can only win where both sides change. */}
+          {direction !== 'both' && (
+            <SettingRow label={t('mode.label')}>
+              <span data-new="mode-hs" className="flex max-w-full">
+                <Selector<Mode>
+                  scale="small"
+                  low
+                  hug
+                  label={t('mode.label')}
+                  hueOffset={HUE_OFFSET.mode}
+                  value={job.mode ?? 'sync'}
+                  onChange={(v) => patch({ mode: v })}
+                  options={MODES.map((m) => ({ value: m, label: t(`mode.${m}`), hint: t(`mode.${m}Hint`) }))}
+                />
+              </span>
+            </SettingRow>
+          )}
+          {/* A file kept back on one side of a two-way job would look
+              deleted there, so only a job with a source waits for a file
+              to age. */}
+          {direction !== 'both' && (
+            <div data-new="min-age">
+              <SettingRow label={t('edit.minAge')} hint={t('edit.minAgeHint')}>
+                <MinAge value={job.minAgeDays} onChange={(days) => patch({ minAgeDays: days })} />
+              </SettingRow>
+            </div>
+          )}
+          {direction === 'both' && (
+            <div data-new="newer-wins">
+              <SettingRow label={t('edit.newerWins')} hint={t('edit.newerWinsHint')}>
+                <Toggle checked={!!job.newerWins} onChange={(v) => patch({ newerWins: v })} label={t('edit.newerWins')} hideLabel />
+              </SettingRow>
+            </div>
+          )}
+          {/* Inverted from the stored `noTrash`, since a switch labelled
+              with a negative gets flipped the wrong way, and here that
+              deletes files. Another instance keeps its trash as its owner
+              set it. */}
+          {!host.name && (
+            <SettingRow label={t('edit.trash')} hint={t('edit.trashHint')}>
+              <Toggle checked={!job.noTrash} onChange={(v) => patch({ noTrash: !v })} label={t('edit.trash')} hideLabel />
+            </SettingRow>
+          )}
+        </Fold>
+
+        <Fold label={t('edit.foldTiming')} shut={added}>
+          {/* Zero is written as 0s, since an empty quiet period would take
+              the engine's own five seconds. */}
+          <SettingRow label={t('edit.quietPeriod')} hint={t('edit.quietHint')}>
+            <QuietPeriod value={job.quietPeriod ?? ''} onChange={(v) => patch({ quietPeriod: v || '0s' })} />
+          </SettingRow>
+          <SettingRow label={t('edit.runAtStart')}>
+            <span data-new="at-start-due" className="flex max-w-full">
+              <Selector<AtStartChoice>
+                scale="small"
+                low
+                hug
+                label={t('edit.runAtStart')}
+                hueOffset={HUE_OFFSET.atStart}
+                value={atStartOf(job.runAtStart)}
+                onChange={(v) => patch({ runAtStart: runAtStartFor(v) })}
+                options={AT_START.map((c) => ({ value: c, label: t(`atStart.${c}`), hint: t(`atStart.${c}Hint`) }))}
+              />
+            </span>
+          </SettingRow>
+          <div data-new="job-chain">
+            <SettingRow label={t('edit.then')} hint={t('edit.thenHint')}>
+              <span className="grid w-72 max-w-full">
+                <Choice
+                  value={job.then ?? ''}
+                  onChange={(v) => patch({ then: v || undefined })}
+                  label={t('edit.then')}
+                  options={[
+                    { value: '', label: t('edit.thenNone') },
+                    ...others.filter((o) => o.name).map((o) => ({ value: o.id ?? o.name!, label: o.name! })),
+                  ]}
+                />
+              </span>
+            </SettingRow>
+          </div>
+          {/* Shown and never edited: the server keeps what the file says,
+              since a command set here would run with the rights of the
+              process. Another instance keeps its own. */}
+          {!host.name && (job.before || job.after) && (
+            <Field label={t('edit.commands')} hint={t('edit.commandsHint')} plain>
+              <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-body">
+                {(
+                  [
+                    ['edit.before', job.before],
+                    ['edit.after', job.after],
+                  ] as const
+                )
+                  .filter(([, command]) => command)
+                  .map(([key, command]) => (
+                    <Fragment key={key}>
+                      <dt className="text-stone-textMuted">{t(key)}</dt>
+                      <dd className="min-w-0 break-all font-mono">{command}</dd>
+                    </Fragment>
+                  ))}
+              </dl>
+            </Field>
+          )}
+        </Fold>
+
+        <Fold label={t('settings.transfer')} shut={added}>
+          <SettingRow label={t('engine.transfers')} hint={t('engine.transfersHint')}>
+            <NumberField value={job.transfers ?? 4} min={1} max={64} label={t('engine.transfers')} onChange={(v) => patch({ transfers: v })} />
+          </SettingRow>
+          <div data-new="reconnect-tries">
+            <SettingRow label={t('edit.reconnectTries')} hint={t('edit.reconnectTriesHint')}>
+              <NumberField
+                value={job.reconnectTries ?? RECONNECT_TRIES}
+                min={MIN_RECONNECT_TRIES}
+                max={MAX_RECONNECT_TRIES}
+                label={t('edit.reconnectTries')}
+                onChange={(v) => patch({ reconnectTries: reconnectTries(v) })}
+              />
+            </SettingRow>
+          </div>
+          {/* Cleared, the pause leaves the file and the engine's own minute applies. */}
+          <SettingRow label={t('edit.reconnectPause')} hint={t('edit.reconnectPauseHint')}>
+            <DurationField
+              value={job.reconnectPause ?? RECONNECT_PAUSE}
+              onChange={(v) => patch({ reconnectPause: v || undefined })}
+              label={t('edit.reconnectPause')}
+              unitLabel={`${t('edit.reconnectPause')}: ${t('edit.quietUnit')}`}
+            />
+          </SettingRow>
+          <div data-new="check-after-run">
+            <SettingRow label={t('edit.checkAfterRun')} hint={t('edit.checkAfterRunHint')}>
+              <Toggle checked={!!job.checkAfterRun} onChange={(v) => patch({ checkAfterRun: v })} label={t('edit.checkAfterRun')} hideLabel />
+            </SettingRow>
+          </div>
+        </Fold>
+
+        {/* The state database stays as the other instance has it. */}
+        {!host.name && (
+          <Fold label={t('edit.foldState')} shut={added}>
+            <FieldRow label={t('edit.state')} hint={t('edit.stateHint')} width={PATH_W}>
+              <Text value={job.state ?? ''} onChange={(v) => patch({ state: v })} label={t('edit.state')} mono />
+            </FieldRow>
+          </Fold>
+        )}
+
         {/* Another instance has VPNs of its own or none, and keeps the
             choice as its owner made it. */}
         {!host.name && (
@@ -710,17 +712,25 @@ export function JobForm({
 const NEW_GROUP = '+'
 
 /**
- * The groups of a part of the job window, arriving one after another each time
- * it opens, on GlimStone's list stagger: the fold shows them again after
- * hiding them, which starts their entrance anew.
+ * One part of the job window that opens in place, shut for a new job. Its
+ * rows arrive one after another each time it opens, on GlimStone's list
+ * stagger: the fold shows them again after hiding them, which starts their
+ * entrance anew.
  */
-function Staggered({ children }: { children: ReactNode }) {
-  return Children.toArray(children).map((child, i) => (
-    <div key={isValidElement(child) ? child.key : i} className="glim-stagger-row" style={{ '--row-i': i } as CSSProperties}>
-      {child}
-    </div>
-  ))
+function Fold({ label, shut, children }: { label: string; shut: boolean; children: ReactNode }) {
+  return (
+    <Collapsible label={label} defaultOpen={!shut}>
+      <div className="flex flex-col gap-4 pt-2">
+        {Children.toArray(children).map((child, i) => (
+          <div key={isValidElement(child) ? child.key : i} className="glim-stagger-row" style={{ '--row-i': i } as CSSProperties}>
+            {child}
+          </div>
+        ))}
+      </div>
+    </Collapsible>
+  )
 }
+
 /**
  * The VPN of the settings the job's runs go through, or none, on an engine
  * that has VPNs and for a job with a side across the network, since folders

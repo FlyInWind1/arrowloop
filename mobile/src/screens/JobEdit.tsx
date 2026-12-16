@@ -42,6 +42,7 @@ import {
   ReadmeRow,
   Section,
   Sheet,
+  SubCard,
   Toggle,
   usePageScroll,
   useTheme,
@@ -442,65 +443,77 @@ export function JobEdit() {
           this screen: a new job needs only what is above them. */}
       <Disclosure label={t("edit.whatToSync")} open={opened.what} onToggle={toggle("what")}>
         <Card>
+          <SubCard title={t("edit.inclusions")}>
+            <AxisLabel hint={t("edit.includeSetsHint")}>{t("engine.sets")}</AxisLabel>
+            <SharedListPicker job={job} lists={lists} jobs={jobs} way="include" set={set} onLists={reloadSettings} onManage={manageLists} />
+            {takesNothing(job, emptySets) ? <TakesNothing /> : null}
+            <LinesField
+              label={t("edit.ownInclude")}
+              hint={t("edit.includeHint")}
+              value={job.include ?? []}
+              onChange={(list) => set({ include: list })}
+              placeholder={"*.jpg\nDCIM/**"}
+            />
+          </SubCard>
+          {/* A shared list adds its patterns to the job's own. */}
+          <SubCard title={t("edit.exclude")}>
+            <AxisLabel hint={t("edit.excludeSetsHint")}>{t("engine.sets")}</AxisLabel>
+            <SharedListPicker job={job} lists={lists} jobs={jobs} way="exclude" set={set} onLists={reloadSettings} onManage={manageLists} />
+            <View ref={excludeRef} collapsable={false}>
+              <LinesField
+                label={t("edit.ownExclude")}
+                hint={t("edit.excludeHint")}
+                value={job.exclude ?? []}
+                onChange={(list) => set({ exclude: list })}
+                placeholder={"*.tmp\n.thumbnails/"}
+                error={reason("exclude")}
+              />
+            </View>
+          </SubCard>
+        </Card>
+      </Disclosure>
+
+      <Disclosure label={t("edit.foldFiles")} open={opened.files} onToggle={toggle("files")}>
+        <Card>
           <Toggle
             label={t("edit.emptyDirs")}
             value={Boolean(job.emptyDirs)}
             onChange={(emptyDirs) => set({ emptyDirs }, true)}
           />
-          <AxisLabel hint={t("edit.includeSetsHint")}>{t("edit.inclusions")}</AxisLabel>
-          <SharedListPicker job={job} lists={lists} jobs={jobs} way="include" set={set} onLists={reloadSettings} onManage={manageLists} />
-          {takesNothing(job, emptySets) ? <TakesNothing /> : null}
-          <LinesField
-            label={t("edit.ownInclude")}
-            hint={t("edit.includeHint")}
-            value={job.include ?? []}
-            onChange={(list) => set({ include: list })}
-            placeholder={"*.jpg\nDCIM/**"}
+          <Toggle
+            label={t("edit.metadata")}
+            hint={t("edit.metadataHint")}
+            value={Boolean(job.metadata)}
+            onChange={(metadata) => set({ metadata }, true)}
           />
-          {/* A shared list adds its patterns to the job's own. */}
-          <AxisLabel hint={t("edit.excludeSetsHint")}>{t("edit.exclude")}</AxisLabel>
-          <SharedListPicker job={job} lists={lists} jobs={jobs} way="exclude" set={set} onLists={reloadSettings} onManage={manageLists} />
-          <View ref={excludeRef} collapsable={false}>
-            <LinesField
-              label={t("edit.ownExclude")}
-              hint={t("edit.excludeHint")}
-              value={job.exclude ?? []}
-              onChange={(list) => set({ exclude: list })}
-              placeholder={"*.tmp\n.thumbnails/"}
-              error={reason("exclude")}
+          <Toggle
+            label={t("edit.links")}
+            hint={t("edit.linksHint")}
+            value={Boolean(job.links)}
+            onChange={(links) => set({ links }, true)}
+          />
+          <Toggle
+            label={t("edit.ignoreDenied")}
+            hint={t("edit.ignoreDeniedHint")}
+            value={Boolean(job.ignoreDenied)}
+            onChange={(ignoreDenied) => set({ ignoreDenied }, true)}
+          />
+          <View ref={modWindowRef} collapsable={false}>
+            <DurationField
+              label={t("engine.modWindow")}
+              hint={t("engine.modWindowHint")}
+              value={job.modWindow ?? ""}
+              onChange={(modWindow) => set({ modWindow })}
+              placeholder="1s"
+              error={reason("modWindow")}
             />
           </View>
         </Card>
       </Disclosure>
 
-      {/* How the two sides are brought together, starting with how long a
-          changed file rests first, the part of the schedule the short form
-          leaves out. A two-way job has only one mode, so it shows the
-          conflict rule instead. */}
-      <Disclosure label={t("edit.cardSync")} open={opened.sync} onToggle={toggle("sync")}>
+      {/* A two-way job has only one mode, so it shows the conflict rule instead. */}
+      <Disclosure label={t("edit.foldConflicts")} open={opened.conflicts} onToggle={toggle("conflicts")}>
         <Card>
-          <View ref={quietRef} collapsable={false}>
-            <DurationField
-              label={t("edit.quietPeriod")}
-              hint={t("edit.quietHint")}
-              value={job.quietPeriod ?? ""}
-              onChange={(quietPeriod) => set({ quietPeriod })}
-              placeholder="30s"
-              error={reason("quiet")}
-            />
-          </View>
-          {/* No choice for the program start: the wake-ups run whatever is
-              due, and a job's runAtStart from another machine is saved back
-              as it came. */}
-          <Body muted>{t("edit.atStartPhone")}</Body>
-          <AxisLabel hint={t("edit.thenHint")}>{t("edit.then")}</AxisLabel>
-          <Dropdown
-            wide
-            label={t("edit.then")}
-            value={job.then ?? ""}
-            options={nextJobOptions(jobs, job, t("edit.thenNone"))}
-            onChange={(then) => set({ then: then || undefined }, true)}
-          />
           {way === "both" ? (
             <Toggle
               label={t("edit.newerWins")}
@@ -526,16 +539,61 @@ export function JobEdit() {
               <MinAgeField value={job.minAgeDays} onChange={(days, now) => set({ minAgeDays: days }, now)} />
             </>
           )}
-          <View ref={modWindowRef} collapsable={false}>
+          <Toggle
+            label={t("edit.trash")}
+            hint={t("edit.trashHint")}
+            value={!job.noTrash}
+            onChange={(on) => set({ noTrash: !on }, true)}
+          />
+          {editing && !job.noTrash ? (
+            // One under the other, since a side's name needs the full width.
+            <View style={styles.stack}>
+              <Button
+                label={`${t("nav.trash")} · ${upper}`}
+                glyph="IconTrash"
+                onPress={() => nav.navigate("Trash", { name: editing, side: "left", place: upper })}
+              />
+              <Button
+                label={`${t("nav.trash")} · ${lower}`}
+                glyph="IconTrash"
+                onPress={() => nav.navigate("Trash", { name: editing, side: "right", place: lower })}
+              />
+            </View>
+          ) : null}
+        </Card>
+      </Disclosure>
+
+      {/* The quiet period comes first, the part of the schedule the short
+          form leaves out. */}
+      <Disclosure label={t("edit.foldTiming")} open={opened.timing} onToggle={toggle("timing")}>
+        <Card>
+          <View ref={quietRef} collapsable={false}>
             <DurationField
-              label={t("engine.modWindow")}
-              hint={t("engine.modWindowHint")}
-              value={job.modWindow ?? ""}
-              onChange={(modWindow) => set({ modWindow })}
-              placeholder="1s"
-              error={reason("modWindow")}
+              label={t("edit.quietPeriod")}
+              hint={t("edit.quietHint")}
+              value={job.quietPeriod ?? ""}
+              onChange={(quietPeriod) => set({ quietPeriod })}
+              placeholder="30s"
+              error={reason("quiet")}
             />
           </View>
+          {/* No choice for the program start: the wake-ups run whatever is
+              due, and a job's runAtStart from another machine is saved back
+              as it came. */}
+          <Body muted>{t("edit.atStartPhone")}</Body>
+          <AxisLabel hint={t("edit.thenHint")}>{t("edit.then")}</AxisLabel>
+          <Dropdown
+            wide
+            label={t("edit.then")}
+            value={job.then ?? ""}
+            options={nextJobOptions(jobs, job, t("edit.thenNone"))}
+            onChange={(then) => set({ then: then || undefined }, true)}
+          />
+        </Card>
+      </Disclosure>
+
+      <Disclosure label={t("settings.transfer")} open={opened.transfer} onToggle={toggle("transfer")}>
+        <Card>
           <View ref={reconnectRef} collapsable={false} style={styles.stack}>
             <NumberField
               label={t("edit.reconnectTries")}
@@ -558,50 +616,11 @@ export function JobEdit() {
             />
           </View>
           <Toggle
-            label={t("edit.metadata")}
-            hint={t("edit.metadataHint")}
-            value={Boolean(job.metadata)}
-            onChange={(metadata) => set({ metadata }, true)}
-          />
-          <Toggle
-            label={t("edit.links")}
-            hint={t("edit.linksHint")}
-            value={Boolean(job.links)}
-            onChange={(links) => set({ links }, true)}
-          />
-          <Toggle
-            label={t("edit.ignoreDenied")}
-            hint={t("edit.ignoreDeniedHint")}
-            value={Boolean(job.ignoreDenied)}
-            onChange={(ignoreDenied) => set({ ignoreDenied }, true)}
-          />
-          <Toggle
             label={t("edit.checkAfterRun")}
             hint={t("edit.checkAfterRunHint")}
             value={Boolean(job.checkAfterRun)}
             onChange={(checkAfterRun) => set({ checkAfterRun }, true)}
           />
-          <Toggle
-            label={t("edit.trash")}
-            hint={t("edit.trashHint")}
-            value={!job.noTrash}
-            onChange={(on) => set({ noTrash: !on }, true)}
-          />
-          {editing && !job.noTrash ? (
-            // One under the other, since a side's name needs the full width.
-            <View style={styles.stack}>
-              <Button
-                label={`${t("nav.trash")} · ${upper}`}
-                glyph="IconTrash"
-                onPress={() => nav.navigate("Trash", { name: editing, side: "left", place: upper })}
-              />
-              <Button
-                label={`${t("nav.trash")} · ${lower}`}
-                glyph="IconTrash"
-                onPress={() => nav.navigate("Trash", { name: editing, side: "right", place: lower })}
-              />
-            </View>
-          ) : null}
         </Card>
       </Disclosure>
 
