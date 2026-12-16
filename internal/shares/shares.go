@@ -26,6 +26,7 @@ import (
 	"github.com/junkerderprovinz/parleyport/kit/relay"
 	"github.com/rclone/rclone/lib/encoder"
 
+	"github.com/junkerderprovinz/arrowloop/internal/fsretry"
 	"github.com/junkerderprovinz/arrowloop/internal/scan"
 )
 
@@ -625,7 +626,7 @@ func keep(root *os.Root, rel string, body io.Reader, mtime time.Time) (fs.FileIn
 		err = root.Chtimes(tmp, mtime, mtime)
 	}
 	if err == nil {
-		err = root.Rename(tmp, rel)
+		err = fsretry.Do(func() error { return root.Rename(tmp, rel) })
 	}
 	if err != nil {
 		_ = root.Remove(tmp)

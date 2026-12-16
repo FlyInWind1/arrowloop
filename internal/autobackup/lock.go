@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"sync"
 
+	"github.com/junkerderprovinz/arrowloop/internal/fsretry"
 	"github.com/junkerderprovinz/arrowloop/internal/security"
 )
 
@@ -77,7 +78,7 @@ func (l *Lock) Set(password string) error {
 	if err := os.WriteFile(tmp, append(body, '\n'), 0o600); err != nil {
 		return fmt.Errorf("write the backup password: %w", err)
 	}
-	if err := os.Rename(tmp, l.path); err != nil {
+	if err := fsretry.Rename(tmp, l.path); err != nil {
 		os.Remove(tmp)
 		return fmt.Errorf("write the backup password: %w", err)
 	}

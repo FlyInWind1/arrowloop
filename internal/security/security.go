@@ -17,6 +17,8 @@ import (
 	"path/filepath"
 	"slices"
 	"sync"
+
+	"github.com/junkerderprovinz/arrowloop/internal/fsretry"
 )
 
 // FileName is the file beside the configuration that holds the login settings.
@@ -209,7 +211,7 @@ func (s *Store) write(st State) error {
 	if err := os.WriteFile(tmp, append(body, '\n'), 0o600); err != nil {
 		return fmt.Errorf("write %s: %w", tmp, err)
 	}
-	if err := os.Rename(tmp, s.path); err != nil {
+	if err := fsretry.Rename(tmp, s.path); err != nil {
 		os.Remove(tmp)
 		return fmt.Errorf("replace %s: %w", s.path, err)
 	}

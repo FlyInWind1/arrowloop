@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
+	"github.com/junkerderprovinz/arrowloop/internal/fsretry"
 	"github.com/junkerderprovinz/arrowloop/internal/jobid"
 )
 
@@ -417,7 +418,7 @@ func (s *Store) save() {
 	if err := os.WriteFile(tmp, data, 0o600); err != nil {
 		return
 	}
-	if err := os.Rename(tmp, s.path); err != nil {
+	if err := fsretry.Rename(tmp, s.path); err != nil {
 		os.Remove(tmp)
 	}
 }

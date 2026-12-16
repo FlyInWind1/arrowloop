@@ -12,6 +12,8 @@ import (
 	"strings"
 
 	"github.com/gofrs/flock"
+
+	"github.com/junkerderprovinz/arrowloop/internal/fsretry"
 )
 
 // KeyEnv names the environment variable an install's key can arrive through,
@@ -219,7 +221,7 @@ func writeKey(path string, key []byte) error {
 		err = cerr
 	}
 	if err == nil {
-		err = os.Rename(tmp, path)
+		err = fsretry.Rename(tmp, path)
 	}
 	if err != nil {
 		os.Remove(tmp)

@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
+	"github.com/junkerderprovinz/arrowloop/internal/fsretry"
 )
 
 // Settings is what a person can decide about the window itself.
@@ -491,7 +492,7 @@ func (s *Store) write() error {
 	if err := os.WriteFile(tmp, append(body, '\n'), 0o644); err != nil {
 		return fmt.Errorf("write %s: %w", tmp, err)
 	}
-	if err := os.Rename(tmp, s.path); err != nil {
+	if err := fsretry.Rename(tmp, s.path); err != nil {
 		os.Remove(tmp)
 		return fmt.Errorf("replace %s: %w", s.path, err)
 	}
