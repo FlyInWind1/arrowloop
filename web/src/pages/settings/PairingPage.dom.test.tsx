@@ -208,6 +208,23 @@ describe('the Pairing tile', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Approve' }))
     await waitFor(() => expect(approveMember).toHaveBeenCalledWith('b'.repeat(40)))
   })
+  it('says under each approved instance whether its files go direct or through the relay', async () => {
+    connect.mockResolvedValue({
+      ...outside,
+      active: true,
+      joinedAgo: 30,
+      members: [
+        { id: 'd'.repeat(40), name: 'Tower', deployment: 'unraid', approved: true, reached: true, route: 'lan' },
+        { id: 'e'.repeat(40), name: 'Cabin', deployment: 'docker', approved: true, reached: true, route: 'yggdrasil' },
+        { id: 'f'.repeat(40), name: 'Pocket', deployment: 'phone', approved: true, reached: true, route: 'relay' },
+      ],
+      pending: [],
+    })
+    render(<PairingPage />)
+    expect(await screen.findByText('Direct on the same network')).toBeTruthy()
+    expect(screen.getByText('Direct over Yggdrasil')).toBeTruthy()
+    expect(screen.getByText('Through the relay')).toBeTruthy()
+  })
   it('says an instance the relay lists but no call came from is not reached yet, and points at the clocks', async () => {
     connect.mockResolvedValue({
       ...outside,

@@ -1,12 +1,24 @@
 // Where the phone stands in its group and how a refusal reads, by the web's
 // lib/pairing.ts rules. That file reads the browser's ApiError, so the phone
 // keeps its own copy over EngineError.
-import { EngineError, type ConnectInfo } from "./api";
+import { EngineError, type ConnectInfo, type GroupMember } from "./api";
 import { clock } from "./clock";
 import type { T, TranslationKey } from "./i18n";
 
 /** How long a new member may take to show up before the card suggests why nobody has. */
 export const ALONE_AFTER_S = 60;
+
+const ROUTE: Record<NonNullable<GroupMember["route"]>, TranslationKey> = {
+  lan: "pairing.routeLan",
+  yggdrasil: "pairing.routeYggdrasil",
+  relay: "pairing.routeRelay",
+};
+
+/** The line under a member: the way its files take once approved, or why it waits. */
+export function memberNote(t: T, m: GroupMember): string | undefined {
+  if (m.approved) return m.route ? t(ROUTE[m.route]) : undefined;
+  return m.reached ? undefined : t("pairing.notReachedNote");
+}
 
 /** "gone" is a group whose members were there once and are unreachable now. */
 export type PairStage = "unpaired" | "new" | "searching" | "alone" | "gone" | "paired";

@@ -1,7 +1,7 @@
 // Where an instance stands in its group and how a refusal reads, kept apart
 // from the cards so the rules can be tested without drawing them.
 
-import { ApiError, type ConnectInfo, type Deployment } from './api'
+import { ApiError, type ConnectInfo, type Deployment, type GroupMember, type MemberRoute } from './api'
 import type { Translate, TranslationKey } from './i18n.data'
 import { since } from './since'
 
@@ -40,6 +40,18 @@ export const KIND: Record<Deployment, TranslationKey> = {
 /** The kind an instance announced, in the reader's words, or nothing for one it did not. */
 export function kindName(t: Translate, deployment: string): string {
   return deployment in KIND ? t(KIND[deployment as Deployment]) : ''
+}
+
+const ROUTE: Record<MemberRoute, TranslationKey> = {
+  lan: 'pairing.routeLan',
+  yggdrasil: 'pairing.routeYggdrasil',
+  relay: 'pairing.routeRelay',
+}
+
+/** The line under a member: the way its files take once approved, or why it waits. */
+export function memberNote(t: Translate, m: GroupMember): string | undefined {
+  if (m.approved) return m.route ? t(ROUTE[m.route]) : undefined
+  return m.reached ? undefined : t('pairing.notReachedNote')
 }
 
 /** A refused phrase or pairing request in the reader's language. */

@@ -93,6 +93,8 @@ export interface GroupMember {
   address?: string;
   approved: boolean;
   reached: boolean;
+  /** How files to it travel now. An older engine sends none. */
+  route?: "lan" | "yggdrasil" | "relay";
 }
 
 /** An instance approved in the group that the relay does not see now. */

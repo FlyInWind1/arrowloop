@@ -15,7 +15,7 @@ import { Glyph } from "../glyphs";
 import { useT, type TranslationKey } from "../i18n";
 import type { MoreStack, Nav } from "../nav";
 import { useEngineStream } from "../useEngine";
-import { kindName, pairStage, refusalText, seenAt, type PairStage } from "../pairing";
+import { kindName, memberNote, pairStage, refusalText, seenAt, type PairStage } from "../pairing";
 import { checkPhrase, PHRASE_WORDS } from "../phraseWords";
 import { relayText, relayUsageShown } from "../../../web/src/lib/relayText";
 import {
@@ -977,7 +977,7 @@ function GroupCard({ group, stage, onRefresh }: { group: ConnectInfo; stage: Pai
           glyph={GLYPH[m.deployment] ?? "IconServer"}
           name={m.name || m.id}
           mark={kindName(t, m.deployment)}
-          note={m.approved || m.reached ? undefined : t("pairing.notReachedNote")}
+          note={memberNote(t, m)}
         >
           {m.approved ? (
             <Approved label={t("pairing.approved")} />

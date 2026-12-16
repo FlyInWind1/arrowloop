@@ -9,7 +9,7 @@ import { Button } from '../../../lib/glimstone/Button'
 import { Card } from '../../../lib/glimstone/Card'
 import { SubCard } from '../../../lib/glimstone/SubCard'
 import { useT, type TranslationKey } from '../../../lib/i18n'
-import { kindName, refusalText, seenAgo, type PairStage } from '../../../lib/pairing'
+import { kindName, memberNote, refusalText, seenAgo, type PairStage } from '../../../lib/pairing'
 import { useToast } from '../../../lib/toast'
 import { Mark, Row, Rows, WaitRow } from './parts'
 
@@ -143,7 +143,7 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh }: {
                 key={m.id}
                 glyph={glyphFor(m.deployment)}
                 name={m.name || m.id}
-                note={m.approved || m.reached ? undefined : t('pairing.notReachedNote')}
+                note={memberNote(t, m)}
               >
                 {kindName(t, m.deployment) && <Mark>{kindName(t, m.deployment)}</Mark>}
                 {m.approved ? (

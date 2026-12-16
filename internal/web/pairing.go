@@ -445,6 +445,20 @@ type groupMember struct {
 	// whose calls never arrive cannot wait for approval yet.
 	Approved bool `json:"approved"`
 	Reached  bool `json:"reached"`
+	// Route is how files to it travel now: "lan", "yggdrasil" or "relay".
+	Route string `json:"route"`
+}
+
+// routeOf is the way files to m take: across this network, over a
+// Yggdrasil link punched past the relay, or through the relay itself.
+func routeOf(m group.Member) string {
+	switch {
+	case m.Direct:
+		return "lan"
+	case m.Linked:
+		return "yggdrasil"
+	}
+	return "relay"
 }
 
 type awayMember struct {
@@ -516,7 +530,7 @@ func (s *Server) connectInfo() connectInfo {
 		switch {
 		case behind[m.ID]:
 		case m.Online():
-			info.Members = append(info.Members, groupMember{ID: m.ID, Name: m.Name, Deployment: m.Deployment, Address: m.Address, Approved: m.State == group.StateApproved, Reached: m.State != group.StateUnknown})
+			info.Members = append(info.Members, groupMember{ID: m.ID, Name: m.Name, Deployment: m.Deployment, Address: m.Address, Approved: m.State == group.StateApproved, Reached: m.State != group.StateUnknown, Route: routeOf(m)})
 		case m.State == group.StateApproved:
 			info.Away = append(info.Away, awayMember{ID: m.ID, Name: m.Name, Deployment: m.Deployment, Address: m.Address, LastSeen: m.LastSeen.Unix()})
 		}

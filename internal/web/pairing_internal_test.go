@@ -121,3 +121,19 @@ func TestTheGroupHearsBothAddressesOfTheOwnRoute(t *testing.T) {
 		t.Errorf("self = %+v, want the addresses of the route", got)
 	}
 }
+
+func TestEachMemberNamesTheWayItsFilesTake(t *testing.T) {
+	cases := []struct {
+		m    group.Member
+		want string
+	}{
+		{group.Member{Direct: true, Relay: true, Linked: true}, "lan"},
+		{group.Member{Relay: true, Linked: true}, "yggdrasil"},
+		{group.Member{Relay: true}, "relay"},
+	}
+	for _, c := range cases {
+		if got := routeOf(c.m); got != c.want {
+			t.Errorf("routeOf(direct %v, linked %v) = %q, want %q", c.m.Direct, c.m.Linked, got, c.want)
+		}
+	}
+}
