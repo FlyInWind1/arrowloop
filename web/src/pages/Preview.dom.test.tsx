@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { Plan, Resolution, RunEvent } from '../lib/api'
@@ -337,6 +337,19 @@ describe('the sides of a plan', () => {
       await screen.findByTestId('plan-sides')
       expect(screen.getAllByText('Phone').length).toBe(2)
       expect(screen.getAllByText('NAS').length).toBe(2)
+    } finally {
+      planned = () => Promise.resolve(plan)
+    }
+  })
+
+  it('holds a conflict, its two versions and its answers together as one group named after the file', async () => {
+    planned = () => Promise.resolve(twoSides)
+    try {
+      render(<Preview job="docs" onDone={() => undefined} />)
+      const group = await screen.findByRole('group', { name: 'Both sides changed this file: report.docx' })
+      expect(within(group).getByRole('button', { name: 'Keep both files' })).toBeTruthy()
+      expect(within(group).getAllByText('report.docx').length).toBe(3)
+      expect(within(group).queryByText('new.txt')).toBeNull()
     } finally {
       planned = () => Promise.resolve(plan)
     }

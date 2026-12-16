@@ -40,10 +40,33 @@ test("a turned row is named, and every row is held to what it showed", () => {
   });
 });
 
+test("a conflict's answer goes with the run without holding the other rows", () => {
+  assert.deepEqual(flipRun(plan, new Set(), { "both.txt": "left" }), { resolve: { "both.txt": "left" } });
+});
+
+test("an answer and a turned row go together", () => {
+  assert.deepEqual(flipRun(plan, new Set(["new.txt"]), { "both.txt": "both" })?.resolve, { "both.txt": "both" });
+});
+
+test("an answer for a row that is not a conflict is not sent", () => {
+  assert.equal(flipRun(plan, new Set(), { "new.txt": "left" }), undefined);
+});
+
+test("a conflict in the preview is answered inside the frame it shares with its row", () => {
+  const screen = readFileSync(join(SRC, "screens/Plan.tsx"), "utf8");
+  const frame = screen.slice(screen.indexOf("function ConflictFrame"));
+  assert.match(screen, /<ConflictFrame\b[\s\S]*?\{line\}\s*<\/ConflictFrame>/);
+  assert.match(frame, /\{children\}/);
+  assert.match(frame, /<Choice<Keep>/);
+  assert.match(frame, /t\("conflict\.keepSide", \{ side: sideOf\("left"\) \}\)/);
+  assert.match(frame, /t\("conflict\.answerBoth"\)/);
+  assert.match(frame, /borderColor/);
+});
+
 test("the preview offers a turn per row and one side for all", () => {
   const screen = readFileSync(join(SRC, "screens/Plan.tsx"), "utf8");
   assert.match(screen, /t\("preview\.flip", \{ path: actionName\(action\) \}\)/);
   assert.match(screen, /labelKey="preview\.allLeft"/);
   assert.match(screen, /labelKey="preview\.allRight"/);
-  assert.match(screen, /api\.run\(job, flipRun\(plan, flipped\)\)/);
+  assert.match(screen, /api\.run\(job, flipRun\(plan, flipped, answers\)\)/);
 });

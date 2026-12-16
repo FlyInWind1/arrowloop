@@ -344,6 +344,8 @@ export interface Action {
   reason: Reason;
   left?: SideVersion;
   right?: SideVersion;
+  /** The answer the job gives a conflict by itself. */
+  resolve?: "both" | "left" | "right";
 }
 
 export interface Plan {

@@ -1,5 +1,5 @@
 import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { actionName } from "../../../web/src/lib/actionName";
 import { dueKey, laneLine, laneWords, markKey, type LaneKey, type Lanes } from "../../../web/src/lib/actionLanes";
@@ -12,15 +12,15 @@ import { mayRunJob } from "../fileAccess";
 import { useT } from "../i18n";
 import { ListHead } from "../listHead";
 import type { JobsStack, Nav } from "../nav";
-import { flipRun } from "../planFlip";
+import { flipRun, type Keep } from "../planFlip";
 import { previewRows, type PreviewRow } from "../previewRows";
 import { readingAfter, type Reading } from "../previewReading";
 import { sidePair } from "../sides";
 import { RunProgress } from "../progress";
-import { space, text } from "../theme";
+import { mixHex, space, text } from "../theme";
 import { bytes } from "../usage";
 import { useEngineStream } from "../useEngine";
-import { Button, Caption, Card, Empty, GlyphTile, ListEnd, ListPiece, ListTop, MovingList, Page, useSideRoom, useTheme } from "../ui";
+import { Button, Caption, Card, Choice, Empty, GlyphTile, ListEnd, ListPiece, ListTop, MovingList, Page, useSideRoom, useTheme } from "../ui";
 
 /**
  * Lists what a job would do without changing anything, as a table read from
@@ -45,6 +45,7 @@ export function Plan() {
   // The sides' names, which the reading's stage goes by.
   const [listed, setListed] = useState<Job>();
   const [flipped, setFlipped] = useState<Set<string>>(new Set());
+  const [answers, setAnswers] = useState<Record<string, Keep>>({});
 
   useEffect(() => {
     const leaving = new AbortController();
@@ -107,7 +108,7 @@ export function Plan() {
     setRunning(true);
     try {
       if (!(await mayRunJob(job, t))) return;
-      await api.run(job, flipRun(plan, flipped));
+      await api.run(job, flipRun(plan, flipped, answers));
       nav.goBack();
     } catch (e) {
       setError((e as Error).message);
@@ -172,17 +173,31 @@ export function Plan() {
             </ListPiece>
           </>
         }
-        renderItem={({ item, index }) => (
-          // Each row reaches a point under the next, so the page's ground
-          // shows no seam where a row ends between two pixels.
-          <View style={styles.overlap}>
-            <ListPiece>
-              <View style={index > 0 ? [styles.rule, { borderTopColor: p.border }] : null}>
-                <PlanRow row={item} sideOf={sideOf} onFlip={() => flip(item.action.path)} />
-              </View>
-            </ListPiece>
-          </View>
-        )}
+        renderItem={({ item, index }) => {
+          const { action } = item;
+          const line = <PlanRow row={item} sideOf={sideOf} onFlip={() => flip(action.path)} />;
+          return (
+            // Each row reaches a point under the next, so the page's ground
+            // shows no seam where a row ends between two pixels.
+            <View style={styles.overlap}>
+              <ListPiece>
+                <View style={index > 0 ? [styles.rule, { borderTopColor: p.border }] : null}>
+                  {action.kind === "conflict" ? (
+                    <ConflictFrame
+                      sideOf={sideOf}
+                      keep={answers[action.path] ?? action.resolve ?? "both"}
+                      onKeep={(keep) => setAnswers((was) => ({ ...was, [action.path]: keep }))}
+                    >
+                      {line}
+                    </ConflictFrame>
+                  ) : (
+                    line
+                  )}
+                </View>
+              </ListPiece>
+            </View>
+          );
+        }}
         ListFooterComponent={
           <>
             <ListEnd />
@@ -262,6 +277,49 @@ function PlanRow({ row, sideOf, onFlip }: { row: PreviewRow; sideOf: (side: stri
   );
 }
 
+/**
+ * A conflict's row with its answer under it, both inside one frame in the
+ * warning colour, so the answer reads as settling that row and no other. The
+ * frame reaches into the list's margin, so the row's columns stay under
+ * their heads.
+ */
+function ConflictFrame({
+  sideOf,
+  keep,
+  onKeep,
+  children,
+}: {
+  sideOf: (side: string) => string;
+  keep: Keep;
+  onKeep: (keep: Keep) => void;
+  children: ReactNode;
+}) {
+  const { t } = useT();
+  const { p, corners } = useTheme();
+  return (
+    <View
+      style={[
+        styles.frame,
+        corners.control,
+        { borderColor: mixHex(p.surface, p.warnSolid, 0.55), backgroundColor: mixHex(p.surface, p.warnSolid, 0.08) },
+      ]}
+    >
+      {children}
+      <Choice<Keep>
+        options={[
+          { value: "left", label: t("conflict.keepSide", { side: sideOf("left") }), glyph: "IconKeepLeft" },
+          { value: "both", label: t("conflict.answerBoth"), glyph: "IconKeepBoth" },
+          { value: "right", label: t("conflict.keepSide", { side: sideOf("right") }), glyph: "IconKeepRight" },
+        ]}
+        value={keep}
+        onChange={onKeep}
+        byContent
+        style={styles.answer}
+      />
+    </View>
+  );
+}
+
 /** The words that say a file goes away, which stand in the fail colour. */
 const GONE: readonly LaneKey[] = [markKey.deleted, dueKey.delete, dueKey.trash];
 
@@ -308,6 +366,14 @@ const styles = StyleSheet.create({
   // The list head's gap, so the cells stand under their heads.
   overlap: { marginBottom: -1 },
   rule: { borderTopWidth: StyleSheet.hairlineWidth },
+  frame: {
+    borderWidth: 1,
+    marginHorizontal: -space.sm,
+    paddingHorizontal: space.sm - 1,
+    marginVertical: space.xs,
+    paddingBottom: space.sm,
+  },
+  answer: { marginTop: space.xs },
   row: { flexDirection: "row", alignItems: "center", gap: space.md, paddingTop: space.sm, paddingBottom: space.sm + 1 },
   way: { width: WAY, alignItems: "center", justifyContent: "center" },
   lane: { width: LANE, gap: 2 },

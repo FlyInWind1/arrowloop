@@ -340,9 +340,16 @@ function Row({
   const turn = flipped && !!onFlip
   const done = turn ? turned(action) : action
   const effect = turn ? flipEffect(action) : undefined
+  // A conflict's versions and answers stand under its row, and one frame
+  // round all of them shows they settle that row and no other.
+  const clash = action.kind === 'conflict'
 
   return (
-    <div className="py-2.5">
+    <div
+      role={clash ? 'group' : undefined}
+      aria-label={clash ? `${t('conflict.title')}: ${actionName(action)}` : undefined}
+      className={clash ? '-mx-3 my-1.5 rounded-card border border-statusWarn/40 bg-statusWarnBgSoft px-3 py-2.5' : 'py-2.5'}
+    >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 @3xl:flex-nowrap">
         <SelectionMark checked={ticked} onPick={onToggle} label={t('job.pick', { path: actionName(action) })} />
 
