@@ -215,23 +215,41 @@ export function SharedListField({
     }
   }
 
+  // The picker and Manage lists share a line once the field has room for both.
   return (
-    <div className="flex flex-col gap-3">
-      <MultiSelect
-        label={label}
-        hideLabel
-        options={[
-          ...offered(available, job, way).map((name) => ({ value: name, label: name })),
-          ...(editable ? [{ value: NEW_LIST, label: t('sets.newList') }] : []),
-        ]}
-        value={picked}
-        onChange={(next) => {
-          if (next.includes(NEW_LIST)) setNaming('')
-          else onChange(setSide(job, way, next))
-        }}
-        placeholder={t('edit.pickLists')}
-        text={words}
-      />
+    <div className="@container flex flex-col gap-3">
+      <div className="flex flex-col gap-2 @md:flex-row @md:items-center">
+        <div className="min-w-0 @md:flex-1">
+          <MultiSelect
+            label={label}
+            hideLabel
+            options={[
+              ...offered(available, job, way).map((name) => ({ value: name, label: name })),
+              ...(editable ? [{ value: NEW_LIST, label: t('sets.newList') }] : []),
+            ]}
+            value={picked}
+            onChange={(next) => {
+              if (next.includes(NEW_LIST)) setNaming('')
+              else onChange(setSide(job, way, next))
+            }}
+            placeholder={t('edit.pickLists')}
+            text={words}
+          />
+        </div>
+        {editable && (
+          <div className="flex justify-end">
+            <Button
+              label={t('sets.manage')}
+              labelKey="sets.manage"
+              tone="subtle"
+              onClick={() => {
+                setRefused(null)
+                setManaging(lists.sets)
+              }}
+            />
+          </div>
+        )}
+      </div>
       {naming !== null && (
         <div className="flex items-center gap-2">
           <div className="min-w-0 flex-1">
@@ -257,19 +275,6 @@ export function SharedListField({
           ),
         )}
       {refused && <p className="text-subline text-statusFail">{refused}</p>}
-      {editable && (
-        <div className="flex justify-end">
-          <Button
-            label={t('sets.manage')}
-            labelKey="sets.manage"
-            tone="subtle"
-            onClick={() => {
-              setRefused(null)
-              setManaging(lists.sets)
-            }}
-          />
-        </div>
-      )}
       {managing && (
         <Dialog
           title={t('engine.sets')}

@@ -125,3 +125,11 @@ test("nothing on the phone reads or writes global sync defaults", () => {
   }
   assert.deepEqual(found, []);
 });
+
+test("a side's lists are picked and managed from one row, which wraps on a narrow screen", () => {
+  const picker = at("function SharedListPicker(");
+  const row = at("<View style={[styles.end, styles.buttons]}>", picker);
+  const end = at("</View>", row);
+  ascending([row, at('label={t("edit.pickLists")}', row), at('label={t("sets.manage")}', row), end]);
+  assert.match(form, /buttons: \{[^}]*flexWrap: "wrap"/);
+});

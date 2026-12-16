@@ -969,8 +969,8 @@ function SharedListPicker({
       ))}
       {refused ? <Refusal text={refused} /> : null}
       <View style={[styles.end, styles.buttons]}>
-        <Button label={t("sets.manage")} labelKey="sets.manage" glyph="IconGear" wide={false} onPress={onManage} />
         <Button label={t("edit.pickLists")} glyph="IconPencil" wide={false} onPress={() => setOpen(true)} />
+        <Button label={t("sets.manage")} labelKey="sets.manage" glyph="IconGear" wide={false} onPress={onManage} />
       </View>
       <Sheet open={open} title={way === "include" ? t("edit.inclusions") : t("edit.exclude")} onClose={() => setOpen(false)}>
         {offered(Object.keys(lists).sort(), job, way).map((name) => {

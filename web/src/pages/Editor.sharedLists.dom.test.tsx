@@ -133,6 +133,17 @@ describe('shared lists in the job form', () => {
     await waitFor(() => expect(patch).toHaveBeenCalledWith({ includeSets: ['Raw'], excludeSets: undefined }))
   })
 
+  it('puts the picker and Manage lists on one line that stacks where the field is narrow', async () => {
+    form({ ...base })
+    const picker = await screen.findByRole('combobox', { name: 'Inclusions' })
+    const manage = (await screen.findAllByRole('button', { name: 'Manage lists' }))[0]!
+    let row = manage.parentElement
+    while (row && !row.contains(picker)) row = row.parentElement
+    expect(row?.className).toMatch(/(^| )flex-col( |$)/)
+    expect(row?.className).toMatch(/@md:flex-row/)
+    expect(row?.parentElement?.className).toMatch(/@container/)
+  })
+
   it('manages the lists in a window over the form, so nothing picked there is lost', async () => {
     const before = window.location.pathname
     const patch = form({ ...base, includeSets: ['Photos'] })
