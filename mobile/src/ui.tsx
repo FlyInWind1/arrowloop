@@ -1,3 +1,4 @@
+import { kindGlyphSvg, type InstanceKind } from "@glimstone/core/kindGlyph";
 import { NavigationContext, NavigationRouteContext } from "@react-navigation/native";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import {
@@ -48,6 +49,7 @@ import {
   type Radii,
 } from "./theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SvgXml } from "react-native-svg";
 import { useT } from "./i18n";
 import { useAppearance, type BarLabelMode, type LabelMode } from "./settings";
 import { useSystemAccent } from "./systemAccent";
@@ -843,6 +845,9 @@ export function SubCard({
   );
 }
 
+/** The kind glyph's side in a 56 px mark box, the share GlimStone gives it. */
+const KIND_GLYPH = 24;
+
 /**
  * GlimStone's instance card, drawn here since its React package does not run
  * on the phone. The name heads it, so it has no notch, and its `hue` reaches
@@ -850,6 +855,7 @@ export function SubCard({
  */
 export function InstanceCard({
   logo,
+  kind,
   name,
   eyebrow,
   badges,
@@ -860,6 +866,8 @@ export function InstanceCard({
   actions,
 }: {
   logo?: ReactNode;
+  /** Where the instance runs, drawn on the card's hue when there is no logo. */
+  kind?: InstanceKind;
   name: string;
   eyebrow?: string;
   badges?: ReactNode;
@@ -882,6 +890,11 @@ export function InstanceCard({
           <CardFill.Provider value={fill}>
             <View style={styles.instanceTop}>
               {logo ? <View style={styles.instanceMark}>{logo}</View> : null}
+              {!logo && kind ? (
+                <View style={[styles.instanceMark, styles.instanceKind, corners.card, { backgroundColor: fill }]}>
+                  <SvgXml xml={kindGlyphSvg(kind, KIND_GLYPH)} width={KIND_GLYPH} height={KIND_GLYPH} color={contrastOn(fill)} />
+                </View>
+              ) : null}
               <View style={styles.instanceMain}>
                 <View style={styles.instanceName}>
                   <Text style={[styles.title, styles.instanceTitle, { color: p.text }]} accessibilityRole="header">
@@ -2229,6 +2242,7 @@ const styles = StyleSheet.create({
   instance: { padding: space.lg, gap: space.md, overflow: "hidden" },
   instanceTop: { flexDirection: "row", alignItems: "flex-start", gap: space.lg },
   instanceMark: { width: 56, height: 56 },
+  instanceKind: { alignItems: "center", justifyContent: "center" },
   instanceMain: { flex: 1, minWidth: 0, gap: space.xs },
   // The badges go under the name when the two do not fit one line, so the
   // name is never cut short.

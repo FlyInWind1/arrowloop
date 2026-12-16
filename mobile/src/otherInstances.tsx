@@ -1,3 +1,4 @@
+import { instanceKindOf } from "@glimstone/core/kindGlyph";
 import { useFocusEffect } from "@react-navigation/native";
 import { useCallback, useState, type ReactNode } from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
@@ -45,6 +46,7 @@ export function OtherInstances({
     <>
       {instances.map((other, i) => {
         const kind = kindName(t, other.deployment);
+        const glyph = instanceKindOf(other.deployment);
         let note = "";
         if (other.state === "approve") note = t("instances.approve");
         if (other.state === "waiting") note = t("instances.waiting");
@@ -54,7 +56,8 @@ export function OtherInstances({
         return (
           <InstanceCard
             key={other.id}
-            logo={<Image source={MARK} style={styles.mark} accessibilityIgnoresInvertColors />}
+            kind={glyph}
+            logo={glyph ? undefined : <Image source={MARK} style={styles.mark} accessibilityIgnoresInvertColors />}
             name={other.name || kind}
             eyebrow={other.name ? kind : undefined}
             badges={
