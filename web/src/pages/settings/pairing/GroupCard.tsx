@@ -1,3 +1,4 @@
+import type { ConnectionAction } from '@glimstone/react/ConnectionRow'
 import { Notice } from '@glimstone/react/Notice'
 import { useState } from 'react'
 
@@ -5,13 +6,12 @@ import { ConfirmWindow } from '../../../components/ConfirmWindow'
 import { IconClose, IconConfirm, IconKeyRevoke } from '../../../components/glyphs'
 import { api, type ConnectInfo, type GroupMember } from '../../../lib/api'
 import { Badge, type BadgeTone } from '../../../lib/glimstone/Badge'
-import { Button } from '../../../lib/glimstone/Button'
 import { Card } from '../../../lib/glimstone/Card'
 import { SubCard } from '../../../lib/glimstone/SubCard'
 import { useT, type TranslationKey } from '../../../lib/i18n'
 import { kindName, memberNote, refusalText, ROUTE_BADGE, seenAgo, type PairStage } from '../../../lib/pairing'
 import { useToast } from '../../../lib/toast'
-import { Mark, Row, Rows, WaitRow } from './parts'
+import { Instance, Mark, Rows, WaitRow } from './parts'
 
 /** The badge each stage shows on this instance's row once there is a group. */
 const STAGE_BADGE: Record<Exclude<PairStage, 'unpaired' | 'paired'>, { tone: BadgeTone; key: TranslationKey }> = {
@@ -20,7 +20,6 @@ const STAGE_BADGE: Record<Exclude<PairStage, 'unpaired' | 'paired'>, { tone: Bad
   gone: { tone: 'neutral', key: 'pairing.stateSearching' },
   alone: { tone: 'warn', key: 'pairing.stateAlone' },
 }
-
 
 /** Paired is a state and nothing to press, so it is a dot and a word. */
 function Approved({ label }: { label: string }) {
@@ -63,19 +62,17 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh }: {
   }
 
   const shownName = (n: string) => n || t('pairing.thisInstance')
-  const remove = (id: string, name: string) => (
-    <Button
-      label={t('pairing.remove')}
-      labelKey="pairing.remove"
-      glyph={<IconKeyRevoke />}
-      disabled={busy}
-      onClick={() => setAsked({ kind: 'remove', id, name })}
-    />
-  )
-  // A sub card's ground is the neutral badge's own colour, so there it sits a step higher.
-  const kindBadge = (deployment: string | undefined, onSubCard = false) => {
+  const remove = (id: string, name: string): ConnectionAction => ({
+    id: 'remove',
+    label: t('pairing.remove'),
+    labelKey: 'pairing.remove',
+    glyph: <IconKeyRevoke />,
+    disabled: busy,
+    onClick: () => setAsked({ kind: 'remove', id, name }),
+  })
+  const kindBadge = (deployment: string | undefined) => {
     const word = kindName(t, deployment ?? '')
-    return word ? <Badge className={onSubCard ? 'bg-stone-surface3' : undefined}>{word}</Badge> : undefined
+    return word ? <Badge>{word}</Badge> : undefined
   }
   const memberBadges = (m: GroupMember) => {
     const route = m.approved && m.route ? ROUTE_BADGE[m.route] : null
@@ -103,28 +100,30 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh }: {
           <SubCard title={t('pairing.pendingTitle')} hint={t('pairing.pendingTip')}>
             <Rows>
               {group.pending.map((p) => (
-                <Row
+                <Instance
                   key={p.id}
                   name={shownName(p.name)}
+                  badges={kindBadge(group.members.find((m) => m.id === p.id)?.deployment)}
                   note={t('pairing.fingerprint', { fingerprint: p.fingerprint })}
-                  badges={kindBadge(group.members.find((m) => m.id === p.id)?.deployment, true)}
-                >
-                  <Button
-                    label={t('pairing.refuse')}
-                    labelKey="pairing.refuse"
-                    glyph={<IconClose />}
-                    disabled={busy}
-                    onClick={() => setAsked({ kind: 'refuse', id: p.id, name: shownName(p.name) })}
-                  />
-                  <Button
-                    label={t('pairing.approve')}
-                    labelKey="pairing.approve"
-                    glyph={<IconConfirm />}
-                    tone="accent"
-                    disabled={busy}
-                    onClick={() => void run(() => api.approveMember(p.id))}
-                  />
-                </Row>
+                  actions={[
+                    {
+                      id: 'refuse',
+                      label: t('pairing.refuse'),
+                      labelKey: 'pairing.refuse',
+                      glyph: <IconClose />,
+                      disabled: busy,
+                      onClick: () => setAsked({ kind: 'refuse', id: p.id, name: shownName(p.name) }),
+                    },
+                    {
+                      id: 'approve',
+                      label: t('pairing.approve'),
+                      labelKey: 'pairing.approve',
+                      glyph: <IconConfirm />,
+                      disabled: busy,
+                      onClick: () => void run(() => api.approveMember(p.id)),
+                    },
+                  ]}
+                />
               ))}
             </Rows>
           </SubCard>
@@ -134,50 +133,54 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh }: {
           <SubCard title={t('pairing.behindTitle')} hint={t('pairing.behindTip')}>
             <Rows>
               {group.behind.map((m) => (
-                <Row key={m.id} name={m.name || m.id} badges={kindBadge(m.deployment, true)}>
-                  {remove(m.id, m.name)}
-                </Row>
+                <Instance key={m.id} name={m.name || m.id} badges={kindBadge(m.deployment)} actions={[remove(m.id, m.name)]} />
               ))}
             </Rows>
           </SubCard>
         )}
 
-        <div className="flex min-w-0 flex-col gap-2">
+        <div className="flex min-w-0 flex-col gap-3">
           <Rows>
-            <Row name={shownName(group.name)} badges={kindBadge(group.deployment)}>
-              <Mark>{t('pairing.thisInstance')}</Mark>
-              {stage === 'paired' && <Approved label={t('pairing.paired')} />}
-              {badge && (
-                <span data-testid="pair-state" className="flex">
-                  <Badge tone={badge.tone}>{t(badge.key)}</Badge>
-                </span>
-              )}
-            </Row>
+            <Instance
+              name={shownName(group.name)}
+              badges={kindBadge(group.deployment)}
+              state={
+                <>
+                  <Mark>{t('pairing.thisInstance')}</Mark>
+                  {stage === 'paired' && <Approved label={t('pairing.paired')} />}
+                  {badge && (
+                    <span data-testid="pair-state" className="flex">
+                      <Badge tone={badge.tone}>{t(badge.key)}</Badge>
+                    </span>
+                  )}
+                </>
+              }
+            />
             {group.members.map((m) => (
-              <Row
+              <Instance
                 key={m.id}
                 name={m.name || m.id}
-                note={memberNote(t, m)}
                 badges={memberBadges(m)}
-              >
-                {m.approved ? (
-                  <Approved label={t('pairing.approved')} />
-                ) : (
-                  <Badge tone="warn">{t(m.reached ? 'pairing.pendingTitle' : 'pairing.notReached')}</Badge>
-                )}
-                {remove(m.id, m.name)}
-              </Row>
+                state={
+                  m.approved ? (
+                    <Approved label={t('pairing.approved')} />
+                  ) : (
+                    <Badge tone="warn">{t(m.reached ? 'pairing.pendingTitle' : 'pairing.notReached')}</Badge>
+                  )
+                }
+                note={memberNote(t, m)}
+                actions={[remove(m.id, m.name)]}
+              />
             ))}
             {group.away.map((m) => (
-              <Row
+              <Instance
                 key={m.id}
                 name={m.name || m.id}
-                note={m.lastSeen > 0 ? t('pairing.lastSeen', { time: seenAgo(lang, m.lastSeen) }) : undefined}
                 badges={kindBadge(m.deployment)}
-              >
-                <Badge tone="neutral">{t('pairing.notReachable')}</Badge>
-                {remove(m.id, m.name)}
-              </Row>
+                state={<Badge tone="neutral">{t('pairing.notReachable')}</Badge>}
+                note={m.lastSeen > 0 ? t('pairing.lastSeen', { time: seenAgo(lang, m.lastSeen) }) : undefined}
+                actions={[remove(m.id, m.name)]}
+              />
             ))}
           </Rows>
           {stage === 'new' ? (

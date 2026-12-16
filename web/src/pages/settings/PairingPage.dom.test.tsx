@@ -103,6 +103,13 @@ const relayConfig: RelayConfig = {
   canServe: true,
 }
 
+/** The connection row the Instances card draws for an instance of the group. */
+function instanceRow(name: string): HTMLElement {
+  const row = screen.getByRole('group', { name })
+  expect(row.getAttribute('data-glim')).toBe('ConnectionRow')
+  return row
+}
+
 const noFortress: FortressInfo = { joined: false, phrase: false, device: 'nas', defaultDevice: 'nas', passwordSet: true, members: [], permissions: [], removed: [], removedHere: false, phraseChanged: false }
 
 beforeEach(() => {
@@ -216,11 +223,16 @@ describe('the Pairing tile', () => {
     })
     approveMember.mockResolvedValue(undefined)
     render(<PairingPage />)
-    expect(await screen.findByText('Key 1a2b 3c4d 5e6f 7a8b')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'Approve' }))
+    const section = await screen.findByRole('region', { name: en['pairing.pendingTitle'] })
+    const row = within(section).getByRole('group', { name: 'Laptop' })
+    expect(row.getAttribute('data-glim')).toBe('ConnectionRow')
+    expect(row.querySelector('.glim-connection-about')!.textContent).toContain('Key 1a2b 3c4d 5e6f 7a8b')
+    const actions = row.querySelector('.glim-connection-foot > .glim-connection-actions')!
+    expect([...actions.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Refuse', 'Approve'])
+    fireEvent.click(within(row).getByRole('button', { name: 'Approve' }))
     await waitFor(() => expect(approveMember).toHaveBeenCalledWith('b'.repeat(40)))
   })
-  it('ends each approved instance with a badge of its own colour for its route, then one for its kind', async () => {
+  it('puts after each approved instance name a badge of its own colour for its route, then one for its kind', async () => {
     connect.mockResolvedValue({
       ...outside,
       active: true,
@@ -234,12 +246,12 @@ describe('the Pairing tile', () => {
     })
     render(<PairingPage />)
     await screen.findByText('Tower')
-    const ends = ['Tower', 'Cabin', 'Pocket'].map((name) => {
-      const row = screen.getByText(name).closest('li')!
-      const badges = [...row.lastElementChild!.querySelectorAll('[data-glim="Badge"]')]
-      return badges.map((b) => b.textContent)
+    const heads = ['Tower', 'Cabin', 'Pocket'].map((name) => {
+      const head = instanceRow(name).querySelector('.glim-connection-head')!
+      expect(head.firstElementChild!.textContent).toBe(name)
+      return [...head.querySelectorAll('.glim-connection-badges [data-glim="Badge"]')].map((b) => b.textContent)
     })
-    expect(ends).toEqual([
+    expect(heads).toEqual([
       [en['pairing.routeLan'], en['instances.kind.container']],
       [en['pairing.routeYggdrasil'], en['instances.kind.desktop']],
       [en['pairing.routeRelay'], en['instances.kind.phone']],
@@ -249,7 +261,7 @@ describe('the Pairing tile', () => {
     )
     expect(new Set(tones).size).toBe(3)
   })
-  it('starts every instance of the group with the ArrowLoop logo, this one included', async () => {
+  it('draws every instance of the group as a connection row with the ArrowLoop logo on its tile, this one included', async () => {
     connect.mockResolvedValue({
       ...outside,
       active: true,
@@ -257,15 +269,39 @@ describe('the Pairing tile', () => {
       name: 'Desk',
       deployment: 'desktop',
       members: [{ id: 'd'.repeat(40), name: 'Tower', deployment: 'container', approved: true, reached: true, route: 'lan' }],
+      away: [{ id: 'a'.repeat(40), name: 'Attic', deployment: 'server', lastSeen: 1 }],
       pending: [],
     })
     render(<PairingPage />)
     await screen.findByText('Tower')
-    for (const name of ['Desk', 'Tower']) {
-      const row = screen.getByText(name).closest('li')!
-      expect(row.firstElementChild!.querySelector('svg .al-logo-rings')).toBeTruthy()
-      expect(row.lastElementChild!.textContent).toContain(name === 'Desk' ? en['instances.kind.desktop'] : en['instances.kind.container'])
+    for (const [name, kind] of [['Desk', 'desktop'], ['Tower', 'container'], ['Attic', 'server']] as const) {
+      const row = instanceRow(name)
+      expect(row.querySelector('.glim-connection-tile svg .al-logo-rings')).toBeTruthy()
+      expect(row.querySelector('.glim-connection-badges')!.textContent).toContain(en[`instances.kind.${kind}`])
     }
+  })
+  it('says how each instance stands under its name and ends the row with its Remove, but not the row of this one', async () => {
+    connect.mockResolvedValue({
+      ...outside,
+      active: true,
+      joinedAgo: 30,
+      name: 'Desk',
+      members: [{ id: 'd'.repeat(40), name: 'Tower', deployment: 'container', approved: true, reached: true, route: 'lan' }],
+      pending: [],
+    })
+    render(<PairingPage />)
+    await screen.findByText('Tower')
+
+    const here = instanceRow('Desk')
+    expect(here.querySelector('.glim-connection-about')!.textContent).toContain(en['pairing.thisInstance'])
+    expect(here.querySelector('.glim-connection-about')!.textContent).toContain(en['pairing.paired'])
+    expect(within(here).queryByRole('button')).toBeNull()
+
+    const tower = instanceRow('Tower')
+    const foot = tower.querySelector('.glim-connection-foot')!
+    expect(foot.firstElementChild!.textContent).toContain(en['pairing.approved'])
+    expect(foot.lastElementChild!.classList.contains('glim-connection-actions')).toBe(true)
+    expect(foot.lastElementChild!.lastElementChild!.textContent).toBe(en['pairing.remove'])
   })
   it('says an instance the relay lists but no call came from is not reached yet, and points at the clocks', async () => {
     connect.mockResolvedValue({
