@@ -17,6 +17,7 @@ import json
 import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -142,9 +143,10 @@ def main() -> int:
         print("cannot be asked for. Point it at a config with one.")
         return 2
 
-    job = jobs[0]["name"]
+    # Names go into the path as one segment each, spaces and slashes included.
+    job = urllib.parse.quote(jobs[0]["name"], safe="")
     remotes = storage.get("remotes") or []
-    remote = remotes[0]["name"] if remotes else None
+    remote = urllib.parse.quote(remotes[0]["name"], safe="") if remotes else None
 
     problems: list[str] = []
     unchecked: list[str] = []
