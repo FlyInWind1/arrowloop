@@ -72,9 +72,10 @@ SOMETIMES = {
     # member on the relay another instance serves names that instance, and the
     # check's engine has no relay.
     "RelayConfig": {"usage", "follows"},
-    # Only a move names the side it renames on, and the check's plan moves
-    # nothing.
-    "Action": {"side"},
+    # Only a move names the side it renames on, only a conflict in a job that
+    # lets the newer version win carries its answer, and the check's plan
+    # moves nothing and has no conflict.
+    "Action": {"side", "resolve"},
 }
 
 # Every entry is (interface, path, into) with an optional fourth element: a
