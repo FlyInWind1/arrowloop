@@ -831,9 +831,10 @@ function browseQuery(path?: string, hidden?: boolean): string {
 /** What an instance tells the others of its group it is. */
 export type Deployment = 'container' | 'server' | 'desktop' | 'phone' | 'android'
 
-/** Another instance of the group, reachable now. */
 /** How files to a member travel now. An older engine sends none. */
 export type MemberRoute = 'lan' | 'yggdrasil' | 'relay'
+
+/** Another instance of the group, reachable now. */
 export type GroupMember = { id: string; name: string; deployment: Deployment; address?: string; approved: boolean; reached: boolean; route?: MemberRoute }
 
 /** An instance approved in the group that the relay does not see now. */

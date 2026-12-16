@@ -1,10 +1,10 @@
 import { relayChecks, relayHidden, relayPlaintext, relaySaid, relaySees, relayState, relayUsageLine, relayWayLines } from "@glimstone/core/relayCard";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Alert, StyleSheet, Text, View } from "react-native";
+import { Alert, Image, StyleSheet, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { SettingsBack } from "../settingsNav";
-import { api, EngineError, type ConnectInfo, type RelayChange, type RelayConfig, type RelayMode } from "../api";
+import { api, EngineError, type ConnectInfo, type GroupMember, type RelayChange, type RelayConfig, type RelayMode } from "../api";
 import { QR } from "../donate";
 import { engine } from "../engine";
 import { Field, Refusal } from "../fields";
@@ -15,7 +15,7 @@ import { Glyph } from "../glyphs";
 import { useT, type TranslationKey } from "../i18n";
 import type { MoreStack, Nav } from "../nav";
 import { useEngineStream } from "../useEngine";
-import { kindName, memberNote, pairStage, refusalText, seenAt, type PairStage } from "../pairing";
+import { kindName, memberNote, pairStage, refusalText, ROUTE_BADGE, seenAt, type PairStage } from "../pairing";
 import { checkPhrase, PHRASE_WORDS } from "../phraseWords";
 import { relayText, relayUsageShown } from "../../../web/src/lib/relayText";
 import {
@@ -878,7 +878,7 @@ const STAGE_BADGE: Record<Exclude<PairStage, "unpaired" | "paired">, { tone: Ton
   alone: { tone: "warn", key: "pairing.stateAlone" },
 };
 
-const GLYPH: Record<string, string> = { phone: "IconPhone", android: "IconPhone", desktop: "IconApp" };
+const LOGO = require("../../assets/icon.png");
 
 /**
  * Who is in the group: the instances that wait for approval, those that did
@@ -924,6 +924,21 @@ function GroupCard({ group, stage, onRefresh }: { group: ConnectInfo; stage: Pai
   const remove = (id: string, who: string) => (
     <Button label={t("pairing.remove")} labelKey="pairing.remove" glyph="IconKeyRevoke" disabled={busy} onPress={() => ask("remove", id, who)} />
   );
+  const kindBadge = (deployment: string | undefined) => {
+    const word = kindName(t, deployment ?? "");
+    return word ? <Badge label={word} /> : null;
+  };
+  const memberBadges = (m: GroupMember) => {
+    const route = m.approved && m.route ? ROUTE_BADGE[m.route] : null;
+    const kind = kindBadge(m.deployment);
+    if (!route) return kind;
+    return (
+      <>
+        <Badge label={t(route.key)} tone={route.tone} />
+        {kind}
+      </>
+    );
+  };
   const badge = stage !== "unpaired" && stage !== "paired" ? STAGE_BADGE[stage] : null;
 
   return (
@@ -937,7 +952,12 @@ function GroupCard({ group, stage, onRefresh }: { group: ConnectInfo; stage: Pai
       {group.pending.length > 0 ? (
         <SubCard title={t("pairing.pendingTitle")} hint={t("pairing.pendingTip")}>
           {group.pending.map((m) => (
-            <Member key={m.id} glyph="IconServer" name={shownName(m.name)} note={t("pairing.fingerprint", { fingerprint: m.fingerprint })}>
+            <Member
+              key={m.id}
+              name={shownName(m.name)}
+              note={t("pairing.fingerprint", { fingerprint: m.fingerprint })}
+              badges={kindBadge(group.members.find((other) => other.id === m.id)?.deployment)}
+            >
               <Button
                 label={t("pairing.refuse")}
                 labelKey="pairing.refuse"
@@ -961,25 +981,19 @@ function GroupCard({ group, stage, onRefresh }: { group: ConnectInfo; stage: Pai
       {group.behind.length > 0 ? (
         <SubCard title={t("pairing.behindTitle")} hint={t("pairing.behindTip")}>
           {group.behind.map((m) => (
-            <Member key={m.id} glyph={GLYPH[m.deployment] ?? "IconServer"} name={m.name || m.id} mark={kindName(t, m.deployment)}>
+            <Member key={m.id} name={m.name || m.id} badges={kindBadge(m.deployment)}>
               {remove(m.id, m.name)}
             </Member>
           ))}
         </SubCard>
       ) : null}
 
-      <Member glyph={GLYPH[group.deployment] ?? "IconServer"} name={shownName(group.name)} mark={t("pairing.thisInstance")}>
+      <Member name={shownName(group.name)} mark={t("pairing.thisInstance")} badges={kindBadge(group.deployment)}>
         {stage === "paired" ? <Approved label={t("pairing.paired")} /> : null}
         {badge ? <Badge label={t(badge.key)} tone={badge.tone} /> : null}
       </Member>
       {group.members.map((m) => (
-        <Member
-          key={m.id}
-          glyph={GLYPH[m.deployment] ?? "IconServer"}
-          name={m.name || m.id}
-          mark={kindName(t, m.deployment)}
-          note={memberNote(t, m)}
-        >
+        <Member key={m.id} name={m.name || m.id} note={memberNote(t, m)} badges={memberBadges(m)}>
           {m.approved ? (
             <Approved label={t("pairing.approved")} />
           ) : (
@@ -991,10 +1005,9 @@ function GroupCard({ group, stage, onRefresh }: { group: ConnectInfo; stage: Pai
       {group.away.map((m) => (
         <Member
           key={m.id}
-          glyph={GLYPH[m.deployment] ?? "IconServer"}
           name={m.name || m.id}
-          mark={kindName(t, m.deployment)}
           note={m.lastSeen > 0 ? t("pairing.lastSeen", { time: seenAt(lang, m.lastSeen) }) : undefined}
+          badges={kindBadge(m.deployment)}
         >
           <Badge label={t("pairing.notReachable")} />
           {remove(m.id, m.name)}
@@ -1018,30 +1031,45 @@ function Approved({ label }: { label: string }) {
   );
 }
 
-/** One instance of the group: a glyph, its name and kind, how it stands, and what can be done about it. */
+/**
+ * One instance: the app's logo, or the glyph of its device where it belongs to
+ * another app, its name with a line under it, how it stands and what can be
+ * done about it, and its badges at the very end.
+ */
 function Member({
   glyph,
   name,
   mark,
   note,
+  badges,
   children,
 }: {
-  glyph: string;
+  glyph?: string;
   name: string;
   mark?: string;
   note?: string;
+  badges?: ReactNode;
   children?: ReactNode;
 }) {
   const { p, accentInk } = useTheme();
   return (
     <View style={[styles.member, { borderTopColor: p.border }]}>
-      <View style={styles.line}>
-        <Glyph name={glyph} color={accentInk} size={18} />
-        <Text style={[styles.strong, styles.grow, { color: p.text }]}>{name}</Text>
-        {mark ? <Text style={[styles.mark, { color: p.textSub }]}>{mark}</Text> : null}
+      <View style={styles.who}>
+        {glyph ? <Glyph name={glyph} color={accentInk} size={18} /> : <Image source={LOGO} style={styles.logo} accessibilityIgnoresInvertColors />}
+        <View style={styles.grow}>
+          <View style={styles.line}>
+            <Text style={[styles.strong, styles.grow, { color: p.text }]}>{name}</Text>
+            {mark ? <Text style={[styles.mark, { color: p.textSub }]}>{mark}</Text> : null}
+          </View>
+          {note ? <Caption>{note}</Caption> : null}
+        </View>
       </View>
-      {note ? <Caption>{note}</Caption> : null}
-      {children ? <View style={[styles.actions, styles.end]}>{children}</View> : null}
+      {children || badges ? (
+        <View style={[styles.actions, styles.end, styles.center]}>
+          {children}
+          {badges ? <View style={styles.actions}>{badges}</View> : null}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -1248,6 +1276,7 @@ const styles = StyleSheet.create({
   line: { flexDirection: "row", alignItems: "center", gap: space.sm, flexWrap: "wrap" },
   grow: { flex: 1, minWidth: 0 },
   end: { justifyContent: "flex-end" },
+  center: { alignItems: "center" },
   // Wraps, or two long labels clip on a narrow phone.
   actions: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
   strong: { fontSize: text.body, fontWeight: "600" },
@@ -1260,6 +1289,8 @@ const styles = StyleSheet.create({
   note: { paddingHorizontal: space.md, paddingVertical: space.sm + 2 },
   noteText: { fontSize: text.subline, lineHeight: 18 },
   member: { gap: space.xs, paddingTop: space.sm, borderTopWidth: StyleSheet.hairlineWidth },
+  who: { flexDirection: "row", alignItems: "center", gap: space.md },
+  logo: { width: 32, height: 32 },
   app: { gap: space.xs },
   // Two words to a row: the longest on the list still fits beside its number.
   slots: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },

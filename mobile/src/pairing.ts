@@ -4,20 +4,25 @@
 import { EngineError, type ConnectInfo, type GroupMember } from "./api";
 import { clock } from "./clock";
 import type { T, TranslationKey } from "./i18n";
+import type { Tone } from "./ui";
 
 /** How long a new member may take to show up before the card suggests why nobody has. */
 export const ALONE_AFTER_S = 60;
 
-const ROUTE: Record<NonNullable<GroupMember["route"]>, TranslationKey> = {
-  lan: "pairing.routeLan",
-  yggdrasil: "pairing.routeYggdrasil",
-  relay: "pairing.routeRelay",
+/**
+ * The badge for the way a member's files take, in the web's colours: green for
+ * the shortest, the accent for the overlay network and amber for the relay,
+ * which still works but is the slowest and passes a third machine.
+ */
+export const ROUTE_BADGE: Record<NonNullable<GroupMember["route"]>, { tone: Tone; key: TranslationKey }> = {
+  lan: { tone: "ok", key: "pairing.routeLan" },
+  yggdrasil: { tone: "accent", key: "pairing.routeYggdrasil" },
+  relay: { tone: "warn", key: "pairing.routeRelay" },
 };
 
-/** The line under a member: the way its files take once approved, or why it waits. */
+/** The line under a member that the relay lists but that has not called yet. */
 export function memberNote(t: T, m: GroupMember): string | undefined {
-  if (m.approved) return m.route ? t(ROUTE[m.route]) : undefined;
-  return m.reached ? undefined : t("pairing.notReachedNote");
+  return m.approved || m.reached ? undefined : t("pairing.notReachedNote");
 }
 
 /** "gone" is a group whose members were there once and are unreachable now. */

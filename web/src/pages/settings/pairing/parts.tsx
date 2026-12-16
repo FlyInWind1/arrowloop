@@ -1,6 +1,8 @@
 // The small pieces the pairing cards share, drawn as BombVault's settings rows.
 import type { CSSProperties, ReactNode } from 'react'
 
+import { LOGO_GOLD, LogoMark } from '../../../components/LogoMark'
+
 /** A list of rows with a hairline between them. */
 export function Rows({ children, label }: { children: ReactNode; label?: string }) {
   return (
@@ -10,18 +12,23 @@ export function Rows({ children, label }: { children: ReactNode; label?: string 
   )
 }
 
-/** One instance of the group: a glyph, its name with a line under it, and what to say or do about it at the end. */
-export function Row({ glyph, name, note, children }: { glyph: ReactNode; name: string; note?: string; children?: ReactNode }) {
+/**
+ * One instance of the group: the logo, its name with a line under it, what to
+ * say or do about it, and its badges at the very end. On a narrow card the
+ * parts wrap under the name rather than squeeze it.
+ */
+export function Row({ name, note, badges, children }: { name: string; note?: string; badges?: ReactNode; children?: ReactNode }) {
   return (
-    <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0">
-      <div className={`flex min-w-0 flex-col gap-0.5${note ? ' flex-1 basis-56' : ''}`}>
-        <span className="flex items-center gap-1.5 text-body text-stone-text">
-          <span className="inline-flex flex-none text-accentGlyph [&_svg]:h-[18px] [&_svg]:w-[18px]">{glyph}</span>
-          <span className="min-w-0 [overflow-wrap:anywhere]">{name}</span>
-        </span>
-        {note && <span className="text-meta text-stone-textMuted [overflow-wrap:anywhere]">{note}</span>}
+    <li className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0">
+      <div className="flex min-w-0 flex-1 basis-48 items-center gap-3">
+        <LogoMark size={32} style={{ color: LOGO_GOLD }} className="flex-none" />
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <span className="text-body text-stone-text [overflow-wrap:anywhere]">{name}</span>
+          {note && <span className="text-meta text-stone-textMuted [overflow-wrap:anywhere]">{note}</span>}
+        </div>
       </div>
       {children && <div className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2">{children}</div>}
+      {badges && <div className="flex flex-wrap items-center justify-end gap-1.5 whitespace-nowrap">{badges}</div>}
     </li>
   )
 }

@@ -2,6 +2,7 @@
 // from the cards so the rules can be tested without drawing them.
 
 import { ApiError, type ConnectInfo, type Deployment, type GroupMember, type MemberRoute } from './api'
+import type { BadgeTone } from './badge'
 import type { Translate, TranslationKey } from './i18n.data'
 import { since } from './since'
 
@@ -42,16 +43,20 @@ export function kindName(t: Translate, deployment: string): string {
   return deployment in KIND ? t(KIND[deployment as Deployment]) : ''
 }
 
-const ROUTE: Record<MemberRoute, TranslationKey> = {
-  lan: 'pairing.routeLan',
-  yggdrasil: 'pairing.routeYggdrasil',
-  relay: 'pairing.routeRelay',
+/**
+ * The badge for the way a member's files take. Each way has a colour of its
+ * own: green for the shortest, the accent for the overlay network and amber
+ * for the relay, which still works but is the slowest and passes a third machine.
+ */
+export const ROUTE_BADGE: Record<MemberRoute, { tone: BadgeTone; key: TranslationKey }> = {
+  lan: { tone: 'ok', key: 'pairing.routeLan' },
+  yggdrasil: { tone: 'active', key: 'pairing.routeYggdrasil' },
+  relay: { tone: 'warn', key: 'pairing.routeRelay' },
 }
 
-/** The line under a member: the way its files take once approved, or why it waits. */
+/** The line under a member that the relay lists but that has not called yet. */
 export function memberNote(t: Translate, m: GroupMember): string | undefined {
-  if (m.approved) return m.route ? t(ROUTE[m.route]) : undefined
-  return m.reached ? undefined : t('pairing.notReachedNote')
+  return m.approved || m.reached ? undefined : t('pairing.notReachedNote')
 }
 
 /** A refused phrase or pairing request in the reader's language. */
