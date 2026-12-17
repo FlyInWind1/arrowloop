@@ -1,9 +1,13 @@
+import { componentText } from '@glimstone/core'
+import { RateField } from '@glimstone/react/RateField'
+
 import { FieldRow, NumberField, Text } from '../../components/Field'
 import { Stack } from '../../components/Shell'
 import { ToggleRow } from '../../components/ToggleRow'
 import type { WindowSettings } from '../../lib/api'
 import { Card } from '../../lib/glimstone/Card'
 import { useT } from '../../lib/i18n'
+import { formatRate, parseRate } from '../../lib/rate'
 import { AutoBackupCard } from './AutoBackupCard'
 import { Reading, useEngineSettings } from './engineSettings'
 import { HistoryCard } from './HistoryCard'
@@ -80,22 +84,22 @@ export function GeneralPage({
 
 /** How hard the engine may work and where it writes its log of runs. */
 function WorkloadCard({ hueIndex }: { hueIndex: number }) {
-  const { t } = useT()
+  const { t, lang } = useT()
   const { loaded, draft, patch, error } = useEngineSettings()
   if (!loaded) return <Reading title={t('settings.workload')} error={error} hueIndex={hueIndex} />
+  const rate = parseRate(typeof draft.bwlimit === 'string' ? draft.bwlimit : '')
 
   return (
     <Card title={t('settings.workload')} hueIndex={hueIndex}>
       <SettingsRow label={t('engine.bwlimit')} hint={t('engine.bwlimitHint')}>
-        <div className="w-32">
-          <Text
-            value={typeof draft.bwlimit === 'string' ? draft.bwlimit : ''}
-            onChange={(v) => patch({ bwlimit: v })}
-            placeholder="1M"
-            label={t('engine.bwlimit')}
-            mono
-          />
-        </div>
+        <RateField
+          value={'kb' in rate ? rate.kb : 0}
+          onChange={(kb) => patch({ bwlimit: formatRate(kb) })}
+          timetable={'timetable' in rate ? rate.timetable : undefined}
+          onPlain={() => patch({ bwlimit: '' })}
+          text={componentText(lang).rateField}
+          aria-label={t('engine.bwlimit')}
+        />
       </SettingsRow>
       <SettingsRow label={t('engine.parallel')} hint={t('engine.parallelHint')}>
         <NumberField

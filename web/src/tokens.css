@@ -4959,17 +4959,11 @@
   .glim-notify-said--fail,
   .glim-notify-problem { color: var(--status-fail-text); }
 
-  /* The automatic backups card (AutoBackupCard). The latest backup stands
-     before the switch. The password field is as wide as a password needs and
-     shares its line with Save or Replace and with Remove, which wrap under it
-     only where the three do not fit. An error goes under all three. */
-  .glim-backup-latest {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-3);
-    font-size: var(--text-subline);
-    color: var(--stone-text-sub);
-  }
+  /* The automatic backups card (AutoBackupCard), in sub-cards for the plan,
+     the folder and the lock. A password row ends in one button: the field
+     with Save or Replace, or the set password's pill with Remove. The field
+     is as wide as a password needs, the button wraps under it only where the
+     two do not fit, and an error goes under both. */
   .glim-backup-password {
     display: flex;
     flex: 1 1 auto;
@@ -6702,6 +6696,46 @@
   .glim-num-wrap:has(> .glim-num-field) { overflow: hidden; }
   .glim-num-wrap:has(> .glim-num-field:disabled) { opacity: 0.5; }
 
+  /* The rate field (RateField): the number field with its unit after it in the
+     quieter ink, so the amount reads first. The unit keeps one width for KB/s
+     and MB/s, so the field stays put when it turns. A timetable stands as the
+     app wrote it, in the mono face, beside the button that sets one limit. */
+  .glim-rate {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    max-width: 100%;
+  }
+  .glim-rate-input { width: 9rem; }
+  .glim-rate-unit {
+    min-width: 2.75rem;
+    color: var(--stone-text-sub);
+    font-size: var(--text-body);
+    white-space: nowrap;
+  }
+  .glim-rate--timetable {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-4) var(--space-6);
+  }
+  .glim-rate-timetable {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+  .glim-rate-timetable-said {
+    color: var(--stone-text-sub);
+    font-size: var(--text-subline);
+  }
+  .glim-rate-timetable code {
+    color: var(--stone-text);
+    font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+    font-size: var(--text-body);
+    overflow-wrap: anywhere;
+  }
+
   /* An empty list or panel ("Empty states"): a glyph above a title, an
      optional hint and an optional action, quiet enough that a page of empty
      cards does not read as a page of messages. */
@@ -7545,6 +7579,7 @@
   .glim-field-row--wide > .glim-field-row-controls { grid-column: 2 / -1; }
   .glim-field-row-controls {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
     gap: var(--space-4) var(--space-6);
@@ -7561,6 +7596,9 @@
       grid-column: 1 / -1;
     }
     .glim-field-row-controls { flex: 1 1 13rem; }
+    /* A switch, a value or a number keeps its own width, so it stays beside
+       its name wherever the two fit (rule 35). */
+    .glim-field-row-controls:has(> :is([data-glim="Toggle"], .glim-pill, [data-glim="NumberField"], [data-glim="TimePicker"]):only-child) { flex: 0 0 auto; }
   }
   @container field-row (max-width: 26rem) {
     .glim-field-row-controls { flex: 1 1 13rem; }
@@ -9595,7 +9633,7 @@
     width: 0.875rem;
     height: 0.875rem;
   }
-  .glim-field-row > .glim-field-error {
+  :is(.glim-field-row, .glim-field-row-controls) > .glim-field-error {
     justify-content: flex-end;
     margin-top: 0;
   }

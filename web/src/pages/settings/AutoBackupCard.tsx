@@ -74,6 +74,15 @@ export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
       sealedHint: words.autoBackupCard.sealedHint,
       unlocked: words.autoBackupCard.unlocked,
       unlockedHint: words.autoBackupCard.unlockedHint,
+      groupPlan: words.autoBackupCard.groupPlan,
+      groupPlace: words.autoBackupCard.groupPlace,
+      groupProtect: words.autoBackupCard.groupProtect,
+      passwordNew: words.autoBackupCard.passwordNew,
+      credentials: words.autoBackupCard.credentials,
+      credentialsHint: words.autoBackupCard.credentialsHint,
+      credentialsWaiting: words.autoBackupCard.credentialsWaiting,
+      credentialsUnlocked: words.autoBackupCard.credentialsUnlocked,
+      confirmButton: words.confirmButton,
     }
   }, [t, lang])
 
@@ -99,6 +108,8 @@ export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
             patch({ autoBackup: changed(auto, next) }, folderUnsaved ? setFolderError : undefined)
           }}
           locked={!!state?.locked}
+          credentials={auto.credentials ?? true}
+          onCredentials={(on) => patch({ autoBackup: { ...auto, credentials: on } })}
           onPassword={(password) =>
             api.setBackupPassword(password).then(setState, (e: Error) => {
               throw new Error(errorText(t, e))
@@ -114,6 +125,7 @@ export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
           failures={failures}
           hueIndex={hueIndex}
           labelKeys={{ save: 'autoBackup.passwordSave', replace: 'autoBackup.passwordReplace', remove: 'autoBackup.passwordRemove' }}
+          moreTitle={t('settings.backupFile')}
         >
           <BackupRow locked={!!state?.locked} />
         </GlimAutoBackupCard>
