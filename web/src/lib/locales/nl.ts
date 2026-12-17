@@ -2614,6 +2614,7 @@ const nl: Translations = {
   'relay.instanceSentence': 'Deze instantie dient als relay voor je groep. De andere schakelen er vanzelf naar over.',
   'relay.usedToday': 'Vandaag overgedragen: {used} van {daily}',
   'relay.usedTodayOpen': 'Vandaag overgedragen: {used}',
+  'relay.limitReason': '{usage}. Iedereen deelt de relay van het project, daarom heeft wat hij doorgeeft een daglimiet.',
   'relay.noLimitOwn': 'Geen datalimiet, je eigen relay heeft geen limiet.',
   'relay.noLimitLan': 'Geen datalimiet, je instanties bereiken elkaar rechtstreeks op hetzelfde netwerk.',
   'relay.noLimitYggdrasil': 'Geen datalimiet, je instanties bereiken elkaar rechtstreeks via Yggdrasil.',

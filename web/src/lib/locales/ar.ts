@@ -2614,6 +2614,7 @@ const ar: Translations = {
   'relay.instanceSentence': 'يعمل هذا المثيل مُرحِّلًا لمجموعتك، وكل مثيل آخر ينتقل إليه من تلقاء نفسه.',
   'relay.usedToday': 'المنقول اليوم: {used} من {daily}',
   'relay.usedTodayOpen': 'المنقول اليوم: {used}',
+  'relay.limitReason': '{usage}. يتشارك الجميع مُرحِّل المشروع، لذا لما يمرّره حدّ يومي.',
   'relay.noLimitOwn': 'لا حدّ للبيانات، فالمُرحِّل الخاص بك بلا حدّ.',
   'relay.noLimitLan': 'لا حدّ للبيانات، فمثيلاتك تصل إلى بعضها مباشرة في الشبكة نفسها.',
   'relay.noLimitYggdrasil': 'لا حدّ للبيانات، فمثيلاتك تصل إلى بعضها مباشرة عبر Yggdrasil.',

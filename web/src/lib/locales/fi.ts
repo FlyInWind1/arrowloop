@@ -2614,6 +2614,7 @@ const fi: Translations = {
   'relay.instanceSentence': 'Tämä instanssi toimii ryhmäsi releenä. Muut siirtyvät siihen itsestään.',
   'relay.usedToday': 'Siirretty tänään: {used} / {daily}',
   'relay.usedTodayOpen': 'Siirretty tänään: {used}',
+  'relay.limitReason': '{usage}. Kaikki jakavat projektin releen, joten sen välittämällä datalla on päiväraja.',
   'relay.noLimitOwn': 'Ei datarajaa, omalla releelläsi ei ole rajaa.',
   'relay.noLimitLan': 'Ei datarajaa, instanssisi tavoittavat toisensa suoraan samassa verkossa.',
   'relay.noLimitYggdrasil': 'Ei datarajaa, instanssisi tavoittavat toisensa suoraan Yggdrasilin kautta.',

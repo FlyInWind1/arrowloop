@@ -2614,6 +2614,7 @@ const et: Translations = {
   'relay.instanceSentence': 'See eksemplar on sinu grupi edastaja. Teised lähevad sellele ise üle.',
   'relay.usedToday': 'Täna üle kantud: {used}, päevalimiit {daily}',
   'relay.usedTodayOpen': 'Täna üle kantud: {used}',
+  'relay.limitReason': '{usage}. Projekti edastajat jagavad kõik, seepärast on sellel, mida see edasi saadab, päevane limiit.',
   'relay.noLimitOwn': 'Andmelimiiti pole, sinu oma edastajal pole limiiti.',
   'relay.noLimitLan': 'Andmelimiiti pole, sinu eksemplarid jõuavad samas võrgus otse üksteiseni.',
   'relay.noLimitYggdrasil': 'Andmelimiiti pole, sinu eksemplarid jõuavad Yggdrasili kaudu otse üksteiseni.',

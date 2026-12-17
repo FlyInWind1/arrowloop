@@ -2614,6 +2614,7 @@ const sl: Translations = {
   'relay.instanceSentence': 'Ta instanca služi tvoji skupini kot relay. Druge se same preklopijo nanjo.',
   'relay.usedToday': 'Danes preneseno: {used} od {daily}',
   'relay.usedTodayOpen': 'Danes preneseno: {used}',
+  'relay.limitReason': '{usage}. Relay projekta si delijo vsi, zato ima to, kar posreduje, dnevno omejitev.',
   'relay.noLimitOwn': 'Brez omejitve podatkov, tvoj lastni relay nima omejitve.',
   'relay.noLimitLan': 'Brez omejitve podatkov, tvoje instance se dosežejo neposredno v istem omrežju.',
   'relay.noLimitYggdrasil': 'Brez omejitve podatkov, tvoje instance se dosežejo neposredno prek Yggdrasil.',

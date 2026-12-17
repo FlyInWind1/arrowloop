@@ -2614,6 +2614,7 @@ const fa: Translations = {
   'relay.instanceSentence': 'این نمونه رلهٔ گروه تو است. نمونه‌های دیگر خودشان به آن می‌روند.',
   'relay.usedToday': 'منتقل‌شده امروز: {used} از {daily}',
   'relay.usedTodayOpen': 'منتقل‌شده امروز: {used}',
+  'relay.limitReason': '{usage}. همه رلهٔ پروژه را مشترک استفاده می‌کنند، برای همین آنچه از آن می‌گذرد سقف روزانه دارد.',
   'relay.noLimitOwn': 'بدون سقف داده، رلهٔ خودت سقفی ندارد.',
   'relay.noLimitLan': 'بدون سقف داده، نمونه‌هایت در یک شبکه مستقیم به هم می‌رسند.',
   'relay.noLimitYggdrasil': 'بدون سقف داده، نمونه‌هایت از راه Yggdrasil مستقیم به هم می‌رسند.',

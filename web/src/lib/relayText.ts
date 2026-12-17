@@ -52,6 +52,7 @@ function words(t: Translate): RelayCardText {
     instanceSentence: t('relay.instanceSentence'),
     usedToday: t('relay.usedToday'),
     usedTodayOpen: t('relay.usedTodayOpen'),
+    limitReason: t('relay.limitReason'),
     noLimitOwn: t('relay.noLimitOwn'),
     noLimitLan: t('relay.noLimitLan'),
     noLimitYggdrasil: t('relay.noLimitYggdrasil'),

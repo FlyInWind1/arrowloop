@@ -2614,6 +2614,7 @@ const id: Translations = {
   'relay.instanceSentence': 'Instance ini menjadi relay untuk grup Anda. Instance lain beralih ke sana dengan sendirinya.',
   'relay.usedToday': 'Ditransfer hari ini: {used} dari {daily}',
   'relay.usedTodayOpen': 'Ditransfer hari ini: {used}',
+  'relay.limitReason': '{usage}. Semua orang berbagi relay proyek, jadi data yang diteruskannya punya batas harian.',
   'relay.noLimitOwn': 'Tanpa batas data, relay Anda sendiri tidak punya batas.',
   'relay.noLimitLan': 'Tanpa batas data, instance Anda saling terhubung langsung di jaringan yang sama.',
   'relay.noLimitYggdrasil': 'Tanpa batas data, instance Anda saling terhubung langsung lewat Yggdrasil.',

@@ -2614,6 +2614,7 @@ const is: Translations = {
   'relay.instanceSentence': 'Þetta tilvik þjónar sem relay fyrir hópinn þinn. Hin skipta sjálfkrafa yfir á það.',
   'relay.usedToday': 'Flutt í dag: {used} af {daily}',
   'relay.usedTodayOpen': 'Flutt í dag: {used}',
+  'relay.limitReason': '{usage}. Allir deila relay verkefnisins, þess vegna hefur það sem það miðlar daglegt hámark.',
   'relay.noLimitOwn': 'Ekkert gagnahámark, þitt eigið relay hefur ekkert hámark.',
   'relay.noLimitLan': 'Ekkert gagnahámark, tilvikin þín ná beint hvert til annars á sama neti.',
   'relay.noLimitYggdrasil': 'Ekkert gagnahámark, tilvikin þín ná beint hvert til annars um Yggdrasil.',

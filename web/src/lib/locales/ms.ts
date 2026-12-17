@@ -2614,6 +2614,7 @@ const ms: Translations = {
   'relay.instanceSentence': 'Instans ini berfungsi sebagai relay untuk kumpulan anda. Instans lain beralih kepadanya dengan sendiri.',
   'relay.usedToday': 'Dipindahkan hari ini: {used} daripada {daily}',
   'relay.usedTodayOpen': 'Dipindahkan hari ini: {used}',
+  'relay.limitReason': '{usage}. Semua orang berkongsi relay projek, jadi data yang dihantarnya ada had harian.',
   'relay.noLimitOwn': 'Tiada had data, relay anda sendiri tiada had.',
   'relay.noLimitLan': 'Tiada had data, instans anda saling berhubung terus dalam rangkaian yang sama.',
   'relay.noLimitYggdrasil': 'Tiada had data, instans anda saling berhubung terus melalui Yggdrasil.',

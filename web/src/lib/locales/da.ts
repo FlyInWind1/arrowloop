@@ -2614,6 +2614,7 @@ const da: Translations = {
   'relay.instanceSentence': 'Denne instans fungerer som videresender for din gruppe. De andre skifter selv over til den.',
   'relay.usedToday': 'Overført i dag: {used} af {daily}',
   'relay.usedTodayOpen': 'Overført i dag: {used}',
+  'relay.limitReason': '{usage}. Alle deler projektets videresender, derfor har det, den sender videre, en daglig grænse.',
   'relay.noLimitOwn': 'Ingen datagrænse, din egen videresender har ingen grænse.',
   'relay.noLimitLan': 'Ingen datagrænse, dine instanser når hinanden direkte på samme netværk.',
   'relay.noLimitYggdrasil': 'Ingen datagrænse, dine instanser når hinanden direkte over Yggdrasil.',

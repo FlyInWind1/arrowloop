@@ -2614,6 +2614,7 @@ const sv: Translations = {
   'relay.instanceSentence': 'Den här instansen fungerar som relä för din grupp. De andra byter över till den av sig själva.',
   'relay.usedToday': 'Överfört i dag: {used} av {daily}',
   'relay.usedTodayOpen': 'Överfört i dag: {used}',
+  'relay.limitReason': '{usage}. Alla delar projektets relä, därför har det som går genom det en daglig gräns.',
   'relay.noLimitOwn': 'Ingen datagräns, ditt eget relä har ingen gräns.',
   'relay.noLimitLan': 'Ingen datagräns, dina instanser når varandra direkt i samma nätverk.',
   'relay.noLimitYggdrasil': 'Ingen datagräns, dina instanser når varandra direkt över Yggdrasil.',

@@ -2614,6 +2614,7 @@ const lt: Translations = {
   'relay.instanceSentence': 'Šis egzempliorius yra tavo grupės relay. Kiti patys persijungia į jį.',
   'relay.usedToday': 'Šiandien perduota: {used} iš {daily}',
   'relay.usedTodayOpen': 'Šiandien perduota: {used}',
+  'relay.limitReason': '{usage}. Projekto relay naudojasi visi, todėl tam, ką jis perduoda, taikomas dienos limitas.',
   'relay.noLimitOwn': 'Be duomenų limito, tavo savas relay neturi limito.',
   'relay.noLimitLan': 'Be duomenų limito, tavo egzemplioriai pasiekia vienas kitą tiesiogiai tame pačiame tinkle.',
   'relay.noLimitYggdrasil': 'Be duomenų limito, tavo egzemplioriai pasiekia vienas kitą tiesiogiai per Yggdrasil.',

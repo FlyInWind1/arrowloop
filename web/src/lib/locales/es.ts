@@ -2614,6 +2614,7 @@ const es: Translations = {
   'relay.instanceSentence': 'Esta instancia sirve de repetidor para tu grupo. Las demás se pasan a ella solas.',
   'relay.usedToday': 'Transferido hoy: {used} de {daily}',
   'relay.usedTodayOpen': 'Transferido hoy: {used}',
+  'relay.limitReason': '{usage}. Todos comparten el repetidor del proyecto, por eso lo que pasa por él tiene un límite diario.',
   'relay.noLimitOwn': 'Sin límite de datos, tu propio repetidor no tiene límite.',
   'relay.noLimitLan': 'Sin límite de datos, tus instancias se conectan directamente entre sí en la misma red.',
   'relay.noLimitYggdrasil': 'Sin límite de datos, tus instancias se conectan directamente entre sí por Yggdrasil.',

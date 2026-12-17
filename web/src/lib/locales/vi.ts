@@ -2614,6 +2614,7 @@ const vi: Translations = {
   'relay.instanceSentence': 'Phiên bản này làm relay cho nhóm của bạn. Các phiên bản khác tự chuyển sang nó.',
   'relay.usedToday': 'Đã truyền hôm nay: {used} trên {daily}',
   'relay.usedTodayOpen': 'Đã truyền hôm nay: {used}',
+  'relay.limitReason': '{usage}. Mọi người dùng chung relay của dự án, nên dữ liệu đi qua nó có giới hạn mỗi ngày.',
   'relay.noLimitOwn': 'Không giới hạn dữ liệu, relay của riêng bạn không có giới hạn.',
   'relay.noLimitLan': 'Không giới hạn dữ liệu, các phiên bản của bạn kết nối trực tiếp với nhau trong cùng một mạng.',
   'relay.noLimitYggdrasil': 'Không giới hạn dữ liệu, các phiên bản của bạn kết nối trực tiếp với nhau qua Yggdrasil.',
