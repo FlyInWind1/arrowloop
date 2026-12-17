@@ -5028,10 +5028,11 @@
   }
   .glim-notify-header > .glim-btn { flex: none; }
 
-  /* The relay card (RelayCard): the state at the card's top right, where a
-     connection row has its badges, the route picture with the sentence under
-     it, and beside it the three ways, what the chosen one is, today's traffic
-     and the card's two buttons. Everything else waits in its window. */
+  /* The relay card (RelayCard): at the card's top right the ways the members
+     take and the state, where a connection row has its badges, the route
+     picture with the sentence under it, and beside it the three ways, what
+     the chosen one is, today's traffic and the card's two buttons.
+     Everything else waits in its window. */
   .glim-relay-body {
     container: glim-relay / inline-size;
     min-width: 0;
@@ -5074,6 +5075,13 @@
     .glim-relay-side { justify-content: center; }
     .glim-relay-foot { margin-top: auto; }
   }
+  .glim-relay-badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+  }
+  .glim-relay-via,
   .glim-relay-state { display: flex; }
   .glim-relay-said {
     margin: var(--space-4) 0 0;
@@ -5140,14 +5148,6 @@
     color: var(--stone-text-sub);
   }
   .glim-relay-count .glim-meter-track--small { width: 5rem; }
-  .glim-relay-warning {
-    margin: 0;
-    padding: var(--space-4) var(--space-6);
-    border-radius: var(--radius-control);
-    background-color: var(--status-warn-bg-soft);
-    font-size: var(--text-body);
-    color: var(--stone-text);
-  }
   .glim-relay-foot {
     display: flex;
     flex-wrap: wrap;
@@ -8596,7 +8596,7 @@
      cards of an app line up, and each app's grid keeps a height of its own. */
   .glim-instance-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 32rem), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 32rem));
     grid-auto-rows: 1fr;
     gap: var(--space-8);
   }
