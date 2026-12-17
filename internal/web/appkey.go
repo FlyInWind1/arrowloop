@@ -23,10 +23,10 @@ const (
 )
 
 // downloadBackup hands out the configuration with the install's key and the
-// targets locked in it with the password, and without either when none is
-// given, since the file leaves the machine. Whoever holds the key opens the
-// pairing, the VPN logins and the password, so it wants a sign-in from
-// moments ago, as the phrase does.
+// targets locked in it with the password given, or else with the backup
+// password, and without either when there is neither, since the file leaves
+// the machine. Whoever holds the key opens the pairing, the VPN logins and
+// the password, so it wants a sign-in from moments ago, as the phrase does.
 func (s *Server) downloadBackup(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Password string `json:"password"`
@@ -38,15 +38,23 @@ func (s *Server) downloadBackup(w http.ResponseWriter, r *http.Request) {
 	if !s.signedInMoments(w, r) {
 		return
 	}
-	doc := s.Runner.Config().Raw()
-	if body.Password != "" {
+	password := body.Password
+	if password == "" {
 		var err error
-		if doc, err = remotes.AddToBackup(doc, body.Password); err != nil {
+		if password, err = s.Runner.BackupPassword(); err != nil {
+			writeError(w, http.StatusInternalServerError, err)
+			return
+		}
+	}
+	doc := s.Runner.Config().Raw()
+	if password != "" {
+		var err error
+		if doc, err = remotes.AddToBackup(doc, password); err != nil {
 			writeError(w, http.StatusInternalServerError, err)
 			return
 		}
 		if s.Key != nil {
-			if doc, err = security.AddBackupKey(doc, s.Key, body.Password); err != nil {
+			if doc, err = security.AddBackupKey(doc, s.Key, password); err != nil {
 				writeError(w, http.StatusInternalServerError, err)
 				return
 			}
