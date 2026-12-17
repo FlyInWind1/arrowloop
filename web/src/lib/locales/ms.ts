@@ -1023,6 +1023,7 @@ const ms: Translations = {
   'settings.safetyNet': 'Jaring keselamatan',
   'settings.backup': 'Sandaran tetapan',
   'settings.backupHint': 'Satu fail dengan tetapan enjin, semua tugas dan semua destinasi. Rupa dan kunci kekal di luar: keduanya menggambarkan telefon ini, bukan konfigurasinya.',
+  'settings.backupSecrets': 'Kunci pemasangan ini dan log masuk destinasi anda hanya masuk ke dalam fail dengan kata laluan. Tanpanya, ia kekal di luar dan anda menyediakannya semula selepas pemulihan.',
   'settings.backupFile': 'Fail',
   'settings.export': 'Eksport',
   'settings.import': 'Import',

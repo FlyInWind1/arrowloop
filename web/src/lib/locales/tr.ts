@@ -1023,6 +1023,7 @@ const tr: Translations = {
   'settings.safetyNet': 'Güvenlik ağı',
   'settings.backup': 'Ayar yedeği',
   'settings.backupHint': 'Motorun ayarlarını, tüm işleri ve tüm hedefleri içeren tek bir dosya. Görünüm ve kilit dışarıda kalır: onlar bu telefonu tanımlar, yapılandırmayı değil.',
+  'settings.backupSecrets': 'Bu kurulumun anahtarı ve hedeflerinin girişleri dosyaya yalnızca parolayla girer. Parola yoksa dışarıda kalırlar ve geri yüklemeden sonra onları yeniden kurarsın.',
   'settings.backupFile': 'Dosya',
   'settings.export': 'Dışa aktar',
   'settings.import': 'İçe aktar',

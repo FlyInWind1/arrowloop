@@ -1023,6 +1023,7 @@ const da: Translations = {
   'settings.safetyNet': 'Sikkerhedsnet',
   'settings.backup': 'Sikkerhedskopi af indstillinger',
   'settings.backupHint': 'Én fil med motorens indstillinger, alle job og alle mål. Udseendet og låsen står udenfor: de beskriver denne telefon, ikke konfigurationen.',
+  'settings.backupSecrets': 'Denne installations nøgle og logins til dine mål kommer kun med i filen med en adgangskode. Uden en bliver de udenfor, og du sætter dem op igen efter en gendannelse.',
   'settings.backupFile': 'Fil',
   'settings.export': 'Eksportér',
   'settings.import': 'Importér',

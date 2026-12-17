@@ -239,13 +239,13 @@ export function Settings() {
   };
 
   /**
-   * Backs up the engine's settings, the jobs and the targets with the
-   * install's key, which the phone's own lock guards where there is one. The
-   * appearance and the lock belong to this install and stay out.
+   * Backs up the engine's settings and the jobs, with the install's key and
+   * the targets when a password locks them, behind the phone's own lock where
+   * there is one. The appearance and the lock belong to this install and stay out.
    */
   const exportSettings = async (password: string) => {
     const locked = await engine.hasDeviceLock().catch(() => false);
-    if (locked && !(await engine.confirmDeviceLock(t("settings.export"), t("backup.passwordHint")).catch(() => false))) return;
+    if (locked && !(await engine.confirmDeviceLock(t("settings.export"), t("settings.backupSecrets")).catch(() => false))) return;
     setBackupBusy(true);
     setBackupSaid("");
     try {
@@ -1082,7 +1082,7 @@ export function Settings() {
           typed or chosen. A file from anywhere else, a cloud app's included,
           comes in through Android's own picker. */}
       <OnTile section="backup">
-        <Section title={t("settings.backup")} hint={`${t("settings.backupHint")} ${t("backup.importOthers")}`} hue={10}>
+        <Section title={t("settings.backup")} hint={`${t("settings.backupHint")} ${t("settings.backupSecrets")} ${t("backup.importOthers")}`} hue={10}>
           <Field
             label={t("settings.backupFile")}
             value={backupFile}
@@ -1129,7 +1129,7 @@ export function Settings() {
           />
           {backupSaid ? <Body>{backupSaid}</Body> : null}
           <Sheet open={lock !== null} title={lock?.restore ? t("backup.import") : t("settings.export")} centred onClose={() => setLock(null)}>
-            <Body>{lock?.restore ? t("backup.locked") : t("backup.passwordHint")}</Body>
+            <Body>{lock?.restore ? t("backup.locked") : t("settings.backupSecrets")}</Body>
             <Field
               label={t("backup.password")}
               value={password}

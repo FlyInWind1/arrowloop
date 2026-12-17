@@ -1023,6 +1023,7 @@ const lv: Translations = {
   'settings.safetyNet': 'Drošības tīkls',
   'settings.backup': 'Iestatījumu dublējums',
   'settings.backupHint': 'Viens fails ar dzinēja iestatījumiem, visiem uzdevumiem un visiem galamērķiem. Izskats un slēdzene paliek ārpusē: tie apraksta šo tālruni, nevis konfigurāciju.',
+  'settings.backupSecrets': 'Šīs instalācijas atslēga un tavu galamērķu pieteikšanās dati nonāk failā tikai ar paroli. Bez paroles tie paliek ārā, un pēc atjaunošanas tu tos iestati no jauna.',
   'settings.backupFile': 'Fails',
   'settings.export': 'Eksportēt',
   'settings.import': 'Importēt',

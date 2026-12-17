@@ -11,10 +11,22 @@ test("the phone's backup carries the key the engine handed out", () => {
   assert.equal(backupLocked(file), true);
 });
 
-test("a key in the clear leaves the phone's backup unlocked", () => {
-  const file = ownBackupFile({}, { jobs: [] }, { plain: "3f".repeat(32) });
+test("the key and the targets stay out of a phone backup without a password", () => {
+  const key = "3f".repeat(32);
+  const file = ownBackupFile({}, { jobs: [] }, { plain: key }, { plain: { nas: { host: "nas.lan", pass: "hunter2" } } });
+  assert.ok(!file.includes(key));
+  assert.ok(!file.includes("hunter2"));
+  assert.ok(!file.includes("plain"));
+  assert.deepEqual(ownBackup(file), { settings: {}, config: { jobs: [] }, appKey: undefined, targets: undefined });
   assert.equal(backupLocked(file), false);
-  assert.deepEqual(ownBackup(file)?.appKey, { plain: "3f".repeat(32) });
+});
+
+test("an older phone backup with the key and the targets in the clear still reads", () => {
+  const appKey = { plain: "3f".repeat(32) };
+  const targets = { plain: { nas: { host: "nas.lan" } } };
+  const older = JSON.stringify({ kind: "arrowloop-settings", version: 1, settings: {}, config: { jobs: [] }, appKey, targets });
+  assert.deepEqual(ownBackup(older), { settings: {}, config: { jobs: [] }, appKey, targets });
+  assert.equal(backupLocked(older), false);
 });
 
 test("an older phone backup without a key still reads", () => {

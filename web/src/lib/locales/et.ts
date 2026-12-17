@@ -1023,6 +1023,7 @@ const et: Translations = {
   'settings.safetyNet': 'Turvavõrk',
   'settings.backup': 'Seadete varukoopia',
   'settings.backupHint': 'Üks fail mootori sätete, kõigi tööde ja kõigi sihtkohtadega. Välimus ja lukk jäävad välja: need kirjeldavad seda telefoni, mitte seadistust.',
+  'settings.backupSecrets': 'Selle paigalduse võti ja sinu sihtkohtade sisselogimised lähevad faili ainult parooliga. Ilma paroolita jäävad need välja ja seadistad need pärast taastamist uuesti.',
   'settings.backupFile': 'Fail',
   'settings.export': 'Ekspordi',
   'settings.import': 'Impordi',

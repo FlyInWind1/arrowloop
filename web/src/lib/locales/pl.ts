@@ -1023,6 +1023,7 @@ const pl: Translations = {
   'settings.safetyNet': 'Siatka bezpieczeństwa',
   'settings.backup': 'Kopia ustawień',
   'settings.backupHint': 'Jeden plik z ustawieniami silnika, wszystkimi zadaniami i wszystkimi celami. Wygląd i blokada zostają poza nim: opisują ten telefon, a nie konfigurację.',
+  'settings.backupSecrets': 'Klucz tej instalacji i logowania do twoich celów trafiają do pliku tylko z hasłem. Bez hasła zostają poza nim i po przywróceniu konfigurujesz je od nowa.',
   'settings.backupFile': 'Plik',
   'settings.export': 'Eksportuj',
   'settings.import': 'Importuj',

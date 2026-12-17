@@ -1023,6 +1023,7 @@ const fr: Translations = {
   'settings.safetyNet': 'Filet de sécurité',
   'settings.backup': 'Sauvegarde des réglages',
   'settings.backupHint': 'Un fichier avec les réglages du moteur, toutes les tâches et toutes les cibles. L\'apparence et le verrou restent dehors : ils décrivent ce téléphone, pas la configuration.',
+  'settings.backupSecrets': 'La clé de cette installation et les accès de vos cibles n\'entrent dans le fichier qu\'avec un mot de passe. Sans mot de passe, ils restent dehors et vous les configurez à nouveau après la restauration.',
   'settings.backupFile': 'Fichier',
   'settings.export': 'Exporter',
   'settings.import': 'Importer',

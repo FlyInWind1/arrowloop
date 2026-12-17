@@ -1023,6 +1023,7 @@ const ca: Translations = {
   'settings.safetyNet': 'Xarxa de seguretat',
   'settings.backup': 'Còpia de seguretat de la configuració',
   'settings.backupHint': 'Un fitxer amb la configuració del motor, totes les tasques i totes les destinacions. L\'aspecte i el bloqueig queden fora: descriuen aquest telèfon, no la configuració.',
+  'settings.backupSecrets': 'La clau d\'aquesta instal·lació i els accessos de les vostres destinacions només entren al fitxer amb una contrasenya. Sense, queden fora i els torneu a configurar després de restaurar.',
   'settings.backupFile': 'Fitxer',
   'settings.export': 'Exporta',
   'settings.import': 'Importa',

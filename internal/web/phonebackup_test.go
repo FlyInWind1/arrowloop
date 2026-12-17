@@ -1,6 +1,7 @@
 package web_test
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -102,5 +103,47 @@ func TestThePhonesOwnBackupBringsItsTargetsBack(t *testing.T) {
 	}
 	if got := remotes.Sections()["nas"]; got["host"] != "nas.lan" {
 		t.Errorf("the target came back as %v", got)
+	}
+}
+
+func TestAnOlderPhoneBackupWithItsSecretsInTheClearStillRestores(t *testing.T) {
+	h := keyServer(t, "", testKey)
+	savedNAS(t)
+	var backup struct{ AppKey json.RawMessage }
+	if err := json.Unmarshal(h.backupOf(t, backedUpKey, ""), &backup); err != nil {
+		t.Fatal(err)
+	}
+	targets := map[string]any{"plain": map[string]map[string]string{"nas": {"type": "sftp", "host": "nas.lan"}}}
+	if err := remotes.Delete("nas"); err != nil {
+		t.Fatal(err)
+	}
+	file := phoneBackup(h.harness, map[string]any{"appKey": backup.AppKey, "targets": targets})
+	if status, body := restoreFile(t, h.harness, file, ""); status != http.StatusOK {
+		t.Fatalf("the restore = %d %s", status, body)
+	}
+	if got := remotes.Sections()["nas"]; got["host"] != "nas.lan" {
+		t.Errorf("the target came back as %v", got)
+	}
+	if !bytes.Equal(h.staged(t), backedUpKey) {
+		t.Errorf("the next start would take %x", h.staged(t))
+	}
+}
+
+// A backup exported without a password carries no secrets, so the targets and
+// the key already here stay as they are.
+func TestAPhoneBackupWithoutSecretsLeavesTheTargetsAndTheKeyHere(t *testing.T) {
+	h := keyServer(t, "", testKey)
+	savedNAS(t)
+	if status, body := restoreFile(t, h.harness, phoneBackup(h.harness, nil), ""); status != http.StatusOK {
+		t.Fatalf("the restore = %d %s", status, body)
+	}
+	if got := remotes.Sections()["nas"]; got["pass"] == "" {
+		t.Errorf("the target here came back as %v", got)
+	}
+	if h.staged(t) != nil {
+		t.Errorf("the next start would take %x", h.staged(t))
+	}
+	if _, ok := h.runner.Config().Find("photos"); !ok {
+		t.Error("the jobs did not come back")
 	}
 }

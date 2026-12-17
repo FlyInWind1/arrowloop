@@ -1023,6 +1023,7 @@ const id: Translations = {
   'settings.safetyNet': 'Jaring pengaman',
   'settings.backup': 'Cadangan pengaturan',
   'settings.backupHint': 'Satu berkas berisi pengaturan mesin, semua tugas, dan semua tujuan. Tampilan dan kunci tidak ikut: keduanya menggambarkan ponsel ini, bukan konfigurasinya.',
+  'settings.backupSecrets': 'Kunci instalasi ini dan login tujuan Anda hanya masuk ke berkas dengan kata sandi. Tanpa kata sandi, keduanya tetap di luar dan Anda menyiapkannya lagi setelah pemulihan.',
   'settings.backupFile': 'Berkas',
   'settings.export': 'Ekspor',
   'settings.import': 'Impor',

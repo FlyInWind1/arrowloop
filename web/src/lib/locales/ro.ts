@@ -1023,6 +1023,7 @@ const ro: Translations = {
   'settings.safetyNet': 'Plasă de siguranță',
   'settings.backup': 'Copia setărilor',
   'settings.backupHint': 'Un fișier cu setările motorului, toate sarcinile și toate destinațiile. Aspectul și blocarea rămân pe dinafară: descriu acest telefon, nu configurația.',
+  'settings.backupSecrets': 'Cheia acestei instalări și autentificările destinațiilor tale intră în fișier doar cu o parolă. Fără parolă rămân pe dinafară și le configurezi din nou după restaurare.',
   'settings.backupFile': 'Fișier',
   'settings.export': 'Exportă',
   'settings.import': 'Importă',

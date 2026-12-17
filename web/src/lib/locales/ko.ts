@@ -1023,6 +1023,7 @@ const ko: Translations = {
   'settings.safetyNet': '안전망',
   'settings.backup': '설정 백업',
   'settings.backupHint': '엔진 설정과 모든 작업, 모든 대상이 담긴 파일 하나입니다. 겉모습과 잠금은 빠집니다. 그것들은 설정이 아니라 이 기기를 설명하기 때문입니다.',
+  'settings.backupSecrets': '이 설치의 키와 대상의 로그인 정보는 비밀번호가 있을 때만 파일에 들어갑니다. 비밀번호가 없으면 빠지므로 복원한 뒤 다시 설정하세요.',
   'settings.backupFile': '파일',
   'settings.export': '내보내기',
   'settings.import': '가져오기',

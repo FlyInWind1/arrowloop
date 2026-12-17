@@ -1023,6 +1023,7 @@ const nl: Translations = {
   'settings.safetyNet': 'Vangnet',
   'settings.backup': 'Back-up van de instellingen',
   'settings.backupHint': 'Eén bestand met de instellingen van de engine, alle taken en alle doelen. Het uiterlijk en de vergrendeling blijven erbuiten: die beschrijven deze telefoon en niet de configuratie.',
+  'settings.backupSecrets': 'De sleutel van deze installatie en de logins van je doelen gaan alleen met een wachtwoord mee in het bestand. Zonder wachtwoord blijven ze erbuiten en stel je ze na het terugzetten opnieuw in.',
   'settings.backupFile': 'Bestand',
   'settings.export': 'Exporteren',
   'settings.import': 'Importeren',

@@ -1023,6 +1023,7 @@ const pt: Translations = {
   'settings.safetyNet': 'Rede de segurança',
   'settings.backup': 'Cópia das definições',
   'settings.backupHint': 'Um ficheiro com as definições do motor, todas as tarefas e todos os destinos. O aspeto e o bloqueio ficam de fora: descrevem este telemóvel, não a configuração.',
+  'settings.backupSecrets': 'A chave desta instalação e os acessos dos seus destinos só entram no ficheiro com uma palavra-passe. Sem ela ficam de fora e volta a configurá-los depois de restaurar.',
   'settings.backupFile': 'Ficheiro',
   'settings.export': 'Exportar',
   'settings.import': 'Importar',

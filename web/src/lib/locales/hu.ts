@@ -1023,6 +1023,7 @@ const hu: Translations = {
   'settings.safetyNet': 'Biztonsági háló',
   'settings.backup': 'Beállítások biztonsági mentése',
   'settings.backupHint': 'Egy fájl a motor beállításaival, minden feladattal és minden céllal. A megjelenés és a zár kimarad: azok ezt a telefont írják le, nem a konfigurációt.',
+  'settings.backupSecrets': 'Ennek a telepítésnek a kulcsa és a célok belépései csak jelszóval kerülnek a fájlba. Jelszó nélkül kimaradnak, és visszaállítás után újra beállítja őket.',
   'settings.backupFile': 'Fájl',
   'settings.export': 'Exportálás',
   'settings.import': 'Importálás',

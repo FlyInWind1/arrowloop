@@ -1023,6 +1023,7 @@ const vi: Translations = {
   'settings.safetyNet': 'Lưới an toàn',
   'settings.backup': 'Bản sao lưu thiết lập',
   'settings.backupHint': 'Một tệp chứa thiết lập của bộ máy, mọi công việc và mọi đích. Giao diện và khoá nằm ngoài: chúng mô tả chiếc máy này, không phải cấu hình.',
+  'settings.backupSecrets': 'Khóa của bản cài đặt này và đăng nhập vào các đích của bạn chỉ được đưa vào tệp khi có mật khẩu. Không có mật khẩu thì chúng nằm ngoài tệp và bạn thiết lập lại sau khi khôi phục.',
   'settings.backupFile': 'Tệp',
   'settings.export': 'Xuất',
   'settings.import': 'Nhập',

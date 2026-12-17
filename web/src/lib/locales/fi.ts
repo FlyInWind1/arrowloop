@@ -1023,6 +1023,7 @@ const fi: Translations = {
   'settings.safetyNet': 'Turvaverkko',
   'settings.backup': 'Asetusten varmuuskopio',
   'settings.backupHint': 'Yksi tiedosto moottorin asetuksilla, kaikilla töillä ja kaikilla kohteilla. Ulkoasu ja lukko jäävät pois: ne kuvaavat tätä puhelinta, eivät asetuksia.',
+  'settings.backupSecrets': 'Tämän asennuksen avain ja kohteidesi kirjautumiset tulevat tiedostoon vain salasanan kanssa. Ilman salasanaa ne jäävät pois, ja otat ne palautuksen jälkeen uudelleen käyttöön.',
   'settings.backupFile': 'Tiedosto',
   'settings.export': 'Vie',
   'settings.import': 'Tuo',

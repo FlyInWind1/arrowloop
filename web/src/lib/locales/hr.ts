@@ -1023,6 +1023,7 @@ const hr: Translations = {
   'settings.safetyNet': 'Sigurnosna mreža',
   'settings.backup': 'Sigurnosna kopija postavki',
   'settings.backupHint': 'Jedna datoteka s postavkama pogona, svim zadacima i svim odredištima. Izgled i zaključavanje ostaju vani: oni opisuju ovaj telefon, a ne konfiguraciju.',
+  'settings.backupSecrets': 'Ključ ove instalacije i prijave vaših odredišta ulaze u datoteku samo s lozinkom. Bez nje ostaju vani i nakon vraćanja ih ponovno postavljate.',
   'settings.backupFile': 'Datoteka',
   'settings.export': 'Izvezi',
   'settings.import': 'Uvezi',

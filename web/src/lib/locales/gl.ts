@@ -1023,6 +1023,7 @@ const gl: Translations = {
   'settings.safetyNet': 'Rede de seguridade',
   'settings.backup': 'Copia da configuración',
   'settings.backupHint': 'Un ficheiro coa configuración do motor, todas as tarefas e todos os destinos. O aspecto e o bloqueo quedan fóra: describen este teléfono, non a configuración.',
+  'settings.backupSecrets': 'A chave desta instalación e os accesos dos teus destinos só entran no ficheiro cun contrasinal. Sen el quedan fóra e volves configuralos despois de restaurar.',
   'settings.backupFile': 'Ficheiro',
   'settings.export': 'Exportar',
   'settings.import': 'Importar',

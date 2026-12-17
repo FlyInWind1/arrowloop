@@ -1023,6 +1023,7 @@ const eu: Translations = {
   'settings.safetyNet': 'Segurtasun sarea',
   'settings.backup': 'Ezarpenen babeskopia',
   'settings.backupHint': 'Fitxategi bat motorraren ezarpenekin, lan guztiekin eta helburu guztiekin. Itxura eta blokeoa kanpoan geratzen dira: telefono hau deskribatzen dute, ez konfigurazioa.',
+  'settings.backupSecrets': 'Instalazio honen gakoa eta zure helburuen saioak pasahitzarekin bakarrik sartzen dira fitxategian. Pasahitzik gabe kanpoan geratzen dira, eta leheneratu ondoren berriro konfiguratzen dituzu.',
   'settings.backupFile': 'Fitxategia',
   'settings.export': 'Esportatu',
   'settings.import': 'Inportatu',

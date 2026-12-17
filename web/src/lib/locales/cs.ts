@@ -1023,6 +1023,7 @@ const cs: Translations = {
   'settings.safetyNet': 'Záchranná síť',
   'settings.backup': 'Záloha nastavení',
   'settings.backupHint': 'Jeden soubor s nastavením jádra, všemi úlohami a všemi cíli. Vzhled a zámek zůstávají mimo: popisují tento telefon, ne konfiguraci.',
+  'settings.backupSecrets': 'Klíč této instalace a přihlášení k vašim cílům se do souboru dostanou jen s heslem. Bez hesla zůstanou venku a po obnovení je nastavíte znovu.',
   'settings.backupFile': 'Soubor',
   'settings.export': 'Exportovat',
   'settings.import': 'Importovat',

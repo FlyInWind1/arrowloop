@@ -1023,6 +1023,7 @@ const sl: Translations = {
   'settings.safetyNet': 'Varnostna mreža',
   'settings.backup': 'Varnostna kopija nastavitev',
   'settings.backupHint': 'Ena datoteka z nastavitvami pogona, vsemi opravili in vsemi cilji. Videz in ključavnica ostaneta zunaj: opisujeta ta telefon, ne konfiguracije.',
+  'settings.backupSecrets': 'Ključ te namestitve in prijave vaših ciljev gredo v datoteko samo z geslom. Brez gesla ostanejo zunaj in jih po obnovitvi nastavite znova.',
   'settings.backupFile': 'Datoteka',
   'settings.export': 'Izvozi',
   'settings.import': 'Uvozi',

@@ -1023,6 +1023,7 @@ const lt: Translations = {
   'settings.safetyNet': 'Apsauginis tinklas',
   'settings.backup': 'Nustatymų atsarginė kopija',
   'settings.backupHint': 'Vienas failas su variklio nustatymais, visomis užduotimis ir visomis paskirtimis. Išvaizda ir užraktas lieka nuošalyje: jie apibūdina šį telefoną, o ne konfigūraciją.',
+  'settings.backupSecrets': 'Šio diegimo raktas ir tavo paskirčių prisijungimai į failą patenka tik su slaptažodžiu. Be jo jie lieka už failo ribų, o atkūręs juos nustatai iš naujo.',
   'settings.backupFile': 'Failas',
   'settings.export': 'Eksportuoti',
   'settings.import': 'Importuoti',

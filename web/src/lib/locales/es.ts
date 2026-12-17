@@ -1023,6 +1023,7 @@ const es: Translations = {
   'settings.safetyNet': 'Red de seguridad',
   'settings.backup': 'Copia de los ajustes',
   'settings.backupHint': 'Un archivo con los ajustes del motor, todas las tareas y todos los destinos. El aspecto y el bloqueo quedan fuera: describen este teléfono, no la configuración.',
+  'settings.backupSecrets': 'La clave de esta instalación y los accesos de tus destinos solo entran en el archivo con una contraseña. Sin ella se quedan fuera y los vuelves a configurar tras restaurar.',
   'settings.backupFile': 'Archivo',
   'settings.export': 'Exportar',
   'settings.import': 'Importar',

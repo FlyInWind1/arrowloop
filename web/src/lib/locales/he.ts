@@ -1023,6 +1023,7 @@ const he: Translations = {
   'settings.safetyNet': 'רשת ביטחון',
   'settings.backup': 'גיבוי הגדרות',
   'settings.backupHint': 'קובץ אחד עם ההגדרות של המנוע, כל המשימות וכל היעדים. המראה והנעילה נשארים בחוץ: הם מתארים את המכשיר הזה, לא את התצורה.',
+  'settings.backupSecrets': 'המפתח של ההתקנה הזו ופרטי הכניסה ליעדים שלך נכנסים לקובץ רק עם סיסמה. בלי סיסמה הם נשארים בחוץ, ואחרי השחזור מגדירים אותם מחדש.',
   'settings.backupFile': 'קובץ',
   'settings.export': 'ייצוא',
   'settings.import': 'ייבוא',

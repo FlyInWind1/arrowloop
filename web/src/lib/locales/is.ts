@@ -1023,6 +1023,7 @@ const is: Translations = {
   'settings.safetyNet': 'Öryggisnet',
   'settings.backup': 'Afrit af stillingum',
   'settings.backupHint': 'Ein skrá með stillingum vélarinnar, öllum verkum og öllum áfangastöðum. Útlitið og lásinn eru utan við: þau lýsa þessum síma, ekki uppsetningunni.',
+  'settings.backupSecrets': 'Lykill þessarar uppsetningar og innskráningar áfangastaða þinna fara aðeins í skrána með lykilorði. Án þess verða þau eftir og þú setur þau upp aftur eftir endurheimt.',
   'settings.backupFile': 'Skrá',
   'settings.export': 'Flytja út',
   'settings.import': 'Flytja inn',

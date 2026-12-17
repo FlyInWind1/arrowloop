@@ -1023,6 +1023,7 @@ const sv: Translations = {
   'settings.safetyNet': 'Skyddsnät',
   'settings.backup': 'Säkerhetskopia av inställningar',
   'settings.backupHint': 'En fil med motorns inställningar, alla jobb och alla mål. Utseendet och låset står utanför: de beskriver den här telefonen, inte konfigurationen.',
+  'settings.backupSecrets': 'Den här installationens nyckel och inloggningarna till dina mål följer bara med i filen med ett lösenord. Utan lösenord stannar de utanför, och du ställer in dem igen efter en återställning.',
   'settings.backupFile': 'Fil',
   'settings.export': 'Exportera',
   'settings.import': 'Importera',

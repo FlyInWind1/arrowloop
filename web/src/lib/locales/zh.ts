@@ -1023,6 +1023,7 @@ const zh: Translations = {
   'settings.safetyNet': '安全网',
   'settings.backup': '设置备份',
   'settings.backupHint': '一个文件，装着引擎的设置、所有任务和所有目标。外观和锁不在里面：它们描述的是这台手机，不是配置。',
+  'settings.backupSecrets': '本安装的密钥和你的目标的登录信息只有设置密码时才会写入文件。不设密码时它们不会写入，恢复后请重新设置。',
   'settings.backupFile': '文件',
   'settings.export': '导出',
   'settings.import': '导入',

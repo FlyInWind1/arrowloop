@@ -1023,6 +1023,7 @@ const ja: Translations = {
   'settings.safetyNet': '安全網',
   'settings.backup': '設定のバックアップ',
   'settings.backupHint': 'エンジンの設定とすべてのジョブ、すべての接続先が入った一つのファイルです。見た目とロックは含みません。あれはこの端末の話であって、設定の話ではないからです。',
+  'settings.backupSecrets': 'このインストールのキーと接続先のログイン情報は、パスワードを付けたときだけファイルに入ります。付けない場合は含まれないので、復元後にもう一度設定してください。',
   'settings.backupFile': 'ファイル',
   'settings.export': '書き出す',
   'settings.import': '読み込む',
