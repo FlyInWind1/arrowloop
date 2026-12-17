@@ -137,9 +137,15 @@ describe('the relay card', () => {
     expect(text()).not.toContain(en['relay.projectLimits'])
     expect(document.querySelector('[data-relay="count"]')!.textContent).toBe(en['relay.noLimitOwn'])
     openWindow()
+    expect(screen.getByRole('dialog', { name: 'All about the relay of Cellar' })).toBeTruthy()
     const routes = document.querySelector('[data-relay="routes"]')!.textContent
     expect(routes).toContain(en['relay.routeYggdrasilInstance'])
     expect(routes).not.toContain(en['relay.routeYggdrasil'])
+    const setup = document.querySelector('[data-relay="setup"]')!.textContent
+    expect(setup).toContain('Your instance Cellar serves the group as its relay')
+    expect(setup).not.toContain(en['relay.setupProject'])
+    expect(text()).toContain('Does a firewall or DNS filter block the address of Cellar?')
+    expect(text()).not.toContain(en['relay.checkProjectFilter'])
   })
 
   it('says a self-hosted relay has no data limit, whatever it carried today', () => {
