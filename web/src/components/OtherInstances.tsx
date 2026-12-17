@@ -85,7 +85,7 @@ export function OtherInstances({ firstHue, empty = null, lead }: { firstHue: num
       {instances.length === 0 && empty}
       {open >= 0 &&
         (instances[open].state === 'ok' && !inRemoteWindow() ? (
-          <RemoteWindow instance={instances[open]} hueIndex={firstHue + offset + open} onClose={() => setOpened('')} />
+          <RemoteWindow instance={instances[open]} onClose={() => setOpened('')} />
         ) : (
           <InstanceWindow instance={instances[open]} hueIndex={firstHue + offset + open} onChanged={load} onClose={() => setOpened('')} />
         ))}
@@ -186,7 +186,7 @@ const REMOTE_SANDBOX = 'allow-scripts allow-forms allow-downloads allow-popups'
  * in a window as large as the page. The instance is asked once first, so one
  * that cannot be opened says why in the window rather than in a frame.
  */
-function RemoteWindow({ instance, hueIndex, onClose }: { instance: OtherInstance; hueIndex: number; onClose: () => void }) {
+function RemoteWindow({ instance, onClose }: { instance: OtherInstance; onClose: () => void }) {
   const { t } = useT()
   const [state, setState] = useState<{ src?: string; failure?: unknown }>({})
 
@@ -203,7 +203,7 @@ function RemoteWindow({ instance, hueIndex, onClose }: { instance: OtherInstance
 
   const name = instance.name || kindName(t, instance.deployment)
   return (
-    <Dialog title={name} hueIndex={hueIndex} width="full" closeOnBackdrop={false} onClose={onClose}>
+    <Dialog title={name} width="full" framed closeOnBackdrop={false} onClose={onClose}>
       {state.failure !== undefined && <p className="text-subline text-stone-textSub">{openFailure(state.failure, t)}</p>}
       {state.src && (
         <iframe

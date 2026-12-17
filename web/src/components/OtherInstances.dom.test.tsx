@@ -90,6 +90,15 @@ describe('the other instances', () => {
     expect(within(window_).queryByRole('button', { name: 'Run now' })).toBeNull()
   })
 
+  it('rings the window in the accent, so it is never taken for this instance', async () => {
+    instances.mockResolvedValue([cellar])
+    openInstance.mockResolvedValue(`/remote/${'c'.repeat(40)}/WINDOWKEY/`)
+    render(<OtherInstances firstHue={1} />)
+    const window_ = await openWindow()
+    expect(window_.classList.contains('ring-accent')).toBe(true)
+    expect(window_.classList.contains('glim-hue')).toBe(false)
+  })
+
   it('runs the other instance\'s page sandboxed, in an origin of its own', async () => {
     instances.mockResolvedValue([cellar])
     openInstance.mockResolvedValue(`/remote/${'c'.repeat(40)}/WINDOWKEY/`)
