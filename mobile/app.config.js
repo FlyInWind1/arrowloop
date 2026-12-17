@@ -15,8 +15,8 @@ module.exports = ({ config }) => {
   }
   return {
     ...config,
-    name: "ArrowLoop Test",
-    scheme: "arrowloop-test",
+    name: "ArrowLoop Fly",
+    scheme: "arrowloop-fly",
     android: {
       ...config.android,
       adaptiveIcon: { ...config.android.adaptiveIcon, backgroundColor: "#1f2937" },

@@ -619,7 +619,7 @@ ${SYNC_END}
         /(\n(\s*)applicationId\s+['"][^'"\n]+['"])/,
         `$1
 $2${SIDE}
-$2buildConfigField "boolean", "SIDE_BY_SIDE", "${sideBySide}"${sideBySide ? `\n$2applicationIdSuffix ".test"` : ""}
+$2buildConfigField "boolean", "SIDE_BY_SIDE", "${sideBySide}"${sideBySide ? `\n$2applicationIdSuffix ".fly"` : ""}
 $2if ((System.getenv('ARROWLOOP_SIDE_BY_SIDE') == '1') != ${sideBySide}) {
 $2    throw new GradleException('ARROWLOOP_SIDE_BY_SIDE differs from the expo prebuild that generated this project, which would mix the two builds. Set it as it was then, or run prebuild again.')
 $2}
