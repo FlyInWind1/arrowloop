@@ -597,7 +597,7 @@ ${SYNC_END}
         `$1
 $2${SIDE}
 $2buildConfigField "int", "ENGINE_PORT", "${enginePort}"
-$2buildConfigField "boolean", "SIDE_BY_SIDE", "${sideBySide}"${sideBySide ? `\n$2applicationIdSuffix ".test"` : ""}
+$2buildConfigField "boolean", "SIDE_BY_SIDE", "${sideBySide}"${sideBySide ? `\n$2applicationIdSuffix ".fly"` : ""}
 $2if ((System.getenv('ARROWLOOP_SIDE_BY_SIDE') == '1') != ${sideBySide}) {
 $2    throw new GradleException('ARROWLOOP_SIDE_BY_SIDE differs from the expo prebuild that generated this project, which would leave the app and its engine on different ports. Set it as it was then, or run prebuild again.')
 $2}
