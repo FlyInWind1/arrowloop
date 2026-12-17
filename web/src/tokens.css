@@ -5028,10 +5028,11 @@
   }
   .glim-notify-header > .glim-btn { flex: none; }
 
-  /* The relay card (RelayCard): the state at the card's top right, where a
-     connection row has its badges, the route picture with the sentence under
-     it, and beside it the three ways, what the chosen one is, today's traffic
-     and the card's two buttons. Everything else waits in its window. */
+  /* The relay card (RelayCard): at the card's top right the ways the members
+     take and the state, where a connection row has its badges, the route
+     picture with the sentence under it, and beside it the three ways, what
+     the chosen one is, today's traffic and the card's two buttons.
+     Everything else waits in its window. */
   .glim-relay-body {
     container: glim-relay / inline-size;
     min-width: 0;
@@ -5074,6 +5075,13 @@
     .glim-relay-side { justify-content: center; }
     .glim-relay-foot { margin-top: auto; }
   }
+  .glim-relay-badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+  }
+  .glim-relay-via,
   .glim-relay-state { display: flex; }
   .glim-relay-said {
     margin: var(--space-4) 0 0;
@@ -5140,14 +5148,6 @@
     color: var(--stone-text-sub);
   }
   .glim-relay-count .glim-meter-track--small { width: 5rem; }
-  .glim-relay-warning {
-    margin: 0;
-    padding: var(--space-4) var(--space-6);
-    border-radius: var(--radius-control);
-    background-color: var(--status-warn-bg-soft);
-    font-size: var(--text-body);
-    color: var(--stone-text);
-  }
   .glim-relay-foot {
     display: flex;
     flex-wrap: wrap;
@@ -8522,23 +8522,6 @@
     display: inline-flex;
     flex: none;
   }
-  /* Without a logo the kind of instance stands in its box, lit on the card's
-     hue as one of the app's glyphs stands on a connection row's tile. */
-  .glim-instance-mark--kind {
-    display: grid;
-    place-items: center;
-    border-radius: var(--radius-card);
-    background-color: var(--accent);
-    color: var(--accent-contrast);
-  }
-  .glim-instance-mark--kind > .glim-kind-glyph {
-    width: 56%;
-    height: 56%;
-  }
-  .glim-instance-mark--kind svg {
-    width: 100%;
-    height: 100%;
-  }
   .glim-instance-main {
     flex: 1;
     min-width: 0;
@@ -8603,10 +8586,98 @@
   }
   .glim-instance > .glim-instance-acts { padding: 0 var(--space-8) var(--space-7); }
   .glim-instance-note {
+    margin: 0;
     margin-inline-end: auto;
     color: var(--stone-text-sub);
     font-size: var(--text-subline);
   }
+
+  /* The cards of one app. Every row takes the tallest card's height, so the
+     cards of an app line up, and each app's grid keeps a height of its own. */
+  .glim-instance-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 32rem));
+    grid-auto-rows: 1fr;
+    gap: var(--space-8);
+  }
+
+  /* The roles one instance fills for another, a row of small toggles that
+     wraps on a narrow screen. */
+  .glim-role-toggles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+  .glim-role-toggle-wrap {
+    display: inline-flex;
+    min-width: 0;
+  }
+  .glim-role-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+    min-width: 0;
+    padding: var(--space-3) var(--space-5);
+    border: 0;
+    border-radius: var(--radius-control);
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition: background-color var(--motion-control-dur) var(--motion-ease), color var(--motion-control-dur) var(--motion-ease);
+  }
+  .glim-role-toggle-glyph {
+    display: inline-flex;
+    flex: none;
+  }
+  .glim-role-toggle-glyph svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  .glim-role-toggle-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.25;
+  }
+  .glim-role-toggle-name {
+    font-size: var(--text-meta);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .glim-role-toggle-line {
+    font-size: var(--text-meta);
+    white-space: nowrap;
+  }
+  .glim-role-toggle[data-state="on"] {
+    background-color: var(--accent);
+    color: var(--accent-contrast);
+  }
+  .glim-role-toggle[data-state="on"]:hover { background-color: var(--accent-hover); }
+  .glim-role-toggle[data-state="on"] .glim-role-toggle-line { opacity: 0.8; }
+  /* Asked for and not yet allowed: the accent's outline, dashed. */
+  .glim-role-toggle[data-state="waiting"] {
+    color: var(--accent-ink);
+    outline: 1.5px dashed var(--accent);
+    outline-offset: -1.5px;
+  }
+  .glim-role-toggle[data-state="off"] {
+    color: var(--stone-text-muted);
+    box-shadow: inset 0 0 0 1px var(--stone-border);
+  }
+  .glim-role-toggle:is([data-state="off"], [data-state="waiting"]):hover {
+    background-color: var(--hover);
+    color: var(--stone-text-sub);
+  }
+  .glim-role-toggle[data-armed] {
+    background-color: var(--status-warn-wash);
+    color: var(--status-warn-text);
+    box-shadow: inset 0 0 0 1.5px currentColor;
+    outline: 0;
+  }
+  .glim-role-toggle[data-armed]:hover { background-color: var(--status-warn-wash-hover); }
+  .glim-role-toggle[data-armed] .glim-role-toggle-line { opacity: 1; }
 
   /* The places one app runs, one row each on the second surface. */
   .glim-instance-rows {
