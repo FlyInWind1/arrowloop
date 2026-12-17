@@ -40,10 +40,10 @@ func (s *Server) Guard(next http.Handler) http.Handler {
 
 	if token == "" {
 		// The fortress checks the requests of a page it opened by their
-		// ticket, and that page sends them as cross-site, from an origin of
-		// its own.
+		// ticket, and a window on another instance by its key, and both pages
+		// send them as cross-site, from an origin of their own.
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if openedPath(r.URL.Path) {
+			if openedPath(r.URL.Path) || windowPath(r.URL.Path) {
 				next.ServeHTTP(w, r)
 				return
 			}
@@ -55,9 +55,9 @@ func (s *Server) Guard(next http.Handler) http.Handler {
 			w.Header().Set(proofHeader, proof(token, challenge))
 		}
 		// The app's window on another instance is a web view, which carries
-		// the cookie a ticket gave it rather than the token.
-		if s.remotePassed(r) {
-			guarded.ServeHTTP(w, r)
+		// the key in its path rather than the token.
+		if windowPath(r.URL.Path) {
+			next.ServeHTTP(w, r)
 			return
 		}
 		if subtle.ConstantTimeCompare([]byte(r.Header.Get(tokenHeader)), []byte(token)) != 1 {

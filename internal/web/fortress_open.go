@@ -51,7 +51,6 @@ var closedPrefixes = []string{
 	"/api/key",
 	strings.TrimSuffix(kitfortress.OpenPath, "/"),
 	strings.TrimSuffix(remotePrefix, "/"),
-	strings.TrimSuffix(remoteEnterPrefix, "/"),
 	"/api/remote",
 }
 

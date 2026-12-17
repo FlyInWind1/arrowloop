@@ -58,9 +58,9 @@ test("the jobs and latest runs of an instance stand in the window Open opens, no
 test("Open on an answering instance shows its whole interface in the phone's window", () => {
   const open = cards.slice(cards.indexOf("async function openInstance("), cards.indexOf("if (!instances"));
   assert.match(open, /if \(other\.state === "ok"\)/);
-  assert.match(open, /const \{ path \} = await api\.instanceTicket\(other\.id\);/);
+  assert.match(open, /const \{ path \} = await api\.instanceWindow\(other\.id\);/);
   assert.match(open, /await engine\.openRemote\(path, other\.name \|\| kindName\(t, other\.deployment\), t\("common\.close"\)\);\s*return;/);
-  assert.match(api, /instanceTicket: \(id: string\) => call<\{ path: string \}>\(`\/api\/remote\/\$\{name\(id\)\}\/ticket`, \{ method: "POST" \}\)/);
+  assert.match(api, /instanceWindow: \(id: string\) => call<\{ path: string \}>\(`\/api\/remote\/\$\{name\(id\)\}\/window`, \{ method: "POST" \}\)/);
 });
 
 test("an instance whose window does not open shows its jobs with the reason", () => {

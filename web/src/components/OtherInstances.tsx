@@ -10,7 +10,7 @@ import { Menu, type MenuItem } from './Menu'
 import { RecentRun } from './RecentRun'
 import { Empty } from './Shell'
 import { api, ApiError, type Job, type OtherInstance } from '../lib/api'
-import { inRemoteWindow, remoteAt } from '../lib/base'
+import { inRemoteWindow } from '../lib/base'
 import { capitalized } from '../lib/capitalized'
 import { dayTime } from '../lib/dayTime'
 import { Badge } from '../lib/glimstone/Badge'
@@ -176,19 +176,25 @@ function InstanceWindow({
 }
 
 /**
+ * What a window's frame may do. Without allow-same-origin the other instance's
+ * page runs in an origin of its own and reaches nothing of this interface.
+ */
+const REMOTE_SANDBOX = 'allow-scripts allow-forms allow-downloads allow-popups'
+
+/**
  * Another instance's whole interface, as if the browser stood in front of it,
  * in a window as large as the page. The instance is asked once first, so one
  * that cannot be opened says why in the window rather than in a frame.
  */
 function RemoteWindow({ instance, hueIndex, onClose }: { instance: OtherInstance; hueIndex: number; onClose: () => void }) {
   const { t } = useT()
-  const [state, setState] = useState<{ ready: boolean; failure?: unknown }>({ ready: false })
+  const [state, setState] = useState<{ src?: string; failure?: unknown }>({})
 
   useEffect(() => {
     let live = true
     api.openInstance(instance.id).then(
-      () => live && setState({ ready: true }),
-      (failure: unknown) => live && setState({ ready: false, failure }),
+      (src) => live && setState({ src }),
+      (failure: unknown) => live && setState({ failure }),
     )
     return () => {
       live = false
@@ -199,7 +205,15 @@ function RemoteWindow({ instance, hueIndex, onClose }: { instance: OtherInstance
   return (
     <Dialog title={name} hueIndex={hueIndex} width="full" closeOnBackdrop={false} onClose={onClose}>
       {state.failure !== undefined && <p className="text-subline text-stone-textSub">{openFailure(state.failure, t)}</p>}
-      {state.ready && <iframe title={name} src={remoteAt(instance.id)} className="min-h-0 w-full flex-1 rounded-control border-0" />}
+      {state.src && (
+        <iframe
+          title={name}
+          src={state.src}
+          sandbox={REMOTE_SANDBOX}
+          referrerPolicy="no-referrer"
+          className="min-h-0 w-full flex-1 rounded-control border-0"
+        />
+      )}
     </Dialog>
   )
 }

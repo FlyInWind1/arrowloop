@@ -27,8 +27,8 @@ import androidx.core.view.WindowInsetsControllerCompat
 /**
  * The window on another paired instance: its whole interface in a web view
  * that this phone's engine carries, under a bar with the instance's name and
- * a close button. The engine lets the view in once through the ticket in its
- * address and by a cookie after that, so the view stays on the engine.
+ * a close button. The engine lets the view in by the window's key in its
+ * address, and the page runs sandboxed there, so it reaches that window alone.
  */
 class RemoteActivity : Activity() {
 
@@ -117,8 +117,8 @@ class RemoteActivity : Activity() {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { back() }
         }
 
-        // The ticket is spent on the first visit, so a view that comes back
-        // after Android ended the app goes on from where it was.
+        // A view that comes back after Android ended the app goes on from
+        // where it was.
         if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) {
             web.loadUrl("${Engine.ORIGIN}/${intent.getStringExtra(EXTRA_PATH) ?: ""}")
         }

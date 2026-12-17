@@ -63,7 +63,7 @@ interface EngineNativeModule {
   systemAccent(): Promise<AccentTones | null>;
   /** Hands the look to the automation picker, which draws it without React Native; see pluginLook.ts. */
   setLook(json: string): Promise<void>;
-  /** Opens the window on another instance at the ticket path its engine handed out. */
+  /** Opens the window on another instance at the path its engine handed out. */
   openRemote(path: string, title: string, close: string): Promise<void>;
 
   /** How Android/data stands, after starting its server if it is switched on. */

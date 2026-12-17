@@ -58,7 +58,7 @@ export function OtherInstances({
     setRefused("");
     if (other.state === "ok") {
       try {
-        const { path } = await api.instanceTicket(other.id);
+        const { path } = await api.instanceWindow(other.id);
         await engine.openRemote(path, other.name || kindName(t, other.deployment), t("common.close"));
         return;
       } catch (e) {

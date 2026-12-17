@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestAWindowsRequestCarriesNoCookieOrCredential(t *testing.T) {
@@ -115,7 +116,7 @@ func TestAWindowNeedsNoPasswordOfTheInstanceItShows(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &offer); err != nil || !offer.Open {
 		t.Errorf("the sign-in a window sees = %s, want it open", rec.Body)
 	}
-	for _, p := range []string{"/api/signin/v1/accounts", "/signin/oidc/start", "/api/signin/v1/../v1/me", "/remote/abc/", "/remote-enter/x", "/api/remote/abc/ticket"} {
+	for _, p := range []string{"/api/signin/v1/accounts", "/signin/oidc/start", "/api/signin/v1/../v1/me", "/remote/abc/", "/api/remote/abc/window"} {
 		rec := httptest.NewRecorder()
 		ui.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, p, nil))
 		if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), closedFromInstance) {
@@ -167,5 +168,59 @@ func TestAnEventStreamFarBehindItsWindowEnds(t *testing.T) {
 	}
 	if _, done := f.take(); !done {
 		t.Error("the stream does not say it ended once everything was taken")
+	}
+}
+
+func TestAWindowsKeyEndsUnusedOldOrWithWhatKeptItOpen(t *testing.T) {
+	var o remoteOpener
+	now := time.Now()
+	signedIn := true
+	key := o.window("b", func() bool { return signedIn }, now)
+	if !o.open(key, "b", now.Add(windowIdle/2)) {
+		t.Fatal("a fresh window does not open")
+	}
+	if o.open(key, "c", now) || o.open("guess", "b", now) {
+		t.Error("a key opens another window, or a guess opens one")
+	}
+	if !o.open(key, "b", now.Add(windowIdle)) {
+		t.Error("a window in use closed as if unused")
+	}
+	if o.open(key, "b", now.Add(2*windowIdle+time.Second)) {
+		t.Error("a window unused for longer than windowIdle is still open")
+	}
+
+	key = o.window("b", func() bool { return signedIn }, now)
+	for at := now; at.Before(now.Add(windowLife)); at = at.Add(windowIdle / 2) {
+		o.open(key, "b", at)
+	}
+	if o.open(key, "b", now.Add(windowLife+time.Second)) {
+		t.Error("a window in use outlived windowLife")
+	}
+
+	key = o.window("b", func() bool { return signedIn }, now)
+	signedIn = false
+	if o.open(key, "b", now) {
+		t.Error("a window outlived the sign-in that opened it")
+	}
+	signedIn = true
+	if o.open(key, "b", now) {
+		t.Error("a closed window opened again")
+	}
+}
+
+func TestTheLeastUsedWindowGoesOnceThereAreAsManyAsMayBe(t *testing.T) {
+	var o remoteOpener
+	now := time.Now()
+	always := func() bool { return true }
+	first := o.window("b", always, now)
+	for i := 1; i < maxWindows; i++ {
+		o.window("b", always, now.Add(time.Duration(i)*time.Millisecond))
+	}
+	o.window("b", always, now.Add(time.Second))
+	if len(o.windows) != maxWindows {
+		t.Errorf("%d windows stand, want %d", len(o.windows), maxWindows)
+	}
+	if o.open(first, "b", now.Add(time.Second)) {
+		t.Error("the least used window is still open")
 	}
 }

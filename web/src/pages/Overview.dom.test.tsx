@@ -177,7 +177,7 @@ describe('the overview', () => {
   it('shows a paired instance with its next run, and inside another instance\'s window its jobs, when each ran and its latest runs behind Open', async () => {
     // Elsewhere Open shows the instance's whole interface instead.
     const base = document.createElement('base')
-    base.href = `/remote/${'e'.repeat(40)}/`
+    base.href = `/remote/${'e'.repeat(40)}/WINDOWKEY/`
     document.head.append(base)
     onTestFinished(() => base.remove())
     const backup = job('backup', { recent: [ran(3, 'backup', 'disk full')], nextRun: new Date(Date.now() + 3_600_000).toISOString() })

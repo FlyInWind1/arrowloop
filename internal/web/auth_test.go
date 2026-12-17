@@ -231,7 +231,6 @@ func TestOnlyTheSignInRoutesAreOpen(t *testing.T) {
 		"/api/signin/v1/options",
 		"/api/signin/v1/login",
 		"/api/fortress/v1/status",
-		"/remote-enter/ticket",
 	}
 	for _, p := range open {
 		if needsSession(p) {

@@ -327,7 +327,7 @@ class EngineModule(private val context: ReactApplicationContext) :
         promise.resolve(map)
     }
 
-    /** Opens another instance's window at the ticket path the engine handed out. */
+    /** Opens another instance's window at the path the engine handed out. */
     @ReactMethod
     fun openRemote(path: String, title: String, close: String, promise: Promise) {
         val activity = context.currentActivity

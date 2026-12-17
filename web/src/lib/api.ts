@@ -61,7 +61,7 @@ import type { Reason } from './i18n'
 import { inDesktopWindow, watchDesktop } from './desk'
 import type { FortressInfo, FortressLeft, FortressPermission, MemberStatus } from './fortress'
 import type { Working } from './working'
-import { at, remoteAt } from './base'
+import { at } from './base'
 import { learnTargets } from './targetLabels'
 
 /** What one side holds: its name there, its size and when it changed. */
@@ -1461,13 +1461,12 @@ export const api = {
 
   instancePlaces: (id: string) => request<InstancePlaces>(`/api/instances/${encodeURIComponent(id)}/places`),
   /**
-   * Asks the page of another instance's window once, so the window shows why
-   * when that instance cannot be opened rather than its refusal in a frame.
+   * Opens a window on another instance and returns the address it shows that
+   * instance's interface under. The instance is asked first, so one that
+   * cannot be opened fails here rather than in a frame.
    */
-  openInstance: async (id: string): Promise<void> => {
-    const res = await fetch(remoteAt(id), { headers: { Accept: 'text/html' } })
-    if (!res.ok) throw await refusal(res)
-  },
+  openInstance: (id: string) =>
+    request<{ path: string }>(`/api/remote/${encodeURIComponent(id)}/window`, { method: 'POST' }).then((got) => at(`/${got.path}`)),
 
   /** The folders another instance of the group shares. */
   instanceShares: (id: string) => request<Shared[]>(`/api/instances/${encodeURIComponent(id)}/shares`),
