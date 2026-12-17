@@ -848,6 +848,19 @@ export function SubCard({
 /** The kind glyph's side in a 56 px mark box, the share GlimStone gives it. */
 const KIND_GLYPH = 24;
 
+const EvenCards = createContext<{ tallest: number; measured: (height: number) => void } | null>(null);
+
+/**
+ * Gives every instance card inside the height of the tallest, as the web's
+ * grid of them does with rows of one height.
+ */
+export function EvenHeights({ children }: { children: ReactNode }) {
+  const [tallest, setTallest] = useState(0);
+  const measured = useCallback((height: number) => setTallest((was) => Math.max(was, height)), []);
+  const even = useMemo(() => ({ tallest, measured }), [tallest, measured]);
+  return <EvenCards.Provider value={even}>{children}</EvenCards.Provider>;
+}
+
 /**
  * GlimStone's instance card, drawn here since its React package does not run
  * on the phone. The name heads it, so it has no notch, and its `hue` reaches
@@ -882,10 +895,14 @@ export function InstanceCard({
   const { p, corners, accent, hueAt, edge, flat } = useTheme();
   const fill = (hue !== undefined ? hueAt(hue) : undefined) ?? accent;
   const arrival = useArrival();
+  const even = useContext(EvenCards);
   const shown = facts?.filter(Boolean) ?? [];
   return (
     <Animated.View style={[styles.cardRoom, arrival]}>
-      <View style={[styles.instance, corners.card, flat ? null : [{ backgroundColor: p.surface }, edge]]}>
+      <View
+        onLayout={even ? (e) => even.measured(e.nativeEvent.layout.height) : undefined}
+        style={[styles.instance, corners.card, flat ? null : [{ backgroundColor: p.surface }, edge], even ? { minHeight: even.tallest } : null]}
+      >
         <InCard.Provider value>
           <CardFill.Provider value={fill}>
             <View style={styles.instanceTop}>
@@ -2252,7 +2269,8 @@ const styles = StyleSheet.create({
   eyebrow: { fontSize: text.meta, fontWeight: "500", textTransform: "uppercase", letterSpacing: 1.2 },
   instanceFigures: { flexDirection: "row", flexWrap: "wrap", columnGap: space.xl, rowGap: space.sm, marginTop: space.xs },
   figureValue: { fontSize: text.body, fontWeight: "600", fontVariant: ["tabular-nums", "lining-nums"] },
-  instanceActs: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", gap: space.sm },
+  // At the foot of a card drawn taller than its content.
+  instanceActs: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", gap: space.sm, marginTop: "auto" },
 
   cardHead: { flexDirection: "row", alignItems: "center", gap: space.sm },
   cardHeadMark: { width: 36, alignItems: "center" },

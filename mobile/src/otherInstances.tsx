@@ -1,16 +1,18 @@
-import { instanceKindOf } from "@glimstone/core/kindGlyph";
-import { useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useCallback, useState, type ReactNode } from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
+import { capitalized } from "../../web/src/lib/capitalized";
 import { jobStatus, latestRuns } from "../../web/src/lib/jobList";
+import { lastAndNext } from "../../web/src/lib/overviewHead";
 import { api, failed, type Job, type OtherInstance, type Run } from "./api";
 import { clock } from "./clock";
 import { Refusal } from "./fields";
 import { useT, type T } from "./i18n";
+import type { MoreStack, Nav } from "./nav";
 import { kindName, seenAt } from "./pairing";
 import { runButtonOff } from "./runButton";
 import { space, text } from "./theme";
-import { Badge, Body, Button, Caption, Empty, InfoBubble, InstanceCard, SubCard, useTheme } from "./ui";
+import { Badge, Body, Button, Caption, Empty, EvenHeights, InfoBubble, InstanceCard, Sheet, SubCard, useTheme } from "./ui";
 
 const MARK = require("../assets/icon.png");
 
@@ -18,15 +20,16 @@ const MARK = require("../assets/icon.png");
 // phone only by asking.
 const REFRESH_MS = 15_000;
 
-/** How many of an instance's latest runs its card lists. */
+/** How many of an instance's latest runs its window lists. */
 const RECENT = 3;
 
 /**
- * The jobs and latest runs of every instance paired with this phone, a card
- * per instance. A job there can be started or stopped from here, and
- * everything else is changed on the instance itself. Outside a group, or
- * with an engine that cannot pair, it draws `empty`, once the engine has
- * answered. Until then it draws `reading`, with the reason when a read failed.
+ * Every instance paired with this phone on an instance card. Open shows an
+ * instance's jobs and latest runs in a window, where a job can be started or
+ * stopped; everything else is changed on the instance itself. Outside a
+ * group, or with an engine that cannot pair, it draws `empty`, once the
+ * engine has answered. Until then it draws `reading`, with the reason when a
+ * read failed.
  */
 export function OtherInstances({
   firstHue,
@@ -42,6 +45,8 @@ export function OtherInstances({
 }) {
   const { t, lang } = useT();
   const { instances, error, load } = useOtherInstances();
+  const [opened, setOpened] = useState("");
+  const next = useNextRunLine();
 
   if (!instances || instances.length === 0) {
     return (
@@ -52,45 +57,34 @@ export function OtherInstances({
     );
   }
   const offset = lead ? 1 : 0;
+  const open = instances.find((other) => other.id === opened);
   return (
-    <>
+    <EvenHeights>
       {lead}
       {instances.map((other, i) => {
         const kind = kindName(t, other.deployment);
-        const glyph = instanceKindOf(other.deployment);
-        let note = "";
-        if (other.state === "approve") note = t("instances.approve");
-        if (other.state === "waiting") note = t("instances.waiting");
-        if (other.state === "away") note = t("instances.away", { time: seenAt(lang, other.lastSeen ?? 0) });
-        if (other.state === "error") note = t("instances.error", { reason: other.error ?? "" });
-        const jobs = other.jobs ?? [];
         return (
           <InstanceCard
             key={other.id}
-            kind={glyph}
-            logo={glyph ? undefined : <Image source={MARK} style={styles.mark} accessibilityIgnoresInvertColors />}
+            logo={<ArrowLoopMark />}
             name={other.name || kind}
-            eyebrow={other.system || (other.name ? kind : undefined)}
+            // An unnamed instance already goes by its kind.
+            eyebrow={eyebrow(other.name ? kind : "", other.system)}
             badges={
               <>
                 <StateBadge state={other.state} />
                 {i === 0 ? <InfoBubble tip={t("instances.hint")} /> : null}
               </>
             }
-            facts={[other.address]}
-            figures={other.state === "ok" ? jobFigures(jobs, t) : undefined}
+            facts={[other.version, other.address]}
+            figures={other.state === "ok" ? jobFigures(other.jobs ?? [], t) : undefined}
+            actions={<CardFoot line={instanceNote(other, t, lang) || next(other.jobs ?? [])} onOpen={() => setOpened(other.id)} />}
             hue={firstHue + offset + i}
-          >
-            {note ? <Body>{note}</Body> : null}
-            {other.state === "ok" && jobs.length === 0 ? <Empty nested art="jobs" title={t("instances.noJobs")} /> : null}
-            {other.state === "ok"
-              ? jobs.map((job) => <OtherJob key={job.name} instance={other} job={job} onChanged={load} />)
-              : null}
-            {other.state === "ok" && jobs.length > 0 ? <LatestRuns runs={latestRuns(jobs, RECENT)} /> : null}
-          </InstanceCard>
+          />
         );
       })}
-    </>
+      {open ? <InstanceWindow instance={open} onChanged={load} onClose={() => setOpened("")} /> : null}
+    </EvenHeights>
   );
 }
 
@@ -113,13 +107,24 @@ function jobFigures(jobs: Job[], t: T): { value: string; label: string }[] {
   ];
 }
 
+/** Why an instance shows no jobs, or nothing while it shows them. */
+function instanceNote(other: OtherInstance, t: T, lang: string): string {
+  if (other.state === "approve") return t("instances.approve");
+  if (other.state === "waiting") return t("instances.waiting");
+  if (other.state === "away") return t("instances.away", { time: seenAt(lang, other.lastSeen ?? 0) });
+  if (other.state === "error") return t("instances.error", { reason: other.error ?? "" });
+  return "";
+}
+
 /**
  * This phone's own engine on the card the others stand on, as the web page
  * leads with its own: its name, the system it runs on, its version and how
- * many of its jobs run.
+ * many of its jobs run. Open leads to its jobs.
  */
 export function ThisInstance({ hue }: { hue: number }) {
   const { t } = useT();
+  const nav = useNavigation<Nav<MoreStack>>();
+  const next = useNextRunLine();
   const [self, setSelf] = useState<{ name: string; deployment: string; system: string; version: string }>();
   const [jobs, setJobs] = useState<Job[]>([]);
 
@@ -141,14 +146,63 @@ export function ThisInstance({ hue }: { hue: number }) {
 
   return (
     <InstanceCard
-      logo={<Image source={MARK} style={styles.mark} accessibilityIgnoresInvertColors />}
+      logo={<ArrowLoopMark />}
       name={self?.name || t("pairing.thisInstance")}
-      eyebrow={self?.system || kindName(t, self?.deployment ?? "") || undefined}
+      eyebrow={eyebrow(kindName(t, self?.deployment ?? ""), self?.system)}
       badges={self?.name ? <Badge label={t("pairing.thisInstance")} /> : undefined}
       facts={[self?.version]}
       figures={jobFigures(jobs, t)}
+      actions={<CardFoot line={next(jobs)} onOpen={() => nav.getParent()?.navigate("JobsTab")} />}
       hue={hue}
     />
+  );
+}
+
+function ArrowLoopMark() {
+  return <Image source={MARK} style={styles.mark} accessibilityIgnoresInvertColors />;
+}
+
+/** "Container · Unraid", or whichever of the two is known. */
+function eyebrow(kind: string, system: string | undefined): string | undefined {
+  return [kind, system].filter(Boolean).join(" · ") || undefined;
+}
+
+/** The one line a card says beside its single button, which opens what lies behind it. */
+function CardFoot({ line, onOpen }: { line: string; onOpen: () => void }) {
+  const { t } = useT();
+  return (
+    <>
+      {line ? (
+        <View style={styles.note}>
+          <Caption>{line}</Caption>
+        </View>
+      ) : null}
+      <Button label={t("action.open")} labelKey="action.open" glyph="IconEye" wide={false} onPress={onOpen} />
+    </>
+  );
+}
+
+/** When the next of these jobs runs, as the Overview says it, or nothing while none is scheduled. */
+function useNextRunLine(): (jobs: Job[]) => string {
+  const { t, lang } = useT();
+  return (jobs) => {
+    const { next } = lastAndNext(jobs);
+    return next ? capitalized(t("jobs.fact.next", { when: clock(next, lang) }), lang) : "";
+  };
+}
+
+/** An instance's jobs and latest runs, or why it shows none, in the window its card opens. */
+function InstanceWindow({ instance, onChanged, onClose }: { instance: OtherInstance; onChanged: () => void; onClose: () => void }) {
+  const { t, lang } = useT();
+  const note = instanceNote(instance, t, lang);
+  const jobs = instance.jobs ?? [];
+  return (
+    <Sheet open title={instance.name || kindName(t, instance.deployment)} onClose={onClose} centred>
+      {note ? <Body>{note}</Body> : null}
+      {instance.state === "ok" && jobs.length === 0 ? <Empty nested art="jobs" title={t("instances.noJobs")} /> : null}
+      {instance.state === "ok" ? jobs.map((job) => <OtherJob key={job.name} instance={instance} job={job} onChanged={onChanged} />) : null}
+      {instance.state === "ok" && jobs.length > 0 ? <LatestRuns runs={latestRuns(jobs, RECENT)} /> : null}
+    </Sheet>
   );
 }
 
@@ -210,7 +264,7 @@ export function useRemoteRun(instance: OtherInstance, job: Job, onChanged: () =>
   return { busy, said, press };
 }
 
-/** One job of another instance as a row on its card: its name, its status and Run now or Cancel the run. */
+/** One job of another instance as a row in its window: its name, its status and Run now or Cancel the run. */
 function OtherJob({ instance, job, onChanged }: { instance: OtherInstance; job: Job; onChanged: () => void }) {
   const { t } = useT();
   const { p } = useTheme();
@@ -307,6 +361,7 @@ function LatestRuns({ runs }: { runs: Run[] }) {
 
 const styles = StyleSheet.create({
   mark: { width: "100%", height: "100%" },
+  note: { flex: 1, minWidth: 0 },
   job:{ gap: space.xs, paddingVertical: space.xs },
   row: { flexDirection: "row", alignItems: "center", gap: space.md },
   text: { flex: 1, minWidth: 0, gap: space.xs, alignItems: "flex-start" },
