@@ -5160,8 +5160,8 @@
 
   /* The relay card's window: as wide as its two groups want and as tall as the
      screen, so its body scrolls only where the content still does not fit.
-     Everything stays in view at once, with Info beside Setup, and on a phone
-     Info comes first. */
+     Everything stays in view at once: the way across the top, then Info beside
+     Setup, and on a phone Info comes first. */
   .glim-modal-card.glim-relay-window {
     width: min(64rem, calc(100vw - 2rem));
     max-width: none;
@@ -5172,6 +5172,7 @@
     font-size: var(--text-body);
     line-height: 1.5;
   }
+  .glim-relay-window .glim-relay-way { margin-bottom: var(--space-10); }
   .glim-relay-groups {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));

@@ -2,6 +2,7 @@
 // The Security tile is GlimStone's sign-in tile on the kit's sign-in. While
 // ARROWLOOP_PASSWORD_HASH sets the password, its card says so in place of the
 // controls the interface cannot use.
+import { EMPTY_ART } from '@glimstone/core'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -93,6 +94,18 @@ describe('the Security tile', () => {
     }
     expect(await within(card('password')!).findByRole('button', { name: 'Set a password' })).toBeTruthy()
     expect(within(card('tokens')!).getByRole('button', { name: 'Create a token' })).toBeTruthy()
+  })
+
+  it('shows the house picture of a card that waits for a password', async () => {
+    ANSWERS.me = { role: 'admin', via: 'open', owner: true, password: false, twoFactor: false, recoveryLeft: 0, fresh: true }
+    show()
+    const pictures = { twoFactor: 'signin-two-factor-waiting', passkeys: 'signin-passkeys-waiting', sessions: 'signin-sessions-waiting' } as const
+    for (const [name, art] of Object.entries(pictures)) {
+      await waitFor(() => expect(card(name)).not.toBeNull())
+      expect(EMPTY_ART[art]).toContain(`id="${art}-`)
+      expect(card(name)!.querySelector(`.glim-empty-art svg [id^="${art}-"]`)).not.toBeNull()
+      expect(card(name)!.querySelector('.glim-empty-glyph')).toBeNull()
+    }
   })
 
   it("offers a new token the two scopes in ArrowLoop's own words", async () => {

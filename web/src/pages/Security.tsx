@@ -3,7 +3,6 @@ import { IDENTITY_PROVIDERS } from '@glimstone/core/identityProviders'
 import { Button } from '@glimstone/react/Button'
 import { Card } from '@glimstone/react/Card'
 import { EmptyState } from '@glimstone/react/EmptyState'
-import { glyphFor } from '@glimstone/react/glyphs'
 import { SignInTile } from '@glimstone/react/SignInTile'
 import { useEffect, useMemo, useState } from 'react'
 
@@ -52,9 +51,9 @@ const LABEL_KEYS = {
 
 // The cards that wait for a password, with the button each one greys out then.
 const WAITING = [
-  { card: 'twoFactor', button: (text: SignInTileText) => text.twoFactor.setUp, labelKey: LABEL_KEYS.setUp, glyph: LABEL_KEYS.setUp },
-  { card: 'passkeys', button: (text: SignInTileText) => text.passkeys.add, labelKey: LABEL_KEYS.add, glyph: LABEL_KEYS.passkey },
-  { card: 'sessions', button: (text: SignInTileText) => text.sessions.endOthers, labelKey: LABEL_KEYS.endOthers, glyph: LABEL_KEYS.laptop },
+  { card: 'twoFactor', button: (text: SignInTileText) => text.twoFactor.setUp, labelKey: LABEL_KEYS.setUp, art: 'signin-two-factor-waiting' },
+  { card: 'passkeys', button: (text: SignInTileText) => text.passkeys.add, labelKey: LABEL_KEYS.add, art: 'signin-passkeys-waiting' },
+  { card: 'sessions', button: (text: SignInTileText) => text.sessions.endOthers, labelKey: LABEL_KEYS.endOthers, art: 'signin-sessions-waiting' },
 ] as const
 
 /**
@@ -112,7 +111,7 @@ export function Security() {
             {WAITING.map((w, i) => (
               <Card key={w.card} title={text[w.card].title} hint={text[w.card].hint} hueIndex={i + 1} data-signin-card={w.card}>
                 <div className="glim-signin-tile-body">
-                  <EmptyState nested glyph={glyphFor(w.glyph)} title={text.needsPassword.title} />
+                  <EmptyState nested art={w.art} title={text.needsPassword.title} />
                   <div className="glim-signin-tile-foot glim-empty-foot">
                     <Button label={w.button(text)} labelKey={w.labelKey} disabled title={text.needsPassword.title} />
                   </div>
