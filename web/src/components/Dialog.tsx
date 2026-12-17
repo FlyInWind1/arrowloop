@@ -57,6 +57,7 @@ export function Dialog({
   hero,
   width = 'normal',
   sizeKey,
+  framed = false,
   children,
 }: {
   title: string
@@ -95,6 +96,8 @@ export function Dialog({
    * the next window that passes the same key.
    */
   sizeKey?: string
+  /** Rings the card in the accent, so another instance's interface is never taken for this one. */
+  framed?: boolean
   children: ReactNode
 }) {
   const { t } = useT()
@@ -127,7 +130,7 @@ export function Dialog({
       {...(hero ? {} : modal)}
       className={`glim-modal-card relative flex w-full flex-col rounded-card bg-stone-surface shadow-2xl outline-none ${
         hero ? 'min-h-0 max-w-none' : bounds
-      }${hueIndex !== undefined ? ' glim-hue' : ''}`}
+      }${hueIndex !== undefined ? ' glim-hue' : ''}${framed ? ' ring-4 ring-accent' : ''}`}
       style={{
         ...(hueIndex !== undefined ? (hueVars(hueIndex) as CSSProperties) : {}),
         ...(sized ? { width: `${size.w}px`, height: `${size.h}px` } : {}),
