@@ -95,6 +95,8 @@ const RULES: Rule[] = [
   [/^notify\.change$/i, 'IconPencil'],
   [/^notify\.keep$/i, 'IconClose'],
   [/^settings\.open$/i, 'IconLink'],
+  // GlimStone's instance card names its one button by the bare key.
+  [/^open$/, 'IconEye'],
   // A setting taken from the defaults: giving it a value of its own, and back.
   [/^defaults\.override$/i, 'IconPencil'],
   [/^defaults\.useDefault$/i, 'IconRefresh'],

@@ -215,13 +215,12 @@ describe('the other instances', () => {
     expect(within(laptop.querySelector<HTMLElement>('.glim-instance-acts')!).getByRole('button', { name: 'Open' })).toBeTruthy()
   })
 
-  it('lays the cards in the grid of the other apps, every card as tall as the tallest', async () => {
+  it('lays the cards in GlimStone\'s instance grid, every card as tall as the tallest', async () => {
     instances.mockResolvedValue([cellar])
     render(<OtherInstances firstHue={1} />)
     await screen.findByText('Cellar')
     const grid = screen.getByRole('region', { name: 'Other instances' })
-    expect(grid.className).toContain('auto-rows-fr')
-    expect(grid.className).toContain('grid-cols-[repeat(auto-fill,minmax(min(100%,24rem),1fr))]')
+    expect(grid.classList.contains('glim-instance-grid')).toBe(true)
   })
 
   it('says why an instance shows no jobs', async () => {

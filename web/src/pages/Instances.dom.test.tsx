@@ -96,7 +96,7 @@ describe('the Instances page', () => {
     page()
     await waitFor(() => expect(cards()).toHaveLength(2))
     const grid = screen.getByRole('region', { name: 'Instances' })
-    expect(grid.className).toContain('auto-rows-fr')
+    expect(grid.classList.contains('glim-instance-grid')).toBe(true)
     expect(cards().every((card) => card.parentElement === grid)).toBe(true)
   })
 

@@ -1,8 +1,8 @@
+import { componentText } from '@glimstone/core'
 import { InstanceCard, type InstanceFigure } from '@glimstone/react/InstanceCard'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 
 import { Dialog } from './Dialog'
-import { IconEye } from './glyphs'
 import { IconAction } from './IconAction'
 import { JobStatusLine } from './JobStatusLine'
 import { LOGO_GOLD, LogoMark } from './LogoMark'
@@ -13,7 +13,6 @@ import { api, type Job, type OtherInstance } from '../lib/api'
 import { capitalized } from '../lib/capitalized'
 import { dayTime } from '../lib/dayTime'
 import { Badge } from '../lib/glimstone/Badge'
-import { Button } from '../lib/glimstone/Button'
 import { InfoBubble } from '../lib/glimstone/InfoBubble'
 import { SubCard } from '../lib/glimstone/SubCard'
 import { useT, type Translate, type TranslationKey } from '../lib/i18n'
@@ -42,6 +41,7 @@ const RECENT = 5
  */
 export function OtherInstances({ firstHue, empty = null, lead }: { firstHue: number; empty?: ReactNode; lead?: ReactNode }) {
   const { t, lang } = useT()
+  const text = componentText(lang).instanceCard
   const [instances, load] = useOtherInstances()
   const [opened, setOpened] = useState('')
   const next = useNextRunLine()
@@ -51,10 +51,7 @@ export function OtherInstances({ firstHue, empty = null, lead }: { firstHue: num
   const open = instances.findIndex((other) => other.id === opened)
   return (
     <>
-      <section
-        className="grid auto-rows-fr grid-cols-[repeat(auto-fill,minmax(min(100%,24rem),1fr))] gap-8"
-        aria-label={t(lead ? 'nav.instances' : 'instances.title')}
-      >
+      <section className="glim-instance-grid" aria-label={t(lead ? 'nav.instances' : 'instances.title')}>
         {lead}
         {instances.map((other, i) => {
           const kind = kindName(t, other.deployment)
@@ -64,7 +61,8 @@ export function OtherInstances({ firstHue, empty = null, lead }: { firstHue: num
               logo={<ArrowLoopMark />}
               name={other.name || kind}
               // An unnamed instance already goes by its kind.
-              eyebrow={eyebrow(other.name ? kind : '', other.system)}
+              eyebrow={other.name ? kind : undefined}
+              system={other.system}
               badges={
                 <>
                   <StateBadge state={other.state} />
@@ -73,7 +71,9 @@ export function OtherInstances({ firstHue, empty = null, lead }: { firstHue: num
               }
               facts={[other.version, other.address]}
               figures={other.state === 'ok' ? jobFigures(other.jobs ?? [], t) : undefined}
-              actions={<CardFoot line={instanceNote(other, t, lang) || next(other.jobs ?? [])} onOpen={() => setOpened(other.id)} />}
+              note={instanceNote(other, t, lang) || next(other.jobs ?? [])}
+              onOpen={() => setOpened(other.id)}
+              text={text}
               hueIndex={firstHue + offset + i}
             />
           )
@@ -93,7 +93,7 @@ export function OtherInstances({ firstHue, empty = null, lead }: { firstHue: num
  * its version and how many of its jobs run. Open leads to its jobs.
  */
 export function ThisInstance({ hueIndex }: { hueIndex: number }) {
-  const { t } = useT()
+  const { t, lang } = useT()
   const { jobs } = useLive()
   const next = useNextRunLine()
   const [self, setSelf] = useState<{ name: string; deployment: string; system: string; version: string }>()
@@ -115,11 +115,14 @@ export function ThisInstance({ hueIndex }: { hueIndex: number }) {
     <InstanceCard
       logo={<ArrowLoopMark />}
       name={self?.name || t('pairing.thisInstance')}
-      eyebrow={eyebrow(kindName(t, self?.deployment ?? ''), self?.system)}
+      eyebrow={kindName(t, self?.deployment ?? '')}
+      system={self?.system}
       badges={self?.name ? <Badge tone="neutral">{t('pairing.thisInstance')}</Badge> : undefined}
       facts={[self?.version]}
       figures={jobFigures(jobs, t)}
-      actions={<CardFoot line={next(jobs)} onOpen={() => navigate('/jobs')} />}
+      note={next(jobs)}
+      onOpen={() => navigate('/jobs')}
+      text={componentText(lang).instanceCard}
       hueIndex={hueIndex}
     />
   )
@@ -127,22 +130,6 @@ export function ThisInstance({ hueIndex }: { hueIndex: number }) {
 
 function ArrowLoopMark() {
   return <LogoMark className="h-full w-full" style={{ color: LOGO_GOLD }} />
-}
-
-/** "Container · Unraid", or whichever of the two is known. */
-function eyebrow(kind: string, system: string | undefined): string | undefined {
-  return [kind, system].filter(Boolean).join(' · ') || undefined
-}
-
-/** The one line a card says beside its single button, which opens what lies behind it. */
-function CardFoot({ line, onOpen }: { line: string; onOpen: () => void }) {
-  const { t } = useT()
-  return (
-    <>
-      {line && <p className="glim-instance-note">{line}</p>}
-      <Button label={t('action.open')} labelKey="action.open" glyph={<IconEye />} tone="neutral" onClick={onOpen} />
-    </>
-  )
 }
 
 /** When the next of these jobs runs, as the Overview says it, or nothing while none is scheduled. */
