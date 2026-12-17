@@ -38,6 +38,9 @@ export function isActivityView(): boolean {
 
 /** Whether this page runs in a desktop app window, which Wails serves from an origin of its own. */
 export function inDesktopWindow(): boolean {
+  // Another instance's interface in a window of the app's page is that
+  // instance's, which neither draws the app's frame nor hears its events.
+  if (window.self !== window.top) return false
   return window.location.protocol === 'wails:' || window.location.hostname === 'wails.localhost'
 }
 

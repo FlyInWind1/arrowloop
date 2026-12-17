@@ -327,6 +327,23 @@ class EngineModule(private val context: ReactApplicationContext) :
         promise.resolve(map)
     }
 
+    /** Opens another instance's window at the ticket path the engine handed out. */
+    @ReactMethod
+    fun openRemote(path: String, title: String, close: String, promise: Promise) {
+        val activity = context.currentActivity
+        if (activity == null) {
+            promise.reject("remote", "there is no screen to open the window over")
+            return
+        }
+        activity.startActivity(
+            Intent(activity, RemoteActivity::class.java)
+                .putExtra(RemoteActivity.EXTRA_PATH, path)
+                .putExtra(RemoteActivity.EXTRA_TITLE, title)
+                .putExtra(RemoteActivity.EXTRA_CLOSE, close),
+        )
+        promise.resolve(null)
+    }
+
     /** Opens Android's location settings, where the location is switched on. */
     @ReactMethod
     fun openLocationSettings(promise: Promise) {

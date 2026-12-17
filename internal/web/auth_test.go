@@ -212,6 +212,10 @@ func TestOnlyTheSignInRoutesAreOpen(t *testing.T) {
 		"/api/fortress/v1/statuses",
 		"/api/login",
 		"/api/session",
+		"/remote/abc/",
+		"/remote/abc/api/config",
+		"/remote/abc/assets/index.js",
+		"/remote/abc/../abc/api/jobs",
 	}
 	for _, p := range protected {
 		if !needsSession(p) {
@@ -227,6 +231,7 @@ func TestOnlyTheSignInRoutesAreOpen(t *testing.T) {
 		"/api/signin/v1/options",
 		"/api/signin/v1/login",
 		"/api/fortress/v1/status",
+		"/remote-enter/ticket",
 	}
 	for _, p := range open {
 		if needsSession(p) {

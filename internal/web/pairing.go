@@ -1135,7 +1135,10 @@ const legacyHelloPath = "/api/group/hello"
 // groupRoutes is everything another member of the group may ask. Settings,
 // the targets themselves, adding or removing a job, the trash and the phrase
 // stay with the owner, and a route the main router gains stays out of reach
-// until it is listed here. The group answers its own routes before these.
+// until it is listed here. The one way past that is a window the owner opens
+// on this instance from another one they approved, which shows the whole
+// interface through remoteCallPath. The group answers its own routes before
+// these.
 func groupRoutes() []groupRoute {
 	return []groupRoute{
 		{"GET " + legacyHelloPath, (*Server).groupHello},
@@ -1159,6 +1162,10 @@ func groupRoutes() []groupRoute {
 		{"POST " + shares.CallPath + "delete", (*Server).peerCall},
 		{"POST " + shares.CallPath + "mtime", (*Server).peerCall},
 		{"POST " + shares.CallPath + "move", (*Server).peerCall},
+		{"GET " + remoteCallPath, (*Server).groupRemoteCall},
+		{"POST " + remoteCallPath, (*Server).groupRemoteCall},
+		{"GET " + remoteFeedPath, (*Server).groupRemoteFeed},
+		{"POST " + remoteFeedPath, (*Server).groupRemoteFeed},
 	}
 }
 

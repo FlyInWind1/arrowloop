@@ -209,6 +209,14 @@ type Server struct {
 	tailsMu     sync.Mutex
 	tails       map[string]*logTail
 
+	// remote keeps what the windows this instance opens on the others need,
+	// and feeds the event streams of the windows they open here. remoteOnce
+	// builds remoteMux, the interface as such a window reaches it.
+	remote     remoteOpener
+	feeds      remoteFeeds
+	remoteOnce sync.Once
+	remoteMux  http.Handler
+
 	// systemOnce guards system, which hostSystem works out on first ask.
 	systemOnce sync.Once
 	system     string
@@ -225,8 +233,43 @@ func (s *Server) logf(format string, args ...any) {
 	}
 }
 
-// Handler builds the routes.
+// Handler builds the routes behind the sign-in, with the fortress's pages
+// beside them.
 func (s *Server) Handler() http.Handler {
+	mux := s.routes()
+	// Protect passes everything straight through while nobody can sign in.
+	// The pages the fortress opens check their ticket, outside it.
+	var protected http.Handler = s.Protect(mux)
+	var opened http.Handler = http.HandlerFunc(s.serveOpened)
+	if s.SignIn != nil {
+		protected, opened = s.SignIn.Guard(protected), s.SignIn.Guard(opened)
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if _, ok := kitfortress.Opened(r); ok {
+			if closedToOpened(r.Method, r.URL.Path) {
+				writeJSON(w, http.StatusForbidden, map[string]string{
+					"code":  closedThroughFortress,
+					"error": "this is not done through the fortress; open ArrowLoop on its own address for it",
+				})
+				return
+			}
+			// The fortress hands an opened page's requests over without the
+			// browser's headers, from a jar of their own, after checking the
+			// page's ticket. The sign-in would take one for another site's.
+			r = r.Clone(r.Context())
+			r.Header.Set("Sec-Fetch-Site", "same-origin")
+		}
+		if openedPath(r.URL.Path) {
+			opened.ServeHTTP(w, r)
+			return
+		}
+		protected.ServeHTTP(w, r)
+	})
+}
+
+// routes is every address the interface answers, before anybody is asked to
+// sign in.
+func (s *Server) routes() *http.ServeMux {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/jobs", s.listJobs)
 	mux.HandleFunc("GET /api/working", s.listWorking)
@@ -339,6 +382,7 @@ func (s *Server) Handler() http.Handler {
 		// Open, like the relay socket: the group checks every call against
 		// the phrase's keys before it reads the body.
 		mux.HandleFunc("POST /api/group/call", s.serveDirect)
+		s.remoteRoutes(mux)
 	}
 
 	// The status and the log every app of a fortress answers with. A
@@ -366,34 +410,7 @@ func (s *Server) Handler() http.Handler {
 	if s.UI != nil {
 		mux.Handle("/", spa{fs: s.UI, placeholder: s.Placeholder, assets: &assets{}})
 	}
-	// Protect passes everything straight through while nobody can sign in.
-	// The pages the fortress opens check their ticket, outside it.
-	var protected http.Handler = s.Protect(mux)
-	var opened http.Handler = http.HandlerFunc(s.serveOpened)
-	if s.SignIn != nil {
-		protected, opened = s.SignIn.Guard(protected), s.SignIn.Guard(opened)
-	}
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if _, ok := kitfortress.Opened(r); ok {
-			if closedToOpened(r.Method, r.URL.Path) {
-				writeJSON(w, http.StatusForbidden, map[string]string{
-					"code":  closedThroughFortress,
-					"error": "this is not done through the fortress; open ArrowLoop on its own address for it",
-				})
-				return
-			}
-			// The fortress hands an opened page's requests over without the
-			// browser's headers, from a jar of their own, after checking the
-			// page's ticket. The sign-in would take one for another site's.
-			r = r.Clone(r.Context())
-			r.Header.Set("Sec-Fetch-Site", "same-origin")
-		}
-		if openedPath(r.URL.Path) {
-			opened.ServeHTTP(w, r)
-			return
-		}
-		protected.ServeHTTP(w, r)
-	})
+	return mux
 }
 
 // jobView is one row of the job list.

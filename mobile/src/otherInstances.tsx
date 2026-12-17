@@ -5,8 +5,9 @@ import { Image, StyleSheet, Text, View } from "react-native";
 import { capitalized } from "../../web/src/lib/capitalized";
 import { jobStatus, latestRuns } from "../../web/src/lib/jobList";
 import { lastAndNext } from "../../web/src/lib/overviewHead";
-import { api, failed, type Job, type OtherInstance, type Run } from "./api";
+import { api, EngineError, failed, type Job, type OtherInstance, type Run } from "./api";
 import { clock } from "./clock";
+import { engine } from "./engine";
 import { Refusal } from "./fields";
 import { useT, type T } from "./i18n";
 import type { MoreStack, Nav } from "./nav";
@@ -26,8 +27,10 @@ const RECENT = 3;
 
 /**
  * Every instance paired with this phone on an instance card. Open shows an
- * instance's jobs and latest runs in a window, where a job can be started or
- * stopped; everything else is changed on the instance itself. Outside a
+ * answering instance's whole interface in a window this phone's engine
+ * carries. One that does not answer, or runs an ArrowLoop from before such
+ * windows, shows its jobs and latest runs in a sheet instead, where a job can
+ * be started or stopped. Outside a
  * group, or with an engine that cannot pair, it draws `empty`, once the
  * engine has answered. Until then it draws `reading`, with the reason when a
  * read failed.
@@ -48,7 +51,22 @@ export function OtherInstances({
   const text = componentText(lang).instanceCard;
   const { instances, error, load } = useOtherInstances();
   const [opened, setOpened] = useState("");
+  const [refused, setRefused] = useState("");
   const next = useNextRunLine();
+
+  async function openInstance(other: OtherInstance) {
+    setRefused("");
+    if (other.state === "ok") {
+      try {
+        const { path } = await api.instanceTicket(other.id);
+        await engine.openRemote(path, other.name || kindName(t, other.deployment), t("common.close"));
+        return;
+      } catch (e) {
+        setRefused(openFailure(e, t));
+      }
+    }
+    setOpened(other.id);
+  }
 
   if (!instances || instances.length === 0) {
     return (
@@ -82,13 +100,13 @@ export function OtherInstances({
             facts={[other.version, other.address]}
             figures={other.state === "ok" ? jobFigures(other.jobs ?? [], t) : undefined}
             note={instanceNote(other, t, lang) || next(other.jobs ?? [])}
-            onOpen={() => setOpened(other.id)}
+            onOpen={() => void openInstance(other)}
             text={text}
             hue={firstHue + offset + i}
           />
         );
       })}
-      {open ? <InstanceWindow instance={open} onChanged={load} onClose={() => setOpened("")} /> : null}
+      {open ? <InstanceWindow instance={open} refused={refused} onChanged={load} onClose={() => setOpened("")} /> : null}
     </EvenHeights>
   );
 }
@@ -119,6 +137,12 @@ function instanceNote(other: OtherInstance, t: T, lang: string): string {
   if (other.state === "away") return t("instances.away", { time: seenAt(lang, other.lastSeen ?? 0) });
   if (other.state === "error") return t("instances.error", { reason: other.error ?? "" });
   return "";
+}
+
+/** Why an instance's window did not open, as the note of the sheet that opens instead. */
+function openFailure(e: unknown, t: T): string {
+  if (e instanceof EngineError && e.code === "instanceTooOld") return t("instances.tooOld");
+  return t("instances.error", { reason: (e as Error).message });
 }
 
 /**
@@ -181,10 +205,21 @@ function useNextRunLine(): (jobs: Job[]) => string {
   };
 }
 
-/** An instance's jobs and latest runs, or why it shows none, in the window its card opens. */
-function InstanceWindow({ instance, onChanged, onClose }: { instance: OtherInstance; onChanged: () => void; onClose: () => void }) {
+/** An instance's jobs and latest runs, or why it shows none, in the sheet its card opens. */
+function InstanceWindow({
+  instance,
+  refused,
+  onChanged,
+  onClose,
+}: {
+  instance: OtherInstance;
+  /** Why its whole interface did not open. */
+  refused: string;
+  onChanged: () => void;
+  onClose: () => void;
+}) {
   const { t, lang } = useT();
-  const note = instanceNote(instance, t, lang);
+  const note = refused || instanceNote(instance, t, lang);
   const jobs = instance.jobs ?? [];
   return (
     <Sheet open title={instance.name || kindName(t, instance.deployment)} onClose={onClose} centred>

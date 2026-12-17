@@ -202,11 +202,11 @@ class StartJobActivity : Activity() {
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     /**
-     * GlimStone's palette for this screen, from src/theme.ts, with the look the
-     * app last handed over: the theme, OLED, the accent and its ink for either
-     * look, the card radius and the lock.
+     * GlimStone's palette for the screens drawn without React Native, from
+     * src/theme.ts, with the look the app last handed over: the theme, OLED,
+     * the accent and its ink for either look, the card radius and the lock.
      */
-    private class Look(
+    class Look(
         val light: Boolean,
         val background: Int,
         val surface: Int,

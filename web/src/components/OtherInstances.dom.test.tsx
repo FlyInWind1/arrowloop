@@ -2,17 +2,19 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { Job, OtherInstance } from '../lib/api'
+import { ApiError, type Job, type OtherInstance } from '../lib/api'
 
 const instances = vi.fn()
 const runOnInstance = vi.fn()
 const stopOnInstance = vi.fn()
+const openInstance = vi.fn()
 vi.mock('../lib/api', async (original) => ({
   ...(await original<typeof import('../lib/api')>()),
   api: {
     instances: () => instances(),
     runOnInstance: (id: string, job: string) => runOnInstance(id, job),
     stopOnInstance: (id: string, job: string) => stopOnInstance(id, job),
+    openInstance: (id: string) => openInstance(id),
   },
 }))
 
@@ -46,6 +48,7 @@ beforeEach(() => {
   instances.mockReset()
   runOnInstance.mockReset()
   stopOnInstance.mockReset()
+  openInstance.mockReset()
 })
 afterEach(cleanup)
 
@@ -72,6 +75,58 @@ describe('the other instances', () => {
     expect(within(card).queryByRole('button', { name: 'Run now' })).toBeNull()
     expect(within(card).queryByText('Last runs')).toBeNull()
     expect(within(card).getByRole('button', { name: 'Open' })).toBeTruthy()
+  })
+
+  it('opens the whole interface of an instance that answers in a window as large as the page', async () => {
+    instances.mockResolvedValue([cellar])
+    openInstance.mockResolvedValue(undefined)
+    render(<OtherInstances firstHue={1} />)
+    const window_ = await openWindow()
+    const frame = await waitFor(() => window_.querySelector('iframe')!)
+    expect(frame.getAttribute('src')).toBe(`/remote/${'c'.repeat(40)}/`)
+    expect(frame.title).toBe('Cellar')
+    expect(openInstance).toHaveBeenCalledWith('c'.repeat(40))
+    expect(window_.classList.contains('al-modal-full')).toBe(true)
+    expect(within(window_).queryByRole('button', { name: 'Run now' })).toBeNull()
+  })
+
+  it('closes the window of an instance from its heading', async () => {
+    instances.mockResolvedValue([cellar])
+    openInstance.mockResolvedValue(undefined)
+    render(<OtherInstances firstHue={1} />)
+    const window_ = await openWindow()
+    fireEvent.click(within(window_).getByRole('button', { name: 'Close' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  })
+
+  it('says so in the window when the instance runs a release that does not open there', async () => {
+    instances.mockResolvedValue([cellar])
+    openInstance.mockRejectedValue(new ApiError('too old', 501, 'instanceTooOld'))
+    render(<OtherInstances firstHue={1} />)
+    const window_ = await openWindow()
+    expect(await within(window_).findByText(/runs an older ArrowLoop/)).toBeTruthy()
+    expect(window_.querySelector('iframe')).toBeNull()
+  })
+
+  it('says why the window stays empty when the instance does not answer', async () => {
+    instances.mockResolvedValue([cellar])
+    openInstance.mockRejectedValue(new ApiError('no route to it', 502, 'instanceAway'))
+    render(<OtherInstances firstHue={1} />)
+    const window_ = await openWindow()
+    expect(await within(window_).findByText('It did not answer: no route to it')).toBeTruthy()
+  })
+})
+
+describe('the other instances inside another instance\'s window', () => {
+  const inside = `/remote/${'e'.repeat(40)}/`
+  beforeEach(() => {
+    const base = document.createElement('base')
+    base.href = inside
+    document.head.append(base)
+  })
+  afterEach(() => {
+    document.querySelector('base')?.remove()
+    window.history.replaceState(null, '', '/')
   })
 
   it('lists the jobs of another instance in its window and starts one there', async () => {
@@ -115,7 +170,7 @@ describe('the other instances', () => {
     render(<OtherInstances firstHue={1} />)
     const window_ = await openWindow()
     fireEvent.click(within(window_).getByRole('link', { name: 'Photos' }))
-    expect(window.location.pathname).toBe(`/instances/${'c'.repeat(40)}/jobs/Photos`)
+    expect(window.location.pathname).toBe(`${inside}instances/${'c'.repeat(40)}/jobs/Photos`)
   })
 
   it('stops a job that runs there', async () => {
@@ -126,6 +181,9 @@ describe('the other instances', () => {
     fireEvent.click(within(window_).getByRole('button', { name: 'Cancel the run' }))
     await waitFor(() => expect(stopOnInstance).toHaveBeenCalledWith('c'.repeat(40), 'Photos'))
   })
+})
+
+describe('every instance on its card', () => {
 
   it('marks every instance with the ArrowLoop logo and names its kind', async () => {
     instances.mockResolvedValue([cellar, { id: 'a'.repeat(40), name: 'Laptop', deployment: 'desktop', state: 'approve' }])
