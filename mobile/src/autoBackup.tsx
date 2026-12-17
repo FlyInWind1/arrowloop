@@ -21,6 +21,8 @@ interface AutoBackup {
   at?: string;
   keep?: number;
   folder?: string;
+  /** Whether the sign-ins of the targets go in once a backup password is set. */
+  credentials?: boolean;
 }
 
 /** The copies of the setup the engine keeps on its own, as on the web's General tile. */

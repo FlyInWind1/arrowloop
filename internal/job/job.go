@@ -277,6 +277,11 @@ type AutoBackup struct {
 	// Folder is where the backups go. Empty means DefaultBackupDir beside
 	// this file, and a relative path is relative to the file.
 	Folder string `json:"folder,omitempty"`
+
+	// Credentials says whether the sign-ins of the targets go into backups
+	// and exports, sealed with the backup password. Nil means true, so a
+	// file from before the setting keeps them where a password was set.
+	Credentials *bool `json:"credentials,omitempty"`
 }
 
 // The backup defaults are a week of daily copies. The limits stop a typo from
@@ -336,6 +341,10 @@ func (b AutoBackup) check() error {
 func parseClock(s string) (time.Time, error) {
 	return time.Parse("15:04", s)
 }
+
+// KeepsCredentials reports whether the sign-ins of the targets go into
+// backups and exports. They still need a backup password to go in.
+func (b AutoBackup) KeepsCredentials() bool { return b.Credentials == nil || *b.Credentials }
 
 // KeepCount is Keep with the default for anything below one, since keeping
 // none would delete the backup just written.

@@ -347,6 +347,17 @@ func TestALockedBackupOpensOnlyWithItsPassword(t *testing.T) {
 	}
 }
 
+func TestABackupWithoutCredentialsLeavesTheTargetsOutDespiteThePassword(t *testing.T) {
+	withNAS(t)
+	r, _ := configured(t, `{"jobs":[],"autoBackup":{"credentials":false}}`)
+	locked(t, r, "open sesame")
+	r.backUpIfDue(time.Now())
+
+	if got := newest(t, r); bytes.Contains(got, []byte(`"targets"`)) {
+		t.Errorf("a backup without credentials carries the targets:\n%s", got)
+	}
+}
+
 func TestAnUnchangedSetupMakesNoSecondLockedBackup(t *testing.T) {
 	withNAS(t)
 	r, _ := configured(t, `{"jobs":[]}`)

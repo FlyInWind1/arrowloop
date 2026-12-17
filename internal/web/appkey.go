@@ -24,8 +24,8 @@ const (
 
 // downloadBackup hands out the configuration with the install's key and the
 // targets locked in it with the password given, or else with the backup
-// password, and without either when there is neither, since the file leaves
-// the machine. Whoever holds the key opens the pairing, the VPN logins and
+// password where the credentials go along, and without either otherwise,
+// since the file leaves the machine. Whoever holds the key opens the pairing, the VPN logins and
 // the password, so it wants a sign-in from moments ago, as the phrase does.
 func (s *Server) downloadBackup(w http.ResponseWriter, r *http.Request) {
 	var body struct {
@@ -39,7 +39,7 @@ func (s *Server) downloadBackup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	password := body.Password
-	if password == "" {
+	if password == "" && s.Runner.Config().AutoBackup.KeepsCredentials() {
 		var err error
 		if password, err = s.Runner.BackupPassword(); err != nil {
 			writeError(w, http.StatusInternalServerError, err)

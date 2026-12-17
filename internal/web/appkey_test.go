@@ -147,6 +147,23 @@ func TestAnExportWithoutAPasswordSealsTheSecretsWithTheBackupPassword(t *testing
 	}
 }
 
+func TestAnExportWithoutCredentialsLeavesTheSecretsOutDespiteTheBackupPassword(t *testing.T) {
+	h := keyServer(t, "", testKey)
+	savedNAS(t)
+	withBackupPassword(t, h, "stored")
+	if resp := put(t, h.harness, "/api/settings", `{"autoBackup":{"credentials":false}}`); resp.StatusCode != http.StatusOK {
+		t.Fatalf("switching credentials off = %d", resp.StatusCode)
+	}
+	status, body := sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/key/backup", `{"password":""}`)
+	if status != http.StatusOK || strings.Contains(body, `"appKey"`) || strings.Contains(body, `"targets"`) {
+		t.Errorf("the backup = %d %s", status, body)
+	}
+	status, body = sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/key/backup", `{"password":"typed"}`)
+	if _, key, err := security.TakeBackupKey([]byte(body), "typed"); status != http.StatusOK || !bytes.Equal(key, testKey) {
+		t.Errorf("a typed password seals the key as %x, %v", key, err)
+	}
+}
+
 func TestATypedExportPasswordWinsOverTheBackupPassword(t *testing.T) {
 	h := keyServer(t, "", testKey)
 	savedNAS(t)

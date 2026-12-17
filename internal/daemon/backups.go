@@ -142,10 +142,13 @@ func (r *Runner) backUp(cfg *job.Config, now time.Time) error {
 }
 
 // backupDoc is the configuration, with the targets locked in it when a
-// backup password is set, and the configuration alone with the error when the
-// password does not open. A locked setup that has not changed since the
+// backup password is set and the credentials go along, and the configuration
+// alone with the error when the password does not open. A locked setup that has not changed since the
 // newest backup comes back as that backup, which Save then finds unchanged.
 func (r *Runner) backupDoc(cfg *job.Config, dir string) ([]byte, error) {
+	if !cfg.AutoBackup.KeepsCredentials() {
+		return cfg.Raw(), nil
+	}
 	password, err := r.backupPassword()
 	if err != nil || password == "" {
 		return cfg.Raw(), err
