@@ -1301,8 +1301,10 @@ type instanceView struct {
 	ID         string `json:"id"`
 	Name       string `json:"name"`
 	Deployment string `json:"deployment"`
-	// System is the system it runs on, for one that answers and says.
+	// System is the system it runs on and Version its release, for one that
+	// answers and says.
 	System  string `json:"system,omitempty"`
+	Version string `json:"version,omitempty"`
 	Address string `json:"address,omitempty"`
 	// State is "ok" with Jobs, "approve" while it waits for approval here,
 	// "waiting" while this instance waits for approval there, "away" when
@@ -1315,8 +1317,9 @@ type instanceView struct {
 	Error    string `json:"error,omitempty"`
 }
 
-// listInstances asks every other instance of the group for its jobs and its
-// system, side by side, so one that is slow does not hold up the others.
+// listInstances asks every other instance of the group for its jobs, its
+// system and its release, side by side, so one that is slow does not hold up
+// the others.
 func (s *Server) listInstances(w http.ResponseWriter, r *http.Request) {
 	s.noteAddress(r)
 	g := s.joined()
@@ -1348,7 +1351,7 @@ func (s *Server) listInstances(w http.ResponseWriter, r *http.Request) {
 		wg.Go(func() {
 			ctx, cancel := context.WithTimeout(r.Context(), relayTimeout)
 			defer cancel()
-			online[i].System = memberSystem(ctx, g, online[i].ID)
+			online[i].System, online[i].Version = memberRelease(ctx, g, online[i].ID)
 		})
 	}
 	wg.Wait()
@@ -1379,20 +1382,21 @@ func memberJobs(ctx context.Context, g *group.Group, id string) (string, []json.
 	return "ok", jobs, ""
 }
 
-// memberSystem is the system a member runs on, or "" from one that does not
-// say, such as a release before it could.
-func memberSystem(ctx context.Context, g *group.Group, id string) string {
+// memberRelease is the system a member runs on and its release, each "" from
+// one that does not say, such as a release before it could name its system.
+func memberRelease(ctx context.Context, g *group.Group, id string) (system, version string) {
 	status, body, err := g.Call(ctx, id, http.MethodGet, "/api/versions", nil)
 	if err != nil || status != http.StatusOK {
-		return ""
+		return "", ""
 	}
 	var v struct {
-		System string `json:"system"`
+		System    string `json:"system"`
+		ArrowLoop string `json:"arrowloop"`
 	}
 	if json.Unmarshal(body, &v) != nil {
-		return ""
+		return "", ""
 	}
-	return v.System
+	return v.System, v.ArrowLoop
 }
 
 // instanceJob starts or stops a job on another instance of the group.

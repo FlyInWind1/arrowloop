@@ -173,6 +173,8 @@ export interface OtherInstance {
   deployment: Deployment;
   /** The system it runs on, such as "Unraid" or "Windows 11", missing for one that does not say. */
   system?: string;
+  /** The release it runs, missing for one that does not answer. */
+  version?: string;
   address?: string;
   state: "ok" | "approve" | "waiting" | "away" | "error";
   jobs?: Job[];

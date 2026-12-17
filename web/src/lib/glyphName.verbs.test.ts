@@ -102,4 +102,8 @@ describe('moving an entry', () => {
     expect(glyphNameFor('jobs.moveUp')).toBe('IconMoveUp')
     expect(glyphNameFor('jobs.moveDown')).toBe('IconMoveDown')
   })
+
+  it('gives Open on an instance card the eye, by the bare key GlimStone names it with', () => {
+    expect(glyphNameFor('open')).toBe('IconEye')
+  })
 })
