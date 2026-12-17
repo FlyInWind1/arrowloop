@@ -2696,6 +2696,7 @@ const nl: Translations = {
   'instances.away': 'Niet bereikbaar, laatst gezien {time}',
   'instances.error': 'Ze heeft niet geantwoord: {reason}',
   'instances.tooOld': 'Op deze instantie draait een oudere ArrowLoop. Zodra je hem bijwerkt, opent hij meteen hier.',
+  'instances.needsSignin': 'Deze instantie heeft een wachtwoord en opent daarom alleen op een instantie die er ook een heeft. Stel hier een wachtwoord in, dan opent ze meteen hier.',
   'instances.noJobs': 'Daar zijn nog geen taken.',
   'instances.started': '{job} gestart op {name}.',
   'new.change.pairing': '{pairing} in {settings} koppelt deze instantie met twaalf woorden aan je andere, zoals in BombVault en KnightLoader. De instanties keuren elkaar goed, daarna toont {instances} hun taken, en je kunt ze van daaruit starten en stoppen. De pagina staat op de tegel, of in de zijbalk als je hem vastzet. De desktopapp en de telefoonapp koppelen op dezelfde manier.',

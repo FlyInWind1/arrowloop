@@ -2696,6 +2696,7 @@ const it: Translations = {
   'instances.away': 'Non raggiungibile, vista l\'ultima volta: {time}',
   'instances.error': 'Non ha risposto: {reason}',
   'instances.tooOld': 'Questa istanza usa un ArrowLoop più vecchio. Quando la aggiorni, si aprirà proprio qui.',
+  'instances.needsSignin': 'Questa istanza ha una password, quindi si apre solo su un\'istanza che ne ha una anche lei. Imposta una password qui e si aprirà proprio qui.',
   'instances.noJobs': 'Lì non ci sono ancora lavori.',
   'instances.started': '{job} avviato su {name}.',
   'new.change.pairing': '{pairing} in {settings} associa questa istanza alle altre tramite dodici parole, come in BombVault e KnightLoader. Le istanze si approvano a vicenda, poi {instances} mostra i loro lavori, che puoi avviare e fermare da lì. La pagina sta nel riquadro, o nella barra laterale se ce la fissi. L\'app desktop e l\'app per telefono si associano allo stesso modo.',

@@ -2696,6 +2696,7 @@ const lt: Translations = {
   'instances.away': 'Nepasiekiamas, paskutinį kartą matytas {time}',
   'instances.error': 'Jis neatsakė: {reason}',
   'instances.tooOld': 'Šiame egzemplioriuje veikia senesnis ArrowLoop. Kai jį atnaujinsi, jis atsidarys čia pat.',
+  'instances.needsSignin': 'Šis egzempliorius turi slaptažodį, todėl atsidaro tik egzemplioriuje, kuris taip pat jį turi. Nustatyk slaptažodį čia ir jis atsidarys čia pat.',
   'instances.noJobs': 'Ten dar nėra užduočių.',
   'instances.started': 'Užduotis {job} paleista egzemplioriuje {name}.',
   'new.change.pairing': '{pairing} skiltyje {settings} susieja šį egzempliorių su kitais tavo egzemplioriais dvylika žodžių, kaip BombVault ir KnightLoader. Egzemplioriai patvirtina vienas kitą, o tada {instances} rodo jų užduotis, kurias ten gali paleisti ir sustabdyti. Puslapis yra plytelėje arba, kai jį prisegi, šoninėje juostoje. Kompiuterio programa ir telefono programėlė susiejamos taip pat.',

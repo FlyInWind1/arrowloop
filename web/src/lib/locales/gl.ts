@@ -2696,6 +2696,7 @@ const gl: Translations = {
   'instances.away': 'Non accesible, vista por última vez: {time}',
   'instances.error': 'Non respondeu: {reason}',
   'instances.tooOld': 'Esta instancia usa un ArrowLoop máis antigo. Cando a actualices, abrirase aquí mesmo.',
+  'instances.needsSignin': 'Esta instancia ten contrasinal, así que só se abre desde unha instancia que tamén teña un. Pon un contrasinal aquí e abrirase aquí mesmo.',
   'instances.noJobs': 'Aínda non hai tarefas alí.',
   'instances.started': '{job} iniciada en {name}.',
   'new.change.pairing': '{pairing} en {settings} emparella esta instancia coas outras mediante doce palabras, como en BombVault e KnightLoader. As instancias apróbanse entre si, e despois {instances} amosa as súas tarefas, que podes iniciar e deter desde alí. A páxina está no mosaico, ou na barra lateral se a fixas alí. A app de escritorio e a app do móbil emparéllanse igual.',

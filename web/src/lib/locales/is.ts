@@ -2696,6 +2696,7 @@ const is: Translations = {
   'instances.away': 'Ekki aðgengilegt, síðast séð {time}',
   'instances.error': 'Það svaraði ekki: {reason}',
   'instances.tooOld': 'Þetta tilvik keyrir eldri útgáfu af ArrowLoop. Þegar þú hefur uppfært það opnast það hér.',
+  'instances.needsSignin': 'Þetta tilvik er með lykilorð og opnast því aðeins á tilviki sem er líka með lykilorð. Settu lykilorð hér og þá opnast það beint hér.',
   'instances.noJobs': 'Engin verk þar enn.',
   'instances.started': '{job} ræst á {name}.',
   'new.change.pairing': '{pairing} undir {settings} parar þetta tilvik við hin þín með tólf orðum, eins og í BombVault og KnightLoader. Tilvikin samþykkja hvert annað, og síðan sýnir {instances} verk þeirra, sem þú getur ræst og stöðvað þaðan. Síðan er á reitnum, eða í hliðarstikunni þegar þú festir hana þar. Tölvuforritið og símaforritið parast á sama hátt.',

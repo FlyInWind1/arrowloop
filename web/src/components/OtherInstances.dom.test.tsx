@@ -79,20 +79,33 @@ describe('the other instances', () => {
 
   it('opens the whole interface of an instance that answers in a window as large as the page', async () => {
     instances.mockResolvedValue([cellar])
-    openInstance.mockResolvedValue(undefined)
+    openInstance.mockResolvedValue(`/remote/${'c'.repeat(40)}/WINDOWKEY/`)
     render(<OtherInstances firstHue={1} />)
     const window_ = await openWindow()
     const frame = await waitFor(() => window_.querySelector('iframe')!)
-    expect(frame.getAttribute('src')).toBe(`/remote/${'c'.repeat(40)}/`)
+    expect(frame.getAttribute('src')).toBe(`/remote/${'c'.repeat(40)}/WINDOWKEY/`)
     expect(frame.title).toBe('Cellar')
     expect(openInstance).toHaveBeenCalledWith('c'.repeat(40))
     expect(window_.classList.contains('al-modal-full')).toBe(true)
     expect(within(window_).queryByRole('button', { name: 'Run now' })).toBeNull()
   })
 
+  it('runs the other instance\'s page sandboxed, in an origin of its own', async () => {
+    instances.mockResolvedValue([cellar])
+    openInstance.mockResolvedValue(`/remote/${'c'.repeat(40)}/WINDOWKEY/`)
+    render(<OtherInstances firstHue={1} />)
+    const window_ = await openWindow()
+    const frame = await waitFor(() => window_.querySelector('iframe')!)
+    const sandbox = (frame.getAttribute('sandbox') ?? '').split(' ')
+    expect(sandbox).toContain('allow-scripts')
+    expect(sandbox).not.toContain('allow-same-origin')
+    expect(sandbox).not.toContain('allow-top-navigation')
+    expect(frame.getAttribute('referrerpolicy')).toBe('no-referrer')
+  })
+
   it('closes the window of an instance from its heading', async () => {
     instances.mockResolvedValue([cellar])
-    openInstance.mockResolvedValue(undefined)
+    openInstance.mockResolvedValue(`/remote/${'c'.repeat(40)}/WINDOWKEY/`)
     render(<OtherInstances firstHue={1} />)
     const window_ = await openWindow()
     fireEvent.click(within(window_).getByRole('button', { name: 'Close' }))
@@ -108,6 +121,15 @@ describe('the other instances', () => {
     expect(window_.querySelector('iframe')).toBeNull()
   })
 
+  it('says why an instance with a password does not open on one without', async () => {
+    instances.mockResolvedValue([cellar])
+    openInstance.mockRejectedValue(new ApiError('this instance has a password', 403, 'instanceNeedsSignin'))
+    render(<OtherInstances firstHue={1} />)
+    const window_ = await openWindow()
+    expect(await within(window_).findByText(/Set a password here and it opens right here/)).toBeTruthy()
+    expect(window_.querySelector('iframe')).toBeNull()
+  })
+
   it('says why the window stays empty when the instance does not answer', async () => {
     instances.mockResolvedValue([cellar])
     openInstance.mockRejectedValue(new ApiError('no route to it', 502, 'instanceAway'))
@@ -118,7 +140,7 @@ describe('the other instances', () => {
 })
 
 describe('the other instances inside another instance\'s window', () => {
-  const inside = `/remote/${'e'.repeat(40)}/`
+  const inside = `/remote/${'e'.repeat(40)}/WINDOWKEY/`
   beforeEach(() => {
     const base = document.createElement('base')
     base.href = inside

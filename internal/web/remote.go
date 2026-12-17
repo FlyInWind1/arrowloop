@@ -10,7 +10,9 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"os"
 	"path"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -26,15 +28,12 @@ import (
 // relay. The member answers from its own routes as if the browser stood in
 // front of it, since the owner trusts the instances they approved with
 // everything there. Nothing new listens anywhere: the member serves approved
-// instances alone, and the browser here passes this instance's own sign-in
-// first.
+// instances alone. The window's page runs sandboxed, in an origin of its own,
+// and gets in by a key in its path that a signed-in visitor here asked for, so
+// the member's page never acts with this interface's session.
 
 const (
 	remotePrefix = "/remote/"
-	// remoteEnterPrefix is where the phone's window trades a ticket for the
-	// cookie that lets it in, since it cannot send the engine's token with
-	// every request.
-	remoteEnterPrefix = "/remote-enter/"
 	// remoteCallPath takes one request of a window at the member, and
 	// remoteFeedPath its event stream, which does not fit into one call.
 	remoteCallPath   = "/api/remote/call"
@@ -58,10 +57,15 @@ const (
 	// which holds a call while it waits.
 	remotePumpsPerMember = 2
 
-	remoteCookie   = "arrowloop_remote"
-	remoteTicketIn = time.Minute
-	remotePassLife = 12 * time.Hour
-	maxRemotePass  = 64
+	// remoteSandbox is what a window's page may do. Without allow-same-origin
+	// it reaches nothing of this interface: not its session, its other windows
+	// or the page around it.
+	remoteSandbox = "allow-scripts allow-forms allow-downloads allow-popups"
+	// windowIdle and windowLife are how long a window's key lives unused and
+	// at most, and maxWindows how many keys stand at once.
+	windowIdle = 30 * time.Minute
+	windowLife = 12 * time.Hour
+	maxWindows = 64
 )
 
 // remoteHeadersIn are the request headers that reach the member. Cookies and
@@ -91,12 +95,14 @@ func onlyHeaders(h http.Header, names []string) http.Header {
 }
 
 // remoteAsk is one request of a window as it travels to the member, with
-// Prefix the path the browser sees the member's interface under.
+// Prefix the path the browser sees the member's interface under and Guarded
+// whether that interface needs a sign-in or an app's token.
 type remoteAsk struct {
-	Method string      `json:"method"`
-	Target string      `json:"target"`
-	Header http.Header `json:"header,omitempty"`
-	Prefix string      `json:"prefix"`
+	Method  string      `json:"method"`
+	Target  string      `json:"target"`
+	Header  http.Header `json:"header,omitempty"`
+	Prefix  string      `json:"prefix"`
+	Guarded bool        `json:"guarded,omitempty"`
 }
 
 type remoteAnswer struct {
@@ -131,34 +137,56 @@ func remoteUnframe(raw []byte, head any) ([]byte, error) {
 }
 
 func (s *Server) remoteRoutes(mux *http.ServeMux) {
-	mux.HandleFunc(remotePrefix+"{id}/{rest...}", s.serveRemote)
-	mux.HandleFunc("POST /api/remote/{id}/ticket", s.remoteTicket)
-	mux.HandleFunc("GET "+remoteEnterPrefix+"{ticket}", s.enterRemote)
+	mux.HandleFunc("POST /api/remote/{id}/window", s.openRemote)
 }
 
-// serveRemote passes one request of a window on to the member it shows.
+// windowPath reports whether a request goes to a window on another instance,
+// which checks the key in its path itself.
+func windowPath(p string) bool {
+	return strings.HasPrefix(path.Clean("/"+p), remotePrefix)
+}
+
+// serveRemote passes one request of a window on to the member it shows, once
+// the key in its path opens a window on that member.
 func (s *Server) serveRemote(w http.ResponseWriter, r *http.Request) {
-	id := r.PathValue("id")
-	// Only this interface shows another one, so no other site can lay its
-	// own page over the window.
-	w.Header().Set("Content-Security-Policy", "frame-ancestors 'self'")
-	w.Header().Set("X-Frame-Options", "SAMEORIGIN")
+	h := w.Header()
+	// Only this interface frames a window, and the page inside runs in an
+	// origin of its own, also when it is opened on its own.
+	h.Set("Content-Security-Policy", "sandbox "+remoteSandbox+"; frame-ancestors 'self'")
+	h.Set("X-Frame-Options", "SAMEORIGIN")
+	h.Set("Referrer-Policy", "no-referrer")
+	h.Set("X-Content-Type-Options", "nosniff")
+	if r.Header.Get("Origin") == "null" {
+		h.Set("Access-Control-Allow-Origin", "null")
+	}
+	h.Add("Vary", "Origin")
+	id, rest, _ := strings.Cut(strings.TrimPrefix(r.URL.EscapedPath(), remotePrefix), "/")
+	key, rest, inside := strings.Cut(rest, "/")
+	if !inside || !s.remote.open(key, id, time.Now()) {
+		writeJSON(w, http.StatusGone, map[string]string{"code": "windowClosed", "error": "this window is closed, open the instance again"})
+		return
+	}
+	if r.Method == http.MethodOptions {
+		remotePreflight(w, r)
+		return
+	}
 	g, ok := s.remoteGroup(w, id)
 	if !ok {
 		return
 	}
-	target := strings.TrimPrefix(r.URL.EscapedPath(), remotePrefix+id)
+	target := "/" + rest
 	if r.URL.RawQuery != "" {
 		target += "?" + r.URL.RawQuery
 	}
 	ask := remoteAsk{
-		Method: r.Method,
-		Target: target,
-		Header: onlyHeaders(r.Header, remoteHeadersIn),
-		Prefix: remoteBase(r, id),
+		Method:  r.Method,
+		Target:  target,
+		Header:  onlyHeaders(r.Header, remoteHeadersIn),
+		Prefix:  remoteBase(r, id, key),
+		Guarded: s.guarded(),
 	}
-	if r.Method == http.MethodGet && path.Clean("/"+r.PathValue("rest")) == remoteEventsPath {
-		s.pumpRemote(w, r, g, id, ask)
+	if r.Method == http.MethodGet && path.Clean("/"+rest) == remoteEventsPath {
+		s.pumpRemote(w, r, g, id, key, ask)
 		return
 	}
 	body, err := io.ReadAll(io.LimitReader(r.Body, maxRemoteAsk+1))
@@ -176,9 +204,30 @@ func (s *Server) serveRemote(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// remoteBase is the path the browser sees member id's interface under.
-func remoteBase(r *http.Request, id string) string {
-	return basePrefix(r) + strings.TrimPrefix(remotePrefix, "/") + id + "/"
+// remoteBase is the path the browser sees member id's interface under in
+// the window key opens.
+func remoteBase(r *http.Request, id, key string) string {
+	return basePrefix(r) + strings.TrimPrefix(remotePrefix, "/") + id + "/" + key + "/"
+}
+
+// remotePreflight answers the browser's question before a window's page sends
+// a change: the methods and headers that reach the member, nothing else.
+func remotePreflight(w http.ResponseWriter, r *http.Request) {
+	var allowed []string
+	for _, name := range strings.Split(r.Header.Get("Access-Control-Request-Headers"), ",") {
+		name = http.CanonicalHeaderKey(strings.TrimSpace(name))
+		if slices.Contains(remoteHeadersIn, name) {
+			allowed = append(allowed, name)
+		}
+	}
+	h := w.Header()
+	h.Set("Access-Control-Allow-Methods", "GET, HEAD, POST, PUT, PATCH, DELETE")
+	if len(allowed) > 0 {
+		h.Set("Access-Control-Allow-Headers", strings.Join(allowed, ", "))
+	}
+	h.Set("Access-Control-Max-Age", "600")
+	h.Set("Cache-Control", "no-store")
+	w.WriteHeader(http.StatusNoContent)
 }
 
 // askRemote sends one request of a window to member id and returns its
@@ -338,7 +387,7 @@ func feedCall(ctx context.Context, g *group.Group, id, method string, ask feedAs
 // asks the member for what came since, again and again, each ask waiting a
 // few seconds for something to come. A stream that breaks off ends here as
 // well, and the browser connects anew.
-func (s *Server) pumpRemote(w http.ResponseWriter, r *http.Request, g *group.Group, id string, ask remoteAsk) {
+func (s *Server) pumpRemote(w http.ResponseWriter, r *http.Request, g *group.Group, id, key string, ask remoteAsk) {
 	flusher, ok := w.(http.Flusher)
 	if !ok {
 		writeError(w, http.StatusInternalServerError, errors.New("this server cannot stream"))
@@ -372,7 +421,8 @@ func (s *Server) pumpRemote(w http.ResponseWriter, r *http.Request, g *group.Gro
 	writeRemoteHead(w, remoteAnswer{Status: opened.Status, Header: opened.Header}, ask.Prefix)
 	_, _ = w.Write(opened.Data)
 	flusher.Flush()
-	for next := opened; !next.Done; {
+	// A window closed by a sign-out here stops following as well.
+	for next := opened; !next.Done && s.remote.open(key, id, time.Now()); {
 		if next, err = feedCall(ctx, g, id, http.MethodGet, feedAsk{Op: "next", ID: opened.ID}); err != nil {
 			return
 		}
@@ -385,75 +435,77 @@ func (s *Server) pumpRemote(w http.ResponseWriter, r *http.Request, g *group.Gro
 	}
 }
 
-// remoteTicket hands out a ticket that lets the phone's window in once. The
-// app asks for it with the engine's token, which the window cannot send. The
-// member is asked for its page first, so an instance that cannot be opened
-// says why here rather than in the window.
-func (s *Server) remoteTicket(w http.ResponseWriter, r *http.Request) {
+// openRemote opens a window on member id for the visitor who asks and
+// answers the path it shows the member's interface under. The member is asked
+// for its page first, so an instance that cannot be opened says why here
+// rather than in the window.
+func (s *Server) openRemote(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
+	lasts, ok := s.windowLasts(r)
+	if !ok {
+		writeJSON(w, http.StatusForbidden, map[string]string{"code": "noSession", "error": "only a signed-in browser or the app opens a window on another instance"})
+		return
+	}
 	g, ok := s.remoteGroup(w, id)
 	if !ok {
 		return
 	}
-	probe := remoteAsk{Method: http.MethodHead, Target: "/", Header: http.Header{"Accept": {"text/html"}}, Prefix: remoteBase(r, id)}
+	key := s.remote.window(id, lasts, time.Now())
+	probe := remoteAsk{Method: http.MethodHead, Target: "/", Header: http.Header{"Accept": {"text/html"}}, Prefix: remoteBase(r, id, key), Guarded: s.guarded()}
 	a, _, ok := s.askRemote(r.Context(), w, g, id, probe, nil)
-	if !ok {
-		return
-	}
-	if a.Status != http.StatusOK {
+	if ok && a.Status != http.StatusOK {
 		writeJSON(w, http.StatusBadGateway, map[string]string{"code": "instanceSilent", "error": "the other instance did not show its interface"})
+		ok = false
+	}
+	if !ok {
+		s.remote.close(key)
 		return
 	}
-	ticket := s.remote.ticket(id, time.Now())
-	writeJSON(w, http.StatusOK, map[string]string{"path": strings.TrimPrefix(remoteEnterPrefix, "/") + ticket})
+	writeJSON(w, http.StatusOK, map[string]string{"path": strings.TrimPrefix(remotePrefix, "/") + id + "/" + key + "/"})
 }
 
-// enterRemote takes a ticket and leads into the window it was made for, with
-// a cookie that opens that window and nothing else.
-func (s *Server) enterRemote(w http.ResponseWriter, r *http.Request) {
-	id, pass, ok := s.remote.enter(r.PathValue("ticket"), time.Now())
-	if !ok {
-		writeJSON(w, http.StatusForbidden, map[string]string{"code": "ticketSpent", "error": "this ticket is used up or too old"})
-		return
-	}
-	http.SetCookie(w, &http.Cookie{
-		Name: remoteCookie, Value: pass, Path: remotePrefix + id + "/", HttpOnly: true,
-		SameSite: http.SameSiteStrictMode, Secure: r.TLS != nil, MaxAge: int(remotePassLife / time.Second),
-	})
-	http.Redirect(w, r, remoteBase(r, id), http.StatusSeeOther)
+// guarded reports whether only somebody who signed in reaches this
+// interface. The desktop window and the phone's engine answer their own app
+// alone.
+func (s *Server) guarded() bool {
+	return s.SignIn == nil || !s.SignIn.Anyone() || os.Getenv(AppTokenEnv) != ""
 }
 
-// remotePassed reports whether r belongs to a window the phone opened with a
-// ticket, which stands in for the engine's token there.
-func (s *Server) remotePassed(r *http.Request) bool {
-	p := path.Clean("/" + r.URL.Path)
-	if strings.HasPrefix(p, remoteEnterPrefix) {
-		return true
+// windowLasts is what keeps a window r opens open: the sign-in session r
+// carries, or, where nobody needs to sign in, that this stays so. An API
+// token opens no window.
+func (s *Server) windowLasts(r *http.Request) (func() bool, bool) {
+	if s.open() {
+		return s.open, true
 	}
-	rest, ok := strings.CutPrefix(p, remotePrefix)
-	if !ok {
-		return false
+	v, ok := s.visitor(r)
+	if !ok || v.Session() == "" {
+		return nil, false
 	}
-	id, _, _ := strings.Cut(rest, "/")
-	c, err := r.Cookie(remoteCookie)
-	return err == nil && s.remote.passes(c.Value, id, time.Now())
+	session := v.Session()
+	return func() bool { return s.SignIn.Alive(context.Background(), session) }, true
 }
 
 // remoteOpener is what the windows on other instances need here: a bound on
-// the requests to each member, the event streams under way, and the tickets
-// and cookies of the phone's windows.
+// the requests to each member, the event streams under way, and the keys the
+// windows go by.
 type remoteOpener struct {
 	mu      sync.Mutex
 	busy    map[string]chan struct{}
 	pumps   map[string]int
-	tickets map[string]remotePass
-	passed  map[string]remotePass
+	windows map[string]*remoteWindow
 }
 
-// remotePass is a ticket or a cookie: the member it opens and until when.
-type remotePass struct {
-	member string
-	until  time.Time
+// remoteWindow is what a window's key opens: the member it shows, what keeps
+// it open, and when it was made and last used.
+type remoteWindow struct {
+	member     string
+	lasts      func() bool
+	made, used time.Time
+}
+
+func (w *remoteWindow) stale(now time.Time) bool {
+	return now.Sub(w.used) > windowIdle || now.Sub(w.made) > windowLife
 }
 
 // slot waits until one more request may go to member id, and returns what
@@ -498,58 +550,59 @@ func (o *remoteOpener) endPump(id string) {
 	}
 }
 
-func (o *remoteOpener) ticket(id string, now time.Time) string {
+// window makes the key of a new window on member id, which stays open while
+// lasts reports true and the window is in use. The least used one goes once
+// there are as many as may be.
+func (o *remoteOpener) window(id string, lasts func() bool, now time.Time) string {
 	o.mu.Lock()
 	defer o.mu.Unlock()
-	if o.tickets == nil {
-		o.tickets = map[string]remotePass{}
+	if o.windows == nil {
+		o.windows = map[string]*remoteWindow{}
 	}
-	prunePasses(o.tickets, now)
-	t := rand.Text()
-	o.tickets[t] = remotePass{member: id, until: now.Add(remoteTicketIn)}
-	return t
-}
-
-// enter spends ticket and returns the member it opens and the cookie for it.
-func (o *remoteOpener) enter(ticket string, now time.Time) (string, string, bool) {
-	o.mu.Lock()
-	defer o.mu.Unlock()
-	t, ok := o.tickets[ticket]
-	delete(o.tickets, ticket)
-	if !ok || now.After(t.until) {
-		return "", "", false
-	}
-	if o.passed == nil {
-		o.passed = map[string]remotePass{}
-	}
-	prunePasses(o.passed, now)
-	pass := rand.Text()
-	o.passed[pass] = remotePass{member: t.member, until: now.Add(remotePassLife)}
-	return t.member, pass, true
-}
-
-func (o *remoteOpener) passes(pass, id string, now time.Time) bool {
-	o.mu.Lock()
-	defer o.mu.Unlock()
-	p, ok := o.passed[pass]
-	return ok && p.member == id && now.Before(p.until)
-}
-
-// prunePasses drops what ran out from passes, and the one closest to running
-// out while there are still as many as may be.
-func prunePasses(passes map[string]remotePass, now time.Time) {
-	for k, p := range passes {
-		if now.After(p.until) {
-			delete(passes, k)
+	for key, w := range o.windows {
+		if w.stale(now) {
+			delete(o.windows, key)
 		}
 	}
-	for len(passes) >= maxRemotePass {
-		first := ""
-		for k, p := range passes {
-			if first == "" || p.until.Before(passes[first].until) {
-				first = k
+	for len(o.windows) >= maxWindows {
+		least := ""
+		for key, w := range o.windows {
+			if least == "" || w.used.Before(o.windows[least].used) {
+				least = key
 			}
 		}
-		delete(passes, first)
+		delete(o.windows, least)
 	}
+	key := rand.Text()
+	o.windows[key] = &remoteWindow{member: id, lasts: lasts, made: now, used: now}
+	return key
+}
+
+// open reports whether key opens a window on member id, and counts it as
+// used.
+func (o *remoteOpener) open(key, id string, now time.Time) bool {
+	o.mu.Lock()
+	w := o.windows[key]
+	if w != nil && w.stale(now) {
+		delete(o.windows, key)
+		w = nil
+	}
+	if w == nil || w.member != id {
+		o.mu.Unlock()
+		return false
+	}
+	w.used = now
+	o.mu.Unlock()
+	// Asked outside the lock, since the sign-in may read its store for it.
+	if !w.lasts() {
+		o.close(key)
+		return false
+	}
+	return true
+}
+
+func (o *remoteOpener) close(key string) {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	delete(o.windows, key)
 }

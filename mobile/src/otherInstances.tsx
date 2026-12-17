@@ -58,7 +58,7 @@ export function OtherInstances({
     setRefused("");
     if (other.state === "ok") {
       try {
-        const { path } = await api.instanceTicket(other.id);
+        const { path } = await api.instanceWindow(other.id);
         await engine.openRemote(path, other.name || kindName(t, other.deployment), t("common.close"));
         return;
       } catch (e) {
@@ -142,6 +142,7 @@ function instanceNote(other: OtherInstance, t: T, lang: string): string {
 /** Why an instance's window did not open, as the note of the sheet that opens instead. */
 function openFailure(e: unknown, t: T): string {
   if (e instanceof EngineError && e.code === "instanceTooOld") return t("instances.tooOld");
+  if (e instanceof EngineError && e.code === "instanceNeedsSignin") return t("instances.needsSignin");
   return t("instances.error", { reason: (e as Error).message });
 }
 

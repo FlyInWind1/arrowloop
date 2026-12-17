@@ -316,8 +316,8 @@ function addStartJob(app) {
 
 /**
  * Adds the window on another paired instance. Only the app opens it, and it
- * keeps its web view through a turn of the screen, since the ticket that let
- * the view in is spent.
+ * keeps its web view through a turn of the screen, so the page stays where it
+ * was.
  */
 function addRemote(app) {
   app.activity = app.activity ?? [];

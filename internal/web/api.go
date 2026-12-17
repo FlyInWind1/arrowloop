@@ -263,6 +263,19 @@ func (s *Server) Handler() http.Handler {
 			opened.ServeHTTP(w, r)
 			return
 		}
+		if windowPath(r.URL.Path) {
+			s.serveRemote(w, r)
+			return
+		}
+		// A window's page runs in an origin of its own, which the browser
+		// names null, and reaches its window alone. On the desktop no guard
+		// stands in front of the routes to refuse it anything else. A page of
+		// this interface sends null as well behind a proxy that hides the
+		// referrer, but from the same origin.
+		if r.Header.Get("Origin") == "null" && r.Header.Get("Sec-Fetch-Site") != "same-origin" && changes(r.Method) {
+			writeJSON(w, http.StatusForbidden, map[string]string{"code": "notFromWindow", "error": "a window on another instance changes nothing of this one"})
+			return
+		}
 		protected.ServeHTTP(w, r)
 	})
 }

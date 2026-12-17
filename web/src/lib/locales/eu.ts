@@ -2696,6 +2696,7 @@ const eu: Translations = {
   'instances.away': 'Ez dago eskuragarri, azken aldiz ikusia: {time}',
   'instances.error': 'Ez du erantzun: {reason}',
   'instances.tooOld': 'Instantzia honek ArrowLoop zaharrago bat darabil. Eguneratu ondoren, hemen bertan irekiko da.',
+  'instances.needsSignin': 'Instantzia honek pasahitza du, beraz, pasahitza duen instantzia batean bakarrik irekitzen da. Ezarri pasahitz bat hemen eta hementxe irekiko da.',
   'instances.noJobs': 'Oraindik ez dago lanik han.',
   'instances.started': '{job} abiarazi da {name} instantzian.',
   'new.change.pairing': '{settings} ataleko {pairing} aukerak instantzia hau zure besteekin parekatzen du hamabi hitzen bidez, BombVault eta KnightLoader-en bezala. Instantziek elkar onartzen dute, eta gero {instances} atalak haien lanak erakusten ditu, han abiarazi eta geldi ditzakezunak. Orria lauzan dago, edo alboko barran, han finkatzen baduzu. Mahaigaineko aplikazioa eta mugikorreko aplikazioa modu berean parekatzen dira.',

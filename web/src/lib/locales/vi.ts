@@ -2696,6 +2696,7 @@ const vi: Translations = {
   'instances.away': 'Không truy cập được, hoạt động lần cuối {time}',
   'instances.error': 'Nó không trả lời: {reason}',
   'instances.tooOld': 'Phiên bản này đang chạy ArrowLoop cũ hơn. Sau khi bạn cập nhật, nó sẽ mở ngay tại đây.',
+  'instances.needsSignin': 'Phiên bản này có mật khẩu nên chỉ mở được trên phiên bản cũng có mật khẩu. Đặt mật khẩu ở đây là nó sẽ mở ngay tại đây.',
   'instances.noJobs': 'Ở đó chưa có công việc nào.',
   'instances.started': 'Đã khởi động {job} trên {name}.',
   'new.change.pairing': '{pairing} trong {settings} ghép nối phiên bản này với các phiên bản khác của bạn bằng mười hai từ, giống như trong BombVault và KnightLoader. Các phiên bản duyệt lẫn nhau, sau đó {instances} hiển thị công việc của chúng, và bạn có thể khởi động hoặc dừng chúng từ đó. Trang này nằm trong ô, hoặc trên thanh bên khi bạn ghim nó. Ứng dụng máy tính và ứng dụng điện thoại ghép nối theo cùng cách.',

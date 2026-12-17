@@ -2696,6 +2696,7 @@ const tr: Translations = {
   'instances.away': 'Ulaşılamıyor, son görülme {time}',
   'instances.error': 'Yanıt vermedi: {reason}',
   'instances.tooOld': 'Bu örnekte daha eski bir ArrowLoop çalışıyor. Güncellediğinde hemen burada açılır.',
+  'instances.needsSignin': 'Bu örneğin bir parolası var, bu yüzden yalnızca parolası olan bir örnekte açılır. Burada bir parola belirle, hemen burada açılsın.',
   'instances.noJobs': 'Orada henüz iş yok.',
   'instances.started': '{job}, {name} üzerinde başlatıldı.',
   'new.change.pairing': '{settings} içindeki {pairing}, BombVault ve KnightLoader\'daki gibi bu örneği on iki kelimeyle diğer örneklerinle eşleştirir. Örnekler birbirini onaylar, ardından {instances} onların işlerini gösterir ve onları oradan başlatıp durdurabilirsin. Sayfa karoda ya da, sabitlediğinde, kenar çubuğunda durur. Masaüstü uygulaması ve telefon uygulaması da aynı şekilde eşleşir.',

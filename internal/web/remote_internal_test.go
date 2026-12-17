@@ -1,12 +1,17 @@
 package web
 
 import (
+	"bytes"
+	"compress/gzip"
 	"context"
+	"crypto/rand"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestAWindowsRequestCarriesNoCookieOrCredential(t *testing.T) {
@@ -115,7 +120,7 @@ func TestAWindowNeedsNoPasswordOfTheInstanceItShows(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &offer); err != nil || !offer.Open {
 		t.Errorf("the sign-in a window sees = %s, want it open", rec.Body)
 	}
-	for _, p := range []string{"/api/signin/v1/accounts", "/signin/oidc/start", "/api/signin/v1/../v1/me", "/remote/abc/", "/remote-enter/x", "/api/remote/abc/ticket"} {
+	for _, p := range []string{"/api/signin/v1/accounts", "/signin/oidc/start", "/api/signin/v1/../v1/me", "/remote/abc/", "/api/remote/abc/window"} {
 		rec := httptest.NewRecorder()
 		ui.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, p, nil))
 		if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), closedFromInstance) {
@@ -167,5 +172,192 @@ func TestAnEventStreamFarBehindItsWindowEnds(t *testing.T) {
 	}
 	if _, done := f.take(); !done {
 		t.Error("the stream does not say it ended once everything was taken")
+	}
+}
+
+func TestAWindowsKeyEndsUnusedOldOrWithWhatKeptItOpen(t *testing.T) {
+	var o remoteOpener
+	now := time.Now()
+	signedIn := true
+	key := o.window("b", func() bool { return signedIn }, now)
+	if !o.open(key, "b", now.Add(windowIdle/2)) {
+		t.Fatal("a fresh window does not open")
+	}
+	if o.open(key, "c", now) || o.open("guess", "b", now) {
+		t.Error("a key opens another window, or a guess opens one")
+	}
+	if !o.open(key, "b", now.Add(windowIdle)) {
+		t.Error("a window in use closed as if unused")
+	}
+	if o.open(key, "b", now.Add(2*windowIdle+time.Second)) {
+		t.Error("a window unused for longer than windowIdle is still open")
+	}
+
+	key = o.window("b", func() bool { return signedIn }, now)
+	for at := now; at.Before(now.Add(windowLife)); at = at.Add(windowIdle / 2) {
+		o.open(key, "b", at)
+	}
+	if o.open(key, "b", now.Add(windowLife+time.Second)) {
+		t.Error("a window in use outlived windowLife")
+	}
+
+	key = o.window("b", func() bool { return signedIn }, now)
+	signedIn = false
+	if o.open(key, "b", now) {
+		t.Error("a window outlived the sign-in that opened it")
+	}
+	signedIn = true
+	if o.open(key, "b", now) {
+		t.Error("a closed window opened again")
+	}
+}
+
+func TestTheLeastUsedWindowGoesOnceThereAreAsManyAsMayBe(t *testing.T) {
+	var o remoteOpener
+	now := time.Now()
+	always := func() bool { return true }
+	first := o.window("b", always, now)
+	for i := 1; i < maxWindows; i++ {
+		o.window("b", always, now.Add(time.Duration(i)*time.Millisecond))
+	}
+	o.window("b", always, now.Add(time.Second))
+	if len(o.windows) != maxWindows {
+		t.Errorf("%d windows stand, want %d", len(o.windows), maxWindows)
+	}
+	if o.open(first, "b", now.Add(time.Second)) {
+		t.Error("the least used window is still open")
+	}
+}
+
+func TestAnEventStreamOfAWindowFromAnUnguardedInstanceIsRefused(t *testing.T) {
+	s := &Server{SignIn: OpenSignInAt(t, t.TempDir(), []byte("0123456789abcdef0123456789abcdef"), "correct horse battery", "")}
+	rec := httptest.NewRecorder()
+	s.openFeed(rec, "caller", remoteAsk{Method: http.MethodGet, Target: "/api/events", Prefix: "/remote/abc/key/"})
+	if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "instanceNeedsSignin") {
+		t.Errorf("the stream = %d %s, want it refused", rec.Code, rec.Body)
+	}
+}
+
+func TestAWindowLeavesTheGroupTheSettingsFileAndTheProgramAlone(t *testing.T) {
+	closed := []string{
+		"DELETE /api/connect",
+		"POST /api/connect/activate",
+		"POST /api/connect/join",
+		"POST /api/connect/reveal",
+		"DELETE /api/connect/members/abc",
+		"POST /api/connect/devices/abc/approve",
+		"POST /api/connect/devices/abc/refuse",
+		"PUT /api/relay/config",
+		"PUT /api/fortress/permissions",
+		"POST /api/fortress/join",
+		"POST /api/fortress/phrase",
+		"POST /api/fortress/phrase/show",
+		"DELETE /api/fortress",
+		"GET /api/instances/abc/places",
+		"POST /api/instances/abc/jobs/photos/run",
+		"PUT /api/instances/abc/jobs/photos/config",
+		"GET /api/config/raw",
+		"PUT /api/config/raw",
+		"POST /api/config/restore",
+		"GET /api/config/backups/a.json",
+		"POST /api/import",
+		"POST /api/import/check",
+		"GET /api/window/update",
+		"POST /api/window/update",
+		"POST /api/window/restart",
+		"POST /api/key/backup",
+		"POST /api/remote/abc/window",
+		"GET /api/signin/v1/accounts",
+		"PUT /api/x/../relay/config",
+	}
+	open := []string{
+		"GET /api/connect",
+		"PUT /api/connect",
+		"GET /api/relay/config",
+		"GET /api/fortress",
+		"PUT /api/fortress/device",
+		"GET /api/instances",
+		"GET /api/config",
+		"PUT /api/config",
+		"GET /api/config/backups",
+		"GET /api/jobs",
+		"POST /api/jobs/photos/run",
+	}
+	for _, route := range closed {
+		method, p, _ := strings.Cut(route, " ")
+		if !closedToWindow(method, p) {
+			t.Errorf("%s is open to a window", route)
+		}
+	}
+	for _, route := range open {
+		method, p, _ := strings.Cut(route, " ")
+		if closedToWindow(method, p) {
+			t.Errorf("%s is closed to a window", route)
+		}
+	}
+}
+
+func TestAWindowSeesNoPhraseOnAnInstanceWithoutAPassword(t *testing.T) {
+	s := &Server{SignIn: OpenSignInAt(t, t.TempDir(), []byte("0123456789abcdef0123456789abcdef"), "", "")}
+	for _, route := range []string{"POST /api/connect/reveal", "POST /api/fortress/phrase/show"} {
+		method, p, _ := strings.Cut(route, " ")
+		rec := httptest.NewRecorder()
+		s.remoteUI().ServeHTTP(rec, httptest.NewRequest(method, p, strings.NewReader("{}")))
+		if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), closedFromInstance) {
+			t.Errorf("%s in a window = %d %s, want a closed door", route, rec.Code, rec.Body)
+		}
+	}
+}
+
+// record writes body for a window in chunks, as a route does, under
+// contentType.
+func record(gzipped bool, contentType string, body []byte) *remoteRecorder {
+	rec := &remoteRecorder{header: http.Header{"Content-Type": {contentType}}, gzip: gzipped}
+	for len(body) > 0 {
+		n := min(len(body), 32<<10)
+		if _, err := rec.Write(body[:n]); err != nil {
+			break
+		}
+		body = body[n:]
+	}
+	return rec
+}
+
+func TestTextLargerThanAnAnswerTravelsPacked(t *testing.T) {
+	script := bytes.Repeat([]byte("console.log('arrowloop')\n"), 2*maxRemoteAnswer/25)
+	rec := record(true, "text/javascript", script)
+	out := rec.done()
+	if rec.over || len(out) > maxRemoteAnswer || rec.header.Get("Content-Encoding") != "gzip" {
+		t.Fatalf("%d bytes of text came out as %d bytes, over %v, encoded %q", len(script), len(out), rec.over, rec.header.Get("Content-Encoding"))
+	}
+	z, err := gzip.NewReader(bytes.NewReader(out))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := io.ReadAll(z); err != nil || !bytes.Equal(got, script) {
+		t.Errorf("the packed text reads back as %d bytes, %v", len(got), err)
+	}
+}
+
+func TestAnAnswerLargerThanOneCallCarriesIsNotKept(t *testing.T) {
+	noise := make([]byte, maxRemoteAnswer+1)
+	if _, err := rand.Read(noise); err != nil {
+		t.Fatal(err)
+	}
+	for name, rec := range map[string]*remoteRecorder{
+		"a file":                         record(true, "application/octet-stream", noise),
+		"text to a browser without gzip": record(false, "text/plain", bytes.Repeat([]byte("a"), maxRemoteAnswer+1)),
+		"text that does not pack":        record(true, "text/plain", noise),
+	} {
+		if rec.done(); !rec.over || rec.body.Len() > maxRemoteAnswer+64<<10 {
+			t.Errorf("%s: over %v with %d bytes kept", name, rec.over, rec.body.Len())
+		}
+	}
+}
+
+func TestShortTextTravelsAsItIs(t *testing.T) {
+	rec := record(true, "application/json", []byte(`{"jobs":[]}`))
+	if out := rec.done(); string(out) != `{"jobs":[]}` || rec.header.Get("Content-Encoding") != "" {
+		t.Errorf("short text came out as %q, encoded %q", out, rec.header.Get("Content-Encoding"))
 	}
 }

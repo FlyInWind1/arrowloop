@@ -2696,6 +2696,7 @@ const sl: Translations = {
   'instances.away': 'Ni dosegljiva, zadnjič videna {time}',
   'instances.error': 'Ni odgovorila: {reason}',
   'instances.tooOld': 'Na tej instanci teče starejši ArrowLoop. Ko jo posodobiš, se bo odprla kar tukaj.',
+  'instances.needsSignin': 'Ta instanca ima geslo, zato se odpre samo na instanci, ki ga ima tudi. Tukaj nastavi geslo in odprla se bo kar tukaj.',
   'instances.noJobs': 'Tam še ni opravil.',
   'instances.started': 'Opravilo {job} se je zagnalo na {name}.',
   'new.change.pairing': '{pairing} v {settings} s pomočjo dvanajstih besed seznani to instanco s tvojimi drugimi, kot v BombVault in KnightLoader. Instance se med seboj odobrijo, nato {instances} prikaže njihova opravila, ki jih lahko od tam zaganjaš in ustavljaš. Stran je na ploščici ali, ko jo pripneš, v stranski vrstici. Namizna aplikacija in aplikacija za telefon se seznanita enako.',

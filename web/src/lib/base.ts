@@ -27,15 +27,11 @@ export function inApp(pathname: string): string {
   return pathname.startsWith(root) ? `/${pathname.slice(root.length)}` : pathname
 }
 
-/** The path the window on paired instance `id` shows its interface under (internal/web/remote.go). */
-export function remoteAt(id: string): string {
-  return at(`/remote/${encodeURIComponent(id)}/`)
-}
-
 /**
  * Whether this interface is another instance's, shown in a window of the one
- * the browser opened. Such a window opens no window in turn.
+ * the browser opened under the window's key (internal/web/remote.go). Such a
+ * window opens no window in turn.
  */
 export function inRemoteWindow(): boolean {
-  return /\/remote\/[0-9a-f]+\/$/.test(basePath())
+  return /\/remote\/[0-9a-f]+\/[^/]+\/$/.test(basePath())
 }

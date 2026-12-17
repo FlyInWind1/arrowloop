@@ -2696,6 +2696,7 @@ const da: Translations = {
   'instances.away': 'Ikke tilgængelig, sidst set {time}',
   'instances.error': 'Den svarede ikke: {reason}',
   'instances.tooOld': 'Denne instans kører en ældre ArrowLoop. Når du har opdateret den, åbner den lige her.',
+  'instances.needsSignin': 'Denne instans har en adgangskode, så den åbner kun på en instans, der også har en. Sæt en adgangskode her, så åbner den lige her.',
   'instances.noJobs': 'Der er ingen job der endnu.',
   'instances.started': '{job} startet på {name}.',
   'new.change.pairing': '{pairing} i {settings} parrer denne instans med dine andre via tolv ord, som i BombVault og KnightLoader. Instanserne godkender hinanden, og derefter viser {instances} deres job, som du kan starte og stoppe derfra. Siden står på feltet, eller i sidepanelet, når du fastgør den der. Skrivebordsappen og telefonappen parres på samme måde.',

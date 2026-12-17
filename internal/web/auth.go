@@ -87,7 +87,7 @@ func (s *Server) Protect(next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
-		if s.SignIn == nil || !needsSession(r.URL.Path) || s.remotePassed(r) {
+		if s.SignIn == nil || !needsSession(r.URL.Path) {
 			next.ServeHTTP(w, r)
 			return
 		}

@@ -2696,6 +2696,7 @@ const lv: Translations = {
   'instances.away': 'Nav sasniedzama, pēdējoreiz redzēta {time}',
   'instances.error': 'Tā neatbildēja: {reason}',
   'instances.tooOld': 'Šajā instancē darbojas vecāks ArrowLoop. Kad to atjaunināsi, tā atvērsies tepat.',
+  'instances.needsSignin': 'Šai instancei ir parole, tāpēc tā atveras tikai instancē, kurai arī ir parole. Iestati paroli šeit, un tā atvērsies tieši šeit.',
   'instances.noJobs': 'Tur vēl nav uzdevumu.',
   'instances.started': 'Uzdevums {job} palaists instancē {name}.',
   'new.change.pairing': '{pairing} sadaļā {settings} sapāro šo instanci ar tavām pārējām, izmantojot divpadsmit vārdus, kā BombVault un KnightLoader. Instances apstiprina cita citu, un tad {instances} rāda to uzdevumus, kurus tur vari palaist un apturēt. Lapa ir flīzē vai, ja to piesprausti, sānjoslā. Datora lietotne un tālruņa lietotne sapārojas tāpat.',

@@ -2696,6 +2696,7 @@ const sk: Translations = {
   'instances.away': 'Nedostupná, naposledy videná {time}',
   'instances.error': 'Neodpovedala: {reason}',
   'instances.tooOld': 'Na tejto inštancii beží starší ArrowLoop. Keď ju aktualizuješ, otvorí sa priamo tu.',
+  'instances.needsSignin': 'Táto inštancia má heslo, a preto sa otvorí len na inštancii, ktorá ho má tiež. Nastav heslo tu a otvorí sa priamo tu.',
   'instances.noJobs': 'Zatiaľ tam nie sú žiadne úlohy.',
   'instances.started': 'Úloha {job} spustená na {name}.',
   'new.change.pairing': '{pairing} v {settings} spáruje túto inštanciu s tvojimi ostatnými pomocou dvanástich slov, ako v BombVault a KnightLoader. Inštancie sa navzájom schvália a potom {instances} zobrazí ich úlohy, ktoré odtiaľ môžeš spúšťať a zastavovať. Stránka je na dlaždici, alebo v bočnom paneli, keď si ju pripneš. Aplikácia pre počítač a aplikácia pre telefón sa párujú rovnako.',
