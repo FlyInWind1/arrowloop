@@ -9,7 +9,8 @@ import { LOGO_GOLD, LogoMark } from './LogoMark'
 import { Menu, type MenuItem } from './Menu'
 import { RecentRun } from './RecentRun'
 import { Empty } from './Shell'
-import { api, type Job, type OtherInstance } from '../lib/api'
+import { api, ApiError, type Job, type OtherInstance } from '../lib/api'
+import { inRemoteWindow, remoteAt } from '../lib/base'
 import { capitalized } from '../lib/capitalized'
 import { dayTime } from '../lib/dayTime'
 import { Badge } from '../lib/glimstone/Badge'
@@ -34,10 +35,12 @@ const RECENT = 5
 
 /**
  * Every instance paired with this one on the instance card the sibling apps
- * stand theirs on, in the same grid. Open shows an instance's jobs and latest
- * runs in a window, where a job can be started or stopped and its name opens
- * it to be edited. `lead` stands first in the grid, also while no other
- * instance is paired; without another instance `empty` follows it.
+ * stand theirs on, in the same grid. Open shows an instance's whole interface
+ * in a window. Inside such a window, and for an instance that does not answer,
+ * it shows the instance's jobs and latest runs instead, where a job can be
+ * started or stopped and its name opens it to be edited. `lead` stands first
+ * in the grid, also while no other instance is paired; without another
+ * instance `empty` follows it.
  */
 export function OtherInstances({ firstHue, empty = null, lead }: { firstHue: number; empty?: ReactNode; lead?: ReactNode }) {
   const { t, lang } = useT()
@@ -80,9 +83,12 @@ export function OtherInstances({ firstHue, empty = null, lead }: { firstHue: num
         })}
       </section>
       {instances.length === 0 && empty}
-      {open >= 0 && (
-        <InstanceWindow instance={instances[open]} hueIndex={firstHue + offset + open} onChanged={load} onClose={() => setOpened('')} />
-      )}
+      {open >= 0 &&
+        (instances[open].state === 'ok' && !inRemoteWindow() ? (
+          <RemoteWindow instance={instances[open]} hueIndex={firstHue + offset + open} onClose={() => setOpened('')} />
+        ) : (
+          <InstanceWindow instance={instances[open]} hueIndex={firstHue + offset + open} onChanged={load} onClose={() => setOpened('')} />
+        ))}
     </>
   )
 }
@@ -167,6 +173,41 @@ function InstanceWindow({
       </div>
     </Dialog>
   )
+}
+
+/**
+ * Another instance's whole interface, as if the browser stood in front of it,
+ * in a window as large as the page. The instance is asked once first, so one
+ * that cannot be opened says why in the window rather than in a frame.
+ */
+function RemoteWindow({ instance, hueIndex, onClose }: { instance: OtherInstance; hueIndex: number; onClose: () => void }) {
+  const { t } = useT()
+  const [state, setState] = useState<{ ready: boolean; failure?: unknown }>({ ready: false })
+
+  useEffect(() => {
+    let live = true
+    api.openInstance(instance.id).then(
+      () => live && setState({ ready: true }),
+      (failure: unknown) => live && setState({ ready: false, failure }),
+    )
+    return () => {
+      live = false
+    }
+  }, [instance.id])
+
+  const name = instance.name || kindName(t, instance.deployment)
+  return (
+    <Dialog title={name} hueIndex={hueIndex} width="full" closeOnBackdrop={false} onClose={onClose}>
+      {state.failure !== undefined && <p className="text-subline text-stone-textSub">{openFailure(state.failure, t)}</p>}
+      {state.ready && <iframe title={name} src={remoteAt(instance.id)} className="min-h-0 w-full flex-1 rounded-control border-0" />}
+    </Dialog>
+  )
+}
+
+/** Why another instance's interface did not open. */
+function openFailure(failure: unknown, t: Translate): string {
+  if (failure instanceof ApiError && failure.code === 'instanceTooOld') return t('instances.tooOld')
+  return t('instances.error', { reason: failure instanceof Error ? failure.message : String(failure) })
 }
 
 /**

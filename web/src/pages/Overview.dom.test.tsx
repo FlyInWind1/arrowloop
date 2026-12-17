@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
 import type { Finding } from '../lib/anomalies'
 import type { Job, OtherInstance, RawJob, Run } from '../lib/api'
@@ -174,7 +174,12 @@ describe('the overview', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Add a job' }).hasAttribute('disabled')).toBe(false))
   })
 
-  it('shows a paired instance with its next run, and its jobs, when each ran and its latest runs behind Open', async () => {
+  it('shows a paired instance with its next run, and inside another instance\'s window its jobs, when each ran and its latest runs behind Open', async () => {
+    // Elsewhere Open shows the instance's whole interface instead.
+    const base = document.createElement('base')
+    base.href = `/remote/${'e'.repeat(40)}/`
+    document.head.append(base)
+    onTestFinished(() => base.remove())
     const backup = job('backup', { recent: [ran(3, 'backup', 'disk full')], nextRun: new Date(Date.now() + 3_600_000).toISOString() })
     const mail = job('mail', { recent: [ran(1, 'mail'), ran(5, 'mail')] })
     instances.mockImplementation(() =>

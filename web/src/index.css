@@ -498,6 +498,12 @@ body {
     border-end-end-radius: 0;
     padding-bottom: env(safe-area-inset-bottom);
   }
+  /* A window on another instance keeps the whole screen but a strip, so the
+     page behind still shows where it came from. */
+  .glim-modal-backdrop > .glim-modal-card.al-modal-full {
+    height: 95dvh;
+    max-height: 95dvh;
+  }
   /* A window with a hero stands on the bottom edge as a whole, the hero above
      its sheet. */
   .glim-modal-backdrop > .al-modal-stack {
