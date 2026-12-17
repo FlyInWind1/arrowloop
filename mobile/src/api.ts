@@ -768,7 +768,7 @@ export const api = {
   /** Puts a whole saved configuration back, with the password its key is locked with. */
   restoreConfig: (doc: string, password: string) =>
     call<{ jobs: number }>("/api/config/restore", { method: "POST", body: JSON.stringify({ doc, password }) }),
-  /** The install's key and the targets for a backup, locked with the password unless that is empty. */
+  /** The install's key and the targets for a backup, locked with the password, or neither when it is empty. */
   backupKey: (password: string) =>
     call<{ appKey?: BackupKey; targets?: BackupTargets }>("/api/key/backup", {
       method: "POST",

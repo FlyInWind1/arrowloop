@@ -20,9 +20,13 @@ const (
 	backupTargetsField = "targets"
 )
 
-// backupWork is the scrypt work factor of a backup's password. Each step
-// doubles the memory as well as the time, and a phone restores with it too.
-const backupWork = 16
+// backupWork is the scrypt work factor a backup's password is locked with,
+// and backupMaxWork the most a restore pays for one. Each step doubles the
+// memory as well as the time, and a phone restores with it too.
+const (
+	backupWork    = 16
+	backupMaxWork = 18
+)
 
 // ErrBackupLocked and ErrBackupPassword are why a backup with a password
 // does not open: none was given, or another one.
@@ -206,7 +210,7 @@ func open(encoded, password, damaged string) ([]byte, error) {
 	}
 	// The file names its own cost, and age's ceiling lets one hold the
 	// engine for seconds and gigabytes.
-	id.SetMaxWorkFactor(backupWork)
+	id.SetMaxWorkFactor(backupMaxWork)
 	r, err := age.Decrypt(bytes.NewReader(box), id)
 	if err != nil {
 		var wrong *age.NoIdentityMatchError

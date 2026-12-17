@@ -1071,8 +1071,8 @@ export const api = {
 
   /**
    * The configuration file as text, so a backup keeps keys this build does
-   * not know, with the install's key in it, locked with the password unless
-   * that is empty.
+   * not know, with the install's key and the targets locked in it with the
+   * password, or without either when that is empty.
    */
   backup: async (password: string): Promise<string> => {
     const res = await fetch(at('/api/key/backup'), {

@@ -240,13 +240,13 @@ export function Settings() {
   };
 
   /**
-   * Backs up the engine's settings, the jobs and the targets with the
-   * install's key, which the phone's own lock guards where there is one. The
-   * appearance and the lock belong to this install and stay out.
+   * Backs up the engine's settings and the jobs, with the install's key and
+   * the targets when a password locks them, behind the phone's own lock where
+   * there is one. The appearance and the lock belong to this install and stay out.
    */
   const exportSettings = async (password: string) => {
     const locked = await engine.hasDeviceLock().catch(() => false);
-    if (locked && !(await engine.confirmDeviceLock(t("settings.export"), t("backup.passwordHint")).catch(() => false))) return;
+    if (locked && !(await engine.confirmDeviceLock(t("settings.export"), t("backup.secrets")).catch(() => false))) return;
     setBackupBusy(true);
     setBackupSaid("");
     try {
@@ -1130,7 +1130,7 @@ export function Settings() {
           />
           {backupSaid ? <Body>{backupSaid}</Body> : null}
           <Sheet open={lock !== null} title={lock?.restore ? t("backup.import") : t("settings.export")} centred onClose={() => setLock(null)}>
-            <Body>{lock?.restore ? t("backup.locked") : t("backup.passwordHint")}</Body>
+            {lock?.restore ? <Body>{t("backup.locked")}</Body> : null}
             <Field
               label={t("backup.password")}
               value={password}
@@ -1153,6 +1153,7 @@ export function Settings() {
                 error={lockSaid || undefined}
               />
             ) : null}
+            {lock && !lock.restore ? <Body>{t("backup.secrets")}</Body> : null}
             <Button
               label={lock?.restore ? t("backup.import") : t("settings.export")}
               labelKey={lock?.restore ? "backup.import" : "settings.export"}

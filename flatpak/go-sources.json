@@ -2115,17 +2115,17 @@
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/nicholas-fedor/shoutrrr/@v/v0.26.0.mod",
-        "sha256": "1759c21c85e86a683f01e05d56c05cea5df8106bf9722eae81d980fa58953234",
+        "url": "https://proxy.golang.org/github.com/nicholas-fedor/shoutrrr/@v/v0.27.0.mod",
+        "sha256": "7775b8528d976b62f89eb4ac3d118db1f7d0f801c979a980cfb527bdead66424",
         "dest": "gomod/github.com/nicholas-fedor/shoutrrr/@v",
-        "dest-filename": "v0.26.0.mod"
+        "dest-filename": "v0.27.0.mod"
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/nicholas-fedor/shoutrrr/@v/v0.26.0.zip",
-        "sha256": "b4fbddb505868942635a333e8127fe58fd58b652e733a7444f1fea0257892b88",
+        "url": "https://proxy.golang.org/github.com/nicholas-fedor/shoutrrr/@v/v0.27.0.zip",
+        "sha256": "cf8bcac93e8ef33e7ed52660c37d3fa8ac8a756f615c7d062f0d186fa5d34172",
         "dest": "gomod/github.com/nicholas-fedor/shoutrrr/@v",
-        "dest-filename": "v0.26.0.zip"
+        "dest-filename": "v0.27.0.zip"
     },
     {
         "type": "file",

@@ -97,15 +97,21 @@ func (h keyHarness) staged(t *testing.T) []byte {
 	return key
 }
 
-func TestADownloadedBackupCarriesTheKey(t *testing.T) {
+// The file leaves the machine, so without a password nothing in it opens the
+// pairing, the VPN or a target.
+func TestADownloadedBackupWithoutAPasswordLeavesTheKeyAndTheTargetsOut(t *testing.T) {
 	h := keyServer(t, "", testKey)
+	savedNAS(t)
 	status, body := sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/key/backup", `{"password":""}`)
 	if status != http.StatusOK {
 		t.Fatalf("the backup = %d %s", status, body)
 	}
-	_, key, err := security.TakeBackupKey([]byte(body), "")
-	if err != nil || !bytes.Equal(key, testKey) {
-		t.Errorf("the backup carries %x, %v:\n%s", key, err, body)
+	if strings.Contains(body, `"appKey"`) || strings.Contains(body, `"targets"`) || strings.Contains(body, "nas.lan") {
+		t.Errorf("the backup without a password carries secrets:\n%s", body)
+	}
+	var doc struct{ Jobs []json.RawMessage }
+	if err := json.Unmarshal([]byte(body), &doc); err != nil || len(doc.Jobs) == 0 {
+		t.Errorf("the jobs are missing from the backup, %v:\n%s", err, body)
 	}
 }
 
@@ -130,7 +136,7 @@ func TestTheBackupIsDownloadedOnlyByAFreshSignIn(t *testing.T) {
 	if status, body := sendKey(t, c, h.srv, http.MethodPost, signin.APIPrefix+"login", `{"password":"`+keyPassword+`"}`); status != http.StatusOK {
 		t.Fatalf("sign in = %d %s", status, body)
 	}
-	if status, body := sendKey(t, c, h.srv, http.MethodPost, "/api/key/backup", "{}"); status != http.StatusOK || !strings.Contains(body, hex.EncodeToString(testKey)) {
+	if status, body := sendKey(t, c, h.srv, http.MethodPost, "/api/key/backup", `{"password":"pw"}`); status != http.StatusOK || !strings.Contains(body, `"appKey"`) {
 		t.Fatalf("the backup after signing in = %d %s", status, body)
 	}
 }
