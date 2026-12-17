@@ -29,6 +29,13 @@ type Options struct {
 	// Roots are the local directories to watch.
 	Roots []string
 
+	// Base holds, per root, the sync root that Exclude's patterns are written
+	// against: "/DCIM/**" names the sync root's DCIM, so a watcher rooted
+	// below the sync root matches its events against the sync root, not
+	// against the folder it watches. A missing or empty entry means the root
+	// itself.
+	Base []string
+
 	// Exclude hides paths from the watcher as it hides them from the job.
 	Exclude *filter.Set
 
@@ -75,6 +82,15 @@ func (w *Watcher) lose() {
 
 func (w *Watcher) isRoot(name string) bool {
 	return slices.Contains(w.opt.Roots, filepath.Clean(name))
+}
+
+// baseFor is the tree a watched root's events are matched against: the sync
+// root the patterns name when one was given, the watched root otherwise.
+func (w *Watcher) baseFor(root string) string {
+	if i := slices.Index(w.opt.Roots, root); i >= 0 && i < len(w.opt.Base) && w.opt.Base[i] != "" {
+		return w.opt.Base[i]
+	}
+	return root
 }
 
 // New builds a watcher over the given roots. It returns an error when there is
@@ -261,11 +277,16 @@ func (w *Watcher) interesting(ev fsnotify.Event) bool {
 		if rel == "." {
 			return true
 		}
-		rel = filepath.ToSlash(rel)
-		if scan.IsReserved(rel) {
+		// The patterns are written against the base, not the watched root.
+		baseRel, err := filepath.Rel(w.baseFor(root), ev.Name)
+		if err != nil || strings.HasPrefix(baseRel, "..") {
+			return true
+		}
+		baseRel = filepath.ToSlash(baseRel)
+		if scan.IsReserved(baseRel) {
 			return false
 		}
-		if w.opt.Exclude.Excluded(rel) && (w.opt.Exclude.HidesFolder(rel) || !mayBeFolder(ev.Name)) {
+		if w.opt.Exclude.Excluded(baseRel) && (w.opt.Exclude.HidesFolder(baseRel) || !mayBeFolder(ev.Name)) {
 			return false
 		}
 		return true
@@ -291,6 +312,7 @@ func (w *Watcher) addTree(root string) error {
 		w.mu.Unlock()
 		return nil
 	}
+	base := w.baseFor(root)
 	return filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			// An unreadable subdirectory is left to the listing to report.
@@ -302,10 +324,14 @@ func (w *Watcher) addTree(root string) error {
 		if !d.IsDir() {
 			return nil
 		}
-		rel, relErr := filepath.Rel(root, p)
+		rel, relErr := filepath.Rel(base, p)
 		if relErr == nil {
 			rel = filepath.ToSlash(rel)
-			if rel != "." && (scan.IsReserved(rel) || w.opt.Exclude.HidesFolder(rel)) {
+			// The walk root itself is watched whatever its name matches; a
+			// pattern that took it would leave nothing to watch. ExcludesTree
+			// also skips folders no include pattern can reach, so a job that
+			// takes only "/DCIM/**" does not watch the rest of the tree.
+			if p != root && (scan.IsReserved(rel) || w.opt.Exclude.ExcludesTree(rel)) {
 				return filepath.SkipDir
 			}
 		}
@@ -351,4 +377,17 @@ func (w *Watcher) Watching() int {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	return len(w.watched)
+}
+
+// Watched lists the watched folders, sorted, as absolute slash paths: a log
+// line naming them can be checked against the file manager on the phone.
+func (w *Watcher) Watched() []string {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	out := make([]string, 0, len(w.watched))
+	for p := range w.watched {
+		out = append(out, filepath.ToSlash(p))
+	}
+	slices.Sort(out)
+	return out
 }
