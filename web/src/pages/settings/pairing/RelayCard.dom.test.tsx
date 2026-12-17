@@ -180,12 +180,15 @@ describe('the relay card', () => {
     expect(own).not.toContain(en['relay.routeYggdrasil'])
   })
 
-  it('shows Info beside Setup in the window, the way headed by the app logo on this instance', () => {
+  it('heads the window with the way across both groups, the app logo on this instance, and shows Info beside Setup', () => {
     card({ serve: true, serveUrl: 'https://nas.example.org' })
     openWindow()
     const groups = [...document.querySelectorAll('[data-relay-group]')]
     expect(groups.map((g) => g.querySelector('h3')!.textContent)).toEqual([en['relay.groupInfo'], en['relay.groupSetup']])
-    expect(groups[0].querySelector('[data-relay="way"] img')!.getAttribute('src')).toMatch(/^data:image\/svg\+xml,/)
+    const way = document.querySelector('.glim-relay-window [data-relay="way"]')!
+    expect(groups.some((g) => g.contains(way))).toBe(false)
+    expect(way.compareDocumentPosition(groups[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(way.querySelector('img')!.getAttribute('src')).toMatch(/^data:image\/svg\+xml,/)
     expect(groups[1].querySelector('[data-relay="setup"]')).not.toBeNull()
   })
 
