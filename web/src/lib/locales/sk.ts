@@ -2613,6 +2613,7 @@ const sk: Translations = {
   'relay.instanceSentence': 'Táto inštancia slúži tvojej skupine ako relay. Ostatné sa na ňu prepnú samy.',
   'relay.usedToday': 'Dnes prenesené: {used} z {daily}',
   'relay.usedTodayOpen': 'Dnes prenesené: {used}',
+  'relay.limitReason': '{usage}. Relay projektu zdieľajú všetci, preto to, čo preposiela, má denný limit.',
   'relay.noLimitOwn': 'Bez dátového limitu, tvoj vlastný relay nemá limit.',
   'relay.noLimitLan': 'Bez dátového limitu, tvoje inštancie sa navzájom dosiahnu priamo v tej istej sieti.',
   'relay.noLimitYggdrasil': 'Bez dátového limitu, tvoje inštancie sa navzájom dosiahnu priamo cez Yggdrasil.',

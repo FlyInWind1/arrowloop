@@ -2613,6 +2613,7 @@ const hu: Translations = {
   'relay.instanceSentence': 'Ez a példány a csoportod relayeként szolgál. A többiek maguktól átállnak rá.',
   'relay.usedToday': 'Ma átvitt adat: {used} / {daily}',
   'relay.usedTodayOpen': 'Ma átvitt adat: {used}',
+  'relay.limitReason': '{usage}. A projekt relayét mindenki közösen használja, ezért arra, amit továbbít, napi korlát vonatkozik.',
   'relay.noLimitOwn': 'Nincs adatkorlát, a saját relaydnek nincs korlátja.',
   'relay.noLimitLan': 'Nincs adatkorlát, a példányaid közvetlenül érik el egymást ugyanazon a hálózaton.',
   'relay.noLimitYggdrasil': 'Nincs adatkorlát, a példányaid közvetlenül érik el egymást a Yggdrasilon keresztül.',

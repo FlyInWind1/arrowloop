@@ -2613,6 +2613,7 @@ const zh: Translations = {
   'relay.instanceSentence': '这台实例为你的群组充当中继。其他实例会自动切换过来。',
   'relay.usedToday': '今日已传输：{used} / {daily}',
   'relay.usedTodayOpen': '今日已传输：{used}',
+  'relay.limitReason': '{usage}。项目的中继由所有人共用，因此经它转发的流量有每日限额。',
   'relay.noLimitOwn': '没有流量限额，你自己的中继不设限额。',
   'relay.noLimitLan': '没有流量限额，你的实例在同一网络中直接互连。',
   'relay.noLimitYggdrasil': '没有流量限额，你的实例经由 Yggdrasil 直接互连。',

@@ -2613,6 +2613,7 @@ const hr: Translations = {
   'relay.instanceSentence': 'Ova instanca služi tvojoj grupi kao relej. Ostale same prelaze na nju.',
   'relay.usedToday': 'Danas preneseno: {used} od {daily}',
   'relay.usedTodayOpen': 'Danas preneseno: {used}',
+  'relay.limitReason': '{usage}. Relej projekta dijele svi, zato ono što prosljeđuje ima dnevno ograničenje.',
   'relay.noLimitOwn': 'Nema ograničenja podataka, tvoj vlastiti relej nema ograničenje.',
   'relay.noLimitLan': 'Nema ograničenja podataka, tvoje instance dopiru jedna do druge izravno u istoj mreži.',
   'relay.noLimitYggdrasil': 'Nema ograničenja podataka, tvoje instance dopiru jedna do druge izravno preko Yggdrasila.',

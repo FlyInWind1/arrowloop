@@ -2613,6 +2613,7 @@ const he: Translations = {
   'relay.instanceSentence': 'המופע הזה משמש כממסר של הקבוצה שלך. המופעים האחרים עוברים אליו מעצמם.',
   'relay.usedToday': 'הועבר היום: {used} מתוך {daily}',
   'relay.usedTodayOpen': 'הועבר היום: {used}',
+  'relay.limitReason': '{usage}. כולם חולקים את הממסר של הפרויקט, לכן למה שעובר דרכו יש מגבלה יומית.',
   'relay.noLimitOwn': 'אין מגבלת נתונים, לממסר שלך אין מגבלה.',
   'relay.noLimitLan': 'אין מגבלת נתונים, המופעים שלך מגיעים זה לזה ישירות באותה רשת.',
   'relay.noLimitYggdrasil': 'אין מגבלת נתונים, המופעים שלך מגיעים זה לזה ישירות דרך Yggdrasil.',

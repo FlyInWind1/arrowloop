@@ -2613,6 +2613,7 @@ const lv: Translations = {
   'relay.instanceSentence': 'Šī instance kalpo tavai grupai kā relay. Pārējās pašas pārslēdzas uz to.',
   'relay.usedToday': 'Šodien pārsūtīts: {used} no {daily}',
   'relay.usedTodayOpen': 'Šodien pārsūtīts: {used}',
+  'relay.limitReason': '{usage}. Projekta relay izmanto visi, tāpēc tam, ko tas pārsūta, ir dienas limits.',
   'relay.noLimitOwn': 'Bez datu limita, tavam pašam relay nav limita.',
   'relay.noLimitLan': 'Bez datu limita, tavas instances sasniedz cita citu tieši vienā tīklā.',
   'relay.noLimitYggdrasil': 'Bez datu limita, tavas instances sasniedz cita citu tieši pa Yggdrasil.',

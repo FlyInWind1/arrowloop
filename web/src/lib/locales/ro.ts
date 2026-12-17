@@ -2613,6 +2613,7 @@ const ro: Translations = {
   'relay.instanceSentence': 'Această instanță servește drept relay pentru grupul tău. Celelalte trec singure pe ea.',
   'relay.usedToday': 'Transferat astăzi: {used} din {daily}',
   'relay.usedTodayOpen': 'Transferat astăzi: {used}',
+  'relay.limitReason': '{usage}. Toți folosesc în comun relay-ul proiectului, de aceea ce trece prin el are o limită zilnică.',
   'relay.noLimitOwn': 'Fără limită de date, relay-ul tău propriu nu are limită.',
   'relay.noLimitLan': 'Fără limită de date, instanțele tale se conectează direct între ele în aceeași rețea.',
   'relay.noLimitYggdrasil': 'Fără limită de date, instanțele tale se conectează direct între ele prin Yggdrasil.',

@@ -2613,6 +2613,7 @@ const tr: Translations = {
   'relay.instanceSentence': 'Bu örnek grubun için röle görevi görür. Diğerleri kendiliğinden ona geçer.',
   'relay.usedToday': 'Bugün aktarılan: {used} / {daily}',
   'relay.usedTodayOpen': 'Bugün aktarılan: {used}',
+  'relay.limitReason': '{usage}. Projenin rölesini herkes paylaşır, bu yüzden aktardıklarının günlük bir sınırı vardır.',
   'relay.noLimitOwn': 'Veri sınırı yok, kendi rölenin sınırı yok.',
   'relay.noLimitLan': 'Veri sınırı yok, örneklerin aynı ağda birbirine doğrudan ulaşıyor.',
   'relay.noLimitYggdrasil': 'Veri sınırı yok, örneklerin birbirine Yggdrasil üzerinden doğrudan ulaşıyor.',

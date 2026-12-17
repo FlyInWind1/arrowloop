@@ -2613,6 +2613,7 @@ const ca: Translations = {
   'relay.instanceSentence': 'Aquesta instància fa de repetidor per al teu grup. Les altres hi canvien per si soles.',
   'relay.usedToday': 'Transferit avui: {used} de {daily}',
   'relay.usedTodayOpen': 'Transferit avui: {used}',
+  'relay.limitReason': '{usage}. Tothom comparteix el repetidor del projecte, per això el que hi passa té un límit diari.',
   'relay.noLimitOwn': 'Sense límit de dades, el teu propi repetidor no té límit.',
   'relay.noLimitLan': 'Sense límit de dades, les teves instàncies es connecten directament entre elles a la mateixa xarxa.',
   'relay.noLimitYggdrasil': 'Sense límit de dades, les teves instàncies es connecten directament entre elles per Yggdrasil.',

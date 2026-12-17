@@ -2613,6 +2613,7 @@ const ko: Translations = {
   'relay.instanceSentence': '이 인스턴스가 그룹의 릴레이 역할을 합니다. 다른 인스턴스는 알아서 이쪽으로 전환합니다.',
   'relay.usedToday': '오늘 전송량: {daily} 중 {used}',
   'relay.usedTodayOpen': '오늘 전송량: {used}',
+  'relay.limitReason': '{usage}. 프로젝트 릴레이는 모두가 함께 쓰기 때문에 릴레이가 전달하는 데이터에는 하루 한도가 있습니다.',
   'relay.noLimitOwn': '데이터 한도 없음. 내 릴레이에는 한도가 없습니다.',
   'relay.noLimitLan': '데이터 한도 없음. 인스턴스들이 같은 네트워크에서 서로 직접 연결됩니다.',
   'relay.noLimitYggdrasil': '데이터 한도 없음. 인스턴스들이 Yggdrasil로 서로 직접 연결됩니다.',

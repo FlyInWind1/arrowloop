@@ -2613,6 +2613,7 @@ const pl: Translations = {
   'relay.instanceSentence': 'Ta instancja służy twojej grupie jako relay. Pozostałe same się na nią przełączają.',
   'relay.usedToday': 'Przesłano dziś: {used} z {daily}',
   'relay.usedTodayOpen': 'Przesłano dziś: {used}',
+  'relay.limitReason': '{usage}. Z relay projektu korzystają wszyscy, dlatego to, co przekazuje, ma dzienny limit.',
   'relay.noLimitOwn': 'Bez limitu danych, twój własny relay nie ma limitu.',
   'relay.noLimitLan': 'Bez limitu danych, twoje instancje łączą się ze sobą bezpośrednio w tej samej sieci.',
   'relay.noLimitYggdrasil': 'Bez limitu danych, twoje instancje łączą się ze sobą bezpośrednio przez Yggdrasil.',

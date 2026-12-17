@@ -122,10 +122,10 @@ describe('the relay card', () => {
     expect(document.querySelector('[data-relay="hidden"]')!.textContent).toContain(en['relay.notSeesWords'])
   })
 
-  it("counts today's traffic against ParleyPort's daily limit with a meter", () => {
+  it("counts today's traffic against ParleyPort's daily limit with a meter and says why there is one", () => {
     card({ usage: { used: 340_000_000, daily: 2_000_000_000 } })
     const count = document.querySelector('[data-relay="count"]')!
-    expect(count.querySelector('.glim-num')?.textContent).toBe('Transferred today: 340 MB of 2 GB')
+    expect(count.querySelector('.glim-num')?.textContent).toBe("Transferred today: 340 MB of 2 GB. Everyone shares the project's relay, so what it passes on has a daily limit.")
     expect(count.querySelector('[role="meter"], [role="progressbar"]')).not.toBeNull()
   })
 
@@ -165,7 +165,7 @@ describe('the relay card', () => {
     expect(document.querySelector('[data-relay="count"]')!.textContent).toBe(en['relay.noLimitYggdrasil'])
     cleanup()
     card({ usage }, { members: [{ ...member, route: 'relay' }] })
-    expect(document.querySelector('[data-relay="count"] .glim-num')!.textContent).toBe('Transferred today: 340 MB of 2 GB')
+    expect(document.querySelector('[data-relay="count"] .glim-num')!.textContent).toBe("Transferred today: 340 MB of 2 GB. Everyone shares the project's relay, so what it passes on has a daily limit.")
   })
 
   it('tells the Yggdrasil step for the picked way, with the limit only on ParleyPort', () => {

@@ -2613,6 +2613,7 @@ const gl: Translations = {
   'relay.instanceSentence': 'Esta instancia serve de relé para o teu grupo. As demais pasan a ela soas.',
   'relay.usedToday': 'Transferido hoxe: {used} de {daily}',
   'relay.usedTodayOpen': 'Transferido hoxe: {used}',
+  'relay.limitReason': '{usage}. Todos comparten o relé do proxecto, por iso o que pasa por el ten un límite diario.',
   'relay.noLimitOwn': 'Sen límite de datos, o teu propio relé non ten límite.',
   'relay.noLimitLan': 'Sen límite de datos, as túas instancias conéctanse directamente entre si na mesma rede.',
   'relay.noLimitYggdrasil': 'Sen límite de datos, as túas instancias conéctanse directamente entre si por Yggdrasil.',

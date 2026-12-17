@@ -2613,6 +2613,7 @@ const no: Translations = {
   'relay.instanceSentence': 'Denne instansen fungerer som relay for gruppen din. De andre bytter over til den av seg selv.',
   'relay.usedToday': 'Overført i dag: {used} av {daily}',
   'relay.usedTodayOpen': 'Overført i dag: {used}',
+  'relay.limitReason': '{usage}. Alle deler prosjektets relay, derfor har det den sender videre en daglig grense.',
   'relay.noLimitOwn': 'Ingen datagrense, ditt eget relay har ingen grense.',
   'relay.noLimitLan': 'Ingen datagrense, instansene dine når hverandre direkte på samme nettverk.',
   'relay.noLimitYggdrasil': 'Ingen datagrense, instansene dine når hverandre direkte over Yggdrasil.',

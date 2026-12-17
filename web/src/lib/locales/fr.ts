@@ -2613,6 +2613,7 @@ const fr: Translations = {
   'relay.instanceSentence': 'Cette instance sert de relais à votre groupe. Les autres y passent d\'elles-mêmes.',
   'relay.usedToday': 'Transféré aujourd\'hui : {used} sur {daily}',
   'relay.usedTodayOpen': 'Transféré aujourd\'hui : {used}',
+  'relay.limitReason': '{usage}. Tout le monde partage le relais du projet, ce qu\'il transmet a donc une limite quotidienne.',
   'relay.noLimitOwn': 'Pas de limite de données, votre propre relais n\'a pas de limite.',
   'relay.noLimitLan': 'Pas de limite de données, vos instances se joignent directement sur le même réseau.',
   'relay.noLimitYggdrasil': 'Pas de limite de données, vos instances se joignent directement par Yggdrasil.',

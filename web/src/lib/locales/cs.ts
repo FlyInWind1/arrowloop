@@ -2613,6 +2613,7 @@ const cs: Translations = {
   'relay.instanceSentence': 'Tato instance slouží tvé skupině jako přeposílač. Ostatní se na ni přepnou samy.',
   'relay.usedToday': 'Dnes přeneseno: {used} z {daily}',
   'relay.usedTodayOpen': 'Dnes přeneseno: {used}',
+  'relay.limitReason': '{usage}. Přeposílač projektu sdílejí všichni, proto to, co přeposílá, má denní limit.',
   'relay.noLimitOwn': 'Bez datového limitu, tvůj vlastní přeposílač žádný limit nemá.',
   'relay.noLimitLan': 'Bez datového limitu, tvoje instance se spojují přímo ve stejné síti.',
   'relay.noLimitYggdrasil': 'Bez datového limitu, tvoje instance se spojují přímo přes Yggdrasil.',

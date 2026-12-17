@@ -2613,6 +2613,7 @@ const ja: Translations = {
   'relay.instanceSentence': 'このインスタンスがグループのリレーになります。ほかのインスタンスは自動でこちらに切り替わります。',
   'relay.usedToday': '今日の転送量: {daily} のうち {used}',
   'relay.usedTodayOpen': '今日の転送量: {used}',
+  'relay.limitReason': '{usage}。プロジェクトのリレーは全員で共有しているため、中継するデータには 1 日の上限があります。',
   'relay.noLimitOwn': 'データ上限なし。自分のリレーには上限がありません。',
   'relay.noLimitLan': 'データ上限なし。インスタンス同士が同じネットワーク内で直接つながっています。',
   'relay.noLimitYggdrasil': 'データ上限なし。インスタンス同士が Yggdrasil で直接つながっています。',

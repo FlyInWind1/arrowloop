@@ -2613,6 +2613,7 @@ const eu: Translations = {
   'relay.instanceSentence': 'Instantzia hau zure taldearen bitartekaria da. Besteak berez aldatzen dira hartara.',
   'relay.usedToday': 'Gaur transferitua: {used}, gehienez {daily}',
   'relay.usedTodayOpen': 'Gaur transferitua: {used}',
+  'relay.limitReason': '{usage}. Denek partekatzen dute proiektuaren bitartekaria, horregatik du eguneko muga hark igarotzen duenak.',
   'relay.noLimitOwn': 'Datu-mugarik ez, zure bitartekari propioak ez du mugarik.',
   'relay.noLimitLan': 'Datu-mugarik ez, zure instantziak zuzenean iristen dira elkarrengana sare berean.',
   'relay.noLimitYggdrasil': 'Datu-mugarik ez, zure instantziak zuzenean iristen dira elkarrengana Yggdrasil bidez.',

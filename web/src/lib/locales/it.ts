@@ -2613,6 +2613,7 @@ const it: Translations = {
   'relay.instanceSentence': 'Questa istanza fa da relay per il tuo gruppo. Le altre passano a lei da sole.',
   'relay.usedToday': 'Trasferiti oggi: {used} su {daily}',
   'relay.usedTodayOpen': 'Trasferiti oggi: {used}',
+  'relay.limitReason': '{usage}. Tutti condividono il relay del progetto, per questo ciò che inoltra ha un limite giornaliero.',
   'relay.noLimitOwn': 'Nessun limite di dati, il tuo relay non ha limiti.',
   'relay.noLimitLan': 'Nessun limite di dati, le tue istanze si raggiungono direttamente sulla stessa rete.',
   'relay.noLimitYggdrasil': 'Nessun limite di dati, le tue istanze si raggiungono direttamente via Yggdrasil.',
