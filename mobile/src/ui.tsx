@@ -1,4 +1,4 @@
-import { kindGlyphSvg, type InstanceKind } from "@glimstone/core/kindGlyph";
+import { INSTANCE_CARD_TEXT, instanceEyebrow, type InstanceCardText } from "@glimstone/core/instanceCard";
 import { NavigationContext, NavigationRouteContext } from "@react-navigation/native";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import {
@@ -49,7 +49,6 @@ import {
   type Radii,
 } from "./theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { SvgXml } from "react-native-svg";
 import { useT } from "./i18n";
 import { useAppearance, type BarLabelMode, type LabelMode } from "./settings";
 import { useSystemAccent } from "./systemAccent";
@@ -845,9 +844,6 @@ export function SubCard({
   );
 }
 
-/** The kind glyph's side in a 56 px mark box, the share GlimStone gives it. */
-const KIND_GLYPH = 24;
-
 const EvenCards = createContext<{ tallest: number; measured: (height: number) => void } | null>(null);
 
 /**
@@ -868,28 +864,40 @@ export function EvenHeights({ children }: { children: ReactNode }) {
  */
 export function InstanceCard({
   logo,
-  kind,
   name,
   eyebrow,
+  system,
   badges,
   facts,
   figures,
+  note,
+  onOpen,
+  text = INSTANCE_CARD_TEXT,
   hue,
   children,
   actions,
 }: {
+  /** The app's logo, on every card of the app. */
   logo?: ReactNode;
-  /** Where the instance runs, drawn on the card's hue when there is no logo. */
-  kind?: InstanceKind;
   name: string;
+  /** The kind of instance, such as "Container". */
   eyebrow?: string;
+  /** The system it runs on, after the kind. */
+  system?: string;
   badges?: ReactNode;
   /** Joined with a dot, the empty ones left out. */
   facts?: (string | undefined)[];
   figures?: { value: string; label: string }[];
+  /** The one line that matters most, at the start of the foot. */
+  note?: string;
+  /** Shows Open at the end of the foot, which leads to the instance's details. */
+  onOpen?: () => void;
+  /** The word on Open, from componentText(lang).instanceCard. */
+  text?: InstanceCardText;
   /** This card's position among the page's cards, 0-based. */
   hue?: number;
   children?: ReactNode;
+  /** Buttons of the card's own, where it has no Open. */
   actions?: ReactNode;
 }) {
   const { p, corners, accent, hueAt, edge, flat } = useTheme();
@@ -897,6 +905,7 @@ export function InstanceCard({
   const arrival = useArrival();
   const even = useContext(EvenCards);
   const shown = facts?.filter(Boolean) ?? [];
+  const brow = instanceEyebrow(eyebrow, system);
   return (
     <Animated.View style={[styles.cardRoom, arrival]}>
       <View
@@ -907,11 +916,6 @@ export function InstanceCard({
           <CardFill.Provider value={fill}>
             <View style={styles.instanceTop}>
               {logo ? <View style={styles.instanceMark}>{logo}</View> : null}
-              {!logo && kind ? (
-                <View style={[styles.instanceMark, styles.instanceKind, corners.card, { backgroundColor: fill }]}>
-                  <SvgXml xml={kindGlyphSvg(kind, KIND_GLYPH)} width={KIND_GLYPH} height={KIND_GLYPH} color={contrastOn(fill)} />
-                </View>
-              ) : null}
               <View style={styles.instanceMain}>
                 <View style={styles.instanceName}>
                   <Text style={[styles.title, styles.instanceTitle, { color: p.text }]} accessibilityRole="header">
@@ -919,7 +923,7 @@ export function InstanceCard({
                   </Text>
                   {badges ? <View style={styles.instanceBadges}>{badges}</View> : null}
                 </View>
-                {eyebrow ? <Text style={[styles.eyebrow, { color: p.textMuted }]}>{eyebrow}</Text> : null}
+                {brow ? <Text style={[styles.eyebrow, { color: p.textMuted }]}>{brow}</Text> : null}
                 {shown.length > 0 ? <Text style={[styles.caption, { color: p.textMuted }]}>{shown.join(" · ")}</Text> : null}
                 {figures && figures.length > 0 ? (
                   <View style={styles.instanceFigures}>
@@ -934,7 +938,13 @@ export function InstanceCard({
               </View>
             </View>
             {children}
-            {actions ? <View style={styles.instanceActs}>{actions}</View> : null}
+            {note || actions || onOpen ? (
+              <View style={styles.instanceActs}>
+                {note ? <View style={styles.instanceNote}><Caption>{note}</Caption></View> : null}
+                {actions}
+                {onOpen ? <Button label={text.open} labelKey="open" wide={false} onPress={onOpen} /> : null}
+              </View>
+            ) : null}
           </CardFill.Provider>
         </InCard.Provider>
       </View>
@@ -2259,7 +2269,6 @@ const styles = StyleSheet.create({
   instance: { padding: space.lg, gap: space.md, overflow: "hidden" },
   instanceTop: { flexDirection: "row", alignItems: "flex-start", gap: space.lg },
   instanceMark: { width: 56, height: 56 },
-  instanceKind: { alignItems: "center", justifyContent: "center" },
   instanceMain: { flex: 1, minWidth: 0, gap: space.xs },
   // The badges go under the name when the two do not fit one line, so the
   // name is never cut short.
@@ -2271,6 +2280,7 @@ const styles = StyleSheet.create({
   figureValue: { fontSize: text.body, fontWeight: "600", fontVariant: ["tabular-nums", "lining-nums"] },
   // At the foot of a card drawn taller than its content.
   instanceActs: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", gap: space.sm, marginTop: "auto" },
+  instanceNote: { flex: 1, minWidth: 0 },
 
   cardHead: { flexDirection: "row", alignItems: "center", gap: space.sm },
   cardHeadMark: { width: 36, alignItems: "center" },

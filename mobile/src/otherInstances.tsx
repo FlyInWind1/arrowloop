@@ -1,3 +1,4 @@
+import { componentText } from "@glimstone/core/componentTexts";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useCallback, useState, type ReactNode } from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
@@ -44,6 +45,7 @@ export function OtherInstances({
   lead?: ReactNode;
 }) {
   const { t, lang } = useT();
+  const text = componentText(lang).instanceCard;
   const { instances, error, load } = useOtherInstances();
   const [opened, setOpened] = useState("");
   const next = useNextRunLine();
@@ -69,7 +71,8 @@ export function OtherInstances({
             logo={<ArrowLoopMark />}
             name={other.name || kind}
             // An unnamed instance already goes by its kind.
-            eyebrow={eyebrow(other.name ? kind : "", other.system)}
+            eyebrow={other.name ? kind : undefined}
+            system={other.system}
             badges={
               <>
                 <StateBadge state={other.state} />
@@ -78,7 +81,9 @@ export function OtherInstances({
             }
             facts={[other.version, other.address]}
             figures={other.state === "ok" ? jobFigures(other.jobs ?? [], t) : undefined}
-            actions={<CardFoot line={instanceNote(other, t, lang) || next(other.jobs ?? [])} onOpen={() => setOpened(other.id)} />}
+            note={instanceNote(other, t, lang) || next(other.jobs ?? [])}
+            onOpen={() => setOpened(other.id)}
+            text={text}
             hue={firstHue + offset + i}
           />
         );
@@ -122,7 +127,7 @@ function instanceNote(other: OtherInstance, t: T, lang: string): string {
  * many of its jobs run. Open leads to its jobs.
  */
 export function ThisInstance({ hue }: { hue: number }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const nav = useNavigation<Nav<MoreStack>>();
   const next = useNextRunLine();
   const [self, setSelf] = useState<{ name: string; deployment: string; system: string; version: string }>();
@@ -148,11 +153,14 @@ export function ThisInstance({ hue }: { hue: number }) {
     <InstanceCard
       logo={<ArrowLoopMark />}
       name={self?.name || t("pairing.thisInstance")}
-      eyebrow={eyebrow(kindName(t, self?.deployment ?? ""), self?.system)}
+      eyebrow={kindName(t, self?.deployment ?? "")}
+      system={self?.system}
       badges={self?.name ? <Badge label={t("pairing.thisInstance")} /> : undefined}
       facts={[self?.version]}
       figures={jobFigures(jobs, t)}
-      actions={<CardFoot line={next(jobs)} onOpen={() => nav.getParent()?.navigate("JobsTab")} />}
+      note={next(jobs)}
+      onOpen={() => nav.getParent()?.navigate("JobsTab")}
+      text={componentText(lang).instanceCard}
       hue={hue}
     />
   );
@@ -160,26 +168,6 @@ export function ThisInstance({ hue }: { hue: number }) {
 
 function ArrowLoopMark() {
   return <Image source={MARK} style={styles.mark} accessibilityIgnoresInvertColors />;
-}
-
-/** "Container · Unraid", or whichever of the two is known. */
-function eyebrow(kind: string, system: string | undefined): string | undefined {
-  return [kind, system].filter(Boolean).join(" · ") || undefined;
-}
-
-/** The one line a card says beside its single button, which opens what lies behind it. */
-function CardFoot({ line, onOpen }: { line: string; onOpen: () => void }) {
-  const { t } = useT();
-  return (
-    <>
-      {line ? (
-        <View style={styles.note}>
-          <Caption>{line}</Caption>
-        </View>
-      ) : null}
-      <Button label={t("action.open")} labelKey="action.open" glyph="IconEye" wide={false} onPress={onOpen} />
-    </>
-  );
 }
 
 /** When the next of these jobs runs, as the Overview says it, or nothing while none is scheduled. */
@@ -361,7 +349,6 @@ function LatestRuns({ runs }: { runs: Run[] }) {
 
 const styles = StyleSheet.create({
   mark: { width: "100%", height: "100%" },
-  note: { flex: 1, minWidth: 0 },
   job:{ gap: space.xs, paddingVertical: space.xs },
   row: { flexDirection: "row", alignItems: "center", gap: space.md },
   text: { flex: 1, minWidth: 0, gap: space.xs, alignItems: "flex-start" },

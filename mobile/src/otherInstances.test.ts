@@ -23,8 +23,8 @@ test("every instance stands on the instance card with the ArrowLoop mark, its ki
   assert.match(source, /<Image source=\{MARK\}/);
   assert.match(source, /const MARK = require\("\.\.\/assets\/icon\.png"\)/);
   // An unnamed instance already goes by its kind.
-  assert.match(cards, /eyebrow=\{eyebrow\(other\.name \? kind : "", other\.system\)\}/);
-  assert.match(source, /\[kind, system\]\.filter\(Boolean\)\.join\(" · "\) \|\| undefined/);
+  assert.match(cards, /eyebrow=\{other\.name \? kind : undefined\}\s*system=\{other\.system\}/);
+  assert.doesNotMatch(source, /join\(" · "\)/);
 });
 
 test("the card says whether the instance answers, counts its jobs and names its version and address", () => {
@@ -36,9 +36,9 @@ test("the card says whether the instance answers, counts its jobs and names its 
 });
 
 test("the card's foot holds one line beside Open: why the instance shows nothing, else its next run", () => {
-  assert.match(cards, /actions=\{<CardFoot line=\{instanceNote\(other, t, lang\) \|\| next\(other\.jobs \?\? \[\]\)\} onOpen=\{\(\) => setOpened\(other\.id\)\} \/>\}/);
-  const foot = source.slice(source.indexOf("function CardFoot("));
-  assert.match(foot, /<Button label=\{t\("action\.open"\)\} labelKey="action\.open" glyph="IconEye"/);
+  assert.match(cards, /note=\{instanceNote\(other, t, lang\) \|\| next\(other\.jobs \?\? \[\]\)\}\s*onOpen=\{\(\) => setOpened\(other\.id\)\}\s*text=\{text\}/);
+  assert.match(cards, /const text = componentText\(lang\)\.instanceCard;/);
+  assert.doesNotMatch(source, /CardFoot/);
   assert.match(source, /const \{ next \} = lastAndNext\(jobs\)/);
   assert.match(source, /t\("jobs\.fact\.next", \{ when: clock\(next, lang\) \}\)/);
 });
@@ -64,11 +64,16 @@ test("every instance card on the page is as tall as the tallest", () => {
 
 test("the phone's instance card has the anatomy of GlimStone's", () => {
   const card = ui.slice(ui.indexOf("export function InstanceCard("));
-  for (const part of ["logo", "kind", "name", "eyebrow", "badges", "facts", "figures", "hue", "children", "actions"]) {
-    assert.match(card.slice(0, card.indexOf("}) {")), new RegExp(`\\b${part}\\b`), part);
+  const head = card.slice(0, card.indexOf("}) {"));
+  for (const part of ["logo", "name", "eyebrow", "system", "badges", "facts", "figures", "note", "onOpen", "text", "hue", "children", "actions"]) {
+    assert.match(head, new RegExp(`\\b${part}\\b`), part);
   }
+  assert.doesNotMatch(head, /^\s*kind\b/m);
+  assert.doesNotMatch(ui, /kindGlyphSvg/);
   assert.match(card, /<CardFill\.Provider value=\{fill\}>/);
-  assert.match(card, /<SvgXml xml=\{kindGlyphSvg\(kind, KIND_GLYPH\)\}[^>]*color=\{contrastOn\(fill\)\}/);
+  assert.match(card, /const brow = instanceEyebrow\(eyebrow, system\);/);
+  // The foot: the note first, the card's own buttons, then Open last.
+  assert.match(card, /\{note \? <View style=\{styles\.instanceNote\}><Caption>\{note\}<\/Caption><\/View> : null\}\s*\{actions\}\s*\{onOpen \? <Button label=\{text\.open\} labelKey="open" wide=\{false\} onPress=\{onOpen\} \/> : null\}/);
 });
 
 test("a failed read of the paired instances keeps the ones read before", () => {
@@ -96,13 +101,13 @@ test("this instance stands first on the instances page, with the ArrowLoop mark,
   assert.match(self, /logo=\{<ArrowLoopMark \/>\}/);
   assert.match(self, /name=\{self\?\.name \|\| t\("pairing\.thisInstance"\)\}/);
   assert.match(self, /<Badge label=\{t\("pairing\.thisInstance"\)\}/);
-  assert.match(self, /eyebrow=\{eyebrow\(kindName\(t, self\?\.deployment \?\? ""\), self\?\.system\)\}/);
+  assert.match(self, /eyebrow=\{kindName\(t, self\?\.deployment \?\? ""\)\}\s*system=\{self\?\.system\}/);
   assert.match(self, /facts=\{\[self\?\.version\]\}/);
   assert.match(self, /figures=\{jobFigures\(jobs, t\)\}/);
 });
 
 test("Open on this instance's card leads to its jobs", () => {
-  assert.match(self, /actions=\{<CardFoot line=\{next\(jobs\)\} onOpen=\{\(\) => nav\.getParent\(\)\?\.navigate\("JobsTab"\)\} \/>\}/);
+  assert.match(self, /note=\{next\(jobs\)\}\s*onOpen=\{\(\) => nav\.getParent\(\)\?\.navigate\("JobsTab"\)\}\s*text=\{componentText\(lang\)\.instanceCard\}/);
 });
 
 test("this instance shows while no other instance is paired and while the others are read", () => {
