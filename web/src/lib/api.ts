@@ -518,6 +518,8 @@ export type Settings = {
     keep?: number
     /** Empty means the backups folder beside the configuration file. */
     folder?: string
+    /** Whether the sign-ins of the targets go in once a backup password is set. */
+    credentials?: boolean
   }
   /** Shared lists, by name. A job includes or excludes each by name. */
   excludeSets?: Record<string, string[]>

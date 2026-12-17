@@ -31,6 +31,20 @@ func TestAutomaticBackupsAreOnUntilSwitchedOff(t *testing.T) {
 	}
 }
 
+// A file written before the setting existed keeps backing up the sign-ins
+// wherever a backup password was set for them.
+func TestBackupsKeepTheSignInsUntilToldNotTo(t *testing.T) {
+	if !write(t, `{"jobs":[]}`).AutoBackup.KeepsCredentials() {
+		t.Error("a file that says nothing leaves the sign-ins out")
+	}
+	if !write(t, `{"jobs":[],"autoBackup":{"credentials":true}}`).AutoBackup.KeepsCredentials() {
+		t.Error("credentials true leaves the sign-ins out")
+	}
+	if write(t, `{"jobs":[],"autoBackup":{"credentials":false}}`).AutoBackup.KeepsCredentials() {
+		t.Error("credentials false keeps the sign-ins")
+	}
+}
+
 func TestTheBackupSettingsAreRead(t *testing.T) {
 	cfg := write(t, `{"jobs":[],"autoBackup":{"everyDays":3,"at":"22:30","keep":30,"folder":"saved"}}`)
 	b := cfg.AutoBackup
