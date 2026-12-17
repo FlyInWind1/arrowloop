@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"net/url"
 	"path"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -68,8 +69,8 @@ var openOffer = map[string]any{
 }
 
 // remoteUI is this instance's interface as the windows of the other
-// instances reach it: every route, without the sign-in, and with the doors a
-// page opened through the fortress never passes closed as well.
+// instances reach it: every route without the sign-in, apart from the doors
+// closedToWindow names.
 func (s *Server) remoteUI() http.Handler {
 	s.remoteOnce.Do(func() {
 		mux := s.routes()
@@ -78,7 +79,7 @@ func (s *Server) remoteUI() http.Handler {
 			switch {
 			case p == signin.APIPrefix+"options":
 				writeJSON(w, http.StatusOK, openOffer)
-			case signInPath(p) || closedToOpened(r.Method, p):
+			case closedToWindow(r.Method, p):
 				writeJSON(w, http.StatusForbidden, map[string]string{
 					"code":  closedFromInstance,
 					"error": "this is not done from another instance; open ArrowLoop on its own address for it",
@@ -100,6 +101,38 @@ func (s *Server) unguardedCaller(ask remoteAsk) bool {
 
 func refuseUnguarded(w http.ResponseWriter) {
 	writeJSON(w, http.StatusForbidden, map[string]string{"code": "instanceNeedsSignin", "error": "this instance has a password, so it opens only on an instance with a sign-in of its own"})
+}
+
+// closedToWindow reports whether a request of another instance's window goes
+// through a closed door. Beside the sign-in and the doors closed to a page the
+// fortress opened, a window changes nothing about the group, the fortress or
+// the relay but the names, acts on no third instance, replaces or restores
+// none of the settings, updates or restarts nothing, and shows nothing that
+// wants a sign-in from moments ago, also where there is no password: the
+// window counts as a sign-in from long ago.
+func closedToWindow(method, rawPath string) bool {
+	p := path.Clean("/" + rawPath)
+	under := func(prefix string) bool { return p == prefix || strings.HasPrefix(p, prefix+"/") }
+	change := changes(method)
+	switch {
+	case signInPath(p) || closedToOpened(method, p):
+		return true
+	case p == "/api/connect" || p == "/api/fortress/device":
+		return change && method != http.MethodPut
+	case under("/api/connect") || under("/api/fortress") || under("/api/relay"):
+		return change
+	case strings.HasPrefix(p, "/api/instances/") || strings.HasPrefix(p, "/api/config/backups/"):
+		return true
+	}
+	return slices.Contains(closedToWindows, p) || under("/api/import")
+}
+
+// closedToWindows are the paths closedToWindow closes whatever the method.
+var closedToWindows = []string{
+	"/api/config/raw",
+	"/api/config/restore",
+	"/api/window/update",
+	"/api/window/restart",
 }
 
 // refuseRemote answers a window's call from anything but an instance.

@@ -233,3 +233,74 @@ func TestAnEventStreamOfAWindowFromAnUnguardedInstanceIsRefused(t *testing.T) {
 		t.Errorf("the stream = %d %s, want it refused", rec.Code, rec.Body)
 	}
 }
+
+func TestAWindowLeavesTheGroupTheSettingsFileAndTheProgramAlone(t *testing.T) {
+	closed := []string{
+		"DELETE /api/connect",
+		"POST /api/connect/activate",
+		"POST /api/connect/join",
+		"POST /api/connect/reveal",
+		"DELETE /api/connect/members/abc",
+		"POST /api/connect/devices/abc/approve",
+		"POST /api/connect/devices/abc/refuse",
+		"PUT /api/relay/config",
+		"PUT /api/fortress/permissions",
+		"POST /api/fortress/join",
+		"POST /api/fortress/phrase",
+		"POST /api/fortress/phrase/show",
+		"DELETE /api/fortress",
+		"GET /api/instances/abc/places",
+		"POST /api/instances/abc/jobs/photos/run",
+		"PUT /api/instances/abc/jobs/photos/config",
+		"GET /api/config/raw",
+		"PUT /api/config/raw",
+		"POST /api/config/restore",
+		"GET /api/config/backups/a.json",
+		"POST /api/import",
+		"POST /api/import/check",
+		"GET /api/window/update",
+		"POST /api/window/update",
+		"POST /api/window/restart",
+		"POST /api/key/backup",
+		"POST /api/remote/abc/window",
+		"GET /api/signin/v1/accounts",
+		"PUT /api/x/../relay/config",
+	}
+	open := []string{
+		"GET /api/connect",
+		"PUT /api/connect",
+		"GET /api/relay/config",
+		"GET /api/fortress",
+		"PUT /api/fortress/device",
+		"GET /api/instances",
+		"GET /api/config",
+		"PUT /api/config",
+		"GET /api/config/backups",
+		"GET /api/jobs",
+		"POST /api/jobs/photos/run",
+	}
+	for _, route := range closed {
+		method, p, _ := strings.Cut(route, " ")
+		if !closedToWindow(method, p) {
+			t.Errorf("%s is open to a window", route)
+		}
+	}
+	for _, route := range open {
+		method, p, _ := strings.Cut(route, " ")
+		if closedToWindow(method, p) {
+			t.Errorf("%s is closed to a window", route)
+		}
+	}
+}
+
+func TestAWindowSeesNoPhraseOnAnInstanceWithoutAPassword(t *testing.T) {
+	s := &Server{SignIn: OpenSignInAt(t, t.TempDir(), []byte("0123456789abcdef0123456789abcdef"), "", "")}
+	for _, route := range []string{"POST /api/connect/reveal", "POST /api/fortress/phrase/show"} {
+		method, p, _ := strings.Cut(route, " ")
+		rec := httptest.NewRecorder()
+		s.remoteUI().ServeHTTP(rec, httptest.NewRequest(method, p, strings.NewReader("{}")))
+		if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), closedFromInstance) {
+			t.Errorf("%s in a window = %d %s, want a closed door", route, rec.Code, rec.Body)
+		}
+	}
+}
