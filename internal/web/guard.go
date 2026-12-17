@@ -54,6 +54,12 @@ func (s *Server) Guard(next http.Handler) http.Handler {
 		if challenge := r.Header.Get(challengeHeader); challenge != "" {
 			w.Header().Set(proofHeader, proof(token, challenge))
 		}
+		// The app's window on another instance is a web view, which carries
+		// the cookie a ticket gave it rather than the token.
+		if s.remotePassed(r) {
+			guarded.ServeHTTP(w, r)
+			return
+		}
 		if subtle.ConstantTimeCompare([]byte(r.Header.Get(tokenHeader)), []byte(token)) != 1 {
 			writeError(w, http.StatusUnauthorized, errors.New("this engine answers only the app that started it"))
 			return

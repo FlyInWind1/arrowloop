@@ -52,6 +52,10 @@ const HealthPath = signin.APIPrefix + "options"
 // redirect it.
 func needsSession(rawPath string) bool {
 	p := path.Clean("/" + rawPath)
+	// A window on another instance is that instance's API, pages and all.
+	if strings.HasPrefix(p, remotePrefix) {
+		return true
+	}
 	if p != "/api" && !strings.HasPrefix(p, "/api/") {
 		return false
 	}
@@ -83,7 +87,7 @@ func (s *Server) Protect(next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
-		if s.SignIn == nil || !needsSession(r.URL.Path) {
+		if s.SignIn == nil || !needsSession(r.URL.Path) || s.remotePassed(r) {
 			next.ServeHTTP(w, r)
 			return
 		}

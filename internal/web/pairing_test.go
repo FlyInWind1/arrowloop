@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -94,6 +95,8 @@ type setup struct {
 	public bool
 	// route opens the instance's own port for the group, as an app's is.
 	route func(http.Handler) (*direct.Route, error)
+	// ui is the built interface the instance serves.
+	ui fs.FS
 }
 
 func nodeWith(t *testing.T, su setup, h *harness) *node {
@@ -126,7 +129,7 @@ func nodeWith(t *testing.T, su setup, h *harness) *node {
 	log := &lockedLog{}
 	system := systemlog.New(h.history)
 	t.Cleanup(system.Close)
-	s := &web.Server{History: h.history, Runner: h.runner, Pairing: store, LAN: su.lan, Deployment: deployment, Log: log.printf, SystemLog: system, OpenRoute: su.route}
+	s := &web.Server{History: h.history, Runner: h.runner, Pairing: store, LAN: su.lan, Deployment: deployment, Log: log.printf, SystemLog: system, OpenRoute: su.route, UI: su.ui}
 	h.srv = httptest.NewUnstartedServer(nil)
 	public := ""
 	if su.public {
