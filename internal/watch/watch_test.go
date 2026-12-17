@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"slices"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -175,6 +176,75 @@ func TestExcludedPathsDoNotWake(t *testing.T) {
 	waitFor(t, fired, 1, "a real file after the excluded ones")
 }
 
+// A watcher rooted below the sync root filters its events against the sync
+// root the patterns are written on: /DCIM/** names the sync root's DCIM, so a
+// file inside the watched folder must wake the job although its path relative
+// to the watched root matches no include pattern.
+func TestAWatcherBelowTheSyncRootFiltersAgainstIt(t *testing.T) {
+	excl, err := filter.New([]string{"/DCIM/raw/"})
+	if err != nil {
+		t.Fatalf("filter: %v", err)
+	}
+	excl, err = excl.Only([]string{"DCIM/**"})
+	if err != nil {
+		t.Fatalf("filter: %v", err)
+	}
+	root := t.TempDir()
+	side := filepath.Join(root, "DCIM")
+	// Exists before the watcher starts, so the walk finds and skips it.
+	write(t, filepath.Join(side, "raw", "cache.bin"), "x")
+
+	fired := &atomic.Int64{}
+	w, err := watch.New(watch.Options{
+		Roots:    []string{side},
+		Base:     []string{root},
+		Exclude:  excl,
+		Settle:   60 * time.Millisecond,
+		Cooldown: 60 * time.Millisecond,
+	}, func() { fired.Add(1) })
+	if err != nil {
+		t.Fatalf("watch: %v", err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(func() {
+		cancel()
+		w.Close()
+	})
+	go w.Run(ctx)
+	time.Sleep(50 * time.Millisecond)
+
+	write(t, filepath.Join(side, "photo.jpg"), "x")
+	waitFor(t, fired, 1, "a file under the watched folder")
+
+	deep := filepath.Join(side, "sub")
+	if err := os.MkdirAll(deep, 0o755); err != nil {
+		t.Fatalf("mkdir: %v", err)
+	}
+	waitFor(t, fired, 2, "creating a folder under the watched folder")
+
+	before := fired.Load()
+	time.Sleep(200 * time.Millisecond)
+	write(t, filepath.Join(deep, "buried.txt"), "hello")
+	deadline := time.Now().Add(3 * time.Second)
+	for time.Now().Before(deadline) {
+		if fired.Load() > before {
+			break
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	if fired.Load() == before {
+		t.Fatal("a file inside a newly created folder was never noticed")
+	}
+
+	before = fired.Load()
+	time.Sleep(200 * time.Millisecond)
+	write(t, filepath.Join(side, "raw", "more.bin"), "x")
+	time.Sleep(400 * time.Millisecond)
+	if n := fired.Load(); n != before {
+		t.Fatalf("a file under the excluded folder woke the job %d times", n-before)
+	}
+}
+
 // held starts a watcher whose report runs report: a stand-in for a run of the
 // job, which holds the watcher while it goes.
 func held(t *testing.T, cooldown time.Duration, report func(w *watch.Watcher)) (root string, w *watch.Watcher, fired *atomic.Int64) {
@@ -326,4 +396,63 @@ func TestAJobForSomeFilesWatchesEveryFolder(t *testing.T) {
 		time.Sleep(10 * time.Millisecond)
 	}
 	t.Fatal("a photo in a new folder was never noticed")
+}
+
+// A job tied to a folder by its include patterns has nothing to hear outside
+// that folder, so the watcher leaves the rest of the tree unwatched: a
+// directory the phone refuses to open there never shows up as noise, and the
+// folders the job does take still wake it.
+func TestIncludedFoldersTrimTheWatchedTree(t *testing.T) {
+	excl, err := filter.New(nil)
+	if err == nil {
+		excl, err = excl.Only([]string{"/DCIM/**"})
+	}
+	if err != nil {
+		t.Fatalf("filter: %v", err)
+	}
+	root := t.TempDir()
+	for _, folder := range []string{"DCIM/Camera", "Android/data/db"} {
+		if err := os.MkdirAll(filepath.Join(root, folder), 0o755); err != nil {
+			t.Fatalf("mkdir: %v", err)
+		}
+	}
+
+	opt := watch.Options{Roots: []string{root}, Exclude: excl}
+	opt.Settle, opt.Cooldown = 60*time.Millisecond, 60*time.Millisecond
+	fired := &atomic.Int64{}
+	w, err := watch.New(opt, func() { fired.Add(1) })
+	if err != nil {
+		t.Fatalf("watch: %v", err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(func() {
+		cancel()
+		w.Close()
+	})
+	go w.Run(ctx)
+	time.Sleep(100 * time.Millisecond)
+
+	// The sync root, DCIM and Camera are watched; the Android subtree, which
+	// no include pattern can reach, is not.
+	if n := w.Watching(); n != 3 {
+		t.Fatalf("watched %d folders, want the root, DCIM and Camera only", n)
+	}
+	want := []string{
+		filepath.ToSlash(root),
+		filepath.ToSlash(filepath.Join(root, "DCIM")),
+		filepath.ToSlash(filepath.Join(root, "DCIM", "Camera")),
+	}
+	if got := w.Watched(); !slices.Equal(got, want) {
+		t.Fatalf("watched %v, want %v", got, want)
+	}
+
+	write(t, filepath.Join(root, "Android", "data", "db", "store.bin"), "outside")
+	write(t, filepath.Join(root, "notes.txt"), "not a photo")
+	time.Sleep(200 * time.Millisecond)
+	if n := fired.Load(); n != 0 {
+		t.Fatalf("a folder the include patterns cannot reach woke it %d times", n)
+	}
+
+	write(t, filepath.Join(root, "DCIM", "Camera", "IMG_1.jpg"), "a photo")
+	waitFor(t, fired, 1, "a photo under the included folder")
 }

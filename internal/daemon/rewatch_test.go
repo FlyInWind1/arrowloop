@@ -145,7 +145,7 @@ func TestAFolderThatStaysAwayIsLoggedOnce(t *testing.T) {
 	if n := f.log.count("is not there"); n != 1 {
 		t.Errorf("the missing folder was logged %d times, want once: %q", n, f.log.lines)
 	}
-	if n := f.log.count("watching 1 folder(s)"); n != 1 {
+	if n := f.log.count("(1 root(s), 1 folder(s): "); n != 1 {
 		t.Errorf("the folder that is there was watched %d times, want once: %q", n, f.log.lines)
 	}
 }
@@ -279,7 +279,7 @@ func TestAWatcherThatWillNotStartIsTriedLessOftenAndLoggedOnce(t *testing.T) {
 
 	w.fail = false
 	f.r.rewatch(ctx, ctx, now.Add(time.Hour))
-	if !f.log.said("x: watching 2 folder(s) across 2 local side(s)") {
+	if !f.log.said("(2 root(s), 2 folder(s): ") {
 		t.Errorf("nothing says the watcher started in the end: %q", f.log.lines)
 	}
 	arrives(t, f.left, f.right)

@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/rclone/rclone/fs/fspath"
@@ -157,11 +158,12 @@ func (r *Runner) startWatcher(ctx, round context.Context, j job.Job, prev *watch
 		return
 	}
 	next := &watched{sides: sides}
-	var roots []string
+	var roots, bases []string
 	for _, s := range sides {
 		switch {
 		case s.root != "":
 			roots = append(roots, s.root)
+			bases = append(bases, s.root)
 		case !prev.lacked(s.side):
 			r.log("%s: %s, so it is watched as soon as it is there", name, s.missing())
 		}
@@ -178,6 +180,7 @@ func (r *Runner) startWatcher(ctx, round context.Context, j job.Job, prev *watch
 
 	w, err := newWatcher(watch.Options{
 		Roots:    roots,
+		Base:     bases,
 		Exclude:  opt.Exclude,
 		Settle:   j.SettleFor(),
 		Cooldown: 5 * time.Second,
@@ -221,7 +224,7 @@ func (r *Runner) startWatcher(ctx, round context.Context, j job.Job, prev *watch
 	next.w, next.stop = w, stop
 	r.setWatcher(key, next)
 
-	r.log("%s: watching %d folder(s) across %d local side(s)", name, w.Watching(), len(roots))
+	r.log("%s: watching %s (%d root(s), %d folder(s): %s)", name, strings.Join(roots, ", "), len(roots), w.Watching(), strings.Join(w.Watched(), ", "))
 	go func() {
 		defer w.Close()
 		if err := w.Run(live); err != nil {
