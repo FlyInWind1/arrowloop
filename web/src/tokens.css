@@ -5075,11 +5075,14 @@
     .glim-relay-side { justify-content: center; }
     .glim-relay-foot { margin-top: auto; }
   }
+  /* The badges open the picture's panel at its top right, inside its padding,
+     so they name the state of what the picture shows. */
   .glim-relay-badges {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: var(--space-2);
+    margin-bottom: var(--space-4);
   }
   .glim-relay-via,
   .glim-relay-state { display: flex; }
@@ -5155,11 +5158,12 @@
     gap: var(--space-4);
   }
 
-  /* The relay card's window: as wide as its two columns of boxes want and as
-     tall as the screen, so its body scrolls only where the content still does
-     not fit. */
+  /* The relay card's window: as wide as its two groups want and as tall as the
+     screen, so its body scrolls only where the content still does not fit.
+     Everything stays in view at once, with Info beside Setup, and on a phone
+     Info comes first. */
   .glim-modal-card.glim-relay-window {
-    width: min(52rem, calc(100vw - 2rem));
+    width: min(64rem, calc(100vw - 2rem));
     max-width: none;
     max-height: min(calc(100dvh - 2rem), 100%);
   }
@@ -5168,11 +5172,29 @@
     font-size: var(--text-body);
     line-height: 1.5;
   }
+  .glim-relay-groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    align-items: start;
+    gap: var(--space-10);
+  }
+  .glim-relay-group,
   .glim-relay-routes,
-  .glim-relay-box {
+  .glim-relay-box,
+  .glim-relay-e2e {
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
+  }
+  .glim-relay-group { gap: var(--space-8); }
+  .glim-relay-group-head {
+    margin: 0;
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--stone-border);
+    color: var(--stone-text-sub);
+    font-size: var(--text-section);
+    font-weight: 600;
+    letter-spacing: var(--tracking-section);
   }
   .glim-relay-window .glim-relay-routes > p { font-size: var(--text-title); }
   .glim-relay-box {
@@ -5180,7 +5202,6 @@
     border-radius: var(--radius-card);
     background-color: var(--stone-surface2);
   }
-  .glim-relay-box--e2e { background-color: color-mix(in oklab, var(--status-ok-solid) 10%, var(--stone-surface2)); }
   .glim-relay-box-head {
     display: flex;
     align-items: center;
@@ -5192,8 +5213,13 @@
   }
   .glim-relay-pair {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-    gap: var(--space-6);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: var(--space-8);
+  }
+  .glim-relay-seen {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
   }
   .glim-relay-steps,
   .glim-relay-list {

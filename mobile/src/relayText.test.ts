@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { relayAddressError, relaySaid, relayState, relayUsageLine, relayViaBadges, relayWayLines } from "@glimstone/core/relayCard";
+import { relayAddressError, relayLimitLine, relayRoutes, relaySaid, relayState, relayUsageLine, relayViaBadges, relayWayLines } from "@glimstone/core/relayCard";
 import { de, en } from "../../web/src/lib/i18n.data.ts";
 import { memberRoutes, relayText, relayUsageShown } from "../../web/src/lib/relayText.ts";
 import { translator } from "./translate.ts";
@@ -50,8 +50,26 @@ test("an instance that follows the relay another one serves names it, without Pa
   assert.equal(relaySaid("own", "ok", "wss://relay.example.org", words), "Your instances reach each other through your instance Cellar.");
   assert.deepEqual(relayWayLines("project", words), [
     "Your instance Cellar serves your group as its relay. The others switch to it on their own.",
-    "Your own relay has no daily limit.",
   ]);
   assert.equal(relayUsageShown({ follows: "Cellar", usage: { used: 340_000_000, daily: 2_000_000_000 } }), undefined);
   assert.deepEqual(relayUsageShown({ usage: { used: 1, daily: 2 } }), { used: 1, daily: 2 });
+  assert.equal(relayLimitLine("project", ["relay"], undefined, words, "en").text, en["relay.noLimitOwn"]);
+  assert.equal(relayRoutes("project", words)[1], en["relay.routeYggdrasilInstance"]);
+  assert.equal(relayRoutes("own", words)[1], en["relay.routeYggdrasilInstance"]);
+});
+
+test("the Yggdrasil step names the relay's limit on ParleyPort alone", () => {
+  const words = relayText(translator(de));
+  assert.equal(relayRoutes("project", words)[1], de["relay.routeYggdrasil"]);
+  assert.equal(relayRoutes("own", words)[1], de["relay.routeYggdrasilOwn"]);
+  assert.ok(!relayRoutes("own", words).some((step) => step.includes("Limit")));
+});
+
+test("ParleyPort counts today against its limit while a member goes through the relay, and says no limit when all go directly", () => {
+  const words = relayText(translator(en));
+  const usage = { used: 340_000_000, daily: 2_000_000_000 };
+  assert.deepEqual(relayLimitLine("project", ["lan", "relay"], usage, words, "en"), { text: "Transferred today: 340 MB of 2 GB", value: 0.17 });
+  assert.equal(relayLimitLine("project", ["lan"], usage, words, "en").text, en["relay.noLimitLan"]);
+  assert.equal(relayLimitLine("project", ["yggdrasil"], usage, words, "en").text, en["relay.noLimitYggdrasil"]);
+  assert.equal(relayLimitLine("own", ["relay"], usage, words, "en").text, en["relay.noLimitOwn"]);
 });
