@@ -905,6 +905,7 @@ const sk: Translations = {
   'window.shadowAlways': 'Kopírovať otvorené súbory bez pýtania',
   'window.shadowAlwaysHint': 'ArrowLoop kopíruje súbor, ktorý drží otvorený iný program, z tieňovej kópie, a na to potrebuje práva správcu. Bez tohto prepínača o ne Windows požiada raz v každom behu, ktorý na taký súbor narazí. Windows sa raz opýta aj pri zmene prepínača.',
   'window.shadowDeclined': 'ArrowLoop nedostal práva správcu, takže nastavenie zostáva, ako bolo.',
+  'window.autostartUnavailable': 'Toto prostredie nedovolí ArrowLoopu zmeniť, či sa spúšťa so systémom, takže nastavenie zostáva, ako bolo.',
 
   'tray.open': 'Otvoriť',
   'tray.syncNow': 'Vynútiť synchronizáciu',

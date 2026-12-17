@@ -905,6 +905,7 @@ const he: Translations = {
   'window.shadowAlways': 'העתקת קבצים פתוחים בלי לשאול',
   'window.shadowAlwaysHint': 'ArrowLoop מעתיק קובץ שתוכנה אחרת מחזיקה פתוח מעותק צל, ולשם כך נדרשות הרשאות מנהל. בלי המתג הזה Windows מבקש אותן פעם אחת בכל הרצה שנתקלת בקובץ כזה. Windows שואל פעם אחת גם כשמשנים את המתג.',
   'window.shadowDeclined': 'ArrowLoop לא קיבל הרשאות מנהל, ולכן ההגדרה נשארת כפי שהייתה.',
+  'window.autostartUnavailable': 'שולחן העבודה הזה לא מאפשר ל-ArrowLoop לשנות אם הוא מופעל יחד עם המערכת, ולכן ההגדרה נשארת כפי שהייתה.',
 
   'tray.open': 'פתיחה',
   'tray.syncNow': 'סנכרון מאולץ',

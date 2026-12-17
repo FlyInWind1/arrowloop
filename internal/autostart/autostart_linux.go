@@ -17,15 +17,19 @@ var errUnsupported = errors.New("autostart is not supported on this system")
 // entryPath is the file freedesktop session managers read on login, under
 // XDG_CONFIG_HOME when the session sets it. Inside a Flatpak it is the file
 // the Background portal writes under the app's ID. The sandbox points
-// XDG_CONFIG_HOME into ~/.var/app, which the session never reads, so that path
-// starts from the home directory.
+// XDG_CONFIG_HOME into ~/.var/app, which the session never reads, and passes
+// the session's own value on as HOST_XDG_CONFIG_HOME.
 func entryPath() (string, error) {
 	if id := flatpak.ID(); id != "" {
-		home, err := os.UserHomeDir()
-		if err != nil {
-			return "", err
+		dir := os.Getenv("HOST_XDG_CONFIG_HOME")
+		if dir == "" {
+			home, err := os.UserHomeDir()
+			if err != nil {
+				return "", err
+			}
+			dir = filepath.Join(home, ".config")
 		}
-		return filepath.Join(home, ".config", "autostart", id+".desktop"), nil
+		return filepath.Join(dir, "autostart", id+".desktop"), nil
 	}
 	dir := os.Getenv("XDG_CONFIG_HOME")
 	if dir == "" {
@@ -80,9 +84,18 @@ func pointsAt(exe string) (bool, error) {
 	return false, nil
 }
 
+// enable asks the Background portal inside a Flatpak. Where the desktop has
+// none, the app writes the same entry the portal would, which the manifest's
+// access to the autostart directory allows.
 func enable(exe string) error {
-	if flatpak.ID() != "" {
+	if id := flatpak.ID(); id != "" {
 		granted, err := background(true, []string{filepath.Base(exe), arg})
+		if portalMissing(err) {
+			if err := writeEntry(flatpakEntry(id)); err != nil {
+				return fmt.Errorf("%w: %w", ErrUnavailable, err)
+			}
+			return nil
+		}
 		if err != nil {
 			return err
 		}
@@ -91,6 +104,24 @@ func enable(exe string) error {
 		}
 		return nil
 	}
+	return writeEntry(entry(exe))
+}
+
+func disable() error {
+	if flatpak.ID() != "" {
+		_, err := background(false, nil)
+		if !portalMissing(err) {
+			return err
+		}
+		if err := removeEntry(); err != nil {
+			return fmt.Errorf("%w: %w", ErrUnavailable, err)
+		}
+		return nil
+	}
+	return removeEntry()
+}
+
+func writeEntry(body string) error {
 	path, err := entryPath()
 	if err != nil {
 		return err
@@ -98,14 +129,10 @@ func enable(exe string) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return fmt.Errorf("prepare %s: %w", filepath.Dir(path), err)
 	}
-	return os.WriteFile(path, []byte(entry(exe)), 0o644)
+	return os.WriteFile(path, []byte(body), 0o644)
 }
 
-func disable() error {
-	if flatpak.ID() != "" {
-		_, err := background(false, nil)
-		return err
-	}
+func removeEntry() error {
 	path, err := entryPath()
 	if err != nil {
 		return err
@@ -128,5 +155,19 @@ func entry(exe string) string {
 		"Comment=Two-way file synchronisation\n" +
 		"Exec=" + execLine(exe) + "\n" +
 		"Terminal=false\n" +
+		"X-GNOME-Autostart-enabled=true\n"
+}
+
+// flatpakEntry is the desktop file the Background portal would write. The
+// session starts the app through flatpak, which also finds it after an update,
+// and X-Flatpak tells the desktop which app the entry belongs to.
+func flatpakEntry(id string) string {
+	return "[Desktop Entry]\n" +
+		"Type=Application\n" +
+		"Name=" + Name + "\n" +
+		"Comment=Two-way file synchronisation\n" +
+		"Exec=flatpak run " + id + " " + arg + "\n" +
+		"Terminal=false\n" +
+		"X-Flatpak=" + id + "\n" +
 		"X-GNOME-Autostart-enabled=true\n"
 }

@@ -905,6 +905,7 @@ const ca: Translations = {
   'window.shadowAlways': 'Copia els fitxers oberts sense preguntar',
   'window.shadowAlwaysHint': 'ArrowLoop copia d\'una còpia d\'ombra els fitxers que un altre programa manté oberts, i això necessita drets d\'administrador. Sense aquest interruptor, Windows els demana un cop a cada execució que en troba un. Windows també pregunta un cop quan es canvia l\'interruptor.',
   'window.shadowDeclined': 'ArrowLoop no ha obtingut drets d\'administrador, així que l\'opció es queda com estava.',
+  'window.autostartUnavailable': 'Aquest escriptori no deixa que ArrowLoop canviï si s\'inicia amb el sistema, així que l\'opció es queda com estava.',
 
   'tray.open': 'Obre',
   'tray.syncNow': 'Força la sincronització',

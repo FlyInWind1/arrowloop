@@ -905,6 +905,7 @@ const pt: Translations = {
   'window.shadowAlways': 'Copiar ficheiros abertos sem perguntar',
   'window.shadowAlwaysHint': 'O ArrowLoop copia a partir de uma cópia sombra os ficheiros que outro programa mantém abertos, e isso precisa de direitos de administrador. Sem este interruptor, o Windows pede-os uma vez em cada execução que encontra um ficheiro assim. O Windows também pergunta uma vez quando o interruptor muda.',
   'window.shadowDeclined': 'O ArrowLoop não obteve direitos de administrador, por isso a definição fica como estava.',
+  'window.autostartUnavailable': 'Este ambiente de trabalho não permite ao ArrowLoop mudar se inicia com o sistema, por isso a definição fica como estava.',
 
   'tray.open': 'Abrir',
   'tray.syncNow': 'Forçar sincronização',

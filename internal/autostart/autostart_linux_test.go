@@ -1,10 +1,14 @@
 package autostart
 
 import (
+	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/godbus/dbus/v5"
 )
 
 func TestTheExecLineIsQuoted(t *testing.T) {
@@ -75,6 +79,7 @@ func inFlatpak(t *testing.T, granted bool) (home string, asked *[]portalCall) {
 	t.Setenv("HOME", home)
 	// Where the sandbox points it, which the session never reads.
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".var", "app", "io.github.junkerderprovinz.arrowloop", "config"))
+	t.Setenv("HOST_XDG_CONFIG_HOME", "")
 	calls := []portalCall{}
 	was := background
 	background = func(on bool, commandline []string) (bool, error) {
@@ -88,6 +93,152 @@ func inFlatpak(t *testing.T, granted bool) (home string, asked *[]portalCall) {
 type portalCall struct {
 	on          bool
 	commandline []string
+}
+
+// withoutPortal runs the test in a Flatpak on a desktop whose portal answers
+// every request with failure.
+func withoutPortal(t *testing.T, failure error) (home string) {
+	t.Helper()
+	home, _ = inFlatpak(t, true)
+	background = func(bool, []string) (bool, error) {
+		return false, fmt.Errorf("ask the Background portal: %w", failure)
+	}
+	return home
+}
+
+var noBackgroundInterface = dbus.Error{
+	Name: "org.freedesktop.DBus.Error.UnknownInterface",
+	Body: []any{"No such interface “org.freedesktop.portal.Background” on object at path /org/freedesktop/portal/desktop"},
+}
+
+func TestAMissingPortalIsToldApartFromARefusal(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		err     error
+		missing bool
+	}{
+		{"no Background interface", noBackgroundInterface, true},
+		{"no Background interface on an older GLib", dbus.Error{
+			Name: "org.freedesktop.DBus.Error.UnknownMethod",
+			Body: []any{"No such interface “org.freedesktop.portal.Background” on object at path /org/freedesktop/portal/desktop"},
+		}, true},
+		{"no portal on the bus", dbus.Error{Name: "org.freedesktop.DBus.Error.ServiceUnknown"}, true},
+		{"no portal running", dbus.Error{Name: "org.freedesktop.DBus.Error.NameHasNoOwner"}, true},
+		{"wrapped", fmt.Errorf("ask the Background portal: %w", noBackgroundInterface), true},
+		{"access denied", dbus.Error{Name: "org.freedesktop.DBus.Error.AccessDenied"}, false},
+		{"portal failure", dbus.Error{Name: "org.freedesktop.portal.Error.Failed"}, false},
+		{"no answer in time", errors.New("the Background portal did not answer"), false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := portalMissing(tc.err); got != tc.missing {
+				t.Errorf("portalMissing(%v) = %v, want %v", tc.err, got, tc.missing)
+			}
+		})
+	}
+}
+
+func TestAFlatpakEntryLivesInTheHostsAutostartDirectory(t *testing.T) {
+	const id = "io.github.junkerderprovinz.arrowloop"
+	hostConfig := t.TempDir()
+	for _, tc := range []struct {
+		name       string
+		hostConfig string
+		want       func(home string) string
+	}{
+		{"default", "", func(home string) string {
+			return filepath.Join(home, ".config", "autostart", id+".desktop")
+		}},
+		{"host config elsewhere", hostConfig, func(string) string {
+			return filepath.Join(hostConfig, "autostart", id+".desktop")
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			home, _ := inFlatpak(t, true)
+			t.Setenv("HOST_XDG_CONFIG_HOME", tc.hostConfig)
+			got, err := entryPath()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if want := tc.want(home); got != want {
+				t.Errorf("entry at %s, want %s", got, want)
+			}
+		})
+	}
+}
+
+func TestAFlatpakEntryStartsTheAppThroughFlatpak(t *testing.T) {
+	body := flatpakEntry("io.github.junkerderprovinz.arrowloop")
+	lines := map[string]bool{}
+	for line := range strings.SplitSeq(body, "\n") {
+		lines[line] = true
+	}
+	for _, want := range []string{
+		"[Desktop Entry]",
+		"Type=Application",
+		"Name=ArrowLoop",
+		"Exec=flatpak run io.github.junkerderprovinz.arrowloop --tray",
+		"X-Flatpak=io.github.junkerderprovinz.arrowloop",
+		"X-GNOME-Autostart-enabled=true",
+	} {
+		if !lines[want] {
+			t.Errorf("the entry lacks %q:\n%s", want, body)
+		}
+	}
+}
+
+func TestWithoutABackgroundPortalAFlatpakWritesItsOwnEntry(t *testing.T) {
+	home := withoutPortal(t, noBackgroundInterface)
+	path := filepath.Join(home, ".config", "autostart", "io.github.junkerderprovinz.arrowloop.desktop")
+
+	if err := Set(true); err != nil {
+		t.Fatalf("switch on: %v", err)
+	}
+	body, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("no entry was written: %v", err)
+	}
+	if !strings.Contains(string(body), "Exec=flatpak run io.github.junkerderprovinz.arrowloop --tray\n") {
+		t.Errorf("the entry does not start the Flatpak:\n%s", body)
+	}
+	if on, err := Enabled(); err != nil || !on {
+		t.Fatalf("after switching on Enabled() = %v, %v", on, err)
+	}
+
+	if err := Set(false); err != nil {
+		t.Fatalf("switch off: %v", err)
+	}
+	if _, err := os.Stat(path); !os.IsNotExist(err) {
+		t.Errorf("the entry is still there after switching off (%v)", err)
+	}
+	if on, err := Enabled(); err != nil || on {
+		t.Fatalf("after switching off Enabled() = %v, %v", on, err)
+	}
+}
+
+func TestAFlatpakWithNeitherWayToStartSaysSoPlainly(t *testing.T) {
+	home := withoutPortal(t, noBackgroundInterface)
+	// A file where the directory belongs, so the entry cannot be written.
+	if err := os.MkdirAll(filepath.Join(home, ".config"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(home, ".config", "autostart"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	err := Set(true)
+	if !errors.Is(err, ErrUnavailable) {
+		t.Fatalf("switch on answered %v, want ErrUnavailable", err)
+	}
+}
+
+func TestAPortalThatRefusesForAnotherReasonWritesNoEntry(t *testing.T) {
+	home := withoutPortal(t, dbus.Error{Name: "org.freedesktop.DBus.Error.AccessDenied"})
+	if err := Set(true); err == nil {
+		t.Fatal("the portal failed and Set reported success")
+	}
+	if _, err := os.Stat(filepath.Join(home, ".config", "autostart")); !os.IsNotExist(err) {
+		t.Errorf("an entry was written behind the portal's back (%v)", err)
+	}
 }
 
 func TestAFlatpakAsksThePortal(t *testing.T) {

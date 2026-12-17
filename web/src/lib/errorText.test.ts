@@ -27,6 +27,15 @@ describe('what a failed call tells the reader', () => {
     expect(errorText(t, refused)).toBe(de['window.shadowDeclined'])
   })
 
+  it("says in the reader's language that the desktop offers no way to start with the system", () => {
+    const refused = new ApiError(
+      'this desktop offers no way to change whether ArrowLoop starts with the session: read-only file system',
+      500,
+      'autostart-unavailable',
+    )
+    expect(errorText(t, refused)).toBe(de['window.autostartUnavailable'])
+  })
+
   it('passes any other error on as the server wrote it', () => {
     expect(errorText(t, new ApiError('no remote called "home"', 404))).toBe('no remote called "home"')
   })

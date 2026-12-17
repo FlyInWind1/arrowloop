@@ -905,6 +905,7 @@ const id: Translations = {
   'window.shadowAlways': 'Salin berkas yang terbuka tanpa bertanya',
   'window.shadowAlwaysHint': 'ArrowLoop menyalin berkas yang ditahan terbuka oleh program lain dari salinan bayangan, dan itu butuh hak administrator. Tanpa sakelar ini, Windows memintanya sekali di setiap proses yang menemukan berkas seperti itu. Windows juga bertanya sekali saat sakelar diubah.',
   'window.shadowDeclined': 'ArrowLoop tidak mendapat hak administrator, jadi pengaturan tetap seperti semula.',
+  'window.autostartUnavailable': 'Desktop ini tidak mengizinkan ArrowLoop mengubah apakah ia berjalan bersama sistem, jadi pengaturan tetap seperti semula.',
 
   'tray.open': 'Buka',
   'tray.syncNow': 'Paksa penyegerakan',

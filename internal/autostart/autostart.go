@@ -8,10 +8,16 @@
 package autostart
 
 import (
+	"errors"
 	"os"
 
 	"github.com/junkerderprovinz/arrowloop/internal/appimage"
 )
+
+// ErrUnavailable is returned when neither the desktop nor the autostart
+// directory takes the change, so the interface can say so in the reader's
+// language instead of passing on what the system said.
+var ErrUnavailable = errors.New("this desktop offers no way to change whether ArrowLoop starts with the session")
 
 // Name is the entry's name on every platform. Writing and looking up under the
 // same name keeps repeated toggles from piling up duplicates. The desktop app's

@@ -65,6 +65,25 @@ func portalBackground(on bool, commandline []string) (bool, error) {
 	}
 }
 
+// portalMissing reports whether the request failed because nothing on the
+// session bus offers the Background portal, as on XFCE, whose portal backends
+// leave it out. A portal that is there and fails stays an error.
+func portalMissing(err error) bool {
+	var dbusErr dbus.Error
+	if !errors.As(err, &dbusErr) {
+		return false
+	}
+	switch dbusErr.Name {
+	case "org.freedesktop.DBus.Error.UnknownInterface",
+		// Older GLib answers a missing interface with this name.
+		"org.freedesktop.DBus.Error.UnknownMethod",
+		"org.freedesktop.DBus.Error.ServiceUnknown",
+		"org.freedesktop.DBus.Error.NameHasNoOwner":
+		return true
+	}
+	return false
+}
+
 // backgroundOptions is the request's vardict. The command line runs inside the
 // sandbox, so it names the program as the manifest installs it.
 func backgroundOptions(on bool, commandline []string, token string) map[string]dbus.Variant {

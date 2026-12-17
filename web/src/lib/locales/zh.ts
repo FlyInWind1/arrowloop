@@ -905,6 +905,7 @@ const zh: Translations = {
   'window.shadowAlways': '无需询问即可复制已打开的文件',
   'window.shadowAlwaysHint': 'ArrowLoop会从卷影副本复制被其他程序开着的文件，这需要管理员权限。不开这个开关时，每次运行遇到这样的文件，Windows都会询问一次。切换这个开关时，Windows也会询问一次。',
   'window.shadowDeclined': 'ArrowLoop未获得管理员权限，因此设置保持不变。',
+  'window.autostartUnavailable': '此桌面不允许ArrowLoop更改是否随系统启动，因此设置保持不变。',
 
   'tray.open': '打开',
   'tray.syncNow': '强制同步',

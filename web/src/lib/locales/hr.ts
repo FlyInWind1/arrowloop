@@ -905,6 +905,7 @@ const hr: Translations = {
   'window.shadowAlways': 'Kopiraj otvorene datoteke bez pitanja',
   'window.shadowAlwaysHint': 'ArrowLoop kopira datoteku koju drugi program drži otvorenom iz sjenovite kopije, a za to su potrebna administratorska prava. Bez ovog prekidača Windows ih traži jednom u svakom pokretanju koje naiđe na takvu datoteku. Windows pita jednom i kad se prekidač promijeni.',
   'window.shadowDeclined': 'ArrowLoop nije dobio administratorska prava, pa postavka ostaje kakva je bila.',
+  'window.autostartUnavailable': 'Ova radna površina ne dopušta ArrowLoopu da promijeni pokreće li se sa sustavom, pa postavka ostaje kakva je bila.',
 
   'tray.open': 'Otvori',
   'tray.syncNow': 'Prisilna sinkronizacija',

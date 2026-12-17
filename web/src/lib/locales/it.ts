@@ -905,6 +905,7 @@ const it: Translations = {
   'window.shadowAlways': 'Copia i file aperti senza chiedere',
   'window.shadowAlwaysHint': 'ArrowLoop copia da una copia shadow i file che un altro programma tiene aperti, e per questo servono diritti di amministratore. Senza questo interruttore, Windows li chiede una volta in ogni esecuzione che incontra un file del genere. Windows chiede una volta anche quando l\'interruttore cambia.',
   'window.shadowDeclined': 'ArrowLoop non ha ottenuto i diritti di amministratore, quindi l\'impostazione resta com\'era.',
+  'window.autostartUnavailable': 'Questo desktop non permette ad ArrowLoop di cambiare l\'avvio con il sistema, quindi l\'impostazione resta com\'era.',
 
   'tray.open': 'Apri',
   'tray.syncNow': 'Forza la sincronizzazione',

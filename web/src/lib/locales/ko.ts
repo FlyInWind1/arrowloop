@@ -905,6 +905,7 @@ const ko: Translations = {
   'window.shadowAlways': '열린 파일을 묻지 않고 복사',
   'window.shadowAlwaysHint': 'ArrowLoop는 다른 프로그램이 열어 둔 파일을 섀도 복사본에서 복사하며, 여기에는 관리자 권한이 필요합니다. 이 스위치가 꺼져 있으면 Windows가 그런 파일을 만나는 실행마다 한 번씩 권한을 요청합니다. 스위치를 바꿀 때도 Windows가 한 번 묻습니다.',
   'window.shadowDeclined': 'ArrowLoop가 관리자 권한을 받지 못해 설정이 그대로 유지됩니다.',
+  'window.autostartUnavailable': '이 데스크톱에서는 ArrowLoop가 시스템과 함께 시작할지 바꿀 수 없어 설정이 그대로 유지됩니다.',
 
   'tray.open': '열기',
   'tray.syncNow': '강제 동기화',

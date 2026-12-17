@@ -905,6 +905,7 @@ const lv: Translations = {
   'window.shadowAlways': 'Kopēt atvērtus failus bez jautāšanas',
   'window.shadowAlwaysHint': 'ArrowLoop kopē failu, ko cita programma tur atvērtu, no ēnkopijas, un tam vajag administratora tiesības. Bez šī slēdža Windows tās prasa vienu reizi katrā palaišanā, kas sastop šādu failu. Windows vienu reizi jautā arī tad, kad slēdzi maina.',
   'window.shadowDeclined': 'ArrowLoop nesaņēma administratora tiesības, tāpēc iestatījums paliek, kāds bija.',
+  'window.autostartUnavailable': 'Šī darbvirsma neļauj ArrowLoop mainīt, vai tā palaižas kopā ar sistēmu, tāpēc iestatījums paliek, kāds bija.',
 
   'tray.open': 'Atvērt',
   'tray.syncNow': 'Piespiedu sinhronizācija',

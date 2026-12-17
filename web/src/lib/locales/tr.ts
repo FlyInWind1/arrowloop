@@ -905,6 +905,7 @@ const tr: Translations = {
   'window.shadowAlways': 'Açık dosyaları sormadan kopyala',
   'window.shadowAlwaysHint': 'ArrowLoop başka bir programın açık tuttuğu dosyayı bir gölge kopyadan kopyalar ve bunun için yönetici hakları gerekir. Bu anahtar kapalıyken Windows böyle bir dosyayla karşılaşan her çalıştırmada bunları bir kez ister. Anahtar değiştirildiğinde de Windows bir kez sorar.',
   'window.shadowDeclined': 'ArrowLoop yönetici hakları alamadı, bu yüzden ayar olduğu gibi kalıyor.',
+  'window.autostartUnavailable': 'Bu masaüstü, ArrowLoop\'un sistemle birlikte başlayıp başlamayacağını değiştirmesine izin vermiyor, bu yüzden ayar olduğu gibi kalıyor.',
 
   'tray.open': 'Aç',
   'tray.syncNow': 'Eşitlemeyi zorla',

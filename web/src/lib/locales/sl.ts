@@ -905,6 +905,7 @@ const sl: Translations = {
   'window.shadowAlways': 'Kopiraj odprte datoteke brez vprašanja',
   'window.shadowAlwaysHint': 'ArrowLoop datoteko, ki jo ima drug program odprto, kopira iz senčne kopije, za to pa potrebuje skrbniške pravice. Brez tega stikala jih Windows zahteva enkrat v vsakem zagonu, ki naleti na tako datoteko. Windows enkrat vpraša tudi ob spremembi stikala.',
   'window.shadowDeclined': 'ArrowLoop ni dobil skrbniških pravic, zato nastavitev ostane, kot je bila.',
+  'window.autostartUnavailable': 'To namizje ne dovoli, da ArrowLoop spremeni, ali se zažene skupaj s sistemom, zato nastavitev ostane, kot je bila.',
 
   'tray.open': 'Odpri',
   'tray.syncNow': 'Vsili sinhronizacijo',

@@ -905,6 +905,7 @@ const nl: Translations = {
   'window.shadowAlways': 'Geopende bestanden kopiëren zonder te vragen',
   'window.shadowAlwaysHint': 'ArrowLoop kopieert een bestand dat een ander programma open houdt uit een schaduwkopie, en daarvoor zijn beheerdersrechten nodig. Zonder deze schakelaar vraagt Windows er één keer om in elke run die zo\'n bestand tegenkomt. Windows vraagt ook één keer als je de schakelaar omzet.',
   'window.shadowDeclined': 'ArrowLoop kreeg geen beheerdersrechten, dus de instelling blijft zoals ze was.',
+  'window.autostartUnavailable': 'Deze desktop laat ArrowLoop niet wijzigen of het met het systeem start, dus de instelling blijft zoals ze was.',
 
   'tray.open': 'Openen',
   'tray.syncNow': 'Synchronisatie forceren',
