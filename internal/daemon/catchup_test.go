@@ -324,7 +324,7 @@ func TestAWatchedJobWhoseOnlyLocalSideIsOnAMissingDriveIsWatchedOnceItIsBack(t *
 	d.r.startWatcher(ctx, ctx, j, nil, time.Now())
 	d.plug(true)
 	d.r.rewatch(ctx, ctx, time.Now())
-	if !d.log.said("x: watching 1 folder(s) across 1 local side(s)") {
+	if !d.log.said("(1 root(s), 1 folder(s): ") {
 		t.Errorf("the drive was not watched once it came back: %q", d.log.lines)
 	}
 }
