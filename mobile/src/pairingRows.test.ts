@@ -12,7 +12,8 @@ const vpn = readFileSync(join(SRC, "vpnSection.tsx"), "utf8");
 const ui = readFileSync(join(SRC, "ui.tsx"), "utf8");
 const fields = readFileSync(join(SRC, "fields.tsx"), "utf8");
 const card = screen.slice(screen.indexOf("function GroupCard("), screen.indexOf("function Member("));
-const relayCard = screen.slice(screen.indexOf("function RelayCard("), screen.indexOf("const styles = StyleSheet.create("));
+const relayCard = screen.slice(screen.indexOf("function RelayCard("), screen.indexOf("function RelayWindow("));
+const relayWindow = screen.slice(screen.indexOf("function RelayWindow("), screen.indexOf("const styles = StyleSheet.create("));
 const rendered = row.slice(row.indexOf("return ("));
 
 test("every instance of the group is a connection row with the glyph of its kind on its tile, or the logo without one", () => {
@@ -49,10 +50,17 @@ test("each instance but this phone ends its row with Remove, after Refuse and Ap
   assert.ok(pending.indexOf("actions=") < pending.indexOf('"pairing.refuse"'));
 });
 
-test("each route has a badge of its own colour", () => {
-  const tones = ["lan", "yggdrasil", "relay"].map((route) => rules.match(new RegExp(`${route}: \\{ tone: "(\\w+)"`))?.[1]);
-  assert.ok(tones.every(Boolean), `tones ${tones.join(", ")}`);
-  assert.equal(new Set(tones).size, 3);
+test("Refuse and Approve stand quiet like Remove, neither filled", () => {
+  const pending = card.slice(card.indexOf("group.pending.map("), card.indexOf("group.behind.length"));
+  assert.doesNotMatch(pending, /tone=/);
+});
+
+test("a member's route badge takes the words and colours of the relay card's ways", () => {
+  const route = card.slice(card.indexOf("const routeBadge = "), card.indexOf("\n  };\n", card.indexOf("const routeBadge = ")));
+  assert.match(route, /relayViaBadges\(memberRoutes\(\[m\]\), words\)/);
+  assert.match(route, /tone=\{viaTone\(via\.tone\)\}/);
+  assert.match(rules, /export function viaTone\(tone: "ok" \| "active" \| "warn"\): Tone \{\s*return tone === "active" \? "accent" : tone;/);
+  assert.doesNotMatch(rules + screen, /ROUTE_BADGE/);
 });
 
 test("the route leaves the line under a member for a badge after its name", () => {
@@ -83,8 +91,13 @@ test("being in the list says paired, so no row says paired or approved", () => {
   assert.doesNotMatch(screen, /function Approved\(/);
 });
 
-test("the relay card shows its state at the top end of the card, level with the title", () => {
-  assert.match(relayCard, /<Section title=\{words\.title\} hue=\{6\} action=\{<Badge label=\{state\.word\} tone=\{state\.tone\} \/>\}>/);
+test("the relay card shows its state at the top end of the card, level with the title, with the members' ways before it", () => {
+  assert.match(relayCard, /<Section title=\{words\.title\} hue=\{6\} action=\{badges\}>/);
+  const badges = relayCard.slice(relayCard.indexOf("const badges = "), relayCard.indexOf("\n  );\n", relayCard.indexOf("const badges = ")));
+  const via = badges.indexOf("relayViaBadges(routes, words).map(");
+  assert.ok(via > 0 && via < badges.indexOf("<Badge label={state.word} tone={state.tone} />"), "the ways come before the state");
+  assert.match(badges, /<Badge key=\{via\.route\} label=\{via\.word\} tone=\{viaTone\(via\.tone\)\} \/>/);
+  assert.match(relayCard, /const routes = useMemo\(\(\) => memberRoutes\(group\.members\), \[group\.members\]\);/);
   assert.equal((relayCard.match(/state\.word/g) ?? []).length, 1);
   const section = ui.slice(ui.indexOf("export function Section("), ui.indexOf("export function ListTop("));
   assert.match(section, /\{action \? <View style=\{\[styles\.notchAction/);
@@ -97,6 +110,23 @@ test("the relay card says a missing or refused address under the address field",
   const field = /<Field\s+label=\{words\.address\}[^>]*\/>/.exec(relayCard)?.[0] ?? "";
   assert.match(field, /error=\{addressNote\}/);
   assert.match(relayCard, /!addressNote && relayPlaintext\(address\.value\)/, "a refused address is not also warned about");
+});
+
+test("the warning about an address without TLS is a notice its cross closes for that address alone", () => {
+  assert.match(screen, /import \{[^}]*\brelayPlaintextNoticeKey\b[^}]*\} from "@glimstone\/core\/relayCard"/);
+  assert.match(relayCard, /<Notice id=\{relayPlaintextNoticeKey\(address\.value\)\}>\{words\.plaintextWarning\}<\/Notice>/);
+});
+
+test("the relay card keeps how files travel, the encryption, what the relay sees and what to check in its Info & setup window", () => {
+  for (const part of ["relayRoutes(", "words.routesLead", "words.e2e", "relaySees(", "relayHidden(", "relayChecks(", "relaySetupSteps("]) {
+    assert.ok(!relayCard.includes(part), `${part} stays off the card`);
+    assert.ok(relayWindow.includes(part), `${part} is in the window`);
+  }
+  const order = ["words.routesLead", "relayWayTitle(", "relaySetupSteps(", "words.e2eTitle", "relaySees(", "relayHidden(", "relayChecks("].map((part) => relayWindow.indexOf(part));
+  assert.deepEqual([...order].sort((a, b) => a - b), order, "in the web window's order");
+  assert.match(relayWindow, /<Sheet open=\{open\} title=\{relayWindowTitle\(mode, words\)\}/);
+  const foot = relayCard.slice(relayCard.indexOf('labelKey="relay.checkAgain"'));
+  assert.ok(foot.indexOf('labelKey="relay.more"') > 0, "Check again, then Info & setup");
 });
 
 test("the proxy field names its hint in a bubble beside its label and takes the address field's height", () => {
