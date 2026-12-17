@@ -17,6 +17,8 @@ export function relayText(t: Translate, follows = ''): RelayCardText {
     okOwn: ok,
     projectSentence: t('relay.followedSentence', { name: follows }),
     projectLimits: t('relay.followedLimits'),
+    routeYggdrasil: text.routeYggdrasilInstance,
+    routeYggdrasilOwn: text.routeYggdrasilInstance,
   }
 }
 
@@ -46,6 +48,9 @@ function words(t: Translate): RelayCardText {
     instanceSentence: t('relay.instanceSentence'),
     usedToday: t('relay.usedToday'),
     usedTodayOpen: t('relay.usedTodayOpen'),
+    noLimitOwn: t('relay.noLimitOwn'),
+    noLimitLan: t('relay.noLimitLan'),
+    noLimitYggdrasil: t('relay.noLimitYggdrasil'),
     address: t('relay.address'),
     addressExample: t('relay.addressExample'),
     proxy: t('relay.proxy'),
@@ -70,9 +75,13 @@ function words(t: Translate): RelayCardText {
     moreProject: t('relay.moreProject'),
     moreOwn: t('relay.moreOwn'),
     moreInstance: t('relay.moreInstance'),
+    groupInfo: t('relay.groupInfo'),
+    groupSetup: t('relay.groupSetup'),
     routesLead: t('relay.routesLead'),
     routeLan: t('relay.routeLan'),
     routeYggdrasil: t('relay.routeYggdrasil'),
+    routeYggdrasilOwn: t('relay.routeYggdrasilOwn'),
+    routeYggdrasilInstance: t('relay.routeYggdrasilInstance'),
     routeRelay: t('relay.routeRelay'),
     viaLan: t('pairing.routeLan'),
     viaYggdrasil: t('pairing.routeYggdrasil'),

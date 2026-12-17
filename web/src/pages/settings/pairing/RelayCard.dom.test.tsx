@@ -135,19 +135,52 @@ describe('the relay card', () => {
     expect(text()).toContain('Your instance Cellar serves your group as its relay.')
     expect(text()).toContain(en['relay.followedLimits'])
     expect(text()).not.toContain(en['relay.projectLimits'])
-    expect(document.querySelector('[data-relay="count"]')).toBeNull()
+    expect(document.querySelector('[data-relay="count"]')!.textContent).toBe(en['relay.noLimitOwn'])
+    openWindow()
+    const routes = document.querySelector('[data-relay="routes"]')!.textContent
+    expect(routes).toContain(en['relay.routeYggdrasilInstance'])
+    expect(routes).not.toContain(en['relay.routeYggdrasil'])
   })
 
-  it('shows no count before the relay has said any', () => {
-    card({ mode: 'own', relayUrl: 'wss://relay.example.org' })
-    expect(document.querySelector('[data-relay="count"]')).toBeNull()
-  })
-
-  it('counts what a relay without a daily limit carried today, with no meter', () => {
+  it('says a self-hosted relay has no data limit, whatever it carried today', () => {
     card({ mode: 'own', relayUrl: 'wss://relay.example.org', usage: { used: 1_200_000_000, daily: 0 } })
     const count = document.querySelector('[data-relay="count"]')!
-    expect(count.textContent).toBe('Transferred today: 1.2 GB')
+    expect(count.textContent).toBe(en['relay.noLimitOwn'])
     expect(count.querySelector('[role="meter"], [role="progressbar"]')).toBeNull()
+  })
+
+  it("says there is no data limit while every reached member goes around ParleyPort's relay", () => {
+    const usage = { used: 340_000_000, daily: 2_000_000_000 }
+    const member = { id: 'a', name: 'Tower', deployment: 'container', approved: true, reached: true } as const
+    card({ usage }, { members: [{ ...member, route: 'lan' }] })
+    expect(document.querySelector('[data-relay="count"]')!.textContent).toBe(en['relay.noLimitLan'])
+    cleanup()
+    card({ usage }, { members: [{ ...member, route: 'lan' }, { ...member, id: 'b', route: 'yggdrasil' }] })
+    expect(document.querySelector('[data-relay="count"]')!.textContent).toBe(en['relay.noLimitYggdrasil'])
+    cleanup()
+    card({ usage }, { members: [{ ...member, route: 'relay' }] })
+    expect(document.querySelector('[data-relay="count"] .glim-num')!.textContent).toBe('Transferred today: 340 MB of 2 GB')
+  })
+
+  it('tells the Yggdrasil step for the picked way, with the limit only on ParleyPort', () => {
+    card()
+    openWindow()
+    expect(document.querySelector('[data-relay="routes"]')!.textContent).toContain(en['relay.routeYggdrasil'])
+    cleanup()
+    card({ mode: 'own', relayUrl: 'wss://relay.example.org' })
+    openWindow()
+    const own = document.querySelector('[data-relay="routes"]')!.textContent
+    expect(own).toContain(en['relay.routeYggdrasilOwn'])
+    expect(own).not.toContain(en['relay.routeYggdrasil'])
+  })
+
+  it('shows Info beside Setup in the window, the way headed by the app logo on this instance', () => {
+    card({ serve: true, serveUrl: 'https://nas.example.org' })
+    openWindow()
+    const groups = [...document.querySelectorAll('[data-relay-group]')]
+    expect(groups.map((g) => g.querySelector('h3')!.textContent)).toEqual([en['relay.groupInfo'], en['relay.groupSetup']])
+    expect(groups[0].querySelector('[data-relay="way"] img')!.getAttribute('src')).toMatch(/^data:image\/svg\+xml,/)
+    expect(groups[1].querySelector('[data-relay="setup"]')).not.toBeNull()
   })
 
   it('asks for the address of a self-hosted ParleyPort and offers its Docker command in the window', () => {
@@ -254,7 +287,7 @@ describe('the relay card', () => {
         ],
       },
     )
-    const top = [...document.querySelectorAll('[data-relay="via"], [data-relay="state"]')]
+    const top = [...document.querySelectorAll('[data-relay="picture"] [data-relay="via"], [data-relay="picture"] [data-relay="state"]')]
     expect(top.map((b) => b.getAttribute('data-relay'))).toEqual(['via', 'via', 'state'])
     expect(top.slice(0, 2).map((b) => b.textContent)).toEqual([en['pairing.routeLan'], en['pairing.routeYggdrasil']])
   })
