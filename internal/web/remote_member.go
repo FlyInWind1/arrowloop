@@ -28,9 +28,9 @@ const (
 	// remoteFarAway is where every request of a window comes from here, an
 	// address nothing takes for its own machine or network.
 	remoteFarAway = "192.0.2.1:0"
-	// maxRemoteBody is what a route may write for a window before packing,
-	// which text needs far less of.
-	maxRemoteBody = 16 << 20
+	// maxRemoteBody is what a route may write for a window once packed: no
+	// more than one answer carries.
+	maxRemoteBody = maxRemoteAnswer
 	// packFrom is the size from which text is packed before it travels.
 	packFrom = 1 << 10
 
@@ -174,10 +174,10 @@ func (s *Server) groupRemoteCall(w http.ResponseWriter, r *http.Request) {
 	if req.Method == http.MethodGet && strings.Contains(req.Header.Get("Accept"), "text/html") && !strings.HasPrefix(req.URL.Path, "/api/") {
 		s.logf("pairing: %s opened this interface", s.callerName(r))
 	}
-	rec := &remoteRecorder{header: http.Header{}}
+	rec := &remoteRecorder{header: http.Header{}, gzip: strings.Contains(ask.Header.Get("Accept-Encoding"), "gzip")}
 	s.remoteUI().ServeHTTP(rec, req)
-	header, out := packRemote(ask.Header, onlyHeaders(rec.header, remoteHeadersOut), rec.code(), rec.body.Bytes())
-	framed, err := remoteFrame(remoteAnswer{Status: rec.code(), Header: header}, out)
+	out := rec.done()
+	framed, err := remoteFrame(remoteAnswer{Status: rec.code(), Header: onlyHeaders(rec.header, remoteHeadersOut)}, out)
 	if rec.over || err != nil || len(framed) > maxRemoteAnswer {
 		writeJSON(w, http.StatusRequestEntityTooLarge, map[string]string{"code": "answerTooLarge", "error": "the answer is larger than one call to another instance may carry"})
 		return
@@ -228,23 +228,6 @@ func remotePrefixOK(p string) bool {
 	return p != "/" && prefixPattern.MatchString(p) && strings.HasSuffix(p, "/") && path.Clean(p)+"/" == p
 }
 
-// packRemote compresses text the route left as it was, when the browser takes
-// gzip, so that less of it crosses the relay.
-func packRemote(asked, header http.Header, status int, body []byte) (http.Header, []byte) {
-	if status != http.StatusOK || len(body) < packFrom || header.Get("Content-Encoding") != "" ||
-		!strings.Contains(asked.Get("Accept-Encoding"), "gzip") || !compressible(header.Get("Content-Type")) {
-		return header, body
-	}
-	var b bytes.Buffer
-	z := gzip.NewWriter(&b)
-	if _, err := z.Write(body); err != nil || z.Close() != nil {
-		return header, body
-	}
-	header.Set("Content-Encoding", "gzip")
-	header.Add("Vary", "Accept-Encoding")
-	return header, b.Bytes()
-}
-
 func compressible(contentType string) bool {
 	t, _, err := mime.ParseMediaType(contentType)
 	if err != nil {
@@ -255,12 +238,18 @@ func compressible(contentType string) bool {
 }
 
 // remoteRecorder keeps what a route writes for a window, up to maxRemoteBody.
+// Text the route left as it was is packed as it comes, when the browser takes
+// gzip, so that less of it crosses the relay and the cap holds what travels.
 type remoteRecorder struct {
 	header http.Header
 	status int
+	gzip   bool
 	body   bytes.Buffer
+	pack   *gzip.Writer
 	over   bool
 }
+
+var errRemoteTooLarge = errors.New("the answer is too large for a window")
 
 func (r *remoteRecorder) Header() http.Header { return r.header }
 
@@ -272,11 +261,47 @@ func (r *remoteRecorder) WriteHeader(status int) {
 
 func (r *remoteRecorder) Write(b []byte) (int, error) {
 	r.WriteHeader(http.StatusOK)
-	if r.body.Len()+len(b) > maxRemoteBody {
-		r.over = true
-		return 0, errors.New("the answer is too large for a window")
+	if r.over {
+		return 0, errRemoteTooLarge
 	}
-	return r.body.Write(b)
+	if r.pack == nil && r.body.Len()+len(b) >= packFrom && r.packs() {
+		raw := bytes.Clone(r.body.Bytes())
+		r.body.Reset()
+		r.pack = gzip.NewWriter(&r.body)
+		r.header.Set("Content-Encoding", "gzip")
+		r.header.Add("Vary", "Accept-Encoding")
+		if _, err := r.pack.Write(raw); err != nil {
+			return 0, err
+		}
+	}
+	if r.pack == nil {
+		if r.body.Len()+len(b) > maxRemoteBody {
+			r.over = true
+			return 0, errRemoteTooLarge
+		}
+		return r.body.Write(b)
+	}
+	if _, err := r.pack.Write(b); err != nil {
+		return 0, err
+	}
+	if r.body.Len() > maxRemoteBody {
+		r.over = true
+		return 0, errRemoteTooLarge
+	}
+	return len(b), nil
+}
+
+// packs reports whether what the route writes is text to pack.
+func (r *remoteRecorder) packs() bool {
+	return r.gzip && r.status == http.StatusOK && r.header.Get("Content-Encoding") == "" && compressible(r.header.Get("Content-Type"))
+}
+
+// done ends the packing and returns the body as it travels.
+func (r *remoteRecorder) done() []byte {
+	if r.pack != nil && r.pack.Close() != nil || r.body.Len() > maxRemoteBody {
+		r.over = true
+	}
+	return r.body.Bytes()
 }
 
 func (r *remoteRecorder) Flush() {}

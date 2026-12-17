@@ -1,8 +1,12 @@
 package web
 
 import (
+	"bytes"
+	"compress/gzip"
 	"context"
+	"crypto/rand"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -302,5 +306,58 @@ func TestAWindowSeesNoPhraseOnAnInstanceWithoutAPassword(t *testing.T) {
 		if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), closedFromInstance) {
 			t.Errorf("%s in a window = %d %s, want a closed door", route, rec.Code, rec.Body)
 		}
+	}
+}
+
+// record writes body for a window in chunks, as a route does, under
+// contentType.
+func record(gzipped bool, contentType string, body []byte) *remoteRecorder {
+	rec := &remoteRecorder{header: http.Header{"Content-Type": {contentType}}, gzip: gzipped}
+	for len(body) > 0 {
+		n := min(len(body), 32<<10)
+		if _, err := rec.Write(body[:n]); err != nil {
+			break
+		}
+		body = body[n:]
+	}
+	return rec
+}
+
+func TestTextLargerThanAnAnswerTravelsPacked(t *testing.T) {
+	script := bytes.Repeat([]byte("console.log('arrowloop')\n"), 2*maxRemoteAnswer/25)
+	rec := record(true, "text/javascript", script)
+	out := rec.done()
+	if rec.over || len(out) > maxRemoteAnswer || rec.header.Get("Content-Encoding") != "gzip" {
+		t.Fatalf("%d bytes of text came out as %d bytes, over %v, encoded %q", len(script), len(out), rec.over, rec.header.Get("Content-Encoding"))
+	}
+	z, err := gzip.NewReader(bytes.NewReader(out))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := io.ReadAll(z); err != nil || !bytes.Equal(got, script) {
+		t.Errorf("the packed text reads back as %d bytes, %v", len(got), err)
+	}
+}
+
+func TestAnAnswerLargerThanOneCallCarriesIsNotKept(t *testing.T) {
+	noise := make([]byte, maxRemoteAnswer+1)
+	if _, err := rand.Read(noise); err != nil {
+		t.Fatal(err)
+	}
+	for name, rec := range map[string]*remoteRecorder{
+		"a file":                         record(true, "application/octet-stream", noise),
+		"text to a browser without gzip": record(false, "text/plain", bytes.Repeat([]byte("a"), maxRemoteAnswer+1)),
+		"text that does not pack":        record(true, "text/plain", noise),
+	} {
+		if rec.done(); !rec.over || rec.body.Len() > maxRemoteAnswer+64<<10 {
+			t.Errorf("%s: over %v with %d bytes kept", name, rec.over, rec.body.Len())
+		}
+	}
+}
+
+func TestShortTextTravelsAsItIs(t *testing.T) {
+	rec := record(true, "application/json", []byte(`{"jobs":[]}`))
+	if out := rec.done(); string(out) != `{"jobs":[]}` || rec.header.Get("Content-Encoding") != "" {
+		t.Errorf("short text came out as %q, encoded %q", out, rec.header.Get("Content-Encoding"))
 	}
 }
