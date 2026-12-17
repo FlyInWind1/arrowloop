@@ -1,4 +1,4 @@
-import type { RelayCardText, RelayUsage } from '@glimstone/core/relayCard'
+import type { RelayCardText, RelayRoute, RelayUsage } from '@glimstone/core/relayCard'
 
 import type { Translate } from './i18n.data.ts'
 
@@ -18,6 +18,11 @@ export function relayText(t: Translate, follows = ''): RelayCardText {
     projectSentence: t('relay.followedSentence', { name: follows }),
     projectLimits: t('relay.followedLimits'),
   }
+}
+
+/** The ways the files of the approved members take, each once, for the badges at the relay card's top. */
+export function memberRoutes(members: readonly { approved: boolean; route?: RelayRoute }[]): RelayRoute[] {
+  return [...new Set(members.flatMap((m) => (m.approved && m.route ? [m.route] : [])))]
 }
 
 /** Today's count, which belongs to ParleyPort and not to the relay an instance follows. */
@@ -69,6 +74,9 @@ function words(t: Translate): RelayCardText {
     routeLan: t('relay.routeLan'),
     routeYggdrasil: t('relay.routeYggdrasil'),
     routeRelay: t('relay.routeRelay'),
+    viaLan: t('pairing.routeLan'),
+    viaYggdrasil: t('pairing.routeYggdrasil'),
+    viaRelay: t('pairing.routeRelay'),
     setupTitle: t('relay.setupTitle'),
     setupProject: t('relay.setupProject'),
     setupOwnInstall: t('relay.setupOwnInstall'),

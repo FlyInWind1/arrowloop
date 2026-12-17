@@ -1,5 +1,23 @@
 import { instanceKindOf, kindGlyphSvg } from "@glimstone/core/kindGlyph";
-import { relayAddressError, relayChecks, relayHidden, relayPlaintext, relaySaid, relaySees, relayState, relayUsageLine, relayWayLines } from "@glimstone/core/relayCard";
+import {
+  RELAY_RUN_COMMAND,
+  relayAddressError,
+  relayChecks,
+  relayHidden,
+  relayPlaintext,
+  relayPlaintextNoticeKey,
+  relayRoutes,
+  relaySaid,
+  relaySees,
+  relaySetupSteps,
+  relayState,
+  relayUsageLine,
+  relayViaBadges,
+  relayWayLines,
+  relayWayTitle,
+  relayWindowTitle,
+  type RelayCardText,
+} from "@glimstone/core/relayCard";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Alert, Image, StyleSheet, Text, View } from "react-native";
@@ -15,11 +33,12 @@ import { fortressText } from "../glimstone/fortressTexts";
 import { joinRefusalText } from "../glimstone/joinRefusal";
 import { Glyph } from "../glyphs";
 import { useT, type TranslationKey } from "../i18n";
+import { Notice } from "../notice";
 import type { MoreStack, Nav } from "../nav";
 import { useEngineStream } from "../useEngine";
-import { kindName, memberNote, pairStage, refusalText, ROUTE_BADGE, seenAt, type PairStage } from "../pairing";
+import { kindName, memberNote, pairStage, refusalText, seenAt, viaTone, type PairStage } from "../pairing";
 import { checkPhrase, PHRASE_WORDS } from "../phraseWords";
-import { relayText, relayUsageShown } from "../../../web/src/lib/relayText";
+import { memberRoutes, relayText, relayUsageShown } from "../../../web/src/lib/relayText";
 import {
   fortressApps,
   fortressPermissions,
@@ -30,7 +49,7 @@ import {
   type FortressInfo,
 } from "../../../web/src/lib/fortress";
 import { contrastOn, softOn, space, text, TOUCH } from "../theme";
-import { AxisLabel, Badge, Body, Button, Caption, Choice, Empty, InfoBubble, Page, Press, Section, SubCard, Toggle, useTheme, type Tone } from "../ui";
+import { AxisLabel, Badge, Body, Button, Caption, Choice, Empty, InfoBubble, Mono, Page, Press, Section, Sheet, SubCard, Toggle, useTheme, type Tone } from "../ui";
 
 /** How long typing has to pause before a name or an address is saved. */
 const SETTLE_MS = 800;
@@ -114,7 +133,6 @@ export function Pairing() {
             <RelayCard
               group={group}
               relay={relay}
-              stage={stage}
               onRelay={(r) => {
                 setRelay(r);
                 load();
@@ -893,6 +911,8 @@ function GroupCard({ group, stage, onRefresh }: { group: ConnectInfo; stage: Pai
   const { p, corners, accentContrast } = useTheme();
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
+  // The relay card's words, so a row names a route as the card does.
+  const words = useMemo(() => relayText(t), [t]);
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -943,8 +963,8 @@ function GroupCard({ group, stage, onRefresh }: { group: ConnectInfo; stage: Pai
     return kind ? <SvgXml xml={kindGlyphSvg(kind, MARK_SIZE)} width={MARK_SIZE} height={MARK_SIZE} color={accentContrast} /> : logo;
   };
   const routeBadge = (m: GroupMember) => {
-    const route = m.approved && m.route ? ROUTE_BADGE[m.route] : null;
-    return route ? <Badge label={t(route.key)} tone={route.tone} inRow /> : null;
+    const [via] = relayViaBadges(memberRoutes([m]), words);
+    return via ? <Badge label={via.word} tone={viaTone(via.tone)} inRow /> : null;
   };
   // Being in the list already says an instance is paired, so the line under its
   // name holds its kind and only what is amiss.
@@ -991,7 +1011,6 @@ function GroupCard({ group, stage, onRefresh }: { group: ConnectInfo; stage: Pai
                     label={t("pairing.approve")}
                     labelKey="pairing.approve"
                     glyph="IconConfirm"
-                    tone="accent"
                     glyphOnly
                     inWell
                     wide={false}
@@ -1187,24 +1206,23 @@ const MODES: RelayMode[] = ["project", "own"];
 function RelayCard({
   group,
   relay,
-  stage,
   onRelay,
   onRefresh,
 }: {
   group: ConnectInfo;
   relay: RelayConfig;
-  stage: PairStage;
   onRelay: (r: RelayConfig) => void;
   onRefresh: () => void;
 }) {
   const { t, lang } = useT();
-  const { p, corners } = useTheme();
   const [mode, setMode] = useState<RelayMode>(relay.mode);
   const [refusal, setRefusal] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
   const save = (change: RelayChange) => api.saveRelay(change).then(onRelay);
   const address = useTyped(relay.relayUrl, (relayUrl) => save({ relayUrl }));
   const proxy = useTyped(relay.relayProxy ?? "", (relayProxy) => save({ relayProxy }));
   const words = useMemo(() => relayText(t, relay.follows), [t, relay.follows]);
+  const routes = useMemo(() => memberRoutes(group.members), [group.members]);
   const usage = relayUsageShown(relay);
 
   // The screen reads the relay again whenever the group changes, which must not undo what is picked.
@@ -1224,12 +1242,17 @@ function RelayCard({
   const state = relayState({ form: mode, connected: relay.connected, grouped: group.active, address: address.value }, words);
   const said = relaySaid(mode, state.status, address.value, words);
   const addressNote = relayAddressError(address.value, address.error, words);
-  const list = (items: string[]) => items.map((item) => `• ${item}`).join("\n");
-  const sees = () =>
-    Alert.alert(words.seesTitle, `${words.seesLead}\n${list(relaySees(words))}\n\n${words.notSeesTitle}\n${list(relayHidden(words))}`);
+  const badges = (
+    <View style={[styles.line, styles.end]}>
+      {relayViaBadges(routes, words).map((via) => (
+        <Badge key={via.route} label={via.word} tone={viaTone(via.tone)} />
+      ))}
+      <Badge label={state.word} tone={state.tone} />
+    </View>
+  );
 
   return (
-    <Section title={words.title} hue={6} action={<Badge label={state.word} tone={state.tone} />}>
+    <Section title={words.title} hue={6} action={badges}>
       <Choice<RelayMode>
         hue={0}
         options={MODES.map((m) => ({
@@ -1249,9 +1272,7 @@ function RelayCard({
         <Field label={words.address} value={address.value} onChange={address.type} placeholder={words.addressExample} error={addressNote} />
       ) : null}
       {mode === "own" && !addressNote && relayPlaintext(address.value) ? (
-        <View accessibilityRole="alert" style={[styles.note, { backgroundColor: softOn(p.warnInk), ...corners.control }]}>
-          <Text style={[styles.noteText, { color: p.text }]}>{words.plaintextWarning}</Text>
-        </View>
+        <Notice id={relayPlaintextNoticeKey(address.value)}>{words.plaintextWarning}</Notice>
       ) : null}
       {mode === "own" ? (
         <Field
@@ -1263,23 +1284,77 @@ function RelayCard({
           error={proxy.error}
         />
       ) : null}
-      <Body>{words.e2e}</Body>
-      {stage !== "unpaired" && !relay.connected ? (
-        <SubCard title={words.checkTitle}>
-          <Body>{words.checkLead}</Body>
-          {relayChecks(mode, words).map((item) => (
-            <Body key={item}>{`• ${item}`}</Body>
-          ))}
-          <View style={[styles.actions, styles.end]}>
-            <Button label={words.checkAgain} labelKey="relay.checkAgain" glyph="IconRetry" onPress={onRefresh} />
-          </View>
-        </SubCard>
-      ) : null}
       {refusal ? <Refusal text={refusal} /> : null}
       <View style={[styles.actions, styles.end]}>
-        <Button label={words.seesTitle} labelKey="relay.seesTitle" glyph="IconEye" onPress={sees} />
+        <Button label={words.checkAgain} labelKey="relay.checkAgain" glyph="IconRetry" onPress={onRefresh} />
+        <Button label={words.more} labelKey="relay.more" glyph="IconInfo" onPress={() => setOpen(true)} />
       </View>
+      <RelayWindow open={open} mode={mode} words={words} onClose={() => setOpen(false)} />
     </Section>
+  );
+}
+
+/**
+ * What the relay card leaves to Info & setup, in the web window's order: how
+ * a file travels, the way picked, how to set it up, the encryption, what the
+ * relay sees and does not see, and what to check.
+ */
+function RelayWindow({ open, mode, words, onClose }: { open: boolean; mode: RelayMode; words: RelayCardText; onClose: () => void }) {
+  const { p, corners } = useTheme();
+  const [copied, setCopied] = useState(false);
+  const list = (items: string[]) => items.map((item) => <Body key={item}>{`• ${item}`}</Body>);
+  const copy = () =>
+    void engine.copy(RELAY_RUN_COMMAND).then(
+      () => setCopied(true),
+      () => {},
+    );
+
+  return (
+    <Sheet open={open} title={relayWindowTitle(mode, words)} onClose={onClose}>
+      <Body>{words.routesLead}</Body>
+      {relayRoutes(words).map((route, i) => (
+        <Body key={route}>{`${i + 1}. ${route}`}</Body>
+      ))}
+      <SubCard title={relayWayTitle(mode, words)}>
+        {relayWayLines(mode, words).map((line) => (
+          <Body key={line}>{line}</Body>
+        ))}
+      </SubCard>
+      <SubCard title={words.setupTitle}>
+        {relaySetupSteps(mode, words).map((step, i) => (
+          <View key={step.text} style={styles.box}>
+            <Body>{`${i + 1}. ${step.text}`}</Body>
+            {step.command ? (
+              <View style={styles.line}>
+                <View style={styles.grow}>
+                  <Mono>{RELAY_RUN_COMMAND}</Mono>
+                </View>
+                <Button
+                  label={copied ? words.copied : words.copy}
+                  labelKey={copied ? "common.copied" : "common.copy"}
+                  glyph={copied ? "IconCheck" : "IconCopy"}
+                  wide={false}
+                  onPress={copy}
+                />
+              </View>
+            ) : null}
+          </View>
+        ))}
+      </SubCard>
+      <View style={[styles.note, styles.box, { backgroundColor: softOn(p.okInk), ...corners.control }]}>
+        <Text style={[styles.strong, { color: p.text }]}>{words.e2eTitle}</Text>
+        <Text style={[styles.noteText, { color: p.text }]}>{words.e2e}</Text>
+      </View>
+      <SubCard title={words.seesTitle}>
+        <Body>{words.seesLead}</Body>
+        {list(relaySees(words))}
+      </SubCard>
+      <SubCard title={words.notSeesTitle}>{list(relayHidden(words))}</SubCard>
+      <SubCard title={words.checkTitle}>
+        <Body>{words.checkLead}</Body>
+        {list(relayChecks(mode, words))}
+      </SubCard>
+    </Sheet>
   );
 }
 
@@ -1298,6 +1373,7 @@ const styles = StyleSheet.create({
   nextMark: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   dimmed: { opacity: 0.45 },
   note: { paddingHorizontal: space.md, paddingVertical: space.sm + 2 },
+  box: { gap: space.xs },
   noteText: { fontSize: text.subline, lineHeight: 18 },
   member: { gap: space.xs, paddingTop: space.sm, borderTopWidth: StyleSheet.hairlineWidth },
   who: { flexDirection: "row", alignItems: "center", gap: space.md },

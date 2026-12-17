@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // The relay card offers three ways in one picker, says how the chosen one is
 // doing under its picture and keeps the rest in its window.
+import { componentText } from '@glimstone/core'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -241,9 +242,48 @@ describe('the relay card', () => {
     expect(saveRelay).toHaveBeenCalledWith({ mode: 'own', serve: false })
   })
 
+  it('names each way the reached members take once, before the state', () => {
+    card(
+      {},
+      {
+        members: [
+          { id: 'a', name: 'Tower', deployment: 'container', approved: true, reached: true, route: 'yggdrasil' },
+          { id: 'b', name: 'Desk', deployment: 'desktop', approved: true, reached: true, route: 'lan' },
+          { id: 'c', name: 'Attic', deployment: 'server', approved: true, reached: true, route: 'lan' },
+          { id: 'd', name: 'Pocket', deployment: 'phone', approved: false, reached: true, route: 'relay' },
+        ],
+      },
+    )
+    const top = [...document.querySelectorAll('[data-relay="via"], [data-relay="state"]')]
+    expect(top.map((b) => b.getAttribute('data-relay'))).toEqual(['via', 'via', 'state'])
+    expect(top.slice(0, 2).map((b) => b.textContent)).toEqual([en['pairing.routeLan'], en['pairing.routeYggdrasil']])
+  })
+
+  it('names no way while no member is reached', () => {
+    card({}, { members: [{ id: 'd', name: 'Pocket', deployment: 'phone', approved: false, reached: false }] })
+    expect(document.querySelector('[data-relay="via"]')).toBeNull()
+    expect(state()).toBe(en['relay.connected'])
+  })
+
   it('warns that an address without TLS carries the relay key in the clear', () => {
     card({ mode: 'own', relayUrl: 'http://192.168.1.20:8420/relay/connect' })
     expect(text()).toContain(en['relay.plaintextWarning'])
+  })
+
+  it('lets the warning about an address without TLS be closed for that address only', () => {
+    try {
+      card({ mode: 'own', relayUrl: 'http://192.168.1.20:8420/relay/connect' })
+      fireEvent.click(screen.getByRole('button', { name: componentText('en').notice.dismiss }))
+      expect(text()).not.toContain(en['relay.plaintextWarning'])
+      cleanup()
+      card({ mode: 'own', relayUrl: 'http://192.168.1.20:8420/relay/connect' })
+      expect(text()).not.toContain(en['relay.plaintextWarning'])
+      cleanup()
+      card({ mode: 'own', relayUrl: 'ws://192.168.1.30:8420/relay/connect' })
+      expect(text()).toContain(en['relay.plaintextWarning'])
+    } finally {
+      localStorage.clear()
+    }
   })
 
   it('lists what to check while the others cannot reach a serving instance', () => {
@@ -295,7 +335,7 @@ describe('the relay card', () => {
     expect(saveRelay).toHaveBeenLastCalledWith({ relayUrl: 'wss://relay.example.net:8443' })
   })
 
-  it('speaks the words the rest of ArrowLoop uses for the relay', async () => {
+  it('speaks the words the rest of ArrowLoop uses for the relay, down to the cross of its warning', async () => {
     localStorage.setItem('arrowloop.lang', 'pl')
     try {
       render(
@@ -305,6 +345,19 @@ describe('the relay card', () => {
       )
       expect(await screen.findByRole('radio', { name: pl['relay.own'] })).toBeTruthy()
       expect(screen.getByRole('radiogroup', { name: pl['relay.title'] })).toBeTruthy()
+      cleanup()
+      render(
+        <I18nProvider>
+          <RelayCard
+            group={group}
+            relay={{ ...relay, mode: 'own', relayUrl: 'http://192.168.1.20:8420/relay/connect' }}
+            hueIndex={6}
+            onRelay={() => {}}
+            onRefresh={() => Promise.resolve()}
+          />
+        </I18nProvider>,
+      )
+      expect(await screen.findByRole('button', { name: componentText('pl').notice.dismiss })).toBeTruthy()
     } finally {
       localStorage.clear()
     }

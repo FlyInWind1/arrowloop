@@ -45,10 +45,12 @@ vi.mock('../../lib/api', async (original) => ({
   },
 }))
 
+import { RELAY_ROUTES, relayViaBadges } from '@glimstone/core'
 import { SignInReauthWindow } from '@glimstone/react/SignInReauthWindow'
 
 import { ApiError } from '../../lib/api'
 import { de, en, useT } from '../../lib/i18n'
+import { relayText } from '../../lib/relayText'
 import { reauthClient } from '../../lib/signIn'
 import { reauthText } from '../../lib/signInWords'
 import { PairingPage } from './PairingPage'
@@ -244,7 +246,7 @@ describe('the Pairing tile', () => {
     fireEvent.click(within(row).getByRole('button', { name: 'Approve' }))
     await waitFor(() => expect(approveMember).toHaveBeenCalledWith('b'.repeat(40)))
   })
-  it('puts after each other instance name a badge of its own colour for its route and nothing else', async () => {
+  it('puts after each other instance name its route in the words and colours of the relay card, and nothing else', async () => {
     connect.mockResolvedValue({
       ...outside,
       active: true,
@@ -263,11 +265,25 @@ describe('the Pairing tile', () => {
       expect(head.firstElementChild!.textContent).toBe(name)
       return headBadges(instanceRow(name))
     })
-    expect(heads).toEqual([[en['pairing.routeLan']], [en['pairing.routeYggdrasil']], [en['pairing.routeRelay']]])
-    const tones = ['routeLan', 'routeYggdrasil', 'routeRelay'].map(
-      (key) => [...screen.getByText(en[`pairing.${key}` as 'pairing.routeLan']).classList].find((c) => /^glim-badge--(?!medium)/.test(c)),
-    )
-    expect(new Set(tones).size).toBe(3)
+    const card = relayViaBadges(RELAY_ROUTES, relayText((key) => en[key]))
+    expect(heads).toEqual(card.map((via) => [via.word]))
+    const tones = ['Tower', 'Cabin', 'Pocket'].map((name) => instanceRow(name).querySelector('.glim-connection-head [data-glim="Badge"]')!.classList)
+    expect(tones.map((classes, i) => classes.contains(`glim-badge--${card[i].tone}`))).toEqual([true, true, true])
+  })
+  it('names on the relay card each way the paired instances take', async () => {
+    connect.mockResolvedValue({
+      ...outside,
+      active: true,
+      joinedAgo: 30,
+      members: [
+        { id: 'd'.repeat(40), name: 'Tower', deployment: 'container', approved: true, reached: true, route: 'relay' },
+        { id: 'e'.repeat(40), name: 'Cabin', deployment: 'desktop', approved: true, reached: true, route: 'relay' },
+      ],
+      pending: [],
+    })
+    render(<PairingPage />)
+    await screen.findByText('Tower')
+    expect([...document.querySelectorAll('[data-relay="via"]')].map((b) => b.textContent)).toEqual([en['pairing.routeRelay']])
   })
   it('names the route as the way the files go via', () => {
     expect([en['pairing.routeYggdrasil'], en['pairing.routeRelay']]).toEqual(['Direct via Yggdrasil', 'Via the relay'])

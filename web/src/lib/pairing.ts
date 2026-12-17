@@ -1,8 +1,7 @@
 // Where an instance stands in its group and how a refusal reads, kept apart
 // from the cards so the rules can be tested without drawing them.
 
-import { ApiError, type ConnectInfo, type Deployment, type GroupMember, type MemberRoute } from './api'
-import type { BadgeTone } from './badge'
+import { ApiError, type ConnectInfo, type Deployment, type GroupMember } from './api'
 import type { Translate, TranslationKey } from './i18n.data'
 import { since } from './since'
 
@@ -41,17 +40,6 @@ export const KIND: Record<Deployment, TranslationKey> = {
 /** The kind an instance announced, in the reader's words, or nothing for one it did not. */
 export function kindName(t: Translate, deployment: string): string {
   return deployment in KIND ? t(KIND[deployment as Deployment]) : ''
-}
-
-/**
- * The badge for the way a member's files take. Each way has a colour of its
- * own: green for the shortest, the accent for the overlay network and amber
- * for the relay, which still works but is the slowest and passes a third machine.
- */
-export const ROUTE_BADGE: Record<MemberRoute, { tone: BadgeTone; key: TranslationKey }> = {
-  lan: { tone: 'ok', key: 'pairing.routeLan' },
-  yggdrasil: { tone: 'active', key: 'pairing.routeYggdrasil' },
-  relay: { tone: 'warn', key: 'pairing.routeRelay' },
 }
 
 /** The line under a member that the relay lists but that has not called yet. */

@@ -9,16 +9,10 @@ import type { Tone } from "./ui";
 /** How long a new member may take to show up before the card suggests why nobody has. */
 export const ALONE_AFTER_S = 60;
 
-/**
- * The badge for the way a member's files take, in the web's colours: green for
- * the shortest, the accent for the overlay network and amber for the relay,
- * which still works but is the slowest and passes a third machine.
- */
-export const ROUTE_BADGE: Record<NonNullable<GroupMember["route"]>, { tone: Tone; key: TranslationKey }> = {
-  lan: { tone: "ok", key: "pairing.routeLan" },
-  yggdrasil: { tone: "accent", key: "pairing.routeYggdrasil" },
-  relay: { tone: "warn", key: "pairing.routeRelay" },
-};
+/** The phone's tone for a way badge of the relay card, whose active is the phone's accent. */
+export function viaTone(tone: "ok" | "active" | "warn"): Tone {
+  return tone === "active" ? "accent" : tone;
+}
 
 /** The line under a member that the relay lists but that has not called yet. */
 export function memberNote(t: T, m: GroupMember): string | undefined {

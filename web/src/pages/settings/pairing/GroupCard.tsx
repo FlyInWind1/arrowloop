@@ -1,7 +1,7 @@
 import type { ConnectionAction } from '@glimstone/react/ConnectionRow'
-import { instanceKindOf } from '@glimstone/core'
+import { instanceKindOf, relayViaBadges } from '@glimstone/core'
 import { Notice } from '@glimstone/react/Notice'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 
 import { ConfirmWindow } from '../../../components/ConfirmWindow'
 import { IconClose, IconConfirm, IconKeyRevoke } from '../../../components/glyphs'
@@ -10,7 +10,8 @@ import { Badge, type BadgeTone } from '../../../lib/glimstone/Badge'
 import { Card } from '../../../lib/glimstone/Card'
 import { SubCard } from '../../../lib/glimstone/SubCard'
 import { useT, type TranslationKey } from '../../../lib/i18n'
-import { kindName, memberNote, refusalText, ROUTE_BADGE, seenAgo, type PairStage } from '../../../lib/pairing'
+import { kindName, memberNote, refusalText, seenAgo, type PairStage } from '../../../lib/pairing'
+import { memberRoutes, relayText } from '../../../lib/relayText'
 import { useToast } from '../../../lib/toast'
 import { Instance, Rows, WaitRow } from './parts'
 
@@ -39,6 +40,8 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh }: {
   const push = useToast()
   const [busy, setBusy] = useState(false)
   const [asked, setAsked] = useState<{ kind: 'refuse' | 'remove'; id: string; name: string } | null>(null)
+  // The relay card's words, so a bar names a route as the card does.
+  const words = useMemo(() => relayText(t), [t])
 
   async function run(action: () => Promise<void>) {
     setBusy(true)
@@ -63,8 +66,8 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh }: {
   })
   const kind = (deployment: string | undefined) => ({ kind: kindName(t, deployment ?? ''), glyph: instanceKindOf(deployment ?? '') })
   const routeBadge = (m: GroupMember) => {
-    const route = m.approved && m.route ? ROUTE_BADGE[m.route] : null
-    return route ? <Badge tone={route.tone}>{t(route.key)}</Badge> : undefined
+    const [via] = relayViaBadges(memberRoutes([m]), words)
+    return via && <Badge tone={via.tone}>{via.word}</Badge>
   }
   const badge = stage !== 'unpaired' && stage !== 'paired' ? STAGE_BADGE[stage] : null
 

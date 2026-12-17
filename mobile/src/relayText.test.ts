@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { relayAddressError, relaySaid, relayState, relayUsageLine, relayWayLines } from "@glimstone/core/relayCard";
+import { relayAddressError, relaySaid, relayState, relayUsageLine, relayViaBadges, relayWayLines } from "@glimstone/core/relayCard";
 import { de, en } from "../../web/src/lib/i18n.data.ts";
-import { relayText, relayUsageShown } from "../../web/src/lib/relayText.ts";
+import { memberRoutes, relayText, relayUsageShown } from "../../web/src/lib/relayText.ts";
 import { translator } from "./translate.ts";
 
 test("the relay card counts today's traffic against the daily limit in the reader's language", () => {
@@ -26,6 +26,22 @@ test("a self-hosted ParleyPort without an address says no connection in its badg
   assert.equal(relayAddressError("", undefined, words), words.addressMissing);
   assert.equal(relayAddressError("wss://relay.example.org", undefined, words), undefined);
   assert.equal(relayAddressError("", "Not a relay address", words), "Not a relay address", "a refusal outranks the missing address");
+});
+
+test("the relay card names each way the approved members take once, in the words of the pairing bars", () => {
+  const words = relayText(translator(en));
+  const routes = memberRoutes([
+    { approved: true, route: "relay" },
+    { approved: true, route: "lan" },
+    { approved: true, route: "lan" },
+    { approved: false, route: "yggdrasil" },
+    { approved: true },
+  ]);
+  assert.deepEqual(
+    relayViaBadges(routes, words).map((via) => via.word),
+    [en["pairing.routeLan"], en["pairing.routeRelay"]],
+  );
+  assert.deepEqual(memberRoutes([{ approved: false, route: "relay" }]), []);
 });
 
 test("an instance that follows the relay another one serves names it, without ParleyPort's limits or count", () => {
