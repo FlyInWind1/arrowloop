@@ -13,6 +13,7 @@ import (
 
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
 	"github.com/junkerderprovinz/arrowloop/internal/remotes"
+	"github.com/junkerderprovinz/arrowloop/internal/security"
 )
 
 func savedNAS(t *testing.T) {
@@ -24,27 +25,43 @@ func savedNAS(t *testing.T) {
 }
 
 func TestABackupBringsTheTargetsBack(t *testing.T) {
-	for _, password := range []string{"", "open sesame"} {
-		h := keyServer(t, "", testKey)
-		savedNAS(t)
-		status, backup := sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/key/backup", asJSON(t, map[string]string{"password": password}))
-		if status != http.StatusOK || !strings.Contains(backup, `"targets"`) {
-			t.Fatalf("the backup with password %q = %d %s", password, status, backup)
-		}
-		if password != "" && strings.Contains(backup, "nas.lan") {
-			t.Errorf("a backup with a password shows its targets: %s", backup)
-		}
-		if err := remotes.Delete("nas"); err != nil {
-			t.Fatal(err)
-		}
+	h := keyServer(t, "", testKey)
+	savedNAS(t)
+	status, backup := sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/key/backup", `{"password":"open sesame"}`)
+	if status != http.StatusOK || !strings.Contains(backup, `"targets"`) || strings.Contains(backup, "nas.lan") {
+		t.Fatalf("the backup = %d %s", status, backup)
+	}
+	if err := remotes.Delete("nas"); err != nil {
+		t.Fatal(err)
+	}
+	status, body := sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/config/restore", asJSON(t, map[string]string{"doc": backup, "password": "open sesame"}))
+	if status != http.StatusOK {
+		t.Fatalf("the restore = %d %s", status, body)
+	}
+	if got := remotes.Sections()["nas"]; got["host"] != "nas.lan" || got["pass"] == "" {
+		t.Errorf("the target came back as %v", got)
+	}
+}
 
-		status, body := sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/config/restore", asJSON(t, map[string]string{"doc": backup, "password": password}))
-		if status != http.StatusOK {
-			t.Fatalf("the restore with password %q = %d %s", password, status, body)
-		}
-		if got := remotes.Sections()["nas"]; got["host"] != "nas.lan" || got["pass"] == "" {
-			t.Errorf("with password %q the target came back as %v", password, got)
-		}
+func TestAnOlderBackupWithItsSecretsInTheClearStillRestores(t *testing.T) {
+	h := keyServer(t, "", testKey)
+	savedNAS(t)
+	backup, err := security.AddBackupTargets(h.backupOf(t, backedUpKey, ""), []byte(`{"nas":{"type":"sftp","host":"nas.lan"}}`), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := remotes.Delete("nas"); err != nil {
+		t.Fatal(err)
+	}
+	status, body := sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/config/restore", asJSON(t, map[string]string{"doc": string(backup), "password": ""}))
+	if status != http.StatusOK {
+		t.Fatalf("the restore = %d %s", status, body)
+	}
+	if got := remotes.Sections()["nas"]; got["host"] != "nas.lan" {
+		t.Errorf("the target came back as %v", got)
+	}
+	if !bytes.Equal(h.staged(t), backedUpKey) {
+		t.Errorf("the next start would take %x", h.staged(t))
 	}
 }
 
