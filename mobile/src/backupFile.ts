@@ -49,3 +49,16 @@ export function ownBackup(text: string): OwnBackup | null {
     return null;
   }
 }
+
+/**
+ * Starts an export, which the engine seals with the backup password when one
+ * is set, so only an export without one asks for a password of its own.
+ */
+export async function startExport(
+  backupLocked: () => Promise<boolean>,
+  ask: () => void,
+  save: (password: string) => unknown,
+): Promise<void> {
+  if (await backupLocked().catch(() => false)) save("");
+  else ask();
+}

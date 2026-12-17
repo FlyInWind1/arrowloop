@@ -115,7 +115,7 @@ export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
           hueIndex={hueIndex}
           labelKeys={{ save: 'autoBackup.passwordSave', replace: 'autoBackup.passwordReplace', remove: 'autoBackup.passwordRemove' }}
         >
-          <BackupRow />
+          <BackupRow locked={!!state?.locked} />
         </GlimAutoBackupCard>
       </div>
       <FolderPicker

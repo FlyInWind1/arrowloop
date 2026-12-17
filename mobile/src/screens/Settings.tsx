@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import Constants from "expo-constants";
 import { api, EngineError } from "../api";
-import { ownBackup, ownBackupFile } from "../backupFile";
+import { ownBackup, ownBackupFile, startExport } from "../backupFile";
 import { AutoBackupSection } from "../autoBackup";
 import { HistorySection } from "../historySection";
 import { SystemLogSection } from "../systemLogSection";
@@ -1110,7 +1110,13 @@ export function Settings() {
               labelKey="settings.export"
               busy={backupBusy}
               confirm={exported}
-              onPress={() => openLock({})}
+              onPress={() =>
+                void startExport(
+                  () => api.autoBackups().then((s) => s.locked),
+                  () => openLock({}),
+                  exportSettings,
+                )
+              }
             />
             <Button
               label={t("settings.import")}

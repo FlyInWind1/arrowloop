@@ -144,7 +144,7 @@ describe('the automatic backups card', () => {
 
   it('says the backups need the password to come back', async () => {
     render(<AutoBackupCard hueIndex={0} />)
-    expect(await screen.findByLabelText(/can only be restored with this password/)).toBeTruthy()
+    expect(await screen.findByLabelText(/only restores with this password/)).toBeTruthy()
   })
 
   it('removes the backup password', async () => {

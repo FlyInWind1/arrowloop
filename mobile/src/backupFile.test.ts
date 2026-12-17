@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { backupLocked } from "../../web/src/lib/backupKey.ts";
-import { ownBackup, ownBackupFile } from "./backupFile.ts";
+import { ownBackup, ownBackupFile, startExport } from "./backupFile.ts";
 
 
 test("the phone's backup carries the key the engine handed out", () => {
@@ -48,4 +48,24 @@ test("the phone's backup carries the targets the engine handed out", () => {
 test("targets locked with a password lock the phone's backup", () => {
   const file = ownBackupFile({}, { jobs: [] }, undefined, { age: "dGFyZ2V0cw==" });
   assert.equal(backupLocked(file), true);
+});
+
+test("an export with a backup password set saves right away and asks for nothing", async () => {
+  const saved: string[] = [];
+  let asked = false;
+  await startExport(async () => true, () => (asked = true), (password) => void saved.push(password));
+  assert.deepEqual(saved, [""]);
+  assert.equal(asked, false);
+});
+
+test("an export without a backup password asks for one of its own", async () => {
+  let asked = false;
+  await startExport(async () => false, () => (asked = true), () => assert.fail("saved without asking"));
+  assert.equal(asked, true);
+});
+
+test("an export asks when the engine cannot say whether a backup password is set", async () => {
+  let asked = false;
+  await startExport(() => Promise.reject(new Error("offline")), () => (asked = true), () => assert.fail("saved without asking"));
+  assert.equal(asked, true);
 });

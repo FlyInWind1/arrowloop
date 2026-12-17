@@ -119,10 +119,10 @@ func TestAnAutomaticBackupIsReadOnlyByAFreshSignIn(t *testing.T) {
 	_ = json.Unmarshal([]byte(body), &token)
 
 	status, body = sendKey(t, &http.Client{}, h.srv, http.MethodGet, path, "", "Authorization", "Bearer "+token.Value)
-	if status != http.StatusForbidden || !strings.Contains(body, "signInAgain") || strings.Contains(body, "nas.lan") {
+	if status != http.StatusForbidden || !strings.Contains(body, "signInAgain") || strings.Contains(body, "photos") {
 		t.Errorf("the backup with a token for everything = %d %s", status, body)
 	}
-	if status, body := sendKey(t, c, h.srv, http.MethodGet, path, ""); status != http.StatusOK || !strings.Contains(body, "nas.lan") {
+	if status, body := sendKey(t, c, h.srv, http.MethodGet, path, ""); status != http.StatusOK || !strings.Contains(body, "photos") {
 		t.Errorf("the backup after signing in = %d %s", status, body)
 	}
 }

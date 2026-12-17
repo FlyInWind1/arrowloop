@@ -277,22 +277,18 @@ func TestAFailedBackupIsToldAndTriedAgainLater(t *testing.T) {
 	}
 }
 
-func TestAnAutomaticBackupCarriesTheTargets(t *testing.T) {
+func TestAnAutomaticBackupWithoutAPasswordLeavesTheTargetsOut(t *testing.T) {
 	withNAS(t)
 	r, _ := configured(t, `{"jobs":[]}`)
+	locked(t, r, "")
 	r.backUpIfDue(time.Now())
 
-	files := backups(t, r)
-	if len(files) != 1 {
-		t.Fatalf("%d backups after the first look", len(files))
+	got := newest(t, r)
+	if bytes.Contains(got, []byte("nas.lan")) || bytes.Contains(got, []byte(`"targets"`)) {
+		t.Errorf("a backup without a password carries the targets:\n%s", got)
 	}
-	got, err := autobackup.Read(r.Config().BackupDir(), files[0].Name)
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, targets, err := remotes.TakeFromBackup(got, "")
-	if err != nil || targets["nas"]["pass"] != "OBSCURED" {
-		t.Errorf("the backup carries the targets %v, %v:\n%s", targets, err, got)
+	if last := r.Backups().Last; last == nil || last.TargetsLeftOut != "" {
+		t.Errorf("the run reads %+v", last)
 	}
 }
 

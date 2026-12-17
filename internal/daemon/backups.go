@@ -112,7 +112,6 @@ func (r *Runner) backUp(cfg *job.Config, now time.Time) error {
 	run := BackupRun{At: now}
 	doc, leftOut := r.backupDoc(cfg, dir)
 	if leftOut != nil {
-		doc = cfg.Raw()
 		r.log("the automatic backup goes without the targets: %v", leftOut)
 	}
 	f, wrote, err := autobackup.Save(dir, doc, now, cfg.AutoBackup.KeepCount())
@@ -142,26 +141,37 @@ func (r *Runner) backUp(cfg *job.Config, now time.Time) error {
 	return nil
 }
 
-// backupDoc is the configuration with the targets, locked with the backup
-// password when one is set. A locked setup that has not changed since the
+// backupDoc is the configuration, with the targets locked in it when a
+// backup password is set, and the configuration alone with the error when the
+// password does not open. A locked setup that has not changed since the
 // newest backup comes back as that backup, which Save then finds unchanged.
 func (r *Runner) backupDoc(cfg *job.Config, dir string) ([]byte, error) {
-	var password string
-	if l := r.backups.lock; l != nil {
-		var err error
-		if password, err = l.Password(); err != nil {
-			return nil, err
-		}
+	password, err := r.backupPassword()
+	if err != nil || password == "" {
+		return cfg.Raw(), err
 	}
-	if password != "" {
-		if files, err := autobackup.List(dir); err == nil && len(files) > 0 {
-			newest, err := autobackup.Read(dir, files[0].Name)
-			if err == nil && remotes.SameBackup(newest, cfg.Raw(), password) {
-				return newest, nil
-			}
+	if files, err := autobackup.List(dir); err == nil && len(files) > 0 {
+		newest, err := autobackup.Read(dir, files[0].Name)
+		if err == nil && remotes.SameBackup(newest, cfg.Raw(), password) {
+			return newest, nil
 		}
 	}
 	return remotes.AddToBackup(cfg.Raw(), password)
+}
+
+// BackupPassword opens the stored backup password, which is empty when none
+// is set.
+func (r *Runner) BackupPassword() (string, error) {
+	r.backups.mu.Lock()
+	defer r.backups.mu.Unlock()
+	return r.backupPassword()
+}
+
+func (r *Runner) backupPassword() (string, error) {
+	if r.backups.lock == nil {
+		return "", nil
+	}
+	return r.backups.lock.Password()
 }
 
 // Backups lists the automatic backups and how the last one went.

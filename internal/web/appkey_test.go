@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -14,6 +15,8 @@ import (
 
 	"github.com/junkerderprovinz/parleyport/kit/signin"
 
+	"github.com/junkerderprovinz/arrowloop/internal/autobackup"
+	"github.com/junkerderprovinz/arrowloop/internal/remotes"
 	"github.com/junkerderprovinz/arrowloop/internal/security"
 	"github.com/junkerderprovinz/arrowloop/internal/web"
 )
@@ -112,6 +115,48 @@ func TestADownloadedBackupWithoutAPasswordLeavesTheKeyAndTheTargetsOut(t *testin
 	var doc struct{ Jobs []json.RawMessage }
 	if err := json.Unmarshal([]byte(body), &doc); err != nil || len(doc.Jobs) == 0 {
 		t.Errorf("the jobs are missing from the backup, %v:\n%s", err, body)
+	}
+}
+
+// withBackupPassword gives the engine a stored backup password.
+func withBackupPassword(t *testing.T, h keyHarness, password string) {
+	t.Helper()
+	h.runner.SetBackupLock(autobackup.OpenLock(h.dir, testKey))
+	if err := h.runner.LockBackups(password); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestAnExportWithoutAPasswordSealsTheSecretsWithTheBackupPassword(t *testing.T) {
+	h := keyServer(t, "", testKey)
+	savedNAS(t)
+	withBackupPassword(t, h, "stored")
+	status, body := sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/key/backup", `{"password":""}`)
+	if status != http.StatusOK || strings.Contains(body, "nas.lan") || strings.Contains(body, hex.EncodeToString(testKey)) {
+		t.Fatalf("the backup = %d %s", status, body)
+	}
+	if strings.Contains(body, "stored") {
+		t.Errorf("the backup shows the stored password:\n%s", body)
+	}
+	rest, key, err := security.TakeBackupKey([]byte(body), "stored")
+	if err != nil || !bytes.Equal(key, testKey) {
+		t.Fatalf("the stored password opens the key as %x, %v", key, err)
+	}
+	if _, targets, err := remotes.TakeFromBackup(rest, "stored"); err != nil || targets["nas"]["host"] != "nas.lan" {
+		t.Errorf("the stored password opens the targets as %v, %v", targets, err)
+	}
+}
+
+func TestATypedExportPasswordWinsOverTheBackupPassword(t *testing.T) {
+	h := keyServer(t, "", testKey)
+	savedNAS(t)
+	withBackupPassword(t, h, "stored")
+	_, body := sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/key/backup", `{"password":"typed"}`)
+	if _, _, err := security.TakeBackupKey([]byte(body), "stored"); !errors.Is(err, security.ErrBackupPassword) {
+		t.Errorf("the stored password opens the key: %v", err)
+	}
+	if _, key, err := security.TakeBackupKey([]byte(body), "typed"); err != nil || !bytes.Equal(key, testKey) {
+		t.Errorf("the typed password opens the key as %x, %v", key, err)
 	}
 }
 
