@@ -104,6 +104,14 @@ test("the relay card shows its state at the top end of the card, level with the 
   assert.match(ui, /notchAction: \{\s*position: "absolute",\s*top: -11,\s*end: space\.lg,/);
 });
 
+test("the relay card says under the way whether a data limit applies, with a meter only against one", () => {
+  assert.match(relayCard, /const limit = relayLimitLine\(mode, routes, usage, words, lang\);/);
+  assert.match(relayCard, /limit\.value !== undefined \? \(\s*<View style=\{styles\.limitMeter\}>\s*<Meter done=\{limit\.value\} total=\{1\} \/>/);
+  const lines = relayCard.indexOf("relayWayLines(mode, words)");
+  assert.ok(lines > 0 && lines < relayCard.indexOf("{limit.text}"), "the limit line follows the way's sentences");
+  assert.doesNotMatch(screen, /relayUsageLine/);
+});
+
 test("the relay card says a missing or refused address under the address field", () => {
   assert.match(screen, /import \{[^}]*\brelayAddressError\b[^}]*\} from "@glimstone\/core\/relayCard"/);
   assert.match(relayCard, /const addressNote = relayAddressError\(address\.value, address\.error, words\);/);
@@ -122,8 +130,21 @@ test("the relay card keeps how files travel, the encryption, what the relay sees
     assert.ok(!relayCard.includes(part), `${part} stays off the card`);
     assert.ok(relayWindow.includes(part), `${part} is in the window`);
   }
-  const order = ["words.routesLead", "relayWayTitle(", "relaySetupSteps(", "words.e2eTitle", "relaySees(", "relayHidden(", "relayChecks("].map((part) => relayWindow.indexOf(part));
-  assert.deepEqual([...order].sort((a, b) => a - b), order, "in the web window's order");
+  const order = [
+    "words.groupInfo",
+    "relayWayMark(mode)",
+    "relayWayTitle(",
+    "words.routesLead",
+    "relayRoutes(mode, words)",
+    "words.e2eTitle",
+    "relaySees(",
+    "relayHidden(",
+    "words.groupSetup",
+    "relaySetupSteps(",
+    "relayChecks(",
+  ].map((part) => relayWindow.indexOf(part));
+  assert.ok(order.every((at) => at > 0));
+  assert.deepEqual([...order].sort((a, b) => a - b), order, "Info, then Setup, in the web window's order");
   assert.match(relayWindow, /<Sheet open=\{open\} title=\{relayWindowTitle\(mode, words\)\}/);
   const foot = relayCard.slice(relayCard.indexOf('labelKey="relay.checkAgain"'));
   assert.ok(foot.indexOf('labelKey="relay.more"') > 0, "Check again, then Info & setup");

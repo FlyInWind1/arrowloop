@@ -4,6 +4,7 @@ import {
   relayAddressError,
   relayChecks,
   relayHidden,
+  relayLimitLine,
   relayPlaintext,
   relayPlaintextNoticeKey,
   relayRoutes,
@@ -11,9 +12,9 @@ import {
   relaySees,
   relaySetupSteps,
   relayState,
-  relayUsageLine,
   relayViaBadges,
   relayWayLines,
+  relayWayMark,
   relayWayTitle,
   relayWindowTitle,
   type RelayCardText,
@@ -49,7 +50,7 @@ import {
   type FortressInfo,
 } from "../../../web/src/lib/fortress";
 import { contrastOn, softOn, space, text, TOUCH } from "../theme";
-import { AxisLabel, Badge, Body, Button, Caption, Choice, Empty, InfoBubble, Mono, Page, Press, Section, Sheet, SubCard, Toggle, useTheme, type Tone } from "../ui";
+import { AxisLabel, Badge, Body, Button, Caption, Choice, Empty, InfoBubble, Meter, Mono, Page, Press, Section, Sheet, SubCard, Title, Toggle, useTheme, type Tone } from "../ui";
 
 /** How long typing has to pause before a name or an address is saved. */
 const SETTLE_MS = 800;
@@ -1241,6 +1242,7 @@ function RelayCard({
 
   const state = relayState({ form: mode, connected: relay.connected, grouped: group.active, address: address.value }, words);
   const said = relaySaid(mode, state.status, address.value, words);
+  const limit = relayLimitLine(mode, routes, usage, words, lang);
   const addressNote = relayAddressError(address.value, address.error, words);
   const badges = (
     <View style={[styles.line, styles.end]}>
@@ -1267,7 +1269,16 @@ function RelayCard({
       {relayWayLines(mode, words).map((line) => (
         <Body key={line}>{line}</Body>
       ))}
-      {usage ? <Body muted>{relayUsageLine(usage, words, lang)}</Body> : null}
+      <View style={styles.line}>
+        {limit.value !== undefined ? (
+          <View style={styles.limitMeter}>
+            <Meter done={limit.value} total={1} />
+          </View>
+        ) : null}
+        <View style={styles.grow}>
+          <Body muted>{limit.text}</Body>
+        </View>
+      </View>
       {mode === "own" ? (
         <Field label={words.address} value={address.value} onChange={address.type} placeholder={words.addressExample} error={addressNote} />
       ) : null}
@@ -1295,12 +1306,13 @@ function RelayCard({
 }
 
 /**
- * What the relay card leaves to Info & setup, in the web window's order: how
- * a file travels, the way picked, how to set it up, the encryption, what the
- * relay sees and does not see, and what to check.
+ * What the relay card leaves to Info & setup, in the web window's two groups
+ * stacked as on a narrow window: Info with the way, how a file travels, the
+ * encryption and what the relay sees and does not see, then Setup with the
+ * steps and what to check.
  */
 function RelayWindow({ open, mode, words, onClose }: { open: boolean; mode: RelayMode; words: RelayCardText; onClose: () => void }) {
-  const { p, corners } = useTheme();
+  const { p } = useTheme();
   const [copied, setCopied] = useState(false);
   const list = (items: string[]) => items.map((item) => <Body key={item}>{`• ${item}`}</Body>);
   const copy = () =>
@@ -1311,50 +1323,71 @@ function RelayWindow({ open, mode, words, onClose }: { open: boolean; mode: Rela
 
   return (
     <Sheet open={open} title={relayWindowTitle(mode, words)} onClose={onClose}>
-      <Body>{words.routesLead}</Body>
-      {relayRoutes(words).map((route, i) => (
-        <Body key={route}>{`${i + 1}. ${route}`}</Body>
-      ))}
-      <SubCard title={relayWayTitle(mode, words)}>
-        {relayWayLines(mode, words).map((line) => (
-          <Body key={line}>{line}</Body>
-        ))}
-      </SubCard>
-      <SubCard title={words.setupTitle}>
-        {relaySetupSteps(mode, words).map((step, i) => (
-          <View key={step.text} style={styles.box}>
-            <Body>{`${i + 1}. ${step.text}`}</Body>
-            {step.command ? (
-              <View style={styles.line}>
-                <View style={styles.grow}>
-                  <Mono>{RELAY_RUN_COMMAND}</Mono>
-                </View>
-                <Button
-                  label={copied ? words.copied : words.copy}
-                  labelKey={copied ? "common.copied" : "common.copy"}
-                  glyph={copied ? "IconCheck" : "IconCopy"}
-                  wide={false}
-                  onPress={copy}
-                />
-              </View>
-            ) : null}
+      <RelayGroup title={words.groupInfo}>
+        <View style={styles.box}>
+          <View style={styles.line}>
+            <SvgXml xml={relayWayMark(mode)} width={30} height={29} />
+            <Title>{relayWayTitle(mode, words)}</Title>
           </View>
-        ))}
-      </SubCard>
-      <View style={[styles.note, styles.box, { backgroundColor: softOn(p.okInk), ...corners.control }]}>
-        <Text style={[styles.strong, { color: p.text }]}>{words.e2eTitle}</Text>
-        <Text style={[styles.noteText, { color: p.text }]}>{words.e2e}</Text>
-      </View>
-      <SubCard title={words.seesTitle}>
-        <Body>{words.seesLead}</Body>
-        {list(relaySees(words))}
-      </SubCard>
-      <SubCard title={words.notSeesTitle}>{list(relayHidden(words))}</SubCard>
-      <SubCard title={words.checkTitle}>
-        <Body>{words.checkLead}</Body>
-        {list(relayChecks(mode, words))}
-      </SubCard>
+          {relayWayLines(mode, words).map((line) => (
+            <Body key={line}>{line}</Body>
+          ))}
+        </View>
+        <View style={styles.box}>
+          <Body>{words.routesLead}</Body>
+          {relayRoutes(mode, words).map((route, i) => (
+            <Body key={route}>{`${i + 1}. ${route}`}</Body>
+          ))}
+        </View>
+        <View style={styles.box}>
+          <Text style={[styles.strong, { color: p.text }]}>{words.e2eTitle}</Text>
+          <Body>{words.e2e}</Body>
+        </View>
+        <SubCard title={words.seesTitle}>
+          <Body>{words.seesLead}</Body>
+          {list(relaySees(words))}
+          <Text style={[styles.strong, { color: p.text }]}>{words.notSeesTitle}</Text>
+          {list(relayHidden(words))}
+        </SubCard>
+      </RelayGroup>
+      <RelayGroup title={words.groupSetup}>
+        <SubCard title={words.setupTitle}>
+          {relaySetupSteps(mode, words).map((step, i) => (
+            <View key={step.text} style={styles.box}>
+              <Body>{`${i + 1}. ${step.text}`}</Body>
+              {step.command ? (
+                <View style={styles.line}>
+                  <View style={styles.grow}>
+                    <Mono>{RELAY_RUN_COMMAND}</Mono>
+                  </View>
+                  <Button
+                    label={copied ? words.copied : words.copy}
+                    labelKey={copied ? "common.copied" : "common.copy"}
+                    glyph={copied ? "IconCheck" : "IconCopy"}
+                    wide={false}
+                    onPress={copy}
+                  />
+                </View>
+              ) : null}
+            </View>
+          ))}
+        </SubCard>
+        <SubCard title={words.checkTitle}>
+          <Body>{words.checkLead}</Body>
+          {list(relayChecks(mode, words))}
+        </SubCard>
+      </RelayGroup>
     </Sheet>
+  );
+}
+
+function RelayGroup({ title, children }: { title: string; children: ReactNode }) {
+  const { p } = useTheme();
+  return (
+    <View style={styles.group}>
+      <Text style={[styles.groupHead, { color: p.textSub, borderBottomColor: p.border }]}>{title}</Text>
+      {children}
+    </View>
   );
 }
 
@@ -1375,6 +1408,9 @@ const styles = StyleSheet.create({
   note: { paddingHorizontal: space.md, paddingVertical: space.sm + 2 },
   box: { gap: space.xs },
   noteText: { fontSize: text.subline, lineHeight: 18 },
+  limitMeter: { width: 56 },
+  group: { gap: space.lg },
+  groupHead: { fontSize: text.title, fontWeight: "600", paddingBottom: space.sm, borderBottomWidth: StyleSheet.hairlineWidth },
   member: { gap: space.xs, paddingTop: space.sm, borderTopWidth: StyleSheet.hairlineWidth },
   who: { flexDirection: "row", alignItems: "center", gap: space.md },
   logo: { width: 32, height: 32 },
