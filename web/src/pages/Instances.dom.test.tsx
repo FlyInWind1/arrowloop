@@ -56,7 +56,7 @@ describe('the Instances page', () => {
     page()
     await waitFor(() => expect(cards()[0]?.dataset.glimTitle).toBe('Study'))
     const [self, other] = cards()
-    expect(self.querySelector('.glim-instance-badges')?.textContent).toBe('This instance')
+    expect(self.querySelector('.glim-instance-badges .glim-badge--neutral')?.textContent).toBe('This instance')
     expect(self.querySelector('.glim-eyebrow')?.textContent).toBe('Desktop app · Windows 11')
     expect(self.querySelector('.glim-instance-facts')?.textContent).toBe('v1.9.0')
     expect(other.dataset.glimTitle).toBe('Cellar')
@@ -83,13 +83,13 @@ describe('the Instances page', () => {
     ])
   })
 
-  it('calls an unnamed instance this instance and names its kind where its system is unknown', async () => {
+  it('names an unnamed instance by its kind and still marks it as this instance', async () => {
     connect.mockResolvedValue({ name: '' })
-    versions.mockResolvedValue({ arrowloop: 'v1.9.0', rclone: 'v1.70.0', go: 'go1.25', deployment: 'container' })
+    versions.mockResolvedValue({ arrowloop: 'v1.9.0', rclone: 'v1.70.0', go: 'go1.25', deployment: 'container', system: 'Unraid' })
     page()
-    await waitFor(() => expect(cards()[0]?.querySelector('.glim-eyebrow')?.textContent).toBe('Container'))
-    expect(cards()[0].dataset.glimTitle).toBe('This instance')
-    expect(cards()[0].querySelector('.glim-instance-badges')).toBeNull()
+    await waitFor(() => expect(cards()[0]?.dataset.glimTitle).toBe('Container'))
+    expect(cards()[0].querySelector('.glim-eyebrow')?.textContent).toBe('Unraid')
+    expect(cards()[0].querySelector('.glim-instance-badges')?.textContent).toBe('This instance')
   })
 
   it('stands this instance in the grid of the others, where every card is as tall as the tallest', async () => {

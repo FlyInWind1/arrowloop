@@ -111,13 +111,15 @@ export function ThisInstance({ hueIndex }: { hueIndex: number }) {
     }
   }, [])
 
+  const kind = kindName(t, self?.deployment ?? '')
   return (
     <InstanceCard
       logo={<ArrowLoopMark />}
-      name={self?.name || t('pairing.thisInstance')}
-      eyebrow={kindName(t, self?.deployment ?? '')}
+      name={self?.name || kind || t('pairing.thisInstance')}
+      // An unnamed instance already goes by its kind.
+      eyebrow={self?.name ? kind : undefined}
       system={self?.system}
-      badges={self?.name ? <Badge tone="neutral">{t('pairing.thisInstance')}</Badge> : undefined}
+      badges={self && <Badge tone="neutral">{t('pairing.thisInstance')}</Badge>}
       facts={[self?.version]}
       figures={jobFigures(jobs, t)}
       note={next(jobs)}
@@ -168,14 +170,14 @@ function InstanceWindow({
 }
 
 /**
- * Whether the instance answers. Away is grey, since a closed desktop app is no
- * fault, and an approval either way waits for somebody.
+ * Whether the instance answers. One that does not is grey, since an instance
+ * that is away is no fault, and an approval either way waits for somebody.
  */
 function StateBadge({ state }: { state: OtherInstance['state'] }) {
   const { t } = useT()
   if (state === 'ok') return <Badge tone="ok">{t('relay.connected')}</Badge>
   if (state === 'approve' || state === 'waiting') return <Badge tone="warn">{t('pairing.pendingTitle')}</Badge>
-  return <Badge tone={state === 'error' ? 'fail' : 'neutral'}>{t('pairing.notReachable')}</Badge>
+  return <Badge tone="neutral">{t('pairing.notReachable')}</Badge>
 }
 
 function jobFigures(jobs: Job[], t: Translate): InstanceFigure[] {

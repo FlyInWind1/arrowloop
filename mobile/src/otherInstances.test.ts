@@ -30,7 +30,9 @@ test("every instance stands on the instance card with the ArrowLoop mark, its ki
 test("the card says whether the instance answers, counts its jobs and names its version and address", () => {
   assert.match(cards, /badges=\{/);
   assert.match(source, /t\("relay\.connected"\)/);
-  assert.match(source, /t\("pairing\.notReachable"\)/);
+  assert.match(source, /<Badge label=\{t\("relay\.connected"\)\} tone="ok" \/>/);
+  // An instance that does not answer is no fault, whatever the reason.
+  assert.match(source, /<Badge label=\{t\("pairing\.notReachable"\)\} tone="neutral" \/>/);
   assert.match(cards, /figures=\{other\.state === "ok" \? jobFigures\(other\.jobs \?\? \[\], t\) : undefined\}/);
   assert.match(cards, /facts=\{\[other\.version, other\.address\]\}/);
 });
@@ -60,6 +62,17 @@ test("every instance card on the page is as tall as the tallest", () => {
   assert.match(card, /minHeight: even\.tallest/);
   assert.match(card, /onLayout=\{even \? \(e\) => even\.measured\(e\.nativeEvent\.layout\.height\) : undefined\}/);
   assert.match(ui, /instanceActs: \{[^}]*marginTop: "auto"/);
+});
+
+test("the foot of a card without rows stands under its figures, beside the logo, as on the web", () => {
+  const card = ui.slice(ui.indexOf("export function InstanceCard("), ui.indexOf("export function Mono("));
+  assert.match(card, /\{children \? null : acts\}\s*<\/View>\s*<\/View>\s*\{children\}\s*\{children \? acts : null\}/);
+  assert.match(ui, /instanceTopAlone: \{ flex: 1 \}/);
+});
+
+test("an instance card is never wider than GlimStone's 32rem", () => {
+  assert.match(ui, /instanceRoom: \{ maxWidth: 512 \}/);
+  assert.match(ui, /style=\{\[styles\.cardRoom, styles\.instanceRoom, arrival\]\}/);
 });
 
 test("the phone's instance card has the anatomy of GlimStone's", () => {
@@ -99,11 +112,14 @@ test("this instance stands first on the instances page, with the ArrowLoop mark,
   assert.match(page, /lead=\{<ThisInstance hue=\{0\} \/>\}/);
   assert.match(self, /<InstanceCard\b/);
   assert.match(self, /logo=\{<ArrowLoopMark \/>\}/);
-  assert.match(self, /name=\{self\?\.name \|\| t\("pairing\.thisInstance"\)\}/);
-  assert.match(self, /<Badge label=\{t\("pairing\.thisInstance"\)\}/);
-  assert.match(self, /eyebrow=\{kindName\(t, self\?\.deployment \?\? ""\)\}\s*system=\{self\?\.system\}/);
+  assert.match(self, /name=\{self\?\.name \|\| kind \|\| t\("pairing\.thisInstance"\)\}/);
+  assert.match(self, /eyebrow=\{self\?\.name \? kind : undefined\}\s*system=\{self\?\.system\}/);
   assert.match(self, /facts=\{\[self\?\.version\]\}/);
   assert.match(self, /figures=\{jobFigures\(jobs, t\)\}/);
+});
+
+test("this instance's card says This instance in grey, also while the instance has no name", () => {
+  assert.match(self, /badges=\{self \? <Badge label=\{t\("pairing\.thisInstance"\)\} tone="neutral" \/> : undefined\}/);
 });
 
 test("Open on this instance's card leads to its jobs", () => {

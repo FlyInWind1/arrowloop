@@ -906,15 +906,23 @@ export function InstanceCard({
   const even = useContext(EvenCards);
   const shown = facts?.filter(Boolean) ?? [];
   const brow = instanceEyebrow(eyebrow, system);
+  const acts =
+    note || actions || onOpen ? (
+      <View style={styles.instanceActs}>
+        {note ? <View style={styles.instanceNote}><Caption>{note}</Caption></View> : null}
+        {actions}
+        {onOpen ? <Button label={text.open} labelKey="open" wide={false} onPress={onOpen} /> : null}
+      </View>
+    ) : null;
   return (
-    <Animated.View style={[styles.cardRoom, arrival]}>
+    <Animated.View style={[styles.cardRoom, styles.instanceRoom, arrival]}>
       <View
         onLayout={even ? (e) => even.measured(e.nativeEvent.layout.height) : undefined}
         style={[styles.instance, corners.card, flat ? null : [{ backgroundColor: p.surface }, edge], even ? { minHeight: even.tallest } : null]}
       >
         <InCard.Provider value>
           <CardFill.Provider value={fill}>
-            <View style={styles.instanceTop}>
+            <View style={[styles.instanceTop, children ? null : styles.instanceTopAlone]}>
               {logo ? <View style={styles.instanceMark}>{logo}</View> : null}
               <View style={styles.instanceMain}>
                 <View style={styles.instanceName}>
@@ -935,16 +943,11 @@ export function InstanceCard({
                     ))}
                   </View>
                 ) : null}
+                {children ? null : acts}
               </View>
             </View>
             {children}
-            {note || actions || onOpen ? (
-              <View style={styles.instanceActs}>
-                {note ? <View style={styles.instanceNote}><Caption>{note}</Caption></View> : null}
-                {actions}
-                {onOpen ? <Button label={text.open} labelKey="open" wide={false} onPress={onOpen} /> : null}
-              </View>
-            ) : null}
+            {children ? acts : null}
           </CardFill.Provider>
         </InCard.Provider>
       </View>
@@ -2267,9 +2270,15 @@ const styles = StyleSheet.create({
   mono: { fontFamily: "monospace", fontSize: text.meta },
 
   instance: { padding: space.lg, gap: space.md, overflow: "hidden" },
+  // GlimStone's widest instance card, 32rem, so a tablet held sideways does
+  // not stretch it across the whole column.
+  instanceRoom: { maxWidth: 512 },
   instanceTop: { flexDirection: "row", alignItems: "flex-start", gap: space.lg },
+  // A card drawn taller than its content grows below its body, so only the
+  // foot moves down.
+  instanceTopAlone: { flex: 1 },
   instanceMark: { width: 56, height: 56 },
-  instanceMain: { flex: 1, minWidth: 0, gap: space.xs },
+  instanceMain: { flex: 1, minWidth: 0, alignSelf: "stretch", gap: space.xs },
   // The badges go under the name when the two do not fit one line, so the
   // name is never cut short.
   instanceName: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", columnGap: space.md, rowGap: space.xs },

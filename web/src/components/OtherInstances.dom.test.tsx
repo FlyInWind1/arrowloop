@@ -163,13 +163,22 @@ describe('the other instances', () => {
     expect(card.querySelector('.glim-eyebrow')?.textContent).toBe('Ubuntu 24.04')
   })
 
-  it('says on the card whether the instance answers', async () => {
-    instances.mockResolvedValue([cellar, { id: 'd'.repeat(40), name: 'Attic', deployment: 'server', state: 'away', lastSeen: 1 }])
+  it('says on the card whether the instance answers, in green when it does and grey when it does not', async () => {
+    instances.mockResolvedValue([
+      cellar,
+      { id: 'd'.repeat(40), name: 'Attic', deployment: 'server', state: 'away', lastSeen: 1 },
+      { id: 'e'.repeat(40), name: 'Garage', deployment: 'server', state: 'error', error: 'timeout' },
+    ])
     render(<OtherInstances firstHue={1} />)
     await screen.findByText('Cellar')
-    const [here, away] = cards()
-    expect(here.querySelector('.glim-instance-badges')?.textContent).toContain('Connected')
-    expect(away.querySelector('.glim-instance-badges')?.textContent).toContain('Not reachable')
+    const state = (card: HTMLElement) => card.querySelector('.glim-instance-badges .glim-badge')
+    const [here, away, silent] = cards()
+    expect(state(here)?.textContent).toBe('Connected')
+    expect(state(here)?.classList.contains('glim-badge--ok')).toBe(true)
+    for (const card of [away, silent]) {
+      expect(state(card)?.textContent).toBe('Not reachable')
+      expect(state(card)?.classList.contains('glim-badge--neutral')).toBe(true)
+    }
   })
 
   it('counts the jobs of an instance and those running among its figures', async () => {
