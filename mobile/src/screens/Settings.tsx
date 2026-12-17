@@ -245,7 +245,7 @@ export function Settings() {
    */
   const exportSettings = async (password: string) => {
     const locked = await engine.hasDeviceLock().catch(() => false);
-    if (locked && !(await engine.confirmDeviceLock(t("settings.export"), t("settings.backupSecrets")).catch(() => false))) return;
+    if (locked && !(await engine.confirmDeviceLock(t("settings.export"), t("backup.secrets")).catch(() => false))) return;
     setBackupBusy(true);
     setBackupSaid("");
     try {
@@ -1082,7 +1082,7 @@ export function Settings() {
           typed or chosen. A file from anywhere else, a cloud app's included,
           comes in through Android's own picker. */}
       <OnTile section="backup">
-        <Section title={t("settings.backup")} hint={`${t("settings.backupHint")} ${t("settings.backupSecrets")} ${t("backup.importOthers")}`} hue={10}>
+        <Section title={t("settings.backup")} hint={`${t("settings.backupHint")} ${t("backup.importOthers")}`} hue={10}>
           <Field
             label={t("settings.backupFile")}
             value={backupFile}
@@ -1129,7 +1129,7 @@ export function Settings() {
           />
           {backupSaid ? <Body>{backupSaid}</Body> : null}
           <Sheet open={lock !== null} title={lock?.restore ? t("backup.import") : t("settings.export")} centred onClose={() => setLock(null)}>
-            <Body>{lock?.restore ? t("backup.locked") : t("settings.backupSecrets")}</Body>
+            {lock?.restore ? <Body>{t("backup.locked")}</Body> : null}
             <Field
               label={t("backup.password")}
               value={password}
@@ -1152,6 +1152,7 @@ export function Settings() {
                 error={lockSaid || undefined}
               />
             ) : null}
+            {lock && !lock.restore ? <Body>{t("backup.secrets")}</Body> : null}
             <Button
               label={lock?.restore ? t("backup.import") : t("settings.export")}
               labelKey={lock?.restore ? "backup.import" : "settings.export"}

@@ -213,21 +213,23 @@ describe('the export', () => {
     })
   }
 
-  it('asks its question first and leaves the password hint as plain text under it', async () => {
+  it('asks its question and says under the password fields what goes into the file', async () => {
     const dialog = await openExport()
     expect(dialog.querySelector('.glim-modal-question')?.textContent).toBe(en['backup.exportAsk'])
-    expect(dialog.querySelector('.glim-modal-text')?.textContent).toBe(en['backup.passwordHint'])
+    expect(dialog.querySelector('.glim-modal-text')).toBeNull()
+    const info = within(dialog).getByText(en['backup.secrets'])
+    const field = within(dialog).getByLabelText(en['backup.passwordRepeat'])
+    expect(field.compareDocumentPosition(info) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('downloads the backup without a password when both fields stay empty', async () => {
-    backup.mockResolvedValue('{"appKey":{"plain":"3f"},"jobs":[]}')
+    backup.mockResolvedValue('{"jobs":[]}')
     const dialog = await openExport()
-    expect(dialog.textContent).toContain(en['backup.passwordHint'])
     await confirmExport(dialog)
     await waitFor(() => expect(downloaded).toHaveBeenCalled())
     expect(backup).toHaveBeenCalledWith('')
     expect(downloaded.mock.calls[0][0]).toMatch(/^arrowloop-\d{4}-\d{2}-\d{2}\.json$/)
-    expect(downloaded.mock.calls[0][1]).toBe('{"appKey":{"plain":"3f"},"jobs":[]}')
+    expect(downloaded.mock.calls[0][1]).toBe('{"jobs":[]}')
   })
 
   it('locks the key with the password once it is typed the same twice', async () => {

@@ -44,7 +44,7 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
         { key: 'autoBackup.latest' },
         { key: 'backup.title', hint: 'backup.hint' },
       ],
-      body: ['backup.export', 'backup.import', 'backup.importOthers', 'backup.password', 'backup.passwordHint'],
+      body: ['backup.export', 'backup.import', 'backup.importOthers', 'backup.password', 'backup.secrets'],
     },
     {
       title: 'settings.workload',

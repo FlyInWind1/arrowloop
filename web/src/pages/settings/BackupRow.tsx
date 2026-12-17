@@ -18,7 +18,7 @@ import { SettingsRow } from './rows'
 /**
  * Exports the whole setup, every job and setting, to a file and imports it
  * back, as the last line of the backups card. The file carries the install's
- * key, locked with a password if one is given. The same Import takes a
+ * key and the targets only locked with a password. The same Import takes a
  * FolderSync backup or export or a luckyBackup profile and adds their jobs
  * beside the ones already here.
  */
@@ -30,7 +30,7 @@ export function BackupRow() {
   const [leftOut, setLeftOut] = useState<ImportSection[]>([])
   /** Our own backup, waiting for confirmation and, when its key is locked, the password. */
   const [picked, setPicked] = useState<{ file: PickedFile; locked: boolean } | null>(null)
-  /** The export window, which asks for an optional password. */
+  /** The export window, which asks for the password that brings the secrets along. */
   const [exporting, setExporting] = useState(false)
   const [password, setPassword] = useState('')
   const [again, setAgain] = useState('')
@@ -163,7 +163,7 @@ export function BackupRow() {
       {exporting && (
         <ConfirmWindow
           title={t('backup.export')}
-          message={[t('backup.exportAsk'), t('backup.passwordHint')].join(' ')}
+          message={t('backup.exportAsk')}
           confirmLabel={t('backup.export')}
           confirmLabelKey="backup.export"
           confirmGlyph={<IconExport />}
@@ -185,6 +185,7 @@ export function BackupRow() {
                   }}
                 />
               </FieldRow>
+              <p className="text-subline text-stone-textMuted">{t('backup.secrets')}</p>
             </div>
           }
           onCancel={() => setExporting(false)}
