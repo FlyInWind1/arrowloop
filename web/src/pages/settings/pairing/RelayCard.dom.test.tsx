@@ -133,7 +133,7 @@ describe('the relay card', () => {
     card({ mode: 'project', follows: 'Cellar', usage: { used: 340_000_000, daily: 2_000_000_000 } })
     expect(said()).toBe('Your instances reach each other through your instance Cellar.')
     expect(text()).toContain('Your instance Cellar serves your group as its relay.')
-    expect(text()).toContain(en['relay.followedLimits'])
+    expect(text()).not.toContain('no daily limit')
     expect(text()).not.toContain(en['relay.projectLimits'])
     expect(document.querySelector('[data-relay="count"]')!.textContent).toBe(en['relay.noLimitOwn'])
     openWindow()

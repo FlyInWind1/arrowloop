@@ -2686,7 +2686,6 @@ const ms: Translations = {
   'relay.picInstance': 'Satu {app} ialah relay itu sendiri dan menyampaikan mesej kepada instans dalam rangkaian lain. Hanya kedua-dua instans memegang kunci.',
   'relay.okFollowed': 'Instans anda saling berhubung melalui instans anda {name}.',
   'relay.followedSentence': 'Instans anda {name} berfungsi sebagai relay untuk kumpulan anda. Instans lain beralih kepadanya dengan sendiri.',
-  'relay.followedLimits': 'Relay anda sendiri tiada had harian.',
   'instances.title': 'Instans lain',
   'instances.hint': 'Tugas dan larian terakhir setiap instans yang digandingkan dengan instans ini. Anda boleh memulakan atau menghentikan tugas di sini. Selebihnya anda ubah pada instans itu sendiri.',
   'instances.hintOpen': 'Tugas dan larian terakhir setiap instans yang digandingkan dengan instans ini. Buka tugas untuk mengubahnya, atau mulakan dan hentikannya terus di sini. Destinasi, tetapan dan tong sampah kekal pada setiap instans.',

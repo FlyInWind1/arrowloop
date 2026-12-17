@@ -2686,7 +2686,6 @@ const sl: Translations = {
   'relay.picInstance': 'En {app} je sam relay in posreduje sporočila instanci v drugem omrežju. Ključe imata samo obe instanci.',
   'relay.okFollowed': 'Tvoje instance se dosežejo prek tvoje instance {name}.',
   'relay.followedSentence': 'Tvoja instanca {name} služi tvoji skupini kot relay. Druge se same preklopijo nanjo.',
-  'relay.followedLimits': 'Tvoj lastni relay nima dnevne omejitve.',
   'instances.title': 'Druge instance',
   'instances.hint': 'Opravila in zadnji zagoni vsake instance, ki je seznanjena s to. Tukaj lahko opravilo zaženeš ali ustaviš. Vse drugo spremeniš na sami instanci.',
   'instances.hintOpen': 'Opravila in zadnji zagoni vsake instance, ki je seznanjena s to. Odpri opravilo, da ga spremeniš, ali ga zaženi in ustavi kar tukaj. Cilji, nastavitve in koš ostanejo pri vsaki instanci.',

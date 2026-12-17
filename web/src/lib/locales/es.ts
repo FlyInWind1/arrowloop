@@ -2686,7 +2686,6 @@ const es: Translations = {
   'relay.picInstance': 'Un {app} hace él mismo de repetidor y pasa los mensajes a la instancia de la otra red. Solo las dos instancias tienen las claves.',
   'relay.okFollowed': 'Tus instancias se conectan entre sí a través de tu instancia {name}.',
   'relay.followedSentence': 'Tu instancia {name} sirve de repetidor para tu grupo. Las demás se pasan a ella solas.',
-  'relay.followedLimits': 'Tu propio repetidor no tiene límite diario.',
   'instances.title': 'Otras instancias',
   'instances.hint': 'Las tareas y las últimas ejecuciones de cada instancia emparejada con esta. Aquí puedes iniciar o detener una tarea. Todo lo demás se cambia en la propia instancia.',
   'instances.hintOpen': 'Las tareas y las últimas ejecuciones de cada instancia emparejada con esta. Abre una tarea para cambiarla, o iníciala y detenla aquí mismo. Los destinos, los ajustes y la papelera se quedan en cada instancia.',

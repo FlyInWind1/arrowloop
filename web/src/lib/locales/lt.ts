@@ -2686,7 +2686,6 @@ const lt: Translations = {
   'relay.picInstance': 'Vienas {app} pats yra relay ir perduoda žinutes kito tinklo egzemplioriui. Raktus turi tik tie du egzemplioriai.',
   'relay.okFollowed': 'Tavo egzemplioriai pasiekia vienas kitą per tavo egzempliorių {name}.',
   'relay.followedSentence': 'Tavo egzempliorius {name} yra tavo grupės relay. Kiti patys persijungia į jį.',
-  'relay.followedLimits': 'Tavo paties relay neturi dienos limito.',
   'instances.title': 'Kiti egzemplioriai',
   'instances.hint': 'Kiekvieno su šiuo susieto egzemplioriaus užduotys ir paskutiniai paleidimai. Čia gali paleisti arba sustabdyti užduotį. Visa kita keisk pačiame egzemplioriuje.',
   'instances.hintOpen': 'Kiekvieno su šiuo susieto egzemplioriaus užduotys ir paskutiniai paleidimai. Atidaryk užduotį, kad ją pakeistum, arba paleisk ir sustabdyk ją čia pat. Paskirtys, nustatymai ir šiukšlinė lieka kiekviename egzemplioriuje.',

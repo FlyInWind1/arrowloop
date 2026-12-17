@@ -2686,7 +2686,6 @@ const pl: Translations = {
   'relay.picInstance': 'Jeden {app} sam jest relayem i przekazuje wiadomości instancji w drugiej sieci. Klucze mają tylko te dwie instancje.',
   'relay.okFollowed': 'Twoje instancje łączą się ze sobą przez twoją instancję {name}.',
   'relay.followedSentence': 'Twoja instancja {name} służy twojej grupie jako relay. Pozostałe same się na nią przełączają.',
-  'relay.followedLimits': 'Twój własny relay nie ma dziennego limitu.',
   'instances.title': 'Inne instancje',
   'instances.hint': 'Zadania i ostatnie przebiegi każdej instancji sparowanej z tą. Tutaj możesz uruchomić lub zatrzymać zadanie. Wszystko inne zmieniasz na samej instancji.',
   'instances.hintOpen': 'Zadania i ostatnie przebiegi każdej instancji sparowanej z tą. Otwórz zadanie, aby je zmienić, albo uruchom i zatrzymaj je od razu tutaj. Cele, ustawienia i kosz zostają przy każdej instancji.',

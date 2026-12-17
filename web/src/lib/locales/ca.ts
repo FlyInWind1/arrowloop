@@ -2686,7 +2686,6 @@ const ca: Translations = {
   'relay.picInstance': 'Un {app} fa ell mateix de repetidor i passa els missatges a la instància de l\'altra xarxa. Només les dues instàncies tenen les claus.',
   'relay.okFollowed': 'Les teves instàncies es connecten entre elles a través de la teva instància {name}.',
   'relay.followedSentence': 'La teva instància {name} fa de repetidor per al teu grup. Les altres hi canvien per si soles.',
-  'relay.followedLimits': 'El teu propi repetidor no té límit diari.',
   'instances.title': 'Altres instàncies',
   'instances.hint': 'Les tasques i les últimes execucions de cada instància aparellada amb aquesta. Aquí pots engegar o aturar una tasca. Tota la resta la canvies a la mateixa instància.',
   'instances.hintOpen': 'Les tasques i les últimes execucions de cada instància aparellada amb aquesta. Obre una tasca per canviar-la, o engega-la i atura-la aquí mateix. Les destinacions, la configuració i la paperera es queden a cada instància.',

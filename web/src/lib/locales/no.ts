@@ -2686,7 +2686,6 @@ const no: Translations = {
   'relay.picInstance': 'Én {app} er selv relayet og sender meldingene videre til instansen på det andre nettverket. Bare de to instansene har nøklene.',
   'relay.okFollowed': 'Instansene dine når hverandre gjennom instansen din {name}.',
   'relay.followedSentence': 'Instansen din {name} fungerer som relay for gruppen din. De andre bytter over til den av seg selv.',
-  'relay.followedLimits': 'Ditt eget relay har ingen daglig grense.',
   'instances.title': 'Andre instanser',
   'instances.hint': 'Jobbene og de siste kjøringene til hver instans som er paret med denne. Her kan du starte eller stoppe en jobb. Alt annet endrer du på selve instansen.',
   'instances.hintOpen': 'Jobbene og de siste kjøringene til hver instans som er paret med denne. Åpne en jobb for å endre den, eller start og stopp den rett her. Mål, innstillinger og papirkurv blir værende på hver instans.',

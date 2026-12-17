@@ -2686,7 +2686,6 @@ const fr: Translations = {
   'relay.picInstance': 'Un {app} fait lui-même office de relais et transmet les messages à l\'instance de l\'autre réseau. Seules les deux instances détiennent les clés.',
   'relay.okFollowed': 'Vos instances se joignent par votre instance {name}.',
   'relay.followedSentence': 'Votre instance {name} sert de relais à votre groupe. Les autres y passent d\'elles-mêmes.',
-  'relay.followedLimits': 'Votre propre relais n\'a pas de limite quotidienne.',
   'instances.title': 'Autres instances',
   'instances.hint': 'Les tâches et les dernières exécutions de chaque instance appairée avec celle-ci. Vous pouvez lancer ou arrêter une tâche ici. Tout le reste se modifie sur l\'instance elle-même.',
   'instances.hintOpen': 'Les tâches et les dernières exécutions de chaque instance appairée avec celle-ci. Ouvrez une tâche pour la modifier, ou lancez-la et arrêtez-la directement ici. Les cibles, les réglages et la corbeille restent propres à chaque instance.',

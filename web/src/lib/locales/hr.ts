@@ -2686,7 +2686,6 @@ const hr: Translations = {
   'relay.picInstance': 'Jedan {app} je sam relej i prosljeđuje poruke instanci u drugoj mreži. Ključeve imaju samo te dvije instance.',
   'relay.okFollowed': 'Tvoje instance dopiru jedna do druge preko tvoje instance {name}.',
   'relay.followedSentence': 'Tvoja instanca {name} služi tvojoj grupi kao relej. Ostale same prelaze na nju.',
-  'relay.followedLimits': 'Tvoj vlastiti relej nema dnevno ograničenje.',
   'instances.title': 'Ostale instance',
   'instances.hint': 'Zadaci i zadnja pokretanja svake instance uparene s ovom. Ovdje možeš pokrenuti ili zaustaviti zadatak. Sve ostalo mijenjaš na samoj instanci.',
   'instances.hintOpen': 'Zadaci i zadnja pokretanja svake instance uparene s ovom. Otvori zadatak da ga promijeniš ili ga pokreni i zaustavi odmah ovdje. Odredišta, postavke i smeće ostaju na svakoj instanci.',

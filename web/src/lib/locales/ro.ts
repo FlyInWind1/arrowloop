@@ -2686,7 +2686,6 @@ const ro: Translations = {
   'relay.picInstance': 'Un {app} este el însuși relay-ul și trece mesajele mai departe instanței din cealaltă rețea. Cheile le au doar cele două instanțe.',
   'relay.okFollowed': 'Instanțele tale se conectează între ele prin instanța ta {name}.',
   'relay.followedSentence': 'Instanța ta {name} servește drept relay pentru grupul tău. Celelalte trec singure pe ea.',
-  'relay.followedLimits': 'Relay-ul tău propriu nu are limită zilnică.',
   'instances.title': 'Alte instanțe',
   'instances.hint': 'Sarcinile și ultimele rulări ale fiecărei instanțe împerecheate cu aceasta. Aici poți porni sau opri o sarcină. Restul îl schimbi pe instanța respectivă.',
   'instances.hintOpen': 'Sarcinile și ultimele rulări ale fiecărei instanțe împerecheate cu aceasta. Deschide o sarcină ca s-o schimbi sau pornește și oprește-o chiar de aici. Destinațiile, setările și coșul rămân la fiecare instanță.',

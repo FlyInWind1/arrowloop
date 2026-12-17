@@ -2686,7 +2686,6 @@ const hu: Translations = {
   'relay.picInstance': 'Az egyik {app} maga a relay, és továbbítja az üzeneteket a másik hálózat példányának. A kulcsok csak a két példánynál vannak.',
   'relay.okFollowed': 'A példányaid a(z) {name} nevű példányodon keresztül érik el egymást.',
   'relay.followedSentence': 'A(z) {name} nevű példányod a csoportod relayeként szolgál. A többiek maguktól átállnak rá.',
-  'relay.followedLimits': 'A saját relayednek nincs napi korlátja.',
   'instances.title': 'Más példányok',
   'instances.hint': 'Minden ezzel párosított példány feladatai és legutóbbi futásai. Itt elindíthatsz vagy leállíthatsz egy feladatot. Minden mást magán a példányon módosítasz.',
   'instances.hintOpen': 'Minden ezzel párosított példány feladatai és legutóbbi futásai. Nyiss meg egy feladatot a módosításához, vagy indítsd el és állítsd le itt helyben. A célok, a beállítások és a kuka minden példánynál maradnak.',

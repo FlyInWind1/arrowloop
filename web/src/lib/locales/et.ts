@@ -2686,7 +2686,6 @@ const et: Translations = {
   'relay.picInstance': 'Üks {app} on ise edastaja ja annab sõnumid edasi teise võrgu eksemplarile. Võtmed on ainult kahel eksemplaril.',
   'relay.okFollowed': 'Sinu eksemplarid jõuavad üksteiseni sinu eksemplari {name} kaudu.',
   'relay.followedSentence': 'Sinu eksemplar {name} on sinu grupi edastaja. Teised lähevad sellele ise üle.',
-  'relay.followedLimits': 'Sinu oma edastajal pole päevast piirangut.',
   'instances.title': 'Teised eksemplarid',
   'instances.hint': 'Iga sellega seotud eksemplari tööd ja viimased käivitused. Siin saad töö käivitada või peatada. Kõike muud muudad eksemplaris endas.',
   'instances.hintOpen': 'Iga sellega seotud eksemplari tööd ja viimased käivitused. Ava töö, et seda muuta, või käivita ja peata see siinsamas. Sihtkohad, seaded ja prügikast jäävad iga eksemplari juurde.',

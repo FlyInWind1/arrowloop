@@ -2686,7 +2686,6 @@ const vi: Translations = {
   'relay.picInstance': 'Một {app} tự làm relay và chuyển tiếp tin nhắn đến phiên bản ở mạng kia. Chỉ hai phiên bản đó giữ khóa.',
   'relay.okFollowed': 'Các phiên bản của bạn kết nối với nhau qua phiên bản {name} của bạn.',
   'relay.followedSentence': 'Phiên bản {name} của bạn làm relay cho nhóm của bạn. Các phiên bản khác tự chuyển sang nó.',
-  'relay.followedLimits': 'Relay của riêng bạn không có giới hạn hằng ngày.',
   'instances.title': 'Các phiên bản khác',
   'instances.hint': 'Công việc và các lần chạy gần đây của mọi phiên bản đã ghép nối với phiên bản này. Bạn có thể khởi động hoặc dừng một công việc ở đây. Mọi thứ khác bạn thay đổi trên chính phiên bản đó.',
   'instances.hintOpen': 'Công việc và các lần chạy gần đây của mọi phiên bản đã ghép nối với phiên bản này. Mở một công việc để thay đổi, hoặc khởi động và dừng nó ngay tại đây. Đích, cài đặt và thùng rác vẫn ở riêng từng phiên bản.',

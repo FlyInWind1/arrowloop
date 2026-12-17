@@ -2686,7 +2686,6 @@ const eu: Translations = {
   'relay.picInstance': '{app} bat bera da bitartekaria eta mezuak beste sareko instantziara igarotzen ditu. Gakoak bi instantziek soilik dituzte.',
   'relay.okFollowed': 'Zure instantziak zure {name} instantziaren bidez iristen dira elkarrengana.',
   'relay.followedSentence': 'Zure {name} instantzia zure taldearen bitartekaria da. Besteak berez aldatzen dira hartara.',
-  'relay.followedLimits': 'Zure bitartekari propioak ez du eguneko mugarik.',
   'instances.title': 'Beste instantziak',
   'instances.hint': 'Honekin parekatutako instantzia bakoitzaren lanak eta azken exekuzioak. Hemen lan bat abiarazi edo geldi dezakezu. Gainerako guztia instantzian bertan aldatzen da.',
   'instances.hintOpen': 'Honekin parekatutako instantzia bakoitzaren lanak eta azken exekuzioak. Ireki lan bat aldatzeko, edo abiarazi eta gelditu hemen bertan. Helburuak, ezarpenak eta zakarrontzia instantzia bakoitzean geratzen dira.',

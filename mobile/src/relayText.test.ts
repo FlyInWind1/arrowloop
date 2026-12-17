@@ -50,7 +50,6 @@ test("an instance that follows the relay another one serves names it, without Pa
   assert.equal(relaySaid("own", "ok", "wss://relay.example.org", words), "Your instances reach each other through your instance Cellar.");
   assert.deepEqual(relayWayLines("project", words), [
     "Your instance Cellar serves your group as its relay. The others switch to it on their own.",
-    "Your own relay has no daily limit.",
   ]);
   assert.equal(relayUsageShown({ follows: "Cellar", usage: { used: 340_000_000, daily: 2_000_000_000 } }), undefined);
   assert.deepEqual(relayUsageShown({ usage: { used: 1, daily: 2 } }), { used: 1, daily: 2 });
