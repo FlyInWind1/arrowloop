@@ -1,21 +1,21 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatRate, parseRate, stepRate } from './rate'
+import { formatRate, parseRate } from './rate'
 
 describe('a speed limit', () => {
-  it('reads kilobytes and megabytes in either case', () => {
-    expect(parseRate('500k')).toEqual({ value: 500, unit: 'K' })
-    expect(parseRate('500K')).toEqual({ value: 500, unit: 'K' })
-    expect(parseRate('8M')).toEqual({ value: 8, unit: 'M' })
-    expect(parseRate('1.5m')).toEqual({ value: 1.5, unit: 'M' })
+  it('reads kilobytes and megabytes in either case, a megabyte being 1024 kilobytes', () => {
+    expect(parseRate('500k')).toEqual({ kb: 500 })
+    expect(parseRate('500K')).toEqual({ kb: 500 })
+    expect(parseRate('8M')).toEqual({ kb: 8192 })
+    expect(parseRate('1.5m')).toEqual({ kb: 1536 })
   })
 
   it('reads a bare number as kilobytes, as rclone does', () => {
-    expect(parseRate('300')).toEqual({ value: 300, unit: 'K' })
+    expect(parseRate('300')).toEqual({ kb: 300 })
   })
 
   it('reads no limit from an empty field, a zero or off', () => {
-    for (const none of ['', ' ', '0', 'off', 'OFF', '0M']) expect(parseRate(none)).toEqual({ value: 0, unit: 'K' })
+    for (const none of ['', ' ', '0', 'off', 'OFF', '0M']) expect(parseRate(none)).toEqual({ kb: 0 })
   })
 
   it('keeps a timetable or split limit as written', () => {
@@ -24,52 +24,22 @@ describe('a speed limit', () => {
     expect(parseRate('fast')).toEqual({ timetable: 'fast' })
   })
 
-  it('writes what rclone reads', () => {
-    expect(formatRate(500, 'K')).toBe('500K')
-    expect(formatRate(8, 'M')).toBe('8M')
-    expect(formatRate(0, 'M')).toBe('')
+  it('writes megabytes where they come out whole and kilobytes otherwise', () => {
+    expect(formatRate(8192)).toBe('8M')
+    expect(formatRate(1024)).toBe('1M')
+    expect(formatRate(500)).toBe('500k')
+    expect(formatRate(1536)).toBe('1536k')
+  })
+
+  it('writes no limit as the empty field the engine takes for none', () => {
+    expect(formatRate(0)).toBe('')
   })
 
   it('round trips through the field', () => {
-    for (const rate of ['50K', '950K', '1M', '12M']) {
+    for (const rate of ['50k', '950k', '1M', '12M']) {
       const read = parseRate(rate)
-      if (!('value' in read)) throw new Error(`${rate} read as a timetable`)
-      expect(formatRate(read.value, read.unit)).toBe(rate)
+      if (!('kb' in read)) throw new Error(`${rate} read as a timetable`)
+      expect(formatRate(read.kb)).toBe(rate)
     }
-  })
-})
-
-describe('stepping a speed limit', () => {
-  const up = (value: number, unit: 'K' | 'M') => stepRate({ value, unit }, 1)
-  const down = (value: number, unit: 'K' | 'M') => stepRate({ value, unit }, -1)
-
-  it('goes in 50 kilobytes below a megabyte', () => {
-    expect(up(500, 'K')).toEqual({ value: 550, unit: 'K' })
-    expect(down(500, 'K')).toEqual({ value: 450, unit: 'K' })
-  })
-
-  it('lands on the next step from a value between two', () => {
-    expect(up(520, 'K')).toEqual({ value: 550, unit: 'K' })
-    expect(down(520, 'K')).toEqual({ value: 500, unit: 'K' })
-  })
-
-  it('switches to megabytes at a thousand kilobytes and back below it', () => {
-    expect(up(950, 'K')).toEqual({ value: 1, unit: 'M' })
-    expect(down(1, 'M')).toEqual({ value: 950, unit: 'K' })
-    expect(up(1000, 'K')).toEqual({ value: 2, unit: 'M' })
-  })
-
-  it('goes in whole megabytes above one', () => {
-    expect(up(1, 'M')).toEqual({ value: 2, unit: 'M' })
-    expect(up(1.5, 'M')).toEqual({ value: 2, unit: 'M' })
-    expect(down(2.5, 'M')).toEqual({ value: 2, unit: 'M' })
-    expect(down(8, 'M')).toEqual({ value: 7, unit: 'M' })
-    expect(up(2048, 'K')).toEqual({ value: 3, unit: 'M' })
-  })
-
-  it('starts from no limit at the smallest step and stops there going down', () => {
-    expect(up(0, 'K')).toEqual({ value: 50, unit: 'K' })
-    expect(down(50, 'K')).toEqual({ value: 50, unit: 'K' })
-    expect(down(0, 'K')).toEqual({ value: 0, unit: 'K' })
   })
 })
