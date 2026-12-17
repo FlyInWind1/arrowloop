@@ -17,6 +17,10 @@ export function relayText(t: Translate, follows = ''): RelayCardText {
     okOwn: ok,
     projectSentence: t('relay.followedSentence', { name: follows }),
     projectLimits: '',
+    moreProject: t('relay.moreFollowed', { name: follows }),
+    moreOwn: t('relay.moreFollowed', { name: follows }),
+    setupProject: t('relay.setupFollowed', { name: follows }),
+    checkProjectFilter: t('relay.checkFollowedFilter', { name: follows }),
     routeYggdrasil: text.routeYggdrasilInstance,
     routeYggdrasilOwn: text.routeYggdrasilInstance,
   }
