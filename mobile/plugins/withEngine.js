@@ -242,6 +242,7 @@ function withEngineManifest(config) {
     }
 
     addStartJob(app);
+    addRemote(app);
     addOptionalHardware(cfg.modResults.manifest);
     AndroidConfig.Manifest.ensureToolsAvailable(cfg.modResults);
     addLegacyStorage(cfg.modResults.manifest);
@@ -308,6 +309,27 @@ function addStartJob(app) {
     app.receiver.push({
       $: { "android:name": ".StartJobReceiver", "android:exported": "true", "android:enabled": "true" },
       "intent-filter": [{ action: [{ $: { "android:name": "com.twofortyfouram.locale.intent.action.FIRE_SETTING" } }] }],
+    });
+  }
+  return app;
+}
+
+/**
+ * Adds the window on another paired instance. Only the app opens it, and it
+ * keeps its web view through a turn of the screen, since the ticket that let
+ * the view in is spent.
+ */
+function addRemote(app) {
+  app.activity = app.activity ?? [];
+  if (!app.activity.some((a) => a.$["android:name"] === ".RemoteActivity")) {
+    app.activity.push({
+      $: {
+        "android:name": ".RemoteActivity",
+        "android:exported": "false",
+        "android:theme": "@android:style/Theme.DeviceDefault.NoActionBar",
+        "android:configChanges": "orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode",
+        "android:windowSoftInputMode": "adjustResize",
+      },
     });
   }
   return app;
@@ -706,5 +728,6 @@ module.exports = function withEngine(config) {
 
 module.exports.addRotation = addRotation;
 module.exports.addStartJob = addStartJob;
+module.exports.addRemote = addRemote;
 module.exports.addOptionalHardware = addOptionalHardware;
 module.exports.addLegacyStorage = addLegacyStorage;

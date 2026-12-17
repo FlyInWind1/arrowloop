@@ -886,6 +886,8 @@ export const api = {
     call<void>(`/api/instances/${name(id)}/jobs/${name(job)}/run`, { method: "POST" }),
   stopOnInstance: (id: string, job: string) =>
     call<void>(`/api/instances/${name(id)}/jobs/${name(job)}/stop`, { method: "POST" }),
+  /** A one-time way into another instance's window, once that instance answered. */
+  instanceTicket: (id: string) => call<{ path: string }>(`/api/remote/${name(id)}/ticket`, { method: "POST" }),
 
   /** Lists the folders inside a folder, the hidden ones too when asked; no path lists the roots. */
   browse: (path?: string, hidden?: boolean) =>

@@ -1,7 +1,7 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const app = require("../app.json");
-const { addLegacyStorage, addOptionalHardware, addRotation, addStartJob } = require("./withEngine.js");
+const { addLegacyStorage, addOptionalHardware, addRemote, addRotation, addStartJob } = require("./withEngine.js");
 
 // The part of Expo's MainActivity template the plugin edits.
 const TEMPLATE = `package arrowloop.halleluja.design
@@ -83,6 +83,20 @@ test("the receiver asks for no permission the automation apps would lack", () =>
   addStartJob(app);
   const receiver = app.receiver.find((r) => r.$["android:name"] === ".StartJobReceiver");
   assert.equal(receiver.$["android:permission"], undefined);
+});
+
+test("only the app itself opens the window on another instance", () => {
+  const app = {};
+  addRemote(app);
+  addRemote(app);
+  assert.equal(app.activity.length, 1);
+  const window = app.activity[0];
+  assert.equal(window.$["android:name"], ".RemoteActivity");
+  assert.equal(window.$["android:exported"], "false");
+  assert.equal(window["intent-filter"], undefined);
+  // A turn of the screen keeps the web view, as its ticket is spent.
+  assert.match(window.$["android:configChanges"], /orientation/);
+  assert.match(window.$["android:configChanges"], /screenSize/);
 });
 
 test("a second prebuild adds the plug-in once", () => {

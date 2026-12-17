@@ -38,7 +38,7 @@ test("the card says whether the instance answers, counts its jobs and names its 
 });
 
 test("the card's foot holds one line beside Open: why the instance shows nothing, else its next run", () => {
-  assert.match(cards, /note=\{instanceNote\(other, t, lang\) \|\| next\(other\.jobs \?\? \[\]\)\}\s*onOpen=\{\(\) => setOpened\(other\.id\)\}\s*text=\{text\}/);
+  assert.match(cards, /note=\{instanceNote\(other, t, lang\) \|\| next\(other\.jobs \?\? \[\]\)\}\s*onOpen=\{\(\) => void openInstance\(other\)\}\s*text=\{text\}/);
   assert.match(cards, /const text = componentText\(lang\)\.instanceCard;/);
   assert.doesNotMatch(source, /CardFoot/);
   assert.match(source, /const \{ next \} = lastAndNext\(jobs\)/);
@@ -53,6 +53,22 @@ test("the jobs and latest runs of an instance stand in the window Open opens, no
   assert.match(window_, /<OtherJob key=\{job\.name\}/);
   assert.match(window_, /<LatestRuns runs=\{latestRuns\(jobs, RECENT\)\} \/>/);
   assert.match(cards, /<InstanceWindow instance=\{open\}/);
+});
+
+test("Open on an answering instance shows its whole interface in the phone's window", () => {
+  const open = cards.slice(cards.indexOf("async function openInstance("), cards.indexOf("if (!instances"));
+  assert.match(open, /if \(other\.state === "ok"\)/);
+  assert.match(open, /const \{ path \} = await api\.instanceTicket\(other\.id\);/);
+  assert.match(open, /await engine\.openRemote\(path, other\.name \|\| kindName\(t, other\.deployment\), t\("common\.close"\)\);\s*return;/);
+  assert.match(api, /instanceTicket: \(id: string\) => call<\{ path: string \}>\(`\/api\/remote\/\$\{name\(id\)\}\/ticket`, \{ method: "POST" \}\)/);
+});
+
+test("an instance whose window does not open shows its jobs with the reason", () => {
+  const open = cards.slice(cards.indexOf("async function openInstance("), cards.indexOf("if (!instances"));
+  assert.match(open, /catch \(e\) \{\s*setRefused\(openFailure\(e, t\)\);\s*\}\s*\}\s*setOpened\(other\.id\);/);
+  assert.match(source, /e\.code === "instanceTooOld"\) return t\("instances\.tooOld"\)/);
+  const window_ = source.slice(source.indexOf("function InstanceWindow("));
+  assert.match(window_, /const note = refused \|\| instanceNote\(instance, t, lang\);/);
 });
 
 test("every instance card on the page is as tall as the tallest", () => {
