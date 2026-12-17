@@ -67,6 +67,7 @@ test("an instance whose window does not open shows its jobs with the reason", ()
   const open = cards.slice(cards.indexOf("async function openInstance("), cards.indexOf("if (!instances"));
   assert.match(open, /catch \(e\) \{\s*setRefused\(openFailure\(e, t\)\);\s*\}\s*\}\s*setOpened\(other\.id\);/);
   assert.match(source, /e\.code === "instanceTooOld"\) return t\("instances\.tooOld"\)/);
+  assert.match(source, /e\.code === "instanceNeedsSignin"\) return t\("instances\.needsSignin"\)/);
   const window_ = source.slice(source.indexOf("function InstanceWindow("));
   assert.match(window_, /const note = refused \|\| instanceNote\(instance, t, lang\);/);
 });

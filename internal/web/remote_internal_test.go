@@ -224,3 +224,12 @@ func TestTheLeastUsedWindowGoesOnceThereAreAsManyAsMayBe(t *testing.T) {
 		t.Error("the least used window is still open")
 	}
 }
+
+func TestAnEventStreamOfAWindowFromAnUnguardedInstanceIsRefused(t *testing.T) {
+	s := &Server{SignIn: OpenSignInAt(t, t.TempDir(), []byte("0123456789abcdef0123456789abcdef"), "correct horse battery", "")}
+	rec := httptest.NewRecorder()
+	s.openFeed(rec, "caller", remoteAsk{Method: http.MethodGet, Target: "/api/events", Prefix: "/remote/abc/key/"})
+	if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "instanceNeedsSignin") {
+		t.Errorf("the stream = %d %s, want it refused", rec.Code, rec.Body)
+	}
+}

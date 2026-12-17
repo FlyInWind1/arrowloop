@@ -2682,6 +2682,7 @@ const hr: Translations = {
   'instances.away': 'Nije dostupna, zadnji put viđena {time}',
   'instances.error': 'Nije odgovorila: {reason}',
   'instances.tooOld': 'Na ovoj instanci radi stariji ArrowLoop. Čim je ažuriraš, otvarat će se odmah ovdje.',
+  'instances.needsSignin': 'Ova instanca ima lozinku pa se otvara samo na instanci koja je također ima. Postavi lozinku ovdje i otvorit će se baš ovdje.',
   'instances.noJobs': 'Ondje još nema zadataka.',
   'instances.started': 'Zadatak {job} pokrenut na {name}.',
   'new.change.pairing': '{pairing} u {settings} uparuje ovu instancu s tvojim ostalima pomoću dvanaest riječi, kao u BombVaultu i KnightLoaderu. Instance se međusobno odobre, a zatim {instances} prikazuje njihove zadatke, koje odande možeš pokretati i zaustavljati. Stranica je na pločici ili, kad je prikvačiš, u bočnoj traci. Aplikacija za računalo i aplikacija za mobitel uparuju se na isti način.',

@@ -2682,6 +2682,7 @@ const ca: Translations = {
   'instances.away': 'No accessible, vista per última vegada: {time}',
   'instances.error': 'No ha respost: {reason}',
   'instances.tooOld': 'Aquesta instància fa servir un ArrowLoop més antic. Quan l\'actualitzis, s\'obrirà aquí mateix.',
+  'instances.needsSignin': 'Aquesta instància té contrasenya, així que només s\'obre des d\'una instància que també en tingui. Posa una contrasenya aquí i s\'obrirà aquí mateix.',
   'instances.noJobs': 'Encara no hi ha tasques allà.',
   'instances.started': '{job} engegada a {name}.',
   'new.change.pairing': '{pairing} a {settings} aparella aquesta instància amb les altres mitjançant dotze paraules, com a BombVault i KnightLoader. Les instàncies s\'aproven entre elles, i després {instances} mostra les seves tasques, que pots engegar i aturar des d\'allà. La pàgina és a la fitxa, o a la barra lateral si la hi fixes. L\'app d\'escriptori i l\'app del mòbil s\'aparellen igual.',

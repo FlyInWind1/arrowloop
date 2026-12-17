@@ -2682,6 +2682,7 @@ const pt: Translations = {
   'instances.away': 'Inacessível, vista pela última vez {time}',
   'instances.error': 'Não respondeu: {reason}',
   'instances.tooOld': 'Esta instância usa um ArrowLoop mais antigo. Depois de a atualizares, abre mesmo aqui.',
+  'instances.needsSignin': 'Esta instância tem palavra-passe, por isso só abre numa instância que também tenha uma. Define uma palavra-passe aqui e ela abre aqui mesmo.',
   'instances.noJobs': 'Ainda não há tarefas lá.',
   'instances.started': 'Tarefa {job} iniciada em {name}.',
   'new.change.pairing': '{pairing} em {settings} emparelha esta instância com as tuas outras através de doze palavras, como no BombVault e no KnightLoader. As instâncias aprovam-se umas às outras e depois {instances} mostra as tarefas delas, que podes iniciar e parar a partir daí. A página está no mosaico, ou na barra lateral quando a fixas. A app para computador e a app do telemóvel emparelham da mesma forma.',

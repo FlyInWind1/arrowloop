@@ -2682,6 +2682,7 @@ const ms: Translations = {
   'instances.away': 'Tidak dapat dicapai, kali terakhir dilihat {time}',
   'instances.error': 'Ia tidak menjawab: {reason}',
   'instances.tooOld': 'Instans ini menjalankan ArrowLoop versi lama. Selepas kamu mengemas kininya, ia akan dibuka terus di sini.',
+  'instances.needsSignin': 'Instans ini ada kata laluan, jadi ia hanya dibuka pada instans yang juga ada kata laluan. Tetapkan kata laluan di sini dan ia akan dibuka di sini.',
   'instances.noJobs': 'Belum ada tugas di sana.',
   'instances.started': '{job} dimulakan pada {name}.',
   'new.change.pairing': '{pairing} dalam {settings} menggandingkan instans ini dengan instans anda yang lain melalui dua belas perkataan, seperti dalam BombVault dan KnightLoader. Instans saling meluluskan, kemudian {instances} menunjukkan tugas mereka, yang boleh anda mulakan dan hentikan dari situ. Halaman itu terdapat pada jubin, atau di bar sisi sebaik sahaja anda menyematkannya. Aplikasi desktop dan aplikasi telefon digandingkan dengan cara yang sama.',

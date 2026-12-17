@@ -10,6 +10,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"os"
 	"path"
 	"slices"
 	"strings"
@@ -94,12 +95,14 @@ func onlyHeaders(h http.Header, names []string) http.Header {
 }
 
 // remoteAsk is one request of a window as it travels to the member, with
-// Prefix the path the browser sees the member's interface under.
+// Prefix the path the browser sees the member's interface under and Guarded
+// whether that interface needs a sign-in or an app's token.
 type remoteAsk struct {
-	Method string      `json:"method"`
-	Target string      `json:"target"`
-	Header http.Header `json:"header,omitempty"`
-	Prefix string      `json:"prefix"`
+	Method  string      `json:"method"`
+	Target  string      `json:"target"`
+	Header  http.Header `json:"header,omitempty"`
+	Prefix  string      `json:"prefix"`
+	Guarded bool        `json:"guarded,omitempty"`
 }
 
 type remoteAnswer struct {
@@ -176,10 +179,11 @@ func (s *Server) serveRemote(w http.ResponseWriter, r *http.Request) {
 		target += "?" + r.URL.RawQuery
 	}
 	ask := remoteAsk{
-		Method: r.Method,
-		Target: target,
-		Header: onlyHeaders(r.Header, remoteHeadersIn),
-		Prefix: remoteBase(r, id, key),
+		Method:  r.Method,
+		Target:  target,
+		Header:  onlyHeaders(r.Header, remoteHeadersIn),
+		Prefix:  remoteBase(r, id, key),
+		Guarded: s.guarded(),
 	}
 	if r.Method == http.MethodGet && path.Clean("/"+rest) == remoteEventsPath {
 		s.pumpRemote(w, r, g, id, key, ask)
@@ -447,7 +451,7 @@ func (s *Server) openRemote(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	key := s.remote.window(id, lasts, time.Now())
-	probe := remoteAsk{Method: http.MethodHead, Target: "/", Header: http.Header{"Accept": {"text/html"}}, Prefix: remoteBase(r, id, key)}
+	probe := remoteAsk{Method: http.MethodHead, Target: "/", Header: http.Header{"Accept": {"text/html"}}, Prefix: remoteBase(r, id, key), Guarded: s.guarded()}
 	a, _, ok := s.askRemote(r.Context(), w, g, id, probe, nil)
 	if ok && a.Status != http.StatusOK {
 		writeJSON(w, http.StatusBadGateway, map[string]string{"code": "instanceSilent", "error": "the other instance did not show its interface"})
@@ -458,6 +462,13 @@ func (s *Server) openRemote(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]string{"path": strings.TrimPrefix(remotePrefix, "/") + id + "/" + key + "/"})
+}
+
+// guarded reports whether only somebody who signed in reaches this
+// interface. The desktop window and the phone's engine answer their own app
+// alone.
+func (s *Server) guarded() bool {
+	return s.SignIn == nil || !s.SignIn.Anyone() || os.Getenv(AppTokenEnv) != ""
 }
 
 // windowLasts is what keeps a window r opens open: the sign-in session r

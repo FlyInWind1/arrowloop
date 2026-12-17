@@ -2682,6 +2682,7 @@ const sv: Translations = {
   'instances.away': 'Går inte att nå, senast sedd {time}',
   'instances.error': 'Den svarade inte: {reason}',
   'instances.tooOld': 'Den här instansen kör en äldre ArrowLoop. När du har uppdaterat den öppnas den direkt här.',
+  'instances.needsSignin': 'Den här instansen har ett lösenord och öppnas därför bara på en instans som också har ett. Sätt ett lösenord här så öppnas den direkt här.',
   'instances.noJobs': 'Inga jobb där än.',
   'instances.started': '{job} startades på {name}.',
   'new.change.pairing': '{pairing} i {settings} parkopplar den här instansen med dina andra med hjälp av tolv ord, som i BombVault och KnightLoader. Instanserna godkänner varandra, och sedan visar {instances} deras jobb, som du kan starta och stoppa därifrån. Sidan finns i rutan, eller i sidofältet när du fäster den. Skrivbordsappen och telefonappen parkopplas på samma sätt.',

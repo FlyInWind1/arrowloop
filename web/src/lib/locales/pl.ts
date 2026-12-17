@@ -2682,6 +2682,7 @@ const pl: Translations = {
   'instances.away': 'Nieosiągalna, ostatnio widziana {time}',
   'instances.error': 'Nie odpowiedziała: {reason}',
   'instances.tooOld': 'Na tej instancji działa starszy ArrowLoop. Gdy ją zaktualizujesz, otworzy się od razu tutaj.',
+  'instances.needsSignin': 'Ta instancja ma hasło, więc otwiera się tylko w instancji, która też je ma. Ustaw tu hasło, a otworzy się właśnie tutaj.',
   'instances.noJobs': 'Nie ma tam jeszcze zadań.',
   'instances.started': 'Uruchomiono {job} na {name}.',
   'new.change.pairing': '{pairing} w {settings} paruje tę instancję z twoimi pozostałymi za pomocą dwunastu słów, jak w BombVault i KnightLoader. Instancje zatwierdzają się nawzajem, a potem {instances} pokazuje ich zadania, które możesz stamtąd uruchamiać i zatrzymywać. Strona jest na kafelku albo, gdy ją przypniesz, w panelu bocznym. Aplikacja na komputer i aplikacja na telefon parują się tak samo.',

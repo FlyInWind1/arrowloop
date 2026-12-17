@@ -221,6 +221,7 @@ function RemoteWindow({ instance, hueIndex, onClose }: { instance: OtherInstance
 /** Why another instance's interface did not open. */
 function openFailure(failure: unknown, t: Translate): string {
   if (failure instanceof ApiError && failure.code === 'instanceTooOld') return t('instances.tooOld')
+  if (failure instanceof ApiError && failure.code === 'instanceNeedsSignin') return t('instances.needsSignin')
   return t('instances.error', { reason: failure instanceof Error ? failure.message : String(failure) })
 }
 

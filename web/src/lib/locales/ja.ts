@@ -2682,6 +2682,7 @@ const ja: Translations = {
   'instances.away': '接続できません。最終確認 {time}',
   'instances.error': '応答がありません: {reason}',
   'instances.tooOld': 'このインスタンスでは古い ArrowLoop が動いています。更新すると、ここで開けるようになります。',
+  'instances.needsSignin': 'このインスタンスにはパスワードがあるため、パスワードのあるインスタンスでしか開けません。ここでパスワードを設定すると、ここで開けるようになります。',
   'instances.noJobs': 'まだジョブがありません。',
   'instances.started': '{name} で {job} を開始しました。',
   'new.change.pairing': '{settings} の {pairing} では、BombVault や KnightLoader と同じように、12 個の単語でこのインスタンスをほかのインスタンスとペアリングできます。インスタンス同士が互いに承認すると、{instances} にそれぞれのジョブが表示され、そこから開始や停止ができます。このページはタイルにあり、ピン留めするとサイドバーに表示されます。デスクトップアプリとスマホアプリも同じ方法でペアリングします。',

@@ -2682,6 +2682,7 @@ const id: Translations = {
   'instances.away': 'Tidak dapat dijangkau, terakhir terlihat {time}',
   'instances.error': 'Ia tidak menjawab: {reason}',
   'instances.tooOld': 'Instance ini menjalankan ArrowLoop versi lama. Setelah kamu memperbaruinya, ia akan terbuka langsung di sini.',
+  'instances.needsSignin': 'Instans ini memakai kata sandi, jadi hanya terbuka di instans yang juga punya kata sandi. Pasang kata sandi di sini dan instans itu akan terbuka di sini.',
   'instances.noJobs': 'Belum ada tugas di sana.',
   'instances.started': '{job} dijalankan di {name}.',
   'new.change.pairing': '{pairing} di {settings} memasangkan instance ini dengan instance Anda yang lain lewat dua belas kata, seperti di BombVault dan KnightLoader. Instance saling menyetujui, lalu {instances} menampilkan tugas mereka, yang bisa Anda jalankan dan hentikan dari sana. Halamannya ada di petak, atau di bilah sisi setelah Anda menyematkannya. Aplikasi desktop dan aplikasi ponsel dipasangkan dengan cara yang sama.',

@@ -244,11 +244,7 @@ func TestAWindowClosesWithTheSignInThatOpenedIt(t *testing.T) {
 	a := nodeWith(t, setup{relay: url, ui: shownUI, password: openPassword}, newHarness(t))
 	b := nodeWith(t, setup{relay: url, ui: shownUI}, newHarness(t))
 	a.signIn(t)
-	_, bID := pair(t, a, b)
-	eventually(t, "the other instance answering", func() bool {
-		rows := a.instances(t)
-		return len(rows) == 1 && rows[0].State == "ok"
-	})
+	bID := pairedAnswering(t, a, b)
 
 	stranger := *a.srv.Client()
 	stranger.Jar = nil
@@ -343,5 +339,47 @@ func TestThePhonesWindowGetsInByItsKeyAlone(t *testing.T) {
 	}
 	if resp, _ := fromWindow(t, phone, http.MethodGet, "/api/versions", "", nil); resp.StatusCode != http.StatusUnauthorized {
 		t.Errorf("the window's page on this engine's own API = %d, want 401", resp.StatusCode)
+	}
+}
+
+// pairedAnswering pairs a and b and waits until a reaches b.
+func pairedAnswering(t *testing.T, a, b *node) string {
+	t.Helper()
+	_, bID := pair(t, a, b)
+	eventually(t, "the other instance answering", func() bool {
+		rows := a.instances(t)
+		return len(rows) == 1 && rows[0].State == "ok"
+	})
+	return bID
+}
+
+func TestAnInstanceWithAPasswordOpensOnlyOnOneWithASignIn(t *testing.T) {
+	url := testRelay(t)
+	open := nodeWith(t, setup{relay: url, ui: shownUI}, newHarness(t))
+	locked := nodeWith(t, setup{relay: url, ui: shownUI, password: openPassword}, newHarness(t))
+	locked.signIn(t)
+	lockedID := pairedAnswering(t, open, locked)
+
+	resp, body := through(t, open.srv, http.MethodPost, "/api/remote/"+lockedID+"/window", "{}", nil)
+	if resp.StatusCode != http.StatusForbidden || codeOf(t, body) != "instanceNeedsSignin" {
+		t.Errorf("a window on an instance with a password from one without = %d %s, want it refused", resp.StatusCode, body)
+	}
+}
+
+func TestInstancesWithoutAPasswordOpenOnEachOther(t *testing.T) {
+	a, _, _, bID := windowed(t)
+	openWindow(t, a.srv, bID, nil)
+}
+
+func TestAnInstanceWithAPasswordOpensOnAnotherWithOne(t *testing.T) {
+	url := testRelay(t)
+	a := nodeWith(t, setup{relay: url, ui: shownUI, password: openPassword}, newHarness(t))
+	b := nodeWith(t, setup{relay: url, ui: shownUI, password: openPassword}, newHarness(t))
+	a.signIn(t)
+	b.signIn(t)
+	bID := pairedAnswering(t, a, b)
+	at := openWindow(t, a.srv, bID, nil)
+	if resp, body := fromWindow(t, a.srv, http.MethodGet, at+"api/jobs", "", nil); resp.StatusCode != http.StatusOK {
+		t.Errorf("the window = %d %s", resp.StatusCode, body)
 	}
 }

@@ -91,6 +91,17 @@ func (s *Server) remoteUI() http.Handler {
 	return s.remoteMux
 }
 
+// unguardedCaller reports whether a window comes from an instance anybody
+// reaches without signing in while this one has a sign-in, which the window
+// would hand to everybody there.
+func (s *Server) unguardedCaller(ask remoteAsk) bool {
+	return !ask.Guarded && !s.open()
+}
+
+func refuseUnguarded(w http.ResponseWriter) {
+	writeJSON(w, http.StatusForbidden, map[string]string{"code": "instanceNeedsSignin", "error": "this instance has a password, so it opens only on an instance with a sign-in of its own"})
+}
+
 // refuseRemote answers a window's call from anything but an instance.
 func refuseRemote(w http.ResponseWriter) {
 	writeJSON(w, http.StatusForbidden, map[string]string{"code": "notFromInstance", "error": "only an approved instance opens this interface"})
@@ -116,6 +127,10 @@ func (s *Server) groupRemoteCall(w http.ResponseWriter, r *http.Request) {
 	// A call the group may send twice changes nothing.
 	if err != nil || r.Method == http.MethodGet && changes(ask.Method) {
 		badRemoteAsk(w)
+		return
+	}
+	if s.unguardedCaller(ask) {
+		refuseUnguarded(w)
 		return
 	}
 	req, ok := remoteRequest(r.Context(), ask, body)
@@ -277,6 +292,10 @@ func (s *Server) groupRemoteFeed(w http.ResponseWriter, r *http.Request) {
 // openFeed starts the stream ask names and answers its head and what came
 // first. A route that refuses, or answers at once, ends it there.
 func (s *Server) openFeed(w http.ResponseWriter, caller string, ask remoteAsk) {
+	if s.unguardedCaller(ask) {
+		refuseUnguarded(w)
+		return
+	}
 	ctx, cancel := context.WithCancel(context.Background())
 	req, ok := remoteRequest(ctx, ask, nil)
 	if !ok {

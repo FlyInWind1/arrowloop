@@ -121,6 +121,15 @@ describe('the other instances', () => {
     expect(window_.querySelector('iframe')).toBeNull()
   })
 
+  it('says why an instance with a password does not open on one without', async () => {
+    instances.mockResolvedValue([cellar])
+    openInstance.mockRejectedValue(new ApiError('this instance has a password', 403, 'instanceNeedsSignin'))
+    render(<OtherInstances firstHue={1} />)
+    const window_ = await openWindow()
+    expect(await within(window_).findByText(/Set a password here and it opens right here/)).toBeTruthy()
+    expect(window_.querySelector('iframe')).toBeNull()
+  })
+
   it('says why the window stays empty when the instance does not answer', async () => {
     instances.mockResolvedValue([cellar])
     openInstance.mockRejectedValue(new ApiError('no route to it', 502, 'instanceAway'))

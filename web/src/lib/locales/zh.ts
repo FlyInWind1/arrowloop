@@ -2682,6 +2682,7 @@ const zh: Translations = {
   'instances.away': '无法访问，最后在线 {time}',
   'instances.error': '它没有响应：{reason}',
   'instances.tooOld': '这个实例运行的是较旧的 ArrowLoop。更新之后，就能在这里打开。',
+  'instances.needsSignin': '此实例设有密码，因此只能在同样设有密码的实例上打开。在这里设置密码后，它就会在这里打开。',
   'instances.noJobs': '那里还没有任务。',
   'instances.started': '已在 {name} 上启动 {job}。',
   'new.change.pairing': '{settings} 中的 {pairing} 通过十二个单词将此实例与你的其他实例配对，就像在 BombVault 和 KnightLoader 中一样。实例之间互相批准后，{instances} 会显示它们的任务，你可以在那里启动和停止这些任务。这个页面位于磁贴中，固定后会出现在侧边栏中。桌面应用和手机应用也以同样的方式配对。',
