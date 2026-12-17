@@ -18,11 +18,12 @@ import { SettingsRow } from './rows'
 /**
  * Exports the whole setup, every job and setting, to a file and imports it
  * back, as the last line of the backups card. The file carries the install's
- * key and the targets only locked with a password. The same Import takes a
- * FolderSync backup or export or a luckyBackup profile and adds their jobs
+ * key and the targets only locked with a password, which is the backup
+ * password without asking when locked says one is set. The same Import takes
+ * a FolderSync backup or export or a luckyBackup profile and adds their jobs
  * beside the ones already here.
  */
-export function BackupRow() {
+export function BackupRow({ locked = false }: { locked?: boolean }) {
   const { t } = useT()
   const [restoring, setRestoring] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -78,9 +79,12 @@ export function BackupRow() {
       setRefusal(t('backup.passwordMismatch'))
       return
     }
-    const key = password
     setExporting(false)
     ask(null)
+    save(password)
+  }
+
+  function save(key: string) {
     withPassword(() => api.backup(key))
       .then((doc) => {
         const day = new Date().toISOString().slice(0, 10)
@@ -134,6 +138,10 @@ export function BackupRow() {
               glyph={<IconExport />}
               ref={exportButton}
               onClick={() => {
+                if (locked) {
+                  save('')
+                  return
+                }
                 ask(null)
                 setExporting(true)
               }}

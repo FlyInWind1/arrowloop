@@ -241,6 +241,17 @@ describe('the export', () => {
     await waitFor(() => expect(backup).toHaveBeenCalledWith('open sesame'))
   })
 
+  it('downloads right away, without the window, when a backup password is set', async () => {
+    backup.mockResolvedValue('{"jobs":[]}')
+    render(<BackupRow locked />)
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(en['backup.export']) }))
+    })
+    await waitFor(() => expect(downloaded).toHaveBeenCalled())
+    expect(backup).toHaveBeenCalledWith('')
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
   it('keeps the window open while the two passwords differ', async () => {
     const dialog = await openExport()
     fireEvent.change(within(dialog).getByLabelText(en['backup.password']), { target: { value: 'open sesame' } })
