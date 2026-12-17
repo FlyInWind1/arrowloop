@@ -212,24 +212,65 @@ func TestNoKeyIsStagedWhileTheKeyComesFromTheEnvironment(t *testing.T) {
 	}
 }
 
-// Opening the key costs what the file asks for, so a file may not ask for
-// more than an export ever writes.
-func TestABackupAskingForCostlierScryptIsRefused(t *testing.T) {
-	to, err := age.NewScryptRecipient("pw")
+// sealedAt locks data with password at scrypt work factor work, as another
+// tool might have written it.
+func sealedAt(t *testing.T, data []byte, password string, work int) string {
+	t.Helper()
+	to, err := age.NewScryptRecipient(password)
 	if err != nil {
 		t.Fatal(err)
 	}
-	to.SetWorkFactor(backupWork + 1)
+	to.SetWorkFactor(work)
 	var box bytes.Buffer
 	w, err := age.Encrypt(&box, to)
 	if err != nil {
 		t.Fatal(err)
 	}
-	w.Write(keyA)
+	w.Write(data)
 	w.Close()
-	doc := `{"appKey": {"age": "` + base64.StdEncoding.EncodeToString(box.Bytes()) + `"}, "jobs": []}`
+	return base64.StdEncoding.EncodeToString(box.Bytes())
+}
+
+func TestABackupIsSealedAtWorkFactor16(t *testing.T) {
+	doc, err := AddBackupKey([]byte(sampleConfig), keyA, "pw")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var shape struct{ AppKey backupKey }
+	if err := json.Unmarshal(doc, &shape); err != nil {
+		t.Fatal(err)
+	}
+	box, err := base64.StdEncoding.DecodeString(shape.AppKey.Age)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Contains(box, []byte(" 16\n")) || !bytes.Contains(box, []byte("-> scrypt ")) {
+		t.Errorf("the backup is not sealed at work factor 16:\n%q", box[:min(len(box), 120)])
+	}
+}
+
+func TestABackupSealedAtWorkFactor18StillOpens(t *testing.T) {
+	doc := `{"appKey": {"age": "` + sealedAt(t, keyA, "pw", 18) + `"}, "targets": {"age": "` +
+		sealedAt(t, []byte(`{"nas":{"type":"sftp"}}`), "pw", 18) + `"}, "jobs": []}`
+	rest, key, err := TakeBackupKey([]byte(doc), "pw")
+	if err != nil || !bytes.Equal(key, keyA) {
+		t.Fatalf("the key opened as %x, %v", key, err)
+	}
+	if _, targets, err := TakeBackupTargets(rest, "pw"); err != nil || targets == nil {
+		t.Errorf("the targets opened as %s, %v", targets, err)
+	}
+}
+
+// Opening costs what the file asks for, so a file may not ask for more than
+// a phone can bear.
+func TestABackupSealedAtWorkFactor19IsRefused(t *testing.T) {
+	doc := `{"appKey": {"age": "` + sealedAt(t, keyA, "pw", 19) + `"}, "jobs": []}`
 	if _, key, err := TakeBackupKey([]byte(doc), "pw"); err == nil {
 		t.Errorf("the key opened: %x", key)
+	}
+	doc = `{"targets": {"age": "` + sealedAt(t, []byte(`{}`), "pw", 19) + `"}, "jobs": []}`
+	if _, targets, err := TakeBackupTargets([]byte(doc), "pw"); err == nil {
+		t.Errorf("the targets opened: %s", targets)
 	}
 }
 
