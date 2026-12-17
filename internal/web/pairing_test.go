@@ -271,11 +271,12 @@ func pair(t *testing.T, a, b *node) (string, string) {
 }
 
 type instanceRow struct {
-	ID     string `json:"id"`
-	Name   string `json:"name"`
-	State  string `json:"state"`
-	System string `json:"system"`
-	Jobs   []struct {
+	ID      string `json:"id"`
+	Name    string `json:"name"`
+	State   string `json:"state"`
+	System  string `json:"system"`
+	Version string `json:"version"`
+	Jobs    []struct {
 		Name string `json:"name"`
 	} `json:"jobs"`
 }
@@ -311,15 +312,16 @@ func TestPairedInstancesSeeAndRunEachOthersJobs(t *testing.T) {
 	}
 }
 
-func TestAnotherInstanceSaysWhichSystemItRunsOn(t *testing.T) {
+func TestAnotherInstanceSaysWhichSystemAndReleaseItRuns(t *testing.T) {
 	t.Setenv("HOST_OS", "Unraid")
+	runningVersion(t, "v3.3.7")
 	url := testRelay(t)
 	a, b := newNode(t, url), newNode(t, url)
 	_, bID := pair(t, a, b)
 
-	eventually(t, "the other instance's system on the overview", func() bool {
+	eventually(t, "the other instance's system and version on the overview", func() bool {
 		rows := a.instances(t)
-		return len(rows) == 1 && rows[0].ID == bID && rows[0].State == "ok" && rows[0].System == "Unraid"
+		return len(rows) == 1 && rows[0].ID == bID && rows[0].State == "ok" && rows[0].System == "Unraid" && rows[0].Version == "v3.3.7"
 	})
 }
 
