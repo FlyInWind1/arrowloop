@@ -1,7 +1,8 @@
-import { instanceKindOf } from '@glimstone/core'
 import { InstanceCard, type InstanceFigure } from '@glimstone/react/InstanceCard'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 
+import { Dialog } from './Dialog'
+import { IconEye } from './glyphs'
 import { IconAction } from './IconAction'
 import { JobStatusLine } from './JobStatusLine'
 import { LOGO_GOLD, LogoMark } from './LogoMark'
@@ -9,14 +10,17 @@ import { Menu, type MenuItem } from './Menu'
 import { RecentRun } from './RecentRun'
 import { Empty } from './Shell'
 import { api, type Job, type OtherInstance } from '../lib/api'
+import { capitalized } from '../lib/capitalized'
 import { dayTime } from '../lib/dayTime'
 import { Badge } from '../lib/glimstone/Badge'
+import { Button } from '../lib/glimstone/Button'
 import { InfoBubble } from '../lib/glimstone/InfoBubble'
 import { SubCard } from '../lib/glimstone/SubCard'
 import { useT, type Translate, type TranslationKey } from '../lib/i18n'
 import { jobStatus, latestRuns } from '../lib/jobList'
 import { useLive } from '../lib/live'
 import { useNarrow } from '../lib/narrow'
+import { lastAndNext } from '../lib/overviewHead'
 import { kindName, seenAgo } from '../lib/pairing'
 import { Link, navigate } from '../lib/router'
 import { remoteJobPath } from '../lib/routes'
@@ -26,62 +30,59 @@ import { useToast } from '../lib/toast'
 // this one only by asking.
 const REFRESH_MS = 15_000
 
-/** How many of an instance's latest runs its card lists, as many as the Overview lists of this one. */
+/** How many of an instance's latest runs its window lists, as many as the Overview lists of this one. */
 const RECENT = 5
 
 /**
- * The jobs and latest runs of every instance paired with this one, each on the
- * instance card the sibling apps stand theirs on, in the same grid. A job there
- * can be started or stopped from here, and its name opens it to be edited.
- * `lead` stands first in the grid, also while no other instance is paired;
- * without another instance `empty` follows it.
+ * Every instance paired with this one on the instance card the sibling apps
+ * stand theirs on, in the same grid. Open shows an instance's jobs and latest
+ * runs in a window, where a job can be started or stopped and its name opens
+ * it to be edited. `lead` stands first in the grid, also while no other
+ * instance is paired; without another instance `empty` follows it.
  */
 export function OtherInstances({ firstHue, empty = null, lead }: { firstHue: number; empty?: ReactNode; lead?: ReactNode }) {
   const { t, lang } = useT()
   const [instances, load] = useOtherInstances()
+  const [opened, setOpened] = useState('')
+  const next = useNextRunLine()
 
   if (instances.length === 0 && !lead) return empty
   const offset = lead ? 1 : 0
+  const open = instances.findIndex((other) => other.id === opened)
   return (
     <>
       <section
-        className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,24rem),1fr))] gap-8"
+        className="grid auto-rows-fr grid-cols-[repeat(auto-fill,minmax(min(100%,24rem),1fr))] gap-8"
         aria-label={t(lead ? 'nav.instances' : 'instances.title')}
       >
         {lead}
         {instances.map((other, i) => {
           const kind = kindName(t, other.deployment)
-          const glyph = instanceKindOf(other.deployment)
-          const note = instanceNote(other, t, lang)
-          const jobs = other.jobs ?? []
           return (
             <InstanceCard
               key={other.id}
-              kind={glyph}
-              logo={glyph ? undefined : <LogoMark className="h-full w-full" style={{ color: LOGO_GOLD }} />}
+              logo={<ArrowLoopMark />}
               name={other.name || kind}
               // An unnamed instance already goes by its kind.
-              eyebrow={other.system || (other.name ? kind : undefined)}
+              eyebrow={eyebrow(other.name ? kind : '', other.system)}
               badges={
                 <>
                   <StateBadge state={other.state} />
                   {i === 0 && <InfoBubble tip={t('instances.hintOpen')} />}
                 </>
               }
-              facts={[other.address]}
-              figures={other.state === 'ok' ? jobFigures(jobs, t) : undefined}
+              facts={[other.version, other.address]}
+              figures={other.state === 'ok' ? jobFigures(other.jobs ?? [], t) : undefined}
+              actions={<CardFoot line={instanceNote(other, t, lang) || next(other.jobs ?? [])} onOpen={() => setOpened(other.id)} />}
               hueIndex={firstHue + offset + i}
-            >
-              <div className="flex flex-col gap-3">
-                {note && <p className="text-subline text-stone-textSub">{note}</p>}
-                {other.state === 'ok' && jobs.length === 0 && <Empty art="jobs">{t('instances.noJobs')}</Empty>}
-                {other.state === 'ok' && jobs.length > 0 && <Insides instance={other} onChanged={load} />}
-              </div>
-            </InstanceCard>
+            />
           )
         })}
       </section>
       {instances.length === 0 && empty}
+      {open >= 0 && (
+        <InstanceWindow instance={instances[open]} hueIndex={firstHue + offset + open} onChanged={load} onClose={() => setOpened('')} />
+      )}
     </>
   )
 }
@@ -89,11 +90,12 @@ export function OtherInstances({ firstHue, empty = null, lead }: { firstHue: num
 /**
  * This instance on the card the others stand on, as BombVault and KnightLoader
  * lead their Instances page with their own: its name, the system it runs on,
- * its version and how many of its jobs run.
+ * its version and how many of its jobs run. Open leads to its jobs.
  */
 export function ThisInstance({ hueIndex }: { hueIndex: number }) {
   const { t } = useT()
   const { jobs } = useLive()
+  const next = useNextRunLine()
   const [self, setSelf] = useState<{ name: string; deployment: string; system: string; version: string }>()
 
   useEffect(() => {
@@ -111,14 +113,70 @@ export function ThisInstance({ hueIndex }: { hueIndex: number }) {
 
   return (
     <InstanceCard
-      logo={<LogoMark className="h-full w-full" style={{ color: LOGO_GOLD }} />}
+      logo={<ArrowLoopMark />}
       name={self?.name || t('pairing.thisInstance')}
-      eyebrow={self?.system || kindName(t, self?.deployment ?? '') || undefined}
+      eyebrow={eyebrow(kindName(t, self?.deployment ?? ''), self?.system)}
       badges={self?.name ? <Badge tone="neutral">{t('pairing.thisInstance')}</Badge> : undefined}
       facts={[self?.version]}
       figures={jobFigures(jobs, t)}
+      actions={<CardFoot line={next(jobs)} onOpen={() => navigate('/jobs')} />}
       hueIndex={hueIndex}
     />
+  )
+}
+
+function ArrowLoopMark() {
+  return <LogoMark className="h-full w-full" style={{ color: LOGO_GOLD }} />
+}
+
+/** "Container · Unraid", or whichever of the two is known. */
+function eyebrow(kind: string, system: string | undefined): string | undefined {
+  return [kind, system].filter(Boolean).join(' · ') || undefined
+}
+
+/** The one line a card says beside its single button, which opens what lies behind it. */
+function CardFoot({ line, onOpen }: { line: string; onOpen: () => void }) {
+  const { t } = useT()
+  return (
+    <>
+      {line && <p className="glim-instance-note">{line}</p>}
+      <Button label={t('action.open')} labelKey="action.open" glyph={<IconEye />} tone="neutral" onClick={onOpen} />
+    </>
+  )
+}
+
+/** When the next of these jobs runs, as the Overview says it, or nothing while none is scheduled. */
+function useNextRunLine(): (jobs: Job[]) => string {
+  const { t, lang, locale } = useT()
+  return (jobs) => {
+    const { next } = lastAndNext(jobs)
+    return next ? capitalized(t('jobs.fact.next', { when: dayTime(next, locale, (p) => t('list.when', p)) }), lang) : ''
+  }
+}
+
+/** An instance's jobs and latest runs, or why it shows none, in the window its card opens. */
+function InstanceWindow({
+  instance,
+  hueIndex,
+  onChanged,
+  onClose,
+}: {
+  instance: OtherInstance
+  hueIndex: number
+  onChanged: () => void
+  onClose: () => void
+}) {
+  const { t, lang } = useT()
+  const note = instanceNote(instance, t, lang)
+  const jobs = instance.jobs ?? []
+  return (
+    <Dialog title={instance.name || kindName(t, instance.deployment)} hueIndex={hueIndex} width="widest" onClose={onClose}>
+      <div className="flex flex-col gap-3">
+        {note && <p className="text-subline text-stone-textSub">{note}</p>}
+        {instance.state === 'ok' && jobs.length === 0 && <Empty art="jobs">{t('instances.noJobs')}</Empty>}
+        {instance.state === 'ok' && jobs.length > 0 && <Insides instance={instance} onChanged={onChanged} />}
+      </div>
+    </Dialog>
   )
 }
 
@@ -172,8 +230,8 @@ export function instanceNote(other: OtherInstance, t: Translate, lang: string): 
 }
 
 /**
- * An instance's jobs beside its latest runs, two groups lying on its card,
- * split as the Overview splits its own once the card is wide enough.
+ * An instance's jobs beside its latest runs, two groups in its window, split
+ * as the Overview splits its own once the window is wide enough.
  */
 function Insides({ instance, onChanged }: { instance: OtherInstance; onChanged: () => void }) {
   const { t } = useT()

@@ -33,6 +33,15 @@ const photos: Job = {
 
 const cellar: OtherInstance = { id: 'c'.repeat(40), name: 'Cellar', deployment: 'container', state: 'ok', jobs: [photos] }
 
+const cards = () => [...document.querySelectorAll<HTMLElement>('[data-glim="InstanceCard"]')]
+
+async function openWindow(name = 'Cellar') {
+  await screen.findByText(name)
+  const card = cards().find((c) => c.dataset.glimTitle === name)!
+  fireEvent.click(within(card).getByRole('button', { name: 'Open' }))
+  return screen.findByRole('dialog', { name })
+}
+
 beforeEach(() => {
   instances.mockReset()
   runOnInstance.mockReset()
@@ -54,28 +63,58 @@ describe('the other instances', () => {
     expect(await screen.findByText('nobody here')).toBeTruthy()
   })
 
-  it('lists the jobs of another instance and starts one there', async () => {
+  it('keeps the jobs and last runs of an instance off its card and behind Open', async () => {
+    instances.mockResolvedValue([cellar])
+    render(<OtherInstances firstHue={1} />)
+    await screen.findByText('Cellar')
+    const [card] = cards()
+    expect(within(card).queryByRole('link')).toBeNull()
+    expect(within(card).queryByRole('button', { name: 'Run now' })).toBeNull()
+    expect(within(card).queryByText('Last runs')).toBeNull()
+    expect(within(card).getByRole('button', { name: 'Open' })).toBeTruthy()
+  })
+
+  it('lists the jobs of another instance in its window and starts one there', async () => {
     instances.mockResolvedValue([cellar])
     runOnInstance.mockResolvedValue({ job: 'Photos', status: 'started' })
     render(<OtherInstances firstHue={1} />)
-    expect(await screen.findByText('Cellar')).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Photos' })).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'Run now' }))
+    const window_ = await openWindow()
+    expect(within(window_).getByRole('link', { name: 'Photos' })).toBeTruthy()
+    fireEvent.click(within(window_).getByRole('button', { name: 'Run now' }))
     await waitFor(() => expect(runOnInstance).toHaveBeenCalledWith('c'.repeat(40), 'Photos'))
+  })
+
+  it('shows the last runs of another instance in its window', async () => {
+    const run = { ID: 7, Job: 'Photos', Started: '2026-01-01T10:00:00Z', Finished: '2026-01-01T10:01:00Z', Copied: 3, Err: '' } as Job['recent'][number]
+    instances.mockResolvedValue([{ ...cellar, jobs: [{ ...photos, recent: [run] }] }])
+    render(<OtherInstances firstHue={1} />)
+    const window_ = await openWindow()
+    expect(within(window_).getByText('Last runs')).toBeTruthy()
+    expect(within(window_.querySelector<HTMLElement>('[data-testid="instance-runs"]')!).getByText('Photos')).toBeTruthy()
+  })
+
+  it('closes the window of an instance again', async () => {
+    instances.mockResolvedValue([cellar])
+    render(<OtherInstances firstHue={1} />)
+    const window_ = await openWindow()
+    fireEvent.click(within(window_).getByRole('button', { name: 'Close' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 
   it('puts More before Run now on a job of another instance', async () => {
     instances.mockResolvedValue([cellar])
     render(<OtherInstances firstHue={1} />)
-    const run = await screen.findByRole('button', { name: 'Run now' })
-    const more = screen.getByRole('button', { name: 'More' })
+    const window_ = await openWindow()
+    const run = within(window_).getByRole('button', { name: 'Run now' })
+    const more = within(window_).getByRole('button', { name: 'More' })
     expect(more.compareDocumentPosition(run) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('opens a job of another instance on its own page', async () => {
     instances.mockResolvedValue([cellar])
     render(<OtherInstances firstHue={1} />)
-    fireEvent.click(await screen.findByRole('link', { name: 'Photos' }))
+    const window_ = await openWindow()
+    fireEvent.click(within(window_).getByRole('link', { name: 'Photos' }))
     expect(window.location.pathname).toBe(`/instances/${'c'.repeat(40)}/jobs/Photos`)
   })
 
@@ -83,42 +122,40 @@ describe('the other instances', () => {
     instances.mockResolvedValue([{ ...cellar, jobs: [{ ...photos, running: true }] }])
     stopOnInstance.mockResolvedValue({ stopped: true })
     render(<OtherInstances firstHue={1} />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Cancel the run' }))
+    const window_ = await openWindow()
+    fireEvent.click(within(window_).getByRole('button', { name: 'Cancel the run' }))
     await waitFor(() => expect(stopOnInstance).toHaveBeenCalledWith('c'.repeat(40), 'Photos'))
   })
 
-  it('stands each instance on an instance card with the glyph of its kind, its kind and its jobs', async () => {
+  it('marks every instance with the ArrowLoop logo and names its kind', async () => {
     instances.mockResolvedValue([cellar, { id: 'a'.repeat(40), name: 'Laptop', deployment: 'desktop', state: 'approve' }])
     render(<OtherInstances firstHue={1} />)
     await screen.findByText('Cellar')
-    const cards = document.querySelectorAll<HTMLElement>('[data-glim="InstanceCard"]')
-    expect(cards).toHaveLength(2)
-    const [first, second] = [...cards]
+    expect(cards()).toHaveLength(2)
+    const [first, second] = cards()
+    for (const card of [first, second]) {
+      expect(card.querySelector('.glim-instance-mark [data-glim="KindGlyph"]')).toBeNull()
+      expect(card.querySelector('.glim-instance-mark svg')).toBeTruthy()
+    }
     expect(first.dataset.glimTitle).toBe('Cellar')
-    expect(first.querySelector('.glim-instance-mark [data-glim="KindGlyph"][data-kind="container"] svg')).toBeTruthy()
-    expect(second.querySelector('.glim-instance-mark [data-glim="KindGlyph"][data-kind="desktop"] svg')).toBeTruthy()
     expect(first.querySelector('.glim-eyebrow')?.textContent).toBe('Container')
-    expect(within(first).getByRole('link', { name: 'Photos' })).toBeTruthy()
-    expect(within(first).getByRole('button', { name: 'Run now' })).toBeTruthy()
     expect(second.querySelector('.glim-eyebrow')?.textContent).toBe('Desktop app')
-    expect(within(second).queryByRole('link')).toBeNull()
   })
 
-  it('names the system an instance runs on in place of its kind, and keeps the glyph of its kind', async () => {
+  it('names the kind of an instance and the system it runs on', async () => {
     instances.mockResolvedValue([{ ...cellar, system: 'Unraid' }, { id: 'a'.repeat(40), name: 'Laptop', deployment: 'desktop', state: 'ok', jobs: [] }])
     render(<OtherInstances firstHue={1} />)
     await screen.findByText('Cellar')
-    const [tower, laptop] = [...document.querySelectorAll<HTMLElement>('[data-glim="InstanceCard"]')]
-    expect(tower.querySelector('.glim-eyebrow')?.textContent).toBe('Unraid')
-    expect(tower.querySelector('.glim-instance-mark [data-glim="KindGlyph"][data-kind="container"]')).toBeTruthy()
+    const [tower, laptop] = cards()
+    expect(tower.querySelector('.glim-eyebrow')?.textContent).toBe('Container · Unraid')
     expect(laptop.querySelector('.glim-eyebrow')?.textContent).toBe('Desktop app')
   })
 
-  it('names the system of an unnamed instance under its kind', async () => {
+  it('names only the system of an unnamed instance, which goes by its kind', async () => {
     instances.mockResolvedValue([{ ...cellar, name: '', system: 'Ubuntu 24.04' }])
     render(<OtherInstances firstHue={1} />)
     const card = await waitFor(() => {
-      const found = document.querySelector<HTMLElement>('[data-glim="InstanceCard"]')
+      const found = cards()[0]
       if (!found) throw new Error('no card yet')
       return found
     })
@@ -126,20 +163,11 @@ describe('the other instances', () => {
     expect(card.querySelector('.glim-eyebrow')?.textContent).toBe('Ubuntu 24.04')
   })
 
-  it('keeps the ArrowLoop logo on the card of an instance that named no kind', async () => {
-    instances.mockResolvedValue([{ ...cellar, deployment: '' }])
-    render(<OtherInstances firstHue={1} />)
-    await screen.findByText('Cellar')
-    const card = document.querySelector<HTMLElement>('[data-glim="InstanceCard"]')
-    expect(card?.querySelector('.glim-instance-mark [data-glim="KindGlyph"]')).toBeNull()
-    expect(card?.querySelector('.glim-instance-mark svg')).toBeTruthy()
-  })
-
   it('says on the card whether the instance answers', async () => {
     instances.mockResolvedValue([cellar, { id: 'd'.repeat(40), name: 'Attic', deployment: 'server', state: 'away', lastSeen: 1 }])
     render(<OtherInstances firstHue={1} />)
     await screen.findByText('Cellar')
-    const [here, away] = [...document.querySelectorAll<HTMLElement>('[data-glim="InstanceCard"]')]
+    const [here, away] = cards()
     expect(here.querySelector('.glim-instance-badges')?.textContent).toContain('Connected')
     expect(away.querySelector('.glim-instance-badges')?.textContent).toContain('Not reachable')
   })
@@ -152,8 +180,10 @@ describe('the other instances', () => {
       f.querySelector('dt')?.textContent,
       f.querySelector('dd')?.textContent,
     ])
-    expect(figures).toContainEqual(['Jobs', '2'])
-    expect(figures).toContainEqual(['Running', '1'])
+    expect(figures).toEqual([
+      ['Jobs', '2'],
+      ['Running', '1'],
+    ])
   })
 
   it('shows the address it reaches an instance at', async () => {
@@ -163,12 +193,34 @@ describe('the other instances', () => {
     expect(document.querySelector('.glim-instance-facts')?.textContent).toBe('192.168.1.20:7878')
   })
 
-  it('lays the cards in the grid of the other apps, each row only as tall as its tallest card', async () => {
+  it('shows the version an instance runs before its address', async () => {
+    instances.mockResolvedValue([{ ...cellar, version: 'v3.3.7', address: '192.168.1.20:7878' }])
+    render(<OtherInstances firstHue={1} />)
+    await screen.findByText('Cellar')
+    expect(document.querySelector('.glim-instance-facts')?.textContent).toBe('v3.3.7 · 192.168.1.20:7878')
+  })
+
+  it('names the next run of an instance beside Open', async () => {
+    instances.mockResolvedValue([
+      { ...cellar, jobs: [{ ...photos, nextRun: '2099-03-04T18:00:00Z' }, { ...photos, name: 'Off', disabled: true, nextRun: '2099-03-01T18:00:00Z' }] },
+      { id: 'a'.repeat(40), name: 'Laptop', deployment: 'desktop', state: 'ok', jobs: [photos] },
+    ])
+    render(<OtherInstances firstHue={1} />)
+    await screen.findByText('Cellar')
+    const [tower, laptop] = cards()
+    const note = tower.querySelector('.glim-instance-acts .glim-instance-note')?.textContent ?? ''
+    expect(note).toMatch(/^Next run /)
+    expect(note).toContain('04')
+    expect(laptop.querySelector('.glim-instance-note')).toBeNull()
+    expect(within(laptop.querySelector<HTMLElement>('.glim-instance-acts')!).getByRole('button', { name: 'Open' })).toBeTruthy()
+  })
+
+  it('lays the cards in the grid of the other apps, every card as tall as the tallest', async () => {
     instances.mockResolvedValue([cellar])
     render(<OtherInstances firstHue={1} />)
     await screen.findByText('Cellar')
     const grid = screen.getByRole('region', { name: 'Other instances' })
-    expect(grid.className).not.toContain('auto-rows-fr')
+    expect(grid.className).toContain('auto-rows-fr')
     expect(grid.className).toContain('grid-cols-[repeat(auto-fill,minmax(min(100%,24rem),1fr))]')
   })
 
@@ -180,6 +232,8 @@ describe('the other instances', () => {
     render(<OtherInstances firstHue={1} />)
     expect(await screen.findByText(/waits for your approval/)).toBeTruthy()
     expect(screen.getByText(/has not approved this instance yet/)).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Run now' })).toBeNull()
+    const window_ = await openWindow('Laptop')
+    expect(within(window_).getByText(/waits for your approval/)).toBeTruthy()
+    expect(within(window_).queryByRole('button', { name: 'Run now' })).toBeNull()
   })
 })

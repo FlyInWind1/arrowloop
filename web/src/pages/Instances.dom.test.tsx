@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { Job, OtherInstance } from '../lib/api'
@@ -52,12 +52,12 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('the Instances page', () => {
-  it('stands this instance first, with its name, its system and its version', async () => {
+  it('stands this instance first, with its name, its kind, its system and its version', async () => {
     page()
     await waitFor(() => expect(cards()[0]?.dataset.glimTitle).toBe('Study'))
     const [self, other] = cards()
     expect(self.querySelector('.glim-instance-badges')?.textContent).toBe('This instance')
-    expect(self.querySelector('.glim-eyebrow')?.textContent).toBe('Windows 11')
+    expect(self.querySelector('.glim-eyebrow')?.textContent).toBe('Desktop app · Windows 11')
     expect(self.querySelector('.glim-instance-facts')?.textContent).toBe('v1.9.0')
     expect(other.dataset.glimTitle).toBe('Cellar')
   })
@@ -90,6 +90,33 @@ describe('the Instances page', () => {
     await waitFor(() => expect(cards()[0]?.querySelector('.glim-eyebrow')?.textContent).toBe('Container'))
     expect(cards()[0].dataset.glimTitle).toBe('This instance')
     expect(cards()[0].querySelector('.glim-instance-badges')).toBeNull()
+  })
+
+  it('stands this instance in the grid of the others, where every card is as tall as the tallest', async () => {
+    page()
+    await waitFor(() => expect(cards()).toHaveLength(2))
+    const grid = screen.getByRole('region', { name: 'Instances' })
+    expect(grid.className).toContain('auto-rows-fr')
+    expect(cards().every((card) => card.parentElement === grid)).toBe(true)
+  })
+
+  it('names the next run of this instance beside Open', async () => {
+    page([{ ...job('Photos'), nextRun: '2099-03-04T18:00:00Z' }])
+    await waitFor(() => expect(cards()[0]?.dataset.glimTitle).toBe('Study'))
+    expect(cards()[0].querySelector('.glim-instance-acts .glim-instance-note')?.textContent).toMatch(/^Next run /)
+  })
+
+  it('says nothing beside Open while no job of this instance is scheduled', async () => {
+    page([job('Photos')])
+    await waitFor(() => expect(cards()[0]?.dataset.glimTitle).toBe('Study'))
+    expect(cards()[0].querySelector('.glim-instance-note')).toBeNull()
+  })
+
+  it('opens the jobs of this instance from its card', async () => {
+    page()
+    await waitFor(() => expect(cards()[0]?.dataset.glimTitle).toBe('Study'))
+    fireEvent.click(within(cards()[0]).getByRole('button', { name: 'Open' }))
+    expect(window.location.pathname).toBe('/jobs')
   })
 
   it('shows this instance beside the note when no other instance is paired', async () => {

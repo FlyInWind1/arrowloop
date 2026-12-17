@@ -174,7 +174,7 @@ describe('the overview', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Add a job' }).hasAttribute('disabled')).toBe(false))
   })
 
-  it('shows a paired instance with its jobs, when each ran and its latest runs', async () => {
+  it('shows a paired instance with its next run, and its jobs, when each ran and its latest runs behind Open', async () => {
     const backup = job('backup', { recent: [ran(3, 'backup', 'disk full')], nextRun: new Date(Date.now() + 3_600_000).toISOString() })
     const mail = job('mail', { recent: [ran(1, 'mail'), ran(5, 'mail')] })
     instances.mockImplementation(() =>
@@ -182,8 +182,11 @@ describe('the overview', () => {
     )
     page()
     const card = (await screen.findByText('Attic NAS')).closest('[data-glim="InstanceCard"]') as HTMLElement
-    expect(card.querySelector('li[data-job="backup"]')!.textContent).toMatch(/last run .*next run/)
-    const runs = within(card).getByTestId('instance-runs')
+    expect(card.querySelector('.glim-instance-note')?.textContent).toMatch(/^Next run /)
+    fireEvent.click(within(card).getByRole('button', { name: 'Open' }))
+    const window_ = await screen.findByRole('dialog', { name: 'Attic NAS' })
+    expect(window_.querySelector('li[data-job="backup"]')!.textContent).toMatch(/last run .*next run/)
+    const runs = within(window_).getByTestId('instance-runs')
     expect(within(runs).getByText('Last runs')).toBeTruthy()
     expect(within(runs).getAllByRole('listitem').map((li) => li.querySelector('.truncate')?.textContent)).toEqual(['mail', 'backup', 'mail'])
   })
