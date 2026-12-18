@@ -30,6 +30,7 @@ export function EmptyPicture({ kind, theme: t }: { kind: PictureKind; theme: The
   const palette = useMemo(
     () =>
       artPalette({
+        scheme: t.scheme,
         accent: t.accent,
         accentInk: t.accentInk,
         surface3: t.p.surface3,
@@ -38,7 +39,7 @@ export function EmptyPicture({ kind, theme: t }: { kind: PictureKind; theme: The
         text: t.p.text,
         okSolid: t.p.okSolid,
       }),
-    [t.accent, t.accentInk, t.p],
+    [t.scheme, t.accent, t.accentInk, t.p],
   );
   const xml = (markup: string) => partXml(markup, palette);
   const accent = d.add ?? d.mark;

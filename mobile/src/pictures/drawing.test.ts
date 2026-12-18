@@ -3,11 +3,12 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { test } from "node:test";
 import { DRAWINGS } from "./drawings.ts";
-import { ART_MOTION, artPalette, DRIFT, idleOf, layerOf, mixOklab, ORBIT_RADIUS, partXml, popDelay, type ArtPalette } from "./drawing.ts";
+import { ART_MOTION, artPalette, deepenOklab, DRIFT, idleOf, layerOf, mixOklab, ORBIT_RADIUS, partXml, popDelay, type ArtPalette } from "./drawing.ts";
 
 const css = readFileSync(createRequire(import.meta.url).resolve("@glimstone/core/tokens.css"), "utf8");
 
 const THEME = {
+  scheme: "dark" as const,
   accent: "#FCC419",
   accentInk: "#8A6400",
   surface3: "#3A3833",
@@ -37,8 +38,11 @@ function num(block: string, dial: string): number {
 
 test("the picture palette mixes the colours as GlimStone's .glim-art rule does", () => {
   const art = rule(".glim-art");
-  assert.match(art, /--art-accent: color-mix\(in oklab, var\(--accent\), var\(--accent-ink\)\);/);
-  assert.match(art, /--art-accent-shade: color-mix\(in oklab, var\(--art-accent\) 76%, black\);/);
+  assert.match(art, /--art-accent: light-dark\(var\(--accent\), color-mix\(in oklab, var\(--accent\), var\(--accent-ink\)\)\);/);
+  assert.match(
+    art,
+    /--art-accent-shade: light-dark\(color-mix\(in oklab, var\(--accent\), oklab\(from var\(--accent-ink\) calc\(l \* 0\.8\) a b\)\), color-mix\(in oklab, var\(--art-accent\) 76%, black\)\);/,
+  );
   assert.match(art, /--art-stone: var\(--stone-surface3\);/);
   assert.match(art, /--art-stone-shade: color-mix\(in oklab, var\(--art-stone\) 55%, var\(--art-deep\)\);/);
   assert.match(art, /--art-deep: var\(--stone-ground\);/);
@@ -48,6 +52,10 @@ test("the picture palette mixes the colours as GlimStone's .glim-art rule does",
 
   const p = artPalette(THEME);
   assert.equal(p.accent, mixOklab(THEME.accent, 0.5, THEME.accentInk));
+  assert.equal(p["accent-shade"], mixOklab(p.accent, 0.76, "#000000"));
+  const light = artPalette({ ...THEME, scheme: "light", accentInk: "#6B4E00" });
+  assert.equal(light.accent, THEME.accent);
+  assert.equal(light["accent-shade"], mixOklab(THEME.accent, 0.5, deepenOklab("#6B4E00", 0.8)));
   assert.equal(p["stone-shade"], mixOklab(THEME.surface3, 0.55, THEME.background));
   assert.equal(p.deep, THEME.background);
   assert.equal(p.detail, THEME.textMuted);

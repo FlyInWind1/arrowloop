@@ -35,8 +35,21 @@ export function mixOklab(a: string, share: number, b: string): string {
   return srgbOf([0, 1, 2].map((i) => x[i]! * share + y[i]! * (1 - share)) as [number, number, number]);
 }
 
-/** The picture palette GlimStone's tokens.css gives `.glim-art`, from the theme's colours. */
+/** A colour's oklab lightness scaled by `factor`, its hue and chroma kept, as `oklab(from c calc(l * factor) a b)`. */
+export function deepenOklab(c: string, factor: number): string {
+  const [l, a, b] = oklabOf(c);
+  return srgbOf([l * factor, a, b]);
+}
+
+/**
+ * The picture palette GlimStone's tokens.css gives `.glim-art`, from the
+ * theme's colours. Its accent rule is a light-dark() pair: on the light scheme
+ * the accent stands pure and its shade sinks toward a deepened ink, since
+ * black turns a yellow olive, and on the dark scheme the accent leans toward
+ * its ink and the shade mixes toward black.
+ */
 export function artPalette(c: {
+  scheme: "light" | "dark";
   accent: string;
   accentInk: string;
   surface3: string;
@@ -45,11 +58,12 @@ export function artPalette(c: {
   text: string;
   okSolid: string;
 }): ArtPalette {
-  const accent = mixOklab(c.accent, 0.5, c.accentInk);
+  const light = c.scheme === "light";
+  const accent = light ? c.accent : mixOklab(c.accent, 0.5, c.accentInk);
   const ok = c.okSolid;
   return {
     accent,
-    "accent-shade": mixOklab(accent, 0.76, "#000000"),
+    "accent-shade": light ? mixOklab(c.accent, 0.5, deepenOklab(c.accentInk, 0.8)) : mixOklab(accent, 0.76, "#000000"),
     stone: c.surface3,
     "stone-shade": mixOklab(c.surface3, 0.55, c.background),
     deep: c.background,

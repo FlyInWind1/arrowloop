@@ -9,7 +9,7 @@ const t = (key: string, vars?: Record<string, string | number>) => (vars ? `${ke
 test("the newest run stands on the right and empty slots fill the left", () => {
   const marks = runMarks({ recent: [run({ Err: "gone" }), run({}), run({ Conflicts: 2 })] }, false);
   assert.equal(marks.length, 10);
-  assert.deepEqual(marks.slice(6), ["none", "warn", "ok", "failed"]);
+  assert.deepEqual(marks.slice(6), ["none", "warn", "ok", "fail"]);
 });
 
 test("a held job shows its held attempt as the newest run", () => {
@@ -21,7 +21,7 @@ test("a held job shows its held attempt as the newest run", () => {
 });
 
 test("the strip names each kind it holds and leaves out the ones it lacks", () => {
-  const said = runMarksSaid(["none", "ok", "ok", "failed", "stopped"], t);
+  const said = runMarksSaid(["none", "ok", "ok", "fail", "stopped"], t);
   assert.equal(said, "runs.strip: runs.stripOk=2, runs.stripFailed=1, runs.stripStopped=1");
   assert.equal(runMarksSaid(Array(10).fill("none"), t), "status.never");
 });

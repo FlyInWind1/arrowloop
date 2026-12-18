@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
-import { backupCredentialsRow } from "@glimstone/core/autoBackupCard";
+import { StyleSheet, Text, View, type ViewStyle } from "react-native";
+import { backupCredentialsRow, backupSlots, nextBackup, type BackupSlot } from "@glimstone/core/autoBackupCard";
 import { componentText } from "@glimstone/core/componentTexts";
 
 import { passwordButton } from "../../web/src/lib/backupKey";
 import { errorText } from "../../web/src/lib/errorText";
 import { api, type AutoBackups } from "./api";
-import { backupSlots, nextBackup } from "./backupPlan";
 import { dayClock } from "./clock";
 import { Field, NumberField, TimeField } from "./fields";
 import { FolderPicker } from "./FolderPicker";
@@ -208,21 +207,15 @@ export function AutoBackupSection({ hue }: { hue: number }) {
  */
 function Slots({ stored, keep, on }: { stored: number; keep: number; on: boolean }) {
   const { p, accent } = useTheme();
-  const { slots, filled } = backupSlots(stored, keep);
+  const look: Record<BackupSlot, ViewStyle> = {
+    kept: { backgroundColor: accent },
+    next: { borderWidth: 2, borderStyle: "dashed", borderColor: accent },
+    free: { backgroundColor: softOn(p.text, 0.14) },
+  };
   return (
     <View style={styles.slots} importantForAccessibility="no-hide-descendants">
-      {Array.from({ length: slots }, (_, index) => (
-        <View
-          key={index}
-          style={[
-            styles.slot,
-            index < filled
-              ? { backgroundColor: accent }
-              : index === filled && on
-                ? { borderWidth: 2, borderStyle: "dashed", borderColor: accent }
-                : { backgroundColor: softOn(p.text, 0.14) },
-          ]}
-        />
+      {backupSlots(stored, keep, on).map((slot, index) => (
+        <View key={index} style={[styles.slot, look[slot]]} />
       ))}
     </View>
   );

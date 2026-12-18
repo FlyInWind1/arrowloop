@@ -1,8 +1,9 @@
+import type { StripMark } from "@glimstone/core/runs";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import type { Job } from "./api";
 import { useT } from "./i18n";
-import { runMarks, runMarksSaid, type RunMark } from "./runMarks";
+import { runMarks, runMarksSaid } from "./runMarks";
 import { softOn } from "./theme";
 import { Press, Tip, useTheme } from "./ui";
 
@@ -16,9 +17,9 @@ export function RunStrip({ job, held }: { job: Job; held: boolean }) {
   const [open, setOpen] = useState(false);
   const marks = runMarks(job, held);
   const said = runMarksSaid(marks, t);
-  const fill: Record<RunMark, string> = {
+  const fill: Record<StripMark, string> = {
     ok: p.okSolid,
-    failed: p.failSolid,
+    fail: p.failSolid,
     warn: p.warnSolid,
     stopped: p.neutralSolid,
     none: softOn(p.textMuted, 0.16),

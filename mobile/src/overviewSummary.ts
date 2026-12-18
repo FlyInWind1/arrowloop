@@ -50,7 +50,7 @@ export function overviewSummary(
   },
   t: (key: TranslationKey, vars?: Record<string, string | number>) => string,
   go: (place: NeedPlace) => void,
-): StatusSummaryView<string> & { tiles: SummaryTile[] } {
+): Omit<StatusSummaryView<string>, "tiles"> & { tiles: SummaryTile[] } {
   const tone: StatusSummaryTone = headline === "needs" ? (failing > 0 ? "fail" : "warn") : "ok";
   const open = (place: NeedPlace, key: TranslationKey) => ({ label: t(key), labelKey: key, onClick: () => go(place) });
   const counted = [
