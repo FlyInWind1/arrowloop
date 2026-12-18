@@ -98,7 +98,12 @@ func Open(ctx context.Context, path string) (*DB, error) {
 	// _txlock=immediate makes a write transaction take the write lock up front
 	// instead of upgrading mid-transaction, which is where SQLITE_BUSY comes
 	// from when two runs of the same job overlap.
-	handle, err := sql.Open("sqlite", path+"?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_txlock=immediate")
+	// synchronous(NORMAL) keeps commits out of the disk's own fsync: in WAL
+	// mode a commit still writes its pages, but waits only for the next
+	// checkpoint to reach the platter, and a power cut can roll back the last
+	// transactions without ever reading half of one. A lost row means a file
+	// is carried once more, never that the state lies about a pair.
+	handle, err := sql.Open("sqlite", path+"?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)&_txlock=immediate")
 	if err != nil {
 		return nil, fmt.Errorf("open state db: %w", err)
 	}
