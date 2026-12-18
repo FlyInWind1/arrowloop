@@ -15,8 +15,98 @@ import (
 	_ "github.com/rclone/rclone/backend/local"
 
 	"github.com/junkerderprovinz/arrowloop/internal/plan"
+	"github.com/junkerderprovinz/arrowloop/internal/scan"
 	"github.com/junkerderprovinz/arrowloop/internal/state"
 )
+
+// A pair the scan saw on both sides is recorded from the listing's facts
+// alone: the listing is what decided the pair agrees, and re-reading both
+// sides per file waits on a round trip a first pass over thousands of files
+// cannot afford. The listing facts are handed in while the files are gone, so
+// a re-read would find nothing and drop the record: a row written at all
+// proves the recorder took the listing's word.
+func TestAPairTheScanSawIsRecordedFromTheFreshListing(t *testing.T) {
+	f := newFixture(t, hash.ErrUnsupported)
+	act := plan.Action{
+		Kind: plan.Copy, Src: plan.Left, Dst: plan.Right,
+		Path: "notes.txt", SrcPath: "notes.txt", DstPath: "notes.txt",
+		LeftNow:  &scan.Entry{Path: "notes.txt", Size: 4, Mod: f.stamp},
+		RightNow: &scan.Entry{Path: "notes.txt", Size: 4, Mod: f.stamp},
+	}
+	if err := os.Remove(filepath.Join(f.left, "notes.txt")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(filepath.Join(f.right, "notes.txt")); err != nil {
+		t.Fatal(err)
+	}
+	fresh := freshSides()
+	for _, side := range []plan.Side{plan.Left, plan.Right} {
+		// Go spells the folder of a bare file name ".".
+		fresh[side].facts["."] = map[string]plan.Facts{"notes.txt": {Size: 4, Mod: f.stamp}}
+	}
+
+	if err := f.rec.settleScanned(context.Background(), act, fresh); err != nil {
+		t.Fatalf("a pair the scan saw was not recorded: %v", err)
+	}
+	if !f.recorded(t, "notes.txt") {
+		t.Error("nothing was written down, so the next run will do the same work again")
+	}
+}
+
+// freshSides hands the recorder fresh listings that cover no folder, so every
+// pair falls back to the per-file re-read.
+func freshSides() [2]*freshSide {
+	return [2]*freshSide{
+		{facts: map[string]map[string]plan.Facts{}, broke: map[string]error{}},
+		{facts: map[string]map[string]plan.Facts{}, broke: map[string]error{}},
+	}
+}
+
+// A pair the scan only saw on one side has no listing facts to record from,
+// so it goes back to the re-read, which forgets a file that is not there.
+func TestAScannedPairMissingASideFallsBackToTheReRead(t *testing.T) {
+	f := newFixture(t, hash.ErrUnsupported)
+	act := plan.Action{
+		Kind: plan.Copy, Src: plan.Left, Dst: plan.Right,
+		Path: "notes.txt", SrcPath: "notes.txt", DstPath: "notes.txt",
+		LeftNow: &scan.Entry{Path: "notes.txt", Size: 4, Mod: f.stamp},
+	}
+	if err := os.Remove(filepath.Join(f.left, "notes.txt")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(filepath.Join(f.right, "notes.txt")); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := f.rec.settleScanned(context.Background(), act, freshSides()); err != nil {
+		t.Fatalf("the fallback refused a pair the scan saw: %v", err)
+	}
+	if f.recorded(t, "notes.txt") {
+		t.Error("a row was written for a file neither listing nor re-read could find")
+	}
+}
+
+// A job that insists on checksums does not take the listing's word: the pair
+// goes back through the re-read, and without one the row is withheld.
+func TestRequireChecksumSendsTheScannedPairBackThroughTheReRead(t *testing.T) {
+	f := newFixture(t, hash.ErrUnsupported)
+	f.rec.verify.RequireChecksum = true
+	act := plan.Action{
+		Kind: plan.Copy, Src: plan.Left, Dst: plan.Right,
+		Path: "notes.txt", SrcPath: "notes.txt", DstPath: "notes.txt",
+		LeftNow:  &scan.Entry{Path: "notes.txt", Size: 4, Mod: f.stamp},
+		RightNow: &scan.Entry{Path: "notes.txt", Size: 4, Mod: f.stamp},
+	}
+
+	err := f.rec.settleScanned(context.Background(), act, freshSides())
+	var unver *UnverifiedError
+	if !errors.As(err, &unver) {
+		t.Fatalf("a job demanding checksums accepted the listing's word: %v", err)
+	}
+	if f.recorded(t, "notes.txt") {
+		t.Error("a row was written for a pair the job refused to accept")
+	}
+}
 
 // Some backends cannot hash at all, such as SFTP without a remote shell.
 func TestAPairThatCannotBeChecksummedIsStillRecorded(t *testing.T) {
