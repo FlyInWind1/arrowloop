@@ -9,6 +9,7 @@ const css = readFileSync(createRequire(import.meta.url).resolve("@glimstone/core
 
 const THEME = {
   scheme: "dark" as const,
+  oled: false,
   accent: "#FCC419",
   accentInk: "#8A6400",
   surface3: "#3A3833",
@@ -44,7 +45,11 @@ test("the picture palette mixes the colours as GlimStone's .glim-art rule does",
     /--art-accent-shade: light-dark\(color-mix\(in oklab, var\(--accent\), oklab\(from var\(--accent-ink\) calc\(l \* 0\.8\) a b\)\), color-mix\(in oklab, var\(--art-accent\) 76%, black\)\);/,
   );
   assert.match(art, /--art-stone: var\(--stone-surface3\);/);
-  assert.match(art, /--art-stone-shade: color-mix\(in oklab, var\(--art-stone\) 55%, var\(--art-deep\)\);/);
+  assert.match(
+    art,
+    /--art-stone-shade: light-dark\(color-mix\(in oklab, var\(--art-stone\) 55%, var\(--art-deep\)\), color-mix\(in oklab, var\(--art-stone\) 75%, var\(--art-deep\)\)\);/,
+  );
+  assert.match(rule("[data-oled] .glim-art"), /--art-stone-shade: color-mix\(in oklab, var\(--art-stone\) 55%, var\(--art-deep\)\);/);
   assert.match(art, /--art-deep: var\(--stone-ground\);/);
   assert.match(art, /--art-detail: var\(--stone-text-muted\);/);
   assert.match(art, /--art-cut: var\(--stone-text\);/);
@@ -56,7 +61,9 @@ test("the picture palette mixes the colours as GlimStone's .glim-art rule does",
   const light = artPalette({ ...THEME, scheme: "light", accentInk: "#6B4E00" });
   assert.equal(light.accent, THEME.accent);
   assert.equal(light["accent-shade"], mixOklab(THEME.accent, 0.5, deepenOklab("#6B4E00", 0.8)));
-  assert.equal(p["stone-shade"], mixOklab(THEME.surface3, 0.55, THEME.background));
+  assert.equal(p["stone-shade"], mixOklab(THEME.surface3, 0.75, THEME.background));
+  assert.equal(light["stone-shade"], mixOklab(THEME.surface3, 0.55, THEME.background));
+  assert.equal(artPalette({ ...THEME, oled: true })["stone-shade"], mixOklab(THEME.surface3, 0.55, THEME.background));
   assert.equal(p.deep, THEME.background);
   assert.equal(p.detail, THEME.textMuted);
 });
