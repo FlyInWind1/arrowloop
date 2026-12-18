@@ -68,8 +68,9 @@ export function SyncSettings() {
               onChange={(v) => saveAnomalies({ failingAfter: clamp(v, 0, 50) })}
             />
             <NumberField
-              label={`${t("anomaly.overdueDays")} (${t("anomaly.daysLate")})`}
+              label={t("anomaly.overdueDays")}
               hint={t("anomaly.overdueDaysHint")}
+              unit={t("anomaly.overdueUnit")}
               value={String(anomalies.overdueDays ?? 2)}
               onChange={(v) => saveAnomalies({ overdueDays: clamp(v, 0, 365) })}
             />
@@ -150,8 +151,9 @@ export function SyncSettings() {
         />
         {/* Minutes as a number, which needs no plural forms in translation. */}
         <NumberField
-          label={`${t("retry.wait")} (${t("schedule.unit.minute")})`}
+          label={t("retry.wait")}
           hint={t("retry.waitHint")}
+          unit={t("schedule.unit.minute")}
           value={String(waitMinutes(retry.wait))}
           onChange={(v) => saveRetry({ wait: `${clamp(v, 1, 1440) ?? 5}m` })}
         />

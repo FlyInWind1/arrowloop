@@ -53,8 +53,9 @@ export function HistorySection({ hue }: { hue: number }) {
       {!forever && (
         <>
           <NumberField
-            label={t("history.keep")}
+            label={t("history.keepFor")}
             hint={t("history.keepHint")}
+            unit={t("schedule.unit.day")}
             value={String(days)}
             onChange={(typed) => {
               const next = Math.round(Number(typed));
