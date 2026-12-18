@@ -126,4 +126,15 @@ describe('the Instances page', () => {
     await waitFor(() => expect(cards()[0]?.dataset.glimTitle).toBe('Study'))
     expect(cards()).toHaveLength(1)
   })
+
+  it('draws the note without a card, centred in the room the page leaves', async () => {
+    instances.mockResolvedValue([])
+    page()
+    const note = await screen.findByText('No other instance is paired with this one yet.')
+    const empty = note.closest('[data-glim="EmptyState"]') as HTMLElement
+    expect(empty.closest('.glim-card')).toBeNull()
+    expect(empty.parentElement!.className).toContain('items-center')
+    expect(empty.parentElement!.className).toContain('justify-center')
+    expect(empty.parentElement!.className).toContain('flex-1')
+  })
 })

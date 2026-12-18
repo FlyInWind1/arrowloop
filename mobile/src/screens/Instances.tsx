@@ -1,3 +1,4 @@
+import { StyleSheet, View } from "react-native";
 import { useT } from "../i18n";
 import { OtherInstances, ThisInstance } from "../otherInstances";
 import { Empty, Page, Section } from "../ui";
@@ -9,7 +10,7 @@ import { Empty, Page, Section } from "../ui";
 export function Instances() {
   const { t } = useT();
   return (
-    <Page spread>
+    <Page spread grow>
       <OtherInstances
         firstHue={0}
         lead={<ThisInstance hue={0} />}
@@ -19,11 +20,16 @@ export function Instances() {
           </Section>
         )}
         empty={
-          <Section title={t("instances.title")} hue={1}>
+          // Nothing else is paired, so the picture stands alone, centred in what the page leaves free.
+          <View style={styles.alone}>
             <Empty nested art="instances" title={t("instances.none")} />
-          </Section>
+          </View>
         }
       />
     </Page>
   );
 }
+
+const styles = StyleSheet.create({
+  alone: { flex: 1, alignItems: "center", justifyContent: "center" },
+});

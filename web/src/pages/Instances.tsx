@@ -1,6 +1,5 @@
 import { OtherInstances, ThisInstance } from '../components/OtherInstances'
 import { Empty } from '../components/Shell'
-import { Card } from '../lib/glimstone/Card'
 import { useT } from '../lib/i18n'
 
 /**
@@ -15,9 +14,10 @@ export function Instances({ firstHue = 0 }: { firstHue?: number }) {
       firstHue={firstHue}
       lead={<ThisInstance hueIndex={firstHue} />}
       empty={
-        <Card title={t('instances.title')} hueIndex={firstHue + 1}>
+        // Nothing else is paired, so the picture stands alone, centred in what the page leaves free.
+        <div className="flex flex-1 items-center justify-center">
           <Empty art="instances">{t('instances.none')}</Empty>
-        </Card>
+        </div>
       }
     />
   )

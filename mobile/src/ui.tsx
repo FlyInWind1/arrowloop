@@ -1981,12 +1981,15 @@ export function Page({
   children,
   fab,
   spread,
+  grow,
   scroll,
   scrollEnabled,
 }: {
   children: ReactNode;
   fab?: boolean;
   spread?: boolean;
+  /** Lets a child with flex 1 take the height the page leaves free. */
+  grow?: boolean;
   /** From usePageScroll, for a page that brings a part of itself into view. */
   scroll?: PageScroll;
   /** False while something on the page is carried, so the page stays under the finger. */
@@ -2008,7 +2011,7 @@ export function Page({
         {...motion.scroll}
         scrollEnabled={scrollEnabled}
         style={{ backgroundColor: p.background }}
-        contentContainerStyle={[styles.page, { paddingHorizontal: room, paddingTop: top }, fab ? styles.fabRoom : null]}
+        contentContainerStyle={[styles.page, { paddingHorizontal: room, paddingTop: top }, fab ? styles.fabRoom : null, grow ? styles.grow : null]}
         keyboardShouldPersistTaps="handled"
       >
         <OnPage.Provider value>
@@ -2224,6 +2227,7 @@ const NOTCH_LIFT = {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   page: { padding: space.lg, gap: space.md },
+  grow: { flexGrow: 1 },
   card: { padding: space.lg, gap: space.sm, overflow: "hidden" },
   cardRoom: { marginTop: space.xxl - space.md },
   edge: { position: "absolute", left: 0, top: 0, bottom: 0, width: 4 },
