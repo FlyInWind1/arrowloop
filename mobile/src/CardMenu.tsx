@@ -48,7 +48,7 @@ export function CardMenu({
   const open = () => {
     button.current?.measureInWindow((x, y, w, h) => {
       const height =
-        rows * (TOUCH + space.xs) + lines * (SEPARATOR + space.xs) + space.sm * 2 + (note ? NOTE_HEIGHT : 0);
+        rows * TOUCH + lines * SEPARATOR + space.sm * 2 + (note ? NOTE_HEIGHT : 0);
       const edge = endEdge(x, w, screen.width);
       setAt({
         ...menuPlace({ y, height: h }, height, screen.height, inset),
