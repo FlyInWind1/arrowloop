@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { copyText } from '@glimstone/core'
+import { connectionPlace, copyText } from '@glimstone/core'
 import { ConnectionRow } from '@glimstone/react/ConnectionRow'
 import { Popover } from '@glimstone/react/Popover'
 
@@ -136,7 +136,7 @@ export function Targets() {
         </Card>
       )}
       <Card title={t('targets.addTitle')} hueIndex={0}>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-3">
+        <div className="glim-choice-grid">
           {shared && (
             <AddTile art="shares" title={t('shares.add')} sub={t('targets.shareSub')} onClick={shared.add} newId="shared-folders" />
           )}
@@ -153,8 +153,7 @@ export function Targets() {
       </Card>
       {(listed.length > 0 || shares.length > 0 || shared?.error) && (
         <Card title={t('targets.yours')} hueIndex={1}>
-          {/* Every row as tall as one with its space bar, so the bands line up. */}
-          <div className="flex flex-col gap-2 [&>.glim-connection]:min-h-[7rem] [&>.glim-connection>.glim-connection-main]:justify-center">
+          <div className="glim-connection-list">
             {listed.map(({ remote }, i) => (
               <RemoteRow
                 key={remote.name}
@@ -243,7 +242,7 @@ function AddTile({
       data-new={newId}
       data-new-way={newWay}
       onClick={onClick}
-      className="glim-choice grid-cols-1 content-start justify-items-start gap-4"
+      className="glim-choice glim-choice--stacked"
     >
       <span className="glim-choice-art">
         <EmptyPicture kind={art} />
@@ -401,11 +400,7 @@ function RemoteRow({
   }, [remote.name, local])
 
   const label = remote.label || remote.name
-  // Where it leads, without the scheme and the path a web address carries.
-  const place = PLACE_KEYS.map((key) => remote.settings.find((s) => s.key === key && !s.secret)?.value)
-    .find(Boolean)
-    ?.replace(/^[a-z]+:\/\//, '')
-    .replace(/\/.*$/, '')
+  const address = PLACE_KEYS.map((key) => remote.settings.find((s) => s.key === key && !s.secret)?.value).find(Boolean)
   const failed = !!result && !result.ok && !result.unchecked
   const relayOnly = result ? relayOnlyWhy(result) : undefined
   const why = failed && result.reason ? failureLine(result.reason, result.failure, t, lang) : relayOnly ? t(relayOnly) : ''
@@ -417,16 +412,9 @@ function RemoteRow({
       // The engine identifies the product and its mark from the saved
       // settings (internal/remotes/identify.go).
       mark={pickMark(remote.mark) ?? <IconTabStorage />}
-      status={place}
-      badges={
-        failed ? (
-          <Badge tone="fail">{t('targets.checkFailed')}</Badge>
-        ) : relayOnly ? (
-          <Badge tone="warn">{t('targets.relayOnly')}</Badge>
-        ) : (
-          result && <Badge tone={result.unchecked ? 'neutral' : 'ok'}>{t(checkWord(result))}</Badge>
-        )
-      }
+      status={address && connectionPlace(address)}
+      state={failed ? 'fail' : relayOnly ? 'warn' : result ? (result.unchecked ? 'unchecked' : 'ok') : undefined}
+      stateLabel={result ? t(checkWord(result)) : undefined}
       test={{
         busy: checking,
         tone: checking || !result || relayOnly ? undefined : result.ok ? 'ok' : asked ? 'danger' : undefined,

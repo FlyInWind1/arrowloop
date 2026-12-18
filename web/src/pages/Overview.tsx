@@ -10,7 +10,8 @@ import { Menu, type MenuEntry } from '../components/Menu'
 import { OtherInstances } from '../components/OtherInstances'
 import { PageAction, PageActions } from '../components/PageActions'
 import { RecentRun } from '../components/RecentRun'
-import { RunLegend, RunStrip } from '../components/RunStrip'
+import { RunLegend } from '@glimstone/react/RunLegend'
+import { RunStrip } from '@glimstone/react/RunStrip'
 import { Empty, Stack } from '../components/Shell'
 import { Button } from '../lib/glimstone/Button'
 import { Card } from '../lib/glimstone/Card'
@@ -28,6 +29,7 @@ import { useOpenJob } from '../lib/openJob'
 import { failing, headOf, lastAndNext, type Headline } from '../lib/overviewHead'
 import { Link, navigate } from '../lib/router'
 import { anyStopped, jobRunMarks } from '../lib/runMarks'
+import { useRunsText } from '../lib/runsText'
 import { useStartStop } from '../lib/startStop'
 import { useToast } from '../lib/toast'
 
@@ -70,6 +72,7 @@ export function Overview({
   onSaved: () => void
 }) {
   const { t } = useT()
+  const runsText = useRunsText()
   const push = useToast()
   const config = useJobConfig(onSaved)
   useConfigErrors(config)
@@ -138,7 +141,7 @@ export function Overview({
               ))}
             </ul>
             <div className="mt-3 hidden border-t border-stone-border pt-3 sm:block">
-              <RunLegend stopped={anyStopped(jobs)} />
+              <RunLegend stopped={anyStopped(jobs)} text={runsText} />
             </div>
           </Card>
 
@@ -346,6 +349,7 @@ function JobLine({
   onAnswered: () => void
 }) {
   const { t, locale } = useT()
+  const runsText = useRunsText()
   const open = useOpenJob()
   const narrow = useNarrow()
   const status = jobStatus(job, { held: !!held, conflict, notes: !!note })
@@ -383,7 +387,7 @@ function JobLine({
       </span>
       <span className="flex shrink-0 items-center gap-1.5" onClick={keepInLine}>
         <span className="me-2.5 hidden sm:flex">
-          <RunStrip runs={jobRunMarks(job, !!held)} />
+          <RunStrip runs={jobRunMarks(job, !!held)} text={runsText} />
         </span>
         <Menu label={t('list.more')} labelKey="list.more" items={more} glyphOnly />
         <IconAction

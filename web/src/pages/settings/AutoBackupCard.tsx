@@ -1,4 +1,16 @@
-import { backupCount, backupCredentialsRow, backupPasswordRow, componentText, type AutoBackupCardText, type AutoBackupSettings } from '@glimstone/core'
+import {
+  backupCount,
+  backupCredentialsRow,
+  backupGuard,
+  backupKept,
+  backupPasswordRow,
+  backupSlots,
+  backupStatusLine,
+  componentText,
+  type AutoBackupCardText,
+  type AutoBackupSettings,
+  type BackupSlot,
+} from '@glimstone/core'
 import { Button } from '@glimstone/react/Button'
 import { Card } from '@glimstone/react/Card'
 import { ConfirmButton } from '@glimstone/react/ConfirmButton'
@@ -13,7 +25,7 @@ import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from
 import { FolderPicker } from '../../components/FolderPicker'
 import { api, type AutoBackups, type Settings } from '../../lib/api'
 import { errorText } from '../../lib/errorText'
-import { useT, type Translate } from '../../lib/i18n'
+import { useT } from '../../lib/i18n'
 import { BackupRow } from './BackupRow'
 import { Reading, useEngineSettings } from './engineSettings'
 
@@ -68,26 +80,34 @@ export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
       folder: t('autoBackup.folder'),
       folderHint: t('autoBackup.folderHint'),
       pick: t('pick.title'),
-      latest: t('autoBackup.latest'),
-      none: t('autoBackup.none'),
+      running: t('autoBackup.stateOn'),
+      stopped: t('autoBackup.stateOff'),
+      last: t('autoBackup.lastMade'),
+      none: t('autoBackup.noneYet'),
+      nextToday: t('autoBackup.nextToday'),
+      nextTomorrow: t('autoBackup.nextTomorrow'),
+      nextOn: t('autoBackup.nextOn'),
+      kept: t('autoBackup.kept'),
+      everyDaysShort: t('autoBackup.everyDaysShort'),
+      atShort: t('autoBackup.atShort'),
+      keepShort: t('autoBackup.keepShort'),
+      folderShort: t('autoBackup.folderShort'),
       password: t('autoBackup.password'),
-      passwordHint: t('autoBackup.passwordHint'),
-      passwordKept: t('autoBackup.passwordKept'),
-      passwordSave: t('autoBackup.passwordSave'),
-      passwordReplace: t('autoBackup.passwordReplace'),
+      passwordSave: t('autoBackup.passwordSet'),
       passwordRemove: t('autoBackup.passwordRemove'),
+      guarded: t('autoBackup.sealedTitle'),
+      carried: t('autoBackup.signInsCarried'),
+      leftOut: t('autoBackup.signInsLeftOut'),
+      open: t('autoBackup.openTitle'),
+      openHint: t('autoBackup.openLine'),
       passwordField: { ...words.passwordField, show: t('secret.show'), hide: t('secret.hide') },
       timePicker: words.timePicker,
       sealed: words.autoBackupCard.sealed,
       sealedHint: words.autoBackupCard.sealedHint,
       unlocked: words.autoBackupCard.unlocked,
       unlockedHint: words.autoBackupCard.unlockedHint,
-      groupPlan: words.autoBackupCard.groupPlan,
-      groupPlace: words.autoBackupCard.groupPlace,
-      groupProtect: words.autoBackupCard.groupProtect,
-      passwordNew: words.autoBackupCard.passwordNew,
       credentials: words.autoBackupCard.credentials,
-      credentialsHint: words.autoBackupCard.credentialsHint,
+      credentialsShort: t('autoBackup.signIns'),
       credentialsWaiting: words.autoBackupCard.credentialsWaiting,
       credentialsUnlocked: words.autoBackupCard.credentialsUnlocked,
       confirmButton: words.confirmButton,
@@ -146,9 +166,6 @@ export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
   )
 }
 
-/** The bar holds a slot per kept copy up to this many, and scales beyond, so it stays on one line. */
-const MAX_SLOTS = 30
-
 const inset: CSSProperties = {
   background: 'var(--stone-surface2)',
   borderRadius: 'var(--radius-nested)',
@@ -161,53 +178,17 @@ const sub: CSSProperties = {
   color: 'var(--stone-text-sub)',
 }
 
-function ago(made: Date, locale: string, now: Date): string {
-  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
-  const minutes = Math.max(1, Math.round((now.getTime() - made.getTime()) / 60000))
-  if (minutes < 60) return rtf.format(-minutes, 'minute')
-  const hours = Math.round(minutes / 60)
-  if (hours < 24) return rtf.format(-hours, 'hour')
-  const days = Math.round(hours / 24)
-  if (days < 30) return rtf.format(-days, 'day')
-  return rtf.format(-Math.round(days / 30), 'month')
-}
-
-/** The next run: everyDays after the newest copy at the set time, or the next time the clock passes it. */
-function nextRun(latest: Date | null, everyDays: number, at: string, now: Date): Date {
-  const [h, m] = at.split(':').map(Number)
-  const next = new Date(latest ?? now)
-  if (latest) next.setDate(next.getDate() + everyDays)
-  next.setHours(h, m, 0, 0)
-  while (next <= now) next.setDate(next.getDate() + 1)
-  return next
-}
-
-/** The next backup in words: today and tomorrow by name, a later day by its date. */
-function nextLine(next: Date, at: string, t: Translate, locale: string, now: Date): string {
-  const day = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
-  const days = Math.round((day(next) - day(now)) / 86400000)
-  if (days === 0) return t('autoBackup.nextToday', { time: at })
-  if (days === 1) return t('autoBackup.nextTomorrow', { time: at })
-  return t('autoBackup.nextOn', { day: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(next), time: at })
-}
-
 function Slots({ stored, keep, on }: { stored: number; keep: number; on: boolean }) {
-  const slots = Math.min(keep, MAX_SLOTS)
-  const filled = keep > MAX_SLOTS ? Math.round((stored / keep) * slots) : stored
-  const pill: CSSProperties = { width: 10, height: 22, borderRadius: 3 }
+  const look: Record<BackupSlot, CSSProperties> = {
+    kept: { background: 'var(--accent)' },
+    next: { outline: '2px dashed var(--accent)', outlineOffset: -2 },
+    free: { background: 'color-mix(in oklab, var(--stone-text) 14%, transparent)' },
+  }
   return (
     <span aria-hidden className="flex" style={{ gap: 5 }}>
-      {Array.from({ length: slots }, (_, i) => {
-        const look: CSSProperties =
-          i < filled
-            ? { background: 'var(--accent)' }
-            : i === filled && on
-              ? { outline: '2px dashed var(--accent)', outlineOffset: -2 }
-              : {
-                  background: 'color-mix(in oklab, var(--stone-text) 14%, transparent)',
-                }
-        return <span key={i} style={{ ...pill, ...look }} />
-      })}
+      {backupSlots(stored, keep, on).map((slot, i) => (
+        <span key={i} style={{ width: 10, height: 22, borderRadius: 3, ...look[slot] }} />
+      ))}
     </span>
   )
 }
@@ -274,7 +255,7 @@ function ScheduleCard({
   failures: string[]
   hueIndex: number
 }) {
-  const { t, locale } = useT()
+  const { locale } = useT()
   const [typed, setTyped] = useState('')
   const [busy, setBusy] = useState(false)
   const [refused, setRefused] = useState<string>()
@@ -283,7 +264,9 @@ function ScheduleCard({
   const [keep, setKeep] = useState<string | null>(null)
   const set = (part: Partial<AutoBackupSettings>) => onChange({ ...value, ...part })
   const row = backupPasswordRow(locked, typed, busy)
-  const carry = backupCredentialsRow(credentials, { locked, passwordCall: true, sealed: false }, text)
+  // The copies lock with the backup password alone.
+  const lockedBy = { locked, passwordCall: true, sealed: false }
+  const carry = backupCredentialsRow(credentials, lockedBy, text)
 
   function lock(password: string) {
     setBusy(true)
@@ -296,14 +279,8 @@ function ScheduleCard({
       .finally(() => setBusy(false))
   }
 
-  const now = new Date()
   const at = value.at ?? '03:00'
-  const last = latest ? t('autoBackup.lastMade', { when: ago(latest, locale, now) }) : t('autoBackup.noneYet')
-  const status = value.on ? `${last} · ${nextLine(nextRun(latest, value.everyDays, at, now), at, t, locale, now)}` : last
-  const kept = Math.min(stored, value.keep)
-  const protection = locked
-    ? { title: t('autoBackup.sealedTitle'), line: t(carry.checked ? 'autoBackup.signInsCarried' : 'autoBackup.signInsLeftOut') }
-    : { title: t('autoBackup.openTitle'), line: t('autoBackup.openLine') }
+  const protection = backupGuard(lockedBy, carry.checked, text, 'ArrowLoop')
 
   return (
     <Card title={text.title} hint={text.hint} hueIndex={hueIndex}>
@@ -319,13 +296,13 @@ function ScheduleCard({
                 color: 'var(--stone-text)',
               }}
             >
-              {value.on ? t('autoBackup.stateOn') : t('autoBackup.stateOff')}
+              {value.on ? text.running : text.stopped}
             </p>
-            <p style={{ ...sub, marginTop: 'var(--space-3)' }}>{status}</p>
+            <p style={{ ...sub, marginTop: 'var(--space-3)' }}>{backupStatusLine({ ...value, at }, latest, text, locale)}</p>
           </div>
           <div className="flex flex-col items-end" style={{ gap: 'var(--space-4)' }}>
-            <Slots stored={kept} keep={value.keep} on={value.on} />
-            <span style={sub}>{t('autoBackup.kept', { count: kept, keep: value.keep })}</span>
+            <Slots stored={stored} keep={value.keep} on={value.on} />
+            <span style={sub}>{backupKept(stored, value.keep, text)}</span>
           </div>
         </div>
 
@@ -342,7 +319,7 @@ function ScheduleCard({
         {value.on && (
           <>
             <div className="flex flex-col" style={{ gap: 'var(--space-3)' }}>
-              <ScheduleRow label={t('autoBackup.everyDaysShort')} hint={text.everyDaysHint}>
+              <ScheduleRow label={text.everyDaysShort} hint={text.everyDaysHint}>
                 <NumberField
                   aria-label={text.everyDays}
                   min={1}
@@ -356,10 +333,10 @@ function ScheduleCard({
                   onBlur={() => setDays(null)}
                 />
               </ScheduleRow>
-              <ScheduleRow label={t('autoBackup.atShort')} hint={text.atHint}>
+              <ScheduleRow label={text.atShort} hint={text.atHint}>
                 <TimePicker label={text.at} value={at} onChange={(at) => at && set({ at })} text={text.timePicker} />
               </ScheduleRow>
-              <ScheduleRow label={t('autoBackup.keepShort')} hint={text.keepHint}>
+              <ScheduleRow label={text.keepShort} hint={text.keepHint}>
                 <NumberField
                   aria-label={text.keep}
                   min={1}
@@ -375,9 +352,9 @@ function ScheduleCard({
               </ScheduleRow>
             </div>
 
-            <div className="flex items-center gap-x-6" data-glim-label={t('autoBackup.folderShort')}>
+            <div className="flex items-center gap-x-6" data-glim-label={text.folderShort}>
               <span className="flex items-center gap-1.5 text-body" style={{ minWidth: '7rem', color: 'var(--stone-text)' }}>
-                {t('autoBackup.folderShort')}
+                {text.folderShort}
                 <InfoBubble tip={text.folderHint} />
               </span>
               <PathField
@@ -409,12 +386,12 @@ function ScheduleCard({
             <p style={{ ...sub, marginTop: 'var(--space-2)' }}>{protection.line}</p>
           </div>
           <span className="flex items-center gap-x-3">
-            <span style={{ ...sub, color: 'var(--stone-text)' }}>{t('autoBackup.signIns')}</span>
+            <span style={{ ...sub, color: 'var(--stone-text)' }}>{text.credentialsShort}</span>
             <Toggle checked={carry.checked} refused={carry.refused} onChange={onCredentials} label={text.credentials} hideLabel />
           </span>
           {locked ? (
             <ConfirmButton
-              label={t('autoBackup.passwordRemove')}
+              label={text.passwordRemove}
               labelKey="autoBackup.passwordRemove"
               verb="remove"
               text={text.confirmButton}
@@ -431,7 +408,7 @@ function ScheduleCard({
                 text={text.passwordField}
                 error={refused}
               />
-              <Button label={t('autoBackup.passwordSet')} labelKey="autoBackup.passwordSave" busy={busy} disabled={!row.canSave} onClick={() => lock(typed)} />
+              <Button label={text.passwordSave} labelKey="autoBackup.passwordSave" busy={busy} disabled={!row.canSave} onClick={() => lock(typed)} />
             </span>
           )}
         </div>

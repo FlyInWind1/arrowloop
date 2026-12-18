@@ -163,7 +163,7 @@ export function AutoBackupSection({ hue }: { hue: number }) {
           </View>
           <Toggle
             label={words.credentials}
-            hint={words.credentialsHint}
+            hint={t("autoBackup.credentialsHint")}
             value={carry.checked}
             refused={carry.refused}
             disabled={!!carry.refused}

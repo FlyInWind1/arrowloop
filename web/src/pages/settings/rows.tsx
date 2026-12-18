@@ -14,6 +14,12 @@ export function counter(start = 0): () => number {
   return () => next++
 }
 
+/** A count as typed, or null while the field holds no number yet, so emptying it to type anew changes nothing. */
+export function wholeNumber(raw: string): number | null {
+  const n = parseInt(raw, 10)
+  return Number.isFinite(n) ? n : null
+}
+
 /**
  * One setting on a line: its name at the start, the explanation behind an (i),
  * and a short control at the end. Where the row is too narrow for both, the

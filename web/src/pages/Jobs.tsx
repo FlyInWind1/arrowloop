@@ -13,7 +13,8 @@ import { useConfigErrors } from '../components/JobEditor'
 import { useJobMenu } from '../components/JobMenu'
 import { PageAction, PageActions } from '../components/PageActions'
 import { JobStatusLine } from '../components/JobStatusLine'
-import { RunLegend, RunStrip } from '../components/RunStrip'
+import { RunLegend } from '@glimstone/react/RunLegend'
+import { RunStrip } from '@glimstone/react/RunStrip'
 import { remoteMore, useOtherInstances, useRemoteRun } from '../components/OtherInstances'
 import { Card } from '../lib/glimstone/Card'
 import { Badge } from '../lib/glimstone/Badge'
@@ -44,6 +45,7 @@ import { usePlaces } from '../lib/places'
 import { navigate } from '../lib/router'
 import { remoteJobPath } from '../lib/routes'
 import { anyStopped, jobRunMarks } from '../lib/runMarks'
+import { useRunsText } from '../lib/runsText'
 import { useStartStop } from '../lib/startStop'
 import { nextRunLine } from '../lib/timeLeft'
 import { useToast } from '../lib/toast'
@@ -79,6 +81,7 @@ export function Jobs({
   onSaved: () => void
 }) {
   const { t, lang } = useT()
+  const runsText = useRunsText()
   const push = useToast()
   const config = useJobConfig(onSaved)
   useConfigErrors(config)
@@ -425,7 +428,7 @@ export function Jobs({
           </ul>
           {shown.length > 0 && !hidesAll && (
             <div className="hidden px-2 sm:block">
-              <RunLegend stopped={anyStopped(shown)} />
+              <RunLegend stopped={anyStopped(shown)} text={runsText} />
             </div>
           )}
           <span className="sr-only" aria-live="polite">
@@ -589,6 +592,7 @@ function JobButtons({
  */
 function JobCard({ job, hueIndex, own, held, note, conflict, event, onAnswered, more, look, onGrab, onStep, endsDrag, inGroup }: JobItemProps) {
   const { t, locale } = useT()
+  const runsText = useRunsText()
   const open = useOpenJob()
   const { drives } = usePlaces()
   const status = jobStatus(job, { held: !!held, conflict, notes: !!note })
@@ -642,7 +646,7 @@ function JobCard({ job, hueIndex, own, held, note, conflict, event, onAnswered, 
             <span data-testid="job-status" className="flex justify-end">
               <JobStatusLine job={job} status={status} heldFinding={held?.id} noteFinding={note?.id} event={event} />
             </span>
-            <JobButtons job={job} more={more} onAnswered={onAnswered} strip={<RunStrip runs={jobRunMarks(job, !!held)} />} />
+            <JobButtons job={job} more={more} onAnswered={onAnswered} strip={<RunStrip runs={jobRunMarks(job, !!held)} text={runsText} />} />
           </span>
         </div>
       </Card>
@@ -658,6 +662,7 @@ function JobCard({ job, hueIndex, own, held, note, conflict, event, onAnswered, 
  */
 function JobRow({ job, hueIndex, own, held, note, conflict, event, onAnswered, more, look, onGrab, onStep, endsDrag, inGroup }: JobItemProps) {
   const { t, locale } = useT()
+  const runsText = useRunsText()
   const open = useOpenJob()
   const narrow = useNarrow()
   const status = jobStatus(job, { held: !!held, conflict, notes: !!note })
@@ -681,7 +686,7 @@ function JobRow({ job, hueIndex, own, held, note, conflict, event, onAnswered, m
           {t('jobs.lastRun', { when: dayTime(last.Finished, locale, (p) => t('list.when', p)) })}
         </span>
       )}
-      <JobButtons job={job} more={more} onAnswered={onAnswered} narrow={narrow} strip={<RunStrip runs={jobRunMarks(job, !!held)} />} />
+      <JobButtons job={job} more={more} onAnswered={onAnswered} narrow={narrow} strip={<RunStrip runs={jobRunMarks(job, !!held)} text={runsText} />} />
     </>
   )
 

@@ -1,9 +1,9 @@
+import { NumberField } from '@glimstone/react/NumberField'
 import { useRef, useState } from 'react'
 
 import { ConfirmWindow } from '../../components/ConfirmWindow'
 import { IconTrash } from '../../components/glyphs'
 import { ToggleRow } from '../../components/ToggleRow'
-import { UnitField } from '../../components/UnitField'
 import { api } from '../../lib/api'
 import { errorText } from '../../lib/errorText'
 import { Button } from '../../lib/glimstone/Button'
@@ -12,7 +12,7 @@ import { keepDays, keepSetting } from '../../lib/historyKeep'
 import { useT } from '../../lib/i18n'
 import { useToast } from '../../lib/toast'
 import { Reading, useEngineSettings } from './engineSettings'
-import { SettingsRow } from './rows'
+import { SettingsRow, wholeNumber } from './rows'
 
 /** How long the history keeps a run, and a way to drop the older ones now. */
 export function HistoryCard({ hueIndex }: { hueIndex: number }) {
@@ -56,13 +56,16 @@ export function HistoryCard({ hueIndex }: { hueIndex: number }) {
       {!forever && (
         <>
           <SettingsRow label={t('history.keepFor')} hint={t('history.keepHint')}>
-            <UnitField
+            <NumberField
               value={days}
               min={0}
               max={36500}
-              label={t('history.keepFor')}
+              aria-label={t('history.keepFor')}
               unit={t('schedule.unit.day')}
-              onChange={(next) => patch({ historyKeep: keepSetting(next) })}
+              onChange={(e) => {
+                const next = wholeNumber(e.currentTarget.value)
+                if (next !== null) patch({ historyKeep: keepSetting(next) })
+              }}
             />
           </SettingsRow>
           <SettingsRow label={t('history.deleteOld')} hint={t('history.deleteOldHint', { days })}>

@@ -1,12 +1,13 @@
+import { NumberField } from '@glimstone/react/NumberField'
+
 import { SharedListEditor, type Sets } from '../../components/SharedLists'
 import { Stack } from '../../components/Shell'
 import { ToggleRow } from '../../components/ToggleRow'
-import { UnitField } from '../../components/UnitField'
 import type { Settings } from '../../lib/api'
 import { Card } from '../../lib/glimstone/Card'
 import { useT } from '../../lib/i18n'
 import { Reading, useEngineSettings, waitMinutes } from './engineSettings'
-import { counter, SettingsRow } from './rows'
+import { counter, SettingsRow, wholeNumber } from './rows'
 
 /**
  * What holds for every job alike: whether the schedules run at all, how often
@@ -37,23 +38,30 @@ export function SyncPage() {
           the machine, not on a folder pair. */}
       <Card title={t('workload.retries')} hint={t('retry.hint')} hueIndex={cardHue()}>
         <SettingsRow label={t('retry.attempts')} hint={t('retry.attemptsHint')}>
-          <UnitField
+          <NumberField
             value={retry.attempts ?? 3}
             min={0}
             max={10}
-            label={t('retry.attempts')}
-            onChange={(v) => setRetry({ attempts: v })}
+            aria-label={t('retry.attempts')}
+            className="w-36"
+            onChange={(e) => {
+              const v = wholeNumber(e.currentTarget.value)
+              if (v !== null) setRetry({ attempts: v })
+            }}
           />
         </SettingsRow>
         {/* Minutes, so nobody has to know the Go duration syntax. */}
         <SettingsRow label={t('retry.wait')} hint={t('retry.waitHint')}>
-          <UnitField
+          <NumberField
             value={waitMinutes(retry.wait)}
             min={1}
             max={1440}
-            label={t('retry.wait')}
+            aria-label={t('retry.wait')}
             unit={t('schedule.unit.minute')}
-            onChange={(v) => setRetry({ wait: `${v}m` })}
+            onChange={(e) => {
+              const v = wholeNumber(e.currentTarget.value)
+              if (v !== null) setRetry({ wait: `${v}m` })
+            }}
           />
         </SettingsRow>
       </Card>

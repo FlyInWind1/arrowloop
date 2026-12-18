@@ -1,4 +1,4 @@
-import { RUN_STRIP_LENGTH, type RunMark } from '../components/RunStrip'
+import { RUN_STRIP_LENGTH, type RunMark } from '@glimstone/core'
 import type { Job, Run } from './api'
 
 export function runMark(run: Run): RunMark {

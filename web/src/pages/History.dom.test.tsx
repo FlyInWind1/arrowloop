@@ -76,7 +76,7 @@ describe('the runs in History', () => {
     page()
     await runButton('photos')
     expect(screen.getByText('Nothing has run today yet.')).toBeTruthy()
-    const [first, second] = [...document.querySelectorAll('[data-new="run-days"] h3')].map((h) => h.textContent)
+    const [first, second] = [...document.querySelectorAll('[data-glim="RunDays"] h3')].map((h) => h.textContent)
     expect(first).toMatch(/^Today/)
     expect(second).toMatch(/^Yesterday/)
   })
@@ -97,7 +97,8 @@ describe('the runs in History', () => {
     listed = [run()]
     stats = {
       from: '', to: '', days: 30, zone: 'UTC', job: '', byJob: false,
-      rows: [{ day: '2027-03-01', runs: 4, failed: 1 }],
+      // The engine fills in every day of the window, the quiet ones too.
+      rows: Array.from({ length: 30 }, (_, i) => ({ day: `2027-03-${String(i + 1).padStart(2, '0')}`, runs: i ? 0 : 4, failed: i ? 0 : 1 })),
       totals: { runs: 4, failed: 1 },
     } as unknown as HistoryStats
     page()

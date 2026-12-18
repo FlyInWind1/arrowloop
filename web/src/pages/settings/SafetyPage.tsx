@@ -1,11 +1,12 @@
+import { NumberField } from '@glimstone/react/NumberField'
+
 import { Stack } from '../../components/Shell'
 import { ToggleRow } from '../../components/ToggleRow'
-import { UnitField } from '../../components/UnitField'
 import type { Settings } from '../../lib/api'
 import { Card } from '../../lib/glimstone/Card'
 import { useT } from '../../lib/i18n'
 import { Reading, useEngineSettings } from './engineSettings'
-import { counter, SettingsRow } from './rows'
+import { counter, SettingsRow, wholeNumber } from './rows'
 
 /**
  * The anomaly notes, which tell about a job that keeps failing, runs late or
@@ -38,22 +39,29 @@ export function SafetyPage() {
           {on && (
             <>
               <SettingsRow label={t('anomaly.failingAfter')} hint={t('anomaly.failingAfterHint')}>
-                <UnitField
+                <NumberField
                   value={anomalies.failingAfter ?? 3}
                   min={0}
                   max={50}
-                  label={t('anomaly.failingAfter')}
-                  onChange={(v) => setAnomalies({ failingAfter: v })}
+                  aria-label={t('anomaly.failingAfter')}
+                  className="w-36"
+                  onChange={(e) => {
+                    const v = wholeNumber(e.currentTarget.value)
+                    if (v !== null) setAnomalies({ failingAfter: v })
+                  }}
                 />
               </SettingsRow>
               <SettingsRow label={t('anomaly.overdueDays')} hint={t('anomaly.overdueDaysHint')}>
-                <UnitField
+                <NumberField
                   value={anomalies.overdueDays ?? 2}
                   min={0}
                   max={365}
-                  label={t('anomaly.overdueDays')}
+                  aria-label={t('anomaly.overdueDays')}
                   unit={t('anomaly.overdueUnit')}
-                  onChange={(v) => setAnomalies({ overdueDays: v })}
+                  onChange={(e) => {
+                    const v = wholeNumber(e.currentTarget.value)
+                    if (v !== null) setAnomalies({ overdueDays: v })
+                  }}
                 />
               </SettingsRow>
               <ToggleRow
