@@ -8,14 +8,15 @@ import { setNavPin, useNavPins } from '../../lib/navPins'
 import { navigate } from '../../lib/router'
 import { useTargetCount } from '../../lib/targetCount'
 import { SettingsRow } from './rows'
-import { SharesCard } from './SharesCard'
+import { SharedFoldersHere, SharesCard } from './SharesCard'
 
 /**
- * Targets on its tile: the sidebar switch and what is saved in one card, the
- * folders this instance shares for the targets of its paired devices where it
- * pairs at all, and under them the page whole while the page is not in the
- * sidebar. Pinned, the page is set up where the sidebar leads, so the tile
- * shows only the cards and a way there, and nothing stands in two places.
+ * Targets on its tile: the sidebar switch and what is saved in one card, and
+ * under it the page whole while the page is not in the sidebar, listing the
+ * folders this instance shares with its paired devices among its targets where
+ * it pairs at all. Pinned, the page is set up where the sidebar leads, so the
+ * tile shows only the cards, the shared folders in one of their own, and a way
+ * there, and nothing stands in two places.
  */
 export function TargetsTile({ page, shares }: { page: ReactNode; shares: boolean }) {
   const { t } = useT()
@@ -42,8 +43,8 @@ export function TargetsTile({ page, shares }: { page: ReactNode; shares: boolean
           </SettingsRow>
         )}
       </Card>
-      {shares && <SharesCard hueIndex={1} />}
-      {!pinned && page}
+      {shares && pinned && <SharesCard hueIndex={1} />}
+      {!pinned && (shares ? <SharedFoldersHere hueIndex={1}>{page}</SharedFoldersHere> : page)}
     </>
   )
 }

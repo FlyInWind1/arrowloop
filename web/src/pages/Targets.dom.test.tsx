@@ -208,7 +208,7 @@ describe('Drives', () => {
     volumes.mockImplementation(() => Promise.resolve({ volumes: [], registering: false, letters: false }))
     show()
     await screen.findByText('home')
-    expect(screen.queryByRole('button', { name: 'Register a drive' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Register a drive/ })).toBeNull()
     expect(screen.queryByText('Drives')).toBeNull()
   })
 
@@ -216,20 +216,27 @@ describe('Drives', () => {
     volumes.mockImplementation(() => Promise.resolve({ volumes: [drive], registering: false, letters: false }))
     show()
     expect(await screen.findByText('Backup drive')).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Register a drive' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Register a drive/ })).toBeNull()
+  })
+
+  it('lists no drives card until a drive is registered', async () => {
+    volumes.mockImplementation(() => Promise.resolve({ volumes: [], registering: true, letters: true }))
+    show()
+    expect(await screen.findByRole('button', { name: /^Register a drive/ })).toBeTruthy()
+    expect(screen.queryByText('Drives')).toBeNull()
   })
 
   it('speaks of folders rather than letters where the system has none', async () => {
-    volumes.mockImplementation(() => Promise.resolve({ volumes: [], registering: true, letters: false }))
+    volumes.mockImplementation(() => Promise.resolve({ volumes: [drive], registering: true, letters: false }))
     show()
     expect(await screen.findByLabelText(/wherever it is mounted/)).toBeTruthy()
-    expect(screen.getByText('No drives are registered.')).toBeTruthy()
     expect(screen.queryByLabelText(/letter/)).toBeNull()
   })
 
   it('offers to register a drive where drives go by letter', async () => {
+    volumes.mockImplementation(() => Promise.resolve({ volumes: [drive], registering: true, letters: true }))
     show()
-    expect(await screen.findByRole('button', { name: 'Register a drive' })).toBeTruthy()
+    expect(await screen.findByRole('button', { name: /^Register a drive/ })).toBeTruthy()
     expect(await screen.findByLabelText(/A drive letter is not an identity/)).toBeTruthy()
   })
 })

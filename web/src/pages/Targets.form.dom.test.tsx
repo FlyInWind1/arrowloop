@@ -114,7 +114,7 @@ async function add(name: string) {
       <Targets />
     </ToastProvider>,
   )
-  fireEvent.click(await screen.findByRole('button', { name: name === 'FTP' ? 'Connect a server or share' : 'Connect a cloud' }))
+  fireEvent.click(await screen.findByRole('button', { name: name === 'FTP' ? /^Server/ : /^Cloud/ }))
   fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name }))
   return screen.findByRole('dialog')
 }

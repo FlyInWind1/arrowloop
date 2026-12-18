@@ -5,6 +5,7 @@ import { Popover } from '@glimstone/react/Popover'
 
 import { InfoBubble } from '../lib/glimstone/InfoBubble'
 import { Empty, Rows, Stack } from '../components/Shell'
+import { EmptyPicture, type EmptyKind } from '../components/emptyArt'
 import { Dialog } from '../components/Dialog'
 import { IconAction } from '../components/IconAction'
 import { ProviderPicker } from '../components/ProviderPicker'
@@ -15,7 +16,6 @@ import { SubCard } from '../lib/glimstone/SubCard'
 import { Button } from '../lib/glimstone/Button'
 import { ConfirmWindow } from '../components/ConfirmWindow'
 import {
-  IconAdd,
   IconCheck,
   IconCheckDraw,
   IconClose,
@@ -60,6 +60,7 @@ import { ToggleRow } from '../components/ToggleRow'
 import { TargetId, UpstreamsPick, WrapPick } from '../components/WrappedTarget'
 import { PEER, PeerPick } from '../components/PeerTarget'
 import { SecretRow } from './settings/rows'
+import { ShareRow, useSharedFoldersHere } from './settings/SharesCard'
 import { failureLine, type Failure } from '../lib/failure'
 import { CERTIFICATE_KEY, type RefusedCertificate } from '../lib/certificate'
 import { FLAGS_KEY } from '../lib/rcloneFlags'
@@ -69,8 +70,9 @@ import { unpairedClient } from '../lib/clientPair'
 import { withTargetIds } from '../lib/wrappedTarget'
 
 /**
- * The storage targets and registered drives a job's sides can point at, one
- * card per kind, each with its own button to add one of that kind.
+ * The storage targets and registered drives a job's sides can point at: one
+ * card of tiles that each add a kind of target, and one list of every target
+ * there is, with the folders this instance shares where it pairs.
  */
 export function Targets() {
   const { t } = useT()
@@ -82,6 +84,9 @@ export function Targets() {
   const [drives, setDrives] = useState({ registering: false, letters: false })
   const [error, setError] = useState<string | null>(null)
   const [registering, setRegistering] = useState(false)
+  const [adding, setAdding] = useState<Group | null>(null)
+  const [editing, setEditing] = useState<Remote | null>(null)
+  const shared = useSharedFoldersHere()
 
   const refresh = useCallback(() => {
     const targets = api.remotes().then((r) => {
@@ -107,17 +112,21 @@ export function Targets() {
   useEffect(refresh, [refresh])
 
   // A saved target only remembers its rclone type, which several groups share
-  // (s3 above all), so the cards claim backends in order: clouds, then
+  // (s3 above all), so the groups claim backends in order: clouds, then
   // storage, and the protocols take the rest. No row appears twice.
-  const rows = useMemo(() => {
+  const listed = useMemo(() => {
     const cloud = new Set(providers.filter((p) => p.group === 'cloud').map((p) => p.backend))
     const store = new Set(providers.filter((p) => p.group === 'storage' && !cloud.has(p.backend)).map((p) => p.backend))
-    return {
-      cloud: remotes.filter((r) => cloud.has(r.type)),
-      storage: remotes.filter((r) => store.has(r.type)),
-      protocol: remotes.filter((r) => !cloud.has(r.type) && !store.has(r.type)),
-    }
+    const groupOf = (r: Remote): Group => (cloud.has(r.type) ? 'cloud' : store.has(r.type) ? 'storage' : 'protocol')
+    return GROUPS.flatMap((group) => remotes.filter((r) => groupOf(r) === group).map((r) => ({ remote: r, group })))
   }, [remotes, providers])
+
+  const shares = shared?.shares ?? []
+  const done = (saved: boolean) => {
+    setAdding(null)
+    setEditing(null)
+    if (saved) refresh()
+  }
 
   return (
     <Stack>
@@ -126,35 +135,68 @@ export function Targets() {
           <p className="text-subline text-statusFail">{error}</p>
         </Card>
       )}
-      {/* Clouds hand over folders, bucket stores a container with a key and
-          a secret, and protocols need a machine and an address (plain S3
-          included, although it is Amazon's). */}
-      {GROUPS.map((group, i) => (
-        <Storage
-          key={group}
-          group={group}
-          hueIndex={i}
-          rows={rows[group]}
-          targets={remotes}
-          marked={group === GROUPS.find((g) => rows[g].length > 0)}
+      <Card title={t('targets.addTitle')} hueIndex={0}>
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-3">
+          {shared && (
+            <AddTile art="shares" title={t('shares.add')} sub={t('targets.shareSub')} onClick={shared.add} newId="shared-folders" />
+          )}
+          {/* Clouds hand over folders, bucket stores a container with a key and
+              a secret, and servers need a machine and an address (plain S3
+              included, although it is Amazon's). */}
+          <AddTile art="cloud" title={t('targets.cloudTile')} sub={t('targets.cloudSub')} onClick={() => setAdding('cloud')} newId="provider-names" />
+          <AddTile art="storage" title={t('targets.storage')} sub={t('targets.storageSub')} onClick={() => setAdding('storage')} />
+          <AddTile art="protocol" title={t('targets.serverTile')} sub={t('targets.serverSub')} onClick={() => setAdding('protocol')} newWay="connect" />
+          {drives.registering && (
+            <AddTile art="drives" title={t('targets.registerDrive')} sub={t('targets.driveSub')} onClick={() => setRegistering(true)} />
+          )}
+        </div>
+      </Card>
+      {(listed.length > 0 || shares.length > 0 || shared?.error) && (
+        <Card title={t('targets.yours')} hueIndex={1}>
+          {/* Every row as tall as one with its space bar, so the bands line up. */}
+          <div className="flex flex-col gap-2 [&>.glim-connection]:min-h-[7rem] [&>.glim-connection>.glim-connection-main]:justify-center">
+            {listed.map(({ remote }, i) => (
+              <RemoteRow
+                key={remote.name}
+                remote={remote}
+                newId={i === 0 ? 'target-rows' : undefined}
+                onEdit={() => setEditing(remote)}
+                onChanged={refresh}
+              />
+            ))}
+            {shared &&
+              shares.map((share) => (
+                <ShareRow key={share.id} share={share} onEdit={() => shared.edit(share)} onRemove={() => shared.remove(share)} />
+              ))}
+          </div>
+          {shared?.error && <p className="text-subline text-statusFail">{shared.error}</p>}
+        </Card>
+      )}
+      {volumes.length > 0 && <Drives volumes={volumes} letters={drives.letters} onChanged={refresh} />}
+
+      {adding && (
+        <AddTarget
+          title={t(ADD_TITLE[adding])}
           backends={backends}
-          providers={providers.filter((p) => p.group === group || (group === 'protocol' && p.group === 'layered'))}
+          providers={providers.filter((p) => p.group === adding || (adding === 'protocol' && p.group === 'layered'))}
           // The backends no provider covers are protocols, by their rclone names.
-          unlisted={group === 'protocol' ? unlisted : []}
-          onChanged={refresh}
-        />
-      ))}
-      {/* A drive registered before stays in sight where no new one can be
-          registered, so it can still be deleted. */}
-      {(drives.registering || volumes.length > 0) && (
-        <Drives
-          volumes={volumes}
-          letters={drives.letters}
-          onRegister={drives.registering ? () => setRegistering(true) : undefined}
-          onChanged={refresh}
+          unlisted={adding === 'protocol' ? unlisted : []}
+          targets={remotes}
+          onDone={done}
         />
       )}
-
+      {editing && (
+        <RemoteForm
+          title={t('targets.editTitle', { name: editing.label || editing.name })}
+          backends={backends}
+          targets={remotes}
+          existing={editing}
+          // The engine identifies the product from the target's settings
+          // (internal/remotes/identify.go).
+          provider={providers.find((x) => x.id === editing.provider) ?? null}
+          onDone={done}
+        />
+      )}
       {registering && (
         <DriveForm
           letters={drives.letters}
@@ -172,101 +214,45 @@ const GROUPS = ['cloud', 'storage', 'protocol'] as const
 
 type Group = (typeof GROUPS)[number]
 
-const TEXT = {
-  cloud: { title: 'targets.cloud', empty: 'targets.cloudEmpty', add: 'targets.addCloud' },
-  storage: { title: 'targets.storage', empty: 'targets.bucketEmpty', add: 'targets.addBucket' },
-  protocol: { title: 'targets.connections', empty: 'targets.serverEmpty', add: 'targets.addServer' },
-} as const
+const ADD_TITLE = { cloud: 'targets.addCloud', storage: 'targets.addBucket', protocol: 'targets.addServer' } as const
 
 /**
- * The What's new marks the picker's changes wait on while it is closed: the
- * names of the services, which start with the clouds, and the protocols' own
- * forms, whose tiles stand behind the servers' button.
+ * One way to add a target, as a tile with the picture of its kind. The
+ * What's new marks the picker's changes wait on stand on the tiles
+ * that open it: the names of the services, which start with the clouds, and
+ * the protocols' own forms, behind the servers' tile.
  */
-const ADD_MARKS: Record<Group, { 'data-new'?: string; 'data-new-way'?: string }> = {
-  cloud: { 'data-new': 'provider-names' },
-  storage: {},
-  protocol: { 'data-new-way': 'connect' },
-}
-
-function Storage({
-  group,
-  hueIndex,
-  rows,
-  targets,
-  marked,
-  backends,
-  providers,
-  unlisted,
-  onChanged,
+function AddTile({
+  art,
+  title,
+  sub,
+  onClick,
+  newId,
+  newWay,
 }: {
-  group: Group
-  hueIndex: number
-  rows: Remote[]
-  /** Every saved target, which a wrapping target picks from. */
-  targets: Remote[]
-  /** Carries the What's new mark on its first row, being the first card with any. */
-  marked: boolean
-  backends: Backend[]
-  /** The providers of this card's group, which name a target's product and fill its picker. */
-  providers: Provider[]
-  /** The compiled-in backends its picker offers after the providers. */
-  unlisted: Backend[]
-  onChanged: () => void
+  art: EmptyKind
+  title: string
+  sub: string
+  onClick: () => void
+  newId?: string
+  newWay?: string
 }) {
-  const { t } = useT()
-  const [editing, setEditing] = useState<Remote | null>(null)
-  const [adding, setAdding] = useState(false)
-
   return (
-    <Card title={t(TEXT[group].title)} hueIndex={hueIndex}>
-      {rows.length === 0 ? (
-        <Empty art={group}>{t(TEXT[group].empty)}</Empty>
-      ) : (
-        rows.map((r, i) => (
-          <RemoteRow
-            key={r.name}
-            remote={r}
-            newId={marked && i === 0 ? 'target-rows' : undefined}
-            onEdit={() => setEditing(r)}
-            onChanged={onChanged}
-          />
-        ))
-      )}
-      <div className="glim-empty-foot">
-        <span {...ADD_MARKS[group]} className="flex">
-          <Button label={t(TEXT[group].add)} labelKey={TEXT[group].add} glyph={<IconAdd />} onClick={() => setAdding(true)} />
-        </span>
-      </div>
-      {adding && (
-        <AddTarget
-          title={t(TEXT[group].add)}
-          backends={backends}
-          providers={providers}
-          unlisted={unlisted}
-          targets={targets}
-          onDone={(saved) => {
-            setAdding(false)
-            if (saved) onChanged()
-          }}
-        />
-      )}
-      {editing && (
-        <RemoteForm
-          title={t('targets.editTitle', { name: editing.label || editing.name })}
-          backends={backends}
-          targets={targets}
-          existing={editing}
-          // The engine identifies the product from the target's settings
-          // (internal/remotes/identify.go).
-          provider={providers.find((x) => x.id === editing.provider) ?? null}
-          onDone={(saved) => {
-            setEditing(null)
-            if (saved) onChanged()
-          }}
-        />
-      )}
-    </Card>
+    <button
+      type="button"
+      data-new={newId}
+      data-new-way={newWay}
+      onClick={onClick}
+      className="glim-choice grid-cols-1 content-start justify-items-start gap-4"
+    >
+      <span className="glim-choice-art">
+        <EmptyPicture kind={art} />
+      </span>
+      <span>
+        <span className="glim-choice-title">{title}</span>
+        <span className="glim-choice-sub">{sub}</span>
+      </span>
+    </button>
   )
 }
 
@@ -349,6 +335,9 @@ function AddTarget({
   )
 }
 
+/** The settings that name where a target leads, in the order they are looked for. */
+const PLACE_KEYS = ['host', 'url', 'endpoint', 'server']
+
 /**
  * One target as a connection row: its brand on the tile, its name, whether it
  * is connected and where it leads, and its test, edit and delete. A test it
@@ -411,16 +400,12 @@ function RemoteRow({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [remote.name, local])
 
-  // Enough settings to tell two targets apart; secrets never leave the engine.
-  const summary = remote.settings
-    .filter((s) => !s.secret && s.value)
-    .slice(0, 3)
-    .map((s) => `${s.key}=${s.value}`)
-    .join(', ')
-  // The id is what a job's side writes before the colon, so it is shown once
-  // the label says something else.
   const label = remote.label || remote.name
-  const facts = [label === remote.name ? '' : `${remote.name}:`, remote.mark ? '' : remote.type, summary].filter(Boolean)
+  // Where it leads, without the scheme and the path a web address carries.
+  const place = PLACE_KEYS.map((key) => remote.settings.find((s) => s.key === key && !s.secret)?.value)
+    .find(Boolean)
+    ?.replace(/^[a-z]+:\/\//, '')
+    .replace(/\/.*$/, '')
   const failed = !!result && !result.ok && !result.unchecked
   const relayOnly = result ? relayOnlyWhy(result) : undefined
   const why = failed && result.reason ? failureLine(result.reason, result.failure, t, lang) : relayOnly ? t(relayOnly) : ''
@@ -432,12 +417,14 @@ function RemoteRow({
       // The engine identifies the product and its mark from the saved
       // settings (internal/remotes/identify.go).
       mark={pickMark(remote.mark) ?? <IconTabStorage />}
-      status={result && !failed && !relayOnly ? t(checkWord(result)) : undefined}
+      status={place}
       badges={
         failed ? (
           <Badge tone="fail">{t('targets.checkFailed')}</Badge>
+        ) : relayOnly ? (
+          <Badge tone="warn">{t('targets.relayOnly')}</Badge>
         ) : (
-          relayOnly && <Badge tone="warn">{t('targets.relayOnly')}</Badge>
+          result && <Badge tone={result.unchecked ? 'neutral' : 'ok'}>{t(checkWord(result))}</Badge>
         )
       }
       test={{
@@ -455,7 +442,6 @@ function RemoteRow({
       onRemove={() => setConfirming(true)}
     >
       {why && <p className="glim-connection-status">{why}</p>}
-      {facts.length > 0 && <p className="glim-connection-status">{facts.join(' · ')}</p>}
       {notDeleted && (
         <p data-new="target-in-use" className="glim-connection-status" role="alert">
           {notDeleted}
@@ -493,27 +479,38 @@ function usedShare(usage: Usage): number | null {
 }
 
 /**
- * How full a target is, as a bar under its name. The fill sloshes at its end
- * like every fill level in GlimStone, as lively as the motion setting allows
- * and level at "off" or under reduced motion.
+ * How full a target is, as a short bar beside where it leads. The fill
+ * sloshes at its end like every fill level in GlimStone, as lively as the
+ * motion setting allows and level at "off" or under reduced motion.
  */
 function UsageBar({ usage, label }: { usage: Usage; label: string }) {
+  const { t, lang } = useT()
   const share = usedShare(usage)
-  if (share === null) return null
+  if (share === null || !usage.total) return null
   const percent = Math.round(share * 100)
+  const used = usage.used ?? usage.total - (usage.free ?? 0)
+  const free = usage.free ?? usage.total - used
   return (
-    <span
-      role="meter"
-      aria-label={label}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={percent}
-      title={label}
-      className="mt-1.5 block h-1.5 w-full max-w-64 overflow-hidden rounded-full bg-stone-surface3"
-    >
-      <span className="glim-slosh-edge block h-full rounded-full bg-accent" style={{ width: `${percent}%` }}>
-        <span className="glim-slosh-pop-bar" />
-        <span className="glim-slosh-pop-bar" />
+    <span data-new="target-space" className="mt-1 flex w-full max-w-[26rem] flex-col gap-1.5">
+      <span
+        role="meter"
+        aria-label={label}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+        className="block h-2 w-full overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--stone-text-muted)_18%,transparent)]"
+      >
+        <span
+          className={`glim-slosh-edge block h-full rounded-full ${share >= 0.9 ? 'bg-statusFailSolid' : share >= 0.75 ? 'bg-statusWarnSolid' : 'bg-accent'}`}
+          style={{ width: `${Math.max(percent, 2)}%` }}
+        >
+          <span className="glim-slosh-pop-bar" />
+          <span className="glim-slosh-pop-bar" />
+        </span>
+      </span>
+      <span className="glim-num flex justify-between gap-4 text-meta text-stone-textSub">
+        <span>{t('targets.spaceUsed', { used: bytes(used, lang) })}</span>
+        <span>{t('targets.spaceFree', { free: bytes(free, lang), total: bytes(usage.total, lang) })}</span>
       </span>
     </span>
   )
@@ -1184,35 +1181,16 @@ function ShareHost({
   )
 }
 
-function Drives({
-  volumes,
-  letters,
-  onRegister,
-  onChanged,
-}: {
-  volumes: Volume[]
-  letters: boolean
-  /** Left out where no new drive can be registered. */
-  onRegister?: () => void
-  onChanged: () => void
-}) {
+/** The registered drives; a new one is registered from its tile among the ways to add a target. */
+function Drives({ volumes, letters, onChanged }: { volumes: Volume[]; letters: boolean; onChanged: () => void }) {
   const { t } = useT()
   return (
-    <Card title={t('targets.drives')} hint={t(letters ? 'targets.driveExplain' : 'targets.driveExplainMount')} hueIndex={3}>
-      {volumes.length === 0 ? (
-        <Empty art="drives">{t('targets.drivesEmpty')}</Empty>
-      ) : (
-        <Rows className="-mx-2 flex flex-col">
-          {volumes.map((v) => (
-            <DriveRow key={v.id} volume={v} onChanged={onChanged} />
-          ))}
-        </Rows>
-      )}
-      {onRegister && (
-        <div className="glim-empty-foot">
-          <Button label={t('targets.registerDrive')} labelKey="targets.registerDrive" glyph={<IconAdd />} onClick={onRegister} />
-        </div>
-      )}
+    <Card title={t('targets.drives')} hint={t(letters ? 'targets.driveExplain' : 'targets.driveExplainMount')} hueIndex={2}>
+      <Rows className="-mx-2 flex flex-col">
+        {volumes.map((v) => (
+          <DriveRow key={v.id} volume={v} onChanged={onChanged} />
+        ))}
+      </Rows>
     </Card>
   )
 }

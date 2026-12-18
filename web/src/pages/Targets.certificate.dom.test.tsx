@@ -85,7 +85,7 @@ function show() {
 
 async function addNextcloud() {
   show()
-  fireEvent.click(await screen.findByRole('button', { name: 'Connect a cloud' }))
+  fireEvent.click(await screen.findByRole('button', { name: /^Cloud/ }))
   fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Nextcloud' }))
   return screen.findByRole('dialog')
 }

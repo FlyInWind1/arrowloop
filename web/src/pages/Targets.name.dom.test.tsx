@@ -74,7 +74,7 @@ function name(dialog: HTMLElement, value: string) {
 describe('the name of a target', () => {
   it('is saved as typed, spaces and dashes included', async () => {
     page()
-    fireEvent.click(await screen.findByRole('button', { name: 'Connect a server or share' }))
+    fireEvent.click(await screen.findByRole('button', { name: /^Server/ }))
     fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'SFTP' }))
     const dialog = await screen.findByRole('dialog')
     name(dialog, 'SFTP Home - Lab')

@@ -81,7 +81,7 @@ function page() {
 
 async function add(name: string) {
   page()
-  fireEvent.click(await screen.findByRole('button', { name: 'Connect a server or share' }))
+  fireEvent.click(await screen.findByRole('button', { name: /^Server/ }))
   fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name }))
   return screen.findByRole('dialog')
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { ConnectionRow } from '@glimstone/react/ConnectionRow'
 
 import { ConfirmWindow } from '../../components/ConfirmWindow'
@@ -19,7 +19,17 @@ import { newShareId, shareName, withoutShare, withShare } from '../../lib/shares
  * read only unless the owner allows changes. The other devices reach one
  * through a target of the kind Paired device.
  */
-export function SharesCard({ hueIndex }: { hueIndex: number }) {
+export interface SharedFolders {
+  /** Null until the settings have been read. */
+  shares: SharedFolder[] | null
+  error: string | null
+  add: () => void
+  edit: (share: SharedFolder) => void
+  remove: (share: SharedFolder) => void
+}
+
+/** The shared folders and the windows that change them. */
+function useSharedFolders(hueIndex: number): [SharedFolders, ReactNode] {
   const { t } = useT()
   const [shares, setShares] = useState<SharedFolder[] | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -40,8 +50,71 @@ export function SharesCard({ hueIndex }: { hueIndex: number }) {
     setError(null)
   }
 
-  const add = () =>
-    setEditing({ id: newShareId((shares ?? []).map((s) => s.id)), name: '', path: '', write: false })
+  const folders: SharedFolders = {
+    shares,
+    error,
+    add: () => setEditing({ id: newShareId((shares ?? []).map((s) => s.id)), name: '', path: '', write: false }),
+    edit: setEditing,
+    remove: setRemoving,
+  }
+
+  const windows = (
+    <>
+      {editing && shares && (
+        <ShareForm
+          share={editing}
+          isNew={!shares.some((s) => s.id === editing.id)}
+          hueIndex={hueIndex}
+          onSave={async (share) => {
+            await save(withShare(shares, share))
+            setEditing(null)
+          }}
+          onClose={() => setEditing(null)}
+        />
+      )}
+      {removing && shares && (
+        <ConfirmWindow
+          title={t('shares.removeTitle', { name: shareName(removing) })}
+          message={t('shares.removeStakes')}
+          confirmLabel={t('shares.stop')}
+          confirmLabelKey="shares.stop"
+          confirmGlyph={<IconTrash />}
+          cancelLabel={t('confirm.cancel')}
+          onCancel={() => setRemoving(null)}
+          onConfirm={() => {
+            const gone = removing
+            setRemoving(null)
+            save(withoutShare(shares, gone.id)).catch((e) => setError(errorText(t, e)))
+          }}
+        />
+      )}
+    </>
+  )
+  return [folders, windows]
+}
+
+const Here = createContext<SharedFolders | null>(null)
+
+/** The shared folders of the page inside, or null where this instance does not pair. */
+export function useSharedFoldersHere(): SharedFolders | null {
+  return useContext(Here)
+}
+
+/** Hands the shared folders to the page inside, which lists them among its targets. */
+export function SharedFoldersHere({ hueIndex, children }: { hueIndex: number; children: ReactNode }) {
+  const [folders, windows] = useSharedFolders(hueIndex)
+  return (
+    <Here.Provider value={folders}>
+      {children}
+      {windows}
+    </Here.Provider>
+  )
+}
+
+/** The shared folders in a card of their own, for the tile while the targets live in the sidebar. */
+export function SharesCard({ hueIndex }: { hueIndex: number }) {
+  const { t } = useT()
+  const [{ shares, error, add, edit, remove }, windows] = useSharedFolders(hueIndex)
 
   return (
     <div data-new="shared-folders">
@@ -53,20 +126,11 @@ export function SharesCard({ hueIndex }: { hueIndex: number }) {
             {shares.length === 0 ? (
               <Empty art="shares">{t('shares.none')}</Empty>
             ) : (
-              shares.map((share) => (
-                <ConnectionRow
-                  key={share.id}
-                  name={shareName(share)}
-                  mark={<IconFolder />}
-                  status={share.path}
-                  text={{ test: '', edit: t('shares.edit'), remove: t('edit.remove') }}
-                  labelKeys={{ edit: 'shares.edit', remove: 'edit.remove' }}
-                  onEdit={() => setEditing(share)}
-                  onRemove={() => setRemoving(share)}
-                >
-                  <p className="glim-connection-status">{t(share.write ? 'shares.readWrite' : 'shares.readOnly')}</p>
-                </ConnectionRow>
-              ))
+              <div className="flex flex-col gap-2">
+                {shares.map((share) => (
+                  <ShareRow key={share.id} share={share} onEdit={() => edit(share)} onRemove={() => remove(share)} />
+                ))}
+              </div>
             )}
             {error && <p className="text-subline text-statusFail">{error}</p>}
             <div className="glim-empty-foot">
@@ -74,37 +138,27 @@ export function SharesCard({ hueIndex }: { hueIndex: number }) {
             </div>
           </>
         )}
-
-        {editing && shares && (
-          <ShareForm
-            share={editing}
-            isNew={!shares.some((s) => s.id === editing.id)}
-            hueIndex={hueIndex}
-            onSave={async (share) => {
-              await save(withShare(shares, share))
-              setEditing(null)
-            }}
-            onClose={() => setEditing(null)}
-          />
-        )}
-        {removing && shares && (
-          <ConfirmWindow
-            title={t('shares.removeTitle', { name: shareName(removing) })}
-            message={t('shares.removeStakes')}
-            confirmLabel={t('shares.stop')}
-            confirmLabelKey="shares.stop"
-            confirmGlyph={<IconTrash />}
-            cancelLabel={t('confirm.cancel')}
-            onCancel={() => setRemoving(null)}
-            onConfirm={() => {
-              const gone = removing
-              setRemoving(null)
-              save(withoutShare(shares, gone.id)).catch((e) => setError(errorText(t, e)))
-            }}
-          />
-        )}
+        {windows}
       </Card>
     </div>
+  )
+}
+
+/** A shared folder among the targets: where it lies and who may change it. */
+export function ShareRow({ share, onEdit, onRemove }: { share: SharedFolder; onEdit: () => void; onRemove: () => void }) {
+  const { t } = useT()
+  return (
+    <ConnectionRow
+      name={shareName(share)}
+      mark={<IconFolder />}
+      status={share.path}
+      text={{ test: '', edit: t('shares.edit'), remove: t('edit.remove') }}
+      labelKeys={{ edit: 'shares.edit', remove: 'edit.remove' }}
+      onEdit={onEdit}
+      onRemove={onRemove}
+    >
+      <p className="glim-connection-status">{t(share.write ? 'shares.readWrite' : 'shares.readOnly')}</p>
+    </ConnectionRow>
   )
 }
 

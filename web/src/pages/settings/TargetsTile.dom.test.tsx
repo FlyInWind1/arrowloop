@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // The Targets tile carries the folders this instance shares with its paired
-// devices, which reach them as targets of their own.
+// devices, which reach them as targets of their own: among the targets while
+// the page stands on the tile, in a card of their own once it moves away.
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -15,17 +16,23 @@ vi.mock('../../lib/api', async (original) => ({
 
 import { en } from '../../lib/i18n'
 import { setNavPin } from '../../lib/navPins'
+import { useSharedFoldersHere } from './SharesCard'
 import { TargetsTile } from './TargetsTile'
+
+/** Stands in for the Targets page, listing the shared folders it is handed. */
+function Page() {
+  const shared = useSharedFoldersHere()
+  return <p>every target{shared?.shares?.map((s) => `, ${s.name}`)}</p>
+}
 
 beforeEach(() => localStorage.clear())
 afterEach(cleanup)
 
 describe('the Targets tile', () => {
-  it('lists the shared folders where this instance pairs', async () => {
-    render(<TargetsTile page={<p>every target</p>} shares />)
-    expect(await screen.findByRole('heading', { name: new RegExp(`^${en['shares.title']}`) })).toBeTruthy()
-    expect(await screen.findByText('Photos')).toBeTruthy()
-    expect(screen.getByText('every target')).toBeTruthy()
+  it('hands the shared folders to the page, which lists them among the targets', async () => {
+    render(<TargetsTile page={<Page />} shares />)
+    expect(await screen.findByText('every target, Photos')).toBeTruthy()
+    expect(screen.queryByRole('heading', { name: new RegExp(`^${en['shares.title']}`) })).toBeNull()
   })
 
   it('keeps the shared folders once the page moves to the sidebar', async () => {
@@ -36,7 +43,8 @@ describe('the Targets tile', () => {
   })
 
   it('shares nothing where the engine cannot pair', () => {
-    render(<TargetsTile page={<p>every target</p>} shares={false} />)
+    render(<TargetsTile page={<Page />} shares={false} />)
+    expect(screen.getByText('every target')).toBeTruthy()
     expect(screen.queryByRole('heading', { name: new RegExp(`^${en['shares.title']}`) })).toBeNull()
   })
 })
