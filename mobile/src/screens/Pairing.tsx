@@ -19,7 +19,8 @@ import {
   relayWindowTitle,
   type RelayCardText,
 } from "@glimstone/core/relayCard";
-import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useFocusEffect } from "@react-navigation/native";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Alert, Image, StyleSheet, Text, View } from "react-native";
 import Svg, { Path, SvgXml } from "react-native-svg";
@@ -29,13 +30,12 @@ import { api, EngineError, type ConnectInfo, type GroupMember, type RelayChange,
 import { QR } from "../donate";
 import { engine } from "../engine";
 import { Field, Refusal } from "../fields";
-import { fill } from "../glimstone/fortressText";
+import { fill, othersLine } from "../glimstone/fortressText";
 import { fortressText } from "../glimstone/fortressTexts";
 import { joinRefusalText } from "../glimstone/joinRefusal";
 import { Glyph } from "../glyphs";
 import { useT, type TranslationKey } from "../i18n";
 import { Notice } from "../notice";
-import type { MoreStack, Nav } from "../nav";
 import { useEngineStream } from "../useEngine";
 import { kindName, memberNote, pairStage, refusalText, seenAt, viaTone, type PairStage } from "../pairing";
 import { checkPhrase, PHRASE_WORDS } from "../phraseWords";
@@ -50,7 +50,7 @@ import {
   type FortressInfo,
 } from "../../../web/src/lib/fortress";
 import { contrastOn, softOn, space, text, TOUCH } from "../theme";
-import { AxisLabel, Badge, Body, Button, Caption, Choice, Empty, InfoBubble, Meter, Mono, Page, Press, Section, Sheet, SubCard, Title, Toggle, useTheme, type Tone } from "../ui";
+import { AxisLabel, Badge, Body, Button, Caption, Choice, Empty, InfoBubble, Meter, Mono, Page, Press, Row, Section, Sheet, SubCard, Title, Toggle, useTheme, type Tone } from "../ui";
 
 /** How long typing has to pause before a name or an address is saved. */
 const SETTLE_MS = 800;
@@ -61,8 +61,7 @@ const SETTLE_MS = 800;
  * relay that carries the rest. The folders the others may reach stand with
  * the targets and the fortress under Integrations. The phone's own engine does
  * the pairing, and this screen only asks it. In a fortress its phrase is the
- * pairing's, so the fortress card shows and changes it and the phrase card
- * leads there.
+ * pairing's, so the phrase card shows and changes it.
  */
 export function Pairing() {
   const { t } = useT();
@@ -123,8 +122,8 @@ export function Pairing() {
       ) : null}
       {group ? (
         <>
-          {inFortress ? (
-            <InFortress />
+          {fortress?.joined ? (
+            <FortressPhraseCard fortress={fortress} onRefresh={load} />
           ) : (
             <PhraseCard group={group} stage={stage} onCreatedHere={setCreatedHere} onGroup={takeGroup} onRefresh={load} />
           )}
@@ -147,16 +146,159 @@ export function Pairing() {
   );
 }
 
-/** The phrase card while the phone is in a fortress, whose card under Integrations holds the phrase. */
-function InFortress() {
-  const { t } = useT();
-  const nav = useNavigation<Nav<MoreStack>>();
+/**
+ * The phrase card while the phone is in a fortress, whose phrase pairs it:
+ * Show phrase and Change in one row. The words show behind the password where
+ * the engine has one, else behind the phone's own lock. An instance that keeps
+ * no phrase has nothing to show here.
+ */
+function FortressPhraseCard({ fortress, onRefresh }: { fortress: FortressInfo; onRefresh: () => void }) {
+  const { t, lang } = useT();
+  // GlimStone's change texts tell members out of reach that they need the new
+  // phrase, but the kit lets them follow on the old one for 30 days.
+  const text = {
+    ...fortressText(lang),
+    changeBody: t("fortress.changeBody"),
+    changeAway: t("fortress.changeAway"),
+  };
+  // Which of the two the password field stands in front of.
+  const [asking, setAsking] = useState<"show" | "change" | null>(null);
+  const [password, setPassword] = useState("");
+  const [shown, setShown] = useState<{ phrase: string; code: string; left?: string[] } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [said, setSaid] = useState<{ text: string; ok: boolean } | null>(null);
+
+  const app = { app: SELF.name };
+  const refused = (e: unknown) => (e instanceof EngineError && e.status === 403 ? text.passwordWrong : refusalText(t, e));
+
+  async function run(action: () => Promise<void>) {
+    setBusy(true);
+    setSaid(null);
+    try {
+      await action();
+    } catch (e) {
+      setSaid({ text: refused(e), ok: false });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const reveal = (words: { phrase: string; code: string; left?: string[] }) => {
+    setShown(words);
+    setAsking(null);
+    setPassword("");
+    setCopied(false);
+  };
+  const show = (typed = "") => run(async () => reveal(await api.showFortressPhrase(typed)));
+  const change = (typed = "") =>
+    run(async () => {
+      const r = await api.changeFortressPhrase(typed);
+      reveal({ ...r, left: leftNames(r.left ?? [], (name, device) => fill(text.memberOn, { app: name, device })) });
+      onRefresh();
+    });
+
+  async function unlocked(): Promise<boolean> {
+    if (!(await engine.hasDeviceLock().catch(() => false))) return true;
+    return engine.confirmDeviceLock(text.phraseTitle, text.phraseBody).catch(() => false);
+  }
+
+  function start(what: "show" | "change") {
+    setSaid(null);
+    if (fortress.passwordSet) {
+      setAsking(what);
+      setPassword("");
+      return;
+    }
+    void unlocked().then((ok) => {
+      if (ok) void (what === "show" ? show() : change());
+    });
+  }
+
+  const askChange = () =>
+    Alert.alert(text.changeTitle, `${text.changeBody}\n\n${text.changeAway}`, [
+      { text: text.cancel, style: "cancel" },
+      { text: text.changeConfirm, onPress: () => start("change") },
+    ]);
+
+  const copy = (phrase: string) =>
+    void engine.copy(phrase).then(
+      () => setCopied(true),
+      () => {},
+    );
+
+  if (!fortress.phrase) return null;
+
+  let body: ReactNode;
+  let foot: ReactNode = null;
+  if (asking) {
+    body = (
+      <>
+        <Body>{fill(text.phrasePassword, app)}</Body>
+        <Field label={fill(text.password, app)} value={password} secret onChange={setPassword} />
+      </>
+    );
+    foot = (
+      <>
+        <Button
+          label={text.cancel}
+          labelKey="confirm.cancel"
+          onPress={() => {
+            setAsking(null);
+            if (asking === "change") setSaid({ text: t("fortress.changeKept"), ok: true });
+          }}
+        />
+        <Button
+          label={asking === "show" ? text.unlock : text.changeConfirm}
+          labelKey={asking === "show" ? "pairing.show" : "fortress.changePhrase"}
+          tone="accent"
+          busy={busy}
+          disabled={password === ""}
+          onPress={() => void (asking === "show" ? show(password) : change(password))}
+        />
+      </>
+    );
+  } else if (shown) {
+    body = (
+      <>
+        <AxisLabel>{shown.left ? text.changedTitle : text.phraseTitle}</AxisLabel>
+        <WordSlots words={shown.phrase.split(/\s+/)} code={shown.code} />
+        <Caption>{text.scanHint}</Caption>
+        {shown.left && shown.left.length > 0 ? <Body>{t("fortress.changedLeft", { devices: shown.left.join(", ") })}</Body> : null}
+      </>
+    );
+    foot = (
+      <>
+        <Button label={text.close} labelKey="common.close" glyph="IconClose" onPress={() => setShown(null)} />
+        <Button
+          label={copied ? text.copied : text.copy}
+          labelKey={copied ? "common.copied" : "common.copy"}
+          glyph={copied ? "IconCheck" : "IconCopy"}
+          onPress={() => copy(shown.phrase)}
+        />
+      </>
+    );
+  } else {
+    body = (
+      <Row
+        label={text.phraseTitle}
+        hint={text.changePhraseAbout}
+        control={
+          <View style={[styles.actions, styles.end, styles.shrink]}>
+            <Button label={text.showPhrase} labelKey="pairing.show" glyph="IconEye" disabled={busy} onPress={() => start("show")} />
+            <Button label={text.change} labelKey="fortress.changePhrase" glyph="IconRefresh" disabled={busy} onPress={askChange} />
+          </View>
+        }
+      />
+    );
+  }
+
   return (
-    <Section title={t("pairing.phraseTitle")} hue={3}>
-      <Body>{t("pairing.phraseInFortress", { fortress: t("fortress.title"), integrations: t("settings.integrations") })}</Body>
-      <View style={[styles.actions, styles.end]}>
-        <Button label={t("settings.open")} labelKey="settings.open" onPress={() => nav.navigate("SettingsPage", { tile: "integrations" })} />
-      </View>
+    <Section title={t("pairing.phraseTitle")} hint={t("pairing.phraseHint")} hue={3}>
+      {said && said.ok ? <Said>{said.text}</Said> : null}
+      {body}
+      {said && !said.ok ? <Refusal text={said.text} /> : null}
+      {foot ? <View style={[styles.actions, styles.end]}>{foot}</View> : null}
     </Section>
   );
 }
@@ -588,14 +730,35 @@ export function FortressSection({ hue }: { hue: number }) {
   return <FortressCard fortress={fortress} pairedWith={group ? pairedWith(group) : []} hue={hue} onFortress={take} onRefresh={load} />;
 }
 
+const SHOW_OTHERS = "fortress-others";
+
+/** Whether this phone shows the other apps of the fortress, which GlimStone keeps per device. */
+function useShowOthers(): [boolean, (on: boolean) => void] {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    let live = true;
+    AsyncStorage.getItem(SHOW_OTHERS).then(
+      (stored) => live && setOn(stored === "1"),
+      () => {},
+    );
+    return () => {
+      live = false;
+    };
+  }, []);
+  const store = (next: boolean) => {
+    setOn(next);
+    void AsyncStorage.setItem(SHOW_OTHERS, next ? "1" : "0").catch(() => {});
+  };
+  return [on, store];
+}
+
 /**
- * The fortress, as on the web's Integrations tile: outside one, the twelve
- * words join it; inside, the other apps with the permissions that involve
- * ArrowLoop, the phrase with its QR code, a new phrase and the way out. The
- * words show behind the password where the engine has one, else behind the
- * phone's own lock. Every switch saves as it flips. Once a member says the
- * phrase changed and nobody in reach hands the new one over, it asks for the
- * new words.
+ * The fortress, as on the web: outside one, the twelve words join it; inside,
+ * leaving and the switch for the other apps as two rows of one card. With the
+ * switch on, a card for each other app and one for the permissions that
+ * involve ArrowLoop follow. Every switch saves as it flips. Once a member says
+ * the phrase changed and nobody in reach hands the new one over, it asks for
+ * the new words. The phrase itself shows and changes on the Pairing screen.
  */
 function FortressCard({
   fortress,
@@ -614,36 +777,16 @@ function FortressCard({
 }) {
   const { t, lang } = useT();
   const { p } = useTheme();
-  // GlimStone's change texts tell members out of reach that they need the new
-  // phrase, but the kit lets them follow on the old one for 30 days.
-  const text = {
-    ...fortressText(lang),
-    changeBody: t("fortress.changeBody"),
-    changeAway: t("fortress.changeAway"),
-  };
+  const text = fortressText(lang);
   const [entering, setEntering] = useState(false);
   // The new words of a phrase change this instance missed.
   const [following, setFollowing] = useState(false);
-  // Which of the two the password field stands in front of.
-  const [asking, setAsking] = useState<"show" | "change" | null>(null);
-  const [password, setPassword] = useState("");
-  const [shown, setShown] = useState<{ phrase: string; code: string; left?: string[] } | null>(null);
   const [busy, setBusy] = useState(false);
-  const [copied, setCopied] = useState(false);
   const [said, setSaid] = useState<{ text: string; ok: boolean; more?: string } | null>(null);
-
-  // Words shown here belong to the fortress they were shown for. The desktop
-  // or the web can leave it, and reading it again is the only sign.
-  useEffect(() => {
-    if (fortress.joined) return;
-    setShown(null);
-    setAsking(null);
-    setSaid(null);
-  }, [fortress.joined]);
+  const [showOthers, setShowOthers] = useShowOthers();
 
   const app = { app: SELF.name };
   const devices = paired.join(", ");
-  const refused = (e: unknown) => (e instanceof EngineError && e.status === 403 ? text.passwordWrong : refusalText(t, e));
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -651,48 +794,11 @@ function FortressCard({
     try {
       await action();
     } catch (e) {
-      setSaid({ text: refused(e), ok: false });
+      setSaid({ text: refusalText(t, e), ok: false });
     } finally {
       setBusy(false);
     }
   }
-
-  const reveal = (words: { phrase: string; code: string; left?: string[] }) => {
-    setShown(words);
-    setAsking(null);
-    setPassword("");
-    setCopied(false);
-  };
-  const show = (typed = "") => run(async () => reveal(await api.showFortressPhrase(typed)));
-  const change = (typed = "") =>
-    run(async () => {
-      const r = await api.changeFortressPhrase(typed);
-      reveal({ ...r, left: leftNames(r.left ?? [], (name, device) => fill(text.memberOn, { app: name, device })) });
-      onRefresh();
-    });
-
-  async function unlocked(): Promise<boolean> {
-    if (!(await engine.hasDeviceLock().catch(() => false))) return true;
-    return engine.confirmDeviceLock(text.phraseTitle, text.phraseBody).catch(() => false);
-  }
-
-  function start(what: "show" | "change") {
-    setSaid(null);
-    if (fortress.passwordSet) {
-      setAsking(what);
-      setPassword("");
-      return;
-    }
-    void unlocked().then((ok) => {
-      if (ok) void (what === "show" ? show() : change());
-    });
-  }
-
-  const askChange = () =>
-    Alert.alert(text.changeTitle, `${text.changeBody}\n\n${text.changeAway}`, [
-      { text: text.cancel, style: "cancel" },
-      { text: text.changeConfirm, onPress: () => start("change") },
-    ]);
 
   const leave = () =>
     Alert.alert(
@@ -745,15 +851,10 @@ function FortressCard({
     api.setFortressPermission(permissionOf(id, on)).then(onFortress, (e: unknown) => setSaid({ text: refusalText(t, e), ok: false }));
   };
 
-  const copy = (phrase: string) =>
-    void engine.copy(phrase).then(
-      () => setCopied(true),
-      () => {},
-    );
-
   let body: ReactNode;
   let foot: ReactNode = null;
   let about = text.about;
+  let others: ReactNode = null;
   if (!fortress.joined) {
     body = entering ? (
       <>
@@ -768,53 +869,6 @@ function FortressCard({
       about = fortress.removedHere ? fill(text.removedHereHint, app) : t("fortress.outBody", { app: SELF.name });
       foot = <Button label={text.joinTitle} labelKey="pairing.join" onPress={() => setEntering(true)} />;
     }
-  } else if (asking) {
-    body = (
-      <>
-        <Body>{fill(text.phrasePassword, app)}</Body>
-        <Field label={fill(text.password, app)} value={password} secret onChange={setPassword} />
-      </>
-    );
-    foot = (
-      <>
-        <Button
-          label={text.cancel}
-          labelKey="confirm.cancel"
-          onPress={() => {
-            setAsking(null);
-            if (asking === "change") setSaid({ text: t("fortress.changeKept"), ok: true });
-          }}
-        />
-        <Button
-          label={asking === "show" ? text.unlock : text.changeConfirm}
-          labelKey={asking === "show" ? "pairing.show" : "fortress.changePhrase"}
-          tone="accent"
-          busy={busy}
-          disabled={password === ""}
-          onPress={() => void (asking === "show" ? show(password) : change(password))}
-        />
-      </>
-    );
-  } else if (shown) {
-    body = (
-      <>
-        <AxisLabel>{shown.left ? text.changedTitle : text.phraseTitle}</AxisLabel>
-        <WordSlots words={shown.phrase.split(/\s+/)} code={shown.code} />
-        <Caption>{text.scanHint}</Caption>
-        {shown.left && shown.left.length > 0 ? <Body>{t("fortress.changedLeft", { devices: shown.left.join(", ") })}</Body> : null}
-      </>
-    );
-    foot = (
-      <>
-        <Button label={text.close} labelKey="common.close" glyph="IconClose" onPress={() => setShown(null)} />
-        <Button
-          label={copied ? text.copied : text.copy}
-          labelKey={copied ? "common.copied" : "common.copy"}
-          glyph={copied ? "IconCheck" : "IconCopy"}
-          onPress={() => copy(shown.phrase)}
-        />
-      </>
-    );
   } else if (following) {
     body = (
       <PhraseEntry
@@ -827,67 +881,75 @@ function FortressCard({
     );
   } else {
     const apps = fortressApps(fortress.members, (unix) => seenAt(lang, unix));
-    const permissions = fortressPermissions(fortress.permissions, fortress.members, t);
     body = (
       <>
         {fortress.phraseChanged ? (
           <>
             <Text style={[styles.strong, { color: p.text }]}>{text.changedTitle}</Text>
             <Body>{fill(text.phraseMoved, app)}</Body>
+            <View style={[styles.actions, styles.end]}>
+              <Button label={text.enterPhrase} labelKey="pairing.join" tone="accent" disabled={busy} onPress={() => setFollowing(true)} />
+            </View>
           </>
         ) : null}
-        {apps.map((a) => (
-          <View key={a.id} style={styles.app}>
-            <AxisLabel>{a.name}</AxisLabel>
-            {a.instances.map((i) => (
-              <Member
-                key={i.id}
-                glyph={DEVICE_GLYPH[i.deviceKind] ?? "IconServer"}
-                name={i.device}
-                mark={i.form ? (text.forms[i.form as keyof typeof text.forms] ?? i.form) : undefined}
-                note={i.lastSeen ? fill(text.lastSeen, { time: i.lastSeen }) : undefined}
-              >
-                <Badge label={i.presence === "connected" ? text.connected : text.away} tone={i.presence === "connected" ? "ok" : "neutral"} />
-                {i.relay ? <Badge label={text.viaRelay} /> : null}
-              </Member>
+        <Row
+          label={text.leaveRow}
+          hint={fill(text.leaveAbout, app)}
+          control={<Button label={text.leaveConfirm} labelKey="pairing.leave" glyph="IconSignOut" disabled={busy} onPress={leave} />}
+        />
+        <View style={[styles.rule, { borderTopColor: p.border }]}>
+          <Toggle label={text.showOthers} hint={text.about} value={showOthers} onChange={setShowOthers} />
+          <Caption>{othersLine(text, lang, apps)}</Caption>
+        </View>
+      </>
+    );
+    if (showOthers) {
+      const permissions = fortressPermissions(fortress.permissions, fortress.members, t);
+      others = (
+        <>
+          {apps.map((a, i) => (
+            <Section key={a.id} title={a.name} hue={hue + 1 + i}>
+              {a.instances.map((inst, j) => (
+                <Member
+                  key={inst.id}
+                  divided={j > 0}
+                  glyph={DEVICE_GLYPH[inst.deviceKind] ?? "IconServer"}
+                  name={inst.device}
+                  mark={inst.form ? (text.forms[inst.form as keyof typeof text.forms] ?? inst.form) : undefined}
+                  note={inst.lastSeen ? fill(text.lastSeen, { time: inst.lastSeen }) : undefined}
+                >
+                  <Badge label={inst.presence === "connected" ? text.connected : text.away} tone={inst.presence === "connected" ? "ok" : "neutral"} />
+                  {inst.relay ? <Badge label={text.viaRelay} /> : null}
+                </Member>
+              ))}
+            </Section>
+          ))}
+          <Section title={text.permissions} hint={text.permissionsAbout} hue={hue + 1 + apps.length}>
+            {permissions.length === 0 ? <Caption>{text.noPermissions}</Caption> : null}
+            {permissions.map((perm) => (
+              <Toggle key={perm.id} label={perm.title} hint={perm.detail} value={perm.on} onChange={(on) => flip(perm.id, on)} />
             ))}
-          </View>
-        ))}
-        <AxisLabel hint={text.permissionsAbout}>{text.permissions}</AxisLabel>
-        {permissions.length === 0 ? <Caption>{text.noPermissions}</Caption> : null}
-        {permissions.map((perm) => (
-          <Toggle key={perm.id} label={perm.title} hint={perm.detail} value={perm.on} onChange={(on) => flip(perm.id, on)} />
-        ))}
-      </>
-    );
-    foot = (
-      <>
-        {fortress.phraseChanged ? (
-          <Button label={text.enterPhrase} labelKey="pairing.join" tone="accent" disabled={busy} onPress={() => setFollowing(true)} />
-        ) : null}
-        {fortress.phrase ? (
-          <>
-            <Button label={text.showPhrase} labelKey="pairing.show" glyph="IconEye" disabled={busy} onPress={() => start("show")} />
-            <Button label={text.changePhrase} labelKey="fortress.changePhrase" glyph="IconRefresh" disabled={busy} onPress={askChange} />
-          </>
-        ) : null}
-        <Button label={text.leave} labelKey="pairing.leave" glyph="IconSignOut" disabled={busy} onPress={leave} />
-      </>
-    );
+          </Section>
+        </>
+      );
+    }
   }
 
   return (
-    <Section title={t("fortress.title")} hint={about} hue={hue}>
-      {said && said.ok ? (
-        <Said>
-          {said.text}
-          {said.more ? `\n${said.more}` : null}
-        </Said>
-      ) : null}
-      {body}
-      {said && !said.ok ? <Refusal text={said.text} /> : null}
-      {foot ? <View style={[styles.actions, styles.end]}>{foot}</View> : null}
-    </Section>
+    <>
+      <Section title={t("fortress.title")} hint={about} hue={hue}>
+        {said && said.ok ? (
+          <Said>
+            {said.text}
+            {said.more ? `\n${said.more}` : null}
+          </Said>
+        ) : null}
+        {body}
+        {said && !said.ok ? <Refusal text={said.text} /> : null}
+        {foot ? <View style={[styles.actions, styles.end]}>{foot}</View> : null}
+      </Section>
+      {others}
+    </>
   );
 }
 
@@ -1071,12 +1133,15 @@ function GroupCard({ group, stage, onRefresh }: { group: ConnectInfo; stage: Pai
  * with what it is and a line under it, and how it stands.
  */
 function Member({
+  divided,
   glyph,
   name,
   mark,
   note,
   children,
 }: {
+  /** A line above it, between it and the one before. */
+  divided: boolean;
   glyph: string;
   name: string;
   mark?: string;
@@ -1085,7 +1150,7 @@ function Member({
 }) {
   const { p, accentInk } = useTheme();
   return (
-    <View style={[styles.member, { borderTopColor: p.border }]}>
+    <View style={[styles.box, divided ? [styles.rule, { borderTopColor: p.border }] : null]}>
       <View style={styles.who}>
         <Glyph name={glyph} color={accentInk} size={18} />
         <View style={styles.grow}>
@@ -1394,6 +1459,7 @@ function RelayGroup({ title, children }: { title: string; children: ReactNode })
 const styles = StyleSheet.create({
   line: { flexDirection: "row", alignItems: "center", gap: space.sm, flexWrap: "wrap" },
   grow: { flex: 1, minWidth: 0 },
+  shrink: { flexShrink: 1 },
   end: { justifyContent: "flex-end" },
   center: { alignItems: "center" },
   // Wraps, or two long labels clip on a narrow phone.
@@ -1412,6 +1478,7 @@ const styles = StyleSheet.create({
   group: { gap: space.lg },
   groupHead: { fontSize: text.title, fontWeight: "600", paddingBottom: space.sm, borderBottomWidth: StyleSheet.hairlineWidth },
   member: { gap: space.xs, paddingTop: space.sm, borderTopWidth: StyleSheet.hairlineWidth },
+  rule: { paddingTop: space.sm, borderTopWidth: StyleSheet.hairlineWidth },
   who: { flexDirection: "row", alignItems: "center", gap: space.md },
   logo: { width: 32, height: 32 },
   app: { gap: space.xs },
