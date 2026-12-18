@@ -7,12 +7,15 @@ import { useT } from "./i18n";
 import { Glyph } from "./glyphs";
 import { appearance, setAppearance, useAppearance } from "./settings";
 import { DIALOG } from "./layout";
-import { softOn, space, text, TOUCH } from "./theme";
+import { mixHex, softOn, space, text, TOUCH } from "./theme";
 import { Body, Button, Caption, Empty, Press, Toggle, useKeyboardOverlap, useTheme } from "./ui";
 import { pickTrouble, silentTarget, withPatience } from "../../web/src/lib/outOfReach";
 import { targetLabel } from "../../web/src/lib/targetLabels";
 import { storageRoot } from "../../web/src/lib/entryLabel";
-import { fallbackFor, pickView, type Silent } from "./pickView";
+import { crumbsOf, fallbackFor, pickView, type Silent } from "./pickView";
+
+/** What joins a step of the way to the next: a root already ends in its slash, a target in its colon. */
+const glue = (label: string) => (/[\\/]$/.test(label) ? "" : label.endsWith(":") ? " " : "/");
 
 /**
  * A dialog for choosing a folder on the phone or on a target instead of typing
@@ -37,8 +40,8 @@ export function FolderPicker({
   onPick: (path: string) => void;
   onClose: () => void;
 }) {
-  const { t } = useT();
-  const { p, corners, accent } = useTheme();
+  const { t, rtl } = useT();
+  const { p, corners, accent, accentInk } = useTheme();
   const [at, setAt] = useState("");
   const [parent, setParent] = useState("");
   const [entries, setEntries] = useState<{ name: string; path: string }[]>([]);
@@ -50,6 +53,8 @@ export function FolderPicker({
   const [opening, setOpening] = useState<string | null>(null);
   /** The name of the folder being made, or null while none is. */
   const [naming, setNaming] = useState<string | null>(null);
+  /** What the folders of the one open are narrowed to. */
+  const [query, setQuery] = useState("");
   const keyboard = useKeyboardOverlap();
   const { hiddenFolders } = useAppearance();
 
@@ -71,6 +76,7 @@ export function FolderPicker({
       // right after the switch flips already follows it.
       const answer = await withPatience(api.browse(path || undefined, appearance().hiddenFolders));
       setAt(answer.path ?? path);
+      setQuery("");
       setParent(answer.parent ?? "");
       setEntries(answer.entries ?? []);
       return { read: true };
@@ -128,17 +134,24 @@ export function FolderPicker({
   const listed = entries.length + (at ? 0 : targets.length);
   const view = pickView({ at, opening, silent, busy, entries: listed });
 
-  const row = (label: string, onPress: () => void, glyph: string) => (
+  const crumbs = crumbsOf(opening ?? at, view.place);
+  const needle = query.trim().toLowerCase();
+  const listedEntries = needle ? entries.filter((e) => e.name.toLowerCase().includes(needle)) : entries;
+
+  // A folder or target the list leads into wears the accent and an arrow, the
+  // way out and the new folder stay quiet.
+  const row = (label: string, onPress: () => void, glyph: string, into = true) => (
     <Press
       key={label}
       onPress={onPress}
       android_ripple={{ color: p.hover }}
       style={[styles.row, corners.control]}
     >
-      <Glyph name={glyph} color={p.textSub} size={18} />
-      <Text style={[styles.rowText, { color: p.text }]} numberOfLines={1}>
+      <Glyph name={glyph} color={into ? accent : p.textSub} size={18} />
+      <Text style={[styles.rowText, { color: into ? p.text : p.textSub }, into ? styles.rowName : null]} numberOfLines={1}>
         {label}
       </Text>
+      {into ? <Text style={[styles.rowText, styles.arrow, { color: p.textSub }]}>{rtl ? "‹" : "›"}</Text> : null}
     </Press>
   );
 
@@ -156,7 +169,30 @@ export function FolderPicker({
           onPress={() => {}}
         >
           <Body>{t("pick.title")}</Body>
-          <Caption>{view.place || t("pick.roots")}</Caption>
+          <View style={[styles.chosen, { backgroundColor: mixHex(p.surface2, accent, 0.12), ...corners.control }]}>
+            <Glyph name="IconFolder" color={accent} size={18} />
+            <Caption>{t("pick.chosen")}</Caption>
+            <View style={styles.crumbs}>
+              {crumbs.length === 0 ? (
+                <Text style={[styles.crumbHere, { color: p.text }]}>{t("pick.roots")}</Text>
+              ) : (
+                crumbs.map((crumb, index) =>
+                  index === crumbs.length - 1 ? (
+                    <Text key={crumb.path} style={[styles.crumbHere, { color: p.text }]}>
+                      {crumb.label}
+                    </Text>
+                  ) : (
+                    <Press key={crumb.path} onPress={() => void go(crumb.path)} disabled={busy} hitSlop={6}>
+                      <Text style={[styles.crumb, { color: accentInk }]}>
+                        {crumb.label}
+                        <Text style={{ color: p.textSub }}>{glue(crumb.label)}</Text>
+                      </Text>
+                    </Press>
+                  ),
+                )
+              )}
+            </View>
+          </View>
 
           {silent && !busy ? (
             <View
@@ -176,7 +212,27 @@ export function FolderPicker({
             </View>
           ) : null}
 
-          <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
+          {at ? (
+            <View style={[styles.search, { backgroundColor: p.field, ...corners.control }]}>
+              <Glyph name="IconSearch" color={p.textSub} size={16} />
+              <TextInput
+                value={query}
+                onChangeText={setQuery}
+                placeholder={t("list.search")}
+                placeholderTextColor={p.textSub}
+                accessibilityLabel={t("list.search")}
+                autoCapitalize="none"
+                autoCorrect={false}
+                style={[styles.searchInput, { color: p.text }]}
+              />
+            </View>
+          ) : null}
+
+          <ScrollView
+            style={[styles.list, { backgroundColor: p.surface2, ...corners.control }]}
+            contentContainerStyle={styles.listInside}
+            keyboardShouldPersistTaps="handled"
+          >
             {/* A target can take a while to answer, and the folder just left
                 or an empty list would meanwhile pass for the answer. */}
             {busy ? (
@@ -186,7 +242,7 @@ export function FolderPicker({
               </View>
             ) : !view.list ? null : (
               <>
-                {at && at !== within ? row(t("pick.up"), () => void climb(), "IconBack") : null}
+                {at && at !== within ? row(t("pick.up"), () => void climb(), "IconBack", false) : null}
                 {/* Targets at the top level only, where they cannot pass for a subfolder. */}
                 {!at
                   ? targets.map((name) =>
@@ -195,7 +251,7 @@ export function FolderPicker({
                   : null}
                 {/* The engine names the phone's own storage in English, while a
                     card keeps the name Android gives it. */}
-                {entries.map((entry) =>
+                {listedEntries.map((entry) =>
                   row(
                     storageRoot(entry.path) === "place.internalStorage" ? t("place.internalStorage") : entry.name,
                     () => void go(entry.path),
@@ -203,7 +259,15 @@ export function FolderPicker({
                   ),
                 )}
                 {!entries.length && !error ? <Empty nested glyph="IconFolder" title={t("pick.empty")} /> : null}
+                {entries.length > 0 && listedEntries.length === 0 ? (
+                  <View style={styles.row}>
+                    <Caption>{t("pick.noMatch")}</Caption>
+                  </View>
+                ) : null}
                 {error ? <Caption>{error}</Caption> : null}
+                {/* The top level lists storage volumes and targets, where no folder
+                    can be made. */}
+                {at && naming === null && !busy ? row(t("pick.newFolder"), () => setNaming(""), "IconFolderAdd", false) : null}
               </>
             )}
           </ScrollView>
@@ -217,16 +281,6 @@ export function FolderPicker({
             }}
           />
 
-          {/* The top level lists storage volumes and targets, where no folder
-              can be made. */}
-          {at && naming === null ? (
-            <Button
-              label={t("pick.newFolder")}
-              labelKey="pick.newFolder"
-              disabled={busy}
-              onPress={() => setNaming("")}
-            />
-          ) : null}
           {at && naming !== null ? (
             <View style={styles.naming}>
               <TextInput
@@ -282,6 +336,15 @@ const styles = StyleSheet.create({
   },
   card: { width: "100%", maxWidth: DIALOG, padding: space.md, gap: space.sm, maxHeight: "80%" },
   list: { flexGrow: 0 },
+  listInside: { padding: 6 },
+  chosen: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.sm, paddingHorizontal: 14, paddingVertical: 10 },
+  crumbs: { flex: 1, minWidth: 0, flexDirection: "row", flexWrap: "wrap", alignItems: "baseline" },
+  crumb: { fontSize: text.body, textDecorationLine: "underline", textDecorationStyle: "dotted" },
+  crumbHere: { fontSize: text.body, fontWeight: "600" },
+  search: { flexDirection: "row", alignItems: "center", gap: space.sm, paddingHorizontal: space.md, minHeight: 44 },
+  searchInput: { flex: 1, fontSize: text.body, paddingVertical: space.sm },
+  rowName: { fontWeight: "500" },
+  arrow: { flex: 0 },
   busy: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: TOUCH, paddingHorizontal: space.md },
   silent: { gap: space.sm, padding: space.md, alignItems: "flex-start" },
   silentText: { fontSize: text.body },

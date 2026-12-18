@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { learnTargets } from "../../web/src/lib/targetLabels.ts";
-import { fallbackFor, pickView } from "./pickView.ts";
+import { crumbsOf, fallbackFor, pickView } from "./pickView.ts";
 
 const silent = { id: "eb7ff8a8837b", path: "eb7ff8a8837b:Photos" };
 
@@ -40,4 +40,23 @@ test("the folder being opened heads the picker while it is listed", () => {
     list: true,
   });
   learnTargets([]);
+});
+
+test("the way to a folder on the phone is one step per folder", () => {
+  assert.deepEqual(crumbsOf("/storage/emulated/0/Download", "/storage/emulated/0/Download"), [
+    { label: "/", path: "/" },
+    { label: "storage", path: "/storage" },
+    { label: "emulated", path: "/storage/emulated" },
+    { label: "0", path: "/storage/emulated/0" },
+    { label: "Download", path: "/storage/emulated/0/Download" },
+  ]);
+});
+
+test("a target heads the way under the name the picker shows for it", () => {
+  assert.deepEqual(crumbsOf("eb7ff8a8837b:Photos/2026", "Home NAS: Photos/2026"), [
+    { label: "Home NAS:", path: "eb7ff8a8837b:" },
+    { label: "Photos", path: "eb7ff8a8837b:Photos" },
+    { label: "2026", path: "eb7ff8a8837b:Photos/2026" },
+  ]);
+  assert.deepEqual(crumbsOf("", ""), []);
 });
