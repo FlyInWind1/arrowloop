@@ -29,6 +29,6 @@ test("the German sentences carry no dash and no semicolon", () => {
 
 test("a phone sentence is translated like a shared one", () => {
   const t = translator({}, phoneLocales.de);
-  assert.equal(t("autoBackup.kept", { count: 3, keep: 5 }), "aufbewahrt: 3 von 5");
+  assert.equal(t("stats.runs", { count: 3 }), "Läufe: 3");
   assert.equal(t("nav.conflicts"), "Conflicts");
 });
