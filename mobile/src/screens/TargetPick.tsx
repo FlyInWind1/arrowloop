@@ -1,13 +1,24 @@
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { api, type Provider } from "../api";
-import { useT } from "../i18n";
-import type { Nav, MoreStack } from "../nav";
+import { useT, type TranslationKey } from "../i18n";
+import type { AddGroup, Nav, MoreStack } from "../nav";
 import { nameAndKind, providerHint, providerName } from "../../../web/src/lib/optionHint";
 import { space } from "../theme";
 import { brandTile, ProviderMark } from "../glyphs";
 import { Caption, Empty, Page, ReadmeButton, ReadmeRow, Title, useTheme } from "../ui";
+
+/** The screen's title for the kind of storage it offers. */
+export function addTitle(group: AddGroup | undefined): TranslationKey {
+  return group === "cloud"
+    ? "targets.addCloud"
+    : group === "storage"
+      ? "targets.addBucket"
+      : group === "protocol"
+        ? "targets.addServer"
+        : "targets.addStorage";
+}
 
 /**
  * Picks the kind of storage for a new target, as README buttons matching the
@@ -17,6 +28,7 @@ import { Caption, Empty, Page, ReadmeButton, ReadmeRow, Title, useTheme } from "
  */
 export function TargetPick() {
   const nav = useNavigation<Nav<MoreStack>>();
+  const only = useRoute<RouteProp<MoreStack, "TargetPick">>().params?.group;
   const { t } = useT();
   const { p, scheme, accent, accentContrast } = useTheme();
   const [providers, setProviders] = useState<Provider[] | null>(null);
@@ -32,11 +44,11 @@ export function TargetPick() {
   if (!providers) return <Empty title={t("history.working")} detail={error || undefined} />;
 
   const groups = [
-    { title: t("targets.cloud"), items: providers.filter((x) => x.group === "cloud") },
-    { title: t("targets.storage"), items: providers.filter((x) => x.group === "storage") },
-    { title: t("targets.connections"), items: providers.filter((x) => x.group === "protocol") },
-    { title: t("targets.layered"), items: providers.filter((x) => x.group === "layered") },
-  ].filter((g) => g.items.length > 0);
+    { title: t("targets.cloud"), kind: "cloud", items: providers.filter((x) => x.group === "cloud") },
+    { title: t("targets.storage"), kind: "storage", items: providers.filter((x) => x.group === "storage") },
+    { title: t("targets.connections"), kind: "protocol", items: providers.filter((x) => x.group === "protocol") },
+    { title: t("targets.layered"), kind: "protocol", items: providers.filter((x) => x.group === "layered") },
+  ].filter((g) => g.items.length > 0 && (!only || g.kind === only));
 
   const button = (provider: Provider) => {
     // A protocol wears one of the app's own glyphs and lights in the accent.

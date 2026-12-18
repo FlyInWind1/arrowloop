@@ -26,3 +26,17 @@ export function targetRows(remotes: Remote[]): TargetRow[] {
 export function askAgainOn(remotes: Remote[]): string {
   return remotes.map((r) => `${r.name}:${savesOf(r.name)}`).join("\n");
 }
+
+/** The settings that name where a target leads, in the order they are looked for. */
+const PLACE_KEYS = ["host", "url", "endpoint", "server"];
+
+/**
+ * Where a target leads, without the scheme and the path a web address
+ * carries. A secret is never shown, whatever its key.
+ */
+export function targetPlace(remote: Pick<Remote, "settings">): string | undefined {
+  return PLACE_KEYS.map((key) => remote.settings.find((s) => s.key === key && !s.secret)?.value)
+    .find(Boolean)
+    ?.replace(/^[a-z]+:\/\//, "")
+    .replace(/\/.*$/, "");
+}

@@ -445,10 +445,10 @@ export function Card({
 const CardFill = createContext<string | null>(null);
 
 /**
- * Whether a control stands in a filled sub-card, whose surface2 a quiet button
- * and a track would vanish into, so they step up to surface3.
+ * Whether a control stands in a filled sub-card or row, whose surface2 a quiet
+ * button and a track would vanish into, so they step up to surface3.
  */
-const OnWell = createContext(false);
+export const OnWell = createContext(false);
 /**
  * A card whose title is a notch: a filled badge sitting half over the top
  * edge, with the card's (i) beside the title. Without cards the notch alone

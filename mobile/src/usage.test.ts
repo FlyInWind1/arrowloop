@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { usageShown } from "./usage.ts";
+import { fullness, usageShown } from "./usage.ts";
 
 const lines: Record<string, string> = {
   "targets.spaceFree": "{free} of {total} free",
@@ -22,9 +22,17 @@ test("an account without a quota shows what it holds", () => {
   assert.deepEqual(usageShown({ supported: true, used: 3 * 1024 ** 3 }, t), { line: "3.0 GB in use" });
 });
 
-test("a disk shows its bar and what is free", () => {
+test("a disk shows its bar with what is used and what is free", () => {
   assert.deepEqual(usageShown({ supported: true, total: 1000, free: 400 }, t), {
-    line: "400 B of 1000 B free",
-    meter: { done: 600, total: 1000 },
+    split: { used: "600 B in use", free: "400 B of 1000 B free" },
+    meter: { done: 600, total: 1000, fullness: "fine" },
   });
+});
+
+test("a bar turns to a warning at three quarters and to a failure at nine tenths", () => {
+  assert.equal(fullness(749, 1000), "fine");
+  assert.equal(fullness(750, 1000), "filling");
+  assert.equal(fullness(899, 1000), "filling");
+  assert.equal(fullness(900, 1000), "full");
+  assert.equal(fullness(0, 0), "fine");
 });

@@ -58,7 +58,7 @@ import { Plan } from "./src/screens/Plan";
 import { Settings } from "./src/screens/Settings";
 import { SyncSettings } from "./src/screens/SyncSettings";
 import { TargetEdit } from "./src/screens/TargetEdit";
-import { TargetPick } from "./src/screens/TargetPick";
+import { addTitle, TargetPick } from "./src/screens/TargetPick";
 import { VpnEdit } from "./src/screens/VpnEdit";
 import { VpnPick } from "./src/screens/VpnPick";
 import { VpnWifi } from "./src/screens/VpnWifi";
@@ -329,7 +329,11 @@ function Shell() {
                 <MoreNav.Navigator screenOptions={header}>
                   <MoreNav.Screen name="TrashAll" component={TrashAll} options={{ title: t("nav.trash") }} />
                   <MoreNav.Screen name="TargetList" component={Targets} options={{ title: t("nav.targets") }} />
-                  <MoreNav.Screen name="TargetPick" component={TargetPick} options={{ title: t("targets.addStorage") }} />
+                  <MoreNav.Screen
+                    name="TargetPick"
+                    component={TargetPick}
+                    options={({ route }) => ({ title: t(addTitle(route.params?.group)) })}
+                  />
                   <MoreNav.Screen name="TargetEdit" component={TargetEdit} options={{ title: t("action.edit") }} />
                   <MoreNav.Screen name="Instances" component={Instances} options={{ title: t("nav.instances") }} />
                   <MoreNav.Screen name="Anomalies" component={Anomalies} options={{ title: t("nav.anomalies") }} />

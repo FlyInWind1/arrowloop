@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Remote } from "./api";
-import { askAgainOn, targetRows } from "./targetList.ts";
+import { askAgainOn, targetPlace, targetRows } from "./targetList.ts";
 import { saveTarget, type TargetCalls } from "./targetSave.ts";
 
 const target = (name: string, type: string, remote?: string): Remote =>
@@ -42,4 +42,14 @@ test("a save the form refused asks nothing again", async () => {
   const before = askAgainOn(listed);
   await saveTarget(engine, "Box", "   ", { type: "box", settings: {} });
   assert.equal(askAgainOn(listed), before);
+});
+
+test("a target's place is its host without the scheme or the path", () => {
+  const settings = (pairs: [string, string, boolean?][]) => ({
+    settings: pairs.map(([key, value, secret]) => ({ key, value, secret: !!secret })),
+  });
+  assert.equal(targetPlace(settings([["url", "https://cloud.example.org/remote.php/dav"]])), "cloud.example.org");
+  assert.equal(targetPlace(settings([["user", "anna"], ["host", "nas.local"]])), "nas.local");
+  assert.equal(targetPlace(settings([["host", "hidden", true], ["endpoint", "s3.example.com"]])), "s3.example.com");
+  assert.equal(targetPlace(settings([["user", "anna"]])), undefined);
 });
