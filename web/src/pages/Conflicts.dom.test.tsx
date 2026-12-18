@@ -41,6 +41,10 @@ function page(conflicts = listing.conflicts) {
 }
 
 const card = (name: string) => screen.getByText(name, { selector: 'span' }).closest('li') as HTMLElement
+const sideOf = (card: HTMLElement, side: 'left' | 'right') =>
+  card.querySelectorAll<HTMLElement>('[data-new="conflict-side"]')[side === 'left' ? 0 : 1]
+const keep = (card: HTMLElement, side: 'left' | 'right') =>
+  within(sideOf(card, side)).getByRole('button', { name: 'Keep this one' })
 
 afterEach(() => {
   cleanup()
@@ -61,19 +65,13 @@ describe('the conflicts list', () => {
     expect(screen.queryAllByText('song.mp3').length).toBeGreaterThan(0)
   })
 
-  it('says what went wrong and answers in one row below both sides, keeping both in the middle', () => {
+  it('says what went wrong, with a keep button under each side and keeping both below the two', () => {
     page([{ ...conflict('a.txt'), why: 'changedBoth' }])
     const a = card('a.txt')
     expect(within(a).getByText(/Both sides changed this file since the last sync/)).toBeTruthy()
-    const answers = within(a).getAllByRole('button')
-    expect(answers.map((b) => b.textContent?.trim())).toEqual([
-      'Keep /home/me/Docs',
-      'Keep both files',
-      'Keep /srv/backup/Docs',
-    ])
-    const row = answers[0].parentElement
-    expect(answers.every((b) => b.parentElement === row)).toBe(true)
-    expect(row?.textContent).not.toContain('/home/me/Docs/a.txt')
+    expect(within(a).getAllByRole('button').map((b) => b.textContent?.trim())).toEqual(['Keep this one', 'Keep this one', 'Keep both files'])
+    expect(within(sideOf(a, 'left')).getByText('/home/me/Docs')).toBeTruthy()
+    expect(within(sideOf(a, 'right')).getByText('/srv/backup/Docs')).toBeTruthy()
     expect(within(a).getByText('The other version goes to the trash.')).toBeTruthy()
     expect(screen.queryAllByRole('checkbox')).toHaveLength(0)
   })
@@ -89,18 +87,18 @@ describe('the conflicts list', () => {
     expect(within(card('song.mp3')).getByText(/^music · Found/)).toBeTruthy()
   })
 
-  it('keeps the side whose button names its place', async () => {
+  it('keeps the side whose button stands under it', async () => {
     page()
-    fireEvent.click(within(card('b.txt')).getByRole('button', { name: 'Keep /srv/backup/Docs' }))
+    fireEvent.click(keep(card('b.txt'), 'right'))
     await waitFor(() => expect(decide).toHaveBeenCalled())
     expect(decide.mock.calls[0][1]).toEqual([{ copy: 'b.txt.conflict', keep: 'right' }])
   })
 
   it('fills the keep button of the side that holds the newer version', () => {
     page([{ ...conflict('a.txt'), right: { path: 'a.txt', size: 12, mod: '2027-03-02T03:00:00Z' } }])
-    const tone = (name: string) => within(card('a.txt')).getByRole('button', { name }).className.split(' ')
-    expect(tone('Keep /srv/backup/Docs')).toContain('glim-btn--accent')
-    expect(tone('Keep /home/me/Docs')).not.toContain('glim-btn--accent')
+    const tone = (side: 'left' | 'right') => keep(card('a.txt'), side).className.split(' ')
+    expect(tone('right')).toContain('glim-btn--accent')
+    expect(tone('left')).not.toContain('glim-btn--accent')
   })
 
   it('keeps both files from the button under the two sides', async () => {
@@ -211,7 +209,7 @@ describe('the conflicts list', () => {
 
   it('answers one conflict from its own card without opening anything', async () => {
     page()
-    fireEvent.click(within(card('b.txt')).getByRole('button', { name: 'Keep /home/me/Docs' }))
+    fireEvent.click(keep(card('b.txt'), 'left'))
     await waitFor(() => expect(decide).toHaveBeenCalled())
     expect(decide.mock.calls[0][1]).toEqual([{ copy: 'b.txt.conflict', keep: 'left' }])
     expect(screen.queryByRole('dialog')).toBeNull()
