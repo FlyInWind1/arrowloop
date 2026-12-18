@@ -97,6 +97,11 @@ export function dayAndTime(iso: string, lang: string, t: T, now: Date = new Date
   return { day, time: spelled(iso, lang, { hour: "2-digit", minute: "2-digit" }) };
 }
 
+/** A day as its number and short month, for the dates under a chart. */
+export function shortDay(at: Date, lang: string): string {
+  return spelled(at.toISOString(), lang, { day: "numeric", month: "short" });
+}
+
 /** A moment with its year, for what is kept long enough to be from another one. */
 export function dated(iso: string, lang: string): string {
   return spelled(iso, lang, { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });

@@ -17,6 +17,7 @@ import { ListHead, ListSearch, Narrowed, type SortDir } from "../listHead";
 import { space, text } from "../theme";
 import { useReadAgain } from "../useEngine";
 import { newestRead } from "../newest";
+import { RunsBand } from "../runsBand";
 import {
   AxisLabel,
   Badge,
@@ -432,6 +433,7 @@ function RunLog({ mode, onMode }: { mode: Mode; onMode: (next: Mode) => void }) 
           }}
         />
       </Top>
+      <RunsBand job={job} latest={runs?.find((r) => !r.Running && (!job || r.Job === job))?.Started} />
       <ListTop title={viewName(t("history.runs"), t(RUN_SHOW_LABEL[show]), job)} hue={0} />
       <ListPiece>
         <ListSearch
