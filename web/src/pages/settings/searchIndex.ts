@@ -58,7 +58,7 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
       title: 'nav.history',
       rows: [
         { key: 'history.keepForever', hint: 'history.keepForeverHint' },
-        { key: 'history.keep', hint: 'history.keepHint' },
+        { key: 'history.keepFor', hint: 'history.keepHint' },
         { key: 'history.deleteOld', hint: 'history.deleteOldHint' },
       ],
     },

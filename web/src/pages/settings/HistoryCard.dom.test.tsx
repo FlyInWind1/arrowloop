@@ -31,9 +31,9 @@ beforeEach(() => {
 })
 afterEach(cleanup)
 
-const days = () => screen.findByRole('spinbutton', { name: 'Keep runs for this many days' })
+const days = () => screen.findByRole('spinbutton', { name: 'Keep runs for' })
 const forever = () => screen.getByRole('switch', { name: 'Keep forever' })
-const daysShown = () => screen.queryByRole('spinbutton', { name: 'Keep runs for this many days' })
+const daysShown = () => screen.queryByRole('spinbutton', { name: 'Keep runs for' })
 
 describe('how long the history keeps runs', () => {
   it('shows the stored age in days', async () => {

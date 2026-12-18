@@ -52,7 +52,7 @@ describe('the settings search', () => {
   })
 
   it('finds a setting by a word that only its explanation holds', () => {
-    const hits = search(buildItems(t, settingsTiles(true)), 'megabyte')
+    const hits = search(buildItems(t, settingsTiles(true)), 'ceiling')
     expect(hits[0]).toMatchObject({ inHint: true, item: { name: 'Bandwidth limit', tile: 'general' } })
   })
 

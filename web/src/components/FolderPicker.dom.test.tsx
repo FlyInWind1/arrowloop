@@ -30,6 +30,9 @@ function slowHost() {
   return { host, answer }
 }
 
+/** The path the picker shows as chosen, as one line. */
+const chosen = () => screen.getByText('Chosen').nextElementSibling?.textContent
+
 function open(host: Host, start = 'nas:photos', known: Known[] = []) {
   render(
     <HostContext.Provider value={host}>
@@ -86,7 +89,7 @@ describe('the folder picker', () => {
   it('names the target it opens before the target answers', () => {
     const { host } = slowHost()
     open(host)
-    expect(screen.getByText('nas: photos')).toBeTruthy()
+    expect(chosen()).toBe('nas: photos')
     expect(screen.queryByText('Drives and roots')).toBeNull()
   })
 
@@ -95,7 +98,17 @@ describe('the folder picker', () => {
     open(host)
     await answer('nas:photos', ['2026'])
     fireEvent.click(screen.getByText('2026'))
-    expect(screen.getByText('nas: photos/2026')).toBeTruthy()
+    expect(chosen()).toBe('nas: photos/2026')
+  })
+
+  it('opens a folder on the way to the chosen one from its name', async () => {
+    const { host, answer } = slowHost()
+    open(host)
+    await answer('nas:photos', ['2026'])
+    fireEvent.click(screen.getByText('2026'))
+    await answer('nas:photos/2026', [])
+    fireEvent.click(screen.getByRole('button', { name: 'photos' }))
+    expect(chosen()).toBe('nas: photos')
   })
 
   it('offers the folder buttons only once the folder being opened has answered', async () => {
@@ -104,12 +117,12 @@ describe('the folder picker', () => {
     await answer('nas:photos', ['2026'])
     fireEvent.click(screen.getByText('2026'))
     const choose = () => screen.getByRole('button', { name: 'Use this folder' }) as HTMLButtonElement
-    const make = () => screen.getByRole('button', { name: 'New folder' }) as HTMLButtonElement
+    const make = () => screen.queryByRole('button', { name: 'New folder' })
     expect(choose().disabled).toBe(true)
-    expect(make().disabled).toBe(true)
+    expect(make()).toBeNull()
     await answer('nas:photos/2026', [])
     expect(choose().disabled).toBe(false)
-    expect(make().disabled).toBe(false)
+    expect(make()).not.toBeNull()
   })
 
   it('lists hidden folders once the switch is on and remembers the switch', async () => {
@@ -243,9 +256,9 @@ describe('the folder picker on a renamed target', () => {
     learnTargets([{ name: 'nas', label: 'Home Lab - Keller' }])
     const { host, answer } = slowHost()
     open(host)
-    expect(screen.getByText('Home Lab - Keller: photos')).toBeTruthy()
+    expect(chosen()).toBe('Home Lab - Keller: photos')
     await answer('nas:photos', ['2026'])
-    expect(screen.getByText('Home Lab - Keller: photos')).toBeTruthy()
+    expect(chosen()).toBe('Home Lab - Keller: photos')
     expect(screen.queryByText('nas:photos')).toBeNull()
   })
 })

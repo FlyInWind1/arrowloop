@@ -1,6 +1,6 @@
-import { NumberField } from '../../components/Field'
 import { Stack } from '../../components/Shell'
 import { ToggleRow } from '../../components/ToggleRow'
+import { UnitField } from '../../components/UnitField'
 import type { Settings } from '../../lib/api'
 import { Card } from '../../lib/glimstone/Card'
 import { useT } from '../../lib/i18n'
@@ -38,7 +38,7 @@ export function SafetyPage() {
           {on && (
             <>
               <SettingsRow label={t('anomaly.failingAfter')} hint={t('anomaly.failingAfterHint')}>
-                <NumberField
+                <UnitField
                   value={anomalies.failingAfter ?? 3}
                   min={0}
                   max={50}
@@ -47,16 +47,14 @@ export function SafetyPage() {
                 />
               </SettingsRow>
               <SettingsRow label={t('anomaly.overdueDays')} hint={t('anomaly.overdueDaysHint')}>
-                <span className="flex items-center gap-2">
-                  <NumberField
-                    value={anomalies.overdueDays ?? 2}
-                    min={0}
-                    max={365}
-                    label={t('anomaly.overdueDays')}
-                    onChange={(v) => setAnomalies({ overdueDays: v })}
-                  />
-                  <span className="text-body text-stone-textSub">{t('anomaly.daysLate')}</span>
-                </span>
+                <UnitField
+                  value={anomalies.overdueDays ?? 2}
+                  min={0}
+                  max={365}
+                  label={t('anomaly.overdueDays')}
+                  unit={t('anomaly.overdueUnit')}
+                  onChange={(v) => setAnomalies({ overdueDays: v })}
+                />
               </SettingsRow>
               <ToggleRow
                 label={t('anomaly.unusual')}

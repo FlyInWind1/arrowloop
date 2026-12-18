@@ -23,7 +23,7 @@ import { SettingsRow } from './rows'
  * a FolderSync backup or export or a luckyBackup profile and adds their jobs
  * beside the ones already here.
  */
-export function BackupRow({ locked = false }: { locked?: boolean }) {
+export function BackupRow({ locked = false, bare = false }: { locked?: boolean; bare?: boolean }) {
   const { t } = useT()
   const [restoring, setRestoring] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -125,42 +125,50 @@ export function BackupRow({ locked = false }: { locked?: boolean }) {
       .finally(() => setRestoring(false))
   }
 
+  // Neutral: the one filled accent on a page belongs to its main action,
+  // and neither of these is what Settings exists for.
+  const buttons = (
+    <div data-new="import-others" data-testid="backup-buttons" className="flex flex-wrap items-center justify-end gap-3">
+      <span data-new="backup-password">
+        <Button
+          label={t('backup.export')}
+          labelKey="backup.export"
+          glyph={<IconExport />}
+          ref={exportButton}
+          onClick={() => {
+            if (locked) {
+              save('')
+              return
+            }
+            ask(null)
+            setExporting(true)
+          }}
+        />
+      </span>
+      <Button
+        label={t('backup.import')}
+        labelKey="backup.import"
+        glyph={<IconImport />}
+        busy={restoring}
+        disabled={restoring}
+        onClick={() => {
+          void pickFile('.json,.profile,.zip,.db,application/json,application/zip,text/plain').then((file) => {
+            if (file) look(file)
+          })
+        }}
+      />
+    </div>
+  )
+
   return (
     <>
-      {/* Neutral: the one filled accent on a page belongs to its main action,
-          and neither of these is what Settings exists for. */}
-      <SettingsRow label={t('backup.title')} hint={t('backup.hint') + ' ' + t('backup.importOthers')}>
-        <div data-new="import-others" data-testid="backup-buttons" className="flex flex-wrap items-center justify-end gap-3">
-          <span data-new="backup-password">
-            <Button
-              label={t('backup.export')}
-              labelKey="backup.export"
-              glyph={<IconExport />}
-              ref={exportButton}
-              onClick={() => {
-                if (locked) {
-                  save('')
-                  return
-                }
-                ask(null)
-                setExporting(true)
-              }}
-            />
-          </span>
-          <Button
-            label={t('backup.import')}
-            labelKey="backup.import"
-            glyph={<IconImport />}
-            busy={restoring}
-            disabled={restoring}
-            onClick={() => {
-              void pickFile('.json,.profile,.zip,.db,application/json,application/zip,text/plain').then((file) => {
-                if (file) look(file)
-              })
-            }}
-          />
-        </div>
-      </SettingsRow>
+      {bare ? (
+        buttons
+      ) : (
+        <SettingsRow label={t('backup.title')} hint={t('backup.hint') + ' ' + t('backup.importOthers')}>
+          {buttons}
+        </SettingsRow>
+      )}
       {error && (
         <div key={refused} className="glim-shake text-subline">
           <p className="text-statusFail">{error}</p>

@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react'
 
 import { ConfirmWindow } from '../../components/ConfirmWindow'
-import { NumberField } from '../../components/Field'
 import { IconTrash } from '../../components/glyphs'
 import { ToggleRow } from '../../components/ToggleRow'
+import { UnitField } from '../../components/UnitField'
 import { api } from '../../lib/api'
 import { errorText } from '../../lib/errorText'
 import { Button } from '../../lib/glimstone/Button'
@@ -55,12 +55,13 @@ export function HistoryCard({ hueIndex }: { hueIndex: number }) {
       {/* Absent rather than dimmed while every run is kept, as the other switches do it. */}
       {!forever && (
         <>
-          <SettingsRow label={t('history.keep')} hint={t('history.keepHint')}>
-            <NumberField
+          <SettingsRow label={t('history.keepFor')} hint={t('history.keepHint')}>
+            <UnitField
               value={days}
               min={0}
               max={36500}
-              label={t('history.keep')}
+              label={t('history.keepFor')}
+              unit={t('schedule.unit.day')}
               onChange={(next) => patch({ historyKeep: keepSetting(next) })}
             />
           </SettingsRow>

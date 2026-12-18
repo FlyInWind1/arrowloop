@@ -5,13 +5,12 @@ import { isTileMark, pickMarkClass, pickTileStyle, type TileMark } from '@glimst
 import { pickMark } from './brandMarks'
 import { IconAction } from './IconAction'
 import { Text } from './Field'
-import { Rule } from './Shell'
-import { ToggleRow } from './ToggleRow'
 import { BusyRing } from '../lib/glimstone/BusyRing'
 import { Button } from '../lib/glimstone/Button'
 import { Card } from '../lib/glimstone/Card'
 import { BrandMark, ReadmeButton } from '../lib/glimstone/ReadmeButton'
-import { IconAdd, IconBack, IconCheck, IconClose, IconFolder, IconFolderAdd, IconRetry, IconTabStorage } from './glyphs'
+import { Toggle } from '../lib/glimstone/Toggle'
+import { IconAdd, IconBack, IconCheck, IconClose, IconFolder, IconRetry, IconSearch, IconTabStorage } from './glyphs'
 import { errorText } from '../lib/errorText'
 import { useHost } from '../lib/host'
 import { useT, type Translate } from '../lib/i18n'
@@ -53,6 +52,48 @@ export function placeOffers(
   ]
 }
 
+type Crumb = { label: string; path: string }
+
+/**
+ * A folder's path cut into the folders that lead to it, each with the path
+ * that opens it. The head is the target with its colon, a drive, or the root,
+ * and reads as `shown` begins where the engine sent one.
+ */
+function crumbsOf(at: string, shown: string): Crumb[] {
+  const volume = /^(volume:[^/]+\/)([\s\S]*)$/.exec(at)
+  const target = volume ? null : /^([^:/\\]{2,}:)([\s\S]*)$/.exec(at)
+  const local = volume || target ? null : /^([A-Za-z]:[\\/]?|[\\/]{1,2})?([\s\S]*)$/.exec(at)
+  const [, head = '', rest = ''] = volume ?? target ?? local ?? []
+  const sep = local && rest.includes('\\') ? '\\' : '/'
+  const names = rest.split(/[\\/]/).filter(Boolean)
+
+  let headLabel = target ? `${targetLabel(head.slice(0, -1))}:` : head
+  const tail = names.join('/')
+  if (shown && (!tail || shown.endsWith(tail))) {
+    headLabel = shown.slice(0, shown.length - tail.length).trimEnd()
+    if (target && !headLabel.endsWith(':')) headLabel += ':'
+  }
+
+  const crumbs: Crumb[] = head ? [{ label: headLabel, path: head }] : []
+  names.forEach((name, i) => crumbs.push({ label: name, path: head + names.slice(0, i + 1).join(sep) }))
+  return crumbs
+}
+
+// Filled in either glyph set, since the accent folder is what tells a folder
+// row from the rows around it.
+function FolderMark() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true" className="shrink-0" style={{ color: 'var(--accent)' }}>
+      <path d="M6.12675 0.805269c-0.2708 -0.205804 -0.60343 -0.313418 -0.9433 -0.305333H1.5c-0.39782 0 -0.779356 0.158035 -1.06066 0.43934C0.158035 1.22058 0 1.60211 0 1.99994v9.99996c0 0.3979 0.158035 0.7794 0.43934 1.0607 0.281304 0.2813 0.66283 0.4393 1.06066 0.4393h11c0.3978 0 0.7794 -0.158 1.0607 -0.4393S14 12.3978 14 11.9999V3.99994c0 -0.39783 -0.158 -0.77936 -0.4393 -1.06066 -0.2813 -0.28131 -0.6629 -0.43934 -1.0607 -0.43934H6.89039l-0.21495 -0.85979c-0.08224 -0.33249 -0.27599 -0.62762 -0.54869 -0.834881Z" />
+    </svg>
+  )
+}
+
+const nested = { borderRadius: 'var(--radius-nested)' }
+const rowClass =
+  'flex w-full items-center gap-3 text-start transition hover:bg-[color-mix(in_oklab,var(--accent)_12%,transparent)]'
+const rowStyle = { padding: '10px 12px', borderRadius: 'var(--radius-control)' }
+
 /**
  * Picks a folder that really exists, on this machine or on a configured
  * target, where a typo in a typed path would only show up as a run that copied
@@ -81,6 +122,7 @@ export function FolderPicker({
   const [shown, setShown] = useState('')
   const [parent, setParent] = useState('')
   const [entries, setEntries] = useState<{ name: string; path: string }[]>([])
+  const [query, setQuery] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   // The target that did not answer and the folder that was asked for on it.
@@ -101,6 +143,7 @@ export function FolderPicker({
     setError(null)
     setSilent(null)
     setEntries([])
+    setQuery('')
     void go(start ?? '')
     // Listing go would re-run the effect on every keystroke in the field behind.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -121,6 +164,8 @@ export function FolderPicker({
     if (!keepSilent) setSilent(null)
     try {
       const answer = await withPatience(host.browse(path || undefined, withHidden))
+      // A filter typed for one folder rarely fits the next.
+      if (answer.path !== at) setQuery('')
       setAt(answer.path)
       setShown(answer.shown ?? '')
       setParent(answer.parent)
@@ -156,9 +201,18 @@ export function FolderPicker({
     }
   }
 
+  function showHidden(next: boolean) {
+    setHidden(next)
+    // The roots hold no hidden folders, so only an open folder is listed again.
+    if (at) void go(at, false, next)
+  }
+
   if (!open) return null
 
-  const place = opening ? labelledSide(opening) : shown || labelledSide(at)
+  const bandAt = opening || at
+  const crumbs = bandAt ? crumbsOf(bandAt, opening ? '' : shown) : []
+  const needle = query.trim().toLowerCase()
+  const listed = needle ? entries.filter((e) => e.name.toLowerCase().includes(needle)) : entries
 
   // Portalled, since a card that animates in is a transformed ancestor and
   // would pin the fixed backdrop to itself instead of the window.
@@ -171,13 +225,45 @@ export function FolderPicker({
       aria-label={title}
       onClick={onClose}
     >
-      {/* Wide enough for the three footer buttons in one row in German, since
-          that row does not wrap. */}
+      {/* Wide enough for the switch and both buttons in one footer row in German. */}
       <div className="w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
         <Card title={title}>
-          <p className={`mb-3 truncate text-subline text-stone-text${place ? ' font-mono' : ''}`} title={place}>
-            {place || t('pick.roots')}
-          </p>
+          <div
+            className="mb-3 flex items-center gap-3"
+            style={{ ...nested, padding: '10px 14px', background: 'color-mix(in oklab, var(--accent) 12%, var(--stone-surface2))' }}
+          >
+            <FolderMark />
+            <span className="shrink-0 text-subline text-stone-textSub">{t('pick.chosen')}</span>
+            {crumbs.length === 0 ? (
+              <span className="min-w-0 truncate text-body font-semibold text-stone-text">{t('pick.roots')}</span>
+            ) : (
+              <span className="flex min-w-0 flex-wrap items-baseline font-mono text-body" title={labelledSide(bandAt)}>
+                {crumbs.map((c, i) => {
+                  const last = i === crumbs.length - 1
+                  const glue = i > 0 && !/[\\/:]$/.test(crumbs[i - 1]!.label) ? (c.path.includes('\\') ? '\\' : '/') : ''
+                  const gap = i > 0 && crumbs[i - 1]!.label.endsWith(':') ? ' ' : ''
+                  return (
+                    <span key={c.path} className="whitespace-pre">
+                      <span className="text-stone-textSub">{glue || gap}</span>
+                      {last ? (
+                        <span className="font-semibold text-stone-text">{c.label}</span>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void go(c.path, false)}
+                          className="underline decoration-dotted underline-offset-4 transition hover:decoration-solid"
+                          style={{ color: 'var(--accent-ink)' }}
+                        >
+                          {c.label}
+                        </button>
+                      )}
+                    </span>
+                  )
+                })}
+              </span>
+            )}
+          </div>
 
           {error && <p className="mb-3 text-subline text-statusFail">{error}</p>}
 
@@ -193,41 +279,50 @@ export function FolderPicker({
           {/* Drives and targets cannot be reached by walking the tree, so they
               stand as tiles above the folders and open like any folder. */}
           {known.length > 0 && (
-            <>
-              <ul aria-label={t('pick.roots')} className="glim-provider-pick mb-3 max-h-60 overflow-y-auto p-1">
-                {known.map((k) => (
-                  <li key={k.value} style={pickTileStyle(k.mark)}>
-                    <ReadmeButton
-                      brand="house"
-                      parts={[
-                        {
-                          name: k.label,
-                          sub: k.sub,
-                          onClick: () => {
-                            if (!k.browse) return onPick(k.value)
-                            setEntries([])
-                            void go(k.value, false)
-                          },
+            <ul aria-label={t('pick.roots')} className="glim-provider-pick mb-3 max-h-60 overflow-y-auto p-1">
+              {known.map((k) => (
+                <li key={k.value} style={pickTileStyle(k.mark)}>
+                  <ReadmeButton
+                    brand="house"
+                    parts={[
+                      {
+                        name: k.label,
+                        sub: k.sub,
+                        onClick: () => {
+                          if (!k.browse) return onPick(k.value)
+                          setEntries([])
+                          void go(k.value, false)
                         },
-                      ]}
-                      mark={isTileMark(k.mark) ? <BrandMark svg={k.mark.svg} /> : k.mark}
-                      markClass={pickMarkClass(k.mark)}
-                    />
-                  </li>
-                ))}
-              </ul>
-              <div className="mb-1"><Rule /></div>
-            </>
+                      },
+                    ]}
+                    mark={isTileMark(k.mark) ? <BrandMark svg={k.mark.svg} /> : k.mark}
+                    markClass={pickMarkClass(k.mark)}
+                  />
+                </li>
+              ))}
+            </ul>
           )}
 
-          <ul className="flex max-h-72 flex-col overflow-y-auto">
+          <label className="mb-3 flex items-center gap-2.5 text-stone-textSub" style={{ ...nested, padding: '9px 12px', background: 'var(--field-rest)' }}>
+            <IconSearch />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t('pick.search')}
+              aria-label={t('pick.search')}
+              className="min-w-0 flex-1 bg-transparent text-body text-stone-text outline-none placeholder:text-stone-textSub"
+            />
+          </label>
+
+          <ul className="mb-4 flex max-h-80 flex-col overflow-y-auto" style={{ ...nested, padding: 6, background: 'var(--stone-surface2)' }}>
             {at && (
               <li>
                 <button
                   type="button"
                   onClick={() => void go(parent, false)}
-                  className="flex w-full items-center gap-2 px-2 py-1.5 text-start text-meta text-stone-textMuted transition hover:bg-hover hover:text-stone-text"
-                  style={{ borderRadius: 'var(--radius-control)' }}
+                  className={`${rowClass} text-meta text-stone-textSub hover:text-stone-text`}
+                  style={rowStyle}
                 >
                   <IconBack />
                   {t('pick.up')}
@@ -237,64 +332,67 @@ export function FolderPicker({
             {/* A target can take a while to answer, and the folder just left
                 or an empty list would meanwhile pass for the answer. */}
             {busy ? (
-              <li className="flex items-center gap-2 px-2 py-3 text-subline text-stone-textMuted">
+              <li className="flex items-center gap-2 text-subline text-stone-textMuted" style={rowStyle}>
                 <BusyRing size="small" delay={0} />
                 {t('pick.loading')}
               </li>
-            ) : entries.length === 0 ? (
-              at && <li className="px-2 py-3 text-subline text-stone-textMuted">{t('pick.empty')}</li>
+            ) : listed.length === 0 ? (
+              (at || needle) && (
+                <li className="text-subline text-stone-textMuted" style={rowStyle}>
+                  {needle && entries.length > 0 ? t('pick.noMatch') : t('pick.empty')}
+                </li>
+              )
             ) : (
-              entries.map((e) => (
+              listed.map((e) => (
                 <li key={e.path}>
-                  <button
-                    type="button"
-                    onClick={() => void go(e.path, false)}
-                    className="flex w-full items-center gap-2 px-2 py-1.5 text-start text-meta transition hover:bg-hover"
-                    style={{ borderRadius: 'var(--radius-control)' }}
-                  >
-                    <span className="shrink-0 text-stone-textMuted" aria-hidden>
-                      <IconFolder />
+                  <button type="button" onClick={() => void go(e.path, false)} className={`${rowClass} text-body text-stone-text`} style={rowStyle}>
+                    <FolderMark />
+                    <span className="min-w-0 flex-1 truncate font-medium">{e.name}</span>
+                    <span aria-hidden className="text-stone-textSub">
+                      ›
                     </span>
-                    <span className="truncate">{e.name}</span>
                   </button>
                 </li>
               ))
             )}
+            {/* Makes one folder inside the open one; a name with a separator
+                is refused. Another instance's folders are only looked at. */}
+            {host.makeDir && at && !busy && naming === null && (
+              <li>
+                <button type="button" onClick={() => setNaming('')} className={`${rowClass} text-body text-stone-textSub hover:text-stone-text`} style={rowStyle}>
+                  <IconAdd />
+                  {t('pick.newFolder')}
+                </button>
+              </li>
+            )}
+            {naming !== null && (
+              <li className="flex flex-wrap items-center gap-2" style={{ padding: '6px 6px' }}>
+                <div className="min-w-0 flex-1">
+                  <Text value={naming} onChange={setNaming} placeholder={t('pick.newFolder')} mono />
+                </div>
+                <Button
+                  label={t('pick.create')}
+                  labelKey="pick.create"
+                  glyph={<IconAdd />}
+                  disabled={naming.trim() === '' || busy}
+                  onClick={() => void create()}
+                />
+                <Button label={t('pick.cancel')} labelKey="pick.cancel" glyph={<IconClose />} onClick={() => setNaming(null)} />
+              </li>
+            )}
           </ul>
-
-          <div className="my-3">
-            <ToggleRow
-              label={t('pick.hidden')}
-              checked={hidden}
-              onChange={(next) => {
-                setHidden(next)
-                // The roots hold no hidden folders, so only an open folder is listed again.
-                if (at) void go(at, false, next)
-              }}
-            />
-          </div>
 
           {/* Choosing takes the folder currently open rather than a highlighted
               row, so walking in and pressing the button is one gesture. */}
-          <div className="flex items-center justify-end gap-2">
-            {/* Makes one folder inside the open one; a name with a separator
-                is refused. Another instance's folders are only looked at. */}
-            {host.makeDir && (
-              <Button
-                label={t('pick.newFolder')}
-                labelKey="pick.newFolder"
-                glyph={<IconFolderAdd />}
-                disabled={!at || busy}
-                onClick={() => setNaming('')}
-                className="me-auto"
-              />
-            )}
-            <Button
-              label={t('pick.cancel')}
-              labelKey="pick.cancel"
-              glyph={<IconClose />}
-              onClick={onClose}
-            />
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="me-auto flex items-center gap-2.5">
+              <Toggle checked={hidden} label={t('pick.hidden')} hideLabel onChange={showHidden} />
+              {/* The switch carries the name, so the words only widen its target. */}
+              <span className="cursor-pointer select-none text-subline text-stone-textSub" aria-hidden onClick={() => showHidden(!hidden)}>
+                {t('pick.hidden')}
+              </span>
+            </span>
+            <Button label={t('pick.cancel')} labelKey="pick.cancel" glyph={<IconClose />} onClick={onClose} />
             <Button
               label={t('pick.choose')}
               labelKey="pick.choose"
@@ -306,27 +404,6 @@ export function FolderPicker({
               }}
             />
           </div>
-
-          {naming !== null && (
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <div className="min-w-0 flex-1">
-                <Text value={naming} onChange={setNaming} placeholder={t('pick.newFolder')} mono />
-              </div>
-              <Button
-                label={t('pick.create')}
-                labelKey="pick.create"
-                glyph={<IconAdd />}
-                disabled={naming.trim() === '' || busy}
-                onClick={() => void create()}
-              />
-              <Button
-                label={t('pick.cancel')}
-                labelKey="pick.cancel"
-                glyph={<IconClose />}
-                onClick={() => setNaming(null)}
-              />
-            </div>
-          )}
         </Card>
       </div>
     </div>,

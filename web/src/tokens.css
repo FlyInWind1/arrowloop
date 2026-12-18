@@ -1,5 +1,5 @@
 /* Copied verbatim from GlimStone, packages/core/tokens.css (the version is in
-   lib/glimstone/version.ts), plus one marked local addition at the very bottom.
+   lib/glimstone/version.ts), plus marked local additions at the very bottom.
    Do not edit the copied part here: change it in the design language repo and
    copy again. https://github.com/junkerderprovinz/glimstone */
 /* GlimStone reference tokens and utility classes. No Tailwind and no build
@@ -11433,3 +11433,43 @@
 :root {
   --badge-md: 2.35rem;
 }
+
+/* Local additions, not in GlimStone yet: the unit inside a number field and
+   the roomier provider picker. Each goes once GlimStone ships it. */
+
+/* The rate unit stands inside its field. */
+.glim-rate { position: relative; }
+.glim-rate .glim-rate-input { padding-inline-end: calc(2rem + 2.75rem); }
+.glim-rate .glim-rate-unit {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 2rem;
+  min-width: 0;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+/* An empty field shows its "no limit" hint in place of the unit. */
+.glim-rate:has(.glim-rate-input:placeholder-shown) .glim-rate-input { padding-inline-end: 2rem; }
+.glim-rate:has(.glim-rate-input:placeholder-shown) .glim-rate-unit { display: none; }
+
+/* Provider tiles half again as tall, with the mark and the name grown to
+   fill them. */
+.glim-pick-window .glim-provider-pick .glim-readme-btn { height: 4.375rem; }
+.glim-pick-window .glim-provider-pick .glim-readme-btn-mark { width: 3rem; height: 2.5rem; inset-inline-start: 1rem; }
+.glim-pick-window .glim-provider-pick .glim-readme-btn-text { inset-inline-start: 4.75rem; }
+.glim-pick-window .glim-provider-pick .glim-readme-btn-name { font-size: var(--text-title); }
+
+/* Four provider tiles to a row where the screen has room for a wider window. */
+@media (min-width: 68rem) {
+  .glim-window.glim-pick-window { max-width: 64rem; }
+  .glim-pick-window .glim-provider-pick { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
+}
+
+/* The first group's heading only repeats the window's title. */
+.glim-pick-scroll > .glim-pick-section:first-child > .glim-pick-eyebrow { display: none; }
+
+/* The same room on every side of the tiles: under the title badge, at the
+   sides, above the buttons and under them. */
+.glim-window.glim-pick-window { padding-bottom: 0.5rem; }
+.glim-pick-window > .glim-window-body { padding-top: 2.375rem; }
+.glim-pick-window:not(.glim-pick-window--form) > .glim-window-body { padding-bottom: 0.5rem; }

@@ -1,7 +1,7 @@
 import { SharedListEditor, type Sets } from '../../components/SharedLists'
-import { NumberField } from '../../components/Field'
 import { Stack } from '../../components/Shell'
 import { ToggleRow } from '../../components/ToggleRow'
+import { UnitField } from '../../components/UnitField'
 import type { Settings } from '../../lib/api'
 import { Card } from '../../lib/glimstone/Card'
 import { useT } from '../../lib/i18n'
@@ -37,7 +37,7 @@ export function SyncPage() {
           the machine, not on a folder pair. */}
       <Card title={t('workload.retries')} hint={t('retry.hint')} hueIndex={cardHue()}>
         <SettingsRow label={t('retry.attempts')} hint={t('retry.attemptsHint')}>
-          <NumberField
+          <UnitField
             value={retry.attempts ?? 3}
             min={0}
             max={10}
@@ -46,12 +46,13 @@ export function SyncPage() {
           />
         </SettingsRow>
         {/* Minutes, so nobody has to know the Go duration syntax. */}
-        <SettingsRow label={`${t('retry.wait')} (${t('schedule.unit.minute')})`} hint={t('retry.waitHint')}>
-          <NumberField
+        <SettingsRow label={t('retry.wait')} hint={t('retry.waitHint')}>
+          <UnitField
             value={waitMinutes(retry.wait)}
             min={1}
             max={1440}
             label={t('retry.wait')}
+            unit={t('schedule.unit.minute')}
             onChange={(v) => setRetry({ wait: `${v}m` })}
           />
         </SettingsRow>
