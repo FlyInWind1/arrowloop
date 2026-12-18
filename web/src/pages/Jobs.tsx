@@ -13,6 +13,7 @@ import { useConfigErrors } from '../components/JobEditor'
 import { useJobMenu } from '../components/JobMenu'
 import { PageAction, PageActions } from '../components/PageActions'
 import { JobStatusLine } from '../components/JobStatusLine'
+import { RunLegend, RunStrip } from '../components/RunStrip'
 import { remoteMore, useOtherInstances, useRemoteRun } from '../components/OtherInstances'
 import { Card } from '../lib/glimstone/Card'
 import { Badge } from '../lib/glimstone/Badge'
@@ -42,6 +43,7 @@ import { useOpenJob } from '../lib/openJob'
 import { usePlaces } from '../lib/places'
 import { navigate } from '../lib/router'
 import { remoteJobPath } from '../lib/routes'
+import { anyStopped, jobRunMarks } from '../lib/runMarks'
 import { useStartStop } from '../lib/startStop'
 import { nextRunLine } from '../lib/timeLeft'
 import { useToast } from '../lib/toast'
@@ -421,6 +423,11 @@ export function Jobs({
             {drawn}
             {draftCards}
           </ul>
+          {shown.length > 0 && !hidesAll && (
+            <div className="hidden px-2 sm:block">
+              <RunLegend stopped={anyStopped(shown)} />
+            </div>
+          )}
           <span className="sr-only" aria-live="polite">
             {moved}
           </span>
@@ -540,11 +547,25 @@ type JobItemProps = {
 }
 
 /** More, and Run now or Cancel beside it, which every job's card and row keep in view. */
-function JobButtons({ job, more, onAnswered, narrow = false }: { job: Job; more: MenuEntry[]; onAnswered: () => void; narrow?: boolean }) {
+function JobButtons({
+  job,
+  more,
+  onAnswered,
+  narrow = false,
+  strip,
+}: {
+  job: Job
+  more: MenuEntry[]
+  onAnswered: () => void
+  narrow?: boolean
+  /** The job's last runs, which stand just before More. */
+  strip?: ReactNode
+}) {
   const { t } = useT()
   const startStop = useStartStop(job, onAnswered)
   return (
     <span data-testid="job-actions" className="flex shrink-0 items-center gap-1.5" onClick={keepInCard}>
+      {strip && <span className="me-2.5 hidden sm:flex">{strip}</span>}
       <span data-new="job-more" className="flex">
         <Menu label={t('list.more')} labelKey="list.more" items={more} glyphOnly />
       </span>
@@ -563,8 +584,8 @@ function JobButtons({ job, more, onAnswered, narrow = false }: { job: Job; more:
 /**
  * One job as a card that opens its page wherever it is clicked: its name in
  * the notch, or above its sides inside a group's card, the tile of its
- * direction, what it joins and when it runs, its status, and Run now with More
- * beside it.
+ * direction, what it joins and when it runs on one line, its status, Run now
+ * with More beside it, and its last runs at the end.
  */
 function JobCard({ job, hueIndex, own, held, note, conflict, event, onAnswered, more, look, onGrab, onStep, endsDrag, inGroup }: JobItemProps) {
   const { t, locale } = useT()
@@ -592,24 +613,27 @@ function JobCard({ job, hueIndex, own, held, note, conflict, event, onAnswered, 
             right block moves under the left one. */}
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <span className="flex min-w-0 flex-1 basis-72 items-center gap-4">
-            <span className="glim-row-glyph flex h-10 w-10 shrink-0 items-center justify-center rounded-control [&_svg]:h-5 [&_svg]:w-5">
+            <span className="glim-row-glyph flex h-9 w-9 shrink-0 items-center justify-center rounded-control [&_svg]:h-5 [&_svg]:w-5">
               <DirectionGlyph direction={job.direction} flowing={job.running} />
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-subline text-stone-textSub">
               {inGroup && <span className="min-w-0 truncate text-body font-medium text-stone-text">{job.name}</span>}
-              {/* Left and right keep their places in every language, so the
-                  arrow between them points the way its name says. */}
-              <span className="flex min-w-0 flex-wrap items-center gap-x-2 [direction:ltr]">
-                <span className="min-w-0 [overflow-wrap:anywhere] rtl:[direction:rtl]">{sideName(job.left, drives)}</span>
-                <DirectionMark direction={job.direction} />
-                <span className="min-w-0 [overflow-wrap:anywhere] rtl:[direction:rtl]">{sideName(job.right, drives)}</span>
-              </span>
-              <span className="flex flex-wrap gap-x-4">
-                <span data-new={cadence.kind === 'none' ? 'manual-name' : undefined}>
-                  {t('jobs.runs', { cadence: describeCadence(cadence, t) })}
+              {/* The sides and the facts share one line and wrap as one. */}
+              <span className="flex min-w-0 flex-wrap items-center gap-x-2">
+                {/* Left and right keep their places in every language, so the
+                    arrow between them points the way its name says. */}
+                <span className="flex min-w-0 flex-wrap items-center gap-x-2 [direction:ltr]">
+                  <span className="min-w-0 [overflow-wrap:anywhere] rtl:[direction:rtl]">{sideName(job.left, drives)}</span>
+                  <DirectionMark direction={job.direction} />
+                  <span className="min-w-0 [overflow-wrap:anywhere] rtl:[direction:rtl]">{sideName(job.right, drives)}</span>
                 </span>
-                {next && <span>{next}</span>}
-                {job.minAgeDays ? <span>{t('jobs.fact.minAge', { days: job.minAgeDays })}</span> : null}
+                <Fact>
+                  <span data-new={cadence.kind === 'none' ? 'manual-name' : undefined}>
+                    {t('jobs.runs', { cadence: describeCadence(cadence, t) })}
+                  </span>
+                </Fact>
+                {next && <Fact>{next}</Fact>}
+                {job.minAgeDays ? <Fact>{t('jobs.fact.minAge', { days: job.minAgeDays })}</Fact> : null}
               </span>
               {status === 'failed' && <FailedBecause run={job.recent[0]} job={job} />}
             </span>
@@ -618,7 +642,7 @@ function JobCard({ job, hueIndex, own, held, note, conflict, event, onAnswered, 
             <span data-testid="job-status" className="flex justify-end">
               <JobStatusLine job={job} status={status} heldFinding={held?.id} noteFinding={note?.id} event={event} />
             </span>
-            <JobButtons job={job} more={more} onAnswered={onAnswered} />
+            <JobButtons job={job} more={more} onAnswered={onAnswered} strip={<RunStrip runs={jobRunMarks(job, !!held)} />} />
           </span>
         </div>
       </Card>
@@ -627,10 +651,10 @@ function JobCard({ job, hueIndex, own, held, note, conflict, event, onAnswered, 
 }
 
 /**
- * One job on one line: its name, its status, its last run, and Run now with
- * More beside it. On a phone the status goes under the name and Run now shows
- * its glyph, so the name keeps its room. A click anywhere else opens the job,
- * as on the card.
+ * One job on one line: its name, its status, its last run, Run now with More
+ * beside it, and its last runs at the end. On a phone the status goes under
+ * the name and Run now shows its glyph, so the name keeps its room. A click
+ * anywhere else opens the job, as on the card.
  */
 function JobRow({ job, hueIndex, own, held, note, conflict, event, onAnswered, more, look, onGrab, onStep, endsDrag, inGroup }: JobItemProps) {
   const { t, locale } = useT()
@@ -657,7 +681,7 @@ function JobRow({ job, hueIndex, own, held, note, conflict, event, onAnswered, m
           {t('jobs.lastRun', { when: dayTime(last.Finished, locale, (p) => t('list.when', p)) })}
         </span>
       )}
-      <JobButtons job={job} more={more} onAnswered={onAnswered} narrow={narrow} />
+      <JobButtons job={job} more={more} onAnswered={onAnswered} narrow={narrow} strip={<RunStrip runs={jobRunMarks(job, !!held)} />} />
     </>
   )
 
@@ -816,6 +840,16 @@ function FailedBecause({ run, job }: { run: Run; job: Job }) {
   return (
     <span data-testid="job-failure" data-tip={engine ? `${said} ${engine}` : said} className="min-w-0 truncate text-subline text-statusFail">
       {why}
+    </span>
+  )
+}
+
+/** One fact after the sides, set off from what comes before it by a dot. */
+function Fact({ children }: { children: ReactNode }) {
+  return (
+    <span className="flex items-center gap-x-2">
+      <span aria-hidden="true">·</span>
+      {children}
     </span>
   )
 }

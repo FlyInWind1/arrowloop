@@ -83,8 +83,8 @@ function page({
   )
 }
 
-const need = (label: string) => screen.getByText(label, { selector: '.glim-status-summary-label' }).closest('li') as HTMLLIElement
-const needs = () => [...document.querySelectorAll('.glim-status-summary-need')].map((li) => li.textContent)
+const tiles = () => [...document.querySelectorAll('[data-testid="overview-head"] li')].map((li) => li.textContent)
+const tile = (label: string) => within(screen.getByTestId('overview-head')).getByText(label).closest('button') as HTMLButtonElement
 
 beforeEach(() => {
   config.mockReset()
@@ -104,32 +104,45 @@ describe('the overview', () => {
     expect(document.querySelector('.glim-status-summary-needs')).toBeNull()
   })
 
-  it('counts what waits for the person in its headline, a failed run among it', () => {
+  it('says something waits for the person in the colour of a failed run', () => {
     page({ jobs: [job('photos', { recent: [ran(1, 'photos', 'disk full')] }), job('music')], counts: { ...none, conflicts: 2 } })
-    expect(screen.getByText('Waiting for you: 3', { selector: '.glim-status-summary-title' })).toBeTruthy()
+    expect(screen.getByText('Waiting for you', { selector: '.glim-status-summary-title' })).toBeTruthy()
     expect(document.querySelector('.glim-status-summary')!.getAttribute('data-tone')).toBe('fail')
+    expect(tiles()).toEqual(['1FailedShow', '2ConflictsResolve'])
   })
 
-  it('lists only the counts that want something, each with the way to its page', () => {
+  it('shows a tile only for the counts that want something, each leading to its page', () => {
     page({
       jobs: [job('photos', { running: true }), job('music', { disabled: true }), job('docs', { recent: [ran(1, 'docs', 'gone')] })],
       counts: { running: 1, conflicts: 4, trash: 7, findings: 2 },
     })
-    expect(needs()).toEqual(['1FailedShow', '4ConflictsResolve', '2AnomaliesReview'])
-    fireEvent.click(within(need('Failed')).getByRole('button', { name: 'Show' }))
+    expect(tiles()).toEqual(['1FailedShow', '4ConflictsResolve', '2AnomaliesReview'])
+    fireEvent.click(tile('Failed'))
     expect(window.location.pathname).toBe('/jobs')
-    fireEvent.click(within(need('Anomalies')).getByRole('button', { name: 'Review' }))
+    fireEvent.click(tile('Anomalies'))
     expect(window.location.pathname).toBe('/anomalies')
+  })
+
+  it('counts every anomaly, whether it holds its job or only notes something', () => {
+    const finding = (id: string, held: boolean) => ({ id, job: 'photos', held }) as Finding
+    page({ findings: [finding('a', true), finding('b', false)], counts: { ...none, findings: 2 } })
+    expect(tiles()).toEqual(['2AnomaliesReview'])
   })
 
   it('leaves the anomalies out while the notes are off', () => {
     page({ anomalies: false, counts: { ...none, findings: 3 } })
-    expect(document.querySelector('.glim-status-summary-needs')).toBeNull()
+    expect(tiles().some((text) => text?.includes('Anomalies'))).toBe(false)
   })
 
-  it('follows a count to its page from anywhere on its line', () => {
+  it('shows how many jobs are in order and the last run when nothing waits', () => {
+    page()
+    expect(tiles()[0]).toBe('2Jobs in orderShow')
+    expect(tiles()[1]).toContain('Last run')
+  })
+
+  it('follows a count to its page from anywhere on its tile', () => {
     page({ counts: { ...none, conflicts: 1 } })
-    fireEvent.click(need('Conflicts'))
+    fireEvent.click(tile('Conflicts'))
     expect(window.location.pathname).toBe('/conflicts')
   })
 

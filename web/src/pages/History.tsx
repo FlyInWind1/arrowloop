@@ -2,20 +2,21 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { Empty, Rows } from '../components/Shell'
 import { Day, Field } from '../components/Field'
+import { IconExpand } from '../components/glyphs'
 import { IconAction } from '../components/IconAction'
 import { ColumnScroll, FilterChoice, ListHead, ListSearch, Narrowed, type Head, type ListSort } from '../components/ListHead'
 import { RunSheet } from '../components/RunSheet'
-import { Stats } from '../components/Stats'
 import { TOUCH_KINDS, TouchKindChoice, touchKindLabel, type TouchKind } from '../components/TouchKinds'
 import { TouchRow, touchKey } from '../components/TouchRow'
 import { ViewSwitch, type LogView } from '../components/ViewSwitch'
 import { Badge } from '../lib/glimstone/Badge'
 import { Card } from '../lib/glimstone/Card'
-import { api, type HistoryShow, type Job, type Run, type Touch } from '../lib/api'
+import { api, type HistoryShow, type HistoryStats, type Job, type Run, type Touch } from '../lib/api'
 import { bytes } from '../lib/bytes'
 import { capitalized } from '../lib/capitalized'
 import { dayTime } from '../lib/dayTime'
-import { useT, type TranslationKey } from '../lib/i18n'
+import { failureLine } from '../lib/failure'
+import { useT, type TranslationKey, type Translate } from '../lib/i18n'
 import { useLiveTick } from '../lib/liveTick'
 import { useRemembered } from '../lib/remember'
 import { navigate } from '../lib/router'
@@ -71,13 +72,6 @@ export const RUN_FIGURES: ColumnDef[] = [
 /** State holds one badge, Running, Failed or Stopped, at most. */
 export const STATE_COLUMN: ColumnDef = { id: 'state', width: 112, min: 72 }
 export const TOOK_COLUMN: ColumnDef = { id: 'took', width: 72, min: 48 }
-const RUN_COLUMNS: ColumnDef[] = [
-  { id: 'job' },
-  STATE_COLUMN,
-  TOOK_COLUMN,
-  ...RUN_FIGURES,
-  { id: 'when', width: 128, min: 96 },
-]
 
 /** The heads over RUN_FIGURES. The columns stay off narrow screens, where a row wraps. */
 export function runFigureHeads(t: ReturnType<typeof useT>['t']): Head[] {
@@ -147,7 +141,6 @@ export function History({
   }, [typed])
   const area = useRef<HTMLDivElement>(null)
   const fileColumns = useColumns('history-files', FILE_COLUMNS)
-  const runColumns = useColumns('history-runs', RUN_COLUMNS)
 
   // Configuration and log joined: a renamed or deleted job still has runs, and
   // a job that never ran has none.
@@ -245,8 +238,6 @@ export function History({
             ),
           },
         },
-        { id: 'took', label: t('overview.duration'), className: 'shrink-0' },
-        ...runFigureHeads(t),
         {
           id: 'when',
           label: t('list.head.when'),
@@ -294,7 +285,6 @@ export function History({
   const hold = (el: HTMLDivElement | null) => {
     area.current = el
     fileColumns.host.current = el
-    runColumns.host.current = el
   }
   const search = (
     <ListSearch value={typed} onChange={setTyped} placeholder={files ? t('history.pathHint') : t('history.runSearch')} area={area} />
@@ -324,28 +314,37 @@ export function History({
     )
   }
 
+  const latest = runs.filter((r) => !job || r.Job === job).reduce<string | undefined>(
+    (newest, r) => (!newest || Date.parse(r.Started) > Date.parse(newest) ? r.Started : newest),
+    undefined,
+  )
+
   return (
     // The card reaches the bottom of the window however short its list.
     <div className="flex flex-1 flex-col *:flex-1">
       <Card title={t('history.title')} hueIndex={0}>
         {bar}
-        {runsView && <Stats job={job || undefined} />}
+        {runsView && <RunsBand job={job || undefined} latest={latest} />}
         <div
           ref={hold}
           tabIndex={-1}
           data-new="list-heads"
-          style={files ? fileColumns.style : runColumns.style}
+          style={files ? fileColumns.style : undefined}
           className="relative flex flex-col gap-2 outline-none"
         >
           {search}
-          <ColumnScroll>
-            <ListHead heads={heads} page="history" search columns={files ? fileColumns : runColumns} />
-            {files ? (
+          {files ? (
+            <ColumnScroll>
+              <ListHead heads={heads} page="history" search columns={fileColumns} />
               <Touches job={job} kinds={TOUCH_KINDS[kind]} query={query} tick={tick} columns={fileColumns} />
-            ) : (
-              <RunList runs={runs} job={job} show={show} since={since} until={until} query={query} tick={tick} columns={runColumns} />
-            )}
-          </ColumnScroll>
+            </ColumnScroll>
+          ) : (
+            <>
+              {/* The runs keep only the heads that filter, since each day lists its runs in sentences. */}
+              <ListHead heads={heads} page="history" search className="px-1" />
+              <RunList runs={runs} job={job} show={show} since={since} until={until} query={query} tick={tick} />
+            </>
+          )}
         </div>
       </Card>
     </div>
@@ -451,7 +450,6 @@ function RunList({
   until,
   query,
   tick,
-  columns,
 }: {
   runs: Run[]
   job: string
@@ -460,7 +458,6 @@ function RunList({
   until: string
   query: string
   tick: number
-  columns: Columns
 }) {
   const { t } = useT()
   const [own, setOwn] = useState<Run[] | null>(null)
@@ -512,17 +509,11 @@ function RunList({
       {list.length === 0 ? (
         <Empty art={loading ? undefined : 'history'}>{loading ? t('history.working') : narrowed ? t('history.noMatch') : t('history.empty')}</Empty>
       ) : (
-        // -mx-2 lets a row's hover reach past the head, so the list is that much wider.
-        <Rows className="-mx-2 flex flex-col md:min-w-[calc(var(--list-min)+1rem)]">
-          {list.map((r) => (
-            <RunRow
-              key={`${r.Job}\n${r.Started}`}
-              run={r}
-              columns={columns}
-              onOpen={() => setOpen({ at: { id: r.ID, job: r.Job, started: r.Started }, run: r })}
-            />
-          ))}
-        </Rows>
+        <RunDays
+          runs={list}
+          withToday={!narrowed}
+          onOpen={(r) => setOpen({ at: { id: r.ID, job: r.Job, started: r.Started }, run: r })}
+        />
       )}
       {/* An observed sentinel rather than scroll arithmetic, because the
           window scrolls, not a box of the list's own. Only present when the
@@ -534,6 +525,340 @@ function RunList({
       )}
       {shownRun && <RunSheet run={shownRun} onClose={() => setOpen(null)} />}
     </>
+  )
+}
+
+/** How tall the band's columns may grow, in pixels. */
+const BAND_HEIGHT = 88
+
+/** A day folds its quiet runs into one row once it has more of them than this. */
+const FOLD_FROM = 5
+
+const dayKey = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+const fromKey = (key: string) => {
+  const [y, m, d] = key.split('-').map(Number)
+  return new Date(y, m - 1, d)
+}
+
+// Counted by calendar days, so a run at 23:59 was yesterday at 00:01.
+const daysAgo = (d: Date, now: Date) =>
+  Math.round((fromKey(dayKey(now)).getTime() - fromKey(dayKey(d)).getTime()) / 86_400_000)
+
+/** Which of a sentence's plural forms a count takes in a language. */
+const formOf = (lang: string, n: number) => new Intl.PluralRules(lang).select(n)
+
+/** A run that finished cleanly and touched nothing, which a busy day folds away. */
+const quiet = (r: Run) =>
+  !r.Running &&
+  !r.Err &&
+  !r.Stopped &&
+  r.Copied + r.Moved + r.Trashed + r.Conflicts + r.Skipped + r.DirsMade + r.DirsRemoved === 0
+
+/**
+ * The month at a glance over the runs: how many there were, how many failed
+ * and when the last one ran, with a column per day where the failures sit on
+ * top in red and today stands in a frame of its own.
+ */
+function RunsBand({ job, latest }: { job?: string; latest?: string }) {
+  const { t, lang, locale } = useT()
+  const [stats, setStats] = useState<HistoryStats | null>(null)
+
+  useEffect(() => {
+    let live = true
+    api
+      .historyStats(job)
+      .then((got) => live && setStats(got))
+      // The list underneath is the page's content, so a band that cannot be read is left out.
+      .catch(() => live && setStats(null))
+    return () => {
+      live = false
+    }
+  }, [job])
+
+  if (!stats || stats.rows.length === 0) return null
+
+  const count = new Intl.NumberFormat(lang)
+  const runs = (n: number) => t(`runDay.runs.${formOf(lang, n)}`, { count: count.format(n) })
+  const today = dayKey(new Date())
+  // Scaled against the busiest day, since a fixed scale flattens either a quiet setup or a busy one.
+  const busiest = Math.max(1, ...stats.rows.map((r) => r.runs))
+  const short = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' })
+  const sub = [
+    stats.totals.failed > 0 ? t('runBand.failedOf', { count: count.format(stats.totals.failed) }) : null,
+    latest ? lastRun(new Date(latest), locale, t) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
+  return (
+    <div data-new="runs-band" className="flex flex-col gap-4 rounded-card bg-stone-surface2 p-5">
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
+        <div className="flex flex-col gap-0.5">
+          <span className="text-body font-semibold text-stone-text">
+            {t('runBand.window', { runs: runs(stats.totals.runs), days: stats.days })}
+          </span>
+          {sub && <span className="text-subline text-stone-textSub">{sub}</span>}
+        </div>
+        <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-meta text-stone-textSub">
+          <Legend swatch="bg-accent">{t('runBand.ran')}</Legend>
+          <Legend swatch="bg-statusFailSolid">{t('runBand.failed')}</Legend>
+          <Legend swatch="border border-accent bg-accentSoft">{t('runDay.today')}</Legend>
+        </ul>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <div className="flex items-end gap-1.5" style={{ height: BAND_HEIGHT }} aria-hidden>
+          {stats.rows.map((r) => {
+            const fine = r.runs - r.failed
+            const bars = (
+              <div className="flex w-full flex-col justify-end gap-[3px]">
+                {r.failed > 0 && (
+                  <div className="rounded-full bg-statusFailSolid" style={{ height: Math.max(4, Math.round((r.failed / busiest) * BAND_HEIGHT)) }} />
+                )}
+                {fine > 0 && (
+                  <div className="rounded-[3px] bg-accent" style={{ height: Math.max(3, Math.round((fine / busiest) * BAND_HEIGHT)) }} />
+                )}
+                {r.runs === 0 && <div className="h-[3px] rounded-full bg-stone-surface3" />}
+              </div>
+            )
+            return r.day === today ? (
+              <div
+                key={r.day}
+                data-tip={`${t('runDay.today')}, ${runs(r.runs)}`}
+                className="flex h-full min-w-[4px] flex-1 items-end rounded-[6px] border border-accent bg-accentSoft p-[3px]"
+              >
+                {bars}
+              </div>
+            ) : (
+              <div key={r.day} data-tip={`${short.format(fromKey(r.day))}, ${runs(r.runs)}`} className="flex h-full min-w-[4px] flex-1 items-end">
+                {bars}
+              </div>
+            )
+          })}
+        </div>
+        <div className="flex gap-1.5 text-meta text-stone-textSub" aria-hidden>
+          {stats.rows.map((r, i) => {
+            const end = i === stats.rows.length - 1
+            // A date under every seventh column, except close to the end, where today's name needs the room.
+            const label = r.day === today ? t('runDay.today') : i % 7 === 0 && i < stats.rows.length - 3 ? short.format(fromKey(r.day)) : ''
+            return (
+              <div key={r.day} className="relative h-4 min-w-[4px] flex-1">
+                {label && (
+                  <span
+                    className={`absolute top-0 whitespace-nowrap ${end ? 'end-0 font-semibold text-stone-text' : i === 0 ? 'start-0' : 'start-1/2 -translate-x-1/2 rtl:translate-x-1/2'}`}
+                  >
+                    {label}
+                  </span>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function Legend({ swatch, children }: { swatch: string; children: string }) {
+  return (
+    <li className="flex items-center gap-1.5">
+      <span aria-hidden className={`h-2.5 w-2.5 rounded-[3px] ${swatch}`} />
+      {children}
+    </li>
+  )
+}
+
+/** When the latest run started, today and yesterday by name, the rest of the week by weekday. */
+function lastRun(at: Date, locale: string, t: Translate): string {
+  const ago = daysAgo(at, new Date())
+  const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(at)
+  const day =
+    ago === 0 || ago === 1
+      ? new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(-ago, 'day')
+      : ago < 7
+        ? new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(at)
+        : new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long' }).format(at)
+  return t('runBand.last', { day, time })
+}
+
+/**
+ * The runs as one list per day under the day's name, newest first. Runs that
+ * changed something or went wrong stand on their own row, and on a busy day
+ * the quiet ones fold into one row that opens on a click.
+ */
+function RunDays({ runs, onOpen, withToday }: { runs: Run[]; onOpen: (r: Run) => void; withToday: boolean }) {
+  const { t, lang } = useT()
+  const [opened, setOpened] = useState<Set<string>>(new Set())
+  const now = new Date()
+  const count = new Intl.NumberFormat(lang)
+
+  const days: { key: string; runs: Run[] }[] = []
+  for (const r of runs) {
+    const key = dayKey(new Date(r.Started))
+    const last = days[days.length - 1]
+    if (last?.key === key) last.runs.push(r)
+    else days.push({ key, runs: [r] })
+  }
+  // An unfiltered list starts at today even when nothing has run yet, so yesterday is not read as today.
+  const showToday = withToday && days[0]?.key !== dayKey(now)
+
+  const toggle = (key: string) =>
+    setOpened((was) => {
+      const next = new Set(was)
+      if (!next.delete(key)) next.add(key)
+      return next
+    })
+
+  return (
+    <div data-new="run-days" className="flex flex-col gap-5">
+      {showToday && (
+        <section className="flex flex-col gap-2">
+          <DayHead day={now} now={now} />
+          <div className="flex min-h-11 items-center gap-3 rounded-card bg-stone-surface2 px-4 text-subline text-stone-textSub">
+            <span aria-hidden className="h-[7px] w-[7px] shrink-0 rounded-full border border-stone-textMuted" />
+            {t('runDay.nothingToday')}
+          </div>
+        </section>
+      )}
+      {days.map(({ key, runs: all }) => {
+        const still = all.filter(quiet)
+        const folds = still.length > FOLD_FROM
+        const shown = folds ? all.filter((r) => !quiet(r)) : all
+        const open = opened.has(key)
+        const stillCount = { count: count.format(still.length) }
+        return (
+          <section key={key} className="flex flex-col gap-2">
+            <DayHead day={fromKey(key)} now={now} total={t(`runDay.runs.${formOf(lang, all.length)}`, { count: count.format(all.length) })} />
+            <ul className="divide-y divide-stone-border overflow-hidden rounded-card bg-stone-surface2">
+              {shown.map((r) => (
+                <DayRun key={`${r.Job}\n${r.Started}`} run={r} onOpen={() => onOpen(r)} />
+              ))}
+              {folds && (
+                <li>
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    onClick={() => toggle(key)}
+                    className="flex min-h-11 w-full items-center gap-3 px-4 text-start text-subline text-stone-textSub hover:bg-hover"
+                  >
+                    <span aria-hidden className="h-[7px] w-[7px] shrink-0 rounded-full border border-statusOkSolid" />
+                    <span className="min-w-0 flex-1">
+                      {shown.length === 0
+                        ? t(`runDay.allQuiet.${formOf(lang, still.length)}`, stillCount)
+                        : t(`runDay.moreQuiet.${formOf(lang, still.length)}`, stillCount)}
+                    </span>
+                    <span className="flex shrink-0 items-center gap-1 text-stone-text">
+                      {open ? t('runDay.hide') : t('runDay.show')}
+                      <IconExpand aria-hidden className={`h-3 w-3 transition-transform${open ? ' rotate-180' : ''}`} />
+                    </span>
+                  </button>
+                </li>
+              )}
+              {folds && open && still.map((r) => <DayRun key={`${r.Job}\n${r.Started}`} run={r} onOpen={() => onOpen(r)} />)}
+            </ul>
+          </section>
+        )
+      })}
+    </div>
+  )
+}
+
+function DayHead({ day, now, total }: { day: Date; now: Date; total?: string }) {
+  const { t, locale } = useT()
+  const ago = daysAgo(day, now)
+  const near = ago === 0 || ago === 1
+  const name =
+    ago === 0
+      ? t('runDay.today')
+      : ago === 1
+        ? t('runDay.yesterday')
+        : capitalized(new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(day), locale)
+  const date = new Intl.DateTimeFormat(locale, {
+    ...(near ? { weekday: 'long' as const } : {}),
+    day: 'numeric',
+    month: 'long',
+    ...(day.getFullYear() !== now.getFullYear() ? { year: 'numeric' as const } : {}),
+  }).format(day)
+  return (
+    <h3 className="flex items-baseline gap-2 px-1">
+      <span className="text-body font-semibold text-stone-text">{name}</span>
+      <span className="text-subline text-stone-textSub">{date}</span>
+      {total && <span className="glim-num ms-auto text-subline text-stone-textSub">{total}</span>}
+    </h3>
+  )
+}
+
+/** One run on its day: a dot for how it went, the job, what it did in a short line, how long it took and when. */
+function DayRun({ run: r, onOpen }: { run: Run; onOpen: () => void }) {
+  const { t, lang, locale } = useT()
+  const length = runLength(r, t, lang)
+  const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(new Date(r.Started))
+  const dot = r.Running
+    ? 'bg-accent glim-live'
+    : r.Err
+      ? 'bg-statusFailSolid'
+      : r.Stopped
+        ? 'bg-statusNeutralSolid'
+        : r.Conflicts > 0 || r.Skipped > 0
+          ? 'bg-statusWarnSolid'
+          : 'bg-statusOkSolid'
+
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={onOpen}
+        className="flex min-h-11 w-full flex-wrap items-center gap-x-4 gap-y-0.5 px-4 py-2 text-start hover:bg-hover sm:grid sm:grid-cols-[auto_minmax(6rem,13rem)_minmax(0,1fr)_4rem_6rem]"
+      >
+        <span aria-hidden className={`h-[7px] w-[7px] shrink-0 rounded-full ${dot}`} />
+        <span className="min-w-0 flex-1 truncate text-body font-semibold text-stone-text">{r.Job}</span>
+        <span className="min-w-0 text-subline max-sm:order-last max-sm:basis-full max-sm:ps-[calc(7px+1rem)]">
+          <RunSummary run={r} />
+        </span>
+        <span className="glim-num shrink-0 whitespace-nowrap text-end text-subline text-stone-textSub">{length}</span>
+        <span className="glim-num shrink-0 whitespace-nowrap text-end text-subline font-medium text-stone-text">
+          {t('runDay.clock', { time })}
+        </span>
+      </button>
+    </li>
+  )
+}
+
+/** What a run did, naming only the figures that are not zero, or why it did not get through. */
+function RunSummary({ run: r }: { run: Run }) {
+  const { t, lang } = useT()
+  if (r.Err) return <span className="text-statusFail [overflow-wrap:anywhere]">{failureLine(r.Err, r.Failure, t, lang)}</span>
+
+  const count = new Intl.NumberFormat(lang)
+  const n = (value: number) => ({ count: count.format(value) })
+  const parts: { text: string; warn?: boolean }[] = []
+  if (r.Copied) parts.push({ text: t('runDay.copied', n(r.Copied)) })
+  if (r.Moved) parts.push({ text: t('runDay.moved', n(r.Moved)) })
+  if (r.Trashed) parts.push({ text: t(r.NoTrash ? 'runDay.deleted' : 'runDay.trashed', n(r.Trashed)) })
+  if (r.DirsMade) parts.push({ text: t(`runDay.dirsMade.${formOf(lang, r.DirsMade)}`, n(r.DirsMade)) })
+  if (r.DirsRemoved) parts.push({ text: t(`runDay.dirsRemoved.${formOf(lang, r.DirsRemoved)}`, n(r.DirsRemoved)) })
+  if (r.Conflicts) parts.push({ text: t(`runDay.conflicts.${formOf(lang, r.Conflicts)}`, n(r.Conflicts)), warn: true })
+  if (r.Skipped) parts.push({ text: t('runDay.skipped', n(r.Skipped)), warn: true })
+  if (r.Bytes) parts.push({ text: t('runDay.sent', { size: bytes(r.Bytes, lang) }) })
+
+  return (
+    <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-stone-textSub">
+      {r.Running && (
+        <Badge tone="active" className="glim-live">
+          {t('status.running')}
+        </Badge>
+      )}
+      {r.Stopped && <Badge tone="neutral">{t('status.stopped')}</Badge>}
+      {parts.length === 0 && !r.Running && !r.Stopped && <span>{t('runDay.unchanged')}</span>}
+      {parts.map((p, i) => (
+        <span key={p.text} className="whitespace-nowrap">
+          {i > 0 && <span aria-hidden>· </span>}
+          <span className={p.warn ? 'font-semibold text-statusWarn' : undefined}>{p.text}</span>
+        </span>
+      ))}
+    </span>
   )
 }
 

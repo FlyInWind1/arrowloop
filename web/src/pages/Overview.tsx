@@ -1,5 +1,5 @@
 import type { MouseEvent } from 'react'
-import { StatusSummary, type StatusNeed } from '@glimstone/react/StatusSummary'
+import { StatusSummary } from '@glimstone/react/StatusSummary'
 
 import { IconAction } from '../components/IconAction'
 import { IconAdd, IconPlay, IconStop } from '../components/glyphs'
@@ -10,6 +10,7 @@ import { Menu, type MenuEntry } from '../components/Menu'
 import { OtherInstances } from '../components/OtherInstances'
 import { PageAction, PageActions } from '../components/PageActions'
 import { RecentRun } from '../components/RecentRun'
+import { RunLegend, RunStrip } from '../components/RunStrip'
 import { Empty, Stack } from '../components/Shell'
 import { Button } from '../lib/glimstone/Button'
 import { Card } from '../lib/glimstone/Card'
@@ -26,6 +27,7 @@ import type { NavCounts } from '../lib/navModel'
 import { useOpenJob } from '../lib/openJob'
 import { failing, headOf, lastAndNext, type Headline } from '../lib/overviewHead'
 import { Link, navigate } from '../lib/router'
+import { anyStopped, jobRunMarks } from '../lib/runMarks'
 import { useStartStop } from '../lib/startStop'
 import { useToast } from '../lib/toast'
 
@@ -105,7 +107,6 @@ export function Overview({
       {head.headline !== 'empty' && (
         <Summary
           headline={head.headline}
-          needs={head.needs}
           jobs={jobs}
           paused={!!settings.draft.pauseAutomatic}
           failed={jobs.filter(failing).length}
@@ -136,6 +137,9 @@ export function Overview({
                 />
               ))}
             </ul>
+            <div className="mt-3 hidden border-t border-stone-border pt-3 sm:block">
+              <RunLegend stopped={anyStopped(jobs)} />
+            </div>
           </Card>
 
           <Card title={t('activity.recent')} hueIndex={2}>
@@ -187,14 +191,24 @@ export function Overview({
   )
 }
 
+type TileTone = 'fail' | 'warn' | 'info' | 'ok' | 'neutral'
+
+const TILE: Record<TileTone, { ground: string; ink: string }> = {
+  fail: { ground: 'bg-statusFailBg hover:bg-statusFailWashHover', ink: 'text-statusFail' },
+  warn: { ground: 'bg-statusWarnBg hover:bg-statusWarnWashHover', ink: 'text-statusWarn' },
+  info: { ground: 'bg-statusInfoBg hover:bg-[color-mix(in_srgb,var(--status-info-solid)_22%,transparent)]', ink: 'text-statusInfo' },
+  ok: { ground: 'bg-statusOkBg hover:bg-statusOkWashHover', ink: 'text-statusOk' },
+  neutral: { ground: 'bg-statusNeutralBg', ink: 'text-stone-text' },
+}
+
 /**
- * The page's opening sentence beside its mark, when the last run ended and the
- * next one starts, and under it each count that wants something with the way
- * to where it is taken care of. A count of zero is left out.
+ * The page's opening sentence beside its mark with the quiet line under it, and
+ * to its right a tile for each count that wants something, leading to where it
+ * is taken care of. A count of zero is left out. With nothing waiting the
+ * tiles say how many jobs are in order and when the last run ended.
  */
 function Summary({
   headline,
-  needs,
   jobs,
   paused,
   failed,
@@ -202,7 +216,6 @@ function Summary({
   findings,
 }: {
   headline: Exclude<Headline, 'empty'>
-  needs: number
   jobs: Job[]
   paused: boolean
   failed: number
@@ -212,27 +225,96 @@ function Summary({
   const { t, locale } = useT()
   const { last, next } = lastAndNext(jobs)
   const when = (at: string) => dayTime(at, locale, (p) => t('list.when', p))
-  const line = [
-    last && t('jobs.lastRun', { when: when(last) }),
-    paused ? t('automatic.paused') : next && t('jobs.fact.next', { when: when(next) }),
+  const counts: TileProps[] = [
+    { count: failed, tone: 'fail', label: t('status.failed'), action: t('overview.need.show'), to: '/jobs' },
+    { count: conflicts, tone: 'warn', label: t('nav.conflicts'), action: t('overview.need.resolve'), to: '/conflicts' },
+    { count: findings, tone: 'info', label: t('nav.anomalies'), action: t('overview.need.review'), to: '/anomalies' },
   ]
-    .filter(Boolean)
-    .join(' · ')
-  const lead = (to: string, labelKey: TranslationKey) => ({ label: t(labelKey), labelKey, onClick: () => navigate(to) })
-  const waiting: StatusNeed[] = [
-    { count: failed, label: t('status.failed'), tone: 'fail', action: lead('/jobs', 'overview.need.show') },
-    { count: conflicts, label: t('nav.conflicts'), action: lead('/conflicts', 'overview.need.resolve') },
-    { count: findings, label: t('nav.anomalies'), action: lead('/anomalies', 'overview.need.review') },
-  ]
+  const waiting = counts.filter((tile) => tile.count)
+  const calm = waiting.length === 0
+  const ahead = paused ? t('automatic.paused') : next && t('jobs.fact.next', { when: when(next) })
+  // A calm head shows the last run in its own tile, so the line keeps only what comes next.
+  const line = (calm ? [ahead] : [last && t('jobs.lastRun', { when: when(last) }), ahead]).filter(Boolean).join(' · ')
+  const tiles: TileProps[] = calm
+    ? [
+        { count: jobs.length, tone: 'ok', label: t('overview.tile.inOrder'), action: t('overview.need.show'), to: '/jobs' },
+        ...(last
+          ? [
+              {
+                figure: dayTime(last, locale, (p) => p.time),
+                tone: 'neutral' as const,
+                label: t('overview.tile.lastRun'),
+                action: t('overview.tile.clean', { day: dayTime(last, locale, (p) => p.day) }),
+              },
+            ]
+          : []),
+      ]
+    : waiting
+
   return (
-    <div data-testid="overview-head" data-new="overview">
+    <section
+      data-testid="overview-head"
+      data-new="overview"
+      className="glim-card flex flex-col gap-5 p-5 sm:p-6 lg:flex-row lg:items-center lg:gap-8"
+    >
       <StatusSummary
-        tone={headline !== 'needs' ? 'ok' : failed > 0 ? 'fail' : 'warn'}
-        title={headline === 'needs' ? t('overview.head.needs', { count: needs }) : t(HEADLINE[headline])}
+        className="min-w-0 flex-1"
+        tone={calm ? 'ok' : failed > 0 ? 'fail' : 'warn'}
+        title={headline === 'needs' ? t('overview.head.waiting') : t(HEADLINE[headline])}
         detail={line || undefined}
-        needs={waiting}
       />
-    </div>
+      <ul className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-3 lg:flex">
+        {tiles.map((tile) => (
+          <Tile key={tile.label} {...tile} />
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+type TileProps = {
+  tone: TileTone
+  label: string
+  /** What the link says, or the quiet line of a tile that leads nowhere. */
+  action: string
+  count?: number
+  /** Text in the number's place, such as a time. */
+  figure?: string
+  to?: string
+}
+
+/** One count at the size of the head, in the colour of its state. */
+function Tile({ tone, label, action, count, figure, to }: TileProps) {
+  const look = TILE[tone]
+  const body = (
+    <>
+      <span className={`glim-num text-status font-bold leading-tight ${look.ink}`}>
+        {figure ?? count}
+      </span>
+      <span className="text-body font-semibold text-stone-text">{label}</span>
+      {to ? (
+        <span className={`mt-1.5 flex items-center gap-1 text-subline font-medium ${look.ink}`}>
+          {action}
+          <svg aria-hidden="true" viewBox="0 0 16 16" className="h-3 w-3 rtl:-scale-x-100" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M6 3.5 10.5 8 6 12.5" />
+          </svg>
+        </span>
+      ) : (
+        <span className="mt-1.5 text-subline text-stone-textSub">{action}</span>
+      )}
+    </>
+  )
+  const box = `flex h-full w-full flex-col items-start gap-0.5 rounded-control px-4 py-3.5 text-start lg:w-[10.5rem] ${look.ground}`
+  return (
+    <li>
+      {to ? (
+        <button type="button" className={`${box} cursor-pointer transition-colors`} onClick={() => navigate(to)}>
+          {body}
+        </button>
+      ) : (
+        <div className={box}>{body}</div>
+      )}
+    </li>
   )
 }
 
@@ -243,8 +325,8 @@ function keepInLine(e: MouseEvent) {
 
 /**
  * One job on one line, as the compact job list draws it: its name, its status,
- * when it ran last and runs next, Run now and More. A click anywhere else opens
- * the job.
+ * when it ran last and runs next, Run now and More, and at the end its last
+ * runs. A click anywhere else opens the job.
  */
 function JobLine({
   job,
@@ -300,6 +382,9 @@ function JobLine({
         </span>
       </span>
       <span className="flex shrink-0 items-center gap-1.5" onClick={keepInLine}>
+        <span className="me-2.5 hidden sm:flex">
+          <RunStrip runs={jobRunMarks(job, !!held)} />
+        </span>
         <Menu label={t('list.more')} labelKey="list.more" items={more} glyphOnly />
         <IconAction
           title={startStop.label}

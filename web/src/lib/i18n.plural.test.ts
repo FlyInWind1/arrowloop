@@ -32,9 +32,23 @@ describe('the way to the changes', () => {
   })
 })
 
+describe('a count worded per plural form', () => {
+  const form = (code: string, key: string, count: number) => {
+    const table: Record<string, string> = allLocales[code]!
+    return table[[key, new Intl.PluralRules(code).select(count)].join('.')]?.replace('{count}', String(count))
+  }
+
+  it('takes the singular for one run and the plural for more', () => {
+    expect(form('en', 'runDay.runs', 1)).toBe('1 run')
+    expect(form('en', 'runDay.runs', 4)).toBe('4 runs')
+    expect(form('de', 'runDay.conflicts', 1)).toBe('1 Konflikt')
+    expect(form('de', 'runDay.conflicts', 3)).toBe('3 Konflikte')
+  })
+})
+
 describe('an English sentence with a count', () => {
   // Shown only for more than one, or worded per plural form.
-  const many = (key: string) => key === 'tray.runsToday' || key.startsWith('new.way.')
+  const many = (key: string) => key === 'tray.runsToday' || /\.(zero|one|two|few|many|other)$/.test(key)
 
   it('reads right for one', () => {
     const plural = Object.entries(allLocales.en!)

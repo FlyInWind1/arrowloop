@@ -370,7 +370,7 @@ describe('the history', () => {
   it('opens on the runs', async () => {
     history.mockImplementation(() => Promise.resolve([run('')]))
     wrap(<History runs={[]} jobs={[]} closed={null} onFindingChanged={() => undefined} />)
-    expect(await screen.findByRole('button', { name: 'docs' })).toBeTruthy()
+    expect(await screen.findByRole('button', { name: /^docs/ })).toBeTruthy()
     expect(screen.getByRole('tab', { name: 'Runs' }).getAttribute('aria-selected')).toBe('true')
     localStorage.clear()
   })
@@ -379,7 +379,7 @@ describe('the history', () => {
     localStorage.setItem('arrowloop.history.view', JSON.stringify('files'))
     history.mockImplementation(() => Promise.resolve([run('')]))
     wrap(<History runs={[]} jobs={[]} closed={null} onFindingChanged={() => undefined} />)
-    expect(await screen.findByRole('button', { name: 'docs' })).toBeTruthy()
+    expect(await screen.findByRole('button', { name: /^docs/ })).toBeTruthy()
     expect(screen.getByRole('tab', { name: 'Runs' }).getAttribute('aria-selected')).toBe('true')
     localStorage.clear()
   })
@@ -395,9 +395,9 @@ describe('the history', () => {
   it('shows how long a run took, in its row and in its window', async () => {
     history.mockImplementation(() => Promise.resolve([{ ...run(''), Finished: '2027-03-01T03:12:20Z' }]))
     wrap(<History runs={[]} jobs={[]} closed={null} onFindingChanged={() => undefined} />)
-    const row = (await screen.findByRole('button', { name: 'docs' })).closest('li') as HTMLElement
+    const row = (await screen.findByRole('button', { name: /^docs/ })).closest('li') as HTMLElement
     expect(within(row).getByText('12 min')).toBeTruthy()
-    fireEvent.click(within(row).getByRole('button', { name: 'docs' }))
+    fireEvent.click(within(row).getByRole('button', { name: /^docs/ }))
     const window = await screen.findByRole('dialog')
     expect(within(window).getByText('Run time')).toBeTruthy()
     expect(within(window).getByText('12 min')).toBeTruthy()
@@ -407,20 +407,22 @@ describe('the history', () => {
   it('gives a run still going no length', async () => {
     history.mockImplementation(() => Promise.resolve([{ ...run(''), ID: -1, Finished: '0001-01-01T00:00:00Z', Running: true }]))
     wrap(<History runs={[]} jobs={[]} closed={null} onFindingChanged={() => undefined} />)
-    const row = (await screen.findByRole('button', { name: 'docs' })).closest('li') as HTMLElement
+    const row = (await screen.findByRole('button', { name: /^docs/ })).closest('li') as HTMLElement
     expect(within(row).getByText('Running')).toBeTruthy()
     expect(within(row).queryByText(/\d+ (s|min|h)$/)).toBeNull()
     localStorage.clear()
   })
 
-  it('keeps a run that worked quiet and opens a run in a window', async () => {
+  it('says what a run that worked did and why a failed one stopped, and opens a run in a window', async () => {
     localStorage.setItem('arrowloop.history.lastView', JSON.stringify('runs'))
     history.mockImplementation(() => Promise.resolve([run(''), run('boom')]))
     wrap(<History runs={[]} jobs={[]} closed={null} onFindingChanged={() => undefined} />)
-    await screen.findAllByRole('button', { name: 'docs' })
+    const [worked, failed] = await screen.findAllByRole('button', { name: /^docs/ })
     expect(screen.queryByText('Completed')).toBeNull()
-    expect(screen.getAllByText('Failed')).toHaveLength(1)
-    fireEvent.click(screen.getAllByRole('button', { name: 'docs' })[1])
+    expect(worked.textContent).toContain('1 copied')
+    expect(failed.textContent).toContain('boom')
+    expect(failed.textContent).not.toContain('copied')
+    fireEvent.click(failed)
     const window = await screen.findByRole('dialog')
     expect(within(window).getByText('boom')).toBeTruthy()
     localStorage.clear()
