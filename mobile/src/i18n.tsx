@@ -10,15 +10,19 @@ import {
   offeredLanguage,
   SUPPORTED,
   type Language,
-  type TranslationKey,
+  type TranslationKey as SharedKey,
 } from "../../web/src/lib/i18n.data";
 import type { Spelling } from "../../web/src/lib/reasonText";
 import { exactly, useClockLayout } from "./clock";
 import { locales } from "./locales";
 import { api } from "./api";
+import { phoneLocales, type PhoneKey } from "./phoneText";
 import { translator } from "./translate";
 
-export type { Language, TranslationKey };
+export type { Language };
+
+/** A sentence from the shared table or from the phone's own. */
+export type TranslationKey = SharedKey | PhoneKey;
 export { LANGUAGES, isRtl };
 
 // The sentences come from web/src/lib/i18n.data.ts, shared with the container.
@@ -76,7 +80,10 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     void api.writeSettings({ language: code }).catch(() => {});
   }, []);
 
-  const t = useMemo(() => translator(lang === "en" ? en : lang === "de" ? de : (locales[lang] ?? {})), [lang]);
+  const t = useMemo(
+    () => translator(lang === "en" ? en : lang === "de" ? de : (locales[lang] ?? {}), phoneLocales[lang]),
+    [lang],
+  );
   const spell = useMemo<Spelling>(() => ({ lang, moment: (iso) => exactly(iso, lang) }), [lang]);
 
   const rtl = isRtl(lang);
