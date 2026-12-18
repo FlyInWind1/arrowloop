@@ -54,6 +54,19 @@ type Set struct {
 	none bool
 }
 
+// isNote reports whether a pattern entry is a note the person left beside the
+// patterns rather than a pattern: a line that is blank, or one that starts
+// with "#" and a space the way .gitignore and rclone filters do. "#" followed
+// by anything else stays a pattern, because swap and lock files are spelled
+// with one: "#*#" catches the files Emacs saves while you type.
+func isNote(p string) bool {
+	line := strings.TrimSpace(p)
+	if line == "" {
+		return true
+	}
+	return strings.HasPrefix(line, "#") && (len(line) == 1 || line[1] == ' ' || line[1] == '\t')
+}
+
 // New compiles a set of glob patterns.
 //
 // A pattern without a slash matches the file name anywhere in the tree, the way
@@ -61,11 +74,18 @@ type Set struct {
 // matched against the whole relative path, so a leading slash ties a single
 // name to the top of the job. "**" spans directory separators,
 // "*" and "?" do not, and "**/" also matches no directory at all.
+//
+// A line that is blank, or that starts with "#" and a space, is a note the
+// person left beside the patterns, and compiles into nothing; "#*#" still
+// compiles, because Emacs swap files are spelled that way.
 func New(patterns []string) (*Set, error) {
 	// Names are compared composed on both ends, since a Mac and the service
 	// it uploads to may spell the same accent differently.
 	s := &Set{}
 	for _, p := range patterns {
+		if isNote(p) {
+			continue
+		}
 		s.patterns = append(s.patterns, folderPattern(norm.NFC.String(p)))
 	}
 	for _, p := range s.patterns {
@@ -88,11 +108,15 @@ func New(patterns []string) (*Set, error) {
 
 // Only returns a copy of the set that also hides every file matching none of
 // patterns. They match the way exclude patterns do, and an exclusion still
-// wins over them.
+// wins over them. Notes and blank lines compile into nothing here too, so a
+// shared list used for includes reads the same as one used for excludes.
 func (s *Set) Only(patterns []string) (*Set, error) {
 	n := *s
 	n.only, n.onlyRes = nil, nil
 	for _, p := range patterns {
+		if isNote(p) {
+			continue
+		}
 		p = folderPattern(norm.NFC.String(p))
 		re, err := compile(p)
 		if err != nil {
