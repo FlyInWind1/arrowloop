@@ -1409,6 +1409,7 @@ export function ReadmeButton({
   confirm,
   chosen = false,
   wordmark = false,
+  roomy = false,
 }: {
   label: string;
   /** A second, smaller line under the name. */
@@ -1435,6 +1436,8 @@ export function ReadmeButton({
    * stays for the screen reader.
    */
   wordmark?: boolean;
+  /** Half again as tall, with a larger mark and name, as in the web's picker window. */
+  roomy?: boolean;
 }) {
   const { p, corners } = useTheme();
   const width = useContext(ReadmeWidth) ?? README_W;
@@ -1464,6 +1467,7 @@ export function ReadmeButton({
       accessibilityState={{ disabled: shut, selected: chosen }}
       style={[
         styles.readme,
+        roomy ? styles.readmeRoomy : null,
         art ? styles.readmeArt : null,
         {
           width,
@@ -1480,15 +1484,28 @@ export function ReadmeButton({
           <View
             style={[
               wordmark ? (shut || sub ? styles.readmeWordmarkOnSub : styles.readmeWordmark) : styles.readmeMark,
+              roomy && !wordmark ? styles.readmeMarkRoomy : null,
               wordmark && hint ? styles.readmeWordmarkHint : null,
               shut ? styles.readmeMarkShut : null,
             ]}
           >
             {mark(lit, ink)}
           </View>
-          <View style={[styles.readmeName, wordmark ? styles.readmeNameAfterWordmark : null, hint ? styles.readmeNameHint : null]}>
+          <View
+            style={[
+              styles.readmeName,
+              roomy && !wordmark ? styles.readmeNameRoomy : null,
+              wordmark ? styles.readmeNameAfterWordmark : null,
+              hint ? styles.readmeNameHint : null,
+            ]}
+          >
             <Text
-              style={[styles.readmeNameText, { color: ink }, wordmark ? styles.readmeNameUnderWordmark : null]}
+              style={[
+                styles.readmeNameText,
+                roomy ? styles.readmeNameTextRoomy : null,
+                { color: ink },
+                wordmark ? styles.readmeNameUnderWordmark : null,
+              ]}
               numberOfLines={1}
               adjustsFontSizeToFit
             >
@@ -2373,6 +2390,10 @@ const styles = StyleSheet.create({
   readmeName: { flex: 1, justifyContent: "center", marginStart: 63, marginEnd: 10 },
   readmeNameText: { fontSize: text.body, fontWeight: "700" },
   readmeNameHint: { marginEnd: 28 },
+  readmeRoomy: { height: 70 },
+  readmeMarkRoomy: { start: 16, top: 15, width: 48, height: 40 },
+  readmeNameRoomy: { marginStart: 76 },
+  readmeNameTextRoomy: { fontSize: text.title },
   readmeMarkShut: { opacity: 0.45 },
   // GlimStone's wordmark box: 0.875rem in, and centred on the button or, with
   // a second line, on the name's line, 0.4375rem above the middle.

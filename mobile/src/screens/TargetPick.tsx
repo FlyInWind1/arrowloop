@@ -60,6 +60,7 @@ export function TargetPick() {
         label={name}
         sub={sub}
         tile={tile}
+        roomy
         hint={provider.group === "protocol" || provider.group === "layered" ? providerHint(provider.id, t) : undefined}
         mark={(lit, ink) => (
           <ProviderMark
@@ -91,9 +92,9 @@ export function TargetPick() {
   );
 }
 
-// The README's mark box.
-const MARK_W = 32;
-const MARK_H = 25;
+// The mark box of the roomy picker tile.
+const MARK_W = 48;
+const MARK_H = 40;
 
 const styles = StyleSheet.create({
   sections: { gap: space.md },
