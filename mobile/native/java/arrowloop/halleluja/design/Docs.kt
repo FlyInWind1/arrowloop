@@ -34,7 +34,8 @@ import java.io.OutputStream
  *
  * SAF cannot set a modification time, and the sync compares size and time.
  * The time the engine asks for is kept here and reported for as long as the
- * file's own size and time are still the ones it had then.
+ * file's own size and time are still the ones it had then, and so are the
+ * bytes written into a file its provider has not taken yet (see [Kept]).
  */
 object Docs {
 
@@ -238,14 +239,16 @@ object Docs {
         to.writeInt(0)
     }
 
-    private fun readChunks(from: DataInputStream, to: OutputStream) {
+    private fun readChunks(from: DataInputStream, to: OutputStream): Long {
         val buf = ByteArray(CHUNK)
+        var total = 0L
         while (true) {
             val n = from.readInt()
-            if (n == 0) return
+            if (n == 0) return total
             if (n < 0 || n > CHUNK) throw IOException("a chunk of $n bytes")
             from.readFully(buf, 0, n)
             to.write(buf, 0, n)
+            total += n
         }
     }
 
@@ -319,19 +322,27 @@ object Docs {
 
         private fun key(doc: Doc) = "${doc.tree}|${doc.id}"
 
-        /** The time to report: the one asked for, while the file is as it was then. */
-        private fun mtime(doc: Doc): Long {
-            if (doc.dir) return doc.modified
-            val kept = times.getString(key(doc), null)?.split(':')?.mapNotNull { it.toLongOrNull() }
-            if (kept != null && kept.size == 3 && kept[1] == doc.modified && kept[2] == doc.size) return kept[0]
-            return doc.modified
+        private fun keep(doc: Doc, kept: Kept?) {
+            val key = key(doc)
+            val text = kept?.encode()
+            if (times.getString(key, null) == text) return
+            if (text == null) times.edit().remove(key).apply() else times.edit().putString(key, text).apply()
         }
 
-        private fun json(name: String, doc: Doc?) = JSONObject()
-            .put("name", name)
-            .put("dir", doc?.dir ?: true)
-            .put("size", if (doc == null || doc.dir) 0 else doc.size)
-            .put("mtime", if (doc == null) 0 else mtime(doc))
+        /** The size and time to report, which the provider may not know yet, see [shown]. */
+        private fun reported(doc: Doc): Shown {
+            val shown = shown(Kept.decode(times.getString(key(doc), null)), doc.modified, doc.size)
+            keep(doc, shown.kept)
+            return shown
+        }
+
+        private fun json(name: String, doc: Doc?): JSONObject {
+            val out = JSONObject().put("name", name).put("dir", doc?.dir ?: true)
+            if (doc == null) return out.put("size", 0).put("mtime", 0)
+            if (doc.dir) return out.put("size", 0).put("mtime", doc.modified)
+            val shown = reported(doc)
+            return out.put("size", shown.size).put("mtime", shown.mtime)
+        }
 
         fun stat(path: String): JSONObject {
             val doc = find(path) ?: return json("/", null)
@@ -370,13 +381,15 @@ object Docs {
             val existing = child(dir, name)
             if (existing != null && existing.dir) throw denied("$path is a folder")
             val uri = existing?.uri ?: create(dir, name, "application/octet-stream")
-            try {
+            val written = try {
                 open(uri).use { readChunks(body, it) }
             } catch (e: Exception) {
                 // A new file left half written would pass for the real one.
                 if (existing == null) DocumentsContract.deleteDocument(resolver, uri)
                 throw e
             }
+            val doc = query(dir.tree, DocumentsContract.getDocumentId(uri))
+            keep(doc, if (doc.size == written) null else Kept.written(written, doc.modified, doc.size))
         }
 
         /** Truncating where the provider knows how; plain "w" does not on every one. */
@@ -403,7 +416,8 @@ object Docs {
         fun touch(path: String, mtime: Long) {
             val doc = find(path) ?: return
             if (doc.dir) return
-            times.edit().putString(key(doc), "$mtime:${doc.modified}:${doc.size}").apply()
+            val waiting = reported(doc).kept?.takeIf { it.written != null }
+            keep(doc, waiting?.dated(mtime) ?: Kept.dated(mtime, doc.modified, doc.size))
         }
 
         fun mkdir(path: String) {
