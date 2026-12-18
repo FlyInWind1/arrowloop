@@ -81,14 +81,20 @@ export function clock(iso: string, lang: string): string {
 export function dayClock(iso: string, lang: string, t: T, now: Date = new Date()): string {
   const at = new Date(iso);
   if (Number.isNaN(at.getTime())) return "-";
-  const word = dayWord(at, now);
+  const { day, time } = dayAndTime(iso, lang, t, now);
+  return t("list.when", { day, time });
+}
+
+/** The two halves of dayClock, for a place that shows the time apart from its day. */
+export function dayAndTime(iso: string, lang: string, t: T, now: Date = new Date()): { day: string; time: string } {
+  const word = dayWord(new Date(iso), now);
   const day =
     word === "today"
       ? t("list.today")
       : word === "yesterday"
         ? t("list.yesterday")
         : capitalized(spelled(iso, lang, word === "weekday" ? { weekday: "long" } : { day: "2-digit", month: "2-digit" }), lang);
-  return t("list.when", { day, time: spelled(iso, lang, { hour: "2-digit", minute: "2-digit" }) });
+  return { day, time: spelled(iso, lang, { hour: "2-digit", minute: "2-digit" }) };
 }
 
 /** A moment with its year, for what is kept long enough to be from another one. */

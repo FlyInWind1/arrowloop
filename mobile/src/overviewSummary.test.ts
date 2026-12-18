@@ -43,3 +43,29 @@ test("each button opens the place its count is taken care of", () => {
   for (const need of view.needs) need.action.onClick();
   assert.deepEqual(went, [{ tab: "JobsTab" }, { tab: "ConflictsTab" }, { screen: "Anomalies" }]);
 });
+
+test("the counts that wait come as tiles, the findings in the info tone", () => {
+  const view = overviewSummary({ headline: "needs", failing: 1, conflicts: 0, findings: 2 }, t, () => {});
+  assert.deepEqual(
+    view.tiles.map((tile) => [tile.tone, tile.count, tile.label, tile.note]),
+    [
+      ["fail", 1, "status.failed", "overview.need.show"],
+      ["info", 2, "nav.anomalies", "overview.need.review"],
+    ],
+  );
+});
+
+test("a calm head shows the jobs in order and when the last run ended", () => {
+  const view = overviewSummary(
+    { headline: "allGood", failing: 0, conflicts: 0, findings: 0, jobs: 4, last: { time: "03:51", day: "list.today" } },
+    t,
+    () => {},
+  );
+  assert.deepEqual(
+    view.tiles.map((tile) => [tile.tone, tile.count ?? tile.figure, tile.label, !!tile.onPress]),
+    [
+      ["ok", 4, "overview.inOrder", true],
+      ["neutral", "03:51", "list.head.lastRun", false],
+    ],
+  );
+});
