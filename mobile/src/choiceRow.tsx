@@ -2,6 +2,7 @@ import { useRef, useState, type ReactNode } from "react";
 import {
   Modal,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   useWindowDimensions,
@@ -9,10 +10,11 @@ import {
   type StyleProp,
   type ViewStyle,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 
 import { Glyph } from "./glyphs";
-import { menuRoom } from "./layout";
+import { menuPlace, menuRoom } from "./layout";
 import { endEdge, space, text, TOUCH } from "./theme";
 import { AxisLabel, Choice, InfoBubble, Press, Row, useTheme } from "./ui";
 import { perRowFor } from "../../web/src/lib/segmentLayout";
@@ -151,8 +153,15 @@ export function Dropdown<T extends string>({
 }) {
   const { p, corners, selection } = useTheme();
   const screen = useWindowDimensions();
+  const inset = useSafeAreaInsets();
   const button = useRef<View>(null);
-  const [at, setAt] = useState<{ top: number; edge: { left?: number; right?: number }; width: number; room: number } | null>(null);
+  const [at, setAt] = useState<{
+    top: number;
+    maxHeight: number;
+    edge: { left?: number; right?: number };
+    width: number;
+    room: number;
+  } | null>(null);
   const current = options.find((o) => o.value === value);
   const chosen = selection(hue);
 
@@ -161,7 +170,7 @@ export function Dropdown<T extends string>({
       const height = options.length * TOUCH + space.sm * 2;
       const edge = endEdge(x, w, screen.width);
       setAt({
-        top: y + h + space.xs + height > screen.height ? Math.max(space.sm, y - height - space.xs) : y + h + space.xs,
+        ...menuPlace({ y, height: h }, height, screen.height, inset),
         edge,
         width: w,
         room: menuRoom(screen.width, edge.left ?? edge.right ?? 0, space.lg),
@@ -190,33 +199,43 @@ export function Dropdown<T extends string>({
             accessibilityLabel={label}
             style={[
               styles.list,
-              { backgroundColor: p.surface, ...corners.card, top: at?.top, ...at?.edge, minWidth: Math.max(200, at?.width ?? 0), maxWidth: at?.room },
+              {
+                backgroundColor: p.surface,
+                ...corners.card,
+                top: at?.top,
+                maxHeight: at?.maxHeight,
+                ...at?.edge,
+                minWidth: Math.max(200, at?.width ?? 0),
+                maxWidth: at?.room,
+              },
             ]}
             onPress={() => {}}
           >
-            {options.map((o) => {
-              const on = o.value === value;
-              const ink = on ? chosen.ink : p.text;
-              return (
-                <Press
-                  key={o.value}
-                  accessibilityRole="menuitem"
-                  accessibilityState={{ selected: on }}
-                  android_ripple={{ color: p.hover }}
-                  onPress={() => {
-                    setAt(null);
-                    if (!on) onChange(o.value);
-                  }}
-                  style={[styles.option, on ? chosen.fill : null, corners.control]}
-                >
-                  <Text style={[styles.optionText, { color: ink }, on ? styles.chosenText : null]} numberOfLines={2}>
-                    {o.label}
-                  </Text>
-                  {o.hint ? <InfoBubble tip={o.hint} /> : null}
-                  {on ? <Glyph name="IconCheck" color={chosen.glyph} /> : null}
-                </Press>
-              );
-            })}
+            <ScrollView keyboardShouldPersistTaps="handled">
+              {options.map((o) => {
+                const on = o.value === value;
+                const ink = on ? chosen.ink : p.text;
+                return (
+                  <Press
+                    key={o.value}
+                    accessibilityRole="menuitem"
+                    accessibilityState={{ selected: on }}
+                    android_ripple={{ color: p.hover }}
+                    onPress={() => {
+                      setAt(null);
+                      if (!on) onChange(o.value);
+                    }}
+                    style={[styles.option, on ? chosen.fill : null, corners.control]}
+                  >
+                    <Text style={[styles.optionText, { color: ink }, on ? styles.chosenText : null]} numberOfLines={2}>
+                      {o.label}
+                    </Text>
+                    {o.hint ? <InfoBubble tip={o.hint} /> : null}
+                    {on ? <Glyph name="IconCheck" color={chosen.glyph} /> : null}
+                  </Press>
+                );
+              })}
+            </ScrollView>
           </Pressable>
         </Pressable>
       </Modal>

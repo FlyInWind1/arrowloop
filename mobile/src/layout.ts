@@ -96,15 +96,25 @@ export function menuRoom(window: number, offset: number, gutter: number): number
 }
 
 /**
- * Returns where a menu of `menu` points opens beside the button it belongs
- * to: under it, or above it when the screen has no room below, though never
- * up under the status bar.
+ * Returns where a menu of about `menu` points opens beside its button and how
+ * tall it may grow before it scrolls. It opens under the button when it ends
+ * above the navigation bar, which an edge to edge window draws over the app,
+ * and above the button otherwise, never up under the status bar. The cap is
+ * the room rather than the estimate, so a wrapped label grows the menu
+ * instead of scrolling it.
  */
-export function menuTop(button: { y: number; height: number }, menu: number, screen: number, topInset: number): number {
+export function menuPlace(
+  button: { y: number; height: number },
+  menu: number,
+  screen: number,
+  inset: { top: number; bottom: number },
+): { top: number; maxHeight: number } {
   // The theme's xs and sm steps, which this file cannot import.
-  const below = button.y + button.height + 4;
-  if (below + menu <= screen) return below;
-  return Math.max(topInset + 8, button.y - menu);
+  const gap = 4;
+  const floor = screen - inset.bottom - 8;
+  const below = button.y + button.height + gap;
+  const top = below + menu <= floor ? below : Math.max(inset.top + 8, button.y - gap - menu);
+  return { top, maxHeight: floor - top };
 }
 
 /**
