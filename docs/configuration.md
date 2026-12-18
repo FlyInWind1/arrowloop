@@ -305,9 +305,10 @@ well.
 In the interface each line of the list is one pattern and blank lines are
 dropped. A pattern is read exactly as it is written: a space is a space and
 needs no backslash, and a backslash is a character of the name. Paths use `/`
-on every system, Windows included. There are no comments: a line starting with
-`#` is a pattern like any other, which `#*#` needs to catch the files Emacs
-saves while you type.
+on every system, Windows included. A note can be written beside the patterns: a
+line that is blank, or that starts with `#` and a space, says nothing to the
+engine. A `#` followed by anything else is still a pattern character, because
+`#*#` needs to catch the files Emacs saves while you type.
 
 An exclude hides a path from the job entirely, on both sides and in the record,
 which is why adding one never deletes anything; see
