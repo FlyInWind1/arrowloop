@@ -48,12 +48,16 @@ export type SettingsStack = {
   Pairing: undefined;
 };
 
+/** A kind of storage the Targets screen offers to add. */
+export type AddGroup = "cloud" | "storage" | "protocol";
+
 /** The places behind More. The one picked last is the tab's first screen. */
 export type MoreStack = SettingsStack & {
   TrashAll: undefined;
   TargetList: undefined;
   Instances: undefined;
-  TargetPick: undefined;
+  /** The providers of one kind, or all of them. A server includes the targets built on another. */
+  TargetPick: { group?: AddGroup } | undefined;
   TargetEdit: { name?: string; provider?: string };
   VpnPick: undefined;
   /** A new VPN of `provider`, or the login of the one set up as `id`. */

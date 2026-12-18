@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { space, text } from "./theme";
-import { useTheme } from "./ui";
+import { OnWell, useTheme } from "./ui";
 
 /** GlimStone's tile and mark on a narrow row, 4.5rem and 2rem. */
 export const TILE = 72;
@@ -19,6 +19,7 @@ export function ConnectionRow({
   badges,
   children,
   actions,
+  minHeight,
 }: {
   name: string;
   /** The brand's colour behind the mark; the accent for the app's own. */
@@ -27,23 +28,27 @@ export function ConnectionRow({
   badges?: ReactNode;
   children?: ReactNode;
   actions?: ReactNode;
+  /** A floor for rows that stand in a list together, so they line up whatever each one says. */
+  minHeight?: number;
 }) {
   const { p, corners, accent } = useTheme();
   return (
-    <View style={[styles.row, { backgroundColor: p.surface2, ...corners.card }]}>
+    <View style={[styles.row, { backgroundColor: p.surface2, minHeight, ...corners.card }]}>
       <View style={[styles.tile, { backgroundColor: tile ?? accent }]}>{mark}</View>
-      <View style={styles.main}>
-        <View style={styles.head}>
-          <Text style={[styles.name, { color: p.text }]} numberOfLines={1}>
-            {name}
-          </Text>
-          {badges}
+      <OnWell.Provider value>
+        <View style={[styles.main, minHeight ? styles.centred : null]}>
+          <View style={styles.head}>
+            <Text style={[styles.name, { color: p.text }]} numberOfLines={1}>
+              {name}
+            </Text>
+            {badges}
+          </View>
+          <View style={styles.foot}>
+            {children ? <View style={styles.about}>{children}</View> : null}
+            {actions ? <View style={styles.actions}>{actions}</View> : null}
+          </View>
         </View>
-        <View style={styles.foot}>
-          {children ? <View style={styles.about}>{children}</View> : null}
-          {actions ? <View style={styles.actions}>{actions}</View> : null}
-        </View>
-      </View>
+      </OnWell.Provider>
     </View>
   );
 }
@@ -52,6 +57,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", overflow: "hidden" },
   tile: { width: TILE, alignItems: "center", justifyContent: "center" },
   main: { flex: 1, minWidth: 0, gap: space.xs, padding: space.md },
+  centred: { justifyContent: "center" },
   head: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.sm },
   // The name keeps its width and the badge moves under it, as GlimStone's
   // connection row does; only a name wider than the row is cut.

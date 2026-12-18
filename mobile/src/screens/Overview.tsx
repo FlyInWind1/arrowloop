@@ -6,7 +6,7 @@ import type { Mark } from "@glimstone/core/marks";
 import { entryLabel } from "../../../web/src/lib/entryLabel";
 import { Activity } from "../activity";
 import { api, failed, type Job, type Remote, type Run, type Tally } from "../api";
-import { clock } from "../clock";
+import { clock, dayAndTime } from "../clock";
 import { AccessNotice, mayRunAll, useFileAccess } from "../fileAccess";
 import { useT } from "../i18n";
 import { animateNext, useMotion } from "../motion";
@@ -216,24 +216,35 @@ function Summary({ jobs }: { jobs: Job[] }) {
   const findings = waiting.anomaliesOn === false ? [] : (waiting.findings ?? []);
   const held = findings.filter((f) => f.held).length;
   const conflicts = waiting.conflicts ?? 0;
-  const { headline, needs } = headOf({ jobs, conflicts, held, notes: findings.length - held });
-  const view = overviewSummary({ headline, failing: jobs.filter(failing).length, conflicts, findings: findings.length }, t, (place) =>
-    "tab" in place ? nav.getParent()?.navigate(place.tab) : nav.navigate(place.screen),
-  );
+  const { headline } = headOf({ jobs, conflicts, held, notes: findings.length - held });
   const { last, next } = lastAndNext(jobs);
+  const view = overviewSummary(
+    {
+      headline,
+      failing: jobs.filter(failing).length,
+      conflicts,
+      findings: findings.length,
+      jobs: jobs.length,
+      last: last ? dayAndTime(last, lang, t) : undefined,
+    },
+    t,
+    (place) => ("tab" in place ? nav.getParent()?.navigate(place.tab) : nav.navigate(place.screen)),
+  );
+  const calm = view.tiles.every((tile) => tile.tone === "ok" || tile.tone === "neutral");
   // Paused and resumed from the job list, which the tabs keep mounted beside this one.
   const engine = useEngineSettings(true);
   useReadAgain(engine.reload, false);
   const paused = !!engine.settings?.pauseAutomatic;
+  // A calm head shows the last run in a tile of its own, so the line keeps only what comes next.
   const line = [
-    last ? t("jobs.lastRun", { when: clock(last, lang) }) : "",
+    last && !calm ? t("jobs.lastRun", { when: clock(last, lang) }) : "",
     paused ? t("automatic.paused") : next ? t("jobs.fact.next", { when: clock(next, lang) }) : "",
   ]
     .filter(Boolean)
     .join(" · ");
   const said: Record<Headline, string> = {
     empty: t("overview.head.empty"),
-    needs: t("overview.head.needs", { count: needs }),
+    needs: t("overview.head.waiting"),
     running: t("overview.running"),
     notes: t("overview.head.notes"),
     allGood: t("overview.head.allGood"),
@@ -241,10 +252,16 @@ function Summary({ jobs }: { jobs: Job[] }) {
   // A run in progress takes the accent, the hue that marks activity.
   const solid = headline === "running" ? accent : { ok: p.okSolid, warn: p.warnSolid, fail: p.failSolid }[view.tone];
   const ink = headline === "running" ? accent : { ok: p.okInk, warn: p.warnInk, fail: p.failInk }[view.tone];
-  const ground = mixHex(p.background, solid, 0.12);
+  const ground = mixHex(p.surface, solid, 0.12);
+  const tones = {
+    fail: { solid: p.failSolid, ink: p.failInk },
+    warn: { solid: p.warnSolid, ink: p.warnInk },
+    info: { solid: p.infoSolid, ink: p.infoInk },
+    ok: { solid: p.okSolid, ink: p.okInk },
+    neutral: { solid: p.neutralSolid, ink: p.text },
+  };
   return (
-    // The needs card keeps a card's room above it, so the line needs no gap.
-    <View>
+    <Card style={styles.head}>
       <View style={styles.summaryLine} accessible accessibilityRole="header">
         <View style={[styles.summaryMark, { backgroundColor: ground }]}>
           <SvgXml xml={markXml(view.mark, ink, ground)} width={20} height={20} />
@@ -254,26 +271,41 @@ function Summary({ jobs }: { jobs: Job[] }) {
           {line ? <Caption>{line}</Caption> : null}
         </View>
       </View>
-      {view.needs.length > 0 ? (
-        <Card style={styles.needs}>
-          {view.needs.map((need) => {
-            const tone = need.tone === "fail" ? { solid: p.failSolid, ink: p.failInk } : { solid: p.warnSolid, ink: p.warnInk };
-            return (
-              // The whole row leads there; the button is its target for TalkBack.
-              <Press key={need.label} onPress={need.action.onClick} android_ripple={{ color: p.hover }} style={[styles.need, corners.control]}>
-                <View style={[styles.count, { backgroundColor: mixHex(p.surface, tone.solid, 0.16), ...corners.pill }]}>
-                  <Text style={[styles.countText, { color: tone.ink }]}>{new Intl.NumberFormat(lang).format(need.count)}</Text>
-                </View>
-                <Text style={[styles.needLabel, { color: p.text }]} numberOfLines={2}>
-                  {need.label}
+      {headline === "empty" ? null : (
+        <View style={styles.tiles}>
+          {view.tiles.map((tile) => {
+            const tone = tones[tile.tone];
+            const body = (
+              <>
+                <Text style={[styles.tileFigure, { color: tile.tone === "neutral" ? p.text : tone.ink }]}>
+                  {tile.figure ?? new Intl.NumberFormat(lang).format(tile.count ?? 0)}
                 </Text>
-                <Button label={need.action.label} labelKey="action.open" wide={false} snug onPress={need.action.onClick} />
+                <Text style={[styles.tileLabel, { color: p.text }]} numberOfLines={2}>
+                  {tile.label}
+                </Text>
+                <Text style={[styles.tileNote, { color: tile.onPress ? tone.ink : p.textSub }]}>{tile.note}</Text>
+              </>
+            );
+            const look = [styles.tile, { backgroundColor: mixHex(p.surface, tone.solid, 0.14), ...corners.control }];
+            return tile.onPress ? (
+              <Press
+                key={tile.label}
+                onPress={tile.onPress}
+                accessibilityRole="button"
+                android_ripple={{ color: p.hover }}
+                style={look}
+              >
+                {body}
               </Press>
+            ) : (
+              <View key={tile.label} style={look}>
+                {body}
+              </View>
             );
           })}
-        </Card>
-      ) : null}
-    </View>
+        </View>
+      )}
+    </Card>
   );
 }
 
@@ -488,11 +520,12 @@ const styles = StyleSheet.create({
   summaryMark: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
   summaryText: { flex: 1, minWidth: 0, gap: 2 },
   // A button is as tall as its row, so without a gap two of them meet.
-  needs: { padding: space.sm, gap: space.sm },
-  need: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: TOUCH, paddingStart: space.sm },
-  count: { minWidth: 28, height: 24, paddingHorizontal: space.sm, alignItems: "center", justifyContent: "center" },
-  countText: { fontSize: text.subline, fontWeight: "600", fontVariant: ["tabular-nums", "lining-nums"] },
-  needLabel: { flex: 1, minWidth: 0, fontSize: text.body },
+  head: { gap: space.lg },
+  tiles: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
+  tile: { flexGrow: 1, flexBasis: 136, gap: 2, paddingHorizontal: space.lg, paddingVertical: space.md, minHeight: TOUCH },
+  tileFigure: { fontSize: text.status, fontWeight: "700", fontVariant: ["tabular-nums", "lining-nums"] },
+  tileLabel: { fontSize: text.body, fontWeight: "600" },
+  tileNote: { marginTop: space.xs, fontSize: text.subline, fontWeight: "500" },
   group: { gap: space.sm },
   way: { flexDirection: "row", alignItems: "center", gap: space.sm },
   line: { flexDirection: "row", alignItems: "center", gap: space.sm, flexWrap: "wrap" },

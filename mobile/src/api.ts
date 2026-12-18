@@ -310,6 +310,14 @@ export interface Entry {
  * What one run did. `up` counts copies that landed on the right side and
  * `down` those on the left; moves are counted once, by their copy.
  */
+/** One day of the history's statistics, as far as the phone draws it. */
+export interface DayCount {
+  /** The local day, as YYYY-MM-DD. */
+  day: string;
+  runs: number;
+  failed: number;
+}
+
 export interface Tally {
   up: number;
   down: number;
@@ -728,6 +736,9 @@ export const api = {
 
   /** The run log, newest first. `going` lists the runs still going among them. */
   history: (limit = 50, going = false) => call<Run[]>(`/api/history?limit=${limit}${going ? "&going=1" : ""}`),
+  /** Runs and failures per day over the last `days` days, for one job or for all. */
+  historyStats: (job?: string, days = 30) =>
+    call<{ days: number; rows: DayCount[] }>(`/api/history/stats?days=${days}${job ? `&job=${name(job)}` : ""}`),
   jobHistory: (job: string, limit = 20, going = false) =>
     call<Run[]>(`/api/history?job=${name(job)}&limit=${limit}${going ? "&going=1" : ""}`),
   /** What one run did, path by path: the whole run, or with a limit its newest files and the lines about the run. */

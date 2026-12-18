@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
+import { StyleSheet, View } from "react-native";
 import { failureLine, type Failure } from "../../web/src/lib/failure";
 import { isLocalTarget } from "../../web/src/lib/localTarget";
 import { checkWord, relayOnlyWhy, type RelayOnly } from "../../web/src/lib/targetCheck";
 import { api, type Remote, type Usage } from "./api";
 import { useT } from "./i18n";
 import { askAgainOn } from "./targetList";
-import { Badge, Caption, Meter, Press, Tip } from "./ui";
+import { space } from "./theme";
+import { Badge, Caption, Meter, Press, Tip, useTheme } from "./ui";
 import { usageShown } from "./usage";
 
 // How full a target is, fetched and drawn for both the overview and the
@@ -17,16 +19,6 @@ import { usageShown } from "./usage";
  */
 export function isAccount(remote: Remote): boolean {
   return !isLocalTarget(remote);
-}
-
-/**
- * Returns who a target signs in as and where it points, read from its own
- * settings. Secrets are never shown, and neither is `access_key_id`: rclone
- * does not mark it secret, but it is half a credential.
- */
-export function account(remote: Remote): { who?: string; where?: string } {
-  const said = (key: string) => remote.settings.find((s) => s.key === key && !s.secret)?.value;
-  return { who: said("user"), where: said("url") ?? said("endpoint") ?? said("remote") };
 }
 
 /**
@@ -117,38 +109,55 @@ export function useReach(remotes: Remote[] | null): Record<string, Reach> {
  * relay. A badge with a reason opens it on a tap, since a badge has no room
  * for it.
  */
-export function ReachBadge({ reach }: { reach: Reach | undefined }) {
+export function ReachBadge({ reach, inRow }: { reach: Reach | undefined; inRow?: boolean }) {
   const { t, lang } = useT();
   const [open, setOpen] = useState(false);
   if (reach === undefined) return null;
-  if (reach.unchecked) return <Badge label={t(checkWord(reach))} />;
+  if (reach.unchecked) return <Badge label={t(checkWord(reach))} inRow={inRow} />;
   const relayOnly = relayOnlyWhy(reach);
-  if (reach.ok && !relayOnly) return <Badge label={t("targets.checkOk")} tone="ok" />;
+  if (reach.ok && !relayOnly) return <Badge label={t("targets.checkOk")} tone="ok" inRow={inRow} />;
   const label = t(checkWord(reach));
   const tone = relayOnly ? "warn" : "fail";
   const reason = relayOnly ? t(relayOnly) : reach.reason ? failureLine(reach.reason, reach.failure, t, lang) : "";
-  if (!reason) return <Badge label={label} tone={tone} />;
+  if (!reason) return <Badge label={label} tone={tone} inRow={inRow} />;
   return (
     <>
       <Press onPress={() => setOpen(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`${label}: ${reason}`}>
-        <Badge label={label} tone={tone} />
+        <Badge label={label} tone={tone} inRow={inRow} />
       </Press>
       <Tip open={open} text={reason} onClose={() => setOpen(false)} />
     </>
   );
 }
 
-/** The usage bar and its caption, or nothing when the target gave no figure. */
+/**
+ * The usage bar with what is used under its start and what is free under its
+ * end, or nothing when the target gave no figure.
+ */
 export function Room({ room, hue }: { room: Room; hue?: string }) {
   const { t } = useT();
+  const { p } = useTheme();
   // An unreachable target already shows a badge on its card.
   if (!room || unreachable(room) || room === "gone") return null;
   const shown = usageShown(room, t);
   if (!shown) return null;
+  const fill = { fine: hue, filling: p.warnSolid, full: p.failSolid };
   return (
-    <>
-      {shown.meter ? <Meter done={shown.meter.done} total={shown.meter.total} hue={hue} slosh /> : null}
-      <Caption>{shown.line}</Caption>
-    </>
+    <View style={styles.room}>
+      {shown.meter ? <Meter done={shown.meter.done} total={shown.meter.total} hue={fill[shown.meter.fullness]} slosh /> : null}
+      {shown.split ? (
+        <View style={styles.split}>
+          <Caption>{shown.split.used}</Caption>
+          <Caption>{shown.split.free}</Caption>
+        </View>
+      ) : (
+        <Caption>{shown.line}</Caption>
+      )}
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  room: { gap: space.xs },
+  split: { flexDirection: "row", justifyContent: "space-between", flexWrap: "wrap", columnGap: space.md },
+});

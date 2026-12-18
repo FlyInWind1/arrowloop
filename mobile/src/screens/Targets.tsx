@@ -1,20 +1,31 @@
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useCallback, useEffect, useState } from "react";
-import { Alert, StyleSheet, View } from "react-native";
+import { Alert, StyleSheet, Text, View } from "react-native";
 import { SettingsBack } from "../settingsNav";
-import { api, EngineError, type Remote, type Usage } from "../api";
-import { useT } from "../i18n";
-import type { Nav, MoreStack } from "../nav";
+import { api, EngineError, type Remote } from "../api";
+import { ConnectionRow, MARK } from "../connectionRow";
+import { brandTile, Glyph, ProviderMark } from "../glyphs";
+import { useT, type TranslationKey } from "../i18n";
+import type { AddGroup, Nav, MoreStack } from "../nav";
 import { SharesSection } from "../sharedFolders";
-import { account, ReachBadge, Room, useReach, type Reach, useRoom, type Room as Space } from "../space";
-import { targetRows, type TargetRow } from "../targetList";
-import { space } from "../theme";
-import { Body, Button, Caption, Card, CardHead, Empty, Fab, Floating, Page, useHue, useTheme } from "../ui";
-import { CardMenu } from "../CardMenu";
+import { ReachBadge, Room, useReach, type Reach, useRoom, type Room as Space } from "../space";
+import { targetPlace, targetRows, type TargetRow } from "../targetList";
+import { softOn, space, text } from "../theme";
+import { Body, Button, Caption, Empty, Page, Press, Section, useTheme } from "../ui";
+
+/** Rows in a list share one height, so the bars and badges line up. */
+const ROW_HEIGHT = 112;
+
+const ADD: { group: AddGroup; glyph: string; title: TranslationKey; sub: TranslationKey }[] = [
+  { group: "cloud", glyph: "IconTabStorage", title: "targets.cloud", sub: "targets.cloudSub" },
+  { group: "storage", glyph: "IconBuckets", title: "targets.storage", sub: "targets.storageSub" },
+  { group: "protocol", glyph: "IconServer", title: "targets.connections", sub: "targets.serverSub" },
+];
 
 /**
- * The configured targets, each with whether it answers and how full it is
- * where the service says.
+ * What can be connected, as a tile per kind, and the configured targets, each
+ * with whether it answers, where it leads and how full it is where the
+ * service says.
  */
 export function Targets() {
   const nav = useNavigation<Nav<MoreStack>>();
@@ -48,64 +59,92 @@ export function Targets() {
     }, [load]),
   );
 
-  // Each card fills in its size as its own answer lands, so the slowest
+  // Each row fills in its size as its own answer lands, so the slowest
   // service does not hold up the list.
   const elsewhere = rows ? rows.filter((r) => r.elsewhere).map((r) => r.remote) : null;
   const room = useRoom(elsewhere);
   const reach = useReach(elsewhere);
 
   return (
-    <Floating>
-      <Page fab spread>
+    <Page spread>
       <SettingsBack />
-      {!rows ? <Empty title={t("history.working")} detail={error || undefined} /> : null}
-      {rows?.length === 0 ? <Empty art="cloud" title={t("phone.targetsNone")} /> : null}
-      {(rows ?? []).map(({ remote }, index) => (
-        <TargetCard
-          key={remote.name}
-          remote={remote}
-          room={room[remote.name]}
-          reach={reach[remote.name]}
-          index={index}
-          onEdit={() => nav.navigate("TargetEdit", { name: remote.name })}
-          onGone={load}
-        />
-      ))}
+      <Section title={t("targets.addStorage")} hue={0}>
+        <View style={styles.list}>
+          {ADD.map((kind) => (
+            <AddTile
+              key={kind.group}
+              glyph={kind.glyph}
+              title={t(kind.title)}
+              sub={t(kind.sub)}
+              onPress={() => nav.navigate("TargetPick", { group: kind.group })}
+            />
+          ))}
+        </View>
+      </Section>
 
-      {error ? <Caption>{error}</Caption> : null}
-      {pairable ? <SharesSection hue={rows?.length ?? 0} /> : null}
-      </Page>
-      <Fab
-        label={t("targets.addStorage")}
-        labelKey="targets.addStorage"
-        onPress={() => nav.navigate("TargetPick")}
-      />
-    </Floating>
+      {!rows ? <Empty title={t("history.working")} detail={error || undefined} /> : null}
+      {rows?.length ? (
+        <Section title={t("targets.yours")} hue={1}>
+          <View style={styles.list}>
+            {rows.map(({ remote }) => (
+              <TargetLine
+                key={remote.name}
+                remote={remote}
+                room={room[remote.name]}
+                reach={reach[remote.name]}
+                onEdit={() => nav.navigate("TargetEdit", { name: remote.name })}
+                onGone={load}
+              />
+            ))}
+          </View>
+        </Section>
+      ) : null}
+
+      {error && rows ? <Caption>{error}</Caption> : null}
+      {pairable ? <SharesSection hue={2} /> : null}
+    </Page>
   );
 }
 
-function TargetCard({
+function AddTile({ glyph, title, sub, onPress }: { glyph: string; title: string; sub: string; onPress: () => void }) {
+  const { p, corners, accent, accentInk } = useTheme();
+  return (
+    <Press
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${title}. ${sub}`}
+      android_ripple={{ color: p.hover }}
+      style={[styles.tile, { backgroundColor: p.surface2, ...corners.card }]}
+    >
+      <View style={[styles.tileMark, { backgroundColor: softOn(accent, 0.16), ...corners.pill }]}>
+        <Glyph name={glyph} color={accentInk} size={24} />
+      </View>
+      <View style={styles.tileText}>
+        <Text style={[styles.tileTitle, { color: p.text }]}>{title}</Text>
+        <Text style={[styles.tileSub, { color: p.textMuted }]}>{sub}</Text>
+      </View>
+    </Press>
+  );
+}
+
+function TargetLine({
   remote,
   room,
   reach,
-  index,
   onEdit,
   onGone,
 }: {
   remote: Remote;
   room: Space;
   reach: Reach | undefined;
-  index: number;
   onEdit: () => void;
   onGone: () => void;
 }) {
   const { t } = useT();
-  const hue = useHue(index);
+  const { p, scheme, accent, accentContrast } = useTheme();
 
   /** A failed delete. */
   const [detail, setDetail] = useState("");
-
-  const { who, where } = account(remote);
 
   const remove = () => {
     Alert.alert(t("confirm.deleteRemote"), t("confirm.deleteRemoteStakes", { name: remote.label || remote.name }), [
@@ -129,42 +168,50 @@ function TargetCard({
     ]);
   };
 
+  // The engine identifies the product and its mark from the saved settings;
+  // a protocol wears the app's own glyph on the accent.
+  const tile = brandTile(remote.mark) ?? { color: accent, ink: accentContrast };
+  const place = targetPlace(remote);
+
   return (
-    <Card hue={hue}>
-      <CardHead mark={remote.mark} title={remote.label || remote.name}>
-        {/* The connection belongs in the head, since it is about the target
-            and not its size. */}
-        <ReachBadge reach={reach} />
-        <View style={styles.menuSlot}>
-          <CardMenu
-            items={[
-              { label: t("action.edit"), glyph: "IconPencil", onPress: onEdit },
-              { label: t("action.delete"), glyph: "IconTrash", onPress: remove },
-            ]}
-          />
-        </View>
-      </CardHead>
-
-      {/* Which account and where it points; see account() in space.tsx. */}
-      {who ? <Caption>{who}</Caption> : null}
-      {where ? <Caption>{where}</Caption> : null}
-
-      <Room room={room} hue={hue} />
-      {/* The protocol only for a target no provider mark describes. */}
-      {remote.mark ? null : <Caption>{remote.type}</Caption>}
-
+    <ConnectionRow
+      name={remote.label || remote.name}
+      tile={tile.color}
+      minHeight={ROW_HEIGHT}
+      mark={
+        remote.mark ? (
+          <ProviderMark name={remote.mark} size={MARK} color={tile.ink} scheme={scheme} lit={{ ink: tile.ink, cut: tile.color }} />
+        ) : (
+          <Glyph name="IconTabStorage" color={tile.ink} size={MARK} />
+        )
+      }
+      badges={<ReachBadge reach={reach} inRow />}
+      actions={
+        <>
+          <Button label={t("action.edit")} labelKey="action.edit" glyph="IconPencil" glyphOnly inWell wide={false} onPress={onEdit} />
+          <Button label={t("action.delete")} labelKey="action.delete" glyph="IconTrash" glyphOnly inWell wide={false} onPress={remove} />
+        </>
+      }
+    >
+      {place ? (
+        <Text style={[styles.place, { color: p.textSub }]} numberOfLines={1}>
+          {place}
+        </Text>
+      ) : remote.mark ? null : (
+        <Caption>{remote.type}</Caption>
+      )}
+      <Room room={room} />
       {detail ? <Body>{detail}</Body> : null}
-    </Card>
+    </ConnectionRow>
   );
 }
 
 const styles = StyleSheet.create({
-  head: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: space.sm,
-  },
-  menuSlot: { marginStart: "auto" },
-  actions: { flexDirection: "row", gap: space.sm, flexWrap: "wrap" },
+  list: { gap: space.sm },
+  tile: { flexDirection: "row", alignItems: "center", gap: space.md, padding: space.md, minHeight: 72 },
+  tileMark: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  tileText: { flex: 1, minWidth: 0, gap: 2 },
+  tileTitle: { fontSize: text.body, fontWeight: "600" },
+  tileSub: { fontSize: text.meta },
+  place: { fontSize: text.subline },
 });

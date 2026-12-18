@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks every translation key the app asks for against the English table.
+"""Checks every translation key the app asks for against the English tables.
 
 It reports keys that do not exist (a key assembled at runtime or renamed on the
 web side gets past the compiler) and sentences with a placeholder that are asked
@@ -15,6 +15,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 MOBILE = HERE.parent
 TABLE = MOBILE.parent / "web" / "src" / "lib" / "i18n.data.ts"
+# The sentences only the phone draws.
+PHONE_TABLE = MOBILE / "src" / "phoneText.ts"
 
 # `t("key")` or `t("key", { a: 1 })`, plus the `t(cond ? "a" : "b")` shape the
 # screens use for a side. The trailing group tells the two apart.
@@ -23,9 +25,9 @@ KEY = re.compile(r"""["']([a-z][a-zA-Z0-9_]*(?:\.[a-zA-Z0-9_]+)+)["']""")
 PLACEHOLDER = re.compile(r"\{([a-zA-Z0-9_]+)\}")
 
 
-def english() -> dict[str, str]:
-    """The English table, values joined even where they wrap over lines."""
-    text = TABLE.read_text(encoding="utf-8")
+def english(table: Path) -> dict[str, str]:
+    """An English table, values joined even where they wrap over lines."""
+    text = table.read_text(encoding="utf-8")
     start = text.index("export const en = {")
     # The table ends at the first line that is a closing brace on its own.
     end = text.index("\n}", start)
@@ -44,10 +46,11 @@ def english() -> dict[str, str]:
 
 
 def main() -> int:
-    table = english()
+    table = english(TABLE)
     if len(table) < 100:
         print(f"check_keys: read only {len(table)} keys from {TABLE}, the parser is wrong")
         return 2
+    table.update(english(PHONE_TABLE))
 
     problems: list[str] = []
     for path in sorted(MOBILE.joinpath("src").rglob("*.ts*")):

@@ -48,6 +48,7 @@ import { useAppearance, useEngineSettings } from "../settings";
 import { sidePair } from "../sides";
 import { SideRow, sideMark } from "../sideRow";
 import { space, text, TOUCH } from "../theme";
+import { RunStrip } from "../runStrip";
 import { TitleBar } from "../titleBar";
 import { useEngineEvents } from "../useEngine";
 import { newestRead } from "../newest";
@@ -941,7 +942,8 @@ function JobCard({
   return (
     <Card onPress={onOpen} hue={hue} {...moving}>
       <CardHead mark={mark} title={job.name}>
-        <View style={styles.menuSlot}>
+        <View style={[styles.menuSlot, styles.headEnd]}>
+          <RunStrip job={job} held={held} />
           <CardMenu items={menu} />
         </View>
       </CardHead>
@@ -1064,11 +1066,13 @@ function JobRow({
           <View style={styles.compactText}>{name}</View>
           <View style={styles.compactStatus}>{statusLine}</View>
           <View style={styles.compactLast}>{lastRun}</View>
+          <RunStrip job={job} held={held} />
         </View>
       ) : (
         <View style={styles.compactText}>
           {name}
           <View style={styles.compactLine}>
+            <RunStrip job={job} held={held} />
             {statusLine}
             {lastRun}
           </View>
@@ -1366,6 +1370,7 @@ const styles = StyleSheet.create({
   clear: { flexDirection: "row", justifyContent: "flex-end", paddingBottom: space.md },
   tools: { gap: space.sm },
   menuSlot: { marginStart: "auto" },
+  headEnd: { flexDirection: "row", alignItems: "center", gap: space.md },
   // A compact row keeps the list's own gap rather than a card's room.
   compactList: { gap: space.sm },
   compact: { flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: space.sm },

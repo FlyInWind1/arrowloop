@@ -1,17 +1,20 @@
 import { useCallback, useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import { backupCredentialsRow } from "@glimstone/core/autoBackupCard";
+import { componentText } from "@glimstone/core/componentTexts";
 
 import { passwordButton } from "../../web/src/lib/backupKey";
 import { errorText } from "../../web/src/lib/errorText";
 import { api, type AutoBackups } from "./api";
-import { dated } from "./clock";
+import { backupSlots, nextBackup } from "./backupPlan";
+import { dayClock } from "./clock";
 import { Field, NumberField, TimeField } from "./fields";
 import { FolderPicker } from "./FolderPicker";
 import { Glyph } from "./glyphs";
 import { useT } from "./i18n";
 import { useEngineSettings } from "./settings";
-import { space } from "./theme";
-import { Body, Button, Pair, Section, Toggle } from "./ui";
+import { mixHex, softOn, space, text } from "./theme";
+import { Body, Button, Caption, OnWell, Pair, Section, Toggle, useTheme } from "./ui";
 
 /** The engine's autoBackup setting. An undefined field keeps the engine's own value. */
 interface AutoBackup {
@@ -28,6 +31,7 @@ interface AutoBackup {
 /** The copies of the setup the engine keeps on its own, as on the web's General tile. */
 export function AutoBackupSection({ hue }: { hue: number }) {
   const { t, lang } = useT();
+  const { p, corners, accent, accentInk } = useTheme();
   const { settings, update, error } = useEngineSettings(true);
   const [state, setState] = useState<AutoBackups | null>(null);
   // The folder is saved when the field is left, since the engine checks it
@@ -65,9 +69,39 @@ export function AutoBackupSection({ hue }: { hue: number }) {
 
   if (!settings) return null;
 
+  const shared = componentText(lang);
+  const words = shared.autoBackupCard;
+  const keep = auto.keep ?? 7;
+  const kept = Math.min(state?.files.length ?? 0, keep);
+  const next = nextBackup(latest ? new Date(latest.made) : null, auto.everyDays ?? 1, auto.at ?? "03:00", new Date());
+  const locked = !!state?.locked;
+  const carry = backupCredentialsRow(auto.credentials ?? true, { locked, passwordCall: true, sealed: false }, {
+    ...words,
+    passwordField: shared.passwordField,
+    timePicker: shared.timePicker,
+    confirmButton: shared.confirmButton,
+  });
+
   return (
     <Section title={t("autoBackup.title")} hint={t("autoBackup.hint")} hue={hue}>
-      <Toggle label={t("autoBackup.on")} value={on} onChange={(next) => set({ off: !next })} />
+      <View style={[styles.band, { backgroundColor: p.surface2, ...corners.control }]}>
+        <OnWell.Provider value>
+          <Toggle label={t("autoBackup.on")} value={on} onChange={(next) => set({ off: !next })} />
+          <View style={styles.status}>
+            <View style={styles.when}>
+              <Pair label={t("autoBackup.latest")} value={latest ? dayClock(latest.made, lang, t) : t("autoBackup.none")} />
+              {on ? <Pair label={t("autoBackup.nextAt")} value={dayClock(next.toISOString(), lang, t)} /> : null}
+            </View>
+            <View style={styles.kept}>
+              <Slots stored={kept} keep={keep} on={on} />
+              <Caption>{t("autoBackup.kept", { count: kept, keep })}</Caption>
+            </View>
+          </View>
+        </OnWell.Provider>
+      </View>
+      {state?.last?.error ? <Body>{t("autoBackup.failed", { error: state.last.error })}</Body> : null}
+      {state?.last?.targetsLeftOut ? <Body>{t("autoBackup.noTargets", { error: state.last.targetsLeftOut })}</Body> : null}
+
       {on && (
         <>
           <NumberField
@@ -85,7 +119,7 @@ export function AutoBackupSection({ hue }: { hue: number }) {
           <NumberField
             label={t("autoBackup.keep")}
             hint={t("autoBackup.keepHint")}
-            value={String(auto.keep ?? 7)}
+            value={String(keep)}
             onChange={(v) => set({ keep: Number(v) || undefined })}
           />
           <Field
@@ -118,24 +152,41 @@ export function AutoBackupSection({ hue }: { hue: number }) {
             }}
             onClose={() => setPicking(false)}
           />
+        </>
+      )}
+
+      <View style={[styles.band, { backgroundColor: mixHex(p.surface, accent, 0.12), ...corners.control }]}>
+        <OnWell.Provider value>
+          <View style={styles.lockHead}>
+            <Glyph name={locked ? "IconLock" : "IconUnlock"} color={accentInk} size={22} />
+            <Text style={[styles.lockTitle, { color: p.text }]}>{locked ? t("autoBackup.passwordKept") : t("autoBackup.open")}</Text>
+          </View>
+          <Toggle
+            label={words.credentials}
+            hint={words.credentialsHint}
+            value={carry.checked}
+            refused={carry.refused}
+            disabled={!!carry.refused}
+            onChange={(credentials) => set({ credentials })}
+          />
           <Field
             label={t("autoBackup.password")}
             hint={t("autoBackup.passwordHint")}
             secret
             value={password}
             onChange={setPassword}
-            placeholder={state?.locked ? t("autoBackup.passwordKept") : undefined}
+            placeholder={locked ? t("autoBackup.passwordKept") : undefined}
             error={lockError || undefined}
           />
           <View style={styles.buttons}>
             <Button
-              label={t(passwordButton(!!state?.locked))}
-              labelKey={passwordButton(!!state?.locked)}
+              label={t(passwordButton(locked))}
+              labelKey={passwordButton(locked)}
               busy={locking}
               disabled={!password || locking}
               onPress={() => lock(password)}
             />
-            {state?.locked ? (
+            {locked ? (
               <Button
                 label={t("autoBackup.passwordRemove")}
                 labelKey="autoBackup.passwordRemove"
@@ -144,21 +195,47 @@ export function AutoBackupSection({ hue }: { hue: number }) {
               />
             ) : null}
           </View>
-        </>
-      )}
-      <Pair
-        label={t("autoBackup.latest")}
-        value={latest ? dated(latest.made, lang) : t("autoBackup.none")}
-      />
-      {state?.last?.error ? <Body>{t("autoBackup.failed", { error: state.last.error })}</Body> : null}
-      {state?.last?.targetsLeftOut ? (
-        <Body>{t("autoBackup.noTargets", { error: state.last.targetsLeftOut })}</Body>
-      ) : null}
+        </OnWell.Provider>
+      </View>
       {error ? <Body>{error}</Body> : null}
     </Section>
   );
 }
 
+/**
+ * One slot per copy kept: the stored ones in the accent, the next one framed
+ * while backups run, and the rest faint.
+ */
+function Slots({ stored, keep, on }: { stored: number; keep: number; on: boolean }) {
+  const { p, accent } = useTheme();
+  const { slots, filled } = backupSlots(stored, keep);
+  return (
+    <View style={styles.slots} importantForAccessibility="no-hide-descendants">
+      {Array.from({ length: slots }, (_, index) => (
+        <View
+          key={index}
+          style={[
+            styles.slot,
+            index < filled
+              ? { backgroundColor: accent }
+              : index === filled && on
+                ? { borderWidth: 2, borderStyle: "dashed", borderColor: accent }
+                : { backgroundColor: softOn(p.text, 0.14) },
+          ]}
+        />
+      ))}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  band: { gap: space.md, padding: space.lg },
+  status: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: space.md },
+  when: { flexGrow: 1, gap: space.xs },
+  kept: { alignItems: "flex-end", gap: space.xs },
+  slots: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: 4, maxWidth: 220 },
+  slot: { width: 8, height: 20, borderRadius: 3 },
+  lockHead: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  lockTitle: { fontSize: text.section, fontWeight: "600" },
   buttons: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
 });

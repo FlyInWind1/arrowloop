@@ -20,6 +20,7 @@ export function Field({
   onBlur,
   error,
   short,
+  unit,
   hidePlaceholderOnFocus,
   maxLength,
 }: {
@@ -39,6 +40,8 @@ export function Field({
   error?: string;
   /** A box for a few characters, which fits beside its name on a phone. */
   short?: boolean;
+  /** What the number counts, such as days, written inside the box after it. */
+  unit?: string;
   maxLength?: number;
 }) {
   const { p, corners } = useTheme();
@@ -51,7 +54,13 @@ export function Field({
           <Text style={[short ? styles.besideName : styles.label, { color: p.text, flexShrink: 1 }]}>{label}</Text>
           {hint ? <InfoBubble tip={hint} /> : null}
         </View>
-        <View style={[styles.row, short ? styles.shortBox : null]}>
+        <View
+          style={[
+            styles.row,
+            short ? (unit ? styles.unitBox : styles.shortBox) : null,
+            unit ? [styles.withUnit, { backgroundColor: p.field, ...corners.control }] : null,
+          ]}
+        >
           <TextInput
             value={value}
             onChangeText={onChange}
@@ -77,13 +86,13 @@ export function Field({
               styles.input,
               {
                 color: p.text,
-                backgroundColor: p.field,
-                ...corners.control,
                 minHeight: multiline ? TOUCH * 2 : TOUCH,
                 textAlignVertical: multiline ? "top" : "center",
               },
+              unit ? styles.beforeUnit : { backgroundColor: p.field, ...corners.control },
             ]}
           />
+          {unit ? <Text style={[styles.unit, { color: p.textSub }]}>{unit}</Text> : null}
           {secret ? (
             <Press
               onPress={() => setHidden((h) => !h)}
@@ -213,11 +222,13 @@ export function Refusal({ text }: { text: string }) {
 export function NumberField({
   label,
   hint,
+  unit,
   value,
   onChange,
 }: {
   label: string;
   hint?: string;
+  unit?: string;
   value: string;
   onChange: (next: string) => void;
 }) {
@@ -228,6 +239,7 @@ export function NumberField({
       hint={hint}
       keyboard="numeric"
       short
+      unit={unit}
       value={typed ?? value}
       onChange={(next) => {
         setTyped(next);
@@ -344,6 +356,11 @@ const styles = StyleSheet.create({
   },
   besideLabel: { flexGrow: 1, flexShrink: 1, flexBasis: 180 },
   shortBox: { width: 104 },
+  // Wide enough for a unit such as "Minuten" after three digits.
+  unitBox: { minWidth: 136 },
+  withUnit: { alignItems: "center", gap: 0, paddingEnd: space.md },
+  beforeUnit: { paddingEnd: space.xs, textAlign: "right" },
+  unit: { fontSize: text.body },
   timeText: { fontSize: text.body },
 });
 

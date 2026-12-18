@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import { Alert, StyleSheet, View } from "react-native";
+import { Alert, StyleSheet, Text, View } from "react-native";
 import { api, EngineError, type Job, type Keep, type OpenConflict, type Remote } from "../api";
 import { useT, type T, type TranslationKey } from "../i18n";
 import { fullClock } from "../clock";
 import { remoteOf, sidePair } from "../sides";
 import { SideRow, sideMark } from "../sideRow";
 import { bytes } from "../usage";
-import { space } from "../theme";
+import { mixHex, softOn, space, text } from "../theme";
 import { useReadAgain } from "../useEngine";
 import { CONFLICT_KINDS, conflictKey, conflictKind, decisionsByJob, newerSide, type ConflictKind } from "../../../web/src/lib/conflicts";
 import { failureLine, type Failure } from "../../../web/src/lib/failure";
@@ -14,9 +14,11 @@ import { jobNamesInOrder } from "../../../web/src/lib/jobOrder";
 import { JobChips } from "../jobChips";
 import { ListHead } from "../listHead";
 import { Tiles } from "../tiles";
-import { Badge, Body, Button, Caption, Card, Empty, Mono, Page, Pair, Sheet, SubCard } from "../ui";
+import { Badge, Body, Button, Caption, Card, Empty, Mono, OnWell, Page, Pair, Sheet, useTheme } from "../ui";
 import { useWaiting } from "../waiting";
 import { useFrame } from "../frame";
+
+const nameOf = (path: string) => path.split("/").pop() ?? path;
 
 /** The answers for all conflicts shown, in the order of the sides they keep. */
 const CHOICES: Keep[] = ["left", "both", "right"];
@@ -54,6 +56,10 @@ function keepLabel(keep: Keep, job: Job | undefined, t: T): string {
 export function Conflicts() {
   const { t, lang } = useT();
   const { wide } = useFrame();
+  const { p, corners, accent } = useTheme();
+  // What sets the two sides apart is washed in the accent, so it shows without reading both.
+  const marked = (value: string, differs: boolean) =>
+    differs ? <Text style={[styles.differs, { backgroundColor: softOn(accent, 0.24) }]}>{value}</Text> : value;
   const [list, setList] = useState<OpenConflict[] | null>(null);
   const [jobs, setJobs] = useState<Job[]>([]);
   const [remotes, setRemotes] = useState<Remote[]>([]);
@@ -150,12 +156,25 @@ export function Conflicts() {
               {(["left", "right"] as const).map((side) => {
                 const place = side === "left" ? leftPlace : rightPlace;
                 return (
-                  <View key={side} style={wide ? styles.sideAcross : null}>
-                    <SubCard title={place} end={newer === side ? <Badge label={t("conflict.newer")} tone="ok" /> : undefined}>
+                  <View
+                    key={side}
+                    style={[
+                      styles.side,
+                      wide ? styles.sideAcross : null,
+                      { backgroundColor: newer === side ? mixHex(p.surface, accent, 0.14) : p.surface2, ...corners.control },
+                    ]}
+                  >
+                    <OnWell.Provider value>
+                      <View style={styles.sideHead}>
+                        <Text style={[styles.place, { color: p.text }]} numberOfLines={1}>
+                          {place}
+                        </Text>
+                        {newer === side ? <Badge label={t("conflict.newer")} tone="accent" /> : null}
+                      </View>
                       {job ? <SideRow path={job[side]} mark={sideMark(job[side], remotes)} /> : null}
-                      <Pair label={t("conflict.size")} value={bytes(c[side].size)} />
-                      <Pair label={t("conflict.changed")} value={fullClock(c[side].mod, lang)} />
-                      <Pair label={t("conflict.namedNow")} value={c[side].path.split("/").pop() ?? c[side].path} />
+                      <Pair label={t("conflict.size")} value={marked(bytes(c[side].size), c.left.size !== c.right.size)} />
+                      <Pair label={t("conflict.changed")} value={marked(fullClock(c[side].mod, lang), c.left.mod !== c.right.mod)} />
+                      <Pair label={t("conflict.namedNow")} value={marked(nameOf(c[side].path), nameOf(c.left.path) !== nameOf(c.right.path))} />
                       <Button
                         label={t("conflict.keepSide", { side: place })}
                         glyph={GLYPH[side]}
@@ -163,14 +182,14 @@ export function Conflicts() {
                         disabled={busy}
                         onPress={() => void decide([c], side)}
                       />
-                    </SubCard>
+                    </OnWell.Provider>
                   </View>
                 );
               })}
             </View>
-            <View style={wide ? styles.bothAcross : styles.both}>
+            <View style={styles.both}>
+              <Button label={t("conflict.answerBoth")} glyph={GLYPH.both} wide={false} disabled={busy} onPress={() => void decide([c], "both")} />
               <Caption>{t("conflict.otherToTrash")}</Caption>
-              <Button label={t("conflict.answerBoth")} glyph={GLYPH.both} disabled={busy} onPress={() => void decide([c], "both")} />
             </View>
           </Card>
         );
@@ -226,15 +245,27 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
   },
-  both: {
+  side: {
+    gap: space.sm,
+    padding: space.md,
+  },
+  sideHead: {
+    flexDirection: "row",
+    alignItems: "center",
     gap: space.sm,
   },
-  bothAcross: {
-    flexDirection: "row",
-    flexWrap: "wrap",
+  place: {
+    flex: 1,
+    minWidth: 0,
+    fontSize: text.body,
+    fontWeight: "600",
+  },
+  differs: {
+    fontWeight: "600",
+  },
+  both: {
     alignItems: "center",
-    justifyContent: "space-between",
-    gap: space.sm,
+    gap: space.xs,
   },
   choices: {
     gap: space.sm,
