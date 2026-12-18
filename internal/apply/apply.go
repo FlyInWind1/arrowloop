@@ -619,10 +619,11 @@ feed:
 }
 
 // settleAgreed records the pairs both sides already hold alike, up to workers
-// at a time, since each is a lookup on both sides and one after the other a
-// first run over two remote sides waits hours on round trips. A pair is counted
-// outside the retry after a lost connection, so the count stays within the
-// total.
+// at a time, since the fallback re-read is a lookup on both sides and one
+// after the other a first run over two remote sides waits hours on round
+// trips. Most pairs record straight from the listing's facts; a pair is
+// counted outside the retry after a lost connection, so the count stays
+// within the total.
 func (t *tally) settleAgreed(ctx context.Context, ends Ends, rec recorder, acts []plan.Action, workers int) error {
 	if len(acts) == 0 {
 		return nil
@@ -635,6 +636,7 @@ func (t *tally) settleAgreed(ctx context.Context, ends Ends, rec recorder, acts 
 		cancel()
 	}
 
+	fresh := rec.freshen(ctx, acts)
 	ch := make(chan plan.Action)
 	var wg sync.WaitGroup
 	for range min(max(workers, 1), len(acts)) {
@@ -651,10 +653,9 @@ func (t *tally) settleAgreed(ctx context.Context, ends Ends, rec recorder, acts 
 				if ctx.Err() != nil {
 					return
 				}
-				left, right := act.Names()
 				t.passed(spelled(act))
 				err := t.steady(ctx, ends, []plan.Side{plan.Left, plan.Right}, func(ctx context.Context) error {
-					return rec.settleSeen(ctx, act.Path, left, right, [2]*scan.Entry{act.LeftNow, act.RightNow})
+					return rec.settleScanned(ctx, act, fresh)
 				})
 				if err == nil || ctx.Err() != nil {
 					continue
@@ -1524,6 +1525,133 @@ func (r recorder) settleSeen(ctx context.Context, key, leftPath, rightPath strin
 		}
 	}
 	return err
+}
+
+// freshSide is one side's facts from a second listing of the folders that
+// hold pairs waiting to be recorded. broke maps a folder to its listing
+// failure, so a folder the backend refused falls back to the per-file re-read
+// instead of reading the refusal as an empty folder.
+type freshSide struct {
+	facts map[string]map[string]plan.Facts
+	broke map[string]error
+}
+
+// freshEligible reports whether a pair the scan saw on both sides can be
+// recorded against the fresh listing alone. A job that insists on checksums
+// does not take any listing's word, so its pairs go back to the re-read.
+func (r recorder) freshEligible(act plan.Action) bool {
+	return act.LeftNow != nil && act.RightNow != nil && !r.verify.RequireChecksum
+}
+
+// freshen lists, per folder, the folders holding pairs the scan saw on both
+// sides, so recording can check freshness with one listing per folder instead
+// of a lookup per file on both sides. Facts carry size and modification time
+// alone: hashes would read every file again, and the scan just compared this
+// pair's content, so only what the listing itself holds can have changed.
+func (r recorder) freshen(ctx context.Context, acts []plan.Action) [2]*freshSide {
+	dirs := [2]map[string]bool{{}, {}}
+	for _, act := range acts {
+		if !r.freshEligible(act) {
+			continue
+		}
+		left, right := act.Names()
+		dirs[plan.Left][path.Dir(left)] = true
+		dirs[plan.Right][path.Dir(right)] = true
+	}
+	out := [2]*freshSide{
+		{facts: map[string]map[string]plan.Facts{}, broke: map[string]error{}},
+		{facts: map[string]map[string]plan.Facts{}, broke: map[string]error{}},
+	}
+	for _, side := range []plan.Side{plan.Left, plan.Right} {
+		f := r.ends.side(side)
+		for dir := range dirs[side] {
+			entries, err := f.List(ctx, dir)
+			if err != nil {
+				out[side].broke[dir] = err
+				continue
+			}
+			files := map[string]plan.Facts{}
+			for _, entry := range entries {
+				obj, ok := entry.(fs.Object)
+				if !ok {
+					continue
+				}
+				files[path.Clean(obj.Remote())] = plan.Facts{Size: obj.Size(), Mod: obj.ModTime(ctx)}
+			}
+			out[side].facts[dir] = files
+		}
+	}
+	return out
+}
+
+// freshBroken reports whether either folder of a pair could not be listed or
+// was never listed, so the pair falls back to the per-file re-read.
+func freshBroken(fresh [2]*freshSide, leftPath, rightPath string) bool {
+	for _, part := range []struct {
+		side *freshSide
+		dir  string
+	}{{fresh[plan.Left], path.Dir(leftPath)}, {fresh[plan.Right], path.Dir(rightPath)}} {
+		if err, failed := part.side.broke[part.dir]; failed && err != nil {
+			return true
+		}
+		if _, covered := part.side.facts[part.dir]; !covered {
+			return true
+		}
+	}
+	return false
+}
+
+// settleScanned records a pair the scan already saw on both sides, against a
+// fresh listing of its folders (see freshen). The scan decided the pair
+// agrees, but its listing was taken before the run went to work, so the sides
+// are listed once more, folder by folder, and the row describes what they
+// hold now: a pair edited while the run was going is left for the next run,
+// and one that lost a side drops its record, as the re-read decides. A folder
+// the backend refused, a pair the scan did not see on both sides, and a job
+// that insists on checksums go back to the per-file re-read.
+func (r recorder) settleScanned(ctx context.Context, act plan.Action, fresh [2]*freshSide) error {
+	leftPath, rightPath := act.Names()
+	if !r.freshEligible(act) || freshBroken(fresh, leftPath, rightPath) {
+		return r.settleSeen(ctx, act.Path, leftPath, rightPath, [2]*scan.Entry{act.LeftNow, act.RightNow})
+	}
+	lf, leftThere := fresh[plan.Left].facts[path.Dir(leftPath)][leftPath]
+	rf, rightThere := fresh[plan.Right].facts[path.Dir(rightPath)][rightPath]
+	if !leftThere || !rightThere {
+		return r.db.Forget(ctx, act.Path)
+	}
+	window := plan.Across(r.window, r.ends.Left, r.ends.Right)
+	if !plan.Same(plan.Facts{Size: lf.Size, Mod: lf.Mod}, plan.Facts{Size: rf.Size, Mod: rf.Mod}, window) {
+		// A side that no longer holds what the scan found there was edited
+		// while the run was going, and acting on the scan would overwrite or
+		// throw that change away.
+		seen := [2]*scan.Entry{act.LeftNow, act.RightNow}
+		paths := [2]string{leftPath, rightPath}
+		for _, side := range []plan.Side{plan.Left, plan.Right} {
+			here := lf
+			if side == plan.Right {
+				here = rf
+			}
+			there := plan.Facts{Size: seen[side].Size, Mod: seen[side].Mod}
+			if !plan.Same(here, there, max(window, r.ends.side(side).Precision())) {
+				return &changedError{Path: paths[side], Side: side}
+			}
+		}
+		// Both sides moved off what the scan saw and still disagree with
+		// each other: judge them on the objects themselves.
+		return r.settleSeen(ctx, act.Path, leftPath, rightPath, seen)
+	}
+	return r.db.Put(ctx, state.Entry{
+		Path:      act.Path,
+		LeftPath:  leftPath,
+		RightPath: rightPath,
+		LeftSize:  lf.Size,
+		LeftMod:   lf.Mod,
+		LeftHash:  act.LeftNow.CheapHash(ctx),
+		RightSize: rf.Size,
+		RightMod:  rf.Mod,
+		RightHash: act.RightNow.CheapHash(ctx),
+		AgreedAt:  time.Now().UTC(),
+	})
 }
 
 // settle re-reads a path on both sides and stores it as the new agreement.
