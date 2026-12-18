@@ -211,6 +211,29 @@ func TestAPatternWithAccentsMatchesItsName(t *testing.T) {
 	}
 }
 
+func TestNotesCompileIntoNothing(t *testing.T) {
+	s, err := New([]string{"*.tmp", "# a note beside the patterns", "#", "#\tnot a pattern", "", "   "})
+	if err != nil {
+		t.Fatalf("compile: %v", err)
+	}
+	if got := s.Patterns(); len(got) != 1 || got[0] != "*.tmp" {
+		t.Errorf("the notes became %v, want just [*.tmp]", got)
+	}
+}
+
+func TestAHashThatStartsANameIsStillAPattern(t *testing.T) {
+	s, err := New([]string{"#*#", ".~lock.*#"})
+	if err != nil {
+		t.Fatalf("compile: %v", err)
+	}
+	if !s.Excluded("#notes.txt#") {
+		t.Error("the emacs swap file was not excluded by #*#")
+	}
+	if !s.Excluded(".~lock.notes.txt#") {
+		t.Error("the LibreOffice lock file was not excluded")
+	}
+}
+
 func TestOnly(t *testing.T) {
 	cases := []struct {
 		name    string
