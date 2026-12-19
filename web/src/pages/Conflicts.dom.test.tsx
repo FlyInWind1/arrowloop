@@ -41,8 +41,7 @@ function page(conflicts = listing.conflicts) {
 }
 
 const card = (name: string) => screen.getByText(name, { selector: 'span' }).closest('li') as HTMLElement
-const sideOf = (card: HTMLElement, side: 'left' | 'right') =>
-  card.querySelectorAll<HTMLElement>('[data-new="conflict-side"]')[side === 'left' ? 0 : 1]
+const sideOf = (card: HTMLElement, side: 'left' | 'right') => card.querySelector<HTMLElement>(`[data-side="${side}"]`)!
 const keep = (card: HTMLElement, side: 'left' | 'right') =>
   within(sideOf(card, side)).getByRole('button', { name: 'Keep this one' })
 

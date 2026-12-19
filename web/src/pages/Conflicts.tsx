@@ -1,4 +1,5 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { ConflictSides, type ConflictSidesText, type ConflictVersion } from '@glimstone/react/ConflictSides'
+import { useRef, useState } from 'react'
 
 import { JobChip } from '../components/JobChip'
 import { FilterChoice, ListHead, ListSearch, Narrowed, type Head, type ListSort } from '../components/ListHead'
@@ -6,15 +7,12 @@ import { Menu } from '../components/Menu'
 import { PageActions } from '../components/PageActions'
 import { Tiles } from '../components/Tiles'
 import { IconConflict } from '../components/glyphs'
-import { Empty, Num, Stack } from '../components/Shell'
+import { Empty, Stack } from '../components/Shell'
 import { Since } from '../components/Since'
-import { Badge } from '../lib/glimstone/Badge'
-import { Button } from '../lib/glimstone/Button'
 import { Card } from '../lib/glimstone/Card'
 import { ConfirmWindow } from '../components/ConfirmWindow'
 import { ApiError, api, type ConflictListing, type Job, type OpenConflict, type Resolution, type SideVersion } from '../lib/api'
-import { bytes } from '../lib/bytes'
-import { CONFLICT_KINDS, conflictKey, conflictKind, decisionsByJob, newerSide, type ConflictKind } from '../lib/conflicts'
+import { CONFLICT_KINDS, conflictKey, conflictKind, decisionsByJob, type ConflictKind } from '../lib/conflicts'
 import { matchesQuery } from '../lib/fold'
 import { sideName } from '../lib/entryLabel'
 import { failureLine } from '../lib/failure'
@@ -275,12 +273,21 @@ function ConflictCard({
   idle: boolean
   onDecide: (keep: Resolution) => void
 }) {
-  const { t } = useT()
+  const { t, locale } = useT()
   const { drives } = usePlaces()
-  const newer = newerSide(c)
-  const sideLabel = (side: 'left' | 'right') => t(side === 'left' ? 'edit.left' : 'edit.right')
   const places = { left: job && sideName(job.left, drives), right: job && sideName(job.right, drives) }
-  const differs = { size: c.left.size !== c.right.size, mod: Date.parse(c.left.mod) !== Date.parse(c.right.mod) }
+  const text: ConflictSidesText = {
+    left: t('edit.left'),
+    right: t('edit.right'),
+    newer: t('conflict.newer'),
+    size: t('conflict.size'),
+    changed: t('conflict.changed'),
+    namedNow: t('conflict.namedNow'),
+    keep: t('conflict.keepThis'),
+    keepSide: t('conflict.keepSide', { side: '{side}' }),
+    keepBoth: t('conflict.answerBoth'),
+    otherToTrash: t('conflict.otherToTrash'),
+  }
   return (
     <li>
       <Card hueIndex={hue}>
@@ -297,102 +304,22 @@ function ConflictCard({
             <p className="text-body text-stone-textSub">{t(WHY[c.why ?? ''] ?? 'conflict.why.unknown')}</p>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            {(['left', 'right'] as const).map((side) => (
-              <div
-                key={side}
-                data-new="conflict-side"
-                className={`flex flex-col justify-between gap-4 rounded-card p-4 ${
-                  newer === side ? 'bg-accentSoft' : 'bg-stone-surface2'
-                }`}
-              >
-                <SideHolds label={sideLabel(side)} place={places[side]} version={c[side]} newer={newer === side} differs={differs} />
-                <Button
-                  label={t('conflict.keepThis')}
-                  labelKey={KEEP_SIDE[side]}
-                  title={t('conflict.keepSide', { side: places[side] ?? sideLabel(side) })}
-                  tone={newer === side ? 'accent' : 'neutral'}
-                  busy={busy}
-                  disabled={!idle}
-                  className="glim-btn-wrap w-full"
-                  onClick={() => onDecide(side)}
-                />
-              </div>
-            ))}
-          </div>
-
-          <div className="flex flex-col items-center gap-2">
-            <Button
-              label={t('conflict.answerBoth')}
-              labelKey="conflict.answerBoth"
-              busy={busy}
-              disabled={!idle}
-              className="glim-btn-wrap"
-              onClick={() => onDecide('both')}
-            />
-            <span className="text-center text-subline text-stone-textMuted">{t('conflict.otherToTrash')}</span>
-          </div>
+          <ConflictSides
+            left={{ ...version(c.left), place: places.left }}
+            right={{ ...version(c.right), place: places.right }}
+            onKeep={onDecide}
+            busy={busy}
+            disabled={!idle}
+            text={text}
+            lang={locale}
+            labelKeys={{ ...KEEP_SIDE, both: 'conflict.answerBoth' }}
+          />
         </div>
       </Card>
     </li>
   )
 }
 
-/** What one side's version is: where the side is, how big and how old the file is, and its name now. */
-function SideHolds({
-  label,
-  place,
-  version,
-  newer,
-  differs,
-}: {
-  label: string
-  place?: string
-  version: SideVersion
-  newer: boolean
-  /** Which values the other side has otherwise, so the eye finds the difference first. */
-  differs: { size: boolean; mod: boolean }
-}) {
-  const { t, locale } = useT()
-  const modified = new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeStyle: 'short' }).format(new Date(version.mod))
-  return (
-    <div className="flex min-w-0 flex-col gap-2">
-      <div className="flex flex-col gap-0.5">
-        <span className="glim-eyebrow">{label}</span>
-        <div className="flex flex-wrap items-center gap-2">
-          {place && (
-            <span dir="ltr" className="text-start text-body font-semibold text-stone-text [overflow-wrap:anywhere]">
-              {place}
-            </span>
-          )}
-          {newer && <Badge tone="ok">{t('conflict.newer')}</Badge>}
-        </div>
-      </div>
-      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-subline">
-        <dt className="text-stone-textSub">{t('conflict.size')}</dt>
-        <dd className="text-stone-text">
-          <Differs marked={differs.size}>
-            <Num>{bytes(version.size)}</Num>
-          </Differs>
-        </dd>
-        <dt className="text-stone-textSub">{t('conflict.changed')}</dt>
-        <dd className="text-stone-text">
-          <Differs marked={differs.mod}>{modified}</Differs>
-        </dd>
-        <dt className="text-stone-textSub">{t('conflict.namedNow')}</dt>
-        <dd dir="ltr" className="text-start font-mono text-stone-text [overflow-wrap:anywhere]">
-          {version.path.split('/').pop()}
-        </dd>
-      </dl>
-    </div>
-  )
-}
-
-function Differs({ marked, children }: { marked: boolean; children: ReactNode }) {
-  if (!marked) return children
-  return (
-    <mark className="rounded-[4px] bg-[color-mix(in_srgb,var(--color-accent)_24%,transparent)] px-1.5 font-semibold text-stone-text">
-      {children}
-    </mark>
-  )
+function version(v: SideVersion): ConflictVersion {
+  return { size: v.size, modified: new Date(v.mod), name: v.path.split('/').pop() ?? v.path }
 }
