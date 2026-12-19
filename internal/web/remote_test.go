@@ -187,6 +187,7 @@ func TestAWindowsPageReachesNothingHereOutsideItsWindow(t *testing.T) {
 	if resp, body := through(t, a.srv, http.MethodPost, "/api/jobs/photos/run", "{}", http.Header{"Origin": {"null"}}); resp.StatusCode/100 != 2 {
 		t.Errorf("a change from this interface behind such a proxy = %d %s", resp.StatusCode, body)
 	}
+	waitForRun(t, a.harness, 1)
 	other := strings.Replace(at, bID, strings.Repeat("0", 40), 1)
 	if resp, body := fromWindow(t, a.srv, http.MethodGet, other+"api/jobs", "", nil); resp.StatusCode != http.StatusGone || codeOf(t, body) != "windowClosed" {
 		t.Errorf("the window's key on another instance = %d %s, want a closed window", resp.StatusCode, body)
