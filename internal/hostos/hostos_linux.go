@@ -7,12 +7,16 @@ import (
 	"time"
 )
 
+// getprop is started by its full path because a PATH search calls
+// faccessat2, which Android's seccomp filter answers by killing the process.
+const getprop = "/system/bin/getprop"
+
 // local asks Android first, which has no os-release. A Flatpak sees the
 // host's os-release under /run/host and its runtime's under /etc.
 func local() string {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
-	if out, err := exec.CommandContext(ctx, "getprop", "ro.build.version.release").Output(); err == nil {
+	if out, err := exec.CommandContext(ctx, getprop, "ro.build.version.release").Output(); err == nil {
 		if name := androidName(string(out)); name != "" {
 			return name
 		}
