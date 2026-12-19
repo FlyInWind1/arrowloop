@@ -2795,6 +2795,7 @@ const it: Translations = {
   'instances.away': 'Non raggiungibile, vista l\'ultima volta: {time}',
   'instances.error': 'Non ha risposto: {reason}',
   'instances.tooOld': 'Questa istanza usa un ArrowLoop più vecchio. Quando la aggiorni, si aprirà proprio qui.',
+  'instances.remoteTitle': 'Controllo remoto: {name}',
   'instances.needsSignin': 'Questa istanza ha una password, quindi si apre solo su un\'istanza che ne ha una anche lei. Imposta una password qui e si aprirà proprio qui.',
   'instances.noJobs': 'Lì non ci sono ancora lavori.',
   'instances.started': '{job} avviato su {name}.',

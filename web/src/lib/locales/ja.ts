@@ -2795,6 +2795,7 @@ const ja: Translations = {
   'instances.away': '接続できません。最終確認 {time}',
   'instances.error': '応答がありません: {reason}',
   'instances.tooOld': 'このインスタンスでは古い ArrowLoop が動いています。更新すると、ここで開けるようになります。',
+  'instances.remoteTitle': 'リモートコントロール：{name}',
   'instances.needsSignin': 'このインスタンスにはパスワードがあるため、パスワードのあるインスタンスでしか開けません。ここでパスワードを設定すると、ここで開けるようになります。',
   'instances.noJobs': 'まだジョブがありません。',
   'instances.started': '{name} で {job} を開始しました。',

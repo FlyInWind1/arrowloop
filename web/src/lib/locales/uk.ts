@@ -2795,6 +2795,7 @@ const uk: Translations = {
   'instances.away': 'Недоступний, остання активність: {time}',
   'instances.error': 'Він не відповів: {reason}',
   'instances.tooOld': 'На цьому екземплярі працює старіший ArrowLoop. Щойно оновиш його, він відкриватиметься просто тут.',
+  'instances.remoteTitle': 'Віддалене керування: {name}',
   'instances.needsSignin': 'Цей екземпляр має пароль, тому відкривається лише в екземплярі, який теж його має. Задай пароль тут, і він відкриється просто тут.',
   'instances.noJobs': 'Там поки немає завдань.',
   'instances.started': 'Завдання {job} запущено на {name}.',

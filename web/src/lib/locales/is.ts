@@ -2795,6 +2795,7 @@ const is: Translations = {
   'instances.away': 'Ekki aðgengilegt, síðast séð {time}',
   'instances.error': 'Það svaraði ekki: {reason}',
   'instances.tooOld': 'Þetta tilvik keyrir eldri útgáfu af ArrowLoop. Þegar þú hefur uppfært það opnast það hér.',
+  'instances.remoteTitle': 'Fjarstýring: {name}',
   'instances.needsSignin': 'Þetta tilvik er með lykilorð og opnast því aðeins á tilviki sem er líka með lykilorð. Settu lykilorð hér og þá opnast það beint hér.',
   'instances.noJobs': 'Engin verk þar enn.',
   'instances.started': '{job} ræst á {name}.',

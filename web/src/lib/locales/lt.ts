@@ -2795,6 +2795,7 @@ const lt: Translations = {
   'instances.away': 'Nepasiekiamas, paskutinį kartą matytas {time}',
   'instances.error': 'Jis neatsakė: {reason}',
   'instances.tooOld': 'Šiame egzemplioriuje veikia senesnis ArrowLoop. Kai jį atnaujinsi, jis atsidarys čia pat.',
+  'instances.remoteTitle': 'Nuotolinis valdymas: {name}',
   'instances.needsSignin': 'Šis egzempliorius turi slaptažodį, todėl atsidaro tik egzemplioriuje, kuris taip pat jį turi. Nustatyk slaptažodį čia ir jis atsidarys čia pat.',
   'instances.noJobs': 'Ten dar nėra užduočių.',
   'instances.started': 'Užduotis {job} paleista egzemplioriuje {name}.',

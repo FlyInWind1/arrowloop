@@ -2795,6 +2795,7 @@ const hr: Translations = {
   'instances.away': 'Nije dostupna, zadnji put viđena {time}',
   'instances.error': 'Nije odgovorila: {reason}',
   'instances.tooOld': 'Na ovoj instanci radi stariji ArrowLoop. Čim je ažuriraš, otvarat će se odmah ovdje.',
+  'instances.remoteTitle': 'Daljinsko upravljanje: {name}',
   'instances.needsSignin': 'Ova instanca ima lozinku pa se otvara samo na instanci koja je također ima. Postavi lozinku ovdje i otvorit će se baš ovdje.',
   'instances.noJobs': 'Ondje još nema zadataka.',
   'instances.started': 'Zadatak {job} pokrenut na {name}.',

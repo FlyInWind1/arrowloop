@@ -2795,6 +2795,7 @@ const zh: Translations = {
   'instances.away': '无法访问，最后在线 {time}',
   'instances.error': '它没有响应：{reason}',
   'instances.tooOld': '这个实例运行的是较旧的 ArrowLoop。更新之后，就能在这里打开。',
+  'instances.remoteTitle': '远程控制：{name}',
   'instances.needsSignin': '此实例设有密码，因此只能在同样设有密码的实例上打开。在这里设置密码后，它就会在这里打开。',
   'instances.noJobs': '那里还没有任务。',
   'instances.started': '已在 {name} 上启动 {job}。',

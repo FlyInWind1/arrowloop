@@ -2795,6 +2795,7 @@ const sv: Translations = {
   'instances.away': 'Går inte att nå, senast sedd {time}',
   'instances.error': 'Den svarade inte: {reason}',
   'instances.tooOld': 'Den här instansen kör en äldre ArrowLoop. När du har uppdaterat den öppnas den direkt här.',
+  'instances.remoteTitle': 'Fjärrstyrning: {name}',
   'instances.needsSignin': 'Den här instansen har ett lösenord och öppnas därför bara på en instans som också har ett. Sätt ett lösenord här så öppnas den direkt här.',
   'instances.noJobs': 'Inga jobb där än.',
   'instances.started': '{job} startades på {name}.',

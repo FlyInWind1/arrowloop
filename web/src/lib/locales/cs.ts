@@ -2795,6 +2795,7 @@ const cs: Translations = {
   'instances.away': 'Nedostupná, naposledy viděna {time}',
   'instances.error': 'Neodpověděla: {reason}',
   'instances.tooOld': 'Na této instanci běží starší ArrowLoop. Jakmile ji aktualizuješ, otevře se přímo tady.',
+  'instances.remoteTitle': 'Dálkové ovládání: {name}',
   'instances.needsSignin': 'Tato instance má heslo, a proto se otevře jen na instanci, která ho má také. Nastav heslo tady a otevře se přímo tady.',
   'instances.noJobs': 'Zatím tam nejsou žádné úlohy.',
   'instances.started': 'Úloha {job} spuštěna na {name}.',

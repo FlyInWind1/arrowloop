@@ -2795,6 +2795,7 @@ const ms: Translations = {
   'instances.away': 'Tidak dapat dicapai, kali terakhir dilihat {time}',
   'instances.error': 'Ia tidak menjawab: {reason}',
   'instances.tooOld': 'Instans ini menjalankan ArrowLoop versi lama. Selepas kamu mengemas kininya, ia akan dibuka terus di sini.',
+  'instances.remoteTitle': 'Kawalan jauh: {name}',
   'instances.needsSignin': 'Instans ini ada kata laluan, jadi ia hanya dibuka pada instans yang juga ada kata laluan. Tetapkan kata laluan di sini dan ia akan dibuka di sini.',
   'instances.noJobs': 'Belum ada tugas di sana.',
   'instances.started': '{job} dimulakan pada {name}.',

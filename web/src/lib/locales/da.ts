@@ -2795,6 +2795,7 @@ const da: Translations = {
   'instances.away': 'Ikke tilgængelig, sidst set {time}',
   'instances.error': 'Den svarede ikke: {reason}',
   'instances.tooOld': 'Denne instans kører en ældre ArrowLoop. Når du har opdateret den, åbner den lige her.',
+  'instances.remoteTitle': 'Fjernstyring: {name}',
   'instances.needsSignin': 'Denne instans har en adgangskode, så den åbner kun på en instans, der også har en. Sæt en adgangskode her, så åbner den lige her.',
   'instances.noJobs': 'Der er ingen job der endnu.',
   'instances.started': '{job} startet på {name}.',

@@ -2795,6 +2795,7 @@ const ar: Translations = {
   'instances.away': 'غير قابلة للوصول، آخر ظهور {time}',
   'instances.error': 'لم تُجب: {reason}',
   'instances.tooOld': 'تعمل هذه النسخة بإصدار أقدم من ArrowLoop. بعد تحديثها ستُفتح هنا مباشرة.',
+  'instances.remoteTitle': 'التحكم عن بُعد: {name}',
   'instances.needsSignin': 'هذه النسخة محمية بكلمة مرور، لذا لا تُفتح إلا على نسخة لها كلمة مرور أيضًا. عيّن كلمة مرور هنا وستُفتح هنا مباشرة.',
   'instances.noJobs': 'لا توجد مهام هناك بعد.',
   'instances.started': 'بدأت {job} على {name}.',

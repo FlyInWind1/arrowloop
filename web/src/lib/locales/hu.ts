@@ -2795,6 +2795,7 @@ const hu: Translations = {
   'instances.away': 'Nem érhető el, utoljára látva: {time}',
   'instances.error': 'Nem válaszolt: {reason}',
   'instances.tooOld': 'Ezen a példányon régebbi ArrowLoop fut. Ha frissíted, itt helyben megnyílik.',
+  'instances.remoteTitle': 'Távvezérlés: {name}',
   'instances.needsSignin': 'Ennek a példánynak jelszava van, ezért csak olyan példányon nyílik meg, amelynek szintén van. Állíts be itt jelszót, és rögtön itt megnyílik.',
   'instances.noJobs': 'Ott még nincs feladat.',
   'instances.started': '{job} elindítva itt: {name}.',

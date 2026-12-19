@@ -2795,6 +2795,7 @@ const gl: Translations = {
   'instances.away': 'Non accesible, vista por última vez: {time}',
   'instances.error': 'Non respondeu: {reason}',
   'instances.tooOld': 'Esta instancia usa un ArrowLoop máis antigo. Cando a actualices, abrirase aquí mesmo.',
+  'instances.remoteTitle': 'Control remoto: {name}',
   'instances.needsSignin': 'Esta instancia ten contrasinal, así que só se abre desde unha instancia que tamén teña un. Pon un contrasinal aquí e abrirase aquí mesmo.',
   'instances.noJobs': 'Aínda non hai tarefas alí.',
   'instances.started': '{job} iniciada en {name}.',

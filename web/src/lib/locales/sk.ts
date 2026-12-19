@@ -2795,6 +2795,7 @@ const sk: Translations = {
   'instances.away': 'Nedostupná, naposledy videná {time}',
   'instances.error': 'Neodpovedala: {reason}',
   'instances.tooOld': 'Na tejto inštancii beží starší ArrowLoop. Keď ju aktualizuješ, otvorí sa priamo tu.',
+  'instances.remoteTitle': 'Diaľkové ovládanie: {name}',
   'instances.needsSignin': 'Táto inštancia má heslo, a preto sa otvorí len na inštancii, ktorá ho má tiež. Nastav heslo tu a otvorí sa priamo tu.',
   'instances.noJobs': 'Zatiaľ tam nie sú žiadne úlohy.',
   'instances.started': 'Úloha {job} spustená na {name}.',

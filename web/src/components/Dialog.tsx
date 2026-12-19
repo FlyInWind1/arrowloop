@@ -96,7 +96,10 @@ export function Dialog({
    * the next window that passes the same key.
    */
   sizeKey?: string
-  /** Rings the card in the accent, so another instance's interface is never taken for this one. */
+  /**
+   * Rings the card in the accent, so another instance's interface is never
+   * taken for this one, and heads it with plain text rather than a badge.
+   */
   framed?: boolean
   children: ReactNode
 }) {
@@ -137,12 +140,16 @@ export function Dialog({
       }}
     >
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 pb-2 pt-5">
-        <h2 className="flex items-center">
-          <Badge tone="heading" size="heading" wrap hueIndex={hueIndex}>
-            {title}
-            {hint && <InfoBubble tip={hint} onAccent />}
-          </Badge>
-        </h2>
+        {framed ? (
+          <h2 className="text-body font-semibold text-stone-text">{title}</h2>
+        ) : (
+          <h2 className="flex items-center">
+            <Badge tone="heading" size="heading" wrap hueIndex={hueIndex}>
+              {title}
+              {hint && <InfoBubble tip={hint} onAccent />}
+            </Badge>
+          </h2>
+        )}
         {full && (
           <IconAction title={t('common.close')} labelKey="common.close" onClick={onClose}>
             <IconClose />

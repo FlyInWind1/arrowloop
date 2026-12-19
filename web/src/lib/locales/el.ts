@@ -2795,6 +2795,7 @@ const el: Translations = {
   'instances.away': 'Μη προσβάσιμη, τελευταία εμφάνιση {time}',
   'instances.error': 'Δεν απάντησε: {reason}',
   'instances.tooOld': 'Αυτή η εγκατάσταση τρέχει παλαιότερο ArrowLoop. Μόλις την ενημερώσεις, θα ανοίγει εδώ.',
+  'instances.remoteTitle': 'Απομακρυσμένος έλεγχος: {name}',
   'instances.needsSignin': 'Αυτή η εγκατάσταση έχει κωδικό, οπότε ανοίγει μόνο σε εγκατάσταση που έχει κι αυτή. Όρισε κωδικό εδώ και θα ανοίξει εδώ ακριβώς.',
   'instances.noJobs': 'Δεν υπάρχουν ακόμη εργασίες εκεί.',
   'instances.started': 'Η εργασία {job} ξεκίνησε στο {name}.',

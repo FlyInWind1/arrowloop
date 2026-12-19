@@ -2795,6 +2795,7 @@ const hi: Translations = {
   'instances.away': 'पहुँच से बाहर, आख़िरी बार देखा गया: {time}',
   'instances.error': 'इसने जवाब नहीं दिया: {reason}',
   'instances.tooOld': 'इस इंस्टेंस पर ArrowLoop का पुराना संस्करण चल रहा है। उसे अपडेट करते ही वह यहीं खुलेगा।',
+  'instances.remoteTitle': 'रिमोट कंट्रोल: {name}',
   'instances.needsSignin': 'इस इंस्टेंस पर पासवर्ड है, इसलिए यह केवल उसी इंस्टेंस पर खुलता है जिस पर भी पासवर्ड हो। यहाँ पासवर्ड सेट करें, फिर यह यहीं खुल जाएगा।',
   'instances.noJobs': 'वहाँ अभी कोई काम नहीं है।',
   'instances.started': '{job} {name} पर शुरू हुआ।',

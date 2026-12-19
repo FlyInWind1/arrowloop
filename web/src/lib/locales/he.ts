@@ -2795,6 +2795,7 @@ const he: Translations = {
   'instances.away': 'לא נגיש, נראה לאחרונה {time}',
   'instances.error': 'הוא לא ענה: {reason}',
   'instances.tooOld': 'במופע הזה רץ ArrowLoop ישן יותר. אחרי שתעדכן אותו, הוא ייפתח ממש כאן.',
+  'instances.remoteTitle': 'שליטה מרחוק: {name}',
   'instances.needsSignin': 'למופע הזה יש סיסמה, ולכן הוא נפתח רק במופע שגם לו יש סיסמה. הגדר כאן סיסמה והוא ייפתח ממש כאן.',
   'instances.noJobs': 'עדיין אין שם משימות.',
   'instances.started': '{job} הופעלה במופע {name}.',

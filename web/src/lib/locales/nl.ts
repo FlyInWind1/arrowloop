@@ -2795,6 +2795,7 @@ const nl: Translations = {
   'instances.away': 'Niet bereikbaar, laatst gezien {time}',
   'instances.error': 'Ze heeft niet geantwoord: {reason}',
   'instances.tooOld': 'Op deze instantie draait een oudere ArrowLoop. Zodra je hem bijwerkt, opent hij meteen hier.',
+  'instances.remoteTitle': 'Bediening op afstand: {name}',
   'instances.needsSignin': 'Deze instantie heeft een wachtwoord en opent daarom alleen op een instantie die er ook een heeft. Stel hier een wachtwoord in, dan opent ze meteen hier.',
   'instances.noJobs': 'Daar zijn nog geen taken.',
   'instances.started': '{job} gestart op {name}.',

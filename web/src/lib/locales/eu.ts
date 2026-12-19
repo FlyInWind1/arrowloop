@@ -2795,6 +2795,7 @@ const eu: Translations = {
   'instances.away': 'Ez dago eskuragarri, azken aldiz ikusia: {time}',
   'instances.error': 'Ez du erantzun: {reason}',
   'instances.tooOld': 'Instantzia honek ArrowLoop zaharrago bat darabil. Eguneratu ondoren, hemen bertan irekiko da.',
+  'instances.remoteTitle': 'Urruneko kontrola: {name}',
   'instances.needsSignin': 'Instantzia honek pasahitza du, beraz, pasahitza duen instantzia batean bakarrik irekitzen da. Ezarri pasahitz bat hemen eta hementxe irekiko da.',
   'instances.noJobs': 'Oraindik ez dago lanik han.',
   'instances.started': '{job} abiarazi da {name} instantzian.',

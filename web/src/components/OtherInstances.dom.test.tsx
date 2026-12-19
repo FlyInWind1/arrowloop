@@ -41,7 +41,8 @@ async function openWindow(name = 'Cellar') {
   await screen.findByText(name)
   const card = cards().find((c) => c.dataset.glimTitle === name)!
   fireEvent.click(within(card).getByRole('button', { name: 'Open' }))
-  return screen.findByRole('dialog', { name })
+  // Inside another instance's window, a card opens the plain instance window.
+  return screen.findByRole('dialog', { name: new RegExp(`^(Remote control: )?${name}$`) })
 }
 
 beforeEach(() => {
@@ -110,6 +111,16 @@ describe('the other instances', () => {
     expect(sandbox).not.toContain('allow-same-origin')
     expect(sandbox).not.toContain('allow-top-navigation')
     expect(frame.getAttribute('referrerpolicy')).toBe('no-referrer')
+  })
+
+  it('names the window Remote control and the instance in its heading, without a badge', async () => {
+    instances.mockResolvedValue([cellar])
+    openInstance.mockResolvedValue(`/remote/${'c'.repeat(40)}/WINDOWKEY/`)
+    render(<OtherInstances firstHue={1} />)
+    const window_ = await openWindow()
+    const heading = within(window_).getByRole('heading')
+    expect(heading.textContent).toBe('Remote control: Cellar')
+    expect(heading.querySelector('.glim-badge')).toBeNull()
   })
 
   it('closes the window of an instance from its heading', async () => {

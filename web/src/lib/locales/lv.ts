@@ -2795,6 +2795,7 @@ const lv: Translations = {
   'instances.away': 'Nav sasniedzama, pēdējoreiz redzēta {time}',
   'instances.error': 'Tā neatbildēja: {reason}',
   'instances.tooOld': 'Šajā instancē darbojas vecāks ArrowLoop. Kad to atjaunināsi, tā atvērsies tepat.',
+  'instances.remoteTitle': 'Tālvadība: {name}',
   'instances.needsSignin': 'Šai instancei ir parole, tāpēc tā atveras tikai instancē, kurai arī ir parole. Iestati paroli šeit, un tā atvērsies tieši šeit.',
   'instances.noJobs': 'Tur vēl nav uzdevumu.',
   'instances.started': 'Uzdevums {job} palaists instancē {name}.',

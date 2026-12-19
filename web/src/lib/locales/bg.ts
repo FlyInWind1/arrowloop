@@ -2795,6 +2795,7 @@ const bg: Translations = {
   'instances.away': 'Недостъпна, последно видяна {time}',
   'instances.error': 'Не отговори: {reason}',
   'instances.tooOld': 'На тази инстанция работи по-стар ArrowLoop. Щом я обновиш, ще се отваря направо тук.',
+  'instances.remoteTitle': 'Дистанционно управление: {name}',
   'instances.needsSignin': 'Тази инстанция има парола, затова се отваря само в инстанция, която също има. Задай парола тук и тя ще се отвори точно тук.',
   'instances.noJobs': 'Там още няма задачи.',
   'instances.started': '{job} е стартирана на {name}.',

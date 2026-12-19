@@ -2795,6 +2795,7 @@ const th: Translations = {
   'instances.away': 'เข้าถึงไม่ได้ เห็นล่าสุด {time}',
   'instances.error': 'ไม่ตอบกลับ: {reason}',
   'instances.tooOld': 'อินสแตนซ์นี้ใช้ ArrowLoop รุ่นเก่ากว่า เมื่ออัปเดตแล้วจะเปิดได้ที่นี่เลย',
+  'instances.remoteTitle': 'การควบคุมระยะไกล: {name}',
   'instances.needsSignin': 'อินสแตนซ์นี้มีรหัสผ่าน จึงเปิดได้เฉพาะบนอินสแตนซ์ที่มีรหัสผ่านเช่นกัน ตั้งรหัสผ่านที่นี่แล้วจะเปิดได้ที่นี่เลย',
   'instances.noJobs': 'ยังไม่มีงานที่นั่น',
   'instances.started': 'เริ่ม {job} บน {name} แล้ว',

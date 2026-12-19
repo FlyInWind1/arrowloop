@@ -2795,6 +2795,7 @@ const ro: Translations = {
   'instances.away': 'Inaccesibilă, văzută ultima dată {time}',
   'instances.error': 'Nu a răspuns: {reason}',
   'instances.tooOld': 'Pe această instanță rulează un ArrowLoop mai vechi. După ce o actualizezi, se deschide chiar aici.',
+  'instances.remoteTitle': 'Control de la distanță: {name}',
   'instances.needsSignin': 'Această instanță are parolă, așa că se deschide doar pe o instanță care are și ea una. Setează o parolă aici și se va deschide chiar aici.',
   'instances.noJobs': 'Încă nu există sarcini acolo.',
   'instances.started': 'Sarcina {job} a pornit pe {name}.',

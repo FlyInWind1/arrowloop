@@ -2795,6 +2795,7 @@ const vi: Translations = {
   'instances.away': 'Không truy cập được, hoạt động lần cuối {time}',
   'instances.error': 'Nó không trả lời: {reason}',
   'instances.tooOld': 'Phiên bản này đang chạy ArrowLoop cũ hơn. Sau khi bạn cập nhật, nó sẽ mở ngay tại đây.',
+  'instances.remoteTitle': 'Điều khiển từ xa: {name}',
   'instances.needsSignin': 'Phiên bản này có mật khẩu nên chỉ mở được trên phiên bản cũng có mật khẩu. Đặt mật khẩu ở đây là nó sẽ mở ngay tại đây.',
   'instances.noJobs': 'Ở đó chưa có công việc nào.',
   'instances.started': 'Đã khởi động {job} trên {name}.',

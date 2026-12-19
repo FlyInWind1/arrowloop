@@ -59,7 +59,7 @@ export function OtherInstances({
     if (other.state === "ok") {
       try {
         const { path } = await api.instanceWindow(other.id);
-        await engine.openRemote(path, other.name || kindName(t, other.deployment), t("common.close"));
+        await engine.openRemote(path, t("instances.remoteTitle", { name: other.name || kindName(t, other.deployment) }), t("common.close"));
         return;
       } catch (e) {
         setRefused(openFailure(e, t));

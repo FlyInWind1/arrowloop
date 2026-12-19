@@ -2795,6 +2795,7 @@ const sl: Translations = {
   'instances.away': 'Ni dosegljiva, zadnjič videna {time}',
   'instances.error': 'Ni odgovorila: {reason}',
   'instances.tooOld': 'Na tej instanci teče starejši ArrowLoop. Ko jo posodobiš, se bo odprla kar tukaj.',
+  'instances.remoteTitle': 'Daljinsko upravljanje: {name}',
   'instances.needsSignin': 'Ta instanca ima geslo, zato se odpre samo na instanci, ki ga ima tudi. Tukaj nastavi geslo in odprla se bo kar tukaj.',
   'instances.noJobs': 'Tam še ni opravil.',
   'instances.started': 'Opravilo {job} se je zagnalo na {name}.',

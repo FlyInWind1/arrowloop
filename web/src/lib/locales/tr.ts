@@ -2795,6 +2795,7 @@ const tr: Translations = {
   'instances.away': 'Ulaşılamıyor, son görülme {time}',
   'instances.error': 'Yanıt vermedi: {reason}',
   'instances.tooOld': 'Bu örnekte daha eski bir ArrowLoop çalışıyor. Güncellediğinde hemen burada açılır.',
+  'instances.remoteTitle': 'Uzaktan kontrol: {name}',
   'instances.needsSignin': 'Bu örneğin bir parolası var, bu yüzden yalnızca parolası olan bir örnekte açılır. Burada bir parola belirle, hemen burada açılsın.',
   'instances.noJobs': 'Orada henüz iş yok.',
   'instances.started': '{job}, {name} üzerinde başlatıldı.',

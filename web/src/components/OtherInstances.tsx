@@ -203,7 +203,7 @@ function RemoteWindow({ instance, onClose }: { instance: OtherInstance; onClose:
 
   const name = instance.name || kindName(t, instance.deployment)
   return (
-    <Dialog title={name} width="full" framed closeOnBackdrop={false} onClose={onClose}>
+    <Dialog title={t('instances.remoteTitle', { name })} width="full" framed closeOnBackdrop={false} onClose={onClose}>
       {state.failure !== undefined && <p className="text-subline text-stone-textSub">{openFailure(state.failure, t)}</p>}
       {state.src && (
         <iframe

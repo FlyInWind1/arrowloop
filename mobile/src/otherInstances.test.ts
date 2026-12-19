@@ -59,7 +59,7 @@ test("Open on an answering instance shows its whole interface in the phone's win
   const open = cards.slice(cards.indexOf("async function openInstance("), cards.indexOf("if (!instances"));
   assert.match(open, /if \(other\.state === "ok"\)/);
   assert.match(open, /const \{ path \} = await api\.instanceWindow\(other\.id\);/);
-  assert.match(open, /await engine\.openRemote\(path, other\.name \|\| kindName\(t, other\.deployment\), t\("common\.close"\)\);\s*return;/);
+  assert.match(open, /await engine\.openRemote\(path, t\("instances\.remoteTitle", \{ name: other\.name \|\| kindName\(t, other\.deployment\) \}\), t\("common\.close"\)\);\s*return;/);
   assert.match(api, /instanceWindow: \(id: string\) => call<\{ path: string \}>\(`\/api\/remote\/\$\{name\(id\)\}\/window`, \{ method: "POST" \}\)/);
 });
 

@@ -2795,6 +2795,7 @@ const ko: Translations = {
   'instances.away': '연결할 수 없음, 마지막 확인 {time}',
   'instances.error': '응답하지 않았습니다: {reason}',
   'instances.tooOld': '이 인스턴스는 이전 버전의 ArrowLoop를 실행 중입니다. 업데이트하면 여기서 바로 열립니다.',
+  'instances.remoteTitle': '원격 제어: {name}',
   'instances.needsSignin': '이 인스턴스에는 비밀번호가 있어서 비밀번호가 있는 인스턴스에서만 열립니다. 여기에 비밀번호를 설정하면 바로 여기서 열립니다.',
   'instances.noJobs': '아직 작업이 없습니다.',
   'instances.started': '{name}에서 {job}을(를) 시작했습니다.',

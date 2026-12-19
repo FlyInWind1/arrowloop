@@ -2795,6 +2795,7 @@ const ca: Translations = {
   'instances.away': 'No accessible, vista per última vegada: {time}',
   'instances.error': 'No ha respost: {reason}',
   'instances.tooOld': 'Aquesta instància fa servir un ArrowLoop més antic. Quan l\'actualitzis, s\'obrirà aquí mateix.',
+  'instances.remoteTitle': 'Control remot: {name}',
   'instances.needsSignin': 'Aquesta instància té contrasenya, així que només s\'obre des d\'una instància que també en tingui. Posa una contrasenya aquí i s\'obrirà aquí mateix.',
   'instances.noJobs': 'Encara no hi ha tasques allà.',
   'instances.started': '{job} engegada a {name}.',

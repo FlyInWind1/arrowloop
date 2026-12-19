@@ -2795,6 +2795,7 @@ const fa: Translations = {
   'instances.away': 'در دسترس نیست، آخرین بار دیده‌شده {time}',
   'instances.error': 'پاسخ نداد: {reason}',
   'instances.tooOld': 'روی این نمونه نسخهٔ قدیمی‌تری از ArrowLoop اجرا می‌شود. وقتی به‌روزش کنی، همین‌جا باز می‌شود.',
+  'instances.remoteTitle': 'کنترل از راه دور: {name}',
   'instances.needsSignin': 'این نمونه رمز عبور دارد، پس فقط روی نمونه‌ای باز می‌شود که آن هم رمز داشته باشد. اینجا رمز عبور بگذارید تا همین‌جا باز شود.',
   'instances.noJobs': 'هنوز کاری آنجا نیست.',
   'instances.started': '{job} روی {name} شروع شد.',

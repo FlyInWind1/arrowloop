@@ -2795,6 +2795,7 @@ const fr: Translations = {
   'instances.away': 'Injoignable, vue pour la dernière fois : {time}',
   'instances.error': 'Elle n\'a pas répondu : {reason}',
   'instances.tooOld': 'Cette instance utilise un ArrowLoop plus ancien. Une fois mise à jour, elle s\'ouvrira ici même.',
+  'instances.remoteTitle': 'Contrôle à distance : {name}',
   'instances.needsSignin': 'Cette instance a un mot de passe, elle ne s\'ouvre donc que sur une instance qui en a un aussi. Définis un mot de passe ici et elle s\'ouvrira ici même.',
   'instances.noJobs': 'Pas encore de tâche là-bas.',
   'instances.started': '{job} lancée sur {name}.',

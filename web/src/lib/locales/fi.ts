@@ -2795,6 +2795,7 @@ const fi: Translations = {
   'instances.away': 'Ei tavoitettavissa, nähty viimeksi {time}',
   'instances.error': 'Se ei vastannut: {reason}',
   'instances.tooOld': 'Tässä instanssissa on vanhempi ArrowLoop. Kun päivität sen, se avautuu suoraan täällä.',
+  'instances.remoteTitle': 'Etäohjaus: {name}',
   'instances.needsSignin': 'Tällä instanssilla on salasana, joten se avautuu vain instanssissa, jolla on myös salasana. Aseta salasana tähän, niin se avautuu suoraan tässä.',
   'instances.noJobs': 'Siellä ei ole vielä töitä.',
   'instances.started': '{job} käynnistetty instanssissa {name}.',

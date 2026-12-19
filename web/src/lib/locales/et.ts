@@ -2795,6 +2795,7 @@ const et: Translations = {
   'instances.away': 'Pole kättesaadav, viimati nähtud {time}',
   'instances.error': 'See ei vastanud: {reason}',
   'instances.tooOld': 'Selles eksemplaris töötab vanem ArrowLoop. Kui oled selle uuendanud, avaneb see siinsamas.',
+  'instances.remoteTitle': 'Kaugjuhtimine: {name}',
   'instances.needsSignin': 'Sellel eksemplaril on parool, nii et see avaneb ainult eksemplaris, millel on samuti parool. Määra siin parool ja see avaneb otse siin.',
   'instances.noJobs': 'Seal pole veel ühtegi tööd.',
   'instances.started': '{job} käivitati eksemplaris {name}.',
