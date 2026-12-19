@@ -917,6 +917,7 @@ const pl: Translations = {
   'window.shadowAlways': 'Kopiuj otwarte pliki bez pytania',
   'window.shadowAlwaysHint': 'ArrowLoop kopiuje plik, który inny program trzyma otwarty, z kopii w tle, a do tego potrzebne są uprawnienia administratora. Bez tego przełącznika Windows prosi o nie raz w każdym przebiegu, który trafi na taki plik. Windows pyta raz także przy zmianie przełącznika.',
   'window.shadowDeclined': 'ArrowLoop nie dostał uprawnień administratora, więc ustawienie zostaje bez zmian.',
+  'window.autostartUnavailable': 'To środowisko pulpitu nie pozwala ArrowLoop zmienić, czy uruchamia się razem z systemem, więc ustawienie zostaje bez zmian.',
 
   'tray.open': 'Otwórz',
   'tray.syncNow': 'Wymuś synchronizację',

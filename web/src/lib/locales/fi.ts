@@ -917,6 +917,7 @@ const fi: Translations = {
   'window.shadowAlways': 'Kopioi avoimet tiedostot kysymättä',
   'window.shadowAlwaysHint': 'ArrowLoop kopioi tiedoston, jota toinen ohjelma pitää auki, varjokopiosta, ja siihen tarvitaan järjestelmänvalvojan oikeudet. Ilman tätä kytkintä Windows pyytää niitä kerran jokaisella ajolla, joka kohtaa tällaisen tiedoston. Windows kysyy kerran myös silloin, kun kytkintä muutetaan.',
   'window.shadowDeclined': 'ArrowLoop ei saanut järjestelmänvalvojan oikeuksia, joten asetus pysyy ennallaan.',
+  'window.autostartUnavailable': 'Tämä työpöytä ei anna ArrowLoopin muuttaa, käynnistyykö se järjestelmän mukana, joten asetus pysyy ennallaan.',
 
   'tray.open': 'Avaa',
   'tray.syncNow': 'Pakota synkronointi',

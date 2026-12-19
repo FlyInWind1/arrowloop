@@ -917,6 +917,7 @@ const es: Translations = {
   'window.shadowAlways': 'Copiar archivos abiertos sin preguntar',
   'window.shadowAlwaysHint': 'ArrowLoop copia desde una instantánea de volumen los archivos que otro programa tiene abiertos, y eso necesita derechos de administrador. Sin este interruptor, Windows los pide una vez en cada ejecución que encuentra uno. Windows también pregunta una vez al cambiar el interruptor.',
   'window.shadowDeclined': 'ArrowLoop no recibió derechos de administrador, así que el ajuste queda como estaba.',
+  'window.autostartUnavailable': 'Este escritorio no permite que ArrowLoop cambie si se inicia con el sistema, así que el ajuste queda como estaba.',
 
   'tray.open': 'Abrir',
   'tray.syncNow': 'Forzar sincronización',

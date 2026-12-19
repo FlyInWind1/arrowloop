@@ -16,6 +16,9 @@ finish-args:
   - --filesystem=/media
   - --filesystem=/run/media
   - --filesystem=/mnt
+  # Where the desktop has no Background portal, as on XFCE, the app writes
+  # its autostart entry itself.
+  - --filesystem=xdg-config/autostart:create
   - --talk-name=org.freedesktop.Notifications
   - --talk-name=org.kde.StatusNotifierWatcher
   - --talk-name=org.freedesktop.secrets

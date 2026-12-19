@@ -917,6 +917,7 @@ const no: Translations = {
   'window.shadowAlways': 'Kopier åpne filer uten å spørre',
   'window.shadowAlwaysHint': 'ArrowLoop kopierer en fil som et annet program holder åpen, fra en skyggekopi, og det krever administratorrettigheter. Uten denne bryteren ber Windows om dem én gang i hver kjøring som møter en slik fil. Windows spør også én gang når bryteren endres.',
   'window.shadowDeclined': 'ArrowLoop fikk ikke administratorrettigheter, så innstillingen forblir som før.',
+  'window.autostartUnavailable': 'Dette skrivebordet lar ikke ArrowLoop endre om det starter med systemet, så innstillingen forblir som før.',
 
   'tray.open': 'Åpne',
   'tray.syncNow': 'Tving synkronisering',

@@ -75,6 +75,10 @@ type ShadowSwitch interface {
 // the rights to change ShadowAlways.
 const shadowDeclined = "shadow-declined"
 
+// autostartUnavailable is the code a save answers with when the desktop
+// offers no way to change StartWithSystem.
+const autostartUnavailable = "autostart-unavailable"
+
 func (s *Server) view() (windowView, error) {
 	on, err := autostart.Enabled()
 	if err != nil {
@@ -143,7 +147,10 @@ func (s *Server) writeWindow(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if was != next.StartWithSystem {
-			if err := autostart.Set(next.StartWithSystem); err != nil {
+			if err := autostart.Set(next.StartWithSystem); errors.Is(err, autostart.ErrUnavailable) {
+				writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error(), "code": autostartUnavailable})
+				return
+			} else if err != nil {
 				writeError(w, http.StatusInternalServerError, fmt.Errorf("change the autostart entry: %w", err))
 				return
 			}

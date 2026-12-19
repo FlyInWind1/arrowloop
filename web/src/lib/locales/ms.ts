@@ -917,6 +917,7 @@ const ms: Translations = {
   'window.shadowAlways': 'Salin fail terbuka tanpa bertanya',
   'window.shadowAlwaysHint': 'ArrowLoop menyalin fail yang ditahan terbuka oleh program lain daripada salinan bayang, dan itu memerlukan hak pentadbir. Tanpa suis ini, Windows memintanya sekali dalam setiap larian yang menemui fail sedemikian. Windows juga bertanya sekali apabila suis diubah.',
   'window.shadowDeclined': 'ArrowLoop tidak mendapat hak pentadbir, jadi tetapan kekal seperti asal.',
+  'window.autostartUnavailable': 'Desktop ini tidak membenarkan ArrowLoop menukar sama ada ia bermula bersama sistem, jadi tetapan kekal seperti asal.',
 
   'tray.open': 'Buka',
   'tray.syncNow': 'Paksa segerak',

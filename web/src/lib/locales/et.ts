@@ -917,6 +917,7 @@ const et: Translations = {
   'window.shadowAlways': 'Kopeeri avatud failid küsimata',
   'window.shadowAlwaysHint': 'ArrowLoop kopeerib faili, mida teine programm lahti hoiab, varikoopiast ja selleks on vaja administraatori õigusi. Ilma selle lülitita küsib Windows neid üks kord igal käivitusel, mis sellise faili leiab. Windows küsib üks kord ka siis, kui lülitit muudetakse.',
   'window.shadowDeclined': 'ArrowLoop ei saanud administraatori õigusi, seega jääb seade endiseks.',
+  'window.autostartUnavailable': 'See töölaud ei lase ArrowLoopil muuta, kas see käivitub koos süsteemiga, seega jääb seade endiseks.',
 
   'tray.open': 'Ava',
   'tray.syncNow': 'Sunni sünkroonimine',

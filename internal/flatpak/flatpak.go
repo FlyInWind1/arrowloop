@@ -1,6 +1,7 @@
 // Package flatpak tells whether the program runs inside a Flatpak sandbox. There
 // the software centre updates it, the program's own files are read-only, and the
-// session's autostart directory is reached through a portal.
+// session's autostart directory is reached through a portal where the desktop
+// has one.
 package flatpak
 
 import "os"

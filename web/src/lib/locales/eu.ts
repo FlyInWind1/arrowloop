@@ -917,6 +917,7 @@ const eu: Translations = {
   'window.shadowAlways': 'Kopiatu fitxategi irekiak galdetu gabe',
   'window.shadowAlwaysHint': 'Beste programa batek irekita duen fitxategia itzal-kopia batetik kopiatzen du ArrowLoop-ek, eta horretarako administratzaile-eskubideak behar dira. Etengailu hau gabe, Windows-ek behin eskatzen ditu horrelako fitxategi bat aurkitzen duen exekuzio bakoitzean. Etengailua aldatzean ere behin galdetzen du Windows-ek.',
   'window.shadowDeclined': 'ArrowLoop-ek ez du administratzaile-eskubiderik lortu, beraz ezarpena lehen bezala geratzen da.',
+  'window.autostartUnavailable': 'Mahaigain honek ez dio ArrowLoop-i uzten sistemarekin hasten den aldatzen, beraz ezarpena lehen bezala geratzen da.',
 
   'tray.open': 'Ireki',
   'tray.syncNow': 'Behartu sinkronizazioa',

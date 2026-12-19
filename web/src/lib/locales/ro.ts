@@ -917,6 +917,7 @@ const ro: Translations = {
   'window.shadowAlways': 'Copiază fișierele deschise fără să întrebe',
   'window.shadowAlwaysHint': 'ArrowLoop copiază dintr-o copie umbră fișierul pe care alt program îl ține deschis, iar pentru asta are nevoie de drepturi de administrator. Fără acest comutator, Windows le cere o dată în fiecare rulare care dă de un astfel de fișier. Windows întreabă o dată și când se schimbă comutatorul.',
   'window.shadowDeclined': 'ArrowLoop nu a primit drepturi de administrator, așa că setarea rămâne cum era.',
+  'window.autostartUnavailable': 'Acest desktop nu permite ArrowLoop să schimbe dacă pornește odată cu sistemul, așa că setarea rămâne cum era.',
 
   'tray.open': 'Deschide',
   'tray.syncNow': 'Forțează sincronizarea',

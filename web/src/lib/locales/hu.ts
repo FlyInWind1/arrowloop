@@ -917,6 +917,7 @@ const hu: Translations = {
   'window.shadowAlways': 'Nyitott fájlok másolása kérdés nélkül',
   'window.shadowAlwaysHint': 'Az ArrowLoop árnyékmásolatból másolja azt a fájlt, amelyet egy másik program nyitva tart, és ehhez rendszergazdai jogok kellenek. E kapcsoló nélkül a Windows minden olyan futásban egyszer kéri őket, amely ilyen fájlra talál. A kapcsoló módosításakor is egyszer kérdez a Windows.',
   'window.shadowDeclined': 'Az ArrowLoop nem kapott rendszergazdai jogokat, így a beállítás marad, ahogy volt.',
+  'window.autostartUnavailable': 'Ez az asztali környezet nem engedi, hogy az ArrowLoop módosítsa, elinduljon-e a rendszerrel, így a beállítás marad, ahogy volt.',
 
   'tray.open': 'Megnyitás',
   'tray.syncNow': 'Szinkronizálás kényszerítése',

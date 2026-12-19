@@ -917,6 +917,7 @@ const lt: Translations = {
   'window.shadowAlways': 'Kopijuoti atvertus failus neklausiant',
   'window.shadowAlwaysHint': 'ArrowLoop failą, kurį kita programa laiko atvertą, kopijuoja iš šešėlinės kopijos, o tam reikia administratoriaus teisių. Be šio jungiklio Windows jų paprašo vieną kartą kiekviename vykdyme, kuris aptinka tokį failą. Windows vieną kartą paklausia ir pakeitus jungiklį.',
   'window.shadowDeclined': 'ArrowLoop negavo administratoriaus teisių, todėl nustatymas lieka koks buvo.',
+  'window.autostartUnavailable': 'Šis darbalaukis neleidžia ArrowLoop pakeisti, ar jis paleidžiamas kartu su sistema, todėl nustatymas lieka koks buvo.',
 
   'tray.open': 'Atverti',
   'tray.syncNow': 'Priverstinai sinchronizuoti',

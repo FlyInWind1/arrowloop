@@ -917,6 +917,7 @@ const sv: Translations = {
   'window.shadowAlways': 'Kopiera öppna filer utan att fråga',
   'window.shadowAlwaysHint': 'ArrowLoop kopierar en fil som ett annat program håller öppen från en skuggkopia, och det kräver administratörsrättigheter. Utan den här brytaren ber Windows om dem en gång i varje körning som stöter på en sådan fil. Windows frågar också en gång när brytaren ändras.',
   'window.shadowDeclined': 'ArrowLoop fick inga administratörsrättigheter, så inställningen förblir som den var.',
+  'window.autostartUnavailable': 'Det här skrivbordet låter inte ArrowLoop ändra om det startar med systemet, så inställningen förblir som den var.',
 
   'tray.open': 'Öppna',
   'tray.syncNow': 'Tvinga synkronisering',

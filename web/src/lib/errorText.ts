@@ -20,5 +20,6 @@ export function errorText(t: Translate, e: unknown): string {
   if (code === 'group-side-private') return t('job.sidePrivate', values)
   if (code === 'group-commands') return t('job.commandsFixed', values)
   if (code === 'shadow-declined') return t('window.shadowDeclined')
+  if (code === 'autostart-unavailable') return t('window.autostartUnavailable')
   return (e as Error).message
 }

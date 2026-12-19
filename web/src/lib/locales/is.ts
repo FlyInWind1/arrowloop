@@ -917,6 +917,7 @@ const is: Translations = {
   'window.shadowAlways': 'Afrita opnar skrár án þess að spyrja',
   'window.shadowAlwaysHint': 'ArrowLoop afritar skrá sem annað forrit heldur opinni úr skuggaafriti og til þess þarf stjórnandaréttindi. Án þessa rofa biður Windows um þau einu sinni í hverri keyrslu sem rekst á slíka skrá. Windows spyr líka einu sinni þegar rofanum er breytt.',
   'window.shadowDeclined': 'ArrowLoop fékk ekki stjórnandaréttindi, svo stillingin helst eins og hún var.',
+  'window.autostartUnavailable': 'Þetta skjáborð leyfir ArrowLoop ekki að breyta því hvort það ræsist með kerfinu, svo stillingin helst eins og hún var.',
 
   'tray.open': 'Opna',
   'tray.syncNow': 'Þvinga samstillingu',

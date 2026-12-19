@@ -917,6 +917,7 @@ const ja: Translations = {
   'window.shadowAlways': '開いているファイルを確認なしでコピー',
   'window.shadowAlwaysHint': 'ArrowLoopは、別のプログラムが開いたままにしているファイルをシャドウコピーからコピーします。これには管理者権限が必要です。このスイッチがオフのときは、そうしたファイルに出会った実行ごとにWindowsが一度だけ権限を求めます。スイッチを切り替えるときにもWindowsが一度確認します。',
   'window.shadowDeclined': 'ArrowLoopに管理者権限が与えられなかったため、設定は元のままです。',
+  'window.autostartUnavailable': 'このデスクトップではArrowLoopがシステムと一緒に起動するかどうかを変更できないため、設定は元のままです。',
 
   'tray.open': '開く',
   'tray.syncNow': '強制同期',

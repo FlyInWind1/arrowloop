@@ -1220,6 +1220,7 @@ export const en = {
   'window.shadowAlways': 'Copy open files without asking',
   'window.shadowAlwaysHint': 'ArrowLoop copies a file another program holds open from a shadow copy, and that needs administrator rights. Without this switch, Windows asks for them once in each run that finds such a file. Windows also asks once when you change the switch.',
   'window.shadowDeclined': 'ArrowLoop did not get administrator rights, so the setting stays as it was.',
+  'window.autostartUnavailable': 'This desktop does not let ArrowLoop change whether it starts with the system, so the setting stays as it was.',
 
   'tray.open': 'Open',
   'tray.syncNow': 'Force sync',
@@ -4221,6 +4222,7 @@ export const de: Translations = {
   'window.shadowAlways': 'Geöffnete Dateien ohne Rückfrage kopieren',
   'window.shadowAlwaysHint': 'Eine Datei, die ein anderes Programm offen hält, kopiert ArrowLoop aus einer Schattenkopie. Dafür braucht es Administratorrechte. Ohne diesen Schalter fragt Windows in jedem Lauf, der auf so eine Datei trifft, einmal danach. Wenn du den Schalter umlegst, fragt Windows ebenfalls einmal.',
   'window.shadowDeclined': 'ArrowLoop hat keine Administratorrechte bekommen. Die Einstellung bleibt, wie sie war.',
+  'window.autostartUnavailable': 'Dieser Desktop lässt ArrowLoop nicht ändern, ob es mit dem System startet. Die Einstellung bleibt, wie sie war.',
 
   'tray.open': 'Öffnen',
   'tray.syncNow': 'Sync erzwingen',

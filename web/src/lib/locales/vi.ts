@@ -917,6 +917,7 @@ const vi: Translations = {
   'window.shadowAlways': 'Sao chép tệp đang mở mà không hỏi',
   'window.shadowAlwaysHint': 'ArrowLoop sao chép tệp mà chương trình khác đang giữ mở từ một bản sao bóng, và việc này cần quyền quản trị. Khi không bật công tắc này, Windows xin quyền một lần trong mỗi lần chạy gặp tệp như vậy. Windows cũng hỏi một lần khi công tắc được thay đổi.',
   'window.shadowDeclined': 'ArrowLoop không nhận được quyền quản trị, nên cài đặt vẫn giữ nguyên.',
+  'window.autostartUnavailable': 'Màn hình nền này không cho ArrowLoop thay đổi việc khởi động cùng hệ thống, nên cài đặt vẫn giữ nguyên.',
 
   'tray.open': 'Mở',
   'tray.syncNow': 'Buộc đồng bộ',

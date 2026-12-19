@@ -917,6 +917,7 @@ const ar: Translations = {
   'window.shadowAlways': 'نسخ الملفات المفتوحة دون سؤال',
   'window.shadowAlwaysHint': 'ينسخ ArrowLoop الملف الذي يبقيه برنامج آخر مفتوحاً من نسخة الظل، وهذا يحتاج إلى صلاحيات المسؤول. بدون هذا المفتاح يطلبها Windows مرة واحدة في كل تشغيل يصادف ملفاً كهذا. ويسأل Windows مرة واحدة أيضاً عند تغيير المفتاح.',
   'window.shadowDeclined': 'لم يحصل ArrowLoop على صلاحيات المسؤول، لذا يبقى الإعداد كما كان.',
+  'window.autostartUnavailable': 'لا يسمح سطح المكتب هذا لـ ArrowLoop بتغيير التشغيل مع النظام، لذا يبقى الإعداد كما كان.',
 
   'tray.open': 'فتح',
   'tray.syncNow': 'فرض المزامنة',
