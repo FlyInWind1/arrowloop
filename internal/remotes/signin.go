@@ -125,7 +125,7 @@ func carryBack(name, backend string, form, learned map[string]string) {
 	}
 	setRaw(data, name, learned)
 	dropUsedCode(data, name, backend)
-	_ = data.Save()
+	_ = saveConfig(data)
 }
 
 // setRaw writes values as rclone wrote them, so nothing is obscured twice. An

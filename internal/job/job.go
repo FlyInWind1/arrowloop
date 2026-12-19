@@ -23,6 +23,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/autobackup"
 	"github.com/junkerderprovinz/arrowloop/internal/engine"
 	"github.com/junkerderprovinz/arrowloop/internal/filter"
+	"github.com/junkerderprovinz/arrowloop/internal/fsretry"
 	"github.com/junkerderprovinz/arrowloop/internal/jobid"
 	"github.com/junkerderprovinz/arrowloop/internal/notify"
 	"github.com/junkerderprovinz/arrowloop/internal/plan"
@@ -1471,7 +1472,7 @@ func (c *Config) write(base *Config, edit func(map[string]any)) (*Config, error)
 		}
 	}
 
-	if err := os.Rename(tmp, c.path); err != nil {
+	if err := fsretry.Rename(tmp, c.path); err != nil {
 		return nil, fmt.Errorf("replace %s: %w", c.path, err)
 	}
 	saved, err := Load(c.path)

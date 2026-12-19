@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/arrowloop/internal/dbfile"
+	"github.com/junkerderprovinz/arrowloop/internal/fsretry"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
 )
 
@@ -202,7 +203,7 @@ func keepReserve(ctx context.Context, cfg *job.Config) error {
 		err = cerr
 	}
 	if err == nil {
-		err = os.Rename(tmp, filepath.Join(cfg.Dir(), reserveName))
+		err = fsretry.Rename(tmp, filepath.Join(cfg.Dir(), reserveName))
 	}
 	if err != nil {
 		return fmt.Errorf("keep what the import replaces: %w", err)
@@ -278,7 +279,7 @@ func copyInto(src, dest string) error {
 		err = cerr
 	}
 	if err == nil {
-		err = os.Rename(tmp, dest)
+		err = fsretry.Rename(tmp, dest)
 	}
 	if err != nil {
 		os.Remove(tmp)

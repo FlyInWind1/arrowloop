@@ -60,7 +60,7 @@ func PutSections(sections map[string]map[string]string) error {
 			data.SetValue(name, key, value)
 		}
 	}
-	if err := data.Save(); err != nil {
+	if err := saveConfig(data); err != nil {
 		return fmt.Errorf("write rclone's configuration: %w", err)
 	}
 	return nil

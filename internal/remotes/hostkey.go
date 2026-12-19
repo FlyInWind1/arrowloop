@@ -136,7 +136,7 @@ func pinSaved(ctx context.Context, name string) error {
 		return err
 	}
 	data.SetValue(name, hostKeysKey, key.Pin)
-	if err := data.Save(); err != nil {
+	if err := saveConfig(data); err != nil {
 		return fmt.Errorf("write rclone's configuration: %w", err)
 	}
 	return nil

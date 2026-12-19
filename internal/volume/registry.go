@@ -7,6 +7,8 @@ import (
 	"sort"
 	"sync"
 	"time"
+
+	"github.com/junkerderprovinz/arrowloop/internal/fsretry"
 )
 
 // The register remembers every volume ever seen, so a drive that is not
@@ -183,7 +185,7 @@ func writeRegistry(all []Known) {
 	if err := os.WriteFile(tmp, append(body, '\n'), 0o644); err != nil {
 		return
 	}
-	if err := os.Rename(tmp, registryPath); err != nil {
+	if err := fsretry.Rename(tmp, registryPath); err != nil {
 		os.Remove(tmp)
 	}
 }

@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"sync"
 
+	"github.com/junkerderprovinz/arrowloop/internal/fsretry"
 	"github.com/junkerderprovinz/arrowloop/internal/security"
 )
 
@@ -253,7 +254,7 @@ func (s *store) update(edit func(*kept)) error {
 	if err := os.WriteFile(tmp, b, 0o600); err != nil {
 		return err
 	}
-	if err := os.Rename(tmp, s.path); err != nil {
+	if err := fsretry.Rename(tmp, s.path); err != nil {
 		os.Remove(tmp)
 		return err
 	}

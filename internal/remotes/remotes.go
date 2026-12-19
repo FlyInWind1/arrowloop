@@ -16,6 +16,8 @@ import (
 	rclonefs "github.com/rclone/rclone/fs"
 	"github.com/rclone/rclone/fs/config"
 	"github.com/rclone/rclone/fs/config/obscure"
+
+	"github.com/junkerderprovinz/arrowloop/internal/fsretry"
 )
 
 // secretWords catch by name the credentials rclone does not declare a password,
@@ -237,7 +239,7 @@ func Save(name, backend string, settings map[string]string) error {
 	setRaw(data, name, tried.recall(key))
 	dropUsedCode(data, name, backend)
 
-	if err := data.Save(); err != nil {
+	if err := saveConfig(data); err != nil {
 		if !existed {
 			data.DeleteSection(name)
 		}
@@ -266,10 +268,18 @@ func Delete(name string) error {
 		return fmt.Errorf("no remote called %q", name)
 	}
 	data.DeleteSection(name)
-	if err := data.Save(); err != nil {
+	if err := saveConfig(data); err != nil {
 		return fmt.Errorf("write rclone's configuration: %w", err)
 	}
 	return nil
+}
+
+// saveConfig writes rclone's configuration file. rclone moves the old file
+// onto an empty placeholder it has only just closed, and on a network share
+// the virus scanner still holds that placeholder for a moment, so Windows
+// refuses the move. rclone retries its own saves as well.
+func saveConfig(data config.Storage) error {
+	return fsretry.Do(data.Save)
 }
 
 // Check opens a remote and lists it, which is the only way to know whether the

@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+
+	"github.com/junkerderprovinz/arrowloop/internal/fsretry"
 )
 
 // ErrNoList is the answer for a name that is no file in the lists folder.
@@ -86,7 +88,7 @@ func (c *Config) SaveList(name, text string) error {
 	}
 	if err == nil {
 		keepOwner(tmp, was)
-		err = os.Rename(tmp, file)
+		err = fsretry.Rename(tmp, file)
 	}
 	if err != nil {
 		os.Remove(tmp)

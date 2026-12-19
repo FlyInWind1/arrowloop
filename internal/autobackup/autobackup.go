@@ -13,6 +13,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/junkerderprovinz/arrowloop/internal/fsretry"
 )
 
 // A backup is named after the moment it was made, in UTC, so the names sort by
@@ -160,7 +162,7 @@ func Save(dir string, doc []byte, now time.Time, keep int) (File, bool, error) {
 		os.Remove(tmp)
 		return File{}, false, fmt.Errorf("write the backup %s: %w", final, err)
 	}
-	if err := os.Rename(tmp, final); err != nil {
+	if err := fsretry.Rename(tmp, final); err != nil {
 		os.Remove(tmp)
 		return File{}, false, fmt.Errorf("write the backup %s: %w", final, err)
 	}
