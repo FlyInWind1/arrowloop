@@ -174,6 +174,7 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh }: {
           confirmLabel={asked.kind === 'refuse' ? t('pairing.refuse') : t('pairing.remove')}
           confirmLabelKey={asked.kind === 'refuse' ? 'pairing.refuse' : 'pairing.remove'}
           cancelLabel={t('confirm.cancel')}
+          confirmAsk={asked.kind === 'remove' ? { verb: 'remove' } : undefined}
           onCancel={() => setAsked(null)}
           onConfirm={() => {
             const { kind, id } = asked

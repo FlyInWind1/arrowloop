@@ -853,6 +853,7 @@ describe('a job card', () => {
     fireEvent.click(within(row('photos')).getByRole('button', { name: 'More' }))
     fireEvent.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Remove' }))
     fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete it' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Really / }))
     await waitFor(() => expect(saveConfig).toHaveBeenCalled())
     expect(saveConfig.mock.calls[0][0]).toEqual([pair()[1]])
   })

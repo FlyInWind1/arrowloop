@@ -454,6 +454,7 @@ export function Jobs({
           confirmLabelKey="groups.delete"
           confirmGlyph={<IconTrash />}
           cancelLabel={t('confirm.cancel')}
+          confirmAsk={{ verb: 'delete' }}
           onConfirm={() => deleteGroup(deleting)}
           onCancel={() => setDeleting(null)}
         />

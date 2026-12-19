@@ -89,6 +89,7 @@ export function HistoryCard({ hueIndex }: { hueIndex: number }) {
           confirmLabel={t('history.deleteOldButton')}
           confirmLabelKey="history.deleteOldButton"
           cancelLabel={t('confirm.cancel')}
+          confirmAsk={{ verb: 'delete' }}
           onCancel={() => setAsking(false)}
           onConfirm={() => void remove()}
         />

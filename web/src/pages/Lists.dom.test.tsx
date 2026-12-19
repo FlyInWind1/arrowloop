@@ -80,6 +80,7 @@ describe('the trash', () => {
     const window = await screen.findByRole('dialog')
     fireEvent.change(within(window).getByRole('spinbutton'), { target: { value: '7' } })
     fireEvent.click(within(window).getByRole('button', { name: 'Delete old entries' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Really / }))
     await waitFor(() => expect(pruneTrash).toHaveBeenCalledWith('docs', 'left', 7, 'm'))
   })
 

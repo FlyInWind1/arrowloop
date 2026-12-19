@@ -276,6 +276,7 @@ export function Trash({
           confirmLabel={pending.kind === 'entry' ? t('confirm.delete') : t(TITLES[pending.kind])}
           confirmLabelKey={pending.kind === 'entry' ? 'confirm.delete' : TITLES[pending.kind]}
           cancelLabel={t('confirm.cancel')}
+          confirmAsk={{ verb: pending.kind === 'side' || pending.kind === 'all' ? 'wipe' : 'delete' }}
           // The age belongs to this one action, so it is asked here.
           extra={
             pending.kind === 'prune' ? (

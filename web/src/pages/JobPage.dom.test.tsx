@@ -346,6 +346,7 @@ describe('a job page', () => {
     fireEvent.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Remove' }))
     const dialog = await screen.findByRole('dialog')
     fireEvent.click(within(dialog).getByRole('button', { name: 'Delete it' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Really / }))
     await waitFor(() => expect(saveConfig).toHaveBeenCalled())
     expect(saveConfig.mock.calls[0][0]).toEqual([pair()[1]])
     await waitFor(() => expect(went).toHaveBeenCalledWith({ tab: 'jobs', job: '' }))

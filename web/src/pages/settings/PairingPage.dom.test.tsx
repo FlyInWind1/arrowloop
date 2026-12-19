@@ -403,6 +403,7 @@ describe('the Pairing tile', () => {
     expect(stateBadges(row)).toEqual([en['instances.kind.desktop']])
     fireEvent.click(within(section).getByRole('button', { name: en['pairing.remove'] }))
     fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: en['pairing.remove'] }))
+    fireEvent.click(screen.getByRole('button', { name: /^Really / }))
     await waitFor(() => expect(removeMember).toHaveBeenCalledWith('c'.repeat(40)))
   })
 

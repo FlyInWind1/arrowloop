@@ -215,6 +215,7 @@ export function BackupRow({ locked = false, bare = false }: { locked?: boolean; 
           message={t('backup.confirm', { file: picked.file.name })}
           confirmLabel={t('backup.import')}
           confirmLabelKey="backup.import"
+          confirmAsk={{ verb: 'overwrite' }}
           confirmGlyph={<IconImport />}
           cancelLabel={t('confirm.cancel')}
           extra={

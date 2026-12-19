@@ -80,6 +80,7 @@ function useSharedFolders(hueIndex: number): [SharedFolders, ReactNode] {
           confirmLabelKey="shares.stop"
           confirmGlyph={<IconTrash />}
           cancelLabel={t('confirm.cancel')}
+          confirmAsk={{ verb: 'remove' }}
           onCancel={() => setRemoving(null)}
           onConfirm={() => {
             const gone = removing

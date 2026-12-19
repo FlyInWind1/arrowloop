@@ -445,6 +445,7 @@ function RemoteRow({
           confirmLabel={t('confirm.delete')}
           confirmGlyph={<IconTrash />}
           cancelLabel={t('confirm.cancel')}
+          confirmAsk={{ verb: 'delete' }}
           onCancel={() => setConfirming(false)}
           onConfirm={() => {
             setConfirming(false)
@@ -1214,6 +1215,7 @@ function DriveRow({ volume, onChanged }: { volume: Volume; onChanged: () => void
           confirmLabel={t('confirm.delete')}
           confirmGlyph={<IconTrash />}
           cancelLabel={t('confirm.cancel')}
+          confirmAsk={{ verb: 'delete' }}
           onCancel={() => setConfirming(false)}
           onConfirm={() => {
             setConfirming(false)

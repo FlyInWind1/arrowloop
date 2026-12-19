@@ -170,6 +170,9 @@ async function confirmImport() {
   await act(async () => {
     fireEvent.click(within(dialog).getByRole('button', { name: new RegExp(`^${en['backup.import']}$`) }))
   })
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: /^Really / }))
+  })
 }
 
 describe('a backup locked with a password', () => {

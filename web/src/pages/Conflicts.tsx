@@ -221,6 +221,7 @@ export function Conflicts({
           message={t('conflicts.allConfirm', { count: shown.length }) + ' ' + t('conflicts.chooseHint')}
           confirmLabel={t(asking.all)}
           confirmLabelKey={asking.all}
+          confirmAsk={{ verb: 'overwrite' }}
           cancelLabel={t('confirm.cancel')}
           onCancel={() => setAsking(null)}
           onConfirm={() => {

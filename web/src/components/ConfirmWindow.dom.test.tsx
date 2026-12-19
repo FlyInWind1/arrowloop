@@ -79,4 +79,23 @@ describe('a confirmation', () => {
     expect(closeWindow).not.toHaveBeenCalled()
     expect(onConfirm).not.toHaveBeenCalled()
   })
+
+  it('asks once more for an action that cannot be undone, and answers on the second press', () => {
+    const onConfirm = vi.fn()
+    render(
+      <ConfirmWindow
+        title="Remove"
+        message="Remove it?"
+        confirmLabel="Remove it"
+        cancelLabel="Cancel"
+        confirmAsk={{ verb: 'remove' }}
+        onCancel={() => undefined}
+        onConfirm={onConfirm}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Remove it' }))
+    expect(onConfirm).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Really remove?' }))
+    expect(onConfirm).toHaveBeenCalledOnce()
+  })
 })

@@ -129,6 +129,7 @@ describe('the conflicts list', () => {
     expect(ask.textContent).toContain('Conflicts: 4')
     expect(decide).not.toHaveBeenCalled()
     fireEvent.click(within(ask).getByRole('button', { name: 'Keep left for all' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Really / }))
     await waitFor(() => expect(decide).toHaveBeenCalled())
     expect(decide.mock.calls[0][1]).toHaveLength(4)
   })

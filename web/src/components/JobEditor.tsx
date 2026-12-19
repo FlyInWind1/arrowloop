@@ -178,6 +178,7 @@ export function RemoveJobDialog({
       confirmLabel={t('confirm.delete')}
       confirmGlyph={<IconTrash />}
       cancelLabel={t('confirm.cancel')}
+      confirmAsk={{ verb: 'delete' }}
       extra={
         <ToggleRow
           label={t('edit.removeState')}

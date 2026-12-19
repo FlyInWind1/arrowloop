@@ -97,6 +97,7 @@ describe('deleting the older runs', () => {
     expect(within(dialog).getByText(/older than 30 days/)).toBeTruthy()
     expect(pruneHistory).not.toHaveBeenCalled()
     fireEvent.click(within(dialog).getByRole('button', { name: 'Delete' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Really / }))
     await waitFor(() => expect(pruneHistory).toHaveBeenCalledTimes(1))
     await waitFor(() => expect(toast).toHaveBeenCalledWith('Runs deleted: 12'))
   })

@@ -8,10 +8,18 @@
 // because Escape and the trap must work after focus has left this subtree.
 // `ref` (a plain prop in React 19) is the card the hook traps focus in.
 import type { ReactNode, Ref } from "react";
-import { leaveBehind, splitQuestion } from "@glimstone/core";
+import { leaveBehind, splitQuestion, type ConfirmButtonText, type ConfirmVerb } from "@glimstone/core";
+import { ConfirmButton } from "@glimstone/react/ConfirmButton";
 import { Badge } from "./Badge.tsx";
 import { Button } from "./Button.tsx";
 import { IconCancel, IconClose } from "./glyphs.tsx";
+
+/** What the confirm button asks on its first press; see ConfirmButton. */
+export interface ConfirmAsk {
+  verb?: ConfirmVerb;
+  question?: string;
+  text?: ConfirmButtonText;
+}
 
 export interface ConfirmDialogProps {
   /** A generic title such as "Confirm"; the call site's own text is `message`. */
@@ -35,6 +43,9 @@ export interface ConfirmDialogProps {
    *  the two controls are not announced alike. Leave it out and the button is
    *  not drawn, since a corner close beside Cancel reads as a second choice. */
   closeLabel?: string;
+  /** Makes Confirm a button that asks once more before it answers, for an
+   *  action that cannot be undone. */
+  confirmAsk?: ConfirmAsk;
   onConfirm: () => void;
   onCancel: () => void;
   /** The dialog card's root DOM node, for useConfirm.tsx's focus trap. */
@@ -49,6 +60,7 @@ export function ConfirmDialog({
   extra,
   cancelLabel,
   closeLabel,
+  confirmAsk,
   onConfirm,
   onCancel,
   ref,
@@ -109,16 +121,29 @@ export function ConfirmDialog({
             autoFocus
             onClick={onCancel}
           />
-          <Button
-            label={confirmLabel}
-            // `null` means no key: the action being confirmed has no fixed one.
-            labelKey={confirmLabelKey ?? null}
-            glyph={confirmGlyph}
-            // Not red ("Destructive and confirmable actions"): the dialog's
-            // sentence is the warning, and neither button is recommended.
-            tone="neutral"
-            onClick={onConfirm}
-          />
+          {confirmAsk ? (
+            <ConfirmButton
+              label={confirmLabel}
+              labelKey={confirmLabelKey ?? null}
+              glyph={confirmGlyph}
+              verb={confirmAsk.verb}
+              question={confirmAsk.question}
+              text={confirmAsk.text}
+              fit
+              onConfirm={onConfirm}
+            />
+          ) : (
+            <Button
+              label={confirmLabel}
+              // `null` means no key: the action being confirmed has no fixed one.
+              labelKey={confirmLabelKey ?? null}
+              glyph={confirmGlyph}
+              // Not red ("Destructive and confirmable actions"): the dialog's
+              // sentence is the warning, and neither button is recommended.
+              tone="neutral"
+              onClick={onConfirm}
+            />
+          )}
         </div>
       </div>
     </div>
