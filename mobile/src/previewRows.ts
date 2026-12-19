@@ -1,4 +1,4 @@
-import { actionLanes, type Arrow, type Mark } from "../../web/src/lib/actionLanes.ts";
+import { actionLanes, type Arrow, type Lanes, type Mark } from "../../web/src/lib/actionLanes.ts";
 import { actionName } from "../../web/src/lib/actionName.ts";
 import { moveWay } from "../../web/src/lib/actionWay.ts";
 import { canFlip, flipEffect, flippedLanes, turned } from "../../web/src/lib/flip.ts";
@@ -6,14 +6,11 @@ import type { Action, SideVersion } from "./api";
 
 type Side = "left" | "right";
 
-/** What the change column says: what happened to the file, or that both sides changed it. */
-export type Change = Mark | "conflict";
-
-/** One line of the preview's table, in the order the eye takes it: the way, the change, the file. */
+/** One line of the preview's table: the two sides with the way between them, then the file. */
 export interface PreviewRow {
   action: Action;
-  arrow: Arrow;
-  change: Change;
+  /** What happened on each side and the way between them, as the web's preview has them. */
+  lanes: Lanes;
   name: string;
   folder: string;
   /** The two names a move goes between, empty for a change that keeps its name. */
@@ -36,13 +33,12 @@ export function previewRows(actions: Action[], flipped: Set<string>, twoWay: boo
   return ordered.map((action) => {
     const turnable = twoWay && action.kind !== "conflict" && canFlip(action);
     const on = turnable && flipped.has(action.path);
-    const lanes = on ? flippedLanes(action) : actionLanes(action);
+    const lanes = lanesOf(action, on);
     const path = actionName(action);
     const cut = path.lastIndexOf("/");
     return {
       action,
-      arrow: lanes.arrow,
-      change: changeOf(action, on),
+      lanes,
       name: path.slice(cut + 1),
       folder: cut > 0 ? path.slice(0, cut) : "",
       way: moveWay(on ? turned(action) : action),
@@ -55,18 +51,13 @@ export function previewRows(actions: Action[], flipped: Set<string>, twoWay: boo
 }
 
 /**
- * The side the reason names is where the file changed, so its mark is the
- * row's change. A reason without a side, such as a mirror's, leaves the
- * kind to say it.
+ * The web's columns for the row. A reason without a side, such as a mirror's,
+ * marks neither, so the kind names the change on the side it comes from.
  */
-function changeOf(action: Action, on: boolean): Change {
-  if (action.kind === "conflict") return "conflict";
-  const effect = on ? flipEffect(action) : undefined;
-  if (effect) return effect.effect === "trash" ? "trash" : "restored";
-  const lanes = actionLanes(action);
-  const side = action.reason?.vars?.side;
-  const marked = side === "left" || side === "right" ? lanes[side] : undefined;
-  return marked ?? lanes.left ?? lanes.right ?? byKind(action);
+function lanesOf(action: Action, on: boolean): Lanes {
+  const lanes = on ? flippedLanes(action) : actionLanes(action);
+  if (lanes.arrow === "conflict" || lanes.left || lanes.right) return lanes;
+  return { ...lanes, [lanes.arrow === "toLeft" ? "right" : "left"]: byKind(action) };
 }
 
 function byKind(action: Action): Mark {

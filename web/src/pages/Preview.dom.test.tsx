@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { Plan, Resolution, RunEvent } from '../lib/api'
@@ -274,7 +274,11 @@ describe('the sides of a plan', () => {
     ],
   }
   const lanes = (row: HTMLElement) =>
-    ['left', 'way', 'right'].map((lane) => row.querySelector(`[data-lane="${lane}"]`)?.textContent ?? null)
+    ['left', 'way', 'right'].map((lane) => {
+      const cell = row.querySelector(`[data-lane="${lane}"]`)
+      const words = [...(cell?.querySelectorAll('[data-word]') ?? [])].map((w) => w.textContent)
+      return words.length ? words.join(' / ') : (cell?.textContent ?? null)
+    })
 
   it('heads the rows with the names of both sides', async () => {
     planned = () => Promise.resolve(twoSides)
@@ -295,13 +299,28 @@ describe('the sides of a plan', () => {
     planned = () => Promise.resolve(twoSides)
     try {
       render(
-        <Places.Provider value={{ jobs: [{ name: 'docs', left: '/data/Dokumente', right: '/data/Laptop/Dokumente' }], drives: [], targets: [] }}>
+        <Places.Provider value={{ jobs: [{ name: 'docs', left: '/data/Dokumente', right: '/data/Laptop/Dokumente-Sicherung' }], drives: [], targets: [] }}>
           <Preview job="docs" onDone={() => undefined} />
         </Places.Provider>,
       )
       const heads = await screen.findByTestId('plan-sides')
-      expect(lanes(heads)).toEqual(['data/Dokumente', '', 'Laptop/Dokumente'])
-      expect(heads.closest<HTMLElement>('[style*="--lane"]')?.style.getPropertyValue('--lane')).toBe('17ch')
+      expect(lanes(heads)).toEqual(['Dokumente', '', 'Dokumente-Sicherung'])
+      expect(heads.closest<HTMLElement>('[style*="--lane"]')?.style.getPropertyValue('--lane')).toBe('20ch')
+    } finally {
+      planned = () => Promise.resolve(plan)
+    }
+  })
+
+  it('makes the side columns wide enough for the longest word that can stand in them', async () => {
+    planned = () => Promise.resolve(twoSides)
+    try {
+      render(
+        <Places.Provider value={{ jobs: [{ name: 'docs', left: '/data/A', right: '/data/B' }], drives: [], targets: [] }}>
+          <Preview job="docs" onDone={() => undefined} />
+        </Places.Provider>,
+      )
+      const heads = await screen.findByTestId('plan-sides')
+      expect(heads.closest<HTMLElement>('[style*="--lane"]')?.style.getPropertyValue('--lane')).toBe(`${'goes to the trash'.length + 1}ch`)
     } finally {
       planned = () => Promise.resolve(plan)
     }
@@ -323,12 +342,26 @@ describe('the sides of a plan', () => {
     }
   })
 
-  it('marks what happened on each side and points the way the file goes', async () => {
+  it('holds a conflict, its two versions and its answers together as one group named after the file', async () => {
+    planned = () => Promise.resolve(twoSides)
+    try {
+      render(<Preview job="docs" onDone={() => undefined} />)
+      const group = await screen.findByRole('group', { name: 'Both sides changed this file: report.docx' })
+      expect(within(group).getByRole('button', { name: 'Keep both files' })).toBeTruthy()
+      expect(within(group).getAllByText('report.docx').length).toBe(3)
+      expect(within(group).queryByText('new.txt')).toBeNull()
+      expect(group.className).not.toMatch(/(^|\s)border(\s|-)/)
+    } finally {
+      planned = () => Promise.resolve(plan)
+    }
+  })
+
+  it('marks what happened on each side, points the way the file goes and says what it does there', async () => {
     planned = () => Promise.resolve(twoSides)
     try {
       render(<Preview job="docs" onDone={() => undefined} />)
       const copied = (await screen.findByText('new.txt')).closest('li')!
-      expect(lanes(copied)).toEqual(['', '←', 'new'])
+      expect(lanes(copied)).toEqual(['will be copied', '←', 'new'])
       const clash = screen.getAllByText('report.docx')[0]!.closest('li')!
       expect(lanes(clash)).toEqual(['changed', '?', 'changed'])
     } finally {
@@ -354,7 +387,11 @@ describe('turning a row around', () => {
     ],
   }
   const lanes = (row: HTMLElement) =>
-    ['left', 'way', 'right'].map((lane) => row.querySelector(`[data-lane="${lane}"]`)?.textContent ?? null)
+    ['left', 'way', 'right'].map((lane) => {
+      const cell = row.querySelector(`[data-lane="${lane}"]`)
+      const words = [...(cell?.querySelectorAll('[data-word]') ?? [])].map((w) => w.textContent)
+      return words.length ? words.join(' / ') : (cell?.textContent ?? null)
+    })
   const turn = (path: string) => screen.getByRole('button', { name: `Turn ${path} around` })
   const pressed = (path: string) => turn(path).getAttribute('aria-pressed')
 
@@ -382,10 +419,10 @@ describe('turning a row around', () => {
   it('turns the arrow and says a new file goes to the trash', async () => {
     open()
     const row = (await screen.findByText('new.txt')).closest('li')!
-    expect(lanes(row)).toEqual(['', '←', 'new'])
+    expect(lanes(row)).toEqual(['will be copied', '←', 'new'])
     fireEvent.click(turn('new.txt'))
     expect(pressed('new.txt')).toBe('true')
-    expect(lanes(row)).toEqual(['', '→', 'to trash'])
+    expect(lanes(row)).toEqual(['', '→', 'new / goes to the trash'])
     expect(row.textContent).toContain('Turned around: this file goes to the trash on NAS.')
   })
 
@@ -393,7 +430,7 @@ describe('turning a row around', () => {
     open()
     const row = (await screen.findByText('gone.txt')).closest('li')!
     fireEvent.click(turn('gone.txt'))
-    expect(lanes(row)).toEqual(['restored', '←', ''])
+    expect(lanes(row)).toEqual(['deleted / will be restored', '←', ''])
     expect(row.textContent).toContain('Turned around: this file is copied back to Phone.')
   })
 

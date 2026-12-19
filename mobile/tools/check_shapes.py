@@ -17,6 +17,7 @@ import json
 import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -72,9 +73,10 @@ SOMETIMES = {
     # member on the relay another instance serves names that instance, and the
     # check's engine has no relay.
     "RelayConfig": {"usage", "follows"},
-    # Only a move names the side it renames on, and the check's plan moves
-    # nothing.
-    "Action": {"side"},
+    # Only a move names the side it renames on, only a conflict in a job that
+    # lets the newer version win carries its answer, and the check's plan
+    # moves nothing and has no conflict.
+    "Action": {"side", "resolve"},
 }
 
 # Every entry is (interface, path, into) with an optional fourth element: a
@@ -141,9 +143,10 @@ def main() -> int:
         print("cannot be asked for. Point it at a config with one.")
         return 2
 
-    job = jobs[0]["name"]
+    # Names go into the path as one segment each, spaces and slashes included.
+    job = urllib.parse.quote(jobs[0]["name"], safe="")
     remotes = storage.get("remotes") or []
-    remote = remotes[0]["name"] if remotes else None
+    remote = urllib.parse.quote(remotes[0]["name"], safe="") if remotes else None
 
     problems: list[str] = []
     unchecked: list[str] = []

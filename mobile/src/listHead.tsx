@@ -24,6 +24,8 @@ export interface Head {
   width?: number;
   /** Takes the room the fixed columns leave. */
   grow?: boolean;
+  /** Where the label stands in its column, to sit over the words of the rows below. */
+  align?: "end" | "center";
 }
 
 const KEY = "arrowloop.list.tips";
@@ -96,7 +98,12 @@ export function ListHead({
           return (
             <View
               key={head.id}
-              style={[styles.head, head.width !== undefined ? { width: head.width } : null, head.grow ? styles.grow : null]}
+              style={[
+                styles.head,
+                head.width !== undefined ? { width: head.width } : null,
+                head.grow ? styles.grow : null,
+                head.align ? { justifyContent: head.align === "end" ? "flex-end" : "center" } : null,
+              ]}
             >
               <Press
                 accessibilityRole="button"

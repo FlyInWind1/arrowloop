@@ -28,18 +28,18 @@ describe('which rows can be turned around', () => {
 
 describe('a turned row', () => {
   it('points the other way and says the new file goes to the trash on its side', () => {
-    expect(flippedLanes(newRight)).toEqual({ right: 'trash', arrow: 'toRight' })
+    expect(flippedLanes(newRight)).toEqual({ right: 'new', arrow: 'toRight', due: 'trash' })
     expect(flipEffect(newRight)).toEqual({ effect: 'trash', side: 'right' })
   })
 
   it('says a deleted file comes back on the side it was deleted on', () => {
-    expect(flippedLanes(deletedLeft)).toEqual({ left: 'restored', arrow: 'toLeft' })
+    expect(flippedLanes(deletedLeft)).toEqual({ left: 'deleted', arrow: 'toLeft', due: 'restore' })
     expect(flipEffect(deletedLeft)).toEqual({ effect: 'restore', side: 'left' })
   })
 
-  it('keeps the marks of an edit and a rename and only turns the arrow', () => {
-    expect(flippedLanes(changedLeft)).toEqual({ left: 'changed', arrow: 'toLeft' })
-    expect(flippedLanes(renamedRight)).toEqual({ right: 'renamed', arrow: 'toRight' })
+  it('keeps the marks of an edit and a rename and says what the turned way does to the other side', () => {
+    expect(flippedLanes({ ...changedLeft, left: {}, right: {} })).toEqual({ left: 'changed', arrow: 'toLeft', due: 'update' })
+    expect(flippedLanes(renamedRight)).toEqual({ right: 'renamed', arrow: 'toRight', due: 'rename' })
     expect(flipEffect(changedLeft)).toBeUndefined()
     expect(flipEffect(renamedRight)).toBeUndefined()
   })

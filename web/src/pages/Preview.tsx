@@ -13,7 +13,7 @@ import { IconTipButton } from '../lib/glimstone/IconTipButton'
 import { InfoBubble } from '../lib/glimstone/InfoBubble'
 import { SubCard } from '../lib/glimstone/SubCard'
 import { actionName } from '../lib/actionName'
-import { actionLanes, arrowGlyph, markKey, type Lanes, type Mark } from '../lib/actionLanes'
+import { actionLanes, arrowGlyph, dueKey, laneWords, markKey, type Lanes } from '../lib/actionLanes'
 import { kindKey, moveWay } from '../lib/actionWay'
 import { dayTime } from '../lib/dayTime'
 import { allTo, canFlip, flipEffect, flippedLanes, turned } from '../lib/flip'
@@ -37,6 +37,8 @@ import { usePlaces } from '../lib/places'
 function failed(e: Error): { raw: string; failure?: Failure } {
   return { raw: e.message, failure: e instanceof ApiError ? e.failure : undefined }
 }
+
+const laneKeys = [...Object.values(markKey), ...Object.values(dueKey)]
 
 /** A job's plan as a page of its own, for a shell that opens it there. */
 export function Preview({ job, onDone }: { job: string; onDone: () => void }) {
@@ -69,9 +71,11 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
     : [t('side.left'), t('side.right')]
   // A one-way job never writes to its source, and a turned row would.
   const oneWay = config?.direction === 'leftToRight' || config?.direction === 'rightToLeft'
-  // Wide enough for the longer name, so the heading reads in full, and capped
-  // so two long names still leave the file its room.
-  const lane = { '--lane': `${Math.min(Math.max(leftName.length, rightName.length, 10) + 1, 22)}ch` } as CSSProperties
+  // Wide enough for the longer name and for every word a column can show, so
+  // turning a row never shifts the table, and capped so two long names still
+  // leave the file its room.
+  const widest = Math.max(leftName.length, rightName.length, 10, ...laneKeys.map((key) => t(key).length))
+  const lane = { '--lane': `${Math.min(widest + 1, 22)}ch` } as CSSProperties
 
   const root = useRef<HTMLDivElement>(null)
 
@@ -336,9 +340,16 @@ function Row({
   const turn = flipped && !!onFlip
   const done = turn ? turned(action) : action
   const effect = turn ? flipEffect(action) : undefined
+  // A conflict's versions and answers stand under its row, and one tinted
+  // ground under all of them shows they settle that row and no other.
+  const clash = action.kind === 'conflict'
 
   return (
-    <div className="py-2.5">
+    <div
+      role={clash ? 'group' : undefined}
+      aria-label={clash ? `${t('conflict.title')}: ${actionName(action)}` : undefined}
+      className={clash ? '-mx-3 my-1.5 rounded-card bg-statusWarnBg px-3 py-2.5' : 'py-2.5'}
+    >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 @3xl:flex-nowrap">
         <SelectionMark checked={ticked} onPick={onToggle} label={t('job.pick', { path: actionName(action) })} />
 
@@ -393,12 +404,30 @@ function ActionLanes({
   flip?: { name: string; on: boolean; disabled: boolean; onClick: () => void }
 }) {
   const { t } = useT()
-  const word = (mark?: Mark) => (mark ? t(markKey[mark]) : '')
+  // What happened stays in the text's colour, and what the run is about to do
+  // stands under it a step quieter, wrapping where a language says it at length.
+  const words = (side: 'left' | 'right') => {
+    const { mark, due } = laneWords(lanes, side)
+    return (
+      <>
+        {mark && (
+          <span data-word className="block truncate">
+            {t(mark)}
+          </span>
+        )}
+        {due && (
+          <span data-word data-due={lanes.due} className="block whitespace-normal text-stone-textSub">
+            {t(due)}
+          </span>
+        )}
+      </>
+    )
+  }
   const arrow = arrowGlyph[lanes.arrow]
   return (
     <LaneGrid
       className="text-subline"
-      left={word(lanes.left)}
+      left={words('left')}
       way={
         flip ? (
           <IconTipButton
@@ -417,7 +446,7 @@ function ActionLanes({
         )
       }
       wayClass={lanes.arrow === 'conflict' ? 'font-semibold text-statusFail' : 'text-stone-textMuted'}
-      right={word(lanes.right)}
+      right={words('right')}
     />
   )
 }
@@ -435,8 +464,8 @@ function LaneGrid({
   className,
   testId,
 }: {
-  left: string
-  right: string
+  left: ReactNode
+  right: ReactNode
   way?: ReactNode
   wayClass?: string
   className: string
@@ -445,15 +474,15 @@ function LaneGrid({
   return (
     <div
       data-testid={testId}
-      className={`grid shrink-0 basis-full grid-cols-[var(--lane)_1.75rem_var(--lane)] items-center gap-x-1.5 pl-[2.6rem] @3xl:ml-auto @3xl:basis-auto @3xl:pl-0 ${className}`}
+      className={`grid shrink-0 basis-full grid-cols-[minmax(0,var(--lane))_1.75rem_minmax(0,var(--lane))] items-center gap-x-1.5 pl-[2.6rem] @3xl:ml-auto @3xl:basis-auto @3xl:pl-0 ${className}`}
     >
-      <span data-lane="left" className="truncate text-right" title={left}>
+      <span data-lane="left" className="truncate text-right" title={typeof left === 'string' ? left : undefined}>
         {left}
       </span>
       <span data-lane="way" className={`text-center ${wayClass}`}>
         {way}
       </span>
-      <span data-lane="right" className="truncate" title={right}>
+      <span data-lane="right" className="truncate" title={typeof right === 'string' ? right : undefined}>
         {right}
       </span>
     </div>

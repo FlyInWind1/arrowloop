@@ -1,27 +1,26 @@
 import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { actionName } from "../../../web/src/lib/actionName";
-import { actionLanes, laneLine, markKey } from "../../../web/src/lib/actionLanes";
+import { dueKey, laneLine, laneWords, markKey, type LaneKey, type Lanes } from "../../../web/src/lib/actionLanes";
 import { failureLine } from "../../../web/src/lib/failure";
-import { allTo, flippedLanes } from "../../../web/src/lib/flip";
+import { allTo } from "../../../web/src/lib/flip";
 import { api, EngineError, type Job, type Plan as PlanType } from "../api";
 import { BUTTON_HEIGHT } from "../buttonShape";
 import { clock } from "../clock";
 import { mayRunJob } from "../fileAccess";
-import { Glyph } from "../glyphs";
-import { useT, type TranslationKey } from "../i18n";
+import { useT } from "../i18n";
 import { ListHead } from "../listHead";
 import type { JobsStack, Nav } from "../nav";
-import { flipRun } from "../planFlip";
-import { previewRows, type Change, type PreviewRow } from "../previewRows";
+import { flipRun, type Keep } from "../planFlip";
+import { previewRows, type PreviewRow } from "../previewRows";
 import { readingAfter, type Reading } from "../previewReading";
 import { sidePair } from "../sides";
 import { RunProgress } from "../progress";
-import { space, text } from "../theme";
+import { mixHex, space, text } from "../theme";
 import { bytes } from "../usage";
 import { useEngineStream } from "../useEngine";
-import { Button, Caption, Card, Empty, ListEnd, ListPiece, ListTop, MovingList, Page, useSideRoom, useTheme } from "../ui";
+import { Button, Caption, Card, Choice, Empty, GlyphTile, ListEnd, ListPiece, ListTop, MovingList, Page, useSideRoom, useTheme } from "../ui";
 
 /**
  * Lists what a job would do without changing anything, as a table read from
@@ -46,6 +45,7 @@ export function Plan() {
   // The sides' names, which the reading's stage goes by.
   const [listed, setListed] = useState<Job>();
   const [flipped, setFlipped] = useState<Set<string>>(new Set());
+  const [answers, setAnswers] = useState<Record<string, Keep>>({});
 
   useEffect(() => {
     const leaving = new AbortController();
@@ -108,7 +108,7 @@ export function Plan() {
     setRunning(true);
     try {
       if (!(await mayRunJob(job, t))) return;
-      await api.run(job, flipRun(plan, flipped));
+      await api.run(job, flipRun(plan, flipped, answers));
       nav.goBack();
     } catch (e) {
       setError((e as Error).message);
@@ -164,24 +164,40 @@ export function Plan() {
               <ListHead
                 page="preview"
                 heads={[
-                  { id: "change", label: t("list.head.state"), width: WAY + space.md + CHANGE },
+                  { id: "left", label: leftName, width: LANE, align: "end" },
+                  { id: "way", label: "↔", width: WAY, align: "center" },
+                  { id: "right", label: rightName, width: LANE },
                   { id: "file", label: t("list.head.file"), grow: true },
                 ]}
               />
             </ListPiece>
           </>
         }
-        renderItem={({ item, index }) => (
-          // Each row reaches a point under the next, so the page's ground
-          // shows no seam where a row ends between two pixels.
-          <View style={styles.overlap}>
-            <ListPiece>
-              <View style={index > 0 ? [styles.rule, { borderTopColor: p.border }] : null}>
-                <PlanRow row={item} sideOf={sideOf} onFlip={() => flip(item.action.path)} />
-              </View>
-            </ListPiece>
-          </View>
-        )}
+        renderItem={({ item, index }) => {
+          const { action } = item;
+          const line = <PlanRow row={item} sideOf={sideOf} onFlip={() => flip(action.path)} />;
+          return (
+            // Each row reaches a point under the next, so the page's ground
+            // shows no seam where a row ends between two pixels.
+            <View style={styles.overlap}>
+              <ListPiece>
+                <View style={index > 0 ? [styles.rule, { borderTopColor: p.border }] : null}>
+                  {action.kind === "conflict" ? (
+                    <ConflictFrame
+                      sideOf={sideOf}
+                      keep={answers[action.path] ?? action.resolve ?? "both"}
+                      onKeep={(keep) => setAnswers((was) => ({ ...was, [action.path]: keep }))}
+                    >
+                      {line}
+                    </ConflictFrame>
+                  ) : (
+                    line
+                  )}
+                </View>
+              </ListPiece>
+            </View>
+          );
+        }}
         ListFooterComponent={
           <>
             <ListEnd />
@@ -193,16 +209,16 @@ export function Plan() {
   );
 }
 
-/** The width of the arrow's column, a finger's button, and of the change's. */
+/** The width of the arrow's column, a finger's button, and of each side's. */
 const WAY = BUTTON_HEIGHT;
-const CHANGE = 88;
-
-const CHANGE_WORD: Record<Change, TranslationKey> = { ...markKey, conflict: "kind.conflict" };
+const LANE = 72;
 
 /**
- * One planned change as a table row: the way it goes, what happened to the
- * file, and the file with its folder over the quiet line of time and size.
- * Where the row can be turned around the arrow is the button that turns it.
+ * One planned change as a table row: what happened on each side in that
+ * side's column with the way between them, as on the web, then the file with
+ * its folder over the quiet line of time and size. Where the row can be
+ * turned around the arrow is the button that turns it, and the words move
+ * with it.
  */
 function PlanRow({ row, sideOf, onFlip }: { row: PreviewRow; sideOf: (side: string) => string; onFlip: () => void }) {
   const { t, lang, rtl } = useT();
@@ -210,10 +226,8 @@ function PlanRow({ row, sideOf, onFlip }: { row: PreviewRow; sideOf: (side: stri
   const { action } = row;
   // A row runs from the right in a right-to-left language, so the arrows turn with it.
   const glyph =
-    row.arrow === "conflict" ? "IconWarning" : (row.arrow === "toRight") !== rtl ? "IconToRight" : "IconToLeft";
-  const lanes = laneLine(row.turned ? flippedLanes(action) : actionLanes(action), sideOf, (mark) => t(markKey[mark]));
-  const loud = row.change === "deleted" || row.change === "trash";
-  const ink = loud ? p.failInk : row.change === "conflict" ? p.warnInk : p.textSub;
+    row.lanes.arrow === "conflict" ? "IconWarning" : (row.lanes.arrow === "toRight") !== rtl ? "IconToRight" : "IconToLeft";
+  const lanes = laneLine(row.lanes, sideOf, (key) => t(key));
   const quiet = row.versions
     .map(({ side, version }) => {
       const said = `${clock(version.mod, lang)} · ${bytes(version.size)}`;
@@ -223,6 +237,7 @@ function PlanRow({ row, sideOf, onFlip }: { row: PreviewRow; sideOf: (side: stri
 
   return (
     <View style={styles.row}>
+      <Lane lanes={row.lanes} side="left" />
       <View style={styles.way}>
         {row.turnable ? (
           <Button
@@ -235,14 +250,14 @@ function PlanRow({ row, sideOf, onFlip }: { row: PreviewRow; sideOf: (side: stri
             onPress={onFlip}
           />
         ) : (
-          <View accessible accessibilityLabel={row.arrow === "conflict" ? `${t("conflict.title")}, ${lanes}` : lanes}>
-            <Glyph name={glyph} color={row.arrow === "conflict" ? p.warnInk : p.textSub} size={18} />
-          </View>
+          <GlyphTile
+            spoken={row.lanes.arrow === "conflict" ? `${t("conflict.title")}, ${lanes}` : lanes}
+            glyph={glyph}
+            color={row.lanes.arrow === "conflict" ? p.warnInk : p.text}
+          />
         )}
       </View>
-      <Text style={[styles.change, { color: ink }, loud ? styles.loud : null]} numberOfLines={2}>
-        {t(CHANGE_WORD[row.change])}
-      </Text>
+      <Lane lanes={row.lanes} side="right" />
       <View style={styles.file}>
         <Text style={[styles.name, { color: p.text }]} numberOfLines={2}>
           {row.name}
@@ -262,6 +277,78 @@ function PlanRow({ row, sideOf, onFlip }: { row: PreviewRow; sideOf: (side: stri
   );
 }
 
+/**
+ * A conflict's row with its answer under it, both on one ground tinted with
+ * the warning colour, so the answer reads as settling that row and no other.
+ * The ground reaches into the list's margin, so the row's columns stay under
+ * their heads.
+ */
+function ConflictFrame({
+  sideOf,
+  keep,
+  onKeep,
+  children,
+}: {
+  sideOf: (side: string) => string;
+  keep: Keep;
+  onKeep: (keep: Keep) => void;
+  children: ReactNode;
+}) {
+  const { t } = useT();
+  const { p, corners, scheme } = useTheme();
+  // The web's --status-warn-bg: a touch more of the hue on the dark ground.
+  const tint = mixHex(p.surface, p.warnSolid, scheme === "dark" ? 0.12 : 0.08);
+  return (
+    <View style={[styles.frame, corners.card, { backgroundColor: tint }]}>
+      {children}
+      <Choice<Keep>
+        options={[
+          { value: "left", label: t("conflict.keepSide", { side: sideOf("left") }), glyph: "IconKeepLeft" },
+          { value: "both", label: t("conflict.answerBoth"), glyph: "IconKeepBoth" },
+          { value: "right", label: t("conflict.keepSide", { side: sideOf("right") }), glyph: "IconKeepRight" },
+        ]}
+        value={keep}
+        onChange={onKeep}
+        byContent
+        style={styles.answer}
+      />
+    </View>
+  );
+}
+
+/** The words that say a file goes away, which stand in the fail colour. */
+const GONE: readonly LaneKey[] = [markKey.deleted, dueKey.delete, dueKey.trash];
+
+/**
+ * One side's column: what happened to the file there, and under it, a step
+ * quieter, what the run will do there. A side with neither stays empty. The
+ * arrow's spoken line already says both, so they are not read twice.
+ */
+function Lane({ lanes, side }: { lanes: Lanes; side: "left" | "right" }) {
+  const { t } = useT();
+  const { p } = useTheme();
+  const { mark, due } = laneWords(lanes, side);
+  const lean = side === "left" ? styles.toWay : null;
+  const ink = (key: LaneKey, calm: string) => (GONE.includes(key) ? p.failInk : calm);
+  return (
+    <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={styles.lane}>
+      {mark ? (
+        <Text
+          style={[styles.mark, lean, { color: ink(mark, lanes.arrow === "conflict" ? p.warnInk : p.textSub) }, GONE.includes(mark) ? styles.loud : null]}
+          numberOfLines={2}
+        >
+          {t(mark)}
+        </Text>
+      ) : null}
+      {due ? (
+        <Text style={[styles.due, lean, { color: ink(due, p.textSub) }]} numberOfLines={3}>
+          {t(due)}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   bar: { gap: space.sm, paddingTop: space.xs, paddingBottom: space.sm },
@@ -275,9 +362,20 @@ const styles = StyleSheet.create({
   // The list head's gap, so the cells stand under their heads.
   overlap: { marginBottom: -1 },
   rule: { borderTopWidth: StyleSheet.hairlineWidth },
+  frame: {
+    marginHorizontal: -space.sm,
+    paddingHorizontal: space.sm,
+    marginVertical: space.xs,
+    paddingBottom: space.sm,
+  },
+  answer: { marginTop: space.xs },
   row: { flexDirection: "row", alignItems: "center", gap: space.md, paddingTop: space.sm, paddingBottom: space.sm + 1 },
   way: { width: WAY, alignItems: "center", justifyContent: "center" },
-  change: { width: CHANGE, fontSize: text.subline, fontWeight: "600" },
+  lane: { width: LANE, gap: 2 },
+  mark: { fontSize: text.subline, fontWeight: "600" },
+  due: { fontSize: text.meta, lineHeight: 16 },
+  // The left side's word leans on the arrow, as the right side's does from its side.
+  toWay: { textAlign: "right" },
   loud: { fontWeight: "700" },
   file: { flex: 1, minWidth: 0, gap: 2 },
   name: { fontSize: text.body, lineHeight: 20 },
