@@ -51,13 +51,16 @@ func closeFirewall() error {
 }
 
 // unblock removes the inbound block rules for exe and leaves every other
-// rule, which netsh cannot tell apart by their action.
+// rule, which netsh cannot tell apart by their action. With no block rule at
+// all, the silenced "not found" still makes powershell exit 1, so the script
+// ends with exit 0 and only a terminating error fails it.
 func unblock(exe string) error {
 	script := fmt.Sprintf(`$ErrorActionPreference = 'Stop'
 	$exe = '%s'
 	Get-NetFirewallRule -Direction Inbound -Action Block -ErrorAction SilentlyContinue |
 		Where-Object { [Environment]::ExpandEnvironmentVariables(($_ | Get-NetFirewallApplicationFilter).Program) -ieq $exe } |
-		Remove-NetFirewallRule`, strings.ReplaceAll(exe, "'", "''"))
+		Remove-NetFirewallRule
+	exit 0`, strings.ReplaceAll(exe, "'", "''"))
 	ps := filepath.Join(os.Getenv("SystemRoot"), "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
 	return run("powershell", exec.Command(ps, "-NoProfile", "-NonInteractive", "-Command", script)) //nolint:gosec // G204: PowerShell from System32
 }
