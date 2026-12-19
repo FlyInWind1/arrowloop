@@ -1,6 +1,6 @@
 import { componentText } from '@glimstone/core'
 import { InstanceCard, type InstanceFigure } from '@glimstone/react/InstanceCard'
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 
 import { Dialog } from './Dialog'
 import { IconAction } from './IconAction'
@@ -181,10 +181,14 @@ function InstanceWindow({
  */
 const REMOTE_SANDBOX = 'allow-scripts allow-forms allow-downloads allow-popups'
 
+/** A phone's screen, so a phone's interface keeps the layout it has in the hand. */
+const PHONE = { width: '390px', maxHeight: '844px' } as const
+
 /**
  * Another instance's whole interface, as if the browser stood in front of it,
- * in a window as large as the page. The instance is asked once first, so one
- * that cannot be opened says why in the window rather than in a frame.
+ * in a window as large as the page, a phone at the size of its screen. The
+ * instance is asked once first, so one that cannot be opened says why in the
+ * window rather than in a frame.
  */
 function RemoteWindow({ instance, onClose }: { instance: OtherInstance; onClose: () => void }) {
   const { t } = useT()
@@ -202,20 +206,24 @@ function RemoteWindow({ instance, onClose }: { instance: OtherInstance; onClose:
   }, [instance.id])
 
   const name = instance.name || kindName(t, instance.deployment)
+  const phone = instance.deployment === 'phone' || instance.deployment === 'android'
   return (
     <Dialog title={t('instances.remoteTitle', { name })} width="full" framed closeOnBackdrop={false} onClose={onClose}>
       {state.failure !== undefined && <p className="text-subline text-stone-textSub">{openFailure(state.failure, t)}</p>}
-      {state.src && (
-        <iframe
-          title={name}
-          src={state.src}
-          sandbox={REMOTE_SANDBOX}
-          referrerPolicy="no-referrer"
-          className="min-h-0 w-full flex-1 rounded-control border-0"
-        />
+      {state.src && phone && (
+        <div className="flex min-h-0 flex-1 items-center justify-center">
+          <div className="flex h-full max-h-[864px] max-w-full overflow-hidden rounded-[2rem] border-[10px] border-stone-text">
+            <RemoteFrame name={name} src={state.src} className="h-full max-w-full border-0" style={PHONE} />
+          </div>
+        </div>
       )}
+      {state.src && !phone && <RemoteFrame name={name} src={state.src} className="min-h-0 w-full flex-1 rounded-control border-0" />}
     </Dialog>
   )
+}
+
+function RemoteFrame({ name, src, className, style }: { name: string; src: string; className: string; style?: CSSProperties }) {
+  return <iframe title={name} src={src} sandbox={REMOTE_SANDBOX} referrerPolicy="no-referrer" className={className} style={style} />
 }
 
 /** Why another instance's interface did not open. */

@@ -123,6 +123,25 @@ describe('the other instances', () => {
     expect(heading.querySelector('.glim-badge')).toBeNull()
   })
 
+  it('shows a phone at the size of a phone, so its interface looks as it does in the hand', async () => {
+    instances.mockResolvedValue([{ ...cellar, name: 'Pocket', deployment: 'android' }])
+    openInstance.mockResolvedValue(`/remote/${'c'.repeat(40)}/WINDOWKEY/`)
+    render(<OtherInstances firstHue={1} />)
+    const window_ = await openWindow('Pocket')
+    const frame = await waitFor(() => window_.querySelector('iframe')!)
+    expect(frame.style.width).toBe('390px')
+    expect(frame.style.maxHeight).toBe('844px')
+  })
+
+  it('gives a server the whole window', async () => {
+    instances.mockResolvedValue([cellar])
+    openInstance.mockResolvedValue(`/remote/${'c'.repeat(40)}/WINDOWKEY/`)
+    render(<OtherInstances firstHue={1} />)
+    const window_ = await openWindow()
+    const frame = await waitFor(() => window_.querySelector('iframe')!)
+    expect(frame.style.width).toBe('')
+  })
+
   it('closes the window of an instance from its heading', async () => {
     instances.mockResolvedValue([cellar])
     openInstance.mockResolvedValue(`/remote/${'c'.repeat(40)}/WINDOWKEY/`)
