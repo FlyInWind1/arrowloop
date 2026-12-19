@@ -67,8 +67,7 @@ func TestPausedAutomaticRunsCatchNothingUp(t *testing.T) {
 func TestPausedAutomaticRunsSkipTheRunAtStart(t *testing.T) {
 	r := requestRunner(t, job.Job{Name: "inbox", RunAtStart: job.AtStartAlways})
 	pauseAutomatic(r)
-	r.runAtStart(context.Background())
-	time.Sleep(time.Second)
+	startRuns(t, r)
 	if n := recordedRuns(t, r, "inbox"); n != 0 {
 		t.Errorf("the job ran at start %d times", n)
 	}

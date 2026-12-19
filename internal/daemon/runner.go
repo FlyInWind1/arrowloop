@@ -1204,12 +1204,16 @@ func (r *Runner) runAndReport(ctx context.Context, key string) (history.Run, err
 
 // runAtStart runs the jobs set to run at every start, and those set to run
 // when due that are, one at a time in file order. It runs them in a goroutine
-// so Serve can answer reloads while the first sync takes minutes.
-func (r *Runner) runAtStart(ctx context.Context) {
+// so Serve can answer reloads while the first sync takes minutes. The channel
+// closes once the pass is over, messages about its runs included.
+func (r *Runner) runAtStart(ctx context.Context) <-chan struct{} {
+	over := make(chan struct{})
 	if r.noStartRuns {
-		return
+		close(over)
+		return over
 	}
 	go func() {
+		defer close(over)
 		if r.startReady != nil {
 			select {
 			case <-r.startReady:
@@ -1238,6 +1242,7 @@ func (r *Runner) runAtStart(ctx context.Context) {
 			r.runAndReport(ctx, key)
 		}
 	}()
+	return over
 }
 
 // HoldStartRuns makes the runs at start wait until ready is closed, since a

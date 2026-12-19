@@ -23,24 +23,35 @@ func record(t *testing.T, r *Runner, name string, at time.Time, failure string) 
 	}
 }
 
-// startRuns runs the start's pass and gives it time to run whatever it took on.
-func startRuns(r *Runner) {
-	r.runAtStart(context.Background())
-	time.Sleep(time.Second)
+// startRuns runs the start's pass and waits until it is over.
+func startRuns(t *testing.T, r *Runner) {
+	t.Helper()
+	passOver(t, r.runAtStart(context.Background()))
+}
+
+// passOver waits for a pass at start to end, so nothing the pass ran still
+// holds the history when the test cleans up.
+func passOver(t *testing.T, over <-chan struct{}) {
+	t.Helper()
+	select {
+	case <-over:
+	case <-time.After(30 * time.Second):
+		t.Fatal("the pass at start never ended")
+	}
 }
 
 func TestAJobWhoseTurnWentByWhileTheProgramWasOffRunsAtStart(t *testing.T) {
 	r := requestRunner(t, dueAtStart("photos"))
 	record(t, r, "photos", time.Now().AddDate(0, 0, -2), "")
 
-	r.runAtStart(context.Background())
+	startRuns(t, r)
 	waitForRuns(t, r, "photos", 2)
 }
 
 func TestAJobThatNeverRanIsDueAtStart(t *testing.T) {
 	r := requestRunner(t, dueAtStart("photos"))
 
-	r.runAtStart(context.Background())
+	startRuns(t, r)
 	settled(t, r, "photos")
 	if n := recordedRuns(t, r, "photos"); n != 1 {
 		t.Errorf("%d runs recorded, want one at start", n)
@@ -51,7 +62,7 @@ func TestAJobWhoseTurnHasNotComeWaitsAtStart(t *testing.T) {
 	r := requestRunner(t, dueAtStart("photos"))
 	record(t, r, "photos", time.Now(), "")
 
-	startRuns(r)
+	startRuns(t, r)
 	if n := recordedRuns(t, r, "photos"); n != 1 {
 		t.Errorf("%d runs recorded, want only the earlier one", n)
 	}
@@ -61,7 +72,7 @@ func TestAFailedJobWaitsOutItsRetryPauseAtStart(t *testing.T) {
 	r := requestRunner(t, dueAtStart("photos"))
 	record(t, r, "photos", time.Now().Add(-time.Minute), "the server did not answer")
 
-	startRuns(r)
+	startRuns(t, r)
 	if n := recordedRuns(t, r, "photos"); n != 1 {
 		t.Errorf("%d runs recorded, want only the failed one", n)
 	}
@@ -72,7 +83,7 @@ func TestAJobWithoutAScheduleIsNeverDueAtStart(t *testing.T) {
 	j.Schedule = ""
 	r := requestRunner(t, j)
 
-	startRuns(r)
+	startRuns(t, r)
 	if n := recordedRuns(t, r, "inbox"); n != 0 {
 		t.Errorf("the job ran %d times at start", n)
 	}
@@ -84,7 +95,7 @@ func TestAJobSetToAlwaysRunsAtStartThoughItIsNotDue(t *testing.T) {
 	r := requestRunner(t, j)
 	record(t, r, "photos", time.Now(), "")
 
-	r.runAtStart(context.Background())
+	startRuns(t, r)
 	waitForRuns(t, r, "photos", 2)
 }
 
@@ -97,7 +108,7 @@ func TestJobsDueAtStartRunOneAfterAnother(t *testing.T) {
 	events, unsubscribe := r.Subscribe()
 	defer unsubscribe()
 
-	r.runAtStart(context.Background())
+	over := r.runAtStart(context.Background())
 	going := 0
 	finished := 0
 	for finished < 2 {
@@ -117,6 +128,7 @@ func TestJobsDueAtStartRunOneAfterAnother(t *testing.T) {
 			t.Fatalf("%d of the two runs at start finished", finished)
 		}
 	}
+	passOver(t, over)
 }
 
 func TestRunsAtStartWaitUntilTheyAreLetGo(t *testing.T) {
@@ -124,12 +136,16 @@ func TestRunsAtStartWaitUntilTheyAreLetGo(t *testing.T) {
 	ready := make(chan struct{})
 	r.HoldStartRuns(ready)
 
-	startRuns(r)
+	over := r.runAtStart(context.Background())
+	time.Sleep(time.Second)
 	if n := recordedRuns(t, r, "photos"); n != 0 {
 		t.Fatalf("the job ran %d times before the start was let go", n)
 	}
 	close(ready)
-	settled(t, r, "photos")
+	passOver(t, over)
+	if n := recordedRuns(t, r, "photos"); n != 1 {
+		t.Errorf("%d runs recorded once the start was let go, want one", n)
+	}
 }
 
 func TestAStartWithoutRunsAtStartLeavesEveryJobToItsSchedule(t *testing.T) {
@@ -138,7 +154,7 @@ func TestAStartWithoutRunsAtStartLeavesEveryJobToItsSchedule(t *testing.T) {
 	r := requestRunner(t, j, dueAtStart("photos"))
 	r.SkipStartRuns()
 
-	startRuns(r)
+	startRuns(t, r)
 	for _, name := range []string{"inbox", "photos"} {
 		if n := recordedRuns(t, r, name); n != 0 {
 			t.Errorf("%s ran %d times at start", name, n)
