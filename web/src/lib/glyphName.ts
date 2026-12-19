@@ -140,7 +140,7 @@ const RULES: Rule[] = [
   // the settings from the welcome page or an automatic backup reads a backup in.
   [/\.empty(All|Side)$/i, 'IconEmpty'],
   [/\.prune$/i, 'IconPrune'],
-  [/\.(delete|remove)$|removeJob|deleteDrive|discard/i, 'IconTrash'],
+  [/\.(delete|remove)$|removeJob|deleteDrive|deleteOld|discard/i, 'IconTrash'],
   [/forget/i, 'IconForget'],
   [/^(welcome|autoBackup)\.restore$/i, 'IconImport'],
   [/restore|revert/i, 'IconRestore'],

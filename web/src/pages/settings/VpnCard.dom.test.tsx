@@ -153,11 +153,15 @@ describe('the VPN card', () => {
     expect(calls.test).toEqual(['custom'])
   })
 
-  it('removes one VPN and keeps the others', async () => {
+  it('removes one VPN once asked twice and keeps the others', async () => {
     state = stateWith(tunnel('custom', 'custom'), tunnel('mullvad', 'mullvad'))
     render(<VpnCard hueIndex={0} />)
     await screen.findByRole('group', { name: 'WireGuard' })
     fireEvent.click(within(row('WireGuard')).getByRole('button', { name: 'Remove' }))
+    const ask = screen.getByRole('dialog', { name: 'Remove WireGuard?' })
+    fireEvent.click(within(ask).getByRole('button', { name: 'Remove' }))
+    expect(calls.forget).toEqual([])
+    fireEvent.click(within(ask).getByRole('button', { name: /^Really / }))
     await waitFor(() => expect(screen.queryByRole('group', { name: 'WireGuard' })).toBeNull())
     expect(calls.forget).toEqual(['custom'])
     expect(screen.getByRole('group', { name: 'Mullvad VPN' })).toBeTruthy()

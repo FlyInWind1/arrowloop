@@ -4,6 +4,7 @@ import { VPN_PROVIDERS as CATALOG } from '@glimstone/core/vpnProviders'
 import { ConnectionRow } from '@glimstone/react/ConnectionRow'
 import { PickerWindow, type PickerItem } from '@glimstone/react/PickerWindow'
 
+import { ConfirmWindow } from '../../components/ConfirmWindow'
 import { Dialog } from '../../components/Dialog'
 import { FieldRow, Secret, Text } from '../../components/Field'
 import { IconAdd } from '../../components/glyphs'
@@ -62,6 +63,7 @@ export function VpnCard({ hueIndex }: { hueIndex: number }) {
   const [picking, setPicking] = useState(false)
   const [editing, setEditing] = useState<Editing | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [removing, setRemoving] = useState<{ id: string; name: string } | null>(null)
 
   useEffect(() => {
     api
@@ -111,9 +113,26 @@ export function VpnCard({ hueIndex }: { hueIndex: number }) {
             jobs={jobs.filter((j) => j.vpn === tunnel.id).map((j) => j.name)}
             onState={setVpn}
             onEdit={() => setEditing({ provider: tunnel.provider, tunnel })}
-            onRemove={() => void api.forgetVpn(tunnel.id).then(setVpn, (e) => setError(errorText(t, e)))}
+            onRemove={() => setRemoving({ id: tunnel.id, name: tunnelName(tunnel, vpn.providers) })}
           />
         ))
+      )}
+
+      {removing && (
+        <ConfirmWindow
+          title={t('vpn.removeAsk', { name: removing.name })}
+          message={t('vpn.removeStakes')}
+          confirmLabel={t('edit.remove')}
+          confirmLabelKey="edit.remove"
+          cancelLabel={t('confirm.cancel')}
+          confirmAsk={{ verb: 'remove' }}
+          onCancel={() => setRemoving(null)}
+          onConfirm={() => {
+            const gone = removing.id
+            setRemoving(null)
+            void api.forgetVpn(gone).then(setVpn, (e) => setError(errorText(t, e)))
+          }}
+        />
       )}
 
       <div className="glim-empty-foot" data-new="vpn">

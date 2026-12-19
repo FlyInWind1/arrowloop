@@ -53,6 +53,7 @@ describe('a meaning with a glyph of its own in GlimStone', () => {
   it.each([
     ['look.paletteReset', 'IconRefresh'],
     ['backup.import', 'IconImport'],
+    ['history.deleteOldButton', 'IconTrash'],
     ['backup.export', 'IconExport'],
     ['reset.done', 'IconConfirm'],
     ['signIn.confirm', 'IconConfirm'],
