@@ -59,18 +59,21 @@ export function placed(change: Change): change is PlacedChange {
 }
 
 const JOBS: TranslationKey[] = ['nav.jobs']
+const INSTANCES: TranslationKey[] = ['nav.instances']
+const SETTINGS: TranslationKey[] = ['nav.settings']
+const OVERVIEW: TranslationKey[] = ['nav.overview']
 
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
     after: '3.3.7',
     changes: [
-      { id: 'remote-control', where: ['nav.instances'], text: 'new.change.remoteControl' },
-      { id: 'instance-route', where: ['nav.instances'], text: 'new.change.instanceRoute' },
+      { id: 'remote-control', where: INSTANCES, text: 'new.change.remoteControl' },
+      { id: 'instance-route', where: INSTANCES, text: 'new.change.instanceRoute' },
       { id: 'relay-proxy', text: 'new.change.relayProxy' },
-      { id: 'backup-sign-ins', where: ['nav.settings'], text: 'new.change.backupSignIns' },
+      { id: 'backup-sign-ins', where: SETTINGS, text: 'new.change.backupSignIns' },
       { id: 'speed-limit', where: JOBS, text: 'new.change.speedLimit' },
-      { id: 'run-history', where: ['nav.overview'], text: 'new.change.runHistory' },
+      { id: 'run-history', where: OVERVIEW, text: 'new.change.runHistory' },
     ],
   },
   {
