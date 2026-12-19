@@ -1092,17 +1092,26 @@ describe('adding a job', () => {
     return screen.findByRole('dialog', { name: 'New job' })
   }
 
-  it('opens short, with "Advanced" closed, and saves the values the engine gives a new job', async () => {
+  it('opens short, with every section shut, and saves the values the engine gives a new job', async () => {
     settings.mockImplementation(() =>
       Promise.resolve({ newJob: { direction: 'both', mode: 'sync', schedule: '', quietPeriod: '5s', transfers: 4, brakePercent: 50, emptyDirs: false } }),
     )
     const window = await open()
-    expect(within(window).getByRole('button', { name: en['edit.advanced'] }).getAttribute('aria-expanded')).toBe('false')
+    for (const label of [en['edit.whatToSync'], en['edit.foldFiles'], en['edit.foldConflicts'], en['edit.foldTiming'], en['settings.transfer'], en['edit.foldState']]) {
+      expect(within(window).getByRole('button', { name: label }).getAttribute('aria-expanded')).toBe('false')
+    }
     expect(within(window).getByRole('tablist', { name: 'Schedule' })).toBeTruthy()
     fireEvent.click(within(window).getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(saveConfig).toHaveBeenCalled())
     expect(saveConfig.mock.calls[0][0].at(-1)).toMatchObject({ direction: 'both', mode: 'sync', schedule: '', quietPeriod: '5s', transfers: 4, brakePercent: 50, emptyDirs: false })
     settings.mockImplementation(() => Promise.resolve({}))
+  })
+
+  it('shows the two sides above the name, the group, the colour and the schedule', async () => {
+    const window = await open()
+    const right = within(window).getByRole('textbox', { name: 'Right side' })
+    const name = within(window).getByRole('textbox', { name: en['edit.name'] })
+    expect(right.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('takes its name from the folder chosen for it, until a name of its own is typed', async () => {

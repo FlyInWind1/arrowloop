@@ -1,8 +1,22 @@
 /** The parts of the job form a refusal can point at. */
 export type Spot = "name" | "left" | "right" | "schedule" | "quiet" | "modWindow" | "reconnect" | "exclude";
 
-/** The parts under Advanced, which a refusal opens before it points there. */
-export const ADVANCED_SPOTS: readonly Spot[] = ["quiet", "modWindow", "reconnect", "exclude"];
+/** The parts of the job screen under its job card, each opening on its own. */
+export type Fold = "what" | "files" | "conflicts" | "timing" | "transfer" | "connection" | "brakes" | "usual";
+
+/** Every part open, as for a saved job, or every part shut, as for a new one. */
+export function foldsAt(open: boolean): Record<Fold, boolean> {
+  return { what: open, files: open, conflicts: open, timing: open, transfer: open, connection: open, brakes: open, usual: open };
+}
+
+/** The part a refusal opens before it points at the spot, none for a spot always in view. */
+export function foldOf(spot: Spot): Fold | undefined {
+  if (spot === "exclude") return "what";
+  if (spot === "modWindow") return "files";
+  if (spot === "quiet") return "timing";
+  if (spot === "reconnect") return "transfer";
+  return undefined;
+}
 
 /**
  * The part of the form an engine refusal is about, read from what it names.

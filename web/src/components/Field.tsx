@@ -210,11 +210,14 @@ export function Lines({
   onChange,
   placeholder,
   rows = 4,
+  label,
 }: {
   value: string[]
   onChange: (next: string[]) => void
   placeholder?: string
   rows?: number
+  /** Names the box where no label around it does. */
+  label?: string
 }) {
   const [text, setText] = useState(() => value.join('\n'))
   // A line just started is blank and so not in the list yet; the text is only
@@ -225,6 +228,7 @@ export function Lines({
       value={text}
       rows={rows}
       placeholder={placeholder}
+      aria-label={label}
       onChange={(e) => {
         setText(e.target.value)
         onChange(entries(e.target.value))

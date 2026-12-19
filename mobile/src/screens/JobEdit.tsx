@@ -20,7 +20,7 @@ import { DEVICE, sideMark } from "../sideRow";
 import { remoteOf, sideName, sidePair } from "../sides";
 import { isAccount } from "../space";
 import { animateNext, useMotion } from "../motion";
-import { ADVANCED_SPOTS, durationWritten, spotOf, type Spot } from "../jobSpot";
+import { durationWritten, foldOf, foldsAt, spotOf, type Fold, type Spot } from "../jobSpot";
 import { nameFromSides, startingJob } from "../jobName";
 import { rootWritten } from "../rootTarget";
 import { vpnChoiceShown, vpnOptions } from "../vpn";
@@ -42,6 +42,7 @@ import {
   ReadmeRow,
   Section,
   Sheet,
+  SubCard,
   Toggle,
   usePageScroll,
   useTheme,
@@ -259,14 +260,16 @@ export function JobEdit() {
   };
 
   // A new job shows only what it needs to run, a saved one everything.
-  const [advanced, setAdvanced] = useState(Boolean(editing));
+  const [opened, setOpened] = useState(() => foldsAt(Boolean(editing)));
+  const toggle = (part: Fold) => (open: boolean) => setOpened((o) => ({ ...o, [part]: open }));
   // The name follows the chosen folders until somebody types one.
   const named = useRef(Boolean(editing));
 
-  /** Brings a field into view, opening Advanced first when the field is in it. */
+  /** Brings a field into view, opening its part first when that is shut. */
   const reveal = (spot: Spot) => {
-    if (!ADVANCED_SPOTS.includes(spot) || advanced) return scroll.reveal(refs[spot]);
-    setAdvanced(true);
+    const part = foldOf(spot);
+    if (!part || opened[part]) return scroll.reveal(refs[spot]);
+    setOpened((o) => ({ ...o, [part]: true }));
     setTimeout(() => scroll.reveal(refs[spot]), ms.layout + 50);
   };
 
@@ -409,6 +412,21 @@ export function JobEdit() {
             error={reason("name")}
           />
         </View>
+        <AxisLabel hint={t("edit.groupHint")}>{t("edit.group")}</AxisLabel>
+        <Dropdown
+          wide
+          label={t("edit.group")}
+          value={job.group ?? ""}
+          options={[
+            { value: "", label: t("edit.groupNone") },
+            ...groups.map((g) => ({ value: g.id, label: g.name })),
+            { value: NEW_GROUP, label: t("groups.add") },
+          ]}
+          onChange={(group) => (group === NEW_GROUP ? setMaking({ id: newGroupId(), name: "" }) : set({ group: group || undefined }, true))}
+        />
+        <AxisLabel hint={t("edit.colorHint")}>{t("edit.color")}</AxisLabel>
+        {/* Written after a pause, since the picker hands over every colour it passes. */}
+        <HueRow value={job.color} onChange={(color) => set({ color })} />
         <View ref={scheduleRef} collapsable={false} style={styles.stack}>
           <Schedule
             label={t("edit.when")}
@@ -421,42 +439,81 @@ export function JobEdit() {
         </View>
       </Section>
 
-      {/* The one place on the phone where a section opens in place, agreed for
-          this screen: a new job needs only what is above it. */}
-      <Disclosure label={t("edit.advanced")} open={advanced} onToggle={setAdvanced}>
-        <ConnectionSection
-          value={typeof job.vpn === "string" ? job.vpn : ""}
-          network={acrossNetwork(job.left, remotes) || acrossNetwork(job.right, remotes)}
-          onChange={(vpn) => set({ vpn: vpn || undefined }, true)}
-        />
+      {/* The one place on the phone where sections open in place, agreed for
+          this screen: a new job needs only what is above them. */}
+      <Disclosure label={t("edit.whatToSync")} open={opened.what} onToggle={toggle("what")}>
+        <Card>
+          <SubCard title={t("edit.inclusions")}>
+            <AxisLabel hint={t("edit.includeSetsHint")}>{t("engine.sets")}</AxisLabel>
+            <SharedListPicker job={job} lists={lists} jobs={jobs} way="include" set={set} onLists={reloadSettings} onManage={manageLists} />
+            {takesNothing(job, emptySets) ? <TakesNothing /> : null}
+            <LinesField
+              label={t("edit.ownInclude")}
+              hint={t("edit.includeHint")}
+              value={job.include ?? []}
+              onChange={(list) => set({ include: list })}
+              placeholder={"*.jpg\nDCIM/**"}
+            />
+          </SubCard>
+          {/* A shared list adds its patterns to the job's own. */}
+          <SubCard title={t("edit.exclude")}>
+            <AxisLabel hint={t("edit.excludeSetsHint")}>{t("engine.sets")}</AxisLabel>
+            <SharedListPicker job={job} lists={lists} jobs={jobs} way="exclude" set={set} onLists={reloadSettings} onManage={manageLists} />
+            <View ref={excludeRef} collapsable={false}>
+              <LinesField
+                label={t("edit.ownExclude")}
+                hint={t("edit.excludeHint")}
+                value={job.exclude ?? []}
+                onChange={(list) => set({ exclude: list })}
+                placeholder={"*.tmp\n.thumbnails/"}
+                error={reason("exclude")}
+              />
+            </View>
+          </SubCard>
+        </Card>
+      </Disclosure>
 
-        {/* How the two sides are brought together, starting with how long a
-            changed file rests first, the part of the schedule the short form
-            leaves out. A two-way job has only one mode, so it shows the
-            conflict rule instead. */}
-        <Section title={t("edit.cardSync")} hue={2}>
-          <View ref={quietRef} collapsable={false}>
+      <Disclosure label={t("edit.foldFiles")} open={opened.files} onToggle={toggle("files")}>
+        <Card>
+          <Toggle
+            label={t("edit.emptyDirs")}
+            value={Boolean(job.emptyDirs)}
+            onChange={(emptyDirs) => set({ emptyDirs }, true)}
+          />
+          <Toggle
+            label={t("edit.metadata")}
+            hint={t("edit.metadataHint")}
+            value={Boolean(job.metadata)}
+            onChange={(metadata) => set({ metadata }, true)}
+          />
+          <Toggle
+            label={t("edit.links")}
+            hint={t("edit.linksHint")}
+            value={Boolean(job.links)}
+            onChange={(links) => set({ links }, true)}
+          />
+          <Toggle
+            label={t("edit.ignoreDenied")}
+            hint={t("edit.ignoreDeniedHint")}
+            value={Boolean(job.ignoreDenied)}
+            onChange={(ignoreDenied) => set({ ignoreDenied }, true)}
+          />
+          <View ref={modWindowRef} collapsable={false}>
             <DurationField
-              label={t("edit.quietPeriod")}
-              hint={t("edit.quietHint")}
-              value={job.quietPeriod ?? ""}
-              onChange={(quietPeriod) => set({ quietPeriod })}
-              placeholder="30s"
-              error={reason("quiet")}
+              label={t("engine.modWindow")}
+              hint={t("engine.modWindowHint")}
+              value={job.modWindow ?? ""}
+              onChange={(modWindow) => set({ modWindow })}
+              placeholder="1s"
+              error={reason("modWindow")}
             />
           </View>
-          {/* No choice for the program start: the wake-ups run whatever is
-              due, and a job's runAtStart from another machine is saved back
-              as it came. */}
-          <Body muted>{t("edit.atStartPhone")}</Body>
-          <AxisLabel hint={t("edit.thenHint")}>{t("edit.then")}</AxisLabel>
-          <Dropdown
-            wide
-            label={t("edit.then")}
-            value={job.then ?? ""}
-            options={nextJobOptions(jobs, job, t("edit.thenNone"))}
-            onChange={(then) => set({ then: then || undefined }, true)}
-          />
+        </Card>
+      </Disclosure>
+
+      {/* A two-way job has only one mode, so it shows the conflict rule instead. */}
+      <Disclosure label={t("edit.foldConflicts")} open={opened.conflicts} onToggle={toggle("conflicts")}>
+        <Card>
           {way === "both" ? (
             <Toggle
               label={t("edit.newerWins")}
@@ -482,16 +539,61 @@ export function JobEdit() {
               <MinAgeField value={job.minAgeDays} onChange={(days, now) => set({ minAgeDays: days }, now)} />
             </>
           )}
-          <View ref={modWindowRef} collapsable={false}>
+          <Toggle
+            label={t("edit.trash")}
+            hint={t("edit.trashHint")}
+            value={!job.noTrash}
+            onChange={(on) => set({ noTrash: !on }, true)}
+          />
+          {editing && !job.noTrash ? (
+            // One under the other, since a side's name needs the full width.
+            <View style={styles.stack}>
+              <Button
+                label={`${t("nav.trash")} · ${upper}`}
+                glyph="IconTrash"
+                onPress={() => nav.navigate("Trash", { name: editing, side: "left", place: upper })}
+              />
+              <Button
+                label={`${t("nav.trash")} · ${lower}`}
+                glyph="IconTrash"
+                onPress={() => nav.navigate("Trash", { name: editing, side: "right", place: lower })}
+              />
+            </View>
+          ) : null}
+        </Card>
+      </Disclosure>
+
+      {/* The quiet period comes first, the part of the schedule the short
+          form leaves out. */}
+      <Disclosure label={t("edit.foldTiming")} open={opened.timing} onToggle={toggle("timing")}>
+        <Card>
+          <View ref={quietRef} collapsable={false}>
             <DurationField
-              label={t("engine.modWindow")}
-              hint={t("engine.modWindowHint")}
-              value={job.modWindow ?? ""}
-              onChange={(modWindow) => set({ modWindow })}
-              placeholder="1s"
-              error={reason("modWindow")}
+              label={t("edit.quietPeriod")}
+              hint={t("edit.quietHint")}
+              value={job.quietPeriod ?? ""}
+              onChange={(quietPeriod) => set({ quietPeriod })}
+              placeholder="30s"
+              error={reason("quiet")}
             />
           </View>
+          {/* No choice for the program start: the wake-ups run whatever is
+              due, and a job's runAtStart from another machine is saved back
+              as it came. */}
+          <Body muted>{t("edit.atStartPhone")}</Body>
+          <AxisLabel hint={t("edit.thenHint")}>{t("edit.then")}</AxisLabel>
+          <Dropdown
+            wide
+            label={t("edit.then")}
+            value={job.then ?? ""}
+            options={nextJobOptions(jobs, job, t("edit.thenNone"))}
+            onChange={(then) => set({ then: then || undefined }, true)}
+          />
+        </Card>
+      </Disclosure>
+
+      <Disclosure label={t("settings.transfer")} open={opened.transfer} onToggle={toggle("transfer")}>
+        <Card>
           <View ref={reconnectRef} collapsable={false} style={styles.stack}>
             <NumberField
               label={t("edit.reconnectTries")}
@@ -514,107 +616,26 @@ export function JobEdit() {
             />
           </View>
           <Toggle
-            label={t("edit.emptyDirs")}
-            value={Boolean(job.emptyDirs)}
-            onChange={(emptyDirs) => set({ emptyDirs }, true)}
-          />
-          <Toggle
-            label={t("edit.metadata")}
-            hint={t("edit.metadataHint")}
-            value={Boolean(job.metadata)}
-            onChange={(metadata) => set({ metadata }, true)}
-          />
-          <Toggle
-            label={t("edit.links")}
-            hint={t("edit.linksHint")}
-            value={Boolean(job.links)}
-            onChange={(links) => set({ links }, true)}
-          />
-          <Toggle
-            label={t("edit.ignoreDenied")}
-            hint={t("edit.ignoreDeniedHint")}
-            value={Boolean(job.ignoreDenied)}
-            onChange={(ignoreDenied) => set({ ignoreDenied }, true)}
-          />
-          <Toggle
             label={t("edit.checkAfterRun")}
             hint={t("edit.checkAfterRunHint")}
             value={Boolean(job.checkAfterRun)}
             onChange={(checkAfterRun) => set({ checkAfterRun }, true)}
           />
-          <Toggle
-            label={t("edit.trash")}
-            hint={t("edit.trashHint")}
-            value={!job.noTrash}
-            onChange={(on) => set({ noTrash: !on }, true)}
-          />
-          {editing && !job.noTrash ? (
-            // One under the other, since a side's name needs the full width.
-            <View style={styles.stack}>
-              <Button
-                label={`${t("nav.trash")} · ${upper}`}
-                glyph="IconTrash"
-                onPress={() => nav.navigate("Trash", { name: editing, side: "left", place: upper })}
-              />
-              <Button
-                label={`${t("nav.trash")} · ${lower}`}
-                glyph="IconTrash"
-                onPress={() => nav.navigate("Trash", { name: editing, side: "right", place: lower })}
-              />
-            </View>
-          ) : null}
-        </Section>
+        </Card>
+      </Disclosure>
 
-        <Section title={t("edit.cardList")} hue={1}>
-          <AxisLabel hint={t("edit.groupHint")}>{t("edit.group")}</AxisLabel>
-          <Dropdown
-            wide
-            label={t("edit.group")}
-            value={job.group ?? ""}
-            options={[
-              { value: "", label: t("edit.groupNone") },
-              ...groups.map((g) => ({ value: g.id, label: g.name })),
-              { value: NEW_GROUP, label: t("groups.add") },
-            ]}
-            onChange={(group) => (group === NEW_GROUP ? setMaking({ id: newGroupId(), name: "" }) : set({ group: group || undefined }, true))}
-          />
-          <AxisLabel hint={t("edit.colorHint")}>{t("edit.color")}</AxisLabel>
-          {/* Written after a pause, since the picker hands over every colour it passes. */}
-          <HueRow value={job.color} onChange={(color) => set({ color })} />
-        </Section>
+      <ConnectionSection
+        value={typeof job.vpn === "string" ? job.vpn : ""}
+        network={acrossNetwork(job.left, remotes) || acrossNetwork(job.right, remotes)}
+        onChange={(vpn) => set({ vpn: vpn || undefined }, true)}
+        open={opened.connection}
+        onToggle={toggle("connection")}
+      />
 
-        <Section title={t("edit.inclusions")} hue={3}>
-          <AxisLabel hint={t("edit.includeSetsHint")}>{t("edit.excludeSets")}</AxisLabel>
-          <SharedListPicker job={job} lists={lists} jobs={jobs} way="include" set={set} onLists={reloadSettings} onManage={manageLists} />
-          {takesNothing(job, emptySets) ? <TakesNothing /> : null}
-          <LinesField
-            label={t("edit.ownInclude")}
-            hint={t("edit.includeHint")}
-            value={job.include ?? []}
-            onChange={(list) => set({ include: list })}
-            placeholder={"*.jpg\nDCIM/**"}
-          />
-        </Section>
-
-        {/* A shared list adds its patterns to the job's own. */}
-        <Section title={t("edit.exclude")} hue={3}>
-          <AxisLabel hint={t("edit.excludeSetsHint")}>{t("edit.excludeSets")}</AxisLabel>
-          <SharedListPicker job={job} lists={lists} jobs={jobs} way="exclude" set={set} onLists={reloadSettings} onManage={manageLists} />
-          <View ref={excludeRef} collapsable={false}>
-            <LinesField
-              label={t("edit.ownExclude")}
-              hint={t("edit.excludeHint")}
-              value={job.exclude ?? []}
-              onChange={(list) => set({ exclude: list })}
-              placeholder={"*.tmp\n.thumbnails/"}
-              error={reason("exclude")}
-            />
-          </View>
-        </Section>
-
-        {/* The brakes hold a run whether or not the anomaly notes are on, so
-            they are the job's own setting rather than the Anomalies screen's. */}
-        <Section title={t("job.brakes")} hint={t("job.brakesHint")} hue={4}>
+      {/* The brakes hold a run whether or not the anomaly notes are on, so
+          they are the job's own setting rather than the Anomalies screen's. */}
+      <Disclosure label={t("job.brakes")} hint={t("job.brakesHint")} open={opened.brakes} onToggle={toggle("brakes")}>
+        <Card>
           {BRAKES.map(({ setting, label, hint }) => (
             <NumberField
               key={setting}
@@ -627,9 +648,9 @@ export function JobEdit() {
               }}
             />
           ))}
-        </Section>
-        {editing ? <UsualSection job={editing} /> : null}
+        </Card>
       </Disclosure>
+      {editing ? <UsualSection job={editing} open={opened.usual} onToggle={toggle("usual")} /> : null}
 
       {making ? (
         <GroupWindow
@@ -861,10 +882,14 @@ function ConnectionSection({
   value,
   network,
   onChange,
+  open,
+  onToggle,
 }: {
   value: string;
   network: boolean;
   onChange: (next: string) => void;
+  open: boolean;
+  onToggle: (open: boolean) => void;
 }) {
   const { t } = useT();
   const { p } = useTheme();
@@ -881,15 +906,17 @@ function ConnectionSection({
   if (!vpn || !vpnChoiceShown(vpn.offered, value, network)) return null;
   const note = vpnChoiceNote(vpn.offered, vpn.state?.tunnels ?? [], value);
   return (
-    <Section title={t("edit.connection")} hue={5}>
-      <AxisLabel hint={t("edit.vpnHint")}>{t("edit.vpn")}</AxisLabel>
-      <Dropdown wide label={t("edit.vpn")} value={value} options={vpnOptions(vpn.state, t)} onChange={onChange} />
-      {note ? (
-        <View accessibilityLiveRegion="polite">
-          <Text style={[styles.note, { color: note.fails ? p.warnInk : p.textSub }]}>{t(note.said)}</Text>
-        </View>
-      ) : null}
-    </Section>
+    <Disclosure label={t("edit.connection")} open={open} onToggle={onToggle}>
+      <Card>
+        <AxisLabel hint={t("edit.vpnHint")}>{t("edit.vpn")}</AxisLabel>
+        <Dropdown wide label={t("edit.vpn")} value={value} options={vpnOptions(vpn.state, t)} onChange={onChange} />
+        {note ? (
+          <View accessibilityLiveRegion="polite">
+            <Text style={[styles.note, { color: note.fails ? p.warnInk : p.textSub }]}>{t(note.said)}</Text>
+          </View>
+        ) : null}
+      </Card>
+    </Disclosure>
   );
 }
 
@@ -961,8 +988,8 @@ function SharedListPicker({
       ))}
       {refused ? <Refusal text={refused} /> : null}
       <View style={[styles.end, styles.buttons]}>
-        <Button label={t("sets.manage")} labelKey="sets.manage" glyph="IconGear" wide={false} onPress={onManage} />
         <Button label={t("edit.pickLists")} glyph="IconPencil" wide={false} onPress={() => setOpen(true)} />
+        <Button label={t("sets.manage")} labelKey="sets.manage" glyph="IconGear" wide={false} onPress={onManage} />
       </View>
       <Sheet open={open} title={way === "include" ? t("edit.inclusions") : t("edit.exclude")} onClose={() => setOpen(false)}>
         {offered(Object.keys(lists).sort(), job, way).map((name) => {
@@ -1156,7 +1183,7 @@ const BRAKES = [
 ] as const;
 
 /** What a run of the job usually does, once enough runs were learned from to say. */
-function UsualSection({ job }: { job: string }) {
+function UsualSection({ job, open, onToggle }: { job: string; open: boolean; onToggle: (open: boolean) => void }) {
   const { t, lang } = useT();
   const [learned, setLearned] = useState<JobLearning | null>(null);
   useEffect(() => {
@@ -1167,13 +1194,15 @@ function UsualSection({ job }: { job: string }) {
   }, [job]);
   if (!learned?.usual?.length) return null;
   return (
-    <Section title={t("job.usual")} hint={t("job.usualHint")} hue={4}>
-      {learned.usual.map((u) => (
-        <Body key={u.figure}>
-          {t(`job.usual.${u.figure}`, { low: amount(u.figure, u.low, t, lang), high: amount(u.figure, u.high, t, lang) })}
-        </Body>
-      ))}
-    </Section>
+    <Disclosure label={t("job.usual")} hint={t("job.usualHint")} open={open} onToggle={onToggle}>
+      <Card>
+        {learned.usual.map((u) => (
+          <Body key={u.figure}>
+            {t(`job.usual.${u.figure}`, { low: amount(u.figure, u.low, t, lang), high: amount(u.figure, u.high, t, lang) })}
+          </Body>
+        ))}
+      </Card>
+    </Disclosure>
   );
 }
 

@@ -133,6 +133,17 @@ describe('shared lists in the job form', () => {
     await waitFor(() => expect(patch).toHaveBeenCalledWith({ includeSets: ['Raw'], excludeSets: undefined }))
   })
 
+  it('puts the picker and Manage lists on one line that stacks where the field is narrow', async () => {
+    form({ ...base })
+    const picker = await screen.findByRole('combobox', { name: 'Inclusions' })
+    const manage = (await screen.findAllByRole('button', { name: 'Manage lists' }))[0]!
+    let row = manage.parentElement
+    while (row && !row.contains(picker)) row = row.parentElement
+    expect(row?.className).toMatch(/(^| )flex-col( |$)/)
+    expect(row?.className).toMatch(/@md:flex-row/)
+    expect(row?.parentElement?.className).toMatch(/@container/)
+  })
+
   it('manages the lists in a window over the form, so nothing picked there is lost', async () => {
     const before = window.location.pathname
     const patch = form({ ...base, includeSets: ['Photos'] })
@@ -152,9 +163,9 @@ describe('shared lists in the job form', () => {
     const patch = form({ ...base, includeSets: ['Photos'] })
     fireEvent.click((await screen.findAllByRole('button', { name: 'Manage lists' }))[0]!)
     const dialog = await screen.findByRole('dialog', { name: 'Shared lists' })
-    fireEvent.click(within(dialog).getAllByRole('button', { name: 'Remove this list' })[0]!)
-    expect(await screen.findByText(/Jobs that use this list: 2/)).toBeTruthy()
-    fireEvent.click(screen.getAllByRole('button', { name: 'Remove this list' }).at(-1)!)
+    const photos = within(dialog).getByRole('textbox', { name: 'Photos' }).closest('[data-glim="SubCard"]') as HTMLElement
+    fireEvent.click(within(photos).getByRole('button', { name: 'Delete' }))
+    fireEvent.click(await within(photos).findByRole('button', { name: 'Really delete?' }))
     await waitFor(() =>
       expect(saveConfig).toHaveBeenCalledWith([{ ...OTHERS[0], exclude: ['*.jpg', '*.heic'], excludeSets: undefined }]),
     )

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Alert, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { SettingsBack } from "../settingsNav";
 import { heldKey } from "../deviceConditions";
@@ -10,7 +10,7 @@ import { useWaiting } from "../waiting";
 import { Field, LinesField, NumberField, Refusal } from "../fields";
 import { api } from "../api";
 import { space } from "../theme";
-import { AxisLabel, Body, Button, Empty, Mono, Page, Section, Toggle } from "../ui";
+import { AxisLabel, Body, Button, Caption, ConfirmButton, Empty, Mono, Page, Section, SubCard, Toggle } from "../ui";
 import { addList, handOver, jobsUsing, stranded } from "../../../web/src/lib/sharedLists";
 
 /** What concerns every job: the anomaly notes, the phone's run conditions, retries and the shared lists. */
@@ -178,6 +178,8 @@ function SharedListsSection({ hue }: { hue: number }) {
   const [drafts, setDrafts] = useState<Sets>({});
   const [adding, setAdding] = useState("");
   const [refused, setRefused] = useState<string | null>(null);
+  // What a deletion did to the jobs that used the list.
+  const [told, setTold] = useState<string | null>(null);
 
   const read = useCallback(() => {
     api.readSettings().then(
@@ -206,28 +208,24 @@ function SharedListsSection({ hue }: { hue: number }) {
   if (!sets) return null;
   const names = Object.keys(sets).sort();
   // A list still named by a job would make the engine refuse the settings,
-  // so the jobs take over its patterns first, once somebody has seen how many
-  // there are. An empty list a job takes all its files from cannot go: the
-  // job would be left taking every file.
+  // so the jobs take over its patterns first, which changes nothing for them.
+  // An empty list a job takes all its files from cannot go: the job would be
+  // left taking every file.
   const remove = async (name: string) => {
     const { [name]: _, ...rest } = sets;
     const config = await api.config();
     const blocked = stranded(config.jobs, name, sets[name] ?? []);
     if (blocked.length > 0) return setRefused(t("sets.removeStranded", { name: blocked.join(", ") }));
     const count = jobsUsing(config.jobs, name);
-    if (count === 0) return void save(rest);
-    Alert.alert(`${t("sets.remove")}: ${name}`, t("sets.removeUsed", { count }), [
-      { text: t("confirm.cancel"), style: "cancel" },
-      {
-        text: t("sets.remove"),
-        // Not "destructive": GlimStone paints no delete red, dialogs included.
-        onPress: () =>
-          void api.writeConfig({ ...config, jobs: handOver(config.jobs, name, sets[name] ?? []) }).then(
-            () => save(rest),
-            (e: Error) => setRefused(e.message),
-          ),
-      },
-    ]);
+    if (count > 0) {
+      try {
+        await api.writeConfig({ ...config, jobs: handOver(config.jobs, name, sets[name] ?? []) });
+      } catch (e) {
+        return setRefused((e as Error).message);
+      }
+    }
+    setTold(count > 0 ? t("sets.removeUsed", { count }) : null);
+    void save(rest);
   };
   const add = () => {
     const next = addList(sets, adding);
@@ -238,39 +236,6 @@ function SharedListsSection({ hue }: { hue: number }) {
 
   return (
     <Section title={t("engine.sets")} hint={t("engine.setsHint")} hue={hue}>
-      {names.length === 0 && Object.keys(files.lists).length === 0 ? (
-        <Empty nested art="lists" title={t("sets.none")} />
-      ) : null}
-      {names.map((name) => (
-        <View key={name} style={styles.list}>
-          <LinesField
-            label={name}
-            value={drafts[name] ?? sets[name]!}
-            onChange={(list) => setDrafts((was) => ({ ...was, [name]: list }))}
-            onBlur={() => {
-              const draft = drafts[name];
-              if (!draft) return;
-              setDrafts(({ [name]: _, ...rest }) => rest);
-              void save({ ...sets, [name]: draft });
-            }}
-          />
-          <View style={styles.end}>
-            <Button
-              label={t("sets.remove")}
-              labelKey="sets.remove"
-              glyph="IconTrash"
-              wide={false}
-              onPress={() => void remove(name)}
-            />
-          </View>
-        </View>
-      ))}
-      {Object.keys(files.lists)
-        .sort()
-        .map((name) => (
-          <FileList key={name} name={name} patterns={files.lists[name]!} folder={files.folder} />
-        ))}
-      {refused ? <Refusal text={refused} /> : null}
       <Field label={t("sets.newName")} value={adding} onChange={setAdding} hidePlaceholderOnFocus />
       <View style={styles.end}>
         <Button
@@ -282,6 +247,34 @@ function SharedListsSection({ hue }: { hue: number }) {
           onPress={add}
         />
       </View>
+      {names.length === 0 && Object.keys(files.lists).length === 0 ? (
+        <Empty nested art="lists" title={t("sets.none")} />
+      ) : null}
+      {names.map((name) => (
+        <SubCard key={name}>
+          <LinesField
+            label={name}
+            value={drafts[name] ?? sets[name]!}
+            onChange={(list) => setDrafts((was) => ({ ...was, [name]: list }))}
+            onBlur={() => {
+              const draft = drafts[name];
+              if (!draft) return;
+              setDrafts(({ [name]: _, ...rest }) => rest);
+              void save({ ...sets, [name]: draft });
+            }}
+            end={<ConfirmButton label={t("action.delete")} labelKey="action.delete" onConfirm={() => void remove(name)} />}
+          />
+        </SubCard>
+      ))}
+      {Object.keys(files.lists)
+        .sort()
+        .map((name) => (
+          <SubCard key={name}>
+            <FileList name={name} patterns={files.lists[name]!} folder={files.folder} />
+          </SubCard>
+        ))}
+      {told ? <Caption>{told}</Caption> : null}
+      {refused ? <Refusal text={refused} /> : null}
     </Section>
   );
 }

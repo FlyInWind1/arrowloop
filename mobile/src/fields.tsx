@@ -1,12 +1,12 @@
 import DateTimePicker from "@react-native-community/datetimepicker";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import { entries } from "../../web/src/lib/lines";
 import { timeOfDay } from "./clock";
 import { Glyph } from "./glyphs";
 import { useT } from "./i18n";
 import { radiusFor, space, text, TOUCH } from "./theme";
-import { Body, Button, InfoBubble, Press, useTheme } from "./ui";
+import { Body, Button, InfoBubble, Press, useFieldFill, useTheme } from "./ui";
 
 export function Field({
   label,
@@ -23,6 +23,7 @@ export function Field({
   unit,
   hidePlaceholderOnFocus,
   maxLength,
+  end,
 }: {
   label: string;
   hint?: string;
@@ -43,8 +44,11 @@ export function Field({
   /** What the number counts, such as days, written inside the box after it. */
   unit?: string;
   maxLength?: number;
+  /** What belongs to the field, such as a button, at the end of its name's line. */
+  end?: ReactNode;
 }) {
   const { p, corners } = useTheme();
+  const fill = useFieldFill();
   const [hidden, setHidden] = useState(Boolean(secret));
   const [focused, setFocused] = useState(false);
   return (
@@ -53,12 +57,13 @@ export function Field({
         <View style={[styles.labelRow, short ? styles.besideLabel : null]}>
           <Text style={[short ? styles.besideName : styles.label, { color: p.text, flexShrink: 1 }]}>{label}</Text>
           {hint ? <InfoBubble tip={hint} /> : null}
+          {end ? <View style={styles.labelEnd}>{end}</View> : null}
         </View>
         <View
           style={[
             styles.row,
             short ? (unit ? styles.unitBox : styles.shortBox) : null,
-            unit ? [styles.withUnit, { backgroundColor: p.field, ...corners.control }] : null,
+            unit ? [styles.withUnit, { backgroundColor: fill, ...corners.control }] : null,
           ]}
         >
           <TextInput
@@ -89,7 +94,7 @@ export function Field({
                 minHeight: multiline ? TOUCH * 2 : TOUCH,
                 textAlignVertical: multiline ? "top" : "center",
               },
-              unit ? styles.beforeUnit : { backgroundColor: p.field, ...corners.control },
+              unit ? styles.beforeUnit : { backgroundColor: fill, ...corners.control },
             ]}
           />
           {unit ? <Text style={[styles.unit, { color: p.textSub }]}>{unit}</Text> : null}
@@ -267,6 +272,7 @@ export function TimeField({
   onChange: (next: string) => void;
 }) {
   const { p, corners } = useTheme();
+  const fill = useFieldFill();
   const { lang } = useT();
   const [open, setOpen] = useState(false);
   const { hour, minute } = readTime(value);
@@ -284,7 +290,7 @@ export function TimeField({
           styles.input,
           styles.timeBox,
           styles.shortBox,
-          { backgroundColor: p.field, ...corners.control, minHeight: TOUCH },
+          { backgroundColor: fill, ...corners.control, minHeight: TOUCH },
         ]}
       >
         <Text style={[styles.timeText, { color: p.text }]}>{timeOfDay(hour, minute, lang)}</Text>
@@ -330,6 +336,7 @@ function dateAt(hour: number, minute: number): Date {
 const styles = StyleSheet.create({
   field: { gap: space.xs },
   labelRow: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  labelEnd: { marginStart: "auto" },
   row: { flexDirection: "row", gap: space.sm, alignItems: "stretch" },
   label: { fontSize: text.body, fontWeight: "600" },
   // Beside its box the name is a row's, which the web sets in the body weight.

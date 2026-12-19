@@ -1,0 +1,65 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const SRC = dirname(fileURLToPath(import.meta.url));
+const screen = readFileSync(join(SRC, "screens", "SyncSettings.tsx"), "utf8");
+const section = /function SharedListsSection\([\s\S]*?\r?\n\}\r?\n/.exec(screen)?.[0] ?? "";
+const ui = readFileSync(join(SRC, "ui.tsx"), "utf8");
+const confirm = /export function ConfirmButton\([\s\S]*?\r?\n\}\r?\n/.exec(ui)?.[0] ?? "";
+
+const at = (marker: string, from = 0) => {
+  const i = section.indexOf(marker, from);
+  assert.ok(i >= 0, marker);
+  return i;
+};
+
+test("the field for a new list and its button stand above the lists", () => {
+  const lists = at("{names.map(");
+  assert.ok(at('label={t("sets.newName")}') < lists);
+  assert.ok(at('labelKey="sets.add"') < lists);
+});
+
+test("each list is a box of its own: its name with Delete at the end of that line, then its patterns", () => {
+  const lists = at("{names.map(");
+  const box = at("<SubCard", lists);
+  const end = at("</SubCard>", box);
+  const field = at("<LinesField", box);
+  const button = at('end={<ConfirmButton label={t("action.delete")}', field);
+  assert.ok(button < end);
+  assert.doesNotMatch(section.slice(box, end), /styles\.end/);
+});
+
+const fields = readFileSync(join(SRC, "fields.tsx"), "utf8");
+
+test("a field puts what belongs to it, such as a button, at the end of its name's line", () => {
+  assert.match(fields, /end\?: ReactNode;/);
+  assert.match(fields, /\{end \? <View style=\{styles\.labelEnd\}>\{end\}<\/View> : null\}/);
+});
+
+test("a field on a well takes the deeper wash, or it would vanish into the well", () => {
+  assert.doesNotMatch(fields, /backgroundColor: p\.field/);
+  assert.match(fields, /useFieldFill\(\)/);
+  const fill = /export function useFieldFill\([\s\S]*?\r?\n\}\r?\n/.exec(ui)?.[0] ?? "";
+  assert.match(fill, /useContext\(OnWell\)/);
+  assert.match(fill, /DEEP_FIELD/);
+});
+
+test("a list goes on the second press, without a window that asks again", () => {
+  assert.doesNotMatch(section, /Alert\.alert/);
+  assert.doesNotMatch(section, /sets\.remove"/);
+});
+
+test("the confirm button asks GlimStone's question and does it on the second press", () => {
+  assert.match(confirm, /confirmPress\(armed\)/);
+  assert.match(confirm, /confirmLabel\(/);
+  assert.match(confirm, /CONFIRM_ARMED_MS/);
+  assert.match(ui, /from "@glimstone\/core\/confirmButton"/);
+});
+
+test("the confirm button keeps its word and is as wide as what it shows", () => {
+  assert.doesNotMatch(confirm, /glyphOnly/);
+  assert.match(confirm, /wide=\{false\}/);
+});

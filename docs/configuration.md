@@ -366,7 +366,10 @@ any include patterns would, and the interface shows a warning on the job until
 one of its lists gets a pattern. Without that, emptying a list would turn a job
 that moves the photos out of a camera folder into one that moves the whole
 folder. In the interface the lists are kept on the **Sync** tile under
-**Settings**, on the desktop, in the browser and on the phone.
+**Settings**, on the desktop, in the browser and on the phone. Each list
+stands in a box of its own with its patterns and **Delete**, which asks
+**Really delete?** and only deletes on the second press. Jobs that used the
+list keep its patterns as their own.
 
 ### Lists from files
 
@@ -558,7 +561,7 @@ through others, is refused when the file is read, since that chain would never
 stop.
 
 On the phone a wake-up runs the whole chain before the phone goes back to
-sleep. In the job window the setting is **Then start**, under Advanced.
+sleep. In the job window the setting is **Then start**, under **Timing**.
 
 ## Groups
 
@@ -598,8 +601,8 @@ says how many of its jobs last ran well, and shows a failure in its colour.
 one works in light and dark and in every colour mode. A colour mixed in the
 picker beside them is written as `#rrggbb` and stays the same in every mode.
 A job can have one of
-its own under **In the list** in the job window, and a job without one takes
-its group's. A group has no schedule of its own: give the first job one and
+its own, set beside its name and group in the job window, and a job without
+one takes its group's. A group has no schedule of its own: give the first job one and
 start the others with [Then start](#one-job-after-another).
 
 ## A job never overlaps itself
@@ -652,7 +655,7 @@ A run a brake refuses holds its job until somebody answers it; see
 themselves are set per job, with `brakePercent`, `changePercent` and
 `brakeFloor`, because what is implausible depends on the folder: a download
 folder is emptied on purpose, a photo archive is not. In the interface a job's
-own brakes are set on the job's page, in its **Brakes** card, with
+own brakes are set on the job's page, in its **Safety brakes** card, with
 **Override**.
 
 `anomalies` sets the notes that hold nothing. `failingAfter` is how many

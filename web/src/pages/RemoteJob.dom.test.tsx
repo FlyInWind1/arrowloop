@@ -153,10 +153,12 @@ describe('a job of another instance', () => {
     expect(within(picker).queryByRole('button', { name: 'New folder' })).toBeNull()
   })
 
-  it('names the patterns a job takes and the ones it leaves as one pair', async () => {
+  it('names the patterns a job takes and the ones it leaves together, under what it syncs', async () => {
     const dialog = await openEditor()
-    expect(within(within(dialog).getByRole('region', { name: 'Inclusions' })).getByText('Own inclusions')).toBeTruthy()
-    expect(within(within(dialog).getByRole('region', { name: 'Exclusions' })).getByText('Own exclusions')).toBeTruthy()
+    const opener = within(dialog).getByRole('button', { name: 'What to sync' })
+    const what = document.getElementById(opener.getAttribute('aria-controls')!)!
+    expect(within(what).getByText('Own inclusions')).toBeTruthy()
+    expect(within(what).getByText('Own exclusions')).toBeTruthy()
   })
 
   it('offers the shared lists of the instance it belongs to, to include and to exclude', async () => {

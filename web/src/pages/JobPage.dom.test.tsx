@@ -404,13 +404,15 @@ describe('a job page', () => {
     expect(saveConfig.mock.calls[0][0].find((j) => j.name === 'photos')).toMatchObject({ brakePercent: 30, brakeFloor: 20 })
   })
 
-  it('edits a job in one window with every setting in reach and "Advanced" open', async () => {
+  it('edits a job in one window with every setting in reach and every section open', async () => {
     page()
     await openEditor()
     const editor = await screen.findByRole('dialog')
     expect(within(editor).queryByRole('switch', { name: 'Use global settings' })).toBeNull()
     expect(within(editor).queryByText('global')).toBeNull()
-    expect(within(editor).getByRole('button', { name: en['edit.advanced'] }).getAttribute('aria-expanded')).toBe('true')
+    for (const label of [en['edit.whatToSync'], en['edit.foldFiles'], en['edit.foldConflicts'], en['edit.foldTiming'], en['settings.transfer'], en['edit.foldState']]) {
+      expect(within(editor).getByRole('button', { name: label }).getAttribute('aria-expanded')).toBe('true')
+    }
     expect(within(editor).getByRole('switch', { name: 'Keep a trash on each side' })).toBeTruthy()
     const kinds = within(editor).getByRole('tablist', { name: 'Schedule' })
     expect(kinds.closest('[inert]')).toBeNull()
