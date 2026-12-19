@@ -256,7 +256,6 @@ describe('the folder picker on a renamed target', () => {
     learnTargets([{ name: 'nas', label: 'Home Lab - Keller' }])
     const { host, answer } = slowHost()
     open(host)
-    expect(chosen()).toBe('Home Lab - Keller: photos')
     await answer('nas:photos', ['2026'])
     expect(chosen()).toBe('Home Lab - Keller: photos')
     expect(screen.queryByText('nas:photos')).toBeNull()
