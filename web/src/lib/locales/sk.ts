@@ -2614,7 +2614,6 @@ const sk: Translations = {
   'pairing.step3Title': 'Schváliť',
   'pairing.step3Body': 'Každá inštancia zobrazí tú druhú ako čakajúcu na schválenie. Schváľ ju na oboch a úlohy všetkých inštancií sa objavia v časti Inštancie.',
   'pairing.phraseTitle': 'Fráza',
-  'pairing.phraseInFortress': 'Táto inštancia je v pevnosti, preto ju páruje fráza pevnosti. Frázu nájdeš nižšie na karte {fortress}.',
   'pairing.phraseHint': 'Inštancie, ktoré poznajú rovnakých dvanásť slov, tvoria skupinu. Každá zobrazuje úlohy ostatných a môže ich spúšťať. Aplikácia pre počítač a aplikácia pre telefón sa pripájajú s tými istými slovami. Zo slov vzniká kľúč, ktorý nikdy neopustí tvoje inštancie, a všetko medzi nimi je ním šifrované.',
   'pairing.create': 'Vytvoriť frázu',
   'pairing.createSub': 'Táto inštancia založí skupinu a ukáže ti dvanásť slov.',

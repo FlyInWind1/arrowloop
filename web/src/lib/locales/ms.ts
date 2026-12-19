@@ -2614,7 +2614,6 @@ const ms: Translations = {
   'pairing.step3Title': 'Luluskan',
   'pairing.step3Body': 'Setiap instans menyenaraikan instans yang lain sebagai menunggu kelulusan. Luluskan pada kedua-duanya, dan tugas setiap instans akan muncul di bawah Instans.',
   'pairing.phraseTitle': 'Frasa',
-  'pairing.phraseInFortress': 'Instans ini berada dalam kubu, jadi frasa kubu yang memasangkannya. Anda boleh menemui frasa itu di bawah, pada kad {fortress}.',
   'pairing.phraseHint': 'Instans yang mengetahui dua belas perkataan yang sama membentuk satu kumpulan. Setiap satu menunjukkan tugas instans lain dan boleh memulakannya. Aplikasi desktop dan aplikasi telefon menyertai dengan perkataan yang sama. Perkataan itu membentuk kunci yang tidak pernah meninggalkan instans anda, dan semua yang bergerak antara instans disulitkan dengannya.',
   'pairing.create': 'Buat frasa',
   'pairing.createSub': 'Instans ini memulakan kumpulan dan menunjukkan dua belas perkataan kepada anda.',

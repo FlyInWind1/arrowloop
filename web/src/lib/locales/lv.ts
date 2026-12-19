@@ -2614,7 +2614,6 @@ const lv: Translations = {
   'pairing.step3Title': 'Apstiprināt',
   'pairing.step3Body': 'Katra instance rāda otru kā gaidošu apstiprinājumu. Apstiprini to abās, un visu instanču uzdevumi parādās sadaļā Instances.',
   'pairing.phraseTitle': 'Frāze',
-  'pairing.phraseInFortress': 'Šī instance ir cietoksnī, tāpēc to sapāro cietokšņa frāze. Frāzi atradīsi zemāk, kartītē {fortress}.',
   'pairing.phraseHint': 'Instances, kas zina tos pašus divpadsmit vārdus, veido grupu. Katra rāda pārējo uzdevumus un var tos palaist. Datora lietotne un tālruņa lietotne pievienojas ar tiem pašiem vārdiem. No vārdiem rodas atslēga, kas nekad neatstāj tavas instances, un viss starp tām ir ar to šifrēts.',
   'pairing.create': 'Izveidot frāzi',
   'pairing.createSub': 'Šī instance sāk grupu un parāda tev divpadsmit vārdus.',

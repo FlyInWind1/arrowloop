@@ -2614,7 +2614,6 @@ const id: Translations = {
   'pairing.step3Title': 'Setujui',
   'pairing.step3Body': 'Setiap instance menampilkan yang lain sebagai menunggu persetujuan. Setujui di keduanya, lalu tugas dari semua instance muncul di Instance.',
   'pairing.phraseTitle': 'Frasa',
-  'pairing.phraseInFortress': 'Instance ini ada di dalam benteng, jadi frasa benteng yang memasangkannya. Kamu bisa menemukan frasa itu di bawah, pada kartu {fortress}.',
   'pairing.phraseHint': 'Instance yang mengetahui dua belas kata yang sama membentuk sebuah grup. Masing-masing menampilkan tugas instance lainnya dan bisa menjalankannya. Aplikasi desktop dan aplikasi ponsel bergabung dengan kata-kata yang sama. Kata-kata itu membentuk kunci, yang tidak pernah keluar dari instance Anda, dan semua yang lewat di antara mereka dienkripsi dengannya.',
   'pairing.create': 'Buat frasa',
   'pairing.createSub': 'Instance ini memulai grup dan menunjukkan dua belas kata kepada Anda.',

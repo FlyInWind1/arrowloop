@@ -2614,7 +2614,6 @@ const is: Translations = {
   'pairing.step3Title': 'Samþykkja',
   'pairing.step3Body': 'Hvort tilvik sýnir að hitt bíður samþykkis. Samþykktu það á báðum, og verk allra tilvika birtast undir Tilvik.',
   'pairing.phraseTitle': 'Setning',
-  'pairing.phraseInFortress': 'Þetta tilvik er í vígi, svo setning vígisins parar það. Setninguna finnurðu neðar, á spjaldinu {fortress}.',
   'pairing.phraseHint': 'Tilvik sem þekkja sömu tólf orðin mynda hóp. Hvert þeirra sýnir verk hinna og getur ræst þau. Tölvuforritið og símaforritið tengjast með sömu orðunum. Úr orðunum verður lykillinn, sem fer aldrei út fyrir tilvikin þín, og allt á milli þeirra er dulkóðað með honum.',
   'pairing.create': 'Búa til setningu',
   'pairing.createSub': 'Þetta tilvik stofnar hópinn og sýnir þér tólf orð.',

@@ -2614,7 +2614,6 @@ const cs: Translations = {
   'pairing.step3Title': 'Schválit',
   'pairing.step3Body': 'Každá instance ukazuje tu druhou jako čekající na schválení. Schval ji na obou a úlohy všech instancí se objeví v části Instance.',
   'pairing.phraseTitle': 'Fráze',
-  'pairing.phraseInFortress': 'Tato instance je v pevnosti, takže ji páruje fráze pevnosti. Frázi najdeš níže na kartě {fortress}.',
   'pairing.phraseHint': 'Instance, které znají stejných dvanáct slov, tvoří skupinu. Každá zobrazuje úlohy ostatních a může je spouštět. Aplikace pro počítač i aplikace pro telefon se připojí se stejnými slovy. Ze slov vzniká klíč, který nikdy neopustí tvoje instance, a vše mezi nimi je jím šifrováno.',
   'pairing.create': 'Vytvořit frázi',
   'pairing.createSub': 'Tato instance založí skupinu a zobrazí ti dvanáct slov.',

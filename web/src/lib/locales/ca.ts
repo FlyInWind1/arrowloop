@@ -2614,7 +2614,6 @@ const ca: Translations = {
   'pairing.step3Title': 'Aprova',
   'pairing.step3Body': 'Cada instància mostra l\'altra com a pendent d\'aprovació. Aprova-la a totes dues, i les tasques de totes les instàncies apareixen a Instàncies.',
   'pairing.phraseTitle': 'Frase',
-  'pairing.phraseInFortress': 'Aquesta instància és en una fortalesa, així que la frase de la fortalesa l’aparella. Trobaràs la frase més avall, a la targeta {fortress}.',
   'pairing.phraseHint': 'Les instàncies que coneixen les mateixes dotze paraules formen un grup. Cadascuna mostra les tasques de les altres i les pot engegar. L\'app d\'escriptori i l\'app del mòbil s\'hi uneixen amb les mateixes paraules. Les paraules formen la clau, que mai surt de les teves instàncies, i tot el que passa entre elles va xifrat amb ella.',
   'pairing.create': 'Crea una frase',
   'pairing.createSub': 'Aquesta instància inicia el grup i et mostra dotze paraules.',

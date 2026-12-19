@@ -2614,7 +2614,6 @@ const zh: Translations = {
   'pairing.step3Title': '批准',
   'pairing.step3Body': '每个实例都会把对方显示为等待批准。在两边都批准后，所有实例的任务就会显示在“实例”中。',
   'pairing.phraseTitle': '口令',
-  'pairing.phraseInFortress': '此实例在堡垒中，因此由堡垒口令配对。你可以在下方的{fortress}卡片上找到该口令。',
   'pairing.phraseHint': '知道同样十二个单词的实例组成一个组。每个实例都会显示其他实例的任务，并可以启动它们。桌面应用和手机应用也用同样的单词加入。这些单词生成密钥，密钥永远不会离开你的实例，实例之间的一切都用它加密。',
   'pairing.create': '生成口令',
   'pairing.createSub': '此实例创建组，并向你显示十二个单词。',

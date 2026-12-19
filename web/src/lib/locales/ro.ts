@@ -2614,7 +2614,6 @@ const ro: Translations = {
   'pairing.step3Title': 'Aprobă',
   'pairing.step3Body': 'Fiecare instanță o afișează pe cealaltă ca așteptând aprobarea. Aprob-o pe fiecare parte, iar sarcinile tuturor instanțelor apar în Instanțe.',
   'pairing.phraseTitle': 'Frază',
-  'pairing.phraseInFortress': 'Această instanță este într-o fortăreață, așa că o asociază fraza fortăreței. Găsești fraza mai jos, pe cardul {fortress}.',
   'pairing.phraseHint': 'Instanțele care cunosc aceleași douăsprezece cuvinte formează un grup. Fiecare arată sarcinile celorlalte și le poate porni. Aplicația desktop și aplicația de telefon se alătură cu aceleași cuvinte. Din cuvinte se formează cheia, care nu părăsește niciodată instanțele tale, și tot ce circulă între ele este criptat cu ea.',
   'pairing.create': 'Creează frază',
   'pairing.createSub': 'Această instanță pornește grupul și îți arată douăsprezece cuvinte.',

@@ -2614,7 +2614,6 @@ const pl: Translations = {
   'pairing.step3Title': 'Zatwierdź',
   'pairing.step3Body': 'Każda instancja pokazuje drugą jako czekającą na zatwierdzenie. Zatwierdź ją na obu, a zadania wszystkich instancji pojawią się w sekcji Instancje.',
   'pairing.phraseTitle': 'Fraza',
-  'pairing.phraseInFortress': 'Ta instancja jest w twierdzy, więc paruje ją fraza twierdzy. Frazę znajdziesz niżej, na karcie {fortress}.',
   'pairing.phraseHint': 'Instancje, które znają te same dwanaście słów, tworzą grupę. Każda pokazuje zadania pozostałych i może je uruchamiać. Aplikacja na komputer i aplikacja na telefon dołączają za pomocą tych samych słów. Ze słów powstaje klucz, który nigdy nie opuszcza twoich instancji, a wszystko między nimi jest nim szyfrowane.',
   'pairing.create': 'Utwórz frazę',
   'pairing.createSub': 'Ta instancja zakłada grupę i pokazuje ci dwanaście słów.',

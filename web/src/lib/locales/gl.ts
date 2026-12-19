@@ -2614,7 +2614,6 @@ const gl: Translations = {
   'pairing.step3Title': 'Aprobar',
   'pairing.step3Body': 'Cada instancia amosa a outra como pendente de aprobación. Apróbaa nas dúas, e as tarefas de todas as instancias aparecen en Instancias.',
   'pairing.phraseTitle': 'Frase',
-  'pairing.phraseInFortress': 'Esta instancia está nunha fortaleza, así que a frase da fortaleza emparéllaa. Atoparás a frase máis abaixo, na tarxeta {fortress}.',
   'pairing.phraseHint': 'As instancias que coñecen as mesmas doce palabras forman un grupo. Cada unha amosa as tarefas das outras e pode inicialas. A app de escritorio e a app do móbil únense coas mesmas palabras. Das palabras sae a chave, que nunca abandona as túas instancias, e todo o que pasa entre elas vai cifrado con ela.',
   'pairing.create': 'Crear frase',
   'pairing.createSub': 'Esta instancia inicia o grupo e amósache doce palabras.',

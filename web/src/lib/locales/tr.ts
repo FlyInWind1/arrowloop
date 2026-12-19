@@ -2614,7 +2614,6 @@ const tr: Translations = {
   'pairing.step3Title': 'Onayla',
   'pairing.step3Body': 'Her örnek diğerini onay bekliyor olarak gösterir. Her ikisinde de onayla, böylece tüm örneklerin işleri Örnekler altında görünür.',
   'pairing.phraseTitle': 'İfade',
-  'pairing.phraseInFortress': 'Bu örnek bir kalede olduğu için onu kalenin ifadesi eşler. İfadeyi aşağıda, {fortress} kartında bulursun.',
   'pairing.phraseHint': 'Aynı on iki kelimeyi bilen örnekler bir grup oluşturur. Her biri diğerlerinin işlerini gösterir ve onları başlatabilir. Masaüstü uygulaması ve telefon uygulaması da aynı kelimelerle katılır. Kelimelerden anahtar oluşur. Bu anahtar örneklerinden asla çıkmaz ve aralarındaki her şey onunla şifrelenir.',
   'pairing.create': 'İfade oluştur',
   'pairing.createSub': 'Bu örnek grubu başlatır ve sana on iki kelime gösterir.',

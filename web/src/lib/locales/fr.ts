@@ -2614,7 +2614,6 @@ const fr: Translations = {
   'pairing.step3Title': 'Approuver',
   'pairing.step3Body': 'Chaque instance affiche l\'autre comme en attente d\'approbation. Approuvez-la des deux côtés, et les tâches de toutes les instances apparaissent dans Instances.',
   'pairing.phraseTitle': 'Phrase',
-  'pairing.phraseInFortress': 'Cette instance fait partie d’une forteresse, c’est donc la phrase de la forteresse qui l’appaire. Vous la trouverez plus bas, sur la carte {fortress}.',
   'pairing.phraseHint': 'Les instances qui connaissent les mêmes douze mots forment un groupe. Chacune affiche les tâches des autres et peut les lancer. L\'app de bureau et l\'app mobile rejoignent le groupe avec les mêmes mots. Les mots forment la clé, qui ne quitte jamais vos instances, et tout ce qui passe entre elles est chiffré avec elle.',
   'pairing.create': 'Créer une phrase',
   'pairing.createSub': 'Cette instance crée le groupe et vous montre douze mots.',

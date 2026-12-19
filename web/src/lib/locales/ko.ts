@@ -2614,7 +2614,6 @@ const ko: Translations = {
   'pairing.step3Title': '승인',
   'pairing.step3Body': '각 인스턴스에 상대 인스턴스가 승인 대기 중으로 표시됩니다. 양쪽에서 승인하면 모든 인스턴스의 작업이 인스턴스 페이지에 나타납니다.',
   'pairing.phraseTitle': '문구',
-  'pairing.phraseInFortress': '이 인스턴스는 요새에 속해 있어 요새 문구로 페어링됩니다. 문구는 아래쪽 {fortress} 카드에 있습니다.',
   'pairing.phraseHint': '같은 단어 12개를 아는 인스턴스는 하나의 그룹이 됩니다. 각 인스턴스는 다른 인스턴스의 작업을 보여 주고 시작할 수 있습니다. 데스크톱 앱과 휴대폰 앱도 같은 단어로 참여합니다. 단어로 키가 만들어지며, 이 키는 인스턴스 밖으로 나가지 않고 인스턴스 사이의 모든 내용이 이 키로 암호화됩니다.',
   'pairing.create': '문구 만들기',
   'pairing.createSub': '이 인스턴스가 그룹을 시작하고 단어 12개를 보여 줍니다.',

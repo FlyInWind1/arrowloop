@@ -2614,7 +2614,6 @@ const lt: Translations = {
   'pairing.step3Title': 'Patvirtinti',
   'pairing.step3Body': 'Kiekvienas egzempliorius rodo kitą kaip laukiantį patvirtinimo. Patvirtink jį abiejuose, ir visų egzempliorių užduotys atsiras skiltyje Egzemplioriai.',
   'pairing.phraseTitle': 'Frazė',
-  'pairing.phraseInFortress': 'Šis egzempliorius yra tvirtovėje, todėl jį susieja tvirtovės frazė. Frazę rasi žemiau, kortelėje {fortress}.',
   'pairing.phraseHint': 'Egzemplioriai, žinantys tuos pačius dvylika žodžių, sudaro grupę. Kiekvienas rodo kitų užduotis ir gali jas paleisti. Kompiuterio programa ir telefono programėlė prisijungia su tais pačiais žodžiais. Iš žodžių sukuriamas raktas, kuris niekada nepalieka tavo egzempliorių, ir viskas tarp jų juo užšifruojama.',
   'pairing.create': 'Sukurti frazę',
   'pairing.createSub': 'Šis egzempliorius pradeda grupę ir parodo tau dvylika žodžių.',

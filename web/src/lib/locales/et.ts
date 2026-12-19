@@ -2614,7 +2614,6 @@ const et: Translations = {
   'pairing.step3Title': 'Kinnita',
   'pairing.step3Body': 'Kumbki eksemplar näitab teist kinnitust ootavana. Kinnita see mõlemas ja kõigi eksemplaride tööd ilmuvad jaotisesse Eksemplarid.',
   'pairing.phraseTitle': 'Fraas',
-  'pairing.phraseInFortress': 'See eksemplar on kindluses, seega seob selle kindluse fraas. Fraasi leiad allpool kaardilt {fortress}.',
   'pairing.phraseHint': 'Eksemplarid, mis teavad samu kahtteist sõna, moodustavad grupi. Igaüks näitab teiste töid ja saab neid käivitada. Arvutirakendus ja telefonirakendus liituvad samade sõnadega. Sõnadest saab võti, mis ei lahku kunagi su eksemplaridest, ja kõik nendevaheline on sellega krüpteeritud.',
   'pairing.create': 'Loo fraas',
   'pairing.createSub': 'See eksemplar loob grupi ja näitab sulle kaksteist sõna.',

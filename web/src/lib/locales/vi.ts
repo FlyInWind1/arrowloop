@@ -2614,7 +2614,6 @@ const vi: Translations = {
   'pairing.step3Title': 'Duyệt',
   'pairing.step3Body': 'Mỗi phiên bản hiển thị phiên bản kia là đang chờ duyệt. Hãy duyệt trên cả hai, và công việc của mọi phiên bản sẽ hiện trong mục Phiên bản.',
   'pairing.phraseTitle': 'Cụm từ',
-  'pairing.phraseInFortress': 'Phiên bản này đang ở trong một pháo đài, nên cụm từ của pháo đài sẽ ghép đôi nó. Bạn tìm cụm từ đó ở phía dưới, trên thẻ {fortress}.',
   'pairing.phraseHint': 'Các phiên bản biết cùng mười hai từ sẽ tạo thành một nhóm. Mỗi phiên bản hiển thị công việc của các phiên bản khác và có thể khởi động chúng. Ứng dụng máy tính và ứng dụng điện thoại tham gia bằng cùng những từ đó. Từ các từ này sinh ra khóa. Khóa không bao giờ rời khỏi các phiên bản của bạn, và mọi thứ giữa chúng đều được mã hóa bằng khóa đó.',
   'pairing.create': 'Tạo cụm từ',
   'pairing.createSub': 'Phiên bản này bắt đầu nhóm và cho bạn xem mười hai từ.',

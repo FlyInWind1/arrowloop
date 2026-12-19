@@ -2614,7 +2614,6 @@ const da: Translations = {
   'pairing.step3Title': 'Godkend',
   'pairing.step3Body': 'Hver instans viser den anden som ventende på godkendelse. Godkend den på begge, så vises alle instansers job under Instanser.',
   'pairing.phraseTitle': 'Sætning',
-  'pairing.phraseInFortress': 'Denne instans er i en fæstning, så fæstningens sætning parrer den. Du finder sætningen længere nede på kortet {fortress}.',
   'pairing.phraseHint': 'Instanser, der kender de samme tolv ord, danner en gruppe. Hver af dem viser de andres job og kan starte dem. Skrivebordsappen og telefonappen kommer med i gruppen med de samme ord. Ordene danner nøglen, som aldrig forlader dine instanser, og alt mellem dem er krypteret med den.',
   'pairing.create': 'Lav sætning',
   'pairing.createSub': 'Denne instans starter gruppen og viser dig tolv ord.',

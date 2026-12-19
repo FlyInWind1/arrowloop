@@ -2614,7 +2614,6 @@ const eu: Translations = {
   'pairing.step3Title': 'Onartu',
   'pairing.step3Body': 'Instantzia bakoitzak bestea onarpenaren zain erakusten du. Onartu bietan, eta instantzia guztien lanak Instantziak atalean agertuko dira.',
   'pairing.phraseTitle': 'Esaldia',
-  'pairing.phraseInFortress': 'Instantzia hau gotorleku batean dago, beraz gotorlekuaren esaldiak parekatzen du. Esaldia beherago aurkituko duzu, {fortress} txartelean.',
   'pairing.phraseHint': 'Hamabi hitz berberak dakizkiten instantziek talde bat osatzen dute. Bakoitzak besteen lanak erakusten ditu eta haiek abiarazi ditzake. Mahaigaineko aplikazioa eta mugikorreko aplikazioa hitz berberekin sartzen dira. Hitzetatik sortzen da gakoa, eta ez du inoiz zure instantziarik uzten. Instantzien arteko guztia harekin zifratuta dago.',
   'pairing.create': 'Sortu esaldia',
   'pairing.createSub': 'Instantzia honek taldea hasten du eta hamabi hitz erakusten dizkizu.',

@@ -2614,7 +2614,6 @@ const hu: Translations = {
   'pairing.step3Title': 'Jóváhagyás',
   'pairing.step3Body': 'Mindkét példány jóváhagyásra várónak mutatja a másikat. Hagyd jóvá mindkettőn, és minden példány feladatai megjelennek a Példányok alatt.',
   'pairing.phraseTitle': 'Jelmondat',
-  'pairing.phraseInFortress': 'Ez a példány egy erődben van, így az erőd jelmondata párosítja. A jelmondatot lejjebb, a(z) {fortress} kártyán találod.',
   'pairing.phraseHint': 'A példányok, amelyek ismerik ugyanazt a tizenkét szót, egy csoportot alkotnak. Mindegyik mutatja a többiek feladatait, és el is tudja indítani őket. Az asztali és a telefonos alkalmazás ugyanazokkal a szavakkal csatlakozik. A szavakból lesz a kulcs, amely sosem hagyja el a példányaidat, és minden, ami köztük halad, ezzel van titkosítva.',
   'pairing.create': 'Jelmondat létrehozása',
   'pairing.createSub': 'Ez a példány indítja el a csoportot, és megmutat neked tizenkét szót.',

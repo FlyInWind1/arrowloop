@@ -2614,7 +2614,6 @@ const no: Translations = {
   'pairing.step3Title': 'Godkjenn',
   'pairing.step3Body': 'Hver instans viser den andre som ventende på godkjenning. Godkjenn den på begge, så vises jobbene til alle instansene under Instanser.',
   'pairing.phraseTitle': 'Frase',
-  'pairing.phraseInFortress': 'Denne instansen er i en festning, så festningens frase parer den. Du finner frasen lenger ned, på kortet {fortress}.',
   'pairing.phraseHint': 'Instanser som kjenner de samme tolv ordene, danner en gruppe. Hver av dem viser jobbene til de andre og kan starte dem. Skrivebordsappen og telefonappen blir med ved hjelp av de samme ordene. Ordene danner nøkkelen, som aldri forlater instansene dine, og alt mellom dem er kryptert med den.',
   'pairing.create': 'Lag frase',
   'pairing.createSub': 'Denne instansen starter gruppen og viser deg tolv ord.',

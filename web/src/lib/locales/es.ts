@@ -2614,7 +2614,6 @@ const es: Translations = {
   'pairing.step3Title': 'Aprobar',
   'pairing.step3Body': 'Cada instancia muestra la otra como pendiente de aprobación. Apruébala en las dos, y las tareas de todas las instancias aparecen en Instancias.',
   'pairing.phraseTitle': 'Frase',
-  'pairing.phraseInFortress': 'Esta instancia está en una fortaleza, así que la frase de la fortaleza la empareja. Encontrarás la frase más abajo, en la tarjeta {fortress}.',
   'pairing.phraseHint': 'Las instancias que conocen las mismas doce palabras forman un grupo. Cada una muestra las tareas de las demás y puede iniciarlas. La app de escritorio y la app del móvil se unen con las mismas palabras. Las palabras forman la clave, que nunca sale de tus instancias, y todo lo que pasa entre ellas va cifrado con ella.',
   'pairing.create': 'Crear frase',
   'pairing.createSub': 'Esta instancia inicia el grupo y te muestra doce palabras.',

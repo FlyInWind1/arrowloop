@@ -2614,7 +2614,6 @@ const fi: Translations = {
   'pairing.step3Title': 'Hyväksy',
   'pairing.step3Body': 'Kumpikin instanssi näyttää toisen hyväksyntää odottavana. Hyväksy se molemmissa, niin kaikkien instanssien työt näkyvät kohdassa Instanssit.',
   'pairing.phraseTitle': 'Lause',
-  'pairing.phraseInFortress': 'Tämä instanssi on linnoituksessa, joten linnoituksen lause yhdistää sen. Löydät lauseen alempaa kortilta {fortress}.',
   'pairing.phraseHint': 'Instanssit, jotka tietävät samat kaksitoista sanaa, muodostavat ryhmän. Jokainen näyttää muiden työt ja voi käynnistää niitä. Työpöytäsovellus ja puhelinsovellus liittyvät samoilla sanoilla. Sanoista syntyy avain, joka ei koskaan poistu instansseistasi, ja kaikki niiden välillä on salattu sillä.',
   'pairing.create': 'Luo lause',
   'pairing.createSub': 'Tämä instanssi aloittaa ryhmän ja näyttää sinulle kaksitoista sanaa.',

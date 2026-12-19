@@ -2614,7 +2614,6 @@ const sl: Translations = {
   'pairing.step3Title': 'Odobri',
   'pairing.step3Body': 'Vsaka instanca prikaže drugo kot čakajočo na odobritev. Odobri jo na obeh in opravila vseh instanc se prikažejo pod Instance.',
   'pairing.phraseTitle': 'Fraza',
-  'pairing.phraseInFortress': 'Ta instanca je v trdnjavi, zato jo seznani fraza trdnjave. Frazo najdeš nižje, na kartici {fortress}.',
   'pairing.phraseHint': 'Instance, ki poznajo istih dvanajst besed, tvorijo skupino. Vsaka prikazuje opravila ostalih in jih lahko zažene. Namizna aplikacija in aplikacija za telefon se pridružita z istimi besedami. Iz besed nastane ključ, ki nikoli ne zapusti tvojih instanc, in vse med njimi je šifrirano z njim.',
   'pairing.create': 'Ustvari frazo',
   'pairing.createSub': 'Ta instanca ustanovi skupino in ti pokaže dvanajst besed.',

@@ -2614,7 +2614,6 @@ const nl: Translations = {
   'pairing.step3Title': 'Goedkeuren',
   'pairing.step3Body': 'Elke instantie toont de andere als wachtend op goedkeuring. Keur ze op allebei goed, dan staan de taken van alle instanties onder Instanties.',
   'pairing.phraseTitle': 'Frase',
-  'pairing.phraseInFortress': 'Deze instantie zit in een vesting, dus de frase van de vesting koppelt haar. Je vindt de frase verderop, op de kaart {fortress}.',
   'pairing.phraseHint': 'Instanties die dezelfde twaalf woorden kennen, vormen een groep. Elke instantie toont de taken van de andere en kan ze starten. De desktopapp en de telefoonapp doen mee met dezelfde woorden. Uit de woorden ontstaat de sleutel, die je instanties nooit verlaat, en alles tussen je instanties is daarmee versleuteld.',
   'pairing.create': 'Frase maken',
   'pairing.createSub': 'Deze instantie start de groep en toont je twaalf woorden.',

@@ -2614,7 +2614,6 @@ const it: Translations = {
   'pairing.step3Title': 'Approva',
   'pairing.step3Body': 'Ogni istanza mostra l\'altra in attesa di approvazione. Approvala su entrambe, e i lavori di tutte le istanze compaiono in Istanze.',
   'pairing.phraseTitle': 'Frase',
-  'pairing.phraseInFortress': 'Questa istanza è in una fortezza, quindi la abbina la frase della fortezza. Trovi la frase più in basso, nella scheda {fortress}.',
   'pairing.phraseHint': 'Le istanze che conoscono le stesse dodici parole formano un gruppo. Ognuna mostra i lavori delle altre e può avviarli. L\'app desktop e l\'app per telefono si uniscono con le stesse parole. Dalle parole nasce la chiave, che non esce mai dalle tue istanze, e tutto ciò che passa tra loro è cifrato con essa.',
   'pairing.create': 'Crea frase',
   'pairing.createSub': 'Questa istanza avvia il gruppo e ti mostra dodici parole.',
