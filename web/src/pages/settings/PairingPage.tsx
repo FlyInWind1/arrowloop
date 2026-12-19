@@ -10,7 +10,7 @@ import { FortressSection } from './pairing/FortressSection'
 import { GroupCard } from './pairing/GroupCard'
 import { InstanceCard } from './pairing/InstanceCard'
 import { PairingSteps } from './pairing/PairingSteps'
-import { PhraseCard } from './pairing/PhraseCard'
+import { FortressPhraseCard, PhraseCard } from './pairing/PhraseCard'
 import { RelayCard } from './pairing/RelayCard'
 
 /**
@@ -108,9 +108,7 @@ export function PairingPage() {
       {group && (
         <>
           {inFortress ? (
-            <Card title={t('pairing.phraseTitle')} hueIndex={3}>
-              <p className="text-body text-stone-textSub">{t('pairing.phraseInFortress', { fortress: t('fortress.title') })}</p>
-            </Card>
+            <FortressPhraseCard fortress={fortress} pairedWith={pairedWith(group)} hueIndex={3} onRefresh={load} />
           ) : (
             <PhraseCard group={group} stage={stage} hueIndex={3} onCreatedHere={setCreatedHere} onGroup={takeGroup} onRefresh={load} />
           )}

@@ -76,7 +76,7 @@ import { ApiError, whenSignedOut } from '../../../lib/api'
 import { en, useT } from '../../../lib/i18n'
 import { reauthClient } from '../../../lib/signIn'
 import { reauthText } from '../../../lib/signInWords'
-import { FortressSection } from './FortressSection'
+import { FortressSection, PhraseRow } from './FortressSection'
 
 function outside(over: Partial<FortressInfo> = {}): FortressInfo {
   return {
@@ -102,6 +102,11 @@ function Page({ start, pairedWith = [] }: { start: FortressInfo; pairedWith?: st
   const [fortress, setFortress] = useState(start)
   return (
     <>
+      {fortress.joined && (
+        <div data-testid="phrase-card">
+          <PhraseRow fortress={fortress} pairedWith={pairedWith} onRefresh={refreshed} />
+        </div>
+      )}
       <FortressSection fortress={fortress} pairedWith={pairedWith} hueStart={7} onFortress={setFortress} onRefresh={refreshed} />
       <SignInReauthWindow api={reauthClient} text={reauthText(t)} />
     </>
@@ -214,13 +219,25 @@ describe('the fortress on the Pairing tile', () => {
     expect(screen.getByText('ArrowLoop is already paired with attic. Joining moves that pairing into the fortress, so there is nothing to pair again.')).toBeTruthy()
   })
 
-  it('keeps the phrase, its change and leaving together in the Fortress card on top', async () => {
+  it('keeps the phrase and its change on the phrase card, and leaving and the switch in the Fortress card', async () => {
     render(<Page start={joined()} />)
-    const card = (await waitFor(() => button('show'))).closest('[data-glim="FortressPairing"]')!
-    expect(card.contains(button('open-change'))).toBe(true)
-    expect(card.contains(button('open-leave'))).toBe(true)
+    const phrase = await screen.findByTestId('phrase-card')
+    await waitFor(() => expect(phrase.contains(button('show'))).toBe(true))
+    expect(phrase.contains(button('open-change'))).toBe(true)
     expect(document.querySelectorAll('[data-fortress="show"]')).toHaveLength(1)
-    expect(card.compareDocumentPosition(button('others')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    const card = document.querySelector('[data-glim="FortressPairing"]')!
+    const rows = card.querySelectorAll('.glim-field-row')
+    expect(rows).toHaveLength(2)
+    expect(rows[0].contains(button('open-leave'))).toBe(true)
+    expect(rows[1].contains(button('others'))).toBe(true)
+    expect(document.querySelector('.glim-fortress-switch')).toBeNull()
+  })
+
+  it('draws no phrase row where ArrowLoop keeps no phrase', async () => {
+    render(<Page start={joined({ phrase: false })} />)
+    await screen.findByText(en['fortress.title'])
+    expect(button('show')).toBeNull()
+    expect(button('open-change')).toBeNull()
   })
 
   it('shows the phrase with its QR code only after the password', async () => {

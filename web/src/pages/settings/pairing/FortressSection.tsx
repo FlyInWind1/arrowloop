@@ -5,6 +5,8 @@ import {
   joinRefusalText,
   openRefusalText,
   phraseReady,
+  storedShowOthers,
+  storeShowOthers,
   type ChangeAnswer,
   type FortressAnswer,
   type FortressApp,
@@ -13,7 +15,7 @@ import {
   type PhraseAnswer,
 } from '@glimstone/core'
 import { Button } from '@glimstone/react/Button'
-import { Fortress, FortressPairing } from '@glimstone/react/Fortress'
+import { Fortress, FortressPairing, FortressPhraseRow, FortressSwitchRow } from '@glimstone/react/Fortress'
 import { FortressStatusWindow } from '@glimstone/react/FortressStatusWindow'
 import { glyphFor } from '@glimstone/react/glyphs'
 import { Window } from '@glimstone/react/Window'
@@ -67,13 +69,92 @@ async function changePhrase(t: Translate, text: FortressText): Promise<NewPhrase
 }
 
 /**
+ * The fortress's words in ArrowLoop's voice. GlimStone words them for an
+ * Instances tab. Pairing has an Enter phrase of its own, so the fortress's
+ * says what it joins, and the hints do not send anybody to Instances.
+ * GlimStone's change texts tell members out of reach that they need the new
+ * phrase, but the kit lets them follow on the old one for 30 days.
+ */
+function useFortressText(): FortressText {
+  const { t, lang } = useT()
+  return useMemo(() => {
+    const own = fortressText(lang)
+    return {
+      ...own,
+      enterPhrase: own.joinTitle,
+      outHint: t('fortress.outBody'),
+      phraseWhere: t('fortress.phraseWhere'),
+      changePhraseAbout: t('fortress.changePhraseAbout'),
+      changeBody: t('fortress.changeBody'),
+      changeAway: t('fortress.changeAway'),
+      changedLeft: t('fortress.changedLeft'),
+    }
+  }, [lang, t])
+}
+
+/** What showing and changing the phrase need, for the card that holds them and for the fortress after a removal. */
+function usePhraseHandlers(fortress: FortressInfo, onRefresh: () => void) {
+  const { t } = useT()
+  const text = useFortressText()
+  // The engine writes the QR code's text, which names an own relay that the
+  // phone app has no other way to learn. GlimStone asks for it by the words.
+  const shown = useRef<Phrase | null>(null)
+  const keep = <A extends { words?: string[]; code?: string }>(answer: A): A => {
+    if (answer.words && answer.code) shown.current = { phrase: answer.words.join(' '), code: answer.code }
+    return answer
+  }
+  const phraseQr = (words: string[]) => {
+    const phrase = words.join(' ')
+    return shown.current?.phrase === phrase ? shown.current.code : phrase
+  }
+  // GlimStone asks for no password of its own: the engine wants a fresh
+  // sign-in, and the password question stands in for it.
+  const onShowPhrase = async (): Promise<PhraseAnswer> => {
+    try {
+      const r = await withPassword(() => api.showFortressPhrase())
+      return keep({ words: r.phrase.split(' '), code: r.code })
+    } catch (e) {
+      return { error: wantsSignIn(e) ? t('signin.error.signInAgain') : refusalText(t, e) }
+    }
+  }
+  // The answer shows the new words, so they want a fresh sign-in as showing
+  // the phrase does.
+  const onChangePhrase = (): Promise<ChangeAnswer> =>
+    changePhrase(t, text).then((answer) => {
+      if (answer.words) onRefresh()
+      return keep(answer)
+    })
+  return { phraseQr, onShowPhrase: fortress.phrase ? onShowPhrase : undefined, onChangePhrase: fortress.phrase ? onChangePhrase : undefined }
+}
+
+/** Show phrase and Change on the phrase card of an instance in a fortress. */
+export function PhraseRow({ fortress, pairedWith, onRefresh }: { fortress: FortressInfo; pairedWith: string[]; onRefresh: () => void }) {
+  const { lang } = useT()
+  const text = useFortressText()
+  const phrase = usePhraseHandlers(fortress, onRefresh)
+  return (
+    <FortressPhraseRow
+      text={text}
+      lang={lang}
+      app={SELF}
+      onShowPhrase={phrase.onShowPhrase}
+      phrasePassword={false}
+      phraseQr={phrase.phraseQr}
+      onChangePhrase={phrase.onChangePhrase}
+      pairedWith={pairedWith}
+      labelKeys={LABEL_KEYS}
+    />
+  )
+}
+
+/**
  * ArrowLoop's place in the fortress, on the Pairing tile. Inside one, the
- * Fortress card comes first, the one place where the phrase shows behind a
- * fresh sign-in and changes, and where ArrowLoop leaves. Once a member says
- * the phrase changed and nobody in reach hands the new one over, it asks for
- * the new words. The other apps with their permissions follow. Outside, the
- * Fortress card says so and its twelve words join one. The name the others
- * know this instance by is the one the instance card on Pairing sets.
+ * Fortress card comes first, where ArrowLoop leaves and the other apps show or
+ * hide, while the phrase shows and changes on the phrase card. Once a member
+ * says the phrase changed and nobody in reach hands the new one over, it asks
+ * for the new words. The other apps with their permissions follow. Outside,
+ * the Fortress card says so and its twelve words join one. The name the
+ * others know this instance by is the one the instance card on Pairing sets.
  */
 export function FortressSection({
   fortress,
@@ -92,36 +173,13 @@ export function FortressSection({
 }) {
   const { t, lang, locale } = useT()
   const push = useToast()
-  // GlimStone words the fortress for an Instances tab. Pairing has an Enter
-  // phrase of its own, so the fortress's says what it joins, and the hints do
-  // not send anybody to Instances. GlimStone's change texts tell members out
-  // of reach that they need the new phrase, but the kit lets them follow on
-  // the old one for 30 days.
-  const text = useMemo(() => {
-    const own = fortressText(lang)
-    return {
-      ...own,
-      enterPhrase: own.joinTitle,
-      outHint: t('fortress.outBody'),
-      phraseWhere: t('fortress.phraseWhere'),
-      changePhraseAbout: t('fortress.changePhraseAbout'),
-      changeBody: t('fortress.changeBody'),
-      changeAway: t('fortress.changeAway'),
-      changedLeft: t('fortress.changedLeft'),
-    }
-  }, [lang, t])
-  // The engine writes the QR code's text, which names an own relay that the
-  // phone app has no other way to learn. GlimStone asks for it by the words.
-  const shown = useRef<Phrase | null>(null)
-  const keep = <A extends { words?: string[]; code?: string }>(answer: A): A => {
-    if (answer.words && answer.code) shown.current = { phrase: answer.words.join(' '), code: answer.code }
-    return answer
+  const text = useFortressText()
+  const phrase = usePhraseHandlers(fortress, onRefresh)
+  const [showOthers, setOthers] = useState(storedShowOthers)
+  const setShowOthers = (on: boolean) => {
+    storeShowOthers(on)
+    setOthers(on)
   }
-  const phraseQr = (words: string[]) => {
-    const phrase = words.join(' ')
-    return shown.current?.phrase === phrase ? shown.current.code : phrase
-  }
-
   const apps = fortressApps(fortress.members, (unix) => seenAgo(lang, unix))
 
   // A member with pages opens them in a tab through the fortress, which needs
@@ -164,24 +222,6 @@ export function FortressSection({
       return { error: e instanceof ApiError && e.code === 'inFortress' ? t('fortress.inFortress') : refusalText(t, e) }
     }
   }
-  // GlimStone asks for no password of its own: the engine wants a fresh
-  // sign-in, and the password question stands in for it.
-  const onShowPhrase = async (): Promise<PhraseAnswer> => {
-    try {
-      const r = await withPassword(() => api.showFortressPhrase())
-      return keep({ words: r.phrase.split(' '), code: r.code })
-    } catch (e) {
-      return { error: wantsSignIn(e) ? t('signin.error.signInAgain') : refusalText(t, e) }
-    }
-  }
-  // The answer shows the new words, so they want a fresh sign-in as showing
-  // the phrase does. The Fortress card offers it, and the fortress again right
-  // after a removal.
-  const onChangePhrase = (): Promise<ChangeAnswer> =>
-    changePhrase(t, text).then((answer) => {
-      if (answer.words) onRefresh()
-      return keep(answer)
-    })
   const onLeave = async (): Promise<FortressAnswer> => {
     try {
       onFortress(await api.leaveFortress())
@@ -215,14 +255,11 @@ export function FortressSection({
           text={{ ...text, pairing: t('fortress.title') }}
           lang={lang}
           app={SELF}
-          onShowPhrase={fortress.phrase ? onShowPhrase : undefined}
-          phrasePassword={false}
-          phraseQr={phraseQr}
-          onChangePhrase={fortress.phrase ? onChangePhrase : undefined}
           onLeave={onLeave}
           pairedWith={pairedWith}
           labelKeys={LABEL_KEYS}
           hueIndex={hueStart}
+          after={<FortressSwitchRow text={text} lang={lang} apps={apps} on={showOthers} onChange={setShowOthers} />}
         >
           {fortress.phraseChanged && <NewWords text={text} onJoin={onJoin} />}
         </FortressPairing>
@@ -232,13 +269,15 @@ export function FortressSection({
         lang={lang}
         app={SELF}
         joined={fortress.joined}
+        hideSwitch
+        showOthers={showOthers}
         apps={apps}
         permissions={fortressPermissions(fortress.permissions, fortress.members, t)}
         onPermission={onPermission}
         notify={push}
         onJoin={onJoin}
         onRemove={onRemove}
-        onChangePhrase={fortress.phrase ? onChangePhrase : undefined}
+        onChangePhrase={fortress.phrase ? phrase.onChangePhrase : undefined}
         removed={fortress.removed.map((r) => fill(text.memberOn, { app: r.name, device: r.device }))}
         removedHere={fortress.removedHere}
         onOpen={onOpen}

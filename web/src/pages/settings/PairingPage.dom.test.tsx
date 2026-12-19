@@ -45,7 +45,7 @@ vi.mock('../../lib/api', async (original) => ({
   },
 }))
 
-import { RELAY_ROUTES, relayViaBadges } from '@glimstone/core'
+import { fortressText, RELAY_ROUTES, relayViaBadges } from '@glimstone/core'
 import { SignInReauthWindow } from '@glimstone/react/SignInReauthWindow'
 
 import { ApiError } from '../../lib/api'
@@ -476,16 +476,19 @@ describe('the Pairing tile', () => {
     expect(tokens).toMatch(/\.glim-fortress-grid\s*\{[^}]*grid-template-columns:\s*repeat\(auto-fit,/)
   })
 
-  it('points to the fortress card further down for the phrase once this instance is in one', async () => {
+  it('holds Show phrase and Change on the phrase card once this instance is in a fortress', async () => {
     connect.mockResolvedValue({ ...outside, active: true, joinedAgo: 600, memberSeen: true })
     fortress.mockResolvedValue({ ...noFortress, joined: true, phrase: true })
     render(<PairingPage />)
     const card = (await screen.findByRole('heading', { name: en['pairing.phraseTitle'] })).closest<HTMLElement>('.glim-panel')!
-    expect(card.textContent).toContain(`on the ${en['fortress.title']} card further down`)
+    expect(within(card).getByRole('button', { name: 'Show phrase' })).toBeTruthy()
+    expect(within(card).getByRole('button', { name: 'Change' })).toBeTruthy()
     expect(within(card).queryByRole('button', { name: en['settings.open'] })).toBeNull()
     expect(screen.queryByText(en['pairing.searchingLead'])).toBeNull()
     const fortressCard = (await screen.findByRole('heading', { name: en['fortress.title'] })).closest<HTMLElement>('.glim-panel')!
-    expect(within(fortressCard).getByRole('button', { name: 'Show phrase' })).toBeTruthy()
+    expect(within(fortressCard).queryByRole('button', { name: 'Show phrase' })).toBeNull()
+    expect(within(fortressCard).getByRole('switch', { name: fortressText('en').showOthers })).toBeTruthy()
+    expect(screen.getAllByRole('button', { name: 'Show phrase' })).toHaveLength(1)
   })
 
   it('draws no fortress where the engine cannot read one', async () => {

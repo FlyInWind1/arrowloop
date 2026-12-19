@@ -7,6 +7,7 @@ import { ConfirmWindow } from '../../../components/ConfirmWindow'
 import { Dialog } from '../../../components/Dialog'
 import { IconCheck, IconClose, IconCopy, IconEye, IconSignOut } from '../../../components/glyphs'
 import { api, type ConnectInfo } from '../../../lib/api'
+import type { FortressInfo } from '../../../lib/fortress'
 import { inDesktopWindow } from '../../../lib/desk'
 import { Button } from '../../../lib/glimstone/Button'
 import { Card } from '../../../lib/glimstone/Card'
@@ -15,6 +16,7 @@ import { refusalText, type PairStage } from '../../../lib/pairing'
 import { wantsSignIn, withPassword } from '../../../lib/signIn'
 import { navigate } from '../../../lib/router'
 import { useToast } from '../../../lib/toast'
+import { PhraseRow } from './FortressSection'
 import { PhraseGlyph } from './pairingArt'
 import { usePhraseEntry } from './PhraseEntry'
 import { CardFoot } from './parts'
@@ -252,6 +254,31 @@ export function PhraseCard({
           }}
         />
       )}
+    </Card>
+  )
+}
+
+/**
+ * The phrase card of an instance in a fortress, whose phrase pairs it: Show
+ * phrase and Change, each behind its window. An instance that keeps no phrase
+ * has nothing to show here, so the card stays away.
+ */
+export function FortressPhraseCard({
+  fortress,
+  pairedWith,
+  hueIndex,
+  onRefresh,
+}: {
+  fortress: FortressInfo
+  pairedWith: string[]
+  hueIndex: number
+  onRefresh: () => void
+}) {
+  const { t } = useT()
+  if (!fortress.phrase) return null
+  return (
+    <Card title={t('pairing.phraseTitle')} hueIndex={hueIndex}>
+      <PhraseRow fortress={fortress} pairedWith={pairedWith} onRefresh={onRefresh} />
     </Card>
   )
 }
