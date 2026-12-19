@@ -63,6 +63,17 @@ const JOBS: TranslationKey[] = ['nav.jobs']
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    after: '3.3.7',
+    changes: [
+      { id: 'remote-control', where: ['nav.instances'], text: 'new.change.remoteControl' },
+      { id: 'instance-route', where: ['nav.instances'], text: 'new.change.instanceRoute' },
+      { id: 'relay-proxy', text: 'new.change.relayProxy' },
+      { id: 'backup-sign-ins', where: ['nav.settings'], text: 'new.change.backupSignIns' },
+      { id: 'speed-limit', where: JOBS, text: 'new.change.speedLimit' },
+      { id: 'run-history', where: ['nav.overview'], text: 'new.change.runHistory' },
+    ],
+  },
+  {
     after: '3.3.6',
     changes: [
       { id: 'preview-table', where: JOBS, text: 'new.change.previewTable' },
