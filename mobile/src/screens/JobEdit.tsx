@@ -1,6 +1,6 @@
 import { useFocusEffect, useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
-import { Alert, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { api, type JobConfig, type Remote } from "../api";
 import { Field, LinesField, NumberField, Refusal, TimeField } from "../fields";
 import { ChoiceRow, Dropdown } from "../choiceRow";
@@ -44,6 +44,7 @@ import {
   Sheet,
   SubCard,
   Toggle,
+  useConfirmWindow,
   usePageScroll,
   useTheme,
 } from "../ui";
@@ -102,6 +103,7 @@ export function JobEdit() {
   // The group the editor is naming, to put the job in once it is saved.
   const [making, setMaking] = useState<JobGroup | null>(null);
   const [error, setError] = useState("");
+  const confirm = useConfirmWindow();
 
   const { settings: engineSettings, reload: reloadSettings } = useEngineSettings(true);
   // A new job starts from the engine's own values for one, so it waits for them.
@@ -283,26 +285,26 @@ export function JobEdit() {
   const remove = () => {
     if (!editing) return;
     const gone = savedAs.current ?? editing;
-    Alert.alert(t("edit.removeJob"), t("edit.removeStakes", { name: gone }), [
-      { text: t("confirm.cancel"), style: "cancel" },
-      {
-        text: t("confirm.delete"),
-        // Not "destructive": GlimStone paints no delete red, dialogs included.
-        onPress: async () => {
-          // A typed change still waiting to be written would bring the job back.
-          typed.drop();
-          try {
-            // Read again, so a change made elsewhere since the screen opened
-            // is not written back.
-            const current = await api.config();
-            await api.writeConfig({ ...current, jobs: current.jobs.filter((j) => j.name !== gone) });
-            nav.popToTop();
-          } catch (e) {
-            setError((e as Error).message);
-          }
-        },
+    confirm.ask({
+      title: t("edit.removeJob"),
+      message: t("edit.removeStakes", { name: gone }),
+      confirmLabel: t("confirm.delete"),
+      confirmLabelKey: "confirm.delete",
+      verb: "delete",
+      onConfirm: async () => {
+        // A typed change still waiting to be written would bring the job back.
+        typed.drop();
+        try {
+          // Read again, so a change made elsewhere since the screen opened
+          // is not written back.
+          const current = await api.config();
+          await api.writeConfig({ ...current, jobs: current.jobs.filter((j) => j.name !== gone) });
+          nav.popToTop();
+        } catch (e) {
+          setError((e as Error).message);
+        }
       },
-    ]);
+    });
   };
 
   // A group made here is saved at once and alone, so the job's own edits
@@ -660,6 +662,7 @@ export function JobEdit() {
           onClose={() => setMaking(null)}
         />
       ) : null}
+      {confirm.window}
 
       {/* The control that goes ahead sits on the right. A saved job writes
           itself, so its Save only writes what waits and closes the screen. */}

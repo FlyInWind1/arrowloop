@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Alert, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { api, type Job, type TrashItem, type TrashSide } from "../api";
 import { dated } from "../clock";
 import { useT } from "../i18n";
@@ -12,7 +12,7 @@ import { byJob, trashTotals } from "../../../web/src/lib/trashView";
 import { JobChips } from "../jobChips";
 import { ListHead } from "../listHead";
 import { Tiles } from "../tiles";
-import { Body, Button, Caption, Card, Empty, Fab, Floating, Mono, Page, PickRow, Sheet, Title } from "../ui";
+import { Body, Button, Caption, Card, Empty, Fab, Floating, Mono, Page, PickRow, Sheet, Title, useConfirmWindow } from "../ui";
 
 /** Names one trashed file across every job and side. */
 function itemKey(bin: TrashSide, item: TrashItem): string {
@@ -37,6 +37,7 @@ export function TrashAll() {
   const [job, setJob] = useState("");
   const [filtering, setFiltering] = useState(false);
   const [error, setError] = useState("");
+  const confirm = useConfirmWindow();
 
   const load = useCallback(async () => {
     try {
@@ -67,11 +68,15 @@ export function TrashAll() {
     setBusy(false);
   };
 
-  const ask = (title: string, message: string, confirm: string, go: () => void) =>
-    Alert.alert(title, message, [
-      { text: t("confirm.cancel"), style: "cancel" },
-      { text: confirm, onPress: go },
-    ]);
+  const ask = (title: string, message: string, confirmKey: "trash.emptyAll" | "confirm.delete", go: () => void) =>
+    confirm.ask({
+      title,
+      message,
+      confirmLabel: t(confirmKey),
+      confirmLabelKey: confirmKey,
+      verb: confirmKey === "trash.emptyAll" ? "wipe" : "delete",
+      onConfirm: go,
+    });
 
   if (!bins) return <Empty title={t("history.working")} detail={error || undefined} />;
 
@@ -166,7 +171,7 @@ export function TrashAll() {
                             count: bin.total,
                             size: bytes(bin.bytes),
                           }),
-                          t("trash.emptyAll"),
+                          "trash.emptyAll",
                           () => void run([() => api.emptyTrash(bin.job, bin.side, bin.mark)]),
                         )
                       }
@@ -191,7 +196,7 @@ export function TrashAll() {
                 picked.length === 1 && picked[0]
                   ? t("trash.deleteConfirm", { path: picked[0].item.path })
                   : t("trash.deleteManyConfirm", { count: picked.length }),
-                t("confirm.delete"),
+                "confirm.delete",
                 () => void run(picked.map(({ bin, item }) => () => api.deleteTrash(bin.job, bin.side, item.path, item.runId))),
               )
             }
@@ -216,12 +221,13 @@ export function TrashAll() {
             ask(
               t("trash.emptyAll"),
               t("trash.emptyAllConfirm", { count: totals.entries, size: bytes(totals.bytes) }),
-              t("trash.emptyAll"),
+              "trash.emptyAll",
               () => void run(readable.filter((b) => b.total > 0).map((b) => () => api.emptyTrash(b.job, b.side, b.mark))),
             )
           }
         />
       ) : null}
+      {confirm.window}
     </Floating>
   );
 }

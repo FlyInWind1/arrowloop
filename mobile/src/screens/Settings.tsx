@@ -45,7 +45,6 @@ import { ACCENTS, BRAND, DEFAULT_ACCENT, PLATFORM, RAINBOW, resolveAccent, space
 import {
   setAppearance,
   useAppearance,
-  type BarLabelMode,
   type GlyphStyle,
   type JobView,
   type LabelMode,
@@ -102,6 +101,7 @@ import {
   Section,
   Sheet,
   Toggle,
+  useConfirmWindow,
   useTheme,
 } from "../ui";
 
@@ -121,7 +121,7 @@ export function Settings() {
   const frame = useFrame();
   const [picked, setPicked] = useState<TileId | null>(null);
   const look = useAppearance();
-  const { p, scheme, accentInk, barLabels } = useTheme();
+  const { p, scheme, accentInk } = useTheme();
   const { intensity: motion } = useMotion();
   const reduced = useSystemReduced();
   const waiting = useWaiting();
@@ -176,6 +176,7 @@ export function Settings() {
   const [password, setPassword] = useState("");
   const [again, setAgain] = useState("");
   const [lockSaid, setLockSaid] = useState("");
+  const confirm = useConfirmWindow();
   // Counters, so each export, import or copy that lands swells its button again.
   const [exported, setExported] = useState(0);
   const [imported, setImported] = useState(0);
@@ -278,13 +279,14 @@ export function Settings() {
       const { name, text } = file;
       // A backup whose key is locked asks for the password once the replace is confirmed.
       const askReplace = (put: (password: string) => Promise<unknown>) =>
-        Alert.alert(t("backup.import"), t("backup.confirm", { file: name }), [
-          { text: t("confirm.cancel"), style: "cancel" },
-          {
-            text: t("backup.import"),
-            onPress: () => (backupLocked(text) ? openLock({ restore: put }) : void restore(put, "")),
-          },
-        ]);
+        confirm.ask({
+          title: t("backup.import"),
+          message: t("backup.confirm", { file: name }),
+          confirmLabel: t("backup.import"),
+          confirmLabelKey: "backup.import",
+          verb: "overwrite",
+          onConfirm: () => (backupLocked(text) ? openLock({ restore: put }) : void restore(put, "")),
+        });
       if (ownBackup(text)) {
         // The engine opens the key and the targets before it replaces anything, so a wrong password changes nothing.
         askReplace((password) => api.restoreConfig(text, password));
@@ -444,7 +446,7 @@ export function Settings() {
     `engine:   ${version ?? "?"}`,
     `android:  ${Platform.Version}`,
     `language: ${lang}`,
-    `look:     design=${look.theme}${look.theme === "system" ? ` (${scheme})` : ""} corners=${look.shape} rainbow=${look.rainbow ? "on" : "off"} labels=${look.labels} bar=${barLabels} motion=${look.motion}${reduced ? " (reduced)" : ""} light=${look.light} glyphs=${look.glyphs}`,
+    `look:     design=${look.theme}${look.theme === "system" ? ` (${scheme})` : ""} corners=${look.shape} rainbow=${look.rainbow ? "on" : "off"} labels=${look.labels} motion=${look.motion}${reduced ? " (reduced)" : ""} light=${look.light} glyphs=${look.glyphs}`,
     `glimstone: ${GLIMSTONE_VERSION}`,
   ].join("\n");
   const report = [reportHead, ...reportLines(exits)].join("\n");
@@ -459,30 +461,26 @@ export function Settings() {
     try {
       const [config, storage] = await Promise.all([api.config(), api.storage()]);
       const targets = storage.remotes;
-      Alert.alert(
-        t("danger.removeAll"),
-        t("danger.confirm", { jobs: config.jobs.length, targets: targets.length }),
-        [
-          { text: t("confirm.cancel"), style: "cancel" },
-          {
-            text: t("danger.confirmButton"),
-            // Not "destructive": the question is the warning, not the colour.
-            onPress: async () => {
-              setRemoving(true);
-              try {
-                if (!(await stopEvery(api, { within: 30_000, every: 500 }))) throw new Error("a run did not stop");
-                await api.writeConfig({ ...(await api.config()), jobs: [] });
-                for (const target of targets) await api.deleteRemote(target.name);
-              } catch {
-                setRemoveFailed((n) => n + 1);
-              } finally {
-                setRemoving(false);
-                waiting.refresh();
-              }
-            },
-          },
-        ],
-      );
+      confirm.ask({
+        title: t("danger.removeAll"),
+        message: t("danger.confirm", { jobs: config.jobs.length, targets: targets.length }),
+        confirmLabel: t("danger.confirmButton"),
+        confirmLabelKey: "danger.confirmButton",
+        verb: "remove",
+        onConfirm: async () => {
+          setRemoving(true);
+          try {
+            if (!(await stopEvery(api, { within: 30_000, every: 500 }))) throw new Error("a run did not stop");
+            await api.writeConfig({ ...(await api.config()), jobs: [] });
+            for (const target of targets) await api.deleteRemote(target.name);
+          } catch {
+            setRemoveFailed((n) => n + 1);
+          } finally {
+            setRemoving(false);
+            waiting.refresh();
+          }
+        },
+      });
     } catch {
       setRemoveFailed((n) => n + 1);
     }
@@ -491,6 +489,7 @@ export function Settings() {
   const page = (
     <Page>
       <SettingsBack />
+      {confirm.window}
       {/* The language comes first: somebody who cannot read the screen comes
           looking for exactly this. */}
       <OnTile section="language">
@@ -799,20 +798,6 @@ export function Settings() {
             // A stored `reactive` shows as symbols, which is how it rendered.
             value={look.labels === "reactive" ? "glyph" : look.labels}
             onChange={(labels) => setAppearance({ labels })}
-            options={[
-              { value: "text", label: t("look.labelText"), glyph: "IconLabelText" },
-              { value: "textGlyph", label: t("look.labelTextGlyph"), glyph: "IconLabelTextGlyph" },
-              { value: "glyph", label: t("look.labelGlyph"), glyph: "IconLabelGlyph" },
-            ]}
-          />
-          <AxisLabel hint={t("look.barLabelsHint")}>{t("look.barLabels")}</AxisLabel>
-          <Choice<BarLabelMode>
-            hue={4}
-            byContent
-            // The resolved mode, so a stored "same" still lights a segment; see
-            // barMode in ui.tsx.
-            value={barLabels}
-            onChange={(barLabels) => setAppearance({ barLabels })}
             options={[
               { value: "text", label: t("look.labelText"), glyph: "IconLabelText" },
               { value: "textGlyph", label: t("look.labelTextGlyph"), glyph: "IconLabelTextGlyph" },

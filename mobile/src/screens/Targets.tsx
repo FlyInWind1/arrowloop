@@ -1,6 +1,6 @@
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useCallback, useEffect, useState } from "react";
-import { Alert, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { SettingsBack } from "../settingsNav";
 import { api, EngineError, type Remote } from "../api";
 import { ConnectionRow, MARK } from "../connectionRow";
@@ -11,7 +11,7 @@ import { SharesSection } from "../sharedFolders";
 import { ReachBadge, Room, useReach, type Reach, useRoom, type Room as Space } from "../space";
 import { targetPlace, targetRows, type TargetRow } from "../targetList";
 import { softOn, space, text } from "../theme";
-import { Body, Button, Caption, Empty, Page, Press, Section, useTheme } from "../ui";
+import { Body, Button, Caption, Empty, Page, Press, Section, useConfirmWindow, useTheme } from "../ui";
 
 /** Rows in a list share one height, so the bars and badges line up. */
 const ROW_HEIGHT = 112;
@@ -145,27 +145,29 @@ function TargetLine({
 
   /** A failed delete. */
   const [detail, setDetail] = useState("");
+  const confirm = useConfirmWindow();
 
   const remove = () => {
-    Alert.alert(t("confirm.deleteRemote"), t("confirm.deleteRemoteStakes", { name: remote.label || remote.name }), [
-      { text: t("confirm.cancel"), style: "cancel" },
-      {
-        text: t("confirm.delete"),
-        // Not "destructive": GlimStone paints no delete red, dialogs included.
-        onPress: async () => {
-          try {
-            await api.deleteRemote(remote.name);
-            onGone();
-          } catch (e) {
-            setDetail(
-              e instanceof EngineError && e.code === "target-in-use"
-                ? t("targets.inUse", { jobs: e.values?.jobs ?? "" })
-                : (e as Error).message,
-            );
-          }
-        },
+    confirm.ask({
+      title: t("confirm.deleteRemote"),
+      message: t("confirm.deleteRemoteStakes", { name: remote.label || remote.name }),
+      confirmLabel: t("confirm.delete"),
+      confirmLabelKey: "confirm.delete",
+      glyph: "IconTrash",
+      verb: "delete",
+      onConfirm: async () => {
+        try {
+          await api.deleteRemote(remote.name);
+          onGone();
+        } catch (e) {
+          setDetail(
+            e instanceof EngineError && e.code === "target-in-use"
+              ? t("targets.inUse", { jobs: e.values?.jobs ?? "" })
+              : (e as Error).message,
+          );
+        }
       },
-    ]);
+    });
   };
 
   // The engine identifies the product and its mark from the saved settings;
@@ -174,35 +176,38 @@ function TargetLine({
   const place = targetPlace(remote);
 
   return (
-    <ConnectionRow
-      name={remote.label || remote.name}
-      tile={tile.color}
-      minHeight={ROW_HEIGHT}
-      mark={
-        remote.mark ? (
-          <ProviderMark name={remote.mark} size={MARK} color={tile.ink} scheme={scheme} lit={{ ink: tile.ink, cut: tile.color }} />
-        ) : (
-          <Glyph name="IconTabStorage" color={tile.ink} size={MARK} />
-        )
-      }
-      badges={<ReachBadge reach={reach} inRow />}
-      actions={
-        <>
-          <Button label={t("action.edit")} labelKey="action.edit" glyph="IconPencil" glyphOnly inWell wide={false} onPress={onEdit} />
-          <Button label={t("action.delete")} labelKey="action.delete" glyph="IconTrash" glyphOnly inWell wide={false} onPress={remove} />
-        </>
-      }
-    >
-      {place ? (
-        <Text style={[styles.place, { color: p.textSub }]} numberOfLines={1}>
-          {place}
-        </Text>
-      ) : remote.mark ? null : (
-        <Caption>{remote.type}</Caption>
-      )}
-      <Room room={room} />
-      {detail ? <Body>{detail}</Body> : null}
-    </ConnectionRow>
+    <>
+      <ConnectionRow
+        name={remote.label || remote.name}
+        tile={tile.color}
+        minHeight={ROW_HEIGHT}
+        mark={
+          remote.mark ? (
+            <ProviderMark name={remote.mark} size={MARK} color={tile.ink} scheme={scheme} lit={{ ink: tile.ink, cut: tile.color }} />
+          ) : (
+            <Glyph name="IconTabStorage" color={tile.ink} size={MARK} />
+          )
+        }
+        badges={<ReachBadge reach={reach} inRow />}
+        actions={
+          <>
+            <Button label={t("action.edit")} labelKey="action.edit" glyph="IconPencil" glyphOnly inWell wide={false} onPress={onEdit} />
+            <Button label={t("action.delete")} labelKey="action.delete" glyph="IconTrash" glyphOnly inWell wide={false} onPress={remove} />
+          </>
+        }
+      >
+        {place ? (
+          <Text style={[styles.place, { color: p.textSub }]} numberOfLines={1}>
+            {place}
+          </Text>
+        ) : remote.mark ? null : (
+          <Caption>{remote.type}</Caption>
+        )}
+        <Room room={room} />
+        {detail ? <Body>{detail}</Body> : null}
+      </ConnectionRow>
+      {confirm.window}
+    </>
   );
 }
 

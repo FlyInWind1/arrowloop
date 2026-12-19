@@ -113,7 +113,7 @@ export default function App() {
 }
 
 function Shell() {
-  const { p, scheme, accent, barLabels } = useTheme();
+  const { p, scheme, accent, labels } = useTheme();
   const { t, settled, load } = useT();
   const { state, log, retry } = useEngine(t);
 
@@ -181,7 +181,7 @@ function Shell() {
   const window = useWindowDimensions();
   const inset = useSafeAreaInsets();
   const wide = sideBarShown(window.width);
-  const scene = sceneWidth(window.width, railWidth(barLabels), I18nManager.isRTL ? inset.right : inset.left);
+  const scene = sceneWidth(window.width, railWidth(labels), I18nManager.isRTL ? inset.right : inset.left);
   const frame = useMemo(() => ({ wide, width: wide ? scene : window.width }), [wide, scene, window.width]);
 
   // So the navigator's own chrome uses GlimStone's colours.
@@ -484,11 +484,11 @@ function tabMoves(state: MaterialTopTabBarProps["state"], navigation: MaterialTo
 
 /**
  * The web's navigation rail for a wide window, a card with the gutter around
- * it. The current place is filled like the bar's; with the bar set to glyphs
- * it narrows to the web's glyph rail.
+ * it. The current place is filled like the bar's; with the labels set to
+ * glyphs it narrows to the web's glyph rail.
  */
 function SideBar({ state, navigation }: MaterialTopTabBarProps) {
-  const { p, corners, barLabels, edge } = useTheme();
+  const { p, corners, labels, edge } = useTheme();
   const { t } = useT();
   const waiting = useWaiting();
   const { overviewOnBar, instancesInMore } = useAppearance();
@@ -496,7 +496,7 @@ function SideBar({ state, navigation }: MaterialTopTabBarProps) {
   const places = railPlaces({ overview: overviewOnBar, anomalies: waiting.anomaliesOn !== false, instances: instancesInMore });
   const lit = railCurrent(places, state.routes[state.index]?.name, firstOnMore(state));
   const moves = tabMoves(state, navigation);
-  const narrow = barLabels === "glyph";
+  const narrow = labels === "glyph";
   const counts: Record<RailCount, number | null> = {
     running: waiting.running,
     conflicts: waiting.conflicts,
@@ -532,7 +532,7 @@ function SideBar({ state, navigation }: MaterialTopTabBarProps) {
     >
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        style={[styles.rail, { width: railWidth(barLabels), backgroundColor: p.surface, ...corners.card }, edge]}
+        style={[styles.rail, { width: railWidth(labels), backgroundColor: p.surface, ...corners.card }, edge]}
         contentContainerStyle={styles.railInside}
       >
         {/* Like the web's logo, it leads to the first place. */}
@@ -573,10 +573,10 @@ function RailEntry({
   narrow: boolean;
   onPress: () => void;
 }) {
-  const { p, corners, barLabels, selection } = useTheme();
+  const { p, corners, labels, selection } = useTheme();
   const press = usePress();
   const chosen = selection(index);
-  const showGlyph = barLabels !== "text";
+  const showGlyph = labels !== "text";
   const badge = count ? (
     <View style={[styles.count, narrow ? null : styles.railCount, { backgroundColor: p.surface3, ...corners.pill }]}>
       <Text style={[styles.countText, { color: p.text }]}>{count}</Text>
@@ -620,8 +620,9 @@ function RailEntry({
 }
 
 /**
- * One place on the bar. The current one is filled in its palette position,
- * or with the accent without the rainbow, with its glyph and its word in the
+ * One place on the bar, its glyph alone whatever the label setting, with its
+ * word as its name, as on the web. The current one is filled in its palette
+ * position, or with the accent without the rainbow, with its glyph in the
  * fill's ink. A count stands grey at the glyph's corner.
  */
 function BarSegment({
@@ -639,13 +640,9 @@ function BarSegment({
   count?: number | null;
   onPress: () => void;
 }) {
-  // The bar has its own label setting.
-  const { p, corners, barLabels, selection } = useTheme();
+  const { p, corners, selection } = useTheme();
   const press = usePress();
-  const showGlyph = barLabels !== "text";
-  const showWord = barLabels !== "glyph";
   const chosen = selection(index);
-  const ink = on ? chosen.ink : p.textSub;
   const badge = count ? (
     <View style={[styles.count, { backgroundColor: p.surface3, ...corners.pill }]}>
       <Text style={[styles.countText, { color: p.text }]}>{count}</Text>
@@ -671,26 +668,10 @@ function BarSegment({
         },
       ]}
     >
-      {showGlyph ? (
-        <View>
-          <Glyph name={glyph} color={on ? chosen.glyph : ink} size={20} />
-          {badge}
-        </View>
-      ) : null}
-      {showWord ? (
-        <View>
-          <Text
-            numberOfLines={1}
-            // Shrinks rather than truncates, like the horizontal selector.
-            adjustsFontSizeToFit
-            minimumFontScale={0.7}
-            style={[styles.tabText, { color: ink }, on ? styles.chosenText : null]}
-          >
-            {label}
-          </Text>
-          {showGlyph ? null : badge}
-        </View>
-      ) : null}
+      <View>
+        <Glyph name={glyph} color={on ? chosen.glyph : p.textSub} size={20} />
+        {badge}
+      </View>
     </AnimatedPressable>
   );
 }
@@ -928,8 +909,6 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     paddingHorizontal: 4,
   },
-  tabText: { fontSize: text.meta, fontWeight: "500" },
-  chosenText: { fontWeight: "600" },
   // At the glyph's top corner, over the edge of the segment's content.
   count: {
     position: "absolute",

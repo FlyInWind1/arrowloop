@@ -52,8 +52,9 @@ import { DEEP_FIELD } from "./stone";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { componentText } from "@glimstone/core/componentTexts";
 import { CONFIRM_ARMED_MS, confirmLabel, confirmPress, type ConfirmVerb } from "@glimstone/core/confirmButton";
+import { splitQuestion } from "@glimstone/core/dialog";
 import { useT } from "./i18n";
-import { useAppearance, type BarLabelMode, type LabelMode } from "./settings";
+import { useAppearance, type LabelMode } from "./settings";
 import { useSystemAccent } from "./systemAccent";
 import { useWalkedPalette } from "./disco";
 import { chosenHue } from "./listGroups";
@@ -64,6 +65,7 @@ import { revealScroll } from "./reveal";
 import { useFrame } from "./frame";
 import { accentLight, selectionOf, type Selection } from "./selection";
 import { buttonBox } from "./buttonShape";
+import { armedPaint } from "./confirmArmed";
 import { segmentFace } from "./segmentFace";
 import { NESTED_EMPTY } from "./emptyState";
 import { EmptyPicture, type PictureKind } from "./pictures/EmptyPicture";
@@ -89,8 +91,6 @@ export interface Theme {
   edge: ViewStyle | null;
   corners: Record<keyof Radii, Corners>;
   labels: LabelMode;
-  /** The bottom bar's label mode, resolved from its own setting. */
-  barLabels: LabelMode;
   rainbow: boolean;
   scheme: "dark" | "light";
   accent: string;
@@ -151,7 +151,6 @@ export function useTheme(): Theme {
     corners: cornersFor(a.shape),
     // A stored `reactive` resolves to symbols; see settings.ts.
     labels: a.labels === "reactive" ? "glyph" : a.labels,
-    barLabels: barMode(a.barLabels, a.labels),
     rainbow: a.rainbow,
     accent,
     accentContrast: contrastOn(accent),
@@ -165,15 +164,6 @@ export function useTheme(): Theme {
 
 export function usePalette(): Palette {
   return useTheme().p;
-}
-
-/**
- * Resolves the bar's label mode. Two stored values the picker does not offer
- * are mapped: `same` follows the global setting and `reactive` becomes symbols.
- */
-function barMode(bar: BarLabelMode, everywhere: LabelMode): LabelMode {
-  const mode = bar === "same" ? everywhere : bar;
-  return mode === "reactive" ? "glyph" : mode;
 }
 
 /** Returns the colour for a position in a set, or the accent without the rainbow. */
@@ -1246,6 +1236,8 @@ export function Button({
   hint,
   spoken,
   inWell = false,
+  paint,
+  under,
 }: {
   label: string;
   /** The translation key behind `label`, which picks the glyph. */
@@ -1278,6 +1270,10 @@ export function Button({
   spoken?: string;
   /** Stands in a well such as a connection row, whose surface a quiet button would vanish into. */
   inWell?: boolean;
+  /** A ground and an ink in place of the tone's, as an armed ConfirmButton takes. */
+  paint?: { ground: string; ink: string };
+  /** Drawn across the button under its glyph and words, clipped to its shape. */
+  under?: ReactNode;
 }) {
   const { p, corners, labels, accent, hueAt, scheme } = useTheme();
   const { ms } = useMotion();
@@ -1291,19 +1287,22 @@ export function Button({
   const [held, setHeld] = useState(false);
   const tint = inkFor(fill, scheme);
   const tinted = held && tone === "neutral" && !disabled && !busy;
-  const ground = tinted
-    ? hoverOver(p.surface3, fill)
+  const ground = paint
+    ? paint.ground
+    : tinted
+      ? hoverOver(p.surface3, fill)
+      : tone === "accent"
+        ? fill
+        : tone === "ok"
+          ? softOn(p.okSolid, STATE_WASH)
+          : tone === "fail"
+            ? softOn(p.failSolid, STATE_WASH)
+            : raised
+              ? p.surface3
+              : p.surface2;
+  const ink = paint
+    ? paint.ink
     : tone === "accent"
-      ? fill
-      : tone === "ok"
-        ? softOn(p.okSolid, STATE_WASH)
-        : tone === "fail"
-          ? softOn(p.failSolid, STATE_WASH)
-          : raised
-            ? p.surface3
-            : p.surface2;
-  const ink =
-    tone === "accent"
       ? contrastOn(ground)
       : tone === "ok"
         ? p.okInk
@@ -1363,8 +1362,9 @@ export function Button({
         styles.button,
         {
           backgroundColor: ground,
-          boxShadow: tone === "accent" ? accentLight(light, fill) : undefined,
+          boxShadow: tone === "accent" && !paint ? accentLight(light, fill) : undefined,
           ...corners.pill,
+          overflow: under ? "hidden" : undefined,
           opacity: disabled || busy ? 0.45 : press.dim,
           ...box,
           // Room for the (i) over the end, which would cover the word of a
@@ -1378,6 +1378,7 @@ export function Button({
         },
       ]}
     >
+      {under}
       {busy ? <ActivityIndicator color={ink} size="small" /> : showGlyph ? glyph : null}
       {showWord ? (
         <Text style={[styles.buttonText, { color: ink }]} numberOfLines={1}>
@@ -1404,37 +1405,68 @@ const HINT_ROOM = 10 + 18 + space.sm;
 
 /**
  * GlimStone's confirm button, for what cannot be undone: the first press turns
- * its words into the question, such as "Really delete?", and the second does
- * it. Left alone it falls back after CONFIRM_ARMED_MS, so a stray press later
- * does nothing.
+ * its words into the question, such as "Really delete?", in the fail hue, and
+ * the second does it. Left alone it falls back after CONFIRM_ARMED_MS, which a
+ * bar across it counts down, so a stray press later does nothing.
  */
 export function ConfirmButton({
   label,
   labelKey,
+  glyph,
   verb = "delete",
   onConfirm,
 }: {
   label: string;
   labelKey?: string;
+  /** A glyph name overriding the one `labelKey` would pick. */
+  glyph?: string;
   verb?: ConfirmVerb;
   onConfirm: () => void;
 }) {
   const { lang } = useT();
+  const { p, scheme } = useTheme();
+  const { intensity } = useMotion();
   const words = useMemo(() => componentText(lang).confirmButton, [lang]);
   const [armed, setArmed] = useState(false);
+  const left = useRef(new Animated.Value(1)).current;
+  // As on the web, at the motion level off, which Android's reduce motion
+  // also gives, the button turns red without a bar.
+  const draining = intensity !== "off";
   useEffect(() => {
     if (!armed) return;
     const timer = setTimeout(() => setArmed(false), CONFIRM_ARMED_MS);
     return () => clearTimeout(timer);
   }, [armed]);
+  useEffect(() => {
+    if (!armed || !draining) return;
+    left.setValue(1);
+    // Width is a layout property, which the native driver cannot animate.
+    const drain = Animated.timing(left, { toValue: 0, duration: CONFIRM_ARMED_MS, easing: Easing.linear, useNativeDriver: false });
+    drain.start();
+    return () => drain.stop();
+  }, [armed, draining, left]);
   const asked = confirmLabel(words, verb);
+  const paint = armed ? armedPaint(p.failSolid, p.surface, scheme) : undefined;
   return (
     <Button
       label={armed ? asked : label}
       labelKey={labelKey}
+      glyph={glyph}
       tone="accent"
       wide={false}
       spoken={armed ? `${asked} ${words.armed}` : undefined}
+      paint={paint}
+      under={
+        paint && draining ? (
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              styles.confirmDrain,
+              { backgroundColor: paint.drain, width: left.interpolate({ inputRange: [0, 1], outputRange: ["0%", "100%"] }) },
+            ]}
+          />
+        ) : undefined
+      }
       onPress={() => {
         const next = confirmPress(armed);
         setArmed(next.armed);
@@ -1442,6 +1474,61 @@ export function ConfirmButton({
       }}
     />
   );
+}
+
+export interface ConfirmAsk {
+  title: string;
+  /** The question, then what follows from it. */
+  message: string;
+  confirmLabel: string;
+  /** The translation key behind `confirmLabel`, which picks the glyph. */
+  confirmLabelKey?: string;
+  glyph?: string;
+  /** Makes the confirm button a ConfirmButton asking this, for what cannot be undone. */
+  verb?: ConfirmVerb;
+  onConfirm: () => void;
+}
+
+/**
+ * GlimStone's confirmation window, the web's ConfirmDialog: the question
+ * leads, what follows from it stands under it, and Cancel sits beside the
+ * action. A plain action stays neutral, since the sentence is the warning.
+ */
+export function ConfirmWindow({ ask, onClose }: { ask: ConfirmAsk | null; onClose: () => void }) {
+  const { t } = useT();
+  if (!ask) return null;
+  const { question, detail } = splitQuestion(ask.message);
+  const confirm = () => {
+    onClose();
+    ask.onConfirm();
+  };
+  return (
+    <Sheet
+      open
+      centred
+      title={ask.title}
+      onClose={onClose}
+      foot={
+        <>
+          <Button label={t("confirm.cancel")} labelKey="confirm.cancel" wide={false} onPress={onClose} />
+          {ask.verb ? (
+            <ConfirmButton label={ask.confirmLabel} labelKey={ask.confirmLabelKey} glyph={ask.glyph} verb={ask.verb} onConfirm={confirm} />
+          ) : (
+            <Button label={ask.confirmLabel} labelKey={ask.confirmLabelKey} glyph={ask.glyph} wide={false} onPress={confirm} />
+          )}
+        </>
+      }
+    >
+      <Title>{question}</Title>
+      {detail ? <Body muted>{detail}</Body> : null}
+    </Sheet>
+  );
+}
+
+/** A ConfirmWindow for a screen: `ask` opens it, and `window` draws it wherever the screen puts it. */
+export function useConfirmWindow(): { ask: (ask: ConfirmAsk) => void; window: ReactNode } {
+  const [asking, setAsking] = useState<ConfirmAsk | null>(null);
+  return { ask: setAsking, window: <ConfirmWindow ask={asking} onClose={() => setAsking(null)} /> };
 }
 
 /** The width of the README's own buttons. */
@@ -2475,6 +2562,7 @@ const styles = StyleSheet.create({
     paddingVertical: space.md,
   },
   buttonText: { fontSize: text.body, fontWeight: "600", flexShrink: 1 },
+  confirmDrain: { position: "absolute", top: 0, bottom: 0, start: 0 },
   // The README's proportions: the mark 24 in from the start, the name from 63.
   readmeRow: { flexDirection: "row", flexWrap: "wrap", gap: README_GAP },
   readme: { height: 46.6, overflow: "hidden", justifyContent: "center" },

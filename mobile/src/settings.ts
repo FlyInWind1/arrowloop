@@ -31,12 +31,6 @@ export type LabelMode = "text" | "textGlyph" | "glyph" | "reactive";
 /** The label modes the picker offers. */
 export const LABEL_MODES = ["text", "textGlyph", "glyph"] as const;
 
-/**
- * The label mode of the bottom bar, set separately. `same` is accepted only
- * because older settings files may carry it.
- */
-export type BarLabelMode = LabelMode | "same";
-
 export type { GlyphStyle, Layout, Light, Shape };
 
 /**
@@ -70,8 +64,6 @@ export interface Appearance {
   disco: boolean;
   shape: Shape;
   labels: LabelMode;
-  /** The bottom bar's label mode; "same" follows `labels`. */
-  barLabels: BarLabelMode;
   motion: MotionIntensity;
   /** How light falls on the cards; `stone` is hidden until found (see eggs.tsx). */
   light: Light;
@@ -120,7 +112,6 @@ export const DEFAULT_APPEARANCE: Appearance = {
   disco: false,
   shape: DEFAULT_SHAPE,
   labels: "textGlyph",
-  barLabels: "glyph",
   motion: "subtle",
   light: DEFAULT_LIGHT,
   glyphs: DEFAULT_GLYPHS,
@@ -160,6 +151,8 @@ export async function loadAppearance(): Promise<Appearance> {
       if (!Array.isArray(stored.closedNotices)) delete stored.closedNotices;
       stored.pickedJobView = storedJobView(stored);
       delete (stored as { jobView?: unknown }).jobView;
+      // Older files carry a label mode for the bottom bar, which shows glyphs alone.
+      delete (stored as { barLabels?: unknown }).barLabels;
       cache = { ...DEFAULT_APPEARANCE, ...stored };
     }
   } catch {

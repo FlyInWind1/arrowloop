@@ -3,7 +3,6 @@ import { useNavigation } from "@react-navigation/native";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   AccessibilityInfo,
-  Alert,
   Animated,
   RefreshControl,
   StyleSheet,
@@ -70,6 +69,7 @@ import {
   MovingList,
   Press,
   Tip,
+  useConfirmWindow,
   useHue,
   useSideRoom,
   useTheme,
@@ -127,6 +127,7 @@ export function Jobs() {
   const [config, setConfig] = useState<Config | null>(null);
   /** The targets behind the sides, for the cards' logos. */
   const [remotes, setRemotes] = useState<Remote[]>([]);
+  const confirm = useConfirmWindow();
   useEffect(() => {
     // Refetched on focus, so a target created in another tab gets its logo.
     const stop = nav.addListener("focus", () => {
@@ -219,25 +220,25 @@ export function Jobs() {
   };
 
   const remove = (job: Job) => {
-    Alert.alert(t("edit.removeJob"), t("edit.removeStakes", { name: job.name }), [
-      { text: t("confirm.cancel"), style: "cancel" },
-      {
-        text: t("confirm.delete"),
-        // Not "destructive": GlimStone paints no delete red, dialogs included.
-        onPress: async () => {
-          try {
-            const config = await api.config();
-            await api.writeConfig({
-              ...config,
-              jobs: config.jobs.filter((j) => j.name !== job.name),
-            });
-            await load();
-          } catch (e) {
-            setError((e as Error).message);
-          }
-        },
+    confirm.ask({
+      title: t("edit.removeJob"),
+      message: t("edit.removeStakes", { name: job.name }),
+      confirmLabel: t("confirm.delete"),
+      confirmLabelKey: "confirm.delete",
+      verb: "delete",
+      onConfirm: async () => {
+        try {
+          const config = await api.config();
+          await api.writeConfig({
+            ...config,
+            jobs: config.jobs.filter((j) => j.name !== job.name),
+          });
+          await load();
+        } catch (e) {
+          setError((e as Error).message);
+        }
       },
-    ]);
+    });
   };
 
   const shown = useMemo(() => {
@@ -411,24 +412,26 @@ export function Jobs() {
   };
 
   const deleteGroup = (group: JobGroup) => {
-    Alert.alert(t("groups.delete"), t("groups.deleteAsk", { group: group.name }), [
-      { text: t("confirm.cancel"), style: "cancel" },
-      {
-        text: t("groups.delete"),
-        onPress: async () => {
-          try {
-            const placed = placesIn(groups).map((at) => (at.group === group.id ? { ...at, group: "" } : at));
-            await api.saveGroups(
-              groups.filter((g) => g.id !== group.id),
-              placed,
-            );
-            await load();
-          } catch (e) {
-            setError((e as Error).message);
-          }
-        },
+    confirm.ask({
+      title: t("groups.delete"),
+      message: t("groups.deleteAsk", { group: group.name }),
+      confirmLabel: t("groups.delete"),
+      confirmLabelKey: "groups.delete",
+      glyph: "IconTrash",
+      verb: "delete",
+      onConfirm: async () => {
+        try {
+          const placed = placesIn(groups).map((at) => (at.group === group.id ? { ...at, group: "" } : at));
+          await api.saveGroups(
+            groups.filter((g) => g.id !== group.id),
+            placed,
+          );
+          await load();
+        } catch (e) {
+          setError((e as Error).message);
+        }
       },
-    ]);
+    });
   };
 
   const runGroup = (group: JobGroup) => {
@@ -749,6 +752,7 @@ export function Jobs() {
           onClose={() => setEditing(null)}
         />
       ) : null}
+      {confirm.window}
     </Floating>
   );
 }

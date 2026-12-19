@@ -50,7 +50,7 @@ import {
   type FortressInfo,
 } from "../../../web/src/lib/fortress";
 import { contrastOn, softOn, space, text, TOUCH } from "../theme";
-import { AxisLabel, Badge, Body, Button, Caption, Choice, Empty, InfoBubble, Meter, Mono, Page, Press, Row, Section, Sheet, SubCard, Title, Toggle, useTheme, type Tone } from "../ui";
+import { AxisLabel, Badge, Body, Button, Caption, Choice, Empty, InfoBubble, Meter, Mono, Page, Press, Row, Section, Sheet, SubCard, Title, Toggle, useConfirmWindow, useTheme, type Tone } from "../ui";
 
 /** How long typing has to pause before a name or an address is saved. */
 const SETTLE_MS = 800;
@@ -974,6 +974,7 @@ function GroupCard({ group, stage, onRefresh }: { group: ConnectInfo; stage: Pai
   const { p, corners, accentContrast } = useTheme();
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
+  const confirm = useConfirmWindow();
   // The relay card's words, so a row names a route as the card does.
   const words = useMemo(() => relayText(t), [t]);
 
@@ -992,17 +993,16 @@ function GroupCard({ group, stage, onRefresh }: { group: ConnectInfo; stage: Pai
 
   const ask = (kind: "refuse" | "remove", id: string, who: string) => {
     const refuse = kind === "refuse";
-    Alert.alert(
-      refuse ? t("pairing.refuseTitle", { name: who }) : t("pairing.removeTitle", { name: who }),
-      refuse ? t("pairing.refuseConfirm", { name: who }) : t("pairing.removeConfirm", { name: who }),
-      [
-        { text: t("confirm.cancel"), style: "cancel" },
-        {
-          text: refuse ? t("pairing.refuse") : t("pairing.remove"),
-          onPress: () => void run(() => (refuse ? api.refuseMember(id) : api.removeMember(id))),
-        },
-      ],
-    );
+    confirm.ask({
+      title: refuse ? t("pairing.refuseTitle", { name: who }) : t("pairing.removeTitle", { name: who }),
+      message: refuse ? t("pairing.refuseConfirm", { name: who }) : t("pairing.removeConfirm", { name: who }),
+      confirmLabel: refuse ? t("pairing.refuse") : t("pairing.remove"),
+      confirmLabelKey: refuse ? "pairing.refuse" : "pairing.remove",
+      glyph: refuse ? "IconClose" : "IconKeyRevoke",
+      // As on the web, turning a request away asks once and removing a member twice.
+      verb: refuse ? undefined : "remove",
+      onConfirm: () => void run(() => (refuse ? api.refuseMember(id) : api.removeMember(id))),
+    });
   };
 
   const shownName = (n: string) => n || t("pairing.thisInstance");
@@ -1124,6 +1124,7 @@ function GroupCard({ group, stage, onRefresh }: { group: ConnectInfo; stage: Pai
       {stage === "new" ? <WaitRow text={t("pairing.waitNext")} /> : null}
       {stage === "searching" || stage === "alone" || stage === "gone" ? <WaitRow text={t("pairing.searching")} /> : null}
       {refusal ? <Refusal text={refusal} /> : null}
+      {confirm.window}
     </Section>
   );
 }

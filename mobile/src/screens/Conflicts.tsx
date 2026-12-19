@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Alert, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { api, EngineError, type Job, type Keep, type OpenConflict, type Remote } from "../api";
 import { useT, type T, type TranslationKey } from "../i18n";
 import { fullClock } from "../clock";
@@ -14,7 +14,7 @@ import { jobNamesInOrder } from "../../../web/src/lib/jobOrder";
 import { JobChips } from "../jobChips";
 import { ListHead } from "../listHead";
 import { Tiles } from "../tiles";
-import { Badge, Body, Button, Caption, Card, Empty, Mono, OnWell, Page, Pair, Sheet, useTheme } from "../ui";
+import { Badge, Body, Button, Caption, Card, Empty, Mono, OnWell, Page, Pair, Sheet, useConfirmWindow, useTheme } from "../ui";
 import { useWaiting } from "../waiting";
 import { useFrame } from "../frame";
 
@@ -68,6 +68,7 @@ export function Conflicts() {
   const [kind, setKind] = useState<ConflictKind | null>(null);
   const [job, setJob] = useState("");
   const [filtering, setFiltering] = useState(false);
+  const confirm = useConfirmWindow();
   const [error, setError] = useState("");
   const waiting = useWaiting();
 
@@ -213,10 +214,14 @@ export function Conflicts() {
                   glyph={GLYPH[keep]}
                   busy={busy}
                   onPress={() =>
-                    Alert.alert(label, `${t("conflicts.allConfirm", { count: shown.length })} ${t("conflicts.chooseHint")}`, [
-                      { text: t("confirm.cancel"), style: "cancel" },
-                      { text: label, onPress: () => void decide(shown, keep) },
-                    ])
+                    confirm.ask({
+                      title: label,
+                      message: `${t("conflicts.allConfirm", { count: shown.length })} ${t("conflicts.chooseHint")}`,
+                      confirmLabel: label,
+                      glyph: GLYPH[keep],
+                      verb: "overwrite",
+                      onConfirm: () => void decide(shown, keep),
+                    })
                   }
                 />
               );
@@ -227,6 +232,7 @@ export function Conflicts() {
       <Sheet open={filtering} title={t("history.filter")} onClose={() => setFiltering(false)}>
         <JobChips names={names} job={shownJob} onJob={setJob} />
       </Sheet>
+      {confirm.window}
     </Page>
   );
 }

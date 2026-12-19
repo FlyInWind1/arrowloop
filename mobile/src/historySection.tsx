@@ -1,12 +1,11 @@
 import { useRef, useState } from "react";
-import { Alert } from "react-native";
 
 import { api } from "./api";
 import { NumberField } from "./fields";
 import { afterSwitch, keepOf, keepSetting } from "./historyKeep";
 import { useT } from "./i18n";
 import { useEngineSettings } from "./settings";
-import { Body, Button, Caption, Row, Section, Toggle } from "./ui";
+import { Body, Button, Caption, Row, Section, Toggle, useConfirmWindow } from "./ui";
 
 /** How long the history keeps a run, and a way to drop the older ones now, as on the web's General tile. */
 export function HistorySection({ hue }: { hue: number }) {
@@ -16,27 +15,30 @@ export function HistorySection({ hue }: { hue: number }) {
   const [said, setSaid] = useState("");
   // The days to go back to when Keep forever is switched off again.
   const before = useRef<number | null>(null);
+  const confirm = useConfirmWindow();
 
   if (!settings) return null;
   const { days, forever } = keepOf(settings.historyKeep);
 
   const remove = () =>
-    Alert.alert(t("history.deleteOld"), t("history.deleteOldQuestion", { days }), [
-      { text: t("confirm.cancel"), style: "cancel" },
-      {
-        text: t("history.deleteOldButton"),
-        onPress: () => {
-          setBusy(true);
-          api
-            .pruneHistory()
-            .then(
-              ({ runs }) => setSaid(t("history.deletedOld", { count: runs })),
-              (e: Error) => setSaid(e.message),
-            )
-            .finally(() => setBusy(false));
-        },
+    confirm.ask({
+      title: t("history.deleteOld"),
+      message: t("history.deleteOldQuestion", { days }),
+      confirmLabel: t("history.deleteOldButton"),
+      confirmLabelKey: "history.deleteOldButton",
+      glyph: "IconTrash",
+      verb: "delete",
+      onConfirm: () => {
+        setBusy(true);
+        api
+          .pruneHistory()
+          .then(
+            ({ runs }) => setSaid(t("history.deletedOld", { count: runs })),
+            (e: Error) => setSaid(e.message),
+          )
+          .finally(() => setBusy(false));
       },
-    ]);
+    });
 
   return (
     <Section title={t("nav.history")} hue={hue}>
@@ -75,6 +77,7 @@ export function HistorySection({ hue }: { hue: number }) {
       )}
       {said ? <Body>{said}</Body> : null}
       {error ? <Body>{error}</Body> : null}
+      {confirm.window}
     </Section>
   );
 }

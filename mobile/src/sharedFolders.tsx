@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Alert, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { api, type ConnectInfo } from "./api";
 import { ChoiceRow } from "./choiceRow";
@@ -8,7 +8,7 @@ import { FolderPicker } from "./FolderPicker";
 import { Glyph } from "./glyphs";
 import { useT, type TranslationKey } from "./i18n";
 import { space } from "./theme";
-import { Body, Button, Caption, Choice, Empty, Row, Section, SubCard } from "./ui";
+import { Body, Button, Caption, Choice, Empty, Row, Section, SubCard, useConfirmWindow } from "./ui";
 import { optionLabel } from "../../web/src/lib/optionNames";
 import {
   newShareId,
@@ -112,6 +112,7 @@ export function SharesSection({ hue }: { hue: number }) {
   const [shares, setShares] = useState<SharedFolder[] | null>(null);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState<SharedFolder | null>(null);
+  const confirm = useConfirmWindow();
 
   const load = useCallback(() => {
     api.readSettings().then(
@@ -128,14 +129,14 @@ export function SharesSection({ hue }: { hue: number }) {
   };
 
   const remove = (share: SharedFolder) =>
-    Alert.alert(t("shares.removeTitle", { name: shareName(share) }), t("shares.removeStakes"), [
-      { text: t("confirm.cancel"), style: "cancel" },
-      {
-        text: t("shares.stop"),
-        style: "destructive",
-        onPress: () => void save(withoutShare(shares ?? [], share.id)).catch((e: Error) => setError(e.message)),
-      },
-    ]);
+    confirm.ask({
+      title: t("shares.removeTitle", { name: shareName(share) }),
+      message: t("shares.removeStakes"),
+      confirmLabel: t("shares.stop"),
+      confirmLabelKey: "shares.stop",
+      verb: "remove",
+      onConfirm: () => void save(withoutShare(shares ?? [], share.id)).catch((e: Error) => setError(e.message)),
+    });
 
   return (
     <Section title={t("shares.title")} hint={t("shares.hint")} hue={hue}>
@@ -173,6 +174,7 @@ export function SharesSection({ hue }: { hue: number }) {
         </View>
       ) : null}
       {error ? <Refusal text={error} /> : null}
+      {confirm.window}
     </Section>
   );
 }
