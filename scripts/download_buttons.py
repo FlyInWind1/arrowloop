@@ -5,6 +5,9 @@ their order, the colours and the words are the generator's, the same in every
 repository.
 """
 
+import json
+from urllib.parse import quote
+
 REPO = "arrowloop"
 RELEASE = "https://github.com/junkerderprovinz/arrowloop/releases/latest/download/"
 
@@ -36,6 +39,15 @@ BUTTONS = {
     "docs": "https://junkerderprovinz.github.io/arrowloop/",
     "google-play": "https://play.google.com/store/apps/details?id=arrowloop.halleluja.design",
     "f-droid": "https://f-droid.org/packages/arrowloop.halleluja.design/",
+    # Adds the app to Obtainium with the arm64 APK picked, so nobody has to
+    # choose among the release's three.
+    "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/" + quote(json.dumps({
+        "id": "arrowloop.halleluja.design",
+        "url": "https://github.com/junkerderprovinz/arrowloop",
+        "author": "junkerderprovinz",
+        "name": "ArrowLoop",
+        "additionalSettings": json.dumps({"apkFilterRegEx": "arm64"}, separators=(",", ":")),
+    }, separators=(",", ":")), safe=""),
     # arm64 only; the x86_64 APK for Chromebooks stays on the release page and
     # in the docs.
     "apk": RELEASE + "arrowloop-android-arm64.apk",
