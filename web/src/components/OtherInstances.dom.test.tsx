@@ -133,6 +133,15 @@ describe('the other instances', () => {
     expect(frame.style.maxHeight).toBe('844px')
   })
 
+  it('makes the window of a phone only as large as the phone', async () => {
+    instances.mockResolvedValue([{ ...cellar, name: 'Pocket', deployment: 'android' }])
+    openInstance.mockResolvedValue(`/remote/${'c'.repeat(40)}/WINDOWKEY/`)
+    render(<OtherInstances firstHue={1} />)
+    const window_ = await openWindow('Pocket')
+    expect(window_.classList.contains('al-modal-full')).toBe(false)
+    expect(window_.classList.contains('w-full')).toBe(false)
+  })
+
   it('gives a server the whole window', async () => {
     instances.mockResolvedValue([cellar])
     openInstance.mockResolvedValue(`/remote/${'c'.repeat(40)}/WINDOWKEY/`)

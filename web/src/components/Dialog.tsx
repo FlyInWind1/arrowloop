@@ -26,6 +26,9 @@ const WIDTH = { normal: 'max-w-xl', wide: 'max-w-3xl', widest: 'max-w-5xl' } as 
 /** A window that takes the screen but a margin, its body left to what it shows. */
 const FULL = 'al-modal-full h-[calc(100dvh-2rem)] max-h-[calc(100dvh-2rem)] max-w-[calc(100vw-2rem)]'
 
+/** A window laid out as a full one, only as large as what it shows. */
+const FIT = 'max-h-[calc(100dvh-2rem)] max-w-[calc(100vw-2rem)]'
+
 type Size = { w: number; h: number }
 
 /** The smallest a window can be dragged to, so its heading and buttons keep their room. */
@@ -88,9 +91,10 @@ export function Dialog({
    * `wide` has room for a list or a form with two columns; `widest` for two
    * cards side by side with a folder path in each, as a job's window. `full`
    * takes the screen but a margin, with Close beside the heading and the body
-   * left to fill, as another instance's interface does.
+   * left to fill, as another instance's interface does. `fit` is the same
+   * window wrapped around its body, as a phone's interface is.
    */
-  width?: 'normal' | 'wide' | 'widest' | 'full'
+  width?: 'normal' | 'wide' | 'widest' | 'full' | 'fit'
   /**
    * Lets the window be dragged larger by its corner, and keeps the size for
    * the next window that passes the same key.
@@ -126,12 +130,12 @@ export function Dialog({
   }
 
   const modal = { ref: card, role: 'dialog', 'aria-modal': true, 'aria-label': title, tabIndex: -1 } as const
-  const full = width === 'full'
-  const bounds = full ? FULL : sized ? 'max-h-[calc(100vh-2rem)] max-w-[calc(100vw-2rem)]' : `max-h-[85vh] ${WIDTH[width]}`
+  const full = width === 'full' || width === 'fit'
+  const bounds = width === 'fit' ? FIT : full ? FULL : sized ? 'max-h-[calc(100vh-2rem)] max-w-[calc(100vw-2rem)]' : `max-h-[85vh] ${WIDTH[width]}`
   const surface = (
     <div
       {...(hero ? {} : modal)}
-      className={`glim-modal-card relative flex w-full flex-col rounded-card bg-stone-surface shadow-2xl outline-none ${
+      className={`glim-modal-card relative flex ${width === 'fit' ? 'w-auto' : 'w-full'} flex-col rounded-card bg-stone-surface shadow-2xl outline-none ${
         hero ? 'min-h-0 max-w-none' : bounds
       }${hueIndex !== undefined ? ' glim-hue' : ''}${framed ? ' ring-4 ring-accent' : ''}`}
       style={{
