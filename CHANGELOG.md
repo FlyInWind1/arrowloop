@@ -31,6 +31,8 @@ ArrowLoop 3.3.8 opens another instance's whole interface from the Instances page
 - **Targets as connection rows.** New targets are added from tiles, each target shows the space left, and your shared folders are on the Targets page in the sidebar too. Thanks to @NearestWater262 ([#391](https://github.com/junkerderprovinz/arrowloop/issues/391)).
 - **Automatic backups** are laid out as a schedule card with a status band and a protection band, and number fields carry their unit inside the box.
 - **Folder window.** The chosen folder is a path you can tap back along, with a search.
+- **Asking twice for what cannot be undone.** A window that deletes, removes, empties or overwrites asks once more on its own button. The first press turns it red while a bar runs down, and the second one goes ahead. Removing a VPN asks first as well.
+- **Glyphs only in the bottom bar.** On the phone and in the narrow web view the bar shows each place as a centred glyph, and screen readers still read its name. The setting for the bar's labels is gone.
 
 ## ⚡ Improved
 
