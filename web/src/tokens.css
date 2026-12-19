@@ -1,7 +1,7 @@
 /* Copied verbatim from GlimStone, packages/core/tokens.css (the version is in
-   lib/glimstone/version.ts), plus marked local additions at the very bottom.
-   Do not edit the copied part here: change it in the design language repo and
-   copy again. https://github.com/junkerderprovinz/glimstone */
+   lib/glimstone/version.ts). A local addition goes at the very bottom, under a
+   "Local addition" comment. Do not edit the copied part here: change it in the
+   design language repo and copy again. https://github.com/junkerderprovinz/glimstone */
 /* GlimStone reference tokens and utility classes. No Tailwind and no build
    step; copy the parts an app needs (docs/design-language.md, "Adopting
    GlimStone in another app"), and pair it with tailwind-theme.css under
@@ -90,6 +90,11 @@
      step lower. */
   --nav-row-h: 2.75rem;
   --seg-pinned-h: 2.25rem;
+
+  /* The height of a selector's well, the segmented strip apps put above a list,
+     so every strip stands as tall as the next. A control row has no reason to
+     move with the badge heights. */
+  --badge-md: 2.35rem;
 
   /* The type scale, a fixed table of six sizes, one per role. --text-meta
      serves a card's notch badge, .glim-eyebrow's label, the info bubble, a
@@ -1872,7 +1877,8 @@
   }
   /* A live status dot, the accent dot of a running row, stays fully opaque and
      sends a ring of the accent outward, which reads as "running" without the
-     dot itself dimming. */
+     dot itself dimming. A live badge does the same, since its words would fall
+     under the contrast a label needs halfway through a dim. */
   @keyframes glim-live-ring {
     0%       { box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 55%, transparent); }
     70%, to  { box-shadow: 0 0 0 var(--motion-live-reach, 0px) transparent; }
@@ -1902,7 +1908,7 @@
         glim-fade-in var(--motion-toast-dur) ease-out backwards;
     }
     .glim-live { animation: glim-pulse var(--motion-pulse-dur) ease-in-out infinite; }
-    .glim-status-dot.glim-live {
+    :is(.glim-status-dot, .glim-badge).glim-live {
       opacity: 1;
       animation: glim-live-ring var(--motion-pulse-dur) ease-out infinite;
     }
@@ -2394,18 +2400,23 @@
      ramps the accent leans toward its lifted ink and the shade mixes toward
      black, as the green shade does. The stone shade sinks
      toward the ground, since black on the light ramp turns a stripe into a heavy
-     band, and the brightest marks take the text colour, since the surface
-     vanishes into the stone on the dark ramp. */
+     band. On the dark ramp it keeps more of the stone, or it lands on a
+     window's surface and half the picture vanishes there. On OLED the black
+     ground already pulls it well under the window. The brightest marks take the
+     text colour, since the surface vanishes into the stone on the dark ramp. */
   .glim-art {
     --art-accent: light-dark(var(--accent), color-mix(in oklab, var(--accent), var(--accent-ink)));
     --art-accent-shade: light-dark(color-mix(in oklab, var(--accent), oklab(from var(--accent-ink) calc(l * 0.8) a b)), color-mix(in oklab, var(--art-accent) 76%, black));
     --art-stone: var(--stone-surface3);
-    --art-stone-shade: color-mix(in oklab, var(--art-stone) 55%, var(--art-deep));
+    --art-stone-shade: light-dark(color-mix(in oklab, var(--art-stone) 55%, var(--art-deep)), color-mix(in oklab, var(--art-stone) 75%, var(--art-deep)));
     --art-deep: var(--stone-ground);
     --art-detail: var(--stone-text-muted);
     --art-cut: var(--stone-text);
     --art-ok: var(--status-ok-solid);
     --art-ok-shade: color-mix(in oklab, var(--status-ok-solid) 78%, black);
+  }
+  [data-oled] .glim-art {
+    --art-stone-shade: color-mix(in oklab, var(--art-stone) 55%, var(--art-deep));
   }
   .glim-art-fill-accent { fill: var(--art-accent); }
   .glim-art-stroke-accent { stroke: var(--art-accent); }
@@ -3363,19 +3374,15 @@
   }
 
   /* A picker's tiles stand half again as tall as a README button, with the
-     mark and the name grown to match, so a brand reads at a glance. The
-     picture grows by scale, since a fetched logo is sized in pixels and a
-     drawn one fills its box; a wordmark grows from its start. */
+     mark in a larger box and the name grown to match, so a brand reads at a
+     glance. */
   .glim-pick-window .glim-provider-pick .glim-readme-btn { height: 4.375rem; }
   .glim-pick-window .glim-provider-pick .glim-readme-btn-mark:not(.glim-readme-btn-mark--wordmark) {
-    width: 2.5rem;
-    height: 2rem;
+    width: 3rem;
+    height: 2.5rem;
     inset-inline-start: 1rem;
   }
-  .glim-pick-window .glim-provider-pick .glim-readme-btn-mark > * { scale: 1.25; }
-  .glim-pick-window .glim-provider-pick .glim-readme-btn-mark--wordmark > * { transform-origin: left center; }
-  [dir="rtl"] .glim-pick-window .glim-provider-pick .glim-readme-btn-mark--wordmark > * { transform-origin: right center; }
-  .glim-pick-window .glim-provider-pick .glim-readme-btn-mark:not(.glim-readme-btn-mark--wordmark) ~ .glim-readme-btn-text { inset-inline-start: 4.5rem; }
+  .glim-pick-window .glim-provider-pick .glim-readme-btn-mark:not(.glim-readme-btn-mark--wordmark) ~ .glim-readme-btn-text { inset-inline-start: 4.75rem; }
   .glim-pick-window .glim-provider-pick .glim-readme-btn-name { font-size: var(--text-title); }
   /* Where the screen has room, the window widens to four tiles a row. */
   @media (min-width: 68rem) {
@@ -3395,11 +3402,25 @@
   .glim-pick-window:not(.glim-pick-window--form) > .glim-window-body { padding-bottom: var(--space-4); }
 
   /* The folder window (FolderWindow): the Selected band on top, whose folders
-     open with a click, the places as tiles, and the search over the open
-     folder's list as one block, New folder its last row. The switch for
-     hidden folders stands at the start of the foot. */
+     open with a click, the places as tiles, the search and the open folder's
+     list, New folder its last row. The switch for hidden folders stands at the
+     start of the foot. It keeps a card's frame rather than a window's: the
+     card's quieter notch, 20px of room at the sides and the bottom, and the
+     body starting where a card's first line does, under the notch and one gap. */
   .glim-window.glim-folder-window { max-width: 42rem; }
-  .glim-folder-window > .glim-window-body { gap: var(--space-11); }
+  .glim-folder-window .glim-window-title .glim-badge--heading {
+    --badge-h: 22px;
+    --badge-px: 0.75rem;
+    font-size: var(--text-meta);
+  }
+  .glim-folder-window > .glim-window-body {
+    gap: var(--space-11);
+    padding: calc(var(--space-9) + var(--space-8)) var(--space-9) var(--space-8);
+  }
+  .glim-folder-window > .glim-modal-foot {
+    gap: var(--space-4);
+    padding-bottom: var(--space-9);
+  }
   .glim-folder-band {
     display: flex;
     align-items: center;
@@ -3452,12 +3473,29 @@
     font-size: var(--text-subline);
     color: var(--status-fail-text);
   }
-  .glim-folder-browse {
+  /* A place that did not answer, named on the fail wash beside the way to ask
+     it again. The words take the room, and the button wraps under them. */
+  .glim-folder-silent {
     display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-6);
+    padding: var(--space-5) var(--space-6);
+    border-radius: var(--radius-card);
+    background-color: var(--status-fail-bg);
   }
+  .glim-folder-silent > p {
+    flex: 1 1 16rem;
+    min-width: 0;
+    margin: 0;
+    font-size: var(--text-body);
+    line-height: 1.625;
+    color: var(--stone-text);
+  }
+  /* A line of body text with 9px above and below it, taller than a form
+     field, since it heads the list rather than sitting in a form. */
   .glim-input.glim-folder-search {
+    height: calc(var(--text-body) * 1.5 + 1.125rem);
     border-radius: var(--radius-nested);
     padding-inline: var(--space-6) var(--space-1);
     gap: var(--space-5);
@@ -5413,6 +5451,22 @@
     font-size: var(--text-subline);
     color: var(--stone-text-muted);
     text-align: center;
+  }
+  /* A phone's half is narrow, and a long translation of Keep wraps rather
+     than lose its end to an ellipsis. */
+  :is(.glim-conflict-keep, .glim-conflict-both .glim-btn) {
+    --btn-pad-x: var(--space-5);
+    height: auto;
+    min-height: var(--btn-h);
+    min-width: 0;
+    max-width: 100%;
+    padding-block: var(--space-3);
+  }
+  :is(.glim-conflict-keep, .glim-conflict-both .glim-btn) .glim-btn-label {
+    white-space: normal;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    text-align: start;
   }
   /* The settings backup card (BackupCard): Export and Import share one line
      at the card's end and wrap on a narrow one. */
@@ -7442,11 +7496,10 @@
 
   /* The tiles look (StatusSummary with tiles): one card, the sentence on the
      left and on the right a large tile for each count that wants something,
-     leading to where it is taken care of. A phone puts the tiles under the
-     sentence across the card's width. The tiles already count, so the head
+     leading to where it is taken care of. Below a wide window the tiles stand
+     under the sentence across the card's width. The tiles already count, so the head
      carries no ring or meter of its own beside the mark. */
   .glim-status-summary--tiles {
-    container: status-summary / inline-size;
     padding: var(--space-9);
   }
   @media (min-width: 40rem) {
@@ -7469,7 +7522,7 @@
     padding: 0;
     list-style: none;
   }
-  @container status-summary (min-width: 44rem) {
+  @media (min-width: 64rem) {
     .glim-status-summary-body {
       flex-direction: row;
       align-items: center;
@@ -7786,7 +7839,7 @@
   }
   :is(.glim-run-row, .glim-run-fold) { cursor: pointer; }
   :is(.glim-run-row, .glim-run-fold):hover { background-color: var(--hover); }
-  .glim-run-row { flex-wrap: wrap; }
+  .glim-run-row { flex-wrap: wrap; row-gap: var(--space-1); }
   .glim-run-day-empty {
     gap: var(--space-6);
     border-radius: var(--radius-card);
@@ -9296,6 +9349,12 @@
     --confirm-button-armed: 4000ms;
     --confirm-button-drain: light-dark(color-mix(in oklab, var(--status-fail-solid), black 22%), color-mix(in oklab, var(--status-fail-solid), white 30%));
   }
+  /* One that fits its words (`fit`) hugs them down to the smallest floor, as
+     the answers in a foot do. Reactive words open inside the box on hover, so
+     there it keeps the floor of its stage. */
+  .glim-confirm-button--fit:not(.glim-reactive) {
+    min-width: var(--btn-w-xs);
+  }
   .glim-confirm-button--armed,
   .glim-confirm-button--armed:not(:disabled):hover {
     background-color: var(--status-fail-solid);
@@ -9408,17 +9467,16 @@
     height: 0.5rem;
     background-color: color-mix(in srgb, var(--stone-text-muted) 18%, transparent);
   }
+  /* The two lines keep to their ends of the bar. On a narrow row each wraps
+     within its own half, so the free line never drops under the used one. */
   .glim-meter-space-legend {
     display: flex;
-    flex-wrap: wrap;
     justify-content: space-between;
-    gap: 0 var(--space-8);
+    gap: var(--space-8);
     font-size: var(--text-meta);
     color: var(--stone-text-sub);
   }
-  /* A phone's row is too narrow for both lines side by side, and a figure torn
-     from its unit reads worse than the free line standing under the used one. */
-  .glim-meter-space-legend > * { white-space: nowrap; }
+  .glim-meter-space-legend > :last-child { text-align: end; }
   .glim-active .glim-meter-track { background-color: color-mix(in srgb, var(--accent-contrast) 22%, transparent); }
   .glim-active .glim-meter-fill { background-color: var(--accent-contrast); }
 
@@ -9766,6 +9824,7 @@
     gap: var(--space-4);
     font-weight: 600;
   }
+  .glim-field-row .glim-fortress-switch-name { font-weight: inherit; }
   .glim-fortress-sub {
     color: var(--stone-text-sub);
     font-size: var(--text-subline);
@@ -12358,18 +12417,3 @@
     }
   }
 }
-
-/* Local addition, not in GlimStone: the height of a selector segment, so every
-   strip is exactly the same height. The value is BombVault's. It belongs in
-   the design language, and this block goes once it is there. */
-:root {
-  --badge-md: 2.35rem;
-}
-
-/* Local addition: the provider picker's mark in a 3 by 2.5rem box at its own
-   size and the name from 4.75rem, as the approved picker draws them. GlimStone
-   draws the mark a quarter larger in a smaller box, which moves the mark and
-   the name a quarter rem toward the start. */
-.glim-pick-window .glim-provider-pick .glim-readme-btn-mark { width: 3rem; height: 2.5rem; inset-inline-start: 1rem; }
-.glim-pick-window .glim-provider-pick .glim-readme-btn-mark > * { scale: none; }
-.glim-pick-window .glim-provider-pick .glim-readme-btn-text { inset-inline-start: 4.75rem; }

@@ -12,7 +12,8 @@ const local = (file: string) => readFileSync(new URL(`./${file}`, import.meta.ur
 describe('the copies of GlimStone', () => {
   it('carry the tokens of the vendored package', () => {
     const copy = local('tokens.css')
-    const copied = copy.slice(copy.indexOf('*/') + 2, copy.indexOf('\n/* Local addition'))
+    const added = copy.indexOf('\n/* Local addition')
+    const copied = copy.slice(copy.indexOf('*/') + 2, added < 0 ? undefined : added)
     expect(copied.trim() === source('tokens.css').trim(), 'copy packages/core/tokens.css into web/src/tokens.css again').toBe(true)
   })
 
