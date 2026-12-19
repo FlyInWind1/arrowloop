@@ -1,11 +1,11 @@
 import { useRef, useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Glyph } from "./glyphs";
 import { useT } from "./i18n";
 import type { CardEntry } from "./jobMenu";
-import { menuRoom, menuTop } from "./layout";
+import { menuPlace, menuRoom } from "./layout";
 import { endEdge, softOn, space, text, TOUCH } from "./theme";
 import { Button, Press, useTheme } from "./ui";
 
@@ -36,7 +36,7 @@ export function CardMenu({
   const screen = useWindowDimensions();
   const inset = useSafeAreaInsets();
   const button = useRef<View>(null);
-  const [at, setAt] = useState<{ top: number; edge: { left?: number; right?: number }; room: number } | null>(null);
+  const [at, setAt] = useState<{ top: number; maxHeight: number; edge: { left?: number; right?: number }; room: number } | null>(null);
 
   // A single action stands as a plain button, since a menu would only hide it.
   const only = items.length === 1 && items[0] !== "-" ? items[0] : undefined;
@@ -48,10 +48,10 @@ export function CardMenu({
   const open = () => {
     button.current?.measureInWindow((x, y, w, h) => {
       const height =
-        rows * (TOUCH + space.xs) + lines * (SEPARATOR + space.xs) + space.sm * 2 + (note ? NOTE_HEIGHT : 0);
+        rows * TOUCH + lines * SEPARATOR + space.sm * 2 + (note ? NOTE_HEIGHT : 0);
       const edge = endEdge(x, w, screen.width);
       setAt({
-        top: menuTop({ y, height: h }, height, screen.height, inset.top),
+        ...menuPlace({ y, height: h }, height, screen.height, inset),
         edge,
         room: menuRoom(screen.width, edge.left ?? edge.right ?? 0, space.lg),
       });
@@ -88,35 +88,37 @@ export function CardMenu({
           <Pressable
             style={[
               styles.sheet,
-              { backgroundColor: p.surface, ...corners.card, top: at?.top, ...at?.edge, maxWidth: at?.room },
+              { backgroundColor: p.surface, ...corners.card, top: at?.top, maxHeight: at?.maxHeight, ...at?.edge, maxWidth: at?.room },
             ]}
             onPress={() => {}}
           >
-            {note ? <Text style={[styles.note, { color: p.textMuted }]}>{note}</Text> : null}
-            {items.map((item, i) =>
-              item === "-" ? (
-                <View key={`-${i}`} style={[styles.separator, { backgroundColor: softOn(p.text, 0.14) }]} />
-              ) : (
-                <Press
-                  key={item.label}
-                  android_ripple={{ color: p.hover }}
-                  disabled={item.disabled}
-                  accessibilityState={{ disabled: !!item.disabled }}
-                  onPress={() => {
-                    // Closed first, so a delete's confirmation does not open
-                    // behind the sheet.
-                    setAt(null);
-                    item.onPress();
-                  }}
-                  style={[styles.row, corners.control, item.disabled ? styles.off : null]}
-                >
-                  <Glyph name={item.glyph} color={p.textSub} size={18} />
-                  <Text style={[styles.rowText, { color: p.text }]} numberOfLines={2}>
-                    {item.label}
-                  </Text>
-                </Press>
-              ),
-            )}
+            <ScrollView keyboardShouldPersistTaps="handled">
+              {note ? <Text style={[styles.note, { color: p.textMuted }]}>{note}</Text> : null}
+              {items.map((item, i) =>
+                item === "-" ? (
+                  <View key={`-${i}`} style={[styles.separator, { backgroundColor: softOn(p.text, 0.14) }]} />
+                ) : (
+                  <Press
+                    key={item.label}
+                    android_ripple={{ color: p.hover }}
+                    disabled={item.disabled}
+                    accessibilityState={{ disabled: !!item.disabled }}
+                    onPress={() => {
+                      // Closed first, so a delete's confirmation does not open
+                      // behind the sheet.
+                      setAt(null);
+                      item.onPress();
+                    }}
+                    style={[styles.row, corners.control, item.disabled ? styles.off : null]}
+                  >
+                    <Glyph name={item.glyph} color={p.textSub} size={18} />
+                    <Text style={[styles.rowText, { color: p.text }]} numberOfLines={2}>
+                      {item.label}
+                    </Text>
+                  </Press>
+                ),
+              )}
+            </ScrollView>
           </Pressable>
         </Pressable>
       </Modal>

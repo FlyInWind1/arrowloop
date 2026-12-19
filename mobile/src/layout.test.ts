@@ -11,7 +11,7 @@ import {
   WIDE_COLUMN,
   WIDE_ROOM,
   menuRoom,
-  menuTop,
+  menuPlace,
   pageRoom,
   sceneBox,
   titleRow,
@@ -133,13 +133,42 @@ test("a menu at the end of a phone may reach across to the far gutter", () => {
   assert.equal(menuRoom(411, 85, PAGE_GUTTER), 411 - 85 - PAGE_GUTTER);
 });
 
+const BARS = { top: 48, bottom: 48 };
+
 test("a menu opens under its button when there is room below it", () => {
-  assert.equal(menuTop({ y: 200, height: 56 }, 400, 2400, 48), 200 + 56 + 4);
+  assert.equal(menuPlace({ y: 200, height: 56 }, 400, 2400, BARS).top, 200 + 56 + 4);
 });
 
-test("a menu with no room below opens above its button, clear of the status bar", () => {
-  assert.equal(menuTop({ y: 1100, height: 56 }, 1300, 2400, 48), 48 + 8);
-  assert.equal(menuTop({ y: 1900, height: 56 }, 600, 2400, 48), 1900 - 600);
+test("a menu with no room below opens above its button", () => {
+  assert.equal(menuPlace({ y: 1900, height: 56 }, 600, 2400, BARS).top, 1900 - 4 - 600);
+});
+
+test("a menu that would end under the navigation bar opens above its button", () => {
+  // Two rows fit the window here, but the second would stand where the
+  // navigation bar is drawn over the app.
+  assert.equal(menuPlace({ y: 172, height: 56 }, 112, 348, { top: 24, bottom: 48 }).top, 172 - 4 - 112);
+});
+
+test("a menu just clear of the navigation bar still opens under its button", () => {
+  const button = { y: 1800, height: 56 };
+  const menu = 2400 - BARS.bottom - 8 - (1800 + 56 + 4);
+  assert.equal(menuPlace(button, menu, 2400, BARS).top, 1800 + 56 + 4);
+  assert.equal(menuPlace(button, menu + 1, 2400, BARS).top, 1800 - 4 - (menu + 1));
+});
+
+test("a menu taller than the room above its button starts clear of the status bar", () => {
+  assert.equal(menuPlace({ y: 1100, height: 56 }, 1300, 2400, BARS).top, 48 + 8);
+});
+
+test("a menu may grow down to the navigation bar wherever it opens", () => {
+  assert.equal(menuPlace({ y: 200, height: 56 }, 400, 2400, BARS).maxHeight, 2400 - 48 - 8 - (200 + 56 + 4));
+  assert.equal(menuPlace({ y: 1900, height: 56 }, 600, 2400, BARS).maxHeight, 2400 - 48 - 8 - (1900 - 4 - 600));
+});
+
+test("a menu taller than the screen between its bars scrolls inside that room", () => {
+  const { top, maxHeight } = menuPlace({ y: 600, height: 56 }, 1200, 900, BARS);
+  assert.equal(top, 48 + 8);
+  assert.equal(top + maxHeight, 900 - 48 - 8);
 });
 
 test("a menu on a tablet may grow past a phone's width", () => {
