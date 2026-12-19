@@ -1,5 +1,5 @@
 import type { MouseEvent } from 'react'
-import { StatusSummary } from '@glimstone/react/StatusSummary'
+import { StatusSummary, type StatusNeed, type StatusTile } from '@glimstone/react/StatusSummary'
 
 import { IconAction } from '../components/IconAction'
 import { IconAdd, IconPlay, IconStop } from '../components/glyphs'
@@ -194,21 +194,11 @@ export function Overview({
   )
 }
 
-type TileTone = 'fail' | 'warn' | 'info' | 'ok' | 'neutral'
-
-const TILE: Record<TileTone, { ground: string; ink: string }> = {
-  fail: { ground: 'bg-statusFailBg hover:bg-statusFailWashHover', ink: 'text-statusFail' },
-  warn: { ground: 'bg-statusWarnBg hover:bg-statusWarnWashHover', ink: 'text-statusWarn' },
-  info: { ground: 'bg-statusInfoBg hover:bg-[color-mix(in_srgb,var(--status-info-solid)_22%,transparent)]', ink: 'text-statusInfo' },
-  ok: { ground: 'bg-statusOkBg hover:bg-statusOkWashHover', ink: 'text-statusOk' },
-  neutral: { ground: 'bg-statusNeutralBg', ink: 'text-stone-text' },
-}
-
 /**
  * The page's opening sentence beside its mark with the quiet line under it, and
- * to its right a tile for each count that wants something, leading to where it
- * is taken care of. A count of zero is left out. With nothing waiting the
- * tiles say how many jobs are in order and when the last run ended.
+ * beside it a tile for each count that wants something, leading to where it is
+ * taken care of. A count of zero is left out. With nothing waiting the tiles
+ * say how many jobs are in order and when the last run ended.
  */
 function Summary({
   headline,
@@ -228,96 +218,40 @@ function Summary({
   const { t, locale } = useT()
   const { last, next } = lastAndNext(jobs)
   const when = (at: string) => dayTime(at, locale, (p) => t('list.when', p))
-  const counts: TileProps[] = [
-    { count: failed, tone: 'fail', label: t('status.failed'), action: t('overview.need.show'), to: '/jobs' },
-    { count: conflicts, tone: 'warn', label: t('nav.conflicts'), action: t('overview.need.resolve'), to: '/conflicts' },
-    { count: findings, tone: 'info', label: t('nav.anomalies'), action: t('overview.need.review'), to: '/anomalies' },
+  const go = (label: string, to: string) => ({ label, labelKey: null, onClick: () => navigate(to) })
+  const needs: StatusNeed[] = [
+    { count: failed, tone: 'fail', label: t('status.failed'), action: go(t('overview.need.show'), '/jobs') },
+    { count: conflicts, tone: 'warn', label: t('nav.conflicts'), action: go(t('overview.need.resolve'), '/conflicts') },
+    { count: findings, tone: 'info', label: t('nav.anomalies'), action: go(t('overview.need.review'), '/anomalies') },
   ]
-  const waiting = counts.filter((tile) => tile.count)
-  const calm = waiting.length === 0
+  const calm = needs.every((need) => !need.count)
   const ahead = paused ? t('automatic.paused') : next && t('jobs.fact.next', { when: when(next) })
   // A calm head shows the last run in its own tile, so the line keeps only what comes next.
   const line = (calm ? [ahead] : [last && t('jobs.lastRun', { when: when(last) }), ahead]).filter(Boolean).join(' · ')
-  const tiles: TileProps[] = calm
-    ? [
-        { count: jobs.length, tone: 'ok', label: t('overview.tile.inOrder'), action: t('overview.need.show'), to: '/jobs' },
-        ...(last
-          ? [
-              {
-                figure: dayTime(last, locale, (p) => p.time),
-                tone: 'neutral' as const,
-                label: t('overview.tile.lastRun'),
-                action: t('overview.tile.clean', { day: dayTime(last, locale, (p) => p.day) }),
-              },
-            ]
-          : []),
-      ]
-    : waiting
+  const inOrder: StatusTile[] = [
+    { figure: jobs.length, tone: 'ok', label: t('overview.tile.inOrder'), action: go(t('overview.need.show'), '/jobs') },
+    ...(last
+      ? [
+          {
+            figure: dayTime(last, locale, (p) => p.time),
+            label: t('overview.tile.lastRun'),
+            note: t('overview.tile.clean', { day: dayTime(last, locale, (p) => p.day) }),
+          },
+        ]
+      : []),
+  ]
 
   return (
-    <section
-      data-testid="overview-head"
-      data-new="overview"
-      className="glim-card flex flex-col gap-5 p-5 sm:p-6 lg:flex-row lg:items-center lg:gap-8"
-    >
+    <section data-testid="overview-head" data-new="overview">
       <StatusSummary
-        className="min-w-0 flex-1"
+        tiles
         tone={calm ? 'ok' : failed > 0 ? 'fail' : 'warn'}
         title={headline === 'needs' ? t('overview.head.waiting') : t(HEADLINE[headline])}
         detail={line || undefined}
+        needs={needs}
+        calm={inOrder}
       />
-      <ul className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-3 lg:flex">
-        {tiles.map((tile) => (
-          <Tile key={tile.label} {...tile} />
-        ))}
-      </ul>
     </section>
-  )
-}
-
-type TileProps = {
-  tone: TileTone
-  label: string
-  /** What the link says, or the quiet line of a tile that leads nowhere. */
-  action: string
-  count?: number
-  /** Text in the number's place, such as a time. */
-  figure?: string
-  to?: string
-}
-
-/** One count at the size of the head, in the colour of its state. */
-function Tile({ tone, label, action, count, figure, to }: TileProps) {
-  const look = TILE[tone]
-  const body = (
-    <>
-      <span className={`glim-num text-status font-bold leading-tight ${look.ink}`}>
-        {figure ?? count}
-      </span>
-      <span className="text-body font-semibold text-stone-text">{label}</span>
-      {to ? (
-        <span className={`mt-1.5 flex items-center gap-1 text-subline font-medium ${look.ink}`}>
-          {action}
-          <svg aria-hidden="true" viewBox="0 0 16 16" className="h-3 w-3 rtl:-scale-x-100" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M6 3.5 10.5 8 6 12.5" />
-          </svg>
-        </span>
-      ) : (
-        <span className="mt-1.5 text-subline text-stone-textSub">{action}</span>
-      )}
-    </>
-  )
-  const box = `flex h-full w-full flex-col items-start gap-0.5 rounded-control px-4 py-3.5 text-start lg:w-[10.5rem] ${look.ground}`
-  return (
-    <li>
-      {to ? (
-        <button type="button" className={`${box} cursor-pointer transition-colors`} onClick={() => navigate(to)}>
-          {body}
-        </button>
-      ) : (
-        <div className={box}>{body}</div>
-      )}
-    </li>
   )
 }
 
