@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { connectionPlace, copyText } from '@glimstone/core'
 import { ConnectionRow } from '@glimstone/react/ConnectionRow'
+import { Meter } from '@glimstone/react/Meter'
 import { Popover } from '@glimstone/react/Popover'
 
 import { InfoBubble } from '../lib/glimstone/InfoBubble'
@@ -459,48 +460,19 @@ function RemoteRow({
   )
 }
 
-/** The share of a target in use, where it reports both what it holds and what it can. */
-function usedShare(usage: Usage): number | null {
-  if (!usage.supported || !usage.total) return null
-  const used = usage.used ?? (usage.free !== undefined ? usage.total - usage.free : undefined)
-  return used === undefined ? null : Math.min(1, Math.max(0, used / usage.total))
-}
-
-/**
- * How full a target is, as a short bar beside where it leads. The fill
- * sloshes at its end like every fill level in GlimStone, as lively as the
- * motion setting allows and level at "off" or under reduced motion.
- */
+/** How full a target is, where it reports what it can hold. */
 function UsageBar({ usage, label }: { usage: Usage; label: string }) {
-  const { t, lang } = useT()
-  const share = usedShare(usage)
-  if (share === null || !usage.total) return null
-  const percent = Math.round(share * 100)
-  const used = usage.used ?? usage.total - (usage.free ?? 0)
-  const free = usage.free ?? usage.total - used
+  const { t } = useT()
+  if (!usage.supported || !usage.total) return null
+  if (usage.used === undefined && usage.free === undefined) return null
   return (
-    <span data-new="target-space" className="mt-1 flex w-full max-w-[26rem] flex-col gap-1.5">
-      <span
-        role="meter"
-        aria-label={label}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={percent}
-        className="block h-2 w-full overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--stone-text-muted)_18%,transparent)]"
-      >
-        <span
-          className={`glim-slosh-edge block h-full rounded-full ${share >= 0.9 ? 'bg-statusFailSolid' : share >= 0.75 ? 'bg-statusWarnSolid' : 'bg-accent'}`}
-          style={{ width: `${Math.max(percent, 2)}%` }}
-        >
-          <span className="glim-slosh-pop-bar" />
-          <span className="glim-slosh-pop-bar" />
-        </span>
-      </span>
-      <span className="glim-num flex justify-between gap-4 text-meta text-stone-textSub">
-        <span>{t('targets.spaceUsed', { used: bytes(used, lang) })}</span>
-        <span>{t('targets.spaceFree', { free: bytes(free, lang), total: bytes(usage.total, lang) })}</span>
-      </span>
-    </span>
+    <div data-new="target-space">
+      <Meter
+        label={label}
+        space={{ total: usage.total, used: usage.used, free: usage.free }}
+        text={{ used: t('targets.spaceUsed', { used: '{used}' }), free: t('targets.spaceFree', { free: '{free}', total: '{total}' }) }}
+      />
+    </div>
   )
 }
 
