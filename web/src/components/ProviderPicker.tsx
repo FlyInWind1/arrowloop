@@ -89,7 +89,6 @@ export function ProviderPicker({
       hint={t('targets.addStorageHint')}
       items={items}
       groups={groups}
-      search={false}
       text={{
         search: '',
         clear: '',

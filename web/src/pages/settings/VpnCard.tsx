@@ -267,7 +267,6 @@ function VpnPicker({ vpn, onPick, onClose }: { vpn: VpnState; onPick: (id: strin
         { id: 'providers', title: t('vpn.pickProviders') },
         { id: 'own', title: t('vpn.pickOwn') },
       ]}
-      search={false}
       text={{
         search: '',
         clear: '',

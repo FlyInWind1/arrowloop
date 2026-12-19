@@ -204,7 +204,6 @@ function ChannelPicker({
         { id: 'services', title: t('notify.pickServices') },
         { id: 'standards', title: t('notify.pickStandards') },
       ]}
-      search={false}
       text={{
         search: '',
         clear: '',
