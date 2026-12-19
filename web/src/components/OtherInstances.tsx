@@ -181,11 +181,11 @@ function InstanceWindow({
  */
 const REMOTE_SANDBOX = 'allow-scripts allow-forms allow-downloads allow-popups'
 
-/** A phone's screen, so a phone's interface keeps the layout it has in the hand. */
-const PHONE = { width: '390px', maxHeight: '844px' } as const
-
-/** The phone's edge, as tall as the screen allows below the window's heading. */
-const BEZEL = { height: 'min(864px, calc(100dvh - 8rem))' } as const
+/**
+ * A phone's screen, so a phone's interface keeps the layout it has in the
+ * hand, as tall as the page allows below the window's heading.
+ */
+const PHONE = { width: '390px', height: 'calc(100dvh - 8rem)', maxHeight: '844px' } as const
 
 /**
  * Another instance's whole interface, as if the browser stood in front of it,
@@ -213,11 +213,7 @@ function RemoteWindow({ instance, onClose }: { instance: OtherInstance; onClose:
   return (
     <Dialog title={t('instances.remoteTitle', { name })} width={phone ? 'fit' : 'full'} framed closeOnBackdrop={false} onClose={onClose}>
       {state.failure !== undefined && <p className="text-subline text-stone-textSub">{openFailure(state.failure, t)}</p>}
-      {state.src && phone && (
-        <div className="flex max-w-full overflow-hidden rounded-[2rem] border-[10px] border-stone-text" style={BEZEL}>
-          <RemoteFrame name={name} src={state.src} className="h-full max-w-full border-0" style={PHONE} />
-        </div>
-      )}
+      {state.src && phone && <RemoteFrame name={name} src={state.src} className="max-w-full rounded-control border-0" style={PHONE} />}
       {state.src && !phone && <RemoteFrame name={name} src={state.src} className="min-h-0 w-full flex-1 rounded-control border-0" />}
     </Dialog>
   )

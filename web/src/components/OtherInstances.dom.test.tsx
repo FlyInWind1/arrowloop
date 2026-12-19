@@ -142,6 +142,15 @@ describe('the other instances', () => {
     expect(window_.classList.contains('w-full')).toBe(false)
   })
 
+  it('shows a phone in the window without a bezel of its own', async () => {
+    instances.mockResolvedValue([{ ...cellar, name: 'Pocket', deployment: 'android' }])
+    openInstance.mockResolvedValue(`/remote/${'c'.repeat(40)}/WINDOWKEY/`)
+    render(<OtherInstances firstHue={1} />)
+    const window_ = await openWindow('Pocket')
+    const frame = await waitFor(() => window_.querySelector('iframe')!)
+    expect(frame.closest('[class*="border-["]')).toBeNull()
+  })
+
   it('gives a server the whole window', async () => {
     instances.mockResolvedValue([cellar])
     openInstance.mockResolvedValue(`/remote/${'c'.repeat(40)}/WINDOWKEY/`)
