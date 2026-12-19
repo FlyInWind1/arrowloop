@@ -16,7 +16,7 @@ ArrowLoop 3.3.8 opens another instance's whole interface from the Instances page
 
 ## ✨ Added
 
-- **Open another instance from here.** Any instance in your group opens its whole interface in a window, in the web interface and on the phone. Only approved members get through, their sign-in and fortress pages stay closed, and the page runs sandboxed behind a key of its own. Thanks to @NearestWater262 for the ideas behind it ([#374](https://github.com/junkerderprovinz/arrowloop/issues/374)).
+- **Remote control.** Any instance in your group opens its whole interface in a window, in the web interface and on the phone. Only approved members get through, their sign-in and fortress pages stay closed, and the page runs sandboxed behind a key of its own.
 - **See how each paired device is reached.** Every instance row says whether files go direct, over Yggdrasil or through the relay, and which system and release that instance runs ([#374](https://github.com/junkerderprovinz/arrowloop/issues/374)).
 - **A SOCKS5 proxy for your own relay.** The relay card takes a SOCKS5 proxy for a self-hosted relay. It also says whether a data limit applies, and why the project's relay has a daily one.
 - **Keep the sign-ins out of backups.** A new setting leaves the stored sign-ins out of backups and exports. Without a backup password, the key and the targets stay out as well, and the hints next to the fields say so.
