@@ -44,7 +44,7 @@ import { PaletteSwatches } from '../../components/Swatches'
 import { ToggleRow } from '../../components/ToggleRow'
 import { wipeColours } from '../../lib/animate'
 import { ACCENTS, leafTap, LIGHT_LEVELS, RAINBOW, stoneTap, TONE_STRENGTHS, type Layout, type Light, type RainbowState, type Shape, type ToneStrength } from '../../lib/appearance'
-import { BOTTOM_BAR_AXIS, CONTROL_AXES, LABEL_MODES, type LabelAxis, type LabelMode } from '../../lib/controls'
+import { CONTROL_AXES, LABEL_MODES, type ControlAxis, type LabelMode } from '../../lib/controls'
 import { discoTap } from '../../lib/disco'
 import { inDesktopWindow, isActivityView, setInterfaceZoom, useInterfaceZoom, ZOOM_STEPS } from '../../lib/desk'
 import { Button } from '../../lib/glimstone/Button'
@@ -88,8 +88,8 @@ export interface LookProps {
   onDisco: (on: boolean) => void
   motion: MotionIntensity
   onMotion: (next: MotionIntensity) => void
-  labels: Record<LabelAxis, LabelMode>
-  onLabels: (axis: LabelAxis, next: LabelMode) => void
+  labels: Record<ControlAxis, LabelMode>
+  onLabels: (axis: ControlAxis, next: LabelMode) => void
   lang: string
   onLang: (next: string) => void
   languages: { code: string; label: string; flag: string }[]
@@ -415,12 +415,8 @@ export function LookPage({
 
       <Card title={t('look.labels')} hueIndex={1} hint={t('look.labelsHint')}>
         <div data-new="label-glyphs" className="flex flex-col gap-4">
-          {[...CONTROL_AXES, BOTTOM_BAR_AXIS].map((axis) => (
-            <SettingsRow
-              key={axis}
-              label={t(axisKey[axis])}
-              hint={axis === BOTTOM_BAR_AXIS ? t('look.barLabelsWeb') : undefined}
-            >
+          {CONTROL_AXES.map((axis) => (
+            <SettingsRow key={axis} label={t(axisKey[axis])}>
               <Selector<LabelMode>
                 scale="small"
                 low
@@ -698,7 +694,6 @@ const axisKey = {
   buttons: 'look.labelsButtons',
   sidebar: 'look.labelsSidebar',
   tabs: 'look.labelsTabs',
-  bottombar: 'look.barLabels',
 } as const
 
 const labelModeKey = {

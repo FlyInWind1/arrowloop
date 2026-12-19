@@ -1,10 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 
 import { signOutHere } from '../lib/signIn'
 import { hueVars } from '../lib/appearance'
-import { hidesLabel, type LabelMode } from '../lib/controls'
-import { useLabelMode } from '../lib/glimstone/useLabelMode'
 import { useT } from '../lib/i18n'
 import { useModal } from '../lib/modal'
 import { barDestinations, moreDestinations, onDestination, type NavCounts, type NavDestination, type NavExtras } from '../lib/navModel'
@@ -15,56 +13,26 @@ import { useRainbow } from './Shell'
 
 /**
  * The rail of a narrow window: four places and More along the bottom, where a
- * thumb reaches them. It is a card inset from the edges like the rail, at a
- * fixed 48px whatever the label mode, so the page above never moves when a
- * setting changes.
+ * thumb reaches them. It is a card inset from the edges like the rail, 48px
+ * high, which holds a glyph but not a glyph over its word, so every place shows
+ * its glyph alone and keeps its word as its name.
  */
 const slotBase =
-  'glim-nav-row glim-hue glim-hue-icon flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-control text-meta'
+  'glim-nav-row glim-hue glim-hue-icon flex h-full min-w-0 flex-1 items-center justify-center rounded-control'
 
 function slotClass(active: boolean): string {
   return `${slotBase} ${active ? 'glim-active' : 'text-stone-textMuted'}`
 }
 
-/** The glyph over its word; in the hiding modes the word is the accessible name. */
-function SlotFace({ icon, label, mode, count }: { icon: ReactNode; label: string; mode: LabelMode; count?: number }) {
+function SlotFace({ icon, label, count }: { icon: ReactNode; label: string; count?: number }) {
   return (
     <>
       <span className="relative flex h-5 w-5 items-center justify-center [&_svg]:h-5 [&_svg]:w-5">
-        {mode !== 'text' && icon}
+        {icon}
         {count ? <NavCount value={count} quiet className="absolute -end-3 -top-1.5" /> : null}
       </span>
-      <FitWord word={label} hidden={hidesLabel(mode)} />
+      <span className="sr-only">{label}</span>
     </>
-  )
-}
-
-/**
- * A slot's word, shrunk until it fits rather than cut, down to 70% of the meta
- * size as the phone's bar does. Five slots at 390px leave about 66px each,
- * and "Einstellungen" needs more than that at the full size.
- */
-function FitWord({ word, hidden }: { word: string; hidden: boolean }) {
-  const ref = useRef<HTMLSpanElement>(null)
-  useLayoutEffect(() => {
-    const el = ref.current
-    if (!el || hidden) return
-    const fit = () => {
-      el.style.fontSize = ''
-      const room = el.clientWidth
-      const need = el.scrollWidth
-      if (room > 0 && need > room) el.style.fontSize = `calc(var(--text-meta) * ${Math.max(0.7, Math.floor((room / need) * 1000) / 1000)})`
-    }
-    fit()
-    // The webfont arriving late widens the word it was measured in.
-    void document.fonts?.ready.then(fit)
-    window.addEventListener('resize', fit)
-    return () => window.removeEventListener('resize', fit)
-  }, [word, hidden])
-  return (
-    <span ref={ref} className={`max-w-full truncate ${hidden ? 'sr-only' : ''}`}>
-      {word}
-    </span>
   )
 }
 
@@ -81,7 +49,6 @@ export function BottomBar({
 }) {
   const { t } = useT()
   useRainbow()
-  const mode = useLabelMode('bottombar')
   const [open, setOpen] = useState(false)
   const moreButton = useRef<HTMLButtonElement>(null)
   const slots = barDestinations(extras)
@@ -112,12 +79,12 @@ export function BottomBar({
               to={d.to}
               onClick={(e) => tap(e, d)}
               aria-current={active ? 'page' : undefined}
-              aria-label={hidesLabel(mode) && count ? `${label}, ${count}` : undefined}
-              title={hidesLabel(mode) ? label : undefined}
+              aria-label={count ? `${label}, ${count}` : undefined}
+              title={label}
               className={slotClass(active)}
               style={hueVars(i) as CSSProperties}
             >
-              <SlotFace icon={<Icon />} label={label} mode={mode} count={count} />
+              <SlotFace icon={<Icon />} label={label} count={count} />
             </Link>
           )
         })}
@@ -129,11 +96,11 @@ export function BottomBar({
           aria-expanded={open}
           data-new-way="more"
           aria-current={moreActive ? 'true' : undefined}
-          title={hidesLabel(mode) ? t('nav.more') : undefined}
+          title={t('nav.more')}
           className={slotClass(moreActive)}
           style={hueVars(slots.length) as CSSProperties}
         >
-          <SlotFace icon={<IconMore />} label={t('nav.more')} mode={mode} />
+          <SlotFace icon={<IconMore />} label={t('nav.more')} />
         </button>
       </div>
       {open && (

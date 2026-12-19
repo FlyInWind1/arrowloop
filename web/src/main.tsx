@@ -8,7 +8,7 @@ import { WindowFrame } from './components/WindowFrame'
 import { armShapeTransitions } from './lib/animate'
 import { applyCachedAppearance, takePageHue } from './lib/appearance'
 import { followZoom, inDesktopWindow, isActivityView } from './lib/desk'
-import { applyStoredLabelModes, BOTTOM_BAR_AXIS } from './lib/controls'
+import { applyStoredLabelModes } from './lib/controls'
 import { applyDisco } from './lib/disco'
 import { getDisco } from './lib/discoSetting'
 import { setGlyphResolver as setPackageGlyphResolver } from '@glimstone/react/glyphs'
@@ -35,7 +35,7 @@ applyCachedAppearance()
 applyDisco(getDisco())
 applyStoredLanguage()
 applyStoredMotion()
-applyStoredLabelModes([BOTTOM_BAR_AXIS])
+applyStoredLabelModes()
 paintTheme(storedTheme())
 // For the wand swatch and for an accent set to the system's colour. The core
 // remembers the last colour, so the first frame does not wait for this.

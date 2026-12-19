@@ -1123,8 +1123,6 @@ export const en = {
   'look.labelText': 'Text',
   'look.labelTextGlyph': 'Text and symbol',
   'look.labelGlyph': 'Symbol',
-  'look.barLabels': 'Bottom bar',
-  'look.barLabelsHint': 'The bar is the one control that is always on screen, and it fits five words across a phone. It can therefore answer this differently from everything else. Leave it on "Same as everywhere" and it follows the setting above.',
   'look.labelReactive': 'Reactive',
   'look.language': 'Language',
 
@@ -2167,7 +2165,6 @@ export const en = {
   'look.oledLight': 'Only with {dark} or {system}. {light} is chosen above.',
   'look.jobView': 'Job list',
   'look.jobViewHint': 'The compact view shows each job on one row, with its status and its last run. Each device keeps its own choice.',
-  'look.barLabelsWeb': 'The bar that takes the sidebar\'s place in a narrow window. Only affects narrow windows.',
   'look.sidebarHint': 'The pages the sidebar shows besides the ones that always stand there. The bar of a narrow window follows it.',
   'look.overviewHint': 'ArrowLoop opens on the Overview. Switched off, it opens on Jobs, and Settings takes the Overview\'s place on the bar.',
   'look.pinTileHint': 'Switched off, the page waits on its tile in Settings.',
@@ -4135,8 +4132,6 @@ export const de: Translations = {
   'look.labelText': 'Text',
   'look.labelTextGlyph': 'Text und Symbol',
   'look.labelGlyph': 'Symbol',
-  'look.barLabels': 'Untere Leiste',
-  'look.barLabelsHint': 'Die Leiste ist das einzige Bedienelement, das immer zu sehen ist, und auf einem Telefon stehen fünf Wörter nebeneinander. Sie darf das deshalb anders beantworten als alles andere. Bleibt sie auf „Wie überall“, folgt sie der Einstellung darüber.',
   'look.labelReactive': 'Reaktiv',
   'look.language': 'Sprache',
 
@@ -5176,7 +5171,6 @@ export const de: Translations = {
   'look.oledLight': 'Nur mit „{dark}“ oder „{system}“. Oben ist „{light}“ gewählt.',
   'look.jobView': 'Auftragsliste',
   'look.jobViewHint': 'Die kompakte Ansicht zeigt jeden Auftrag in einer Zeile, mit Status und letztem Lauf. Jedes Gerät merkt sich seine eigene Wahl.',
-  'look.barLabelsWeb': 'Die Leiste, die in einem schmalen Fenster an die Stelle der Seitenleiste tritt. Wirkt nur in schmalen Fenstern.',
   'look.sidebarHint': 'Welche Seiten die Seitenleiste zeigt, neben denen, die immer dort stehen. Die Leiste eines schmalen Fensters folgt ihr.',
   'look.overviewHint': 'ArrowLoop öffnet mit der Übersicht. Ausgeschaltet öffnet es mit den Aufträgen, und Einstellungen nimmt ihren Platz in der Leiste ein.',
   'look.pinTileHint': 'Ausgeschaltet wartet die Seite in ihrer Kachel in den Einstellungen.',

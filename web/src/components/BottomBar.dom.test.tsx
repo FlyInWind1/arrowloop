@@ -90,15 +90,16 @@ describe('the bottom bar', () => {
     expect(document.activeElement).toBe(more)
   })
 
-  it('shrinks a word that would be cut rather than cutting it, as far as the phone does', () => {
-    // jsdom lays nothing out: every word is 90px wide in a 66px slot.
-    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(66)
-    vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(function (this: HTMLElement) {
-      return this.style.fontSize ? 66 : 90
-    })
+  it('shows each place as its glyph alone, whatever the labels are set to, and keeps the word as its name', () => {
+    document.documentElement.setAttribute('data-labels-bottombar', 'text')
     render(<BottomBar extras={extras} counts={counts} pathname="/jobs" signOut={false} />)
-    const word = within(screen.getByRole('navigation')).getByText('Settings')
-    expect(word.style.fontSize).toBe('calc(var(--text-meta) * 0.733)')
+    const bar = screen.getByRole('navigation')
+    const settings = within(bar).getByRole('link', { name: 'Settings' })
+    expect(settings.querySelector('svg')).toBeTruthy()
+    expect(within(settings).getByText('Settings').className).toContain('sr-only')
+    expect(settings.getAttribute('title')).toBe('Settings')
+    expect(within(bar).getByRole('link', { name: 'Conflicts, 3' })).toBeTruthy()
+    document.documentElement.removeAttribute('data-labels-bottombar')
   })
 
   it('fills More while one of its pages is open', () => {

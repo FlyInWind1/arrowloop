@@ -47,7 +47,7 @@ function Page() {
       onDisco={vi.fn()}
       motion="subtle"
       onMotion={vi.fn()}
-      labels={{ buttons: mode, sidebar: mode, tabs: mode, bottombar: mode }}
+      labels={{ buttons: mode, sidebar: mode, tabs: mode }}
       onLabels={vi.fn()}
       lang="en"
       onLang={vi.fn()}

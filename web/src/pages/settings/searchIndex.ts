@@ -85,7 +85,6 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
         { key: 'look.labelsButtons' },
         { key: 'look.labelsSidebar' },
         { key: 'look.labelsTabs' },
-        { key: 'look.barLabels', hint: 'look.barLabelsWeb' },
       ],
     },
     {

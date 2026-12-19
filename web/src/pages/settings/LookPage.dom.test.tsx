@@ -46,7 +46,7 @@ function props(over: Partial<LookProps> = {}): LookProps {
     onDisco: vi.fn(),
     motion: 'subtle',
     onMotion: vi.fn(),
-    labels: { buttons: LABEL_MODES[1]!, sidebar: LABEL_MODES[1]!, tabs: LABEL_MODES[1]!, bottombar: LABEL_MODES[1]! },
+    labels: { buttons: LABEL_MODES[1]!, sidebar: LABEL_MODES[1]!, tabs: LABEL_MODES[1]! },
     onLabels: vi.fn(),
     lang: 'en',
     onLang: vi.fn(),

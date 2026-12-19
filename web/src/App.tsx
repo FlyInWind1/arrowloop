@@ -48,7 +48,7 @@ import { DEFAULT_GLYPHS, type GlyphStyle } from './lib/glyphStyle'
 import { applyLook, storedLook } from './lib/look'
 import { applyDisco } from './lib/disco'
 import { getDisco, setDisco } from './lib/discoSetting'
-import { BOTTOM_BAR_AXIS, CONTROL_AXES, getLabelMode, labelModeChanged, setLabelMode, type LabelAxis, type LabelMode } from './lib/controls'
+import { CONTROL_AXES, getLabelMode, labelModeChanged, setLabelMode, type ControlAxis, type LabelMode } from './lib/controls'
 import { errorText } from './lib/errorText'
 import { useT } from './lib/i18n'
 import type { TranslationKey } from './lib/i18n.data'
@@ -146,8 +146,6 @@ function useSmallWindow(): boolean {
   return small
 }
 
-const LABEL_AXES: LabelAxis[] = [...CONTROL_AXES, BOTTOM_BAR_AXIS]
-
 // The findings are asked for at most this often on the engine's events, so an
 // engine that reports a change on every read cannot keep the page asking.
 const FINDINGS_GAP_MS = 1000
@@ -183,7 +181,7 @@ export function App({ signOut = false }: { signOut?: boolean }) {
   const [motion, setMotionState] = useState<MotionIntensity>(getMotion)
   const [disco, setDiscoState] = useState(getDisco)
   const [labels, setLabels] = useState(
-    () => Object.fromEntries(LABEL_AXES.map((axis) => [axis, getLabelMode(axis)])) as Record<LabelAxis, LabelMode>,
+    () => Object.fromEntries(CONTROL_AXES.map((axis) => [axis, getLabelMode(axis)])) as Record<ControlAxis, LabelMode>,
   )
   // Only for naming a drive in the file log, so a failed fetch leaves the id.
   const [drives, setDrives] = useState<Volume[]>([])
