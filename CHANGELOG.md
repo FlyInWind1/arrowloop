@@ -10,6 +10,48 @@ The full notes for each release are in
 
 ## Unreleased
 
+## 3.3.8 - 2026-12-19
+
+ArrowLoop 3.3.8 opens another instance's whole interface from the Instances page and shows for each paired device whether files go direct, over Yggdrasil or through the relay. A job's window is split into sections that open on their own, backups can leave the sign-ins out, and there are fixes for Android, Linux and Windows.
+
+## ✨ Added
+
+- **Open another instance from here.** Any instance in your group opens its whole interface in a window, in the web interface and on the phone. Only approved members get through, their sign-in and fortress pages stay closed, and the page runs sandboxed behind a key of its own. Thanks to @NearestWater262 for the ideas behind it ([#374](https://github.com/junkerderprovinz/arrowloop/issues/374)).
+- **See how each paired device is reached.** Every instance row says whether files go direct, over Yggdrasil or through the relay, and which system and release that instance runs ([#374](https://github.com/junkerderprovinz/arrowloop/issues/374)).
+- **A SOCKS5 proxy for your own relay.** The relay card takes a SOCKS5 proxy for a self-hosted relay. It also says whether a data limit applies, and why the project's relay has a daily one.
+- **Keep the sign-ins out of backups.** A new setting leaves the stored sign-ins out of backups and exports. Without a backup password, the key and the targets stay out as well, and the hints next to the fields say so.
+- **Speed limits.** A job reads, writes and steps rclone's speed limit in whole KB/s, shown as MB/s above 950.
+- **Run history at a glance.** The overview charts the last thirty days, each job shows its last ten runs as a strip, and the history is listed by day.
+
+## 🎨 Design
+
+- **The job window in sections.** Name, group and colour sit together at the top, what the job syncs comes first, and the advanced settings are split into sections that open on their own. In the shared lists dialog the new list is on top and every list has its own box and Delete. Thanks to @userw2891 for the plan ([#383](https://github.com/junkerderprovinz/arrowloop/issues/383)).
+- **Clearer conflicts in the preview.** Each side of a preview row says what the run will do there. A conflict sits on a tinted ground together with its answer, the newer side is tinted and what differs is marked. Thanks again to @userw2891 ([#376](https://github.com/junkerderprovinz/arrowloop/issues/376)).
+- **Instances and pairing.** The Instances page starts with this instance, shows every other one as a compact card whose jobs open in a window, and shows a centred picture while it is empty. The phrase and the fortress switch sit on their own cards.
+- **Targets as connection rows.** New targets are added from tiles, each target shows the space left, and your shared folders are on the Targets page in the sidebar too. Thanks to @NearestWater262 ([#391](https://github.com/junkerderprovinz/arrowloop/issues/391)).
+- **Automatic backups** are laid out as a schedule card with a status band and a protection band, and number fields carry their unit inside the box.
+- **Folder window.** The chosen folder is a path you can tap back along, with a search.
+
+## ⚡ Improved
+
+- **GlimStone 5.2.3** in the web interface and the phone app.
+- **F-Droid builds match.** The APK is built in F-Droid's paths with its version stamp, so F-Droid's own rebuild matches the published APK byte for byte.
+- **Restoring and exporting.** ArrowLoop restores a backup sealed with an scrypt work factor of up to 18, as BombVault and KnightLoader do. An export without a typed password is sealed with the backup password.
+- **Security fix in the phone app's dependencies.** semver 6.3.2 and 7.8.6 fix a regular expression that a crafted version string could slow down ([GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6)).
+
+## 🐛 Fixed
+
+- **Writing into a Cryptomator vault on Android.** Cryptomator reports the old size of a file until its upload lands, so every write into a vault looked like a transfer that lost its bytes. ArrowLoop keeps the size it wrote until the provider catches up. Thanks to @xmails for the detailed report ([#390](https://github.com/junkerderprovinz/arrowloop/issues/390)).
+- **Menus near the bottom of a phone screen** open above the navigation bar and scroll when they are taller than the room, so the colour list in the group filter is visible again. Thanks to @NearestWater262 ([#389](https://github.com/junkerderprovinz/arrowloop/issues/389)).
+- **Start with the system on XFCE and similar desktops.** Where the desktop has no Background portal, the Flatpak writes the autostart entry itself. Thanks to @NearestWater262 ([#388](https://github.com/junkerderprovinz/arrowloop/issues/388)).
+- **The Play Store version** no longer asks to be installed from the Play Store. Thanks to @valerie-garoux ([#384](https://github.com/junkerderprovinz/arrowloop/issues/384)).
+- **Windows holding a file.** Saving the settings and the other files ArrowLoop replaces retry while a virus scanner on a network share holds the file for a moment.
+- **Windows firewall.** If the firewall prompt was cancelled once, the desktop app stayed blocked. An install now removes the block rules for exactly the installed program, and the app takes calls and announcements from the local network.
+
+## 🌐 Translations
+
+- The wording for runs, history, backups and targets is translated into every language, and the phone app has a string table of its own.
+
 ## 3.3.7 - 2026-12-15
 
 ArrowLoop 3.3.7 makes the preview and the job list on a phone quicker to read. The preview is a table you scan by arrow and by change, its buttons stay at the top while the rows scroll, and the job list is more compact.

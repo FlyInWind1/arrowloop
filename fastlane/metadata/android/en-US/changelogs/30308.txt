@@ -1,0 +1,1 @@
+Another instance in your group opens its whole interface in a window, and every paired device shows whether files go direct, over Yggdrasil or through the relay. A job's window has sections that open on their own, backups can leave the sign-ins out, and writing into a Cryptomator vault works.

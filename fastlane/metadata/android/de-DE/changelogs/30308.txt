@@ -1,0 +1,1 @@
+Eine andere Instanz deiner Gruppe öffnet ihre ganze Oberfläche in einem Fenster, und bei jedem gekoppelten Gerät steht, ob die Dateien direkt, über Yggdrasil oder über das Relay laufen. Das Fenster eines Auftrags hat Abschnitte, die sich einzeln öffnen, Sicherungen können die Anmeldungen weglassen, und das Schreiben in einen Cryptomator-Tresor klappt.
