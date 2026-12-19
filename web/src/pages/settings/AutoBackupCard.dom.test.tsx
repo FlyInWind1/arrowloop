@@ -53,15 +53,14 @@ describe('the automatic backups card', () => {
     )
   })
 
-  it('gives every schedule setting its own row, the label first and the field last', async () => {
+  it('gives every schedule setting its own tile, the label first and the field last', async () => {
     render(<AutoBackupCard hueIndex={0} />)
     const days = await screen.findByRole('spinbutton', { name: 'Days between backups' })
-    const rows = [...document.querySelectorAll<HTMLElement>('[data-new="schedule-row"]')]
-    expect(rows.map((row) => row.dataset.glimLabel)).toEqual(['Every … days', 'At', 'Keep'])
-    expect(rows[0].firstElementChild?.textContent).toMatch(/^Every … days/)
-    expect(rows[0].lastElementChild?.contains(days)).toBe(true)
-    expect(rows[1].lastElementChild?.contains(screen.getByRole('group', { name: 'Time of day' }))).toBe(true)
-    expect(rows[2].lastElementChild?.contains(screen.getByRole('spinbutton', { name: 'Backups to keep' }))).toBe(true)
+    const tiles = [...document.querySelectorAll<HTMLElement>('.glim-backup-tile')]
+    expect(tiles.map((tile) => tile.firstElementChild?.firstChild?.textContent)).toEqual(['Every … days', 'At', 'Keep'])
+    expect(tiles[0].lastElementChild?.contains(days)).toBe(true)
+    expect(tiles[1].lastElementChild?.contains(screen.getByRole('group', { name: 'Time of day' }))).toBe(true)
+    expect(tiles[2].lastElementChild?.contains(screen.getByRole('spinbutton', { name: 'Backups to keep' }))).toBe(true)
   })
 
   it('saves the switch when it is turned off', async () => {
