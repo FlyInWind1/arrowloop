@@ -1,4 +1,4 @@
-// The fortress's words and the three helpers that fill them in. GlimStone
+// The fortress's words and the helpers that fill them in. GlimStone
 // carries them in every language the glossary (@glimstone/terms) holds, in
 // fortressLocales/, one module per language, so an app can load just its own.
 
@@ -164,6 +164,12 @@ export function plural(lang: string, forms: Plural, count: number): string {
   // Without PluralRules, "one" for 1 and "other" for every other count.
   const category = intlHas("PluralRules") ? new Intl.PluralRules(lang).select(count) : count === 1 ? "one" : "other";
   return fill(forms[category] ?? forms.other, { count: count.toLocaleString(lang) });
+}
+
+/** The line under the switch for the other apps: how many it shows, on how many devices. */
+export function othersLine(text: FortressText, lang: string, apps: { instances: { device: string }[] }[]): string {
+  const devices = new Set(apps.flatMap((a) => a.instances.map((i) => i.device)));
+  return fill(text.othersLine, { apps: plural(lang, text.othersApps, apps.length), devices: plural(lang, text.othersDevices, devices.size) });
 }
 
 /** "A, B and C" in the language's own way. */

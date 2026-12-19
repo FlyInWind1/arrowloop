@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { Animated, Easing, StyleSheet, View } from "react-native";
 import { SvgXml } from "react-native-svg";
 import { useMotion } from "../motion";
+import { useAppearance } from "../settings";
 import type { Theme } from "../ui";
 import { ART_MOTION, artPalette, DRIFT, idleOf, layerOf, ORBIT_RADIUS, partXml, PICTURE_WIDTH, popDelay, VIEW, type ArtMotion, type Moving } from "./drawing";
 import { DRAWINGS } from "./drawings";
@@ -25,12 +26,14 @@ const SWAY = Easing.bezier(0.37, 0, 0.63, 1);
  */
 export function EmptyPicture({ kind, theme: t }: { kind: PictureKind; theme: Theme }) {
   const { intensity } = useMotion();
+  const oled = useAppearance().oled && t.scheme === "dark";
   const m = ART_MOTION[intensity];
   const d = DRAWINGS[kind];
   const palette = useMemo(
     () =>
       artPalette({
         scheme: t.scheme,
+        oled,
         accent: t.accent,
         accentInk: t.accentInk,
         surface3: t.p.surface3,
@@ -39,7 +42,7 @@ export function EmptyPicture({ kind, theme: t }: { kind: PictureKind; theme: The
         text: t.p.text,
         okSolid: t.p.okSolid,
       }),
-    [t.scheme, t.accent, t.accentInk, t.p],
+    [t.scheme, oled, t.accent, t.accentInk, t.p],
   );
   const xml = (markup: string) => partXml(markup, palette);
   const accent = d.add ?? d.mark;

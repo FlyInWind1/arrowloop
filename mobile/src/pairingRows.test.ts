@@ -159,3 +159,33 @@ test("the proxy field names its hint in a bubble beside its label and takes the 
   const shared = fields.slice(fields.indexOf("export function Field("), fields.indexOf("export function LinesField("));
   assert.match(shared, /styles\.labelRow[\s\S]*?\{label\}<\/Text>\s*\{hint \? <InfoBubble tip=\{hint\} \/> : null\}/);
 });
+
+const phraseCard = screen.slice(screen.indexOf("function FortressPhraseCard("), screen.indexOf("function Steps("));
+const fortressCard = screen.slice(screen.indexOf("function FortressCard("), screen.indexOf("const STAGE_BADGE"));
+
+test("in a fortress the phrase card holds Show phrase and Change in one row", () => {
+  const at = phraseCard.indexOf("<Row");
+  const row = phraseCard.slice(at, phraseCard.indexOf("</View>", at));
+  assert.match(row, /label=\{text\.phraseTitle\}/);
+  assert.match(row, /label=\{text\.showPhrase\}/);
+  assert.match(row, /label=\{text\.change\}/);
+  assert.doesNotMatch(screen, /phraseInFortress/);
+  assert.doesNotMatch(fortressCard, /text\.showPhrase|text\.changePhrase|showFortressPhrase|changeFortressPhrase/);
+});
+
+test("the fortress card keeps Leave and the switch for the other apps as two rows with a line between them", () => {
+  const leave = fortressCard.indexOf("label={text.leaveRow}");
+  const rule = fortressCard.indexOf("styles.rule", leave);
+  const others = fortressCard.indexOf("label={text.showOthers}", rule);
+  assert.ok(leave > 0 && rule > leave && others > rule);
+  assert.match(fortressCard, /<Row\s+label=\{text\.leaveRow\}/);
+  assert.match(fortressCard, /<Toggle label=\{text\.showOthers\} hint=\{text\.about\} value=\{showOthers\}/);
+  assert.match(fortressCard, /if \(showOthers\) \{/);
+});
+
+test("the line under the switch counts the other apps and the devices they run on", async () => {
+  const { othersLine, fortressTextEn } = await import("./glimstone/fortressText.ts");
+  const apps = [{ instances: [{ device: "NAS" }, { device: "Laptop" }] }, { instances: [{ device: "NAS" }] }];
+  assert.equal(othersLine(fortressTextEn, "en", apps), "2 more apps on 2 devices. Applies to this device only.");
+  assert.equal(othersLine(fortressTextEn, "en", [{ instances: [{ device: "NAS" }] }]), "1 more app on 1 device. Applies to this device only.");
+});
