@@ -12417,3 +12417,67 @@
     }
   }
 }
+
+/* Local addition, bound for GlimStone: the stone, the hover and the accent's
+   ink for a browser without relative colours, Chromium before 119, where every
+   token above that is mixed from the tone comes out empty. The stone is the one
+   the default accent gives. */
+@supports not (color: oklch(from red l c h)) {
+  :root,
+  [data-theme] {
+    --stone-ground: light-dark(#f8f7f3, #13100b);
+    --stone-sidebar: light-dark(#fefdfb, #1c1914);
+    --stone-surface: light-dark(#fefefd, #201e18);
+    --stone-surface2: light-dark(#f1f0ec, #2e2b25);
+    --stone-surface3: light-dark(#e1dfdb, #403d37);
+    --stone-hover-raised: light-dark(#d3d1cb, #55524c);
+    --surface-overlay: light-dark(#ffffff, #2a2722);
+    --toggle-off: light-dark(#8e8c86, #716e68);
+    --toggle-knob: light-dark(#ffffff, #181610);
+    --stone-border: light-dark(#e1dfdb, #302e28);
+    --stone-text: light-dark(#181612, #f0eeeb);
+    --stone-text-sub: light-dark(#524f49, #c0bdb8);
+    --stone-text-muted: light-dark(#6c6962, #98958e);
+    --sidebar-text: light-dark(#35332d, #dad7d1);
+    --field-placeholder: light-dark(#524f49, #c0bdb8);
+    --accent-ink: light-dark(var(--accent-ink-light, color-mix(in oklab, var(--accent), black 42%)), var(--accent-ink-dark, color-mix(in oklab, var(--accent), white 25%)));
+  }
+
+  [data-oled] {
+    --stone-ground: light-dark(#f8f7f3, #000000);
+    --stone-sidebar: light-dark(#fefdfb, #1d1a15);
+    --stone-surface: light-dark(#fefefd, #1d1a15);
+    --stone-surface2: light-dark(#f1f0ec, #2b2923);
+    --stone-surface3: light-dark(#e1dfdb, #393630);
+    --stone-hover-raised: light-dark(#d3d1cb, #4c4942);
+    --surface-overlay: light-dark(#ffffff, #2b2923);
+    --stone-border: light-dark(#e1dfdb, #2b2923);
+  }
+
+  :root,
+  [data-theme],
+  [data-rainbow] .glim-hue {
+    --hover: light-dark(color-mix(in oklab, var(--stone-hover-raised), var(--accent) 10%), color-mix(in oklab, var(--stone-surface2), var(--accent) 10%));
+    --hover-raised: light-dark(color-mix(in oklab, #c9c7c1, var(--accent) 10%), color-mix(in oklab, var(--stone-surface3), var(--accent) 10%));
+  }
+
+  @media (prefers-contrast: more) {
+    :root,
+    [data-theme] {
+      --stone-border: light-dark(#716e68, #8f8c85);
+      --stone-text-sub: light-dark(#35332d, #dad7d1);
+      --stone-text-muted: light-dark(#524f49, #c0bdb8);
+      --sidebar-text: light-dark(#181612, #f0eeeb);
+      --field-placeholder: light-dark(#35332d, #dad7d1);
+    }
+  }
+
+  @layer components {
+    :where(:root[data-layout="flat"]) :is(.glim-card, .glim-panel) {
+      --stone-surface2: light-dark(#ecebe7, #2e2b25);
+    }
+    :where(:root[data-layout="flat"][data-oled]) :is(.glim-card, .glim-panel) {
+      --stone-surface2: light-dark(#ecebe7, #2b2923);
+    }
+  }
+}
