@@ -1095,7 +1095,7 @@ const es: Translations = {
   'engine.brakeFloor': 'Por debajo de tantos archivos, sin freno',
   'engine.brakeFloorHint': 'El freno razona en proporción, y una proporción no dice nada cuando casi no hay nada: dos archivos de tres son el 67 por ciento y es de lo más normal. Por debajo de esa cantidad se mantiene al margen. Diez por defecto.',
   'engine.emptyGuard': 'Protección contra un lado vacío',
-  'engine.emptyGuardHint': 'Si de repente un lado no muestra nada, la ejecución se detiene y te pregunta primero. Una unidad que no está conectada se ve igual.',
+  'engine.emptyGuardHint': 'Si de repente un lado está vacío, por ejemplo porque ahora mismo no se puede acceder a un disco duro o a una memoria USB, la ejecución se detiene y te pregunta primero. Así no se borra todo en el otro lado.',
   'engine.off': 'desactivado',
   'engine.brakeRests': 'Desactivado mientras «{option}» está activado',
   'engine.transfers': 'Archivos a la vez',

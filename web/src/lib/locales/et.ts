@@ -1095,7 +1095,7 @@ const et: Translations = {
   'engine.brakeFloor': 'Alla selle failiarvu pidurit pole',
   'engine.brakeFloorHint': 'Pidur arvestab osakaalu ja osakaal ei ütle midagi, kui peaaegu midagi pole: kaks faili kolmest on 67 protsenti ja täiesti tavaline. Alla selle arvu ta ei sekku. Vaikimisi kümme.',
   'engine.emptyGuard': 'Kaitse tühja poole eest',
-  'engine.emptyGuardHint': 'Kui üks pool ei näita äkki enam midagi, käivitus peatub ja küsib enne sinult. Ühendamata ketas näeb välja täpselt samasugune.',
+  'engine.emptyGuardHint': 'Kui üks pool on äkki tühi, näiteks kuna kõvaketas või USB-pulk pole parajasti kättesaadav, käivitus peatub ja küsib enne sinult. Nii ei kustutata teisel poolel kõike.',
   'engine.off': 'väljas',
   'engine.brakeRests': 'Väljas, kuni „{option}“ on sisse lülitatud',
   'engine.transfers': 'Faile korraga',

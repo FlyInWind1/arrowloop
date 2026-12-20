@@ -1095,7 +1095,7 @@ const gl: Translations = {
   'engine.brakeFloor': 'Por debaixo deste número de ficheiros, sen freo',
   'engine.brakeFloorHint': 'O freo razoa en proporción, e unha proporción non di nada cando case non hai nada: dous ficheiros de tres son o 67 por cento e é de todo normal. Por debaixo dese número non se mete. Dez por defecto.',
   'engine.emptyGuard': 'Protección contra un lado baleiro',
-  'engine.emptyGuardHint': 'Se de súpeto un lado non mostra nada, a execución detense e pregúntache primeiro. Unha unidade que non está conectada vese igual.',
+  'engine.emptyGuardHint': 'Se de súpeto un lado está baleiro, por exemplo porque agora mesmo non se pode acceder a un disco duro ou a unha memoria USB, a execución detense e pregúntache primeiro. Así non se borra todo no outro lado.',
   'engine.off': 'desactivado',
   'engine.brakeRests': 'Desactivado mentres «{option}» está activado',
   'engine.transfers': 'Ficheiros á vez',

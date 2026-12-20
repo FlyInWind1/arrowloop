@@ -1095,7 +1095,7 @@ const pl: Translations = {
   'engine.brakeFloor': 'Poniżej tylu plików bez hamulca',
   'engine.brakeFloorHint': 'Hamulec liczy w udziale, a udział nic nie mówi, gdy prawie nic nie ma: dwa pliki z trzech to 67 procent i jest to zupełnie normalne. Poniżej tej liczby nie wtrąca się. Domyślnie dziesięć.',
   'engine.emptyGuard': 'Ochrona przed pustą stroną',
-  'engine.emptyGuardHint': 'Jeśli jedna strona nagle nic nie pokazuje, przebieg zatrzymuje się i najpierw cię pyta. Niepodłączony dysk wygląda tak samo.',
+  'engine.emptyGuardHint': 'Jeśli jedna strona jest nagle pusta, na przykład dlatego, że dysk twardy lub pendrive jest akurat niedostępny, przebieg zatrzymuje się i najpierw cię pyta. Dzięki temu po drugiej stronie nie zostaje usunięte wszystko.',
   'engine.off': 'wyłączony',
   'engine.brakeRests': 'Wyłączony, dopóki włączone jest „{option}”',
   'engine.transfers': 'Pliki naraz',

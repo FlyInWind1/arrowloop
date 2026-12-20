@@ -1095,7 +1095,7 @@ const it: Translations = {
   'engine.brakeFloor': 'Sotto questo numero di file, nessun freno',
   'engine.brakeFloorHint': 'Il freno ragiona in percentuale, e una percentuale non dice nulla quando non c\'è quasi niente: due file su tre sono il 67 per cento ed è perfettamente normale. Sotto questo numero si tiene da parte. Dieci per impostazione predefinita.',
   'engine.emptyGuard': 'Protezione da un lato vuoto',
-  'engine.emptyGuardHint': 'Se un lato all\'improvviso non mostra più nulla, l\'esecuzione si ferma e prima te lo chiede. Un\'unità non connessa appare allo stesso modo.',
+  'engine.emptyGuardHint': 'Se un lato è all\'improvviso vuoto, per esempio perché un disco rigido o una chiavetta USB al momento non è raggiungibile, l\'esecuzione si ferma e prima te lo chiede. Così dall\'altro lato non viene cancellato tutto.',
   'engine.off': 'disattivato',
   'engine.brakeRests': 'Disattivato finché «{option}» è attivo',
   'engine.transfers': 'File in parallelo',

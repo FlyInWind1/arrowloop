@@ -1095,7 +1095,7 @@ const ro: Translations = {
   'engine.brakeFloor': 'Sub atâtea fișiere, fără frână',
   'engine.brakeFloorHint': 'Frâna socotește în proporție, iar o proporție nu spune nimic când aproape nu e nimic: două fișiere din trei înseamnă 67 la sută și e absolut normal. Sub acest număr nu se amestecă. Zece implicit.',
   'engine.emptyGuard': 'Protecție împotriva unei părți goale',
-  'engine.emptyGuardHint': 'Dacă o parte nu mai arată deodată nimic, rularea se oprește și te întreabă mai întâi. O unitate care nu este conectată arată la fel.',
+  'engine.emptyGuardHint': 'Dacă o parte este deodată goală, de exemplu pentru că un hard disk sau un stick USB nu este accesibil în acest moment, rularea se oprește și te întreabă mai întâi. Astfel nu se șterge totul de pe cealaltă parte.',
   'engine.off': 'oprită',
   'engine.brakeRests': 'Oprită cât timp „{option}” este activat',
   'engine.transfers': 'Fișiere simultane',

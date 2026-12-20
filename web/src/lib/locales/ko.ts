@@ -1095,7 +1095,7 @@ const ko: Translations = {
   'engine.brakeFloor': '이보다 적은 파일 수에서는 제동 없음',
   'engine.brakeFloorHint': '제동은 비율로 판단하는데, 대상이 거의 없을 때의 비율은 의미가 없습니다. 셋 중 둘이면 67퍼센트이고 지극히 정상입니다. 이 개수 아래에서는 끼어들지 않습니다. 기본값은 십입니다.',
   'engine.emptyGuard': '빈 쪽 보호',
-  'engine.emptyGuardHint': '한쪽에 갑자기 아무것도 나타나지 않으면 실행이 멈추고 먼저 물어봅니다. 연결되지 않은 드라이브도 똑같이 보입니다.',
+  'engine.emptyGuardHint': '하드 디스크나 USB 메모리에 지금 접근할 수 없는 경우처럼 한쪽이 갑자기 비어 있으면 실행이 멈추고 먼저 물어봅니다. 그래서 다른 쪽의 파일이 모두 삭제되지 않습니다.',
   'engine.off': '꺼짐',
   'engine.brakeRests': '“{option}”이 켜져 있는 동안 꺼집니다',
   'engine.transfers': '동시 파일 수',

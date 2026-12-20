@@ -1095,7 +1095,7 @@ const hu: Translations = {
   'engine.brakeFloor': 'Ennyi fájl alatt nincs fék',
   'engine.brakeFloorHint': 'A fék arányban számol, és egy arány semmit sem mond, ha alig van valami: háromból két fájl 67 százalék, és teljesen normális. Ez a szám alatt nem szól bele. Alapból tíz.',
   'engine.emptyGuard': 'Védelem az üres oldal ellen',
-  'engine.emptyGuardHint': 'Ha az egyik oldal hirtelen semmit sem mutat, a futás megáll, és előbb megkérdez téged. Egy nem csatlakoztatott meghajtó ugyanígy néz ki.',
+  'engine.emptyGuardHint': 'Ha az egyik oldal hirtelen üres, például mert egy merevlemez vagy USB-kulcs éppen nem érhető el, a futás megáll, és előbb megkérdez téged. Így a másik oldalon nem törlődik minden.',
   'engine.off': 'kikapcsolva',
   'engine.brakeRests': 'Kikapcsolva, amíg a(z) „{option}” be van kapcsolva',
   'engine.transfers': 'Egyszerre fájl',

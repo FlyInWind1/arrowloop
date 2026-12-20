@@ -1095,7 +1095,7 @@ const ja: Translations = {
   'engine.brakeFloor': 'これ未満のファイル数ではブレーキなし',
   'engine.brakeFloorHint': 'ブレーキは割合で判断しますが、対象がほとんどないときの割合は意味を持ちません。3件中2件は67パーセントで、まったく普通のことです。この件数を下回るときは口を出しません。既定は十です。',
   'engine.emptyGuard': '空の側に対する保護',
-  'engine.emptyGuardHint': '片側に急に何も表示されなくなると、実行は止まり、先に確認を求めます。接続されていないドライブも同じように見えます。',
+  'engine.emptyGuardHint': 'ハードディスクやUSBメモリに今アクセスできないなどの理由で片側が急に空になると、実行は止まり、先に確認を求めます。これで、もう片側のファイルがすべて削除されるのを防ぎます。',
   'engine.off': 'オフ',
   'engine.brakeRests': '「{option}」がオンの間はオフです',
   'engine.transfers': '同時に扱うファイル数',

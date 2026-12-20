@@ -1095,7 +1095,7 @@ const ca: Translations = {
   'engine.brakeFloor': 'Per sota d\'aquest nombre de fitxers, sense fre',
   'engine.brakeFloorHint': 'El fre raona en proporció, i una proporció no diu res quan gairebé no hi ha res: dos fitxers de tres són el 67 per cent i és del tot normal. Per sota d\'aquest nombre no s\'hi fica. Deu per defecte.',
   'engine.emptyGuard': 'Protecció contra un costat buit',
-  'engine.emptyGuardHint': 'Si de cop un costat no mostra res, l\'execució s\'atura i primer et pregunta. Una unitat que no està connectada es veu igual.',
+  'engine.emptyGuardHint': 'Si de cop un costat és buit, per exemple perquè ara mateix no es pot accedir a un disc dur o a una memòria USB, l\'execució s\'atura i primer et pregunta. Així no s\'esborra tot a l\'altre costat.',
   'engine.off': 'desactivat',
   'engine.brakeRests': 'Desactivat mentre «{option}» està activat',
   'engine.transfers': 'Fitxers alhora',
