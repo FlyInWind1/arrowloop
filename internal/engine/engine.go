@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"path"
 	"slices"
 	"strings"
 	"sync"
@@ -186,9 +187,36 @@ func Prepare(ctx context.Context, ends apply.Ends, db *state.DB, opt Options) (*
 
 	withDirs := opt.EmptyDirs && canHoldEmptyDirs(ends, opt)
 	scanOpt := scan.Options{FoldCase: compare.FoldCase, Exclude: opt.Exclude, Dirs: withDirs}
+
+	// rclone's Directory.ID() is an optional slot with no semantic promise;
+	// the patched webdav backend fills it with a cascading collection etag.
+	// Incremental scanning is decided per side: only a Nextcloud side reuses
+	// last run's rows for directories whose etag held; every other backend is
+	// listed in full. That is what makes a phone's local storage against
+	// Nextcloud work — only Nextcloud skips, the local side always walks. The
+	// first guard (empty etag never skips) lives in scan; the second (only
+	// Nextcloud skips) is the per-side check below.
+	leftInc := isNextcloud(ends.Left)
+	rightInc := isNextcloud(ends.Right)
+	var prevFolders map[string]state.FolderID
+	if leftInc || rightInc {
+		prevFolders, err = db.AllFolderIDs(ctx)
+		if err != nil {
+			return nil, compare, err
+		}
+	}
+	if leftInc {
+		scanOpt.Incremental = incrementalFor(plan.Left, prevFolders, visible, opt.Exclude)
+	}
+
 	left, leftOdd, err := readSide(ctx, plan.Left, ends.Left, scanOpt, len(visible))
 	if err != nil {
 		return nil, compare, err
+	}
+	// The left scan has consumed its context; give the right its own.
+	scanOpt.Incremental = scan.Incremental{}
+	if rightInc {
+		scanOpt.Incremental = incrementalFor(plan.Right, prevFolders, visible, opt.Exclude)
 	}
 	if err := away(plan.Left, ends.Left, left, len(visible)); err != nil {
 		return nil, compare, err
@@ -252,7 +280,91 @@ func Prepare(ctx context.Context, ends apply.Ends, db *state.DB, opt Options) (*
 	p.Skipped = slices.Concat(unread, p.Skipped, leftOdd, rightOdd)
 	p.PassedOver = sealed
 
+	if leftInc || rightInc {
+		p.FolderIDs = mergeFolderIDs(left.FolderIDs, right.FolderIDs, compare.FoldCase)
+	}
+
 	return p, compare, nil
+}
+
+// isNextcloud reports whether a side is a WebDAV remote configured for
+// Nextcloud. Only its collection etags cascade to ancestors, so it is the only
+// backend whose unchanged-directory etag can safely skip a subtree. Other
+// WebDAV vendors share the backend type but are listed in full.
+func isNextcloud(f fs.Fs) bool {
+	nc, ok := f.(interface{ IsNextcloud() bool })
+	return ok && nc.IsNextcloud()
+}
+
+// incrementalFor builds the scan context for one side. PrevEtags are keyed by
+// the backend's relative path, which is what scan compares against Directory
+// entries; the database stores left and right etags in one row keyed by the
+// matching key, so the right etag comes from the same row. Seeds are the last
+// run's file rows, replayed with this side's own spelling and checksum.
+func incrementalFor(side plan.Side, prev map[string]state.FolderID, visible map[string]state.Entry, exclude *filter.Set) scan.Incremental {
+	inc := scan.Incremental{Enabled: true, PrevEtags: map[string]scan.PrevFolder{}, Seeds: map[string]scan.StateRow{}}
+	for folderKey, row := range prev {
+		etag, sig := row.RightID, row.RulesSig
+		if side == plan.Left {
+			etag = row.LeftID
+		}
+		inc.PrevEtags[folderKey] = scan.PrevFolder{Etag: etag, RulesSig: sig}
+	}
+	for k, entry := range visible {
+		if side == plan.Left {
+			inc.Seeds[k] = scan.StateRow{
+				Key: k, Path: path.Clean(entry.LeftPath), Size: entry.LeftSize,
+				Mod: entry.LeftMod, Hash: entry.LeftHash,
+			}
+		} else {
+			inc.Seeds[k] = scan.StateRow{
+				Key: k, Path: path.Clean(entry.RightPath), Size: entry.RightSize,
+				Mod: entry.RightMod, Hash: entry.RightHash,
+			}
+		}
+	}
+	inc.RulesSig = func(dir string) string { return exclude.RulesSig(dir) }
+	return inc
+}
+
+// mergeFolderIDs combines the two sides' directory observations into one row
+// per directory, keyed by the matching key so the two spellings line up. A
+// directory seen on only one side still gets a row, with the other etag empty
+// so that side is listed in full next run. An empty signature or etag is kept
+// as-is: scan treats an empty etag as "never skip".
+func mergeFolderIDs(left, right map[string]scan.PrevFolder, fold bool) []state.FolderID {
+	keys := map[string]bool{}
+	for rel := range left {
+		keys[pathid.Key(rel, fold)] = true
+	}
+	for rel := range right {
+		keys[pathid.Key(rel, fold)] = true
+	}
+	out := make([]state.FolderID, 0, len(keys))
+	for k := range keys {
+		row := state.FolderID{Path: k}
+		for rel, f := range left {
+			if pathid.Key(rel, fold) == k {
+				row.LeftID, row.RulesSig = f.Etag, f.RulesSig
+				break
+			}
+		}
+		for rel, f := range right {
+			if pathid.Key(rel, fold) == k {
+				row.RightID = f.Etag
+				// The rule signature is the same for both sides; take it from
+				// whichever side ran incrementally. In a local-against-webdav
+				// job only the webdav side has a row here, so the left loop
+				// above leaves it empty and this one must fill it.
+				if row.RulesSig == "" {
+					row.RulesSig = f.RulesSig
+				}
+				break
+			}
+		}
+		out = append(out, row)
+	}
+	return out
 }
 
 // passOverSealed takes the folders one side will not open, sealed by the
@@ -510,12 +622,34 @@ func holdsDirs(f fs.Fs) bool {
 
 // Execute carries out a plan that Prepare produced.
 func Execute(ctx context.Context, ends apply.Ends, db *state.DB, p *plan.Plan, compare plan.Options) (apply.Result, error) {
-	return apply.Run(ctx, ends, db, p, compare)
+	res, err := apply.Run(ctx, ends, db, p, compare)
+	if err == nil {
+		commitFolderIDs(ctx, db, p)
+	}
+	return res, err
 }
 
 // ExecuteWatched is Execute with somebody watching the work go by.
 func ExecuteWatched(ctx context.Context, ends apply.Ends, db *state.DB, p *plan.Plan, compare plan.Options, watcher apply.Progress) (apply.Result, error) {
-	return apply.RunWatched(ctx, ends, db, p, compare, watcher)
+	res, err := apply.RunWatched(ctx, ends, db, p, compare, watcher)
+	if err == nil {
+		commitFolderIDs(ctx, db, p)
+	}
+	return res, err
+}
+
+// commitFolderIDs persists the etag table a run gathered, only after the run
+// succeeded. A failed run leaves last run's table intact, so the next run
+// either reuses valid rows or, if none match, lists everything. Losing the
+// write is a lost optimisation, never lost data, so it is logged and the run
+// still counts as done.
+func commitFolderIDs(ctx context.Context, db *state.DB, p *plan.Plan) {
+	if p == nil || p.FolderIDs == nil {
+		return
+	}
+	if err := db.ReplaceFolderIDs(ctx, p.FolderIDs); err != nil {
+		fs.Errorf(nil, "could not save incremental directory etags: %v", err)
+	}
 }
 
 // Once prepares and executes in a single call.

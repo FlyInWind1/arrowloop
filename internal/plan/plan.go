@@ -325,8 +325,15 @@ type Plan struct {
 	// held lists the pairs neither side changed since they were recorded,
 	// which Move mode still takes off the source.
 	held []Action
+
 	// holding says the plan lets its deletions wait.
 	holding bool
+
+	// FolderIDs is the directory etag table gathered while preparing, one row
+	// per directory both sides can hold. It is nil when incremental scanning
+	// is off. The engine persists it after a successful apply; a failed run
+	// never reaches the write, so the next run falls back to a full listing.
+	FolderIDs []state.FolderID
 }
 
 // Options is the per-job settings shared by the comparison and the apply stage.

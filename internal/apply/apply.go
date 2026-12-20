@@ -1543,8 +1543,17 @@ func (r recorder) freshen(ctx context.Context, acts []plan.Action) [2]*freshSide
 			continue
 		}
 		left, right := act.Names()
-		dirs[plan.Left][path.Dir(left)] = true
-		dirs[plan.Right][path.Dir(right)] = true
+		// A seeded side's directory etag already proved the subtree unchanged
+		// at scan time. Re-listing that side here would spend exactly the
+		// requests the incremental scan was meant to save; the other side, if
+		// it was listed in full, still needs its fresh check. Decided per side
+		// so a local-against-Nextcloud job skips only the Nextcloud listing.
+		if !act.LeftNow.Seeded {
+			dirs[plan.Left][path.Dir(left)] = true
+		}
+		if !act.RightNow.Seeded {
+			dirs[plan.Right][path.Dir(right)] = true
+		}
 	}
 	out := [2]*freshSide{
 		{facts: map[string]map[string]plan.Facts{}, broke: map[string]error{}},
@@ -1572,13 +1581,22 @@ func (r recorder) freshen(ctx context.Context, acts []plan.Action) [2]*freshSide
 	return out
 }
 
-// freshBroken reports whether either folder of a pair could not be listed or
-// was never listed, so the pair falls back to the per-file re-read.
-func freshBroken(fresh [2]*freshSide, leftPath, rightPath string) bool {
+// freshBroken reports whether a side that must be re-read could not be listed
+// or was never listed, so the pair falls back to the per-file re-read. A side
+// whose scan row was seeded is exempt: its etag already vouched for the
+// subtree, so freshen did not list it and there is nothing to be broken there.
+func freshBroken(fresh [2]*freshSide, leftPath, rightPath string, leftSeeded, rightSeeded bool) bool {
 	for _, part := range []struct {
-		side *freshSide
-		dir  string
-	}{{fresh[plan.Left], path.Dir(leftPath)}, {fresh[plan.Right], path.Dir(rightPath)}} {
+		side   *freshSide
+		dir    string
+		seeded bool
+	}{
+		{fresh[plan.Left], path.Dir(leftPath), leftSeeded},
+		{fresh[plan.Right], path.Dir(rightPath), rightSeeded},
+	} {
+		if part.seeded {
+			continue
+		}
 		if err, failed := part.side.broke[part.dir]; failed && err != nil {
 			return true
 		}
@@ -1599,11 +1617,34 @@ func freshBroken(fresh [2]*freshSide, leftPath, rightPath string) bool {
 // that insists on checksums go back to the per-file re-read.
 func (r recorder) settleScanned(ctx context.Context, act plan.Action, fresh [2]*freshSide) error {
 	leftPath, rightPath := act.Names()
-	if !r.freshEligible(act) || freshBroken(fresh, leftPath, rightPath) {
+	// A pair the scan did not see on both sides has a nil Now and goes straight
+	// to the re-read below; only read Seeded once both rows exist.
+	if !r.freshEligible(act) {
 		return r.settleSeen(ctx, act.Path, leftPath, rightPath, [2]*scan.Entry{act.LeftNow, act.RightNow})
 	}
+	leftSeeded, rightSeeded := act.LeftNow.Seeded, act.RightNow.Seeded
+	if leftSeeded && rightSeeded {
+		// Both rows came from the last run under unchanged directory etags, so
+		// the state row already holds exactly these facts and AgreedAt must not
+		// move: refreshing it would make a file that has not changed look newly
+		// agreed. freshen skipped both sides, so there is no fresh data to use.
+		// The caller has already counted this pair as passed.
+		return nil
+	}
+	if freshBroken(fresh, leftPath, rightPath, leftSeeded, rightSeeded) {
+		return r.settleSeen(ctx, act.Path, leftPath, rightPath, [2]*scan.Entry{act.LeftNow, act.RightNow})
+	}
+	// A seeded side's facts come from the scan row its etag vouched for; the
+	// other side's come from the fresh listing. Either way facts are size and
+	// modification time alone — hashes would read the file again.
 	lf, leftThere := fresh[plan.Left].facts[path.Dir(leftPath)][leftPath]
+	if leftSeeded {
+		lf, leftThere = plan.Facts{Size: act.LeftNow.Size, Mod: act.LeftNow.Mod}, true
+	}
 	rf, rightThere := fresh[plan.Right].facts[path.Dir(rightPath)][rightPath]
+	if rightSeeded {
+		rf, rightThere = plan.Facts{Size: act.RightNow.Size, Mod: act.RightNow.Mod}, true
+	}
 	if !leftThere || !rightThere {
 		return r.db.Forget(ctx, act.Path)
 	}
