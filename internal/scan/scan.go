@@ -628,9 +628,9 @@ func exists(ctx context.Context, f fs.Fs) bool {
 	return !errors.Is(err, fs.ErrorDirNotFound)
 }
 
-// Hash returns the file's MD5, or an empty string when the backend cannot
-// produce one. Callers must then fall back to size and modification time
-// rather than treat two empty hashes as equal.
+// Hash returns the file's checksum in the type agreed for the run, or an empty
+// string when the backend cannot produce one. Callers must then fall back to
+// size and modification time rather than treat two empty hashes as equal.
 func (e *Entry) Hash(ctx context.Context) string {
 	if e.hashed {
 		return e.hashsum
@@ -644,12 +644,13 @@ func (e *Entry) Hash(ctx context.Context) string {
 	if e.obj == nil {
 		return ""
 	}
-	if announce, ok := ctx.Value(summingKey{}).(func(string)); ok && e.obj.Fs().Features().SlowHash && e.Summable() {
+	t := HashFrom(ctx)
+	if announce, ok := ctx.Value(summingKey{}).(func(string)); ok && e.obj.Fs().Features().SlowHash && e.Summable(ctx) {
 		announce(e.Path)
 	}
 	// An SFTP host reads the whole file in a command that does not stop with
 	// the run, so a stop leaves it behind.
-	sum, err := detach.Until(ctx, func() (string, error) { return e.obj.Hash(ctx, hash.MD5) })
+	sum, err := detach.Until(ctx, func() (string, error) { return e.obj.Hash(ctx, t) })
 	if err != nil {
 		if !errors.Is(err, hash.ErrUnsupported) {
 			fs.Debugf(e.obj, "hash failed, falling back to size and time: %v", err)
@@ -660,11 +661,11 @@ func (e *Entry) Hash(ctx context.Context) string {
 	return sum
 }
 
-// Summable reports whether this side can give the file's MD5 at all, so a
-// comparison does not read one side to its end for a checksum the other side
+// Summable reports whether this side can give the checksum agreed for the run,
+// so a comparison does not read one side to its end for a hash the other side
 // can never match.
-func (e *Entry) Summable() bool {
-	return e.obj != nil && e.obj.Fs().Hashes().Contains(hash.MD5)
+func (e *Entry) Summable(ctx context.Context) bool {
+	return e.obj != nil && e.obj.Fs().Hashes().Contains(HashFrom(ctx))
 }
 
 // Local reports whether the file is on a disk of this machine, where reading

@@ -884,7 +884,7 @@ func sameLive(ctx context.Context, l, r *scan.Entry, opt Options, careful bool) 
 // give. Two sides on different machines each read their own file, so they read
 // at the same time; two on this machine may share a disk and take turns.
 func checksums(ctx context.Context, l, r *scan.Entry) (string, string) {
-	if !l.Summable() || !r.Summable() {
+	if !l.Summable(ctx) || !r.Summable(ctx) {
 		return "", ""
 	}
 	if l.Local() && r.Local() {

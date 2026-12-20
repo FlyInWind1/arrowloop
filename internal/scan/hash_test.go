@@ -2,11 +2,14 @@ package scan
 
 import (
 	"context"
+	"crypto/sha1"
+	"encoding/hex"
 	"os"
 	"path/filepath"
 	"testing"
 
 	"github.com/rclone/rclone/fs"
+	"github.com/rclone/rclone/fs/hash"
 
 	_ "github.com/rclone/rclone/backend/local"
 )
@@ -78,10 +81,42 @@ func TestReadingAChecksumIsAnnouncedOnce(t *testing.T) {
 }
 
 func TestALocalFileCanBeSummed(t *testing.T) {
-	if !localEntry(t).Summable() {
+	ctx := context.Background()
+	if !localEntry(t).Summable(ctx) {
 		t.Error("a local file does not offer its checksum")
 	}
-	if (&Entry{Path: "loose"}).Summable() {
+	if (&Entry{Path: "loose"}).Summable(ctx) {
 		t.Error("an entry with no backend offers a checksum")
+	}
+}
+
+// When the sides agree on SHA1, a file is read with SHA1 rather than the old
+// fixed MD5. This is the Nextcloud case: it offers SHA1 but not MD5.
+func TestHashUsesTheAgreedType(t *testing.T) {
+	e := localEntry(t)
+	ctx := WithHash(context.Background(), hash.SHA1)
+
+	got := e.Hash(ctx)
+	if got == "" {
+		t.Fatal("a local file gave no SHA1")
+	}
+	// MD5 of "AAAA" is 098890...; a SHA1 answer must differ from it.
+	if got == "098890dde069e9abad63f19a0d9e1f32" {
+		t.Errorf("asked for SHA1 but got the MD5 %q", got)
+	}
+	sum := sha1.Sum([]byte("AAAA"))
+	if want := hex.EncodeToString(sum[:]); got != want {
+		t.Errorf("SHA1 of the file was %q, want %q", got, want)
+	}
+}
+
+// The default stays MD5 where no type was agreed, so callers that do not go
+// through Prepare keep the old behaviour.
+func TestHashDefaultsToMD5(t *testing.T) {
+	if got := HashFrom(context.Background()); got != hash.MD5 {
+		t.Errorf("default hash type was %v, want MD5", got)
+	}
+	if got := HashFrom(WithHash(context.Background(), hash.SHA1)); got != hash.SHA1 {
+		t.Errorf("agreed hash type was %v, want SHA1", got)
 	}
 }

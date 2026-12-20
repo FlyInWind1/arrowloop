@@ -14,6 +14,7 @@ import (
 
 	"github.com/rclone/rclone/fs"
 	"github.com/rclone/rclone/fs/accounting"
+	"github.com/rclone/rclone/fs/hash"
 	"github.com/rclone/rclone/fs/rc"
 
 	"github.com/junkerderprovinz/arrowloop/internal/apply"
@@ -155,10 +156,25 @@ func Configure(ctx context.Context, opt Options) context.Context {
 	return ctx
 }
 
+// agreeHash returns a checksum type both ends can produce, so a hash stored
+// on one run can be compared with one read on the next. It falls back to MD5
+// when the ends share none, which keeps the old size-and-time behaviour.
+func agreeHash(ctx context.Context, ends apply.Ends) context.Context {
+	var t hash.Type
+	if ends.Left != nil && ends.Right != nil {
+		t = ends.Left.Hashes().Overlap(ends.Right.Hashes()).GetOne()
+	}
+	if t == hash.None {
+		t = hash.MD5
+	}
+	return scan.WithHash(ctx, t)
+}
+
 // Prepare lists both sides and works out what needs to happen. It changes
 // nothing, so its result is safe to show to a user and to measure the safety
 // brakes against.
 func Prepare(ctx context.Context, ends apply.Ends, db *state.DB, opt Options) (*plan.Plan, plan.Options, error) {
+	ctx = agreeHash(ctx, ends)
 	compare := opt.Compare
 	compare.FoldCase = foldCase(ends, opt)
 
@@ -622,6 +638,7 @@ func holdsDirs(f fs.Fs) bool {
 
 // Execute carries out a plan that Prepare produced.
 func Execute(ctx context.Context, ends apply.Ends, db *state.DB, p *plan.Plan, compare plan.Options) (apply.Result, error) {
+	ctx = agreeHash(ctx, ends)
 	res, err := apply.Run(ctx, ends, db, p, compare)
 	if err == nil {
 		commitFolderIDs(ctx, db, p)
@@ -631,6 +648,7 @@ func Execute(ctx context.Context, ends apply.Ends, db *state.DB, p *plan.Plan, c
 
 // ExecuteWatched is Execute with somebody watching the work go by.
 func ExecuteWatched(ctx context.Context, ends apply.Ends, db *state.DB, p *plan.Plan, compare plan.Options, watcher apply.Progress) (apply.Result, error) {
+	ctx = agreeHash(ctx, ends)
 	res, err := apply.RunWatched(ctx, ends, db, p, compare, watcher)
 	if err == nil {
 		commitFolderIDs(ctx, db, p)
