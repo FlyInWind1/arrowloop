@@ -50,6 +50,9 @@ func newRunner(t *testing.T) (*Runner, string, string) {
 			Left:  left,
 			Right: right,
 			State: filepath.Join(root, "state.db"),
+			// The files were written a moment ago, and a quiet period would
+			// leave every one of them for later and end the run at once.
+			QuietPeriod: "0s",
 		}},
 		ParallelJobs: 1,
 	}
@@ -88,6 +91,44 @@ func TestAStoppedRunIsStillRecorded(t *testing.T) {
 	}
 	if !runs[0].Stopped {
 		t.Errorf("the stopped run is recorded as %+v", runs[0])
+	}
+}
+
+// A stop that lands while files are on their way cuts those files short, and
+// the run is still a stopped one rather than one that skipped them.
+func TestARunStoppedWhileItCopiesIsRecordedAsStopped(t *testing.T) {
+	r, _, right := newRunner(t)
+
+	done := make(chan error, 1)
+	go func() {
+		_, err := r.Run(context.Background(), "test")
+		done <- err
+	}()
+	deadline := time.Now().Add(30 * time.Second)
+	for {
+		if entries, _ := os.ReadDir(right); len(entries) > 0 {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("nothing ever arrived on the right")
+		}
+		time.Sleep(time.Millisecond)
+	}
+	if !r.Cancel("test") {
+		t.Fatal("the run was not running while it copied")
+	}
+	select {
+	case <-done:
+	case <-time.After(30 * time.Second):
+		t.Fatal("the run did not stop")
+	}
+
+	runs, err := r.hist.Recent(context.Background(), "test", history.ShowAll, 10)
+	if err != nil {
+		t.Fatalf("read the log: %v", err)
+	}
+	if len(runs) != 1 || !runs[0].Stopped || runs[0].Err != "" {
+		t.Errorf("the run stopped while it copied is recorded as %+v", runs)
 	}
 }
 
@@ -218,9 +259,6 @@ func paused(r *Runner) *job.Config {
 // did not want copied, so it stops the run as well as the schedule.
 func TestPausingAJobStopsItsRun(t *testing.T) {
 	r, _, right := newRunner(t)
-	// Files just written are otherwise left for later, and there would be no
-	// copying to stop.
-	r.config().Jobs[0].QuietPeriod = "0s"
 
 	done := make(chan error, 1)
 	go func() {
@@ -257,7 +295,6 @@ func TestPausingAJobStopsItsRun(t *testing.T) {
 // while it runs is not pressing Pause.
 func TestARunStartedByHandOnAPausedJobOutlivesASave(t *testing.T) {
 	r, _, _ := newRunner(t)
-	r.config().Jobs[0].QuietPeriod = "0s"
 	r.Reload(paused(r))
 
 	done := make(chan error, 1)
