@@ -3,6 +3,7 @@ package remotes
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net"
 	"net/http"
@@ -56,6 +57,11 @@ func (g *google) serve(w http.ResponseWriter, r *http.Request) {
 	g.refresh = append(g.refresh, r.PostForm.Get("refresh_token"))
 	g.mu.Unlock()
 	w.Header().Set("Content-Type", "application/json")
+	if grant := r.PostForm.Get("grant_type"); grant != "refresh_token" {
+		w.WriteHeader(http.StatusBadRequest)
+		_, _ = fmt.Fprintf(w, `{"error":"unsupported_grant_type","error_description":"Invalid grant_type: %s"}`, grant)
+		return
+	}
 	if g.refuse {
 		w.WriteHeader(http.StatusUnauthorized)
 		_, _ = io.WriteString(w, `{"error":"invalid_client","error_description":"Unauthorized"}`)
@@ -263,5 +269,47 @@ func TestATestRenewsAWorkingTokenAndTheSaveKeepsTheNewOne(t *testing.T) {
 	}
 	if token := savedToken(t); token["access_token"] != "fresh-access" {
 		t.Errorf("the save kept the token %v", token)
+	}
+}
+
+func TestAGoogleTargetSavedWithClientCredentialsRenewsItsToken(t *testing.T) {
+	g := newGoogle(t, false)
+	name, ctx := expiredDrive(t, g, map[string]string{
+		"client_id": "own-id.apps.googleusercontent.com", "client_secret": "own-secret", "client_credentials": "true",
+	})
+
+	if _, err := rclonefs.NewFs(ctx, name+":"); err != nil {
+		t.Fatalf("open the target: %v", err)
+	}
+	if token := savedToken(t); token["access_token"] != "fresh-access" {
+		t.Errorf("rclone.conf kept the token %v", token)
+	}
+}
+
+func TestATestOfAGoogleTargetWithClientCredentialsRenewsItsToken(t *testing.T) {
+	g := newGoogle(t, false)
+	form, ctx := workingDrive(t, g)
+	form["client_credentials"] = "true"
+
+	if _, err := Try(ctx, "", "drive", form); err != nil {
+		t.Fatalf("test: %v", err)
+	}
+}
+
+func TestOnlyProvidersThatTakeClientCredentialsOfferThem(t *testing.T) {
+	want := map[string]bool{"drive": false, "google photos": false, "google cloud storage": false, "onedrive": true}
+	for _, b := range Backends() {
+		offered, listed := want[b.Name]
+		if !listed {
+			continue
+		}
+		delete(want, b.Name)
+		got := slices.ContainsFunc(b.Options, func(o Option) bool { return o.Name == "client_credentials" })
+		if got != offered {
+			t.Errorf("%s offers client credentials: %v, want %v", b.Name, got, offered)
+		}
+	}
+	for name := range want {
+		t.Errorf("this build has no %s backend", name)
 	}
 }

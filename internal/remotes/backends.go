@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	rclonefs "github.com/rclone/rclone/fs"
+	"github.com/rclone/rclone/fs/config"
 )
 
 // Option is one setting a backend accepts, as the backend describes it to
@@ -239,6 +240,9 @@ func Backends() []Backend {
 		}
 		for _, o := range info.Options {
 			if jobOptions[info.Name][o.Name] || setupState[info.Name][o.Name] {
+				continue
+			}
+			if o.Name == config.ConfigClientCredentials && slices.Contains(googleBackends, info.Name) {
 				continue
 			}
 			b.Options = append(b.Options, Option{
