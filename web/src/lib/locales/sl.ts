@@ -1095,7 +1095,7 @@ const sl: Translations = {
   'engine.brakeFloor': 'Pod tem številom datotek brez zavore',
   'engine.brakeFloorHint': 'Zavora računa delež, delež pa ne pove nič, ko skoraj nič ni: dve datoteki od treh sta 67 odstotkov in povsem običajno. Pod tem številom se ne vmešava. Privzeto deset.',
   'engine.emptyGuard': 'Zaščita pred prazno stranjo',
-  'engine.emptyGuardHint': 'Če ena stran nenadoma ne pokaže ničesar, se zagon ustavi in te najprej vpraša. Pogon, ki ni povezan, je videti enako.',
+  'engine.emptyGuardHint': 'Če je ena stran nenadoma prazna, na primer ker trdi disk ali USB-ključ trenutno ni dosegljiv, se zagon ustavi in te najprej vpraša. Tako se na drugi strani ne izbriše vse.',
   'engine.off': 'izklopljena',
   'engine.brakeRests': 'Izklopljena, dokler je vklopljeno „{option}“',
   'engine.transfers': 'Datotek hkrati',

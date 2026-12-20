@@ -1095,7 +1095,7 @@ const lv: Translations = {
   'engine.brakeFloor': 'Zem šī failu skaita bremzes nav',
   'engine.brakeFloorHint': 'Bremze rēķina daļu, un daļa neko nesaka, kad gandrīz nekā nav: divi faili no trim ir 67 procenti un tas ir pilnīgi normāli. Zem šī skaita tā neiejaucas. Pēc noklusējuma desmit.',
   'engine.emptyGuard': 'Aizsardzība pret tukšu pusi',
-  'engine.emptyGuardHint': 'Ja viena puse pēkšņi vairs neko neuzrāda, palaišana apstājas un vispirms pajautā tev. Disks, kas nav pievienots, izskatās tieši tāpat.',
+  'engine.emptyGuardHint': 'Ja viena puse pēkšņi ir tukša, piemēram, tāpēc, ka cietais disks vai USB zibatmiņa pašlaik nav sasniedzama, palaišana apstājas un vispirms pajautā tev. Tā otrā pusē netiek izdzēsts viss.',
   'engine.off': 'izslēgta',
   'engine.brakeRests': 'Izslēgta, kamēr ir ieslēgts „{option}“',
   'engine.transfers': 'Faili vienlaikus',

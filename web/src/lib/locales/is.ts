@@ -1095,7 +1095,7 @@ const is: Translations = {
   'engine.brakeFloor': 'Undir þessum fjölda skráa, enginn hemill',
   'engine.brakeFloorHint': 'Hemillinn reiknar hlutfall, og hlutfall segir ekkert þegar nánast ekkert er til staðar: tvær skrár af þremur eru 67 prósent og fullkomlega eðlilegt. Undir þessum fjölda skiptir hann sér ekki af. Sjálfgefið tíu.',
   'engine.emptyGuard': 'Vörn gegn tómri hlið',
-  'engine.emptyGuardHint': 'Ef önnur hliðin sýnir skyndilega ekkert stöðvast keyrslan og spyr þig fyrst. Drif sem er ekki tengt lítur eins út.',
+  'engine.emptyGuardHint': 'Ef önnur hliðin er skyndilega tóm, til dæmis af því að ekki næst í harðan disk eða USB-lykil þá stundina, stöðvast keyrslan og spyr þig fyrst. Þannig eyðist ekki allt á hinni hliðinni.',
   'engine.off': 'slökkt',
   'engine.brakeRests': 'Slökkt á meðan „{option}“ er virkt',
   'engine.transfers': 'Skrár í einu',

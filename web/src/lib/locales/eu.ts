@@ -1095,7 +1095,7 @@ const eu: Translations = {
   'engine.brakeFloor': 'Fitxategi kopuru honetatik behera, balaztarik ez',
   'engine.brakeFloorHint': 'Balaztak proportzioan egiten ditu kontuak, eta proportzio batek ez du ezer esaten ia ezer ez dagoenean: hiruretatik bi fitxategi ehuneko 67 dira eta guztiz normala da. Kopuru horretatik behera ez da sartzen. Hamar lehenetsita.',
   'engine.emptyGuard': 'Alde huts baten aurkako babesa',
-  'engine.emptyGuardHint': 'Alde batek bat-batean ezer erakusten ez badu, exekuzioa gelditu egiten da eta lehenik zuri galdetzen dizu. Konektatu gabeko unitate batek itxura bera du.',
+  'engine.emptyGuardHint': 'Alde bat bat-batean hutsik badago, adibidez disko gogor bat edo USB memoria bat une honetan atzigarri ez dagoelako, exekuzioa gelditu egiten da eta lehenik zuri galdetzen dizu. Horrela ez da dena ezabatzen beste aldean.',
   'engine.off': 'itzalita',
   'engine.brakeRests': 'Itzalita, «{option}» aktibatuta dagoen bitartean',
   'engine.transfers': 'Fitxategi aldi berean',

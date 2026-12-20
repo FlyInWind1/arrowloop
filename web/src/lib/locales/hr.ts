@@ -1095,7 +1095,7 @@ const hr: Translations = {
   'engine.brakeFloor': 'Ispod ovog broja datoteka bez kočnice',
   'engine.brakeFloorHint': 'Kočnica računa udio, a udio ne govori ništa kad gotovo ničega nema: dvije datoteke od tri su 67 posto i posve normalno. Ispod ovog broja ne miješa se. Zadano deset.',
   'engine.emptyGuard': 'Zaštita od prazne strane',
-  'engine.emptyGuardHint': 'Ako jedna strana odjednom ne pokazuje ništa, izvođenje staje i prvo te pita. Pogon koji nije povezan izgleda isto.',
+  'engine.emptyGuardHint': 'Ako je jedna strana odjednom prazna, na primjer zato što tvrdi disk ili USB stick trenutačno nije dostupan, izvođenje staje i prvo te pita. Tako se na drugoj strani ne izbriše sve.',
   'engine.off': 'isključena',
   'engine.brakeRests': 'Isključena dok je uključeno „{option}“',
   'engine.transfers': 'Datoteka odjednom',

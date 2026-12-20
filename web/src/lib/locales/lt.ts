@@ -1095,7 +1095,7 @@ const lt: Translations = {
   'engine.brakeFloor': 'Mažiau nei tiek failų, be stabdžio',
   'engine.brakeFloorHint': 'Stabdis skaičiuoja dalį, o dalis nieko nereiškia, kai beveik nieko nėra: du failai iš trijų yra 67 procentai ir tai visiškai įprasta. Žemiau šio skaičiaus jis nesikiša. Numatytoji reikšmė dešimt.',
   'engine.emptyGuard': 'Apsauga nuo tuščios pusės',
-  'engine.emptyGuardHint': 'Jei viena pusė staiga nieko neberodo, paleidimas sustoja ir pirmiausia paklausia tavęs. Neprijungtas diskas atrodo lygiai taip pat.',
+  'engine.emptyGuardHint': 'Jei viena pusė staiga tuščia, pavyzdžiui, todėl, kad standusis diskas ar USB atmintinė šiuo metu nepasiekiama, paleidimas sustoja ir pirmiausia paklausia tavęs. Taip kitoje pusėje neištrinama viskas.',
   'engine.off': 'išjungtas',
   'engine.brakeRests': 'Išjungtas, kol įjungta „{option}“',
   'engine.transfers': 'Failų vienu metu',

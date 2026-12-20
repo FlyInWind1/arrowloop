@@ -1095,7 +1095,7 @@ const ms: Translations = {
   'engine.brakeFloor': 'Di bawah bilangan fail ini, tiada brek',
   'engine.brakeFloorHint': 'Brek mengira mengikut bahagian, dan bahagian tidak bermakna apa-apa apabila hampir tiada apa-apa: dua daripada tiga fail ialah 67 peratus dan itu amat biasa. Di bawah bilangan ini ia tidak masuk campur. Lalainya sepuluh.',
   'engine.emptyGuard': 'Perlindungan daripada bahagian kosong',
-  'engine.emptyGuardHint': 'Jika satu bahagian tiba-tiba tidak menunjukkan apa-apa, larian berhenti dan bertanya kepada anda dahulu. Pemacu yang tidak bersambung kelihatan sama sahaja.',
+  'engine.emptyGuardHint': 'Jika satu bahagian tiba-tiba kosong, contohnya kerana cakera keras atau pemacu USB tidak dapat dicapai sekarang, larian berhenti dan bertanya kepada anda dahulu. Dengan itu, bukan semuanya dipadamkan di bahagian yang lain.',
   'engine.off': 'mati',
   'engine.brakeRests': 'Mati selagi “{option}” dihidupkan',
   'engine.transfers': 'Fail serentak',

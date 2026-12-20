@@ -1095,7 +1095,7 @@ const vi: Translations = {
   'engine.brakeFloor': 'Dưới số tệp này thì không phanh',
   'engine.brakeFloorHint': 'Phanh tính theo tỷ lệ, mà tỷ lệ chẳng nói lên gì khi gần như chẳng có gì: hai trên ba tệp là 67 phần trăm và hoàn toàn bình thường. Dưới số này nó không xen vào. Mặc định là mười.',
   'engine.emptyGuard': 'Bảo vệ khi một bên trống',
-  'engine.emptyGuardHint': 'Nếu một bên đột nhiên không hiện gì cả, lần chạy sẽ dừng lại và hỏi bạn trước. Ổ đĩa chưa kết nối trông cũng y như vậy.',
+  'engine.emptyGuardHint': 'Nếu một bên đột nhiên trống, ví dụ vì hiện không truy cập được ổ cứng hoặc USB, lần chạy sẽ dừng lại và hỏi bạn trước. Nhờ vậy mọi thứ ở bên kia không bị xóa hết.',
   'engine.off': 'tắt',
   'engine.brakeRests': 'Tắt khi “{option}” đang bật',
   'engine.transfers': 'Số tệp cùng lúc',

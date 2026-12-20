@@ -1095,7 +1095,7 @@ const da: Translations = {
   'engine.brakeFloor': 'Under så mange filer, ingen bremse',
   'engine.brakeFloorHint': 'Bremsen regner i andel, og en andel siger intet, når der næsten intet er: to filer ud af tre er 67 procent og helt normalt. Under dette antal blander den sig ikke. Ti som standard.',
   'engine.emptyGuard': 'Værn mod en tom side',
-  'engine.emptyGuardHint': 'Hvis den ene side pludselig ikke viser noget, stopper kørslen og spørger dig først. Et drev, der ikke er forbundet, ser ud på samme måde.',
+  'engine.emptyGuardHint': 'Hvis den ene side pludselig er tom, for eksempel fordi en harddisk eller et USB-stik ikke kan nås lige nu, stopper kørslen og spørger dig først. Så bliver alt på den anden side ikke slettet.',
   'engine.off': 'fra',
   'engine.brakeRests': 'Slået fra, så længe »{option}« er slået til',
   'engine.transfers': 'Filer ad gangen',

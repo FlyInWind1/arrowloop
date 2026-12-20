@@ -1095,7 +1095,7 @@ const fi: Translations = {
   'engine.brakeFloor': 'Tätä pienemmällä tiedostomäärällä ei jarrua',
   'engine.brakeFloorHint': 'Jarru laskee osuutta, eikä osuus kerro mitään kun mitään ei juuri ole: kaksi tiedostoa kolmesta on 67 prosenttia ja täysin tavallista. Tätä pienemmällä määrällä se pysyy sivussa. Oletuksena kymmenen.',
   'engine.emptyGuard': 'Suoja tyhjää puolta vastaan',
-  'engine.emptyGuardHint': 'Jos toinen puoli ei yhtäkkiä näytä mitään, ajo pysähtyy ja kysyy ensin sinulta. Asema, joka ei ole yhteydessä, näyttää aivan samalta.',
+  'engine.emptyGuardHint': 'Jos toinen puoli on yhtäkkiä tyhjä, esimerkiksi koska kiintolevy tai USB-tikku ei ole juuri nyt tavoitettavissa, ajo pysähtyy ja kysyy ensin sinulta. Näin toiselta puolelta ei poisteta kaikkea.',
   'engine.off': 'pois',
   'engine.brakeRests': 'Pois päältä niin kauan kuin ”{option}” on päällä',
   'engine.transfers': 'Tiedostoja kerralla',

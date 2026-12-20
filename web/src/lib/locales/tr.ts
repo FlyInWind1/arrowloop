@@ -1095,7 +1095,7 @@ const tr: Translations = {
   'engine.brakeFloor': 'Bu sayıdan az dosyada fren yok',
   'engine.brakeFloorHint': 'Fren oranla çalışır, ve neredeyse hiçbir şey yokken oran bir şey söylemez: üç dosyadan ikisi yüzde 67\'dir ve gayet normaldir. Bu sayının altında karışmaz. Varsayılan on.',
   'engine.emptyGuard': 'Boş tarafa karşı koruma',
-  'engine.emptyGuardHint': 'Bir taraf birdenbire hiçbir şey göstermezse çalıştırma durur ve önce sana sorar. Bağlı olmayan bir sürücü de aynı böyle görünür.',
+  'engine.emptyGuardHint': 'Bir taraf birdenbire boşsa, örneğin bir sabit diske ya da USB belleğe şu anda ulaşılamıyorsa, çalıştırma durur ve önce sana sorar. Böylece diğer taraftaki her şey silinmez.',
   'engine.off': 'kapalı',
   'engine.brakeRests': '“{option}” açık olduğu sürece kapalı',
   'engine.transfers': 'Aynı anda dosya',

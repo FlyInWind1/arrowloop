@@ -1095,7 +1095,7 @@ const zh: Translations = {
   'engine.brakeFloor': '低于此文件数时不刹车',
   'engine.brakeFloorHint': '刹车按比例判断，而在几乎没有东西时比例毫无意义：三个文件里的两个就是 67%，完全正常。低于这个数量它就不插手。默认十。',
   'engine.emptyGuard': '空侧保护',
-  'engine.emptyGuardHint': '如果有一侧突然什么都不显示，运行会停下来先问你。没有连接的驱动器看起来也是这样。',
+  'engine.emptyGuardHint': '如果有一侧突然是空的，比如硬盘或U盘现在无法访问，运行会停下来先问你。这样另一侧的文件就不会被全部删除。',
   'engine.off': '关',
   'engine.brakeRests': '“{option}”打开时，此项关闭',
   'engine.transfers': '同时传输的文件',

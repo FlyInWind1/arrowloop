@@ -1095,7 +1095,7 @@ const id: Translations = {
   'engine.brakeFloor': 'Di bawah jumlah berkas ini, tanpa rem',
   'engine.brakeFloorHint': 'Rem menghitung berdasarkan porsi, dan porsi tidak berarti apa-apa ketika hampir tidak ada apa pun: dua dari tiga berkas adalah 67 persen dan itu wajar sekali. Di bawah jumlah ini ia tidak ikut campur. Bawaannya sepuluh.',
   'engine.emptyGuard': 'Perlindungan dari sisi kosong',
-  'engine.emptyGuardHint': 'Kalau satu sisi tiba-tiba tidak menampilkan apa pun, proses berhenti dan bertanya dulu kepadamu. Drive yang tidak terhubung terlihat sama saja.',
+  'engine.emptyGuardHint': 'Kalau satu sisi tiba-tiba kosong, misalnya karena hard disk atau flashdisk USB sedang tidak bisa dijangkau, proses berhenti dan bertanya dulu kepadamu. Dengan begitu, isi sisi lain tidak terhapus semuanya.',
   'engine.off': 'mati',
   'engine.brakeRests': 'Mati selama “{option}” menyala',
   'engine.transfers': 'Berkas sekaligus',

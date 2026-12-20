@@ -1095,7 +1095,7 @@ const cs: Translations = {
   'engine.brakeFloor': 'Pod tímto počtem souborů žádná brzda',
   'engine.brakeFloorHint': 'Brzda počítá podíl, a podíl nic neříká, když skoro nic není: dva soubory ze tří jsou 67 procent a je to zcela normální. Pod tímto počtem se do toho neplete. Ve výchozím stavu deset.',
   'engine.emptyGuard': 'Ochrana před prázdnou stranou',
-  'engine.emptyGuardHint': 'Když jedna strana najednou nevypíše vůbec nic, běh se zastaví a nejdřív se tě zeptá. Nepřipojený disk vypadá stejně.',
+  'engine.emptyGuardHint': 'Když je jedna strana najednou prázdná, třeba protože pevný disk nebo USB flash disk právě není dostupný, běh se zastaví a nejdřív se tě zeptá. Na druhé straně se tak nesmaže všechno.',
   'engine.off': 'vypnutá',
   'engine.brakeRests': 'Vypnutá, dokud je zapnuto „{option}“',
   'engine.transfers': 'Souborů současně',

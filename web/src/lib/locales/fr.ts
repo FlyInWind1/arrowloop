@@ -1095,7 +1095,7 @@ const fr: Translations = {
   'engine.brakeFloor': 'En dessous de ce nombre de fichiers, pas de frein',
   'engine.brakeFloorHint': 'Le frein raisonne en proportion, et une proportion ne veut rien dire quand il n\'y a presque rien : deux fichiers sur trois font 67 pour cent et c\'est parfaitement normal. En dessous de ce nombre, il ne s\'en mêle pas. Dix par défaut.',
   'engine.emptyGuard': 'Protection contre un côté vide',
-  'engine.emptyGuardHint': 'Si un côté n\'affiche soudain plus rien, l\'exécution s\'arrête et te demande d\'abord. Un disque qui n\'est pas connecté donne la même image.',
+  'engine.emptyGuardHint': 'Si un côté est soudain vide, par exemple parce qu\'un disque dur ou une clé USB n\'est pas accessible en ce moment, l\'exécution s\'arrête et te demande d\'abord. Ainsi, tout n\'est pas supprimé de l\'autre côté.',
   'engine.off': 'désactivé',
   'engine.brakeRests': 'Désactivé tant que « {option} » est activé',
   'engine.transfers': 'Fichiers simultanés',

@@ -1095,7 +1095,7 @@ const nl: Translations = {
   'engine.brakeFloor': 'Onder dit aantal bestanden geen rem',
   'engine.brakeFloorHint': 'De rem rekent met een aandeel, en een aandeel zegt niets als er bijna niets is: twee van de drie bestanden is 67 procent en volkomen normaal. Onder dit aantal blijft hij erbuiten. Standaard tien.',
   'engine.emptyGuard': 'Bescherming tegen een lege kant',
-  'engine.emptyGuardHint': 'Als een kant plotseling niets meer laat zien, stopt de run en vraagt hij het je eerst. Een schijf die niet verbonden is, ziet er precies zo uit.',
+  'engine.emptyGuardHint': 'Als een kant plotseling leeg is, bijvoorbeeld omdat een harde schijf of USB-stick nu niet bereikbaar is, stopt de run en vraagt hij het je eerst. Zo wordt aan de andere kant niet alles verwijderd.',
   'engine.off': 'uit',
   'engine.brakeRests': 'Uit zolang “{option}” aan staat',
   'engine.transfers': 'Bestanden tegelijk',
