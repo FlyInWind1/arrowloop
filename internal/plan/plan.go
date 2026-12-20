@@ -1036,7 +1036,7 @@ func sameContent(ctx context.Context, l, r *scan.Entry) (same, read bool) {
 // checksums reads both files' checksums, or neither where a side has none to
 // give.
 func checksums(ctx context.Context, l, r *scan.Entry) (string, string) {
-	if !l.Summable() || !r.Summable() {
+	if !l.Summable(ctx) || !r.Summable(ctx) {
 		return "", ""
 	}
 	return bothSums(ctx, l, r, (*scan.Entry).Hash)
