@@ -1829,9 +1829,9 @@ func (r recorder) sum(ctx context.Context, f fs.Fs, obj fs.Object, seen *scan.En
 	return scan.ReadSum(ctx, obj)
 }
 
-// hashOf asks an object for its MD5, and returns why it could not have one. It
-// is always MD5 because the scanner compares MD5 against the state row, and any
-// other algorithm stored here would look like a changed file on every run.
+// hashOf asks an object for its checksum in the type agreed for the run, and
+// returns why it could not have one. The scanner compares that same type
+// against the state row; a different algorithm would look changed every run.
 func hashOf(ctx context.Context, obj fs.Object, slowToo bool) (string, error) {
 	if err := ctx.Err(); err != nil {
 		return "", err
@@ -1839,7 +1839,8 @@ func hashOf(ctx context.Context, obj fs.Object, slowToo bool) (string, error) {
 	if !slowToo && obj.Fs().Features().SlowHash {
 		return "", errNotRead
 	}
-	sum, err := detach.Until(ctx, func() (string, error) { return obj.Hash(ctx, hash.MD5) })
+	t := scan.HashFrom(ctx)
+	sum, err := detach.Until(ctx, func() (string, error) { return obj.Hash(ctx, t) })
 	if err != nil {
 		return "", err
 	}
