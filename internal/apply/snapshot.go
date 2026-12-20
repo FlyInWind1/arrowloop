@@ -64,7 +64,11 @@ func copyHeldOpen(ctx context.Context, ends Ends, rec recorder, act plan.Action,
 	switch {
 	case err == nil:
 		rec.ends = frozen
-		return one(ctx, frozen, rec, act, runID, opt, t)
+		// Windows drops a shadow copy it has no room for, and a copy of C: lacks
+		// what another volume mounted in a folder there holds.
+		if err = one(ctx, frozen, rec, act, runID, opt, t); !errors.As(err, new(*vanishedError)) {
+			return err
+		}
 	case errors.Is(err, errNoSnapshot):
 	case errors.Is(err, shadow.ErrNeedsAdmin):
 		why = plan.Because("heldOpenAdmin", "side", act.Src.String())
