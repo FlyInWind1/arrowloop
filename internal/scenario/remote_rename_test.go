@@ -4,10 +4,12 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
 	rclonefs "github.com/rclone/rclone/fs"
+	"github.com/rclone/rclone/fs/object"
 	"github.com/rclone/rclone/fs/operations"
 
 	"github.com/junkerderprovinz/arrowloop/internal/apply"
@@ -132,4 +134,68 @@ func mustObject(ctx context.Context, t *testing.T, f rclonefs.Fs, remote string)
 		t.Fatalf("object %s: %v", remote, err)
 	}
 	return o
+}
+
+// A rename made on the local side must fold into one move on a remote that
+// returns no checksum. The deletion is on the remote (dst=right), so its hash
+// cannot be read there; the copy's local source still has one. This is the
+// phone case: the user moves a video between local folders, Nextcloud keeps
+// no OC-Checksum, and the run must not turn it into an upload plus a delete.
+func TestALocalRenameWithoutRemoteChecksumIsStillAMove(t *testing.T) {
+	ctx := context.Background()
+	root := t.TempDir()
+	local := filepath.Join(root, "local")
+	if err := os.MkdirAll(filepath.Join(local, "DCIM", "Camera"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	leftFs, err := rclonefs.NewFs(ctx, local)
+	if err != nil {
+		t.Fatalf("local side: %v", err)
+	}
+	rightFs, err := rclonefs.NewFs(ctx, ":memory:local-rename-no-hash")
+	if err != nil {
+		t.Fatalf("memory side: %v", err)
+	}
+	ends := apply.Ends{Left: leftFs, Right: faraway{rightFs, &lookups{}}}
+	db, err := state.Open(ctx, filepath.Join(root, "state.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { db.Close() })
+	opt := engine.Options{Compare: plan.Options{ModWindow: 2 * time.Second, Transfers: 4}}
+	m := &mixed{local: local, ends: ends, db: db, opt: opt}
+
+	content := "a video with enough bytes to be distinct"
+	write(t, local, "DCIM/Camera/VID_1.mp4", content)
+	// Put the same file on the remote first, so the first run agrees on it
+	// without a copy. An agreed pair reads no local checksum (SlowHash), so
+	// the record stores no hash — the state production reaches by incremental
+	// scan, where the local row is seeded and never read on a steady run.
+	info := object.NewStaticObjectInfo("DCIM/Camera/VID_1.mp4", time.Now(), int64(len(content)), true, nil, rightFs)
+	if _, err := rightFs.Put(ctx, strings.NewReader(content), info); err != nil {
+		t.Fatalf("seed remote: %v", err)
+	}
+	m.sync(t)
+
+	if err := os.MkdirAll(filepath.Join(local, "Pictures", "history"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Rename(
+		filepath.Join(local, "DCIM", "Camera", "VID_1.mp4"),
+		filepath.Join(local, "Pictures", "history", "VID_1.mp4"),
+	); err != nil {
+		t.Fatalf("local rename: %v", err)
+	}
+
+	_, res, err := engine.Once(context.Background(), m.ends, m.db, m.opt)
+	if err != nil {
+		t.Fatalf("sync: %v", err)
+	}
+	if res.Moved != 1 || res.Copied != 0 || res.Trashed != 0 {
+		t.Fatalf("local rename without remote checksum: %d moved, %d copied, %d trashed, want 1/0/0",
+			res.Moved, res.Copied, res.Trashed)
+	}
+	if _, err := os.Stat(filepath.Join(local, "Pictures", "history", "VID_1.mp4")); err != nil {
+		t.Fatalf("local side lost the renamed file: %v", err)
+	}
 }
