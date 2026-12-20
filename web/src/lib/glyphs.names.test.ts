@@ -63,3 +63,15 @@ describe('the preview glyph', () => {
     expect(JSON.stringify(GLYPHS.IconPreview)).not.toEqual(JSON.stringify(GLYPHS.IconEye))
   })
 })
+
+describe('lit storage marks', () => {
+  const dir = join(ROOT, 'web', 'node_modules', '@glimstone', 'core', 'storage-marks')
+  const lit = readdirSync(dir)
+    .filter((name) => name.endsWith('-hover.svg'))
+    .map((name) => name.replace(/-hover\.svg$/, ''))
+  const own = (slug: string) => Object.keys(BRANDS).find((name) => name.toLowerCase() === `icon${slug}`)
+
+  it.each(lit.filter(own))('lights %s with GlimStone’s own drawing for the lit tile', (slug) => {
+    expect(BRANDS[own(slug)!]!.lit).toBeDefined()
+  })
+})

@@ -498,7 +498,8 @@ export function IconCeph(props: SVGProps<SVGSVGElement>) {
 /** Garage. Source: the Garage project's own icon, via junkerderprovinz/garage (the brand's own mark) */
 export function IconGarage(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="2.9 1.76 24.2 16.47" width="1em" height="1em" aria-hidden {...props}>
+    <>
+    <svg className="glim-mark-rest" viewBox="2.9 1.76 24.2 16.47" width="1em" height="1em" aria-hidden {...props}>
       <defs id="garage-defs2" />
       <g id="garage-layer1" transform="translate(-47.531142,-150.58196)">
         <g id="garage-g2446" transform="matrix(0.26458333,0,0,0.26458333,27.649536,132.01223)">
@@ -518,6 +519,12 @@ export function IconGarage(props: SVGProps<SVGSVGElement>) {
         </g>
       </g>
     </svg>
+    <svg className="glim-mark-hover" viewBox="51.7 98.9 299.6 207.9" width="1em" height="1em" fill="currentColor" aria-hidden {...props}>
+      <path d="M199.9 98.9 194.7 99.6 188.5 101.5 54.6 160.8 52.6 162.5 51.8 164.9 52.0 166.2 61.5 185.6 188.8 129.3 195.5 127.3 201.2 126.8 208.1 127.4 214.8 129.4 341.9 185.6 351.3 166.8 351.3 164.1 350.8 162.9 349.1 161.1 215.2 101.7 207.6 99.5zM86.7 210.0 91.5 210.0 92.3 209.6 86.0 207.5zM311.3 210.0 316.9 210.0 317.3 207.5 311.2 209.4z" />
+      <path d="M351.1 220.4 349.5 217.9 348.1 217.1 214.6 158.0 208.9 156.0 201.3 155.2 193.8 156.0 188.0 157.9 55.9 216.4 53.3 217.9 52.4 219.0 51.7 221.9 52.7 224.8 85.1 288.7 86.2 290.5 88.7 293.2 91.3 294.5 93.6 294.5 95.4 293.3 96.0 292.2 96.3 289.0 89.7 251.4 86.0 236.7 86.4 236.0 146.9 254.9 147.5 247.5 149.2 239.8 151.9 232.5 155.7 225.7 160.4 219.4 165.9 213.9 172.1 209.2 178.6 205.5 186.5 202.5 195.2 200.7 203.7 200.2 212.1 201.1 220.6 203.3 228.4 206.7 235.6 211.3 242.1 217.0 259.4 203.0 267.3 197.5 275.3 192.6 278.2 191.7 279.7 191.9 302.7 201.3 305.3 202.8 306.6 204.5 307.2 206.5 307.2 208.6 306.6 210.6 305.3 212.3 303.7 213.3 253.2 233.7 255.0 238.5 256.4 243.8 257.3 249.2 257.7 254.5 316.7 236.1 317.1 236.8 313.5 250.9 306.8 289.1 306.8 290.9 307.8 293.4 308.6 294.1 310.7 294.7 313.2 294.0 314.5 293.1 317.0 290.4 318.1 288.6 350.4 224.7 351.0 223.3z" />
+      <path d="M247.8 231.5 301.8 209.7 303.0 208.7 303.0 206.4 301.2 205.0 278.6 195.8 278.0 195.9 272.3 199.0 262.2 205.9 241.7 222.5 235.6 216.5 228.7 211.5 220.8 207.6 212.6 205.3 204.2 204.2 195.7 204.6 187.1 206.5 179.2 209.7 174.5 212.3 170.4 215.3 163.2 222.3 157.4 230.5 155.1 235.3 153.3 240.1 151.2 249.9 151.1 260.0 152.9 269.9 154.7 275.0 156.8 279.6 162.4 288.0 169.4 295.1 177.8 300.8 187.1 304.7 196.9 306.7 207.0 306.8 216.9 304.9 226.3 301.1 234.7 295.5 241.8 288.5 247.5 280.1 251.4 270.8 253.4 261.0 253.5 250.9 251.7 241.3z" />
+    </svg>
+    </>
   )
 }
 
@@ -968,13 +975,20 @@ export function IconOracleCloud(props: SVGProps<SVGSVGElement>) {
 /** premiumize.me. Source: homarr-labs/dashboard-icons, svg/premiumize.svg (Apache-2.0) */
 export function IconPremiumize(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 240 240" width="1em" height="1em" aria-hidden {...props}>
+    <>
+    <svg className="glim-mark-rest" viewBox="0 0 240 240" width="1em" height="1em" aria-hidden {...props}>
       <g style={{ display: "inline" }} transform="translate(-5 47.638)">
         <circle cx="124" cy="-.138" r="47.5" style={{ fill: "var(--mark-ink, #a00)", fillOpacity: "1" }} />
         <path d="M125 64.831a65 62.532 0 0 0-65 62.531v65h130v-65a65 62.532 0 0 0-65-62.531" style={{ fill: "var(--mark-cut, #a00)", fillOpacity: "1", stroke: "none" }} />
         <path d="m5 97.362 110 25 130-130c-33.227 57.786-74.464 116.997-120 185z" style={{ fill: "var(--mark-ink, var(--brand-premiumize-0))", fillOpacity: "1", fillRule: "evenodd", stroke: "none", strokeWidth: "1.0347985px", strokeLinecap: "butt", strokeLinejoin: "miter", strokeOpacity: "1" }} />
       </g>
     </svg>
+    <svg className="glim-mark-hover" viewBox="5 -47.638 240 240" width="1em" height="1em" fill="currentColor" aria-hidden {...props}>
+      <path d="M76.5 -.138a47.5 47.5 0 1 0 95 0a47.5 47.5 0 1 0 -95 0z" />
+      <path d="M123.8 64.8 114.5 65.7 105.4 67.8 96.7 71.1 88.5 75.6 81.2 81.2 74.7 87.7 69.3 95.1 64.8 103.8 112.8 114.7 155.4 72.1 148.0 68.9 140.1 66.5 132.0 65.2zM60.0 142.4 60.0 191.8 60.6 192.4 189.4 192.4 190.0 191.8 189.9 123.9 188.2 112.8 184.3 101.7 131.1 180.8 125.4 186.0z" />
+      <path d="m5 97.362 110 25 130-130c-33.227 57.786-74.464 116.997-120 185z" />
+    </svg>
+    </>
   )
 }
 
