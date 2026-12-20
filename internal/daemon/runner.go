@@ -446,7 +446,7 @@ func (r *Runner) runClaimed(ctx context.Context, ref string, auto bool, ans answ
 		// waiting for either keeps no tunnel up.
 		runCtx, done, verr := r.through(ctx, j, ErrVPNDown)
 		if err = verr; err == nil {
-			res, p, err = do(context.WithValue(runCtx, runNotes{}, &notes), j, live)
+			res, p, err = do(plan.WithRenameLog(context.WithValue(runCtx, runNotes{}, &notes), r.log), j, live)
 			done()
 			err = awayFrom(err)
 		}
