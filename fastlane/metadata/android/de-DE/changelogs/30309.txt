@@ -1,0 +1,1 @@
+Unter Android 11 und älter läuft der Abgleich weiter, wenn du Einstellungen oder Instanzen öffnest. Ein Auftrag kann jede Löschung liegen lassen, bis du sie in der Vorschau anhakst, die Sicherheitsbremsen sind freiwillig, und Google-Ziele erneuern ihre Anmeldung wieder.
