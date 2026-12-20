@@ -2499,6 +2499,8 @@ const fi: Translations = {
   'new.change.backupSignIns': 'Asetus jättää tallennetut kirjautumistiedot pois varmuuskopioista ja vienneistä. Ilman varmuuskopioiden salasanaa myös avain ja kohteet jäävät pois.',
   'new.change.speedLimit': 'Työ voi rajoittaa nopeuttaan yksikössä KB/s, ja yli 950 se näytetään yksikössä MB/s.',
   'new.change.runHistory': 'Yleiskatsaus näyttää kaavion viimeisistä kolmestakymmenestä päivästä, jokainen työ näyttää viimeiset kymmenen ajoaan, ja historia on jaettu päivittäin.',
+  'new.change.confirmDeletes': '{option}: Ajo siirtää kaiken muun ja jättää poistot odottamaan, kunnes merkitset ne esikatselussa.',
+  'new.change.optionalBrakes': 'Uudet työt alkavat ilman jarruja. Mikä tahansa prosentti yli 0 kytkee jarrun päälle, ja nykyiset työsi pitävät omansa.',
   'new.change.jobListCompact': 'Puhelimessa suodatin ja lajittelu ovat tehtäväluettelon otsikon vieressä, ja tehtävän käynnistävä painike on sen aikataulun vieressä.',
   'new.change.fortressPairing': 'Kortti {fortress} on taas ruudussa {pairing}, sen ryhmän vieressä, jonka se ottaa mukaansa.',
   'new.change.pairedDevice': 'Pariliitetty laite voi olla kohde: valitse {peer} ja jokin sen jakamista kansioista. Tiedostot kulkevat suoraan laitteiden välillä, kun ne tavoittavat toisensa, ja muuten releen kautta, salattuina niin, ettei rele pysty lukemaan niitä.',

@@ -2499,6 +2499,8 @@ const et: Translations = {
   'new.change.backupSignIns': 'Üks seade jätab salvestatud sisselogimisandmed varukoopiatest ja eksportidest välja. Ilma varukoopiate paroolita jäävad välja ka võti ja sihtkohad.',
   'new.change.speedLimit': 'Töö saab oma kiirust piirata ühikus KB/s, üle 950 näidatakse seda ühikus MB/s.',
   'new.change.runHistory': 'Ülevaade näitab viimase kolmekümne päeva graafikut, iga töö oma viimast kümmet käivitust ja ajalugu on jaotatud päevade kaupa.',
+  'new.change.confirmDeletes': '{option}: Käivitus kannab üle kõik muu ja jätab kustutamised ootele, kuni sa need eelvaates ära märgid.',
+  'new.change.optionalBrakes': 'Uued tööd algavad ilma piduriteta. Iga protsent üle 0 lülitab piduri sisse ja su senised tööd jätavad oma pidurid alles.',
   'new.change.jobListCompact': 'Telefonis on filter ja sortimine tööde loendi pealkirja kõrval ning nupp, mis töö käivitab, on selle ajakava kõrval.',
   'new.change.fortressPairing': 'Kaart {fortress} on jälle paanil {pairing}, kohe selle rühma juures, mille ta kaasa võtab.',
   'new.change.pairedDevice': 'Seotud seade võib olla sihtkoht: vali {peer} ja üks kaustadest, mida see jagab. Failid liiguvad seadmete vahel otse, kui need jõuavad üksteiseni, ja muidu edastaja kaudu, krüpteeritult nii, et edastaja ei saa neid lugeda.',

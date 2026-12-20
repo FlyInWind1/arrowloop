@@ -2499,6 +2499,8 @@ const sl: Translations = {
   'new.change.backupSignIns': 'Ena nastavitev pusti shranjene podatke za prijavo zunaj varnostnih kopij in izvozov. Brez gesla varnostnih kopij ostanejo zunaj tudi ključ in cilji.',
   'new.change.speedLimit': 'Opravilo lahko omeji svojo hitrost v KB/s, nad 950 pa se prikaže v MB/s.',
   'new.change.runHistory': 'Pregled prikaže graf zadnjih tridesetih dni, vsako opravilo svojih zadnjih deset zagonov, zgodovina pa je razvrščena po dnevih.',
+  'new.change.confirmDeletes': '{option}: Zagon prenese vse drugo, brisanja pa pusti, dokler jih ne označiš v predogledu.',
+  'new.change.optionalBrakes': 'Nova opravila se začnejo brez zavor. Vsak odstotek nad 0 vklopi zavoro, opravila, ki jih že imaš, pa obdržijo svoje.',
   'new.change.jobListCompact': 'Na telefonu sta filter in razvrščanje ob naslovu seznama opravil, gumb, ki zažene opravilo, pa je ob njegovem urniku.',
   'new.change.fortressPairing': 'Kartica {fortress} je spet na ploščici {pairing}, ob skupini, ki jo vzame s sabo.',
   'new.change.pairedDevice': 'Seznanjena naprava je lahko cilj: izberi {peer} in eno od map, ki jih deli. Datoteke gredo neposredno med napravama, ko se dosežeta, sicer pa prek releja, šifrirane tako, da jih rele ne more prebrati.',

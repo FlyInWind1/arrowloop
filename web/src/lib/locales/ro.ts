@@ -2499,6 +2499,8 @@ const ro: Translations = {
   'new.change.backupSignIns': 'O setare lasă datele de autentificare salvate în afara copiilor și a exporturilor. Fără parola copiilor, rămân pe dinafară și cheia și destinațiile.',
   'new.change.speedLimit': 'O sarcină își poate limita viteza în KB/s, afișată ca MB/s peste 950.',
   'new.change.runHistory': 'Privirea de ansamblu arată un grafic al ultimelor treizeci de zile, fiecare sarcină își arată ultimele zece rulări, iar istoricul e împărțit pe zile.',
+  'new.change.confirmDeletes': '{option}: O rulare transferă tot restul și lasă ștergerile în așteptare până le bifezi în previzualizare.',
+  'new.change.optionalBrakes': 'Sarcinile noi pornesc fără frâne. Orice procent peste 0 activează o frână, iar sarcinile pe care le ai deja le păstrează pe ale lor.',
   'new.change.jobListCompact': 'Pe telefon, filtrul și sortarea stau lângă titlul listei de sarcini, iar butonul care rulează o sarcină stă lângă programarea ei.',
   'new.change.fortressPairing': 'Cardul {fortress} este din nou pe dala {pairing}, lângă grupul pe care îl ia cu el.',
   'new.change.pairedDevice': 'Un dispozitiv împerecheat poate fi o destinație: alege {peer} și unul dintre dosarele pe care le partajează. Fișierele merg direct între dispozitive când ajung unul la altul, iar altfel prin releu, criptate astfel încât releul să nu le poată citi.',

@@ -2499,6 +2499,8 @@ const tr: Translations = {
   'new.change.backupSignIns': 'Bir ayar, kayıtlı giriş bilgilerini yedeklerin ve dışa aktarmaların dışında tutar. Yedek parolası yoksa anahtar ve hedefler de dışarıda kalır.',
   'new.change.speedLimit': 'Bir iş hızını KB/s cinsinden sınırlayabilir, 950 üzerinde MB/s olarak gösterilir.',
   'new.change.runHistory': 'Genel bakış son otuz günü grafikte gösterir, her iş son on çalışmasını gösterir ve geçmiş günlere göre listelenir.',
+  'new.change.confirmDeletes': '{option}: Çalıştırma diğer her şeyi aktarır, silmeleri ise sen önizlemede işaretleyene kadar bekletir.',
+  'new.change.optionalBrakes': 'Yeni işler frensiz başlar. 0\'ın üzerindeki her yüzde bir freni açar, mevcut işlerin ise kendi frenlerini korur.',
   'new.change.jobListCompact': 'Telefonda filtre ve sıralama iş listesinin başlığının yanında durur, bir işi çalıştıran düğme de zamanlamasının yanındadır.',
   'new.change.fortressPairing': '{fortress} kartı yeniden {pairing} karosunda, birlikte götürdüğü grubun hemen yanında.',
   'new.change.pairedDevice': 'Eşleştirilmiş bir cihaz hedef olabilir: {peer} seçeneğini ve onun paylaştığı klasörlerden birini seç. Dosyalar, cihazlar birbirine ulaşabildiğinde doğrudan aralarında, ulaşamadığında röle üzerinden gider ve rölenin okuyamayacağı şekilde şifrelenir.',

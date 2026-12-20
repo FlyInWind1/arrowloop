@@ -2499,6 +2499,8 @@ const cs: Translations = {
   'new.change.backupSignIns': 'Jedno nastavení nechá uložené přihlašovací údaje mimo zálohy a exporty. Bez hesla záloh zůstanou mimo i klíč a cíle.',
   'new.change.speedLimit': 'Úloha může omezit svou rychlost v KB/s, nad 950 se zobrazí v MB/s.',
   'new.change.runHistory': 'Přehled ukazuje graf posledních třiceti dnů, každá úloha svých posledních deset běhů a historie je rozdělená podle dnů.',
+  'new.change.confirmDeletes': '{option}: Běh přenese všechno ostatní a mazání nechá čekat, dokud je nezaškrtneš v náhledu.',
+  'new.change.optionalBrakes': 'Nové úlohy začínají bez brzd. Každé procento nad 0 brzdu zapne a tvoje dosavadní úlohy si svoje brzdy nechají.',
   'new.change.jobListCompact': 'Na telefonu jsou filtr a řazení vedle názvu seznamu úloh a tlačítko, které úlohu spustí, je vedle jejího plánu.',
   'new.change.fortressPairing': 'Karta {fortress} je zase na dlaždici {pairing}, hned u skupiny, kterou bere s sebou.',
   'new.change.pairedDevice': 'Spárované zařízení může být cílem: vyber {peer} a jednu ze složek, které sdílí. Soubory jdou přímo mezi zařízeními, když se k sobě dostanou, a jinak přes přeposílač, zašifrované tak, že je přeposílač nemůže přečíst.',

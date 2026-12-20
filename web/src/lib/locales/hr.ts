@@ -2499,6 +2499,8 @@ const hr: Translations = {
   'new.change.backupSignIns': 'Jedna postavka drži spremljene podatke za prijavu izvan sigurnosnih kopija i izvoza. Bez lozinke sigurnosnih kopija izvan ostaju i ključ i odredišta.',
   'new.change.speedLimit': 'Zadatak može ograničiti svoju brzinu u KB/s, a iznad 950 prikazuje se u MB/s.',
   'new.change.runHistory': 'Pregled prikazuje grafikon posljednjih trideset dana, svaki zadatak svojih posljednjih deset pokretanja, a povijest je razvrstana po danima.',
+  'new.change.confirmDeletes': '{option}: Izvođenje prenosi sve ostalo, a brisanja ostavlja dok ih ne označiš u pregledu.',
+  'new.change.optionalBrakes': 'Novi zadaci počinju bez kočnica. Svaki postotak iznad 0 uključuje kočnicu, a zadaci koje već imaš zadržavaju svoje.',
   'new.change.jobListCompact': 'Na telefonu su filtar i redoslijed pokraj naslova popisa poslova, a gumb koji pokreće posao nalazi se pokraj njegova rasporeda.',
   'new.change.fortressPairing': 'Kartica {fortress} opet je na pločici {pairing}, uz skupinu koju vodi sa sobom.',
   'new.change.pairedDevice': 'Upareni uređaj može biti odredište: odaberi {peer} i jednu od mapa koje dijeli. Datoteke idu izravno između uređaja kad dođu jedan do drugoga, a inače preko releja, šifrirane tako da ih relej ne može čitati.',

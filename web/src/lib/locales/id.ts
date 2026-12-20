@@ -2499,6 +2499,8 @@ const id: Translations = {
   'new.change.backupSignIns': 'Sebuah pengaturan menjaga data masuk yang tersimpan tetap di luar cadangan dan ekspor. Tanpa kata sandi cadangan, kunci dan tujuan juga tetap di luar.',
   'new.change.speedLimit': 'Sebuah tugas bisa membatasi kecepatannya dalam KB/s, ditampilkan sebagai MB/s di atas 950.',
   'new.change.runHistory': 'Ringkasan menampilkan grafik tiga puluh hari terakhir, setiap tugas menampilkan sepuluh proses terakhirnya, dan riwayat disusun per hari.',
+  'new.change.confirmDeletes': '{option}: Proses memindahkan semua yang lain dan membiarkan penghapusan sampai kamu mencentangnya di pratinjau.',
+  'new.change.optionalBrakes': 'Tugas baru mulai tanpa rem. Persentase berapa pun di atas 0 menyalakan rem, dan tugas yang sudah kamu punya tetap memakai remnya.',
   'new.change.jobListCompact': 'Di ponsel, filter dan urutan ada di samping judul daftar tugas, dan tombol yang menjalankan tugas ada di samping jadwalnya.',
   'new.change.fortressPairing': 'Kartu {fortress} kembali ada di ubin {pairing}, di dekat grup yang dibawanya.',
   'new.change.pairedDevice': 'Perangkat yang dipasangkan bisa menjadi tujuan: pilih {peer} dan salah satu folder yang dibagikannya. File berpindah langsung antarperangkat saat keduanya bisa saling terhubung, dan lewat relay jika tidak, terenkripsi sehingga relay tidak bisa membacanya.',

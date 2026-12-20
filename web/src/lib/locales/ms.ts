@@ -2499,6 +2499,8 @@ const ms: Translations = {
   'new.change.backupSignIns': 'Satu tetapan mengekalkan butiran log masuk yang disimpan di luar sandaran dan eksport. Tanpa kata laluan sandaran, kunci dan destinasi juga kekal di luar.',
   'new.change.speedLimit': 'Tugas boleh mengehadkan kelajuannya dalam KB/s, dipaparkan sebagai MB/s melebihi 950.',
   'new.change.runHistory': 'Gambaran memaparkan carta tiga puluh hari terakhir, setiap tugas menunjukkan sepuluh larian terakhirnya, dan sejarah disenaraikan mengikut hari.',
+  'new.change.confirmDeletes': '{option}: Larian memindahkan semua yang lain dan membiarkan pemadaman sehingga anda menandakannya dalam pratonton.',
+  'new.change.optionalBrakes': 'Tugas baharu bermula tanpa brek. Sebarang peratusan melebihi 0 menghidupkan brek, dan tugas sedia ada anda mengekalkan breknya.',
   'new.change.jobListCompact': 'Pada telefon, penapis dan susunan berada di sebelah tajuk senarai tugas, dan butang yang menjalankan tugas berada di sebelah jadualnya.',
   'new.change.fortressPairing': 'Kad {fortress} kembali pada jubin {pairing}, di sebelah kumpulan yang dibawanya.',
   'new.change.pairedDevice': 'Peranti yang digandingkan boleh menjadi destinasi: pilih {peer} dan salah satu folder yang dikongsinya. Fail bergerak terus antara peranti apabila peranti itu dapat berhubung antara satu sama lain, dan melalui relay jika tidak, disulitkan supaya relay tidak dapat membacanya.',

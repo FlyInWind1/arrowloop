@@ -2499,6 +2499,8 @@ const pl: Translations = {
   'new.change.backupSignIns': 'Jedno ustawienie zostawia zapisane dane logowania poza kopiami i eksportami. Bez hasła kopii poza nimi zostają też klucz i cele.',
   'new.change.speedLimit': 'Zadanie może ograniczyć swoją prędkość w KB/s, a powyżej 950 jest ona pokazywana w MB/s.',
   'new.change.runHistory': 'Przegląd pokazuje wykres ostatnich trzydziestu dni, każde zadanie swoje dziesięć ostatnich przebiegów, a historia jest podzielona na dni.',
+  'new.change.confirmDeletes': '{option}: Przebieg przenosi wszystko inne, a usunięcia zostawia, dopóki nie zaznaczysz ich w podglądzie.',
+  'new.change.optionalBrakes': 'Nowe zadania zaczynają bez hamulców. Każdy procent powyżej 0 włącza hamulec, a zadania, które już masz, zachowują swoje.',
   'new.change.jobListCompact': 'Na telefonie filtr i sortowanie są obok tytułu listy zadań, a przycisk uruchamiający zadanie jest obok jego harmonogramu.',
   'new.change.fortressPairing': 'Karta {fortress} znów jest na kafelku {pairing}, tuż przy grupie, którą zabiera ze sobą.',
   'new.change.pairedDevice': 'Sparowane urządzenie może być celem: wybierz {peer} i jeden z folderów, które udostępnia. Pliki idą bezpośrednio między urządzeniami, gdy mogą się połączyć, a w przeciwnym razie przez przekaźnik, zaszyfrowane tak, że przekaźnik nie może ich odczytać.',

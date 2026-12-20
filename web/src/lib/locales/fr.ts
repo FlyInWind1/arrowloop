@@ -2499,6 +2499,8 @@ const fr: Translations = {
   'new.change.backupSignIns': 'Un réglage laisse les identifiants enregistrés hors des sauvegardes et des exports. Sans mot de passe des sauvegardes, la clé et les cibles restent dehors aussi.',
   'new.change.speedLimit': 'Une tâche peut limiter sa vitesse en KB/s, affichée en MB/s au-dessus de 950.',
   'new.change.runHistory': 'L\'aperçu montre les trente derniers jours en graphique, chaque tâche montre ses dix dernières exécutions, et l\'historique est classé par jour.',
+  'new.change.confirmDeletes': '{option} : Une exécution transfère tout le reste et laisse les suppressions en attente jusqu\'à ce que tu les coches dans l\'aperçu.',
+  'new.change.optionalBrakes': 'Les nouvelles tâches démarrent sans freins. Tout pourcentage supérieur à 0 en active un, et les tâches que tu as déjà gardent les leurs.',
   'new.change.jobListCompact': 'Sur le téléphone, le filtre et le tri sont à côté du titre de la liste des tâches, et le bouton qui lance une tâche est à côté de sa planification.',
   'new.change.fortressPairing': 'La carte {fortress} est de retour sur la tuile {pairing}, à côté du groupe qu’elle emmène.',
   'new.change.pairedDevice': 'Un appareil appairé peut servir de cible : choisissez {peer} et l\'un des dossiers qu\'il partage. Les fichiers passent directement entre les appareils quand ils peuvent se joindre, et sinon par le relais, chiffrés de sorte que le relais ne peut pas les lire.',

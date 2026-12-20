@@ -2499,6 +2499,8 @@ const eu: Translations = {
   'new.change.backupSignIns': 'Ezarpen batek gordetako saio-hasierako datuak babeskopietatik eta esportazioetatik kanpo uzten ditu. Babeskopien pasahitzik gabe, gakoa eta helburuak ere kanpoan geratzen dira.',
   'new.change.speedLimit': 'Lan batek bere abiadura muga dezake KB/s unitatean, eta 950etik gora MB/s unitatean erakusten da.',
   'new.change.runHistory': 'Ikuspegiak azken hogeita hamar egunak erakusten ditu diagrama batean, lan bakoitzak bere azken hamar exekuzioak, eta historia egunka antolatuta dago.',
+  'new.change.confirmDeletes': '{option}: Exekuzioak beste guztia eramaten du eta ezabaketak zain uzten ditu, aurrebistan markatu arte.',
+  'new.change.optionalBrakes': 'Lan berriak balaztarik gabe hasten dira. 0tik gorako edozein ehunekok balazta bat aktibatzen du, eta lehendik dituzun lanek bereak gordetzen dituzte.',
   'new.change.jobListCompact': 'Telefonoan, iragazkia eta ordena lanen zerrendaren izenburuaren ondoan daude, eta lan bat exekutatzen duen botoia bere programazioaren ondoan dago.',
   'new.change.fortressPairing': '{fortress} txartela berriro {pairing} lauzan dago, berarekin daraman taldearen ondoan.',
   'new.change.pairedDevice': 'Parekatutako gailu bat helburu izan daiteke: aukeratu {peer} eta hark partekatzen duen karpetetako bat. Fitxategiak zuzenean doaz gailuen artean elkarrengana iristen direnean, eta bestela bitartekariaren bidez, bitartekariak irakurri ezin ditzan zifratuta.',

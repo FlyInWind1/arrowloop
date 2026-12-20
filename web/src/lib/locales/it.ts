@@ -2499,6 +2499,8 @@ const it: Translations = {
   'new.change.backupSignIns': 'Un\'impostazione lascia le credenziali salvate fuori da backup ed esportazioni. Senza password dei backup restano fuori anche la chiave e le destinazioni.',
   'new.change.speedLimit': 'Un lavoro può limitare la sua velocità in KB/s, mostrata in MB/s sopra 950.',
   'new.change.runHistory': 'La panoramica mostra un grafico degli ultimi trenta giorni, ogni lavoro mostra le sue ultime dieci esecuzioni e la cronologia è divisa per giorno.',
+  'new.change.confirmDeletes': '{option}: Un\'esecuzione trasferisce tutto il resto e lascia in sospeso le cancellazioni finché non le spunti nell\'anteprima.',
+  'new.change.optionalBrakes': 'I nuovi lavori partono senza freni. Qualsiasi percentuale sopra 0 ne attiva uno, e i lavori che hai già tengono i loro.',
   'new.change.jobListCompact': 'Sul telefono il filtro e l\'ordinamento sono accanto al titolo dell\'elenco delle attività, e il pulsante che esegue un\'attività è accanto alla sua pianificazione.',
   'new.change.fortressPairing': 'La scheda {fortress} è di nuovo nel riquadro {pairing}, accanto al gruppo che porta con sé.',
   'new.change.pairedDevice': 'Un dispositivo associato può essere una destinazione: scegli {peer} e una delle cartelle che condivide. I file passano direttamente tra i dispositivi quando si raggiungono, altrimenti tramite il relay, cifrati in modo che il relay non possa leggerli.',

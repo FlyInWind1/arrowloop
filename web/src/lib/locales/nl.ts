@@ -2499,6 +2499,8 @@ const nl: Translations = {
   'new.change.backupSignIns': 'Een instelling houdt de opgeslagen inloggegevens buiten back-ups en exports. Zonder wachtwoord voor back-ups blijven ook de sleutel en de doelen erbuiten.',
   'new.change.speedLimit': 'Een taak kan haar snelheid begrenzen in KB/s, boven 950 weergegeven als MB/s.',
   'new.change.runHistory': 'Het overzicht toont een grafiek van de laatste dertig dagen, elke taak toont haar laatste tien runs en de geschiedenis staat per dag.',
+  'new.change.confirmDeletes': '{option}: Een run neemt al het andere mee en laat verwijderingen staan tot je ze in het voorbeeld aanvinkt.',
+  'new.change.optionalBrakes': 'Nieuwe taken beginnen zonder remmen. Elk percentage boven 0 zet een rem aan, en de taken die je al hebt houden de hunne.',
   'new.change.jobListCompact': 'Op de telefoon staan het filter en de sortering naast de titel van de takenlijst, en de knop die een taak uitvoert staat naast de planning ervan.',
   'new.change.fortressPairing': 'De kaart {fortress} staat weer op de tegel {pairing}, vlak bij de groep die ze meeneemt.',
   'new.change.pairedDevice': 'Een gekoppeld apparaat kan een doel zijn: kies {peer} en een van de mappen die het deelt. Bestanden gaan rechtstreeks tussen de apparaten als ze elkaar bereiken, en anders via de relay, versleuteld zodat de relay ze niet kan lezen.',

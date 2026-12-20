@@ -2499,6 +2499,8 @@ const es: Translations = {
   'new.change.backupSignIns': 'Un ajuste deja los datos de acceso guardados fuera de las copias y las exportaciones. Sin contraseña de las copias, la clave y los destinos también se quedan fuera.',
   'new.change.speedLimit': 'Una tarea puede limitar su velocidad en KB/s, que se muestra en MB/s por encima de 950.',
   'new.change.runHistory': 'El resumen muestra un gráfico de los últimos treinta días, cada tarea muestra sus diez últimas ejecuciones y el historial está ordenado por días.',
+  'new.change.confirmDeletes': '{option}: Una ejecución transfiere todo lo demás y deja los borrados pendientes hasta que los marques en la vista previa.',
+  'new.change.optionalBrakes': 'Las tareas nuevas empiezan sin frenos. Cualquier porcentaje por encima de 0 activa uno, y las tareas que ya tienes conservan los suyos.',
   'new.change.jobListCompact': 'En el teléfono, el filtro y el orden están junto al título de la lista de tareas, y el botón que ejecuta una tarea está junto a su programación.',
   'new.change.fortressPairing': 'La tarjeta {fortress} vuelve a estar en el mosaico {pairing}, junto al grupo que se lleva.',
   'new.change.pairedDevice': 'Un dispositivo emparejado puede ser un destino: elige {peer} y una de las carpetas que comparte. Los archivos van directamente entre los dispositivos cuando se pueden conectar entre sí, y si no, a través del repetidor, cifrados de modo que el repetidor no puede leerlos.',

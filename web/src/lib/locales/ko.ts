@@ -2499,6 +2499,8 @@ const ko: Translations = {
   'new.change.backupSignIns': '설정 하나로 저장된 로그인 정보를 백업과 내보내기에서 뺄 수 있습니다. 백업 비밀번호가 없으면 키와 대상도 빠집니다.',
   'new.change.speedLimit': '작업마다 속도를 KB/s 단위로 제한할 수 있으며, 950을 넘으면 MB/s로 표시됩니다.',
   'new.change.runHistory': '개요에는 최근 30일 그래프가, 각 작업에는 최근 10회 실행이 표시되고, 기록은 날짜별로 정리됩니다.',
+  'new.change.confirmDeletes': '{option}: 실행은 나머지를 모두 옮기고, 삭제는 미리 보기에서 체크할 때까지 그대로 둡니다.',
+  'new.change.optionalBrakes': '새 작업은 브레이크 없이 시작합니다. 0보다 큰 비율을 넣으면 브레이크가 켜지고, 이미 있는 작업의 설정은 그대로 유지됩니다.',
   'new.change.jobListCompact': '휴대폰에서 필터와 정렬은 작업 목록 제목 옆에 있고, 작업을 실행하는 버튼은 일정 옆에 있습니다.',
   'new.change.fortressPairing': '{fortress} 카드가 다시 {pairing} 타일로 돌아와, 함께 데려가는 그룹 바로 옆에 있습니다.',
   'new.change.pairedDevice': '페어링된 기기를 대상으로 쓸 수 있습니다. {peer}와 그 기기가 공유하는 폴더 하나를 선택하세요. 기기끼리 직접 연결될 때는 파일이 기기 사이를 바로 오가고, 그렇지 않을 때는 릴레이를 거칩니다. 파일은 릴레이가 읽을 수 없도록 암호화됩니다.',

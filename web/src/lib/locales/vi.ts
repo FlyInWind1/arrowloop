@@ -2499,6 +2499,8 @@ const vi: Translations = {
   'new.change.backupSignIns': 'Một thiết lập giữ thông tin đăng nhập đã lưu ở ngoài các bản sao lưu và bản xuất. Khi không có mật khẩu sao lưu, khóa và các đích cũng nằm ngoài.',
   'new.change.speedLimit': 'Một công việc có thể giới hạn tốc độ theo KB/s, hiển thị dạng MB/s khi trên 950.',
   'new.change.runHistory': 'Tổng quan hiển thị biểu đồ ba mươi ngày gần nhất, mỗi công việc hiển thị mười lần chạy gần nhất, và lịch sử được liệt kê theo ngày.',
+  'new.change.confirmDeletes': '{option}: Lần chạy chuyển mọi thứ khác và để việc xóa lại cho tới khi bạn đánh dấu trong bản xem trước.',
+  'new.change.optionalBrakes': 'Công việc mới bắt đầu không có phanh. Bất kỳ tỷ lệ nào trên 0 sẽ bật một phanh, còn các công việc bạn đã có vẫn giữ phanh của chúng.',
   'new.change.jobListCompact': 'Trên điện thoại, bộ lọc và thứ tự sắp xếp nằm cạnh tiêu đề danh sách công việc, và nút chạy một công việc nằm cạnh lịch của nó.',
   'new.change.fortressPairing': 'Thẻ {fortress} đã trở lại ô {pairing}, ngay cạnh nhóm mà thẻ mang theo.',
   'new.change.pairedDevice': 'Thiết bị đã ghép nối có thể làm đích: hãy chọn {peer} và một trong các thư mục mà thiết bị đó chia sẻ. Tệp đi thẳng giữa các thiết bị khi chúng kết nối được với nhau, còn không thì đi qua relay, được mã hóa để relay không thể đọc.',

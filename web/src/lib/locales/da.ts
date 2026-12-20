@@ -2499,6 +2499,8 @@ const da: Translations = {
   'new.change.backupSignIns': 'En indstilling holder de gemte loginoplysninger ude af sikkerhedskopier og eksporter. Uden en adgangskode til sikkerhedskopier bliver nøglen og målene også ude.',
   'new.change.speedLimit': 'Et job kan begrænse sin hastighed i KB/s, vist som MB/s over 950.',
   'new.change.runHistory': 'Oversigten viser de sidste tredive dage i et diagram, hvert job viser sine sidste ti kørsler, og historikken er delt op efter dag.',
+  'new.change.confirmDeletes': '{option}: En kørsel overfører alt andet og lader sletninger ligge, indtil du sætter flueben ved dem i forhåndsvisningen.',
+  'new.change.optionalBrakes': 'Nye job starter uden bremser. Enhver procent over 0 slår en bremse til, og de job, du allerede har, beholder deres.',
   'new.change.jobListCompact': 'På telefonen står filteret og sorteringen ved siden af joblistens titel, og knappen, der kører et job, står ved siden af dets tidsplan.',
   'new.change.fortressPairing': 'Kortet {fortress} er tilbage på feltet {pairing}, lige ved den gruppe, det tager med.',
   'new.change.pairedDevice': 'En parret enhed kan være et mål: vælg {peer} og en af de mapper, den deler. Filerne går direkte mellem enhederne, når de kan nå hinanden, og ellers gennem videresenderen, krypteret, så videresenderen ikke kan læse dem.',

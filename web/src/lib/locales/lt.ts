@@ -2499,6 +2499,8 @@ const lt: Translations = {
   'new.change.backupSignIns': 'Vienas nustatymas palieka išsaugotus prisijungimo duomenis už atsarginių kopijų ir eksportų ribų. Be atsarginių kopijų slaptažodžio už jų ribų lieka ir raktas bei paskirtys.',
   'new.change.speedLimit': 'Užduotis gali apriboti savo greitį KB/s, o virš 950 jis rodomas MB/s.',
   'new.change.runHistory': 'Apžvalgoje rodomas paskutinių trisdešimties dienų grafikas, kiekviena užduotis rodo savo dešimt paskutinių paleidimų, o istorija suskirstyta pagal dienas.',
+  'new.change.confirmDeletes': '{option}: Paleidimas perkelia visa kita, o šalinimus palieka, kol juos pažymėsi peržiūroje.',
+  'new.change.optionalBrakes': 'Naujos užduotys prasideda be stabdžių. Bet koks procentas virš 0 įjungia stabdį, o turimos užduotys išlaiko savuosius.',
   'new.change.jobListCompact': 'Telefone filtras ir rikiavimas yra šalia užduočių sąrašo pavadinimo, o mygtukas, paleidžiantis užduotį, yra šalia jos tvarkaraščio.',
   'new.change.fortressPairing': 'Kortelė {fortress} vėl yra plytelėje {pairing}, šalia grupės, kurią pasiima su savimi.',
   'new.change.pairedDevice': 'Susietas įrenginys gali būti paskirtis: pasirink {peer} ir vieną iš aplankų, kuriuos jis bendrina. Failai keliauja tiesiai tarp įrenginių, kai jie pasiekia vienas kitą, o kitu atveju per relę, užšifruoti taip, kad relė negalėtų jų perskaityti.',

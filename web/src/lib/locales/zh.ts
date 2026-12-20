@@ -2499,6 +2499,8 @@ const zh: Translations = {
   'new.change.backupSignIns': '一项设置可以让已保存的登录信息不进入备份和导出。没有备份密码时，密钥和目标也不会包含在内。',
   'new.change.speedLimit': '任务可以按 KB/s 限制速度，超过 950 时以 MB/s 显示。',
   'new.change.runHistory': '概览以图表显示最近三十天，每个任务显示最近十次运行，历史按天列出。',
+  'new.change.confirmDeletes': '{option}：运行会传输其他所有内容，删除则先留着，直到你在预览中勾选。',
+  'new.change.optionalBrakes': '新任务一开始没有刹车。任何大于 0 的百分比都会打开一个刹车，你已有的任务保留原来的设置。',
   'new.change.jobListCompact': '在手机上，筛选和排序位于任务列表标题旁边，运行任务的按钮位于其计划旁边。',
   'new.change.fortressPairing': '{fortress}卡片回到了{pairing}磁贴，就在它带走的分组旁边。',
   'new.change.pairedDevice': '已配对的设备可以作为目标：选择 {peer}，再选一个它共享的文件夹。设备之间能直接连通时，文件直接在它们之间传输，否则经过中继，并且经过加密，中继无法读取。',

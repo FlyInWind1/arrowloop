@@ -2499,6 +2499,8 @@ const pt: Translations = {
   'new.change.backupSignIns': 'Uma definição deixa os dados de acesso guardados fora das cópias e das exportações. Sem palavra-passe das cópias, a chave e os destinos também ficam de fora.',
   'new.change.speedLimit': 'Uma tarefa pode limitar a sua velocidade em KB/s, mostrada em MB/s acima de 950.',
   'new.change.runHistory': 'O resumo mostra um gráfico dos últimos trinta dias, cada tarefa mostra as suas dez últimas execuções e o histórico está organizado por dia.',
+  'new.change.confirmDeletes': '{option}: Uma execução transfere tudo o resto e deixa as eliminações pendentes até as marcares na pré-visualização.',
+  'new.change.optionalBrakes': 'As novas tarefas começam sem travões. Qualquer percentagem acima de 0 ativa um, e as tarefas que já tens mantêm os seus.',
   'new.change.jobListCompact': 'No telemóvel, o filtro e a ordenação ficam ao lado do título da lista de tarefas, e o botão que executa uma tarefa fica ao lado do seu agendamento.',
   'new.change.fortressPairing': 'O cartão {fortress} está de volta ao mosaico {pairing}, junto ao grupo que leva consigo.',
   'new.change.pairedDevice': 'Um dispositivo emparelhado pode ser um destino: escolhe {peer} e uma das pastas que ele partilha. Os ficheiros vão diretamente entre os dispositivos quando conseguem chegar um ao outro, e caso contrário através do relay, cifrados de forma que o relay não os consegue ler.',

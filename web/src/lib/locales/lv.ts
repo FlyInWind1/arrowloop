@@ -2499,6 +2499,8 @@ const lv: Translations = {
   'new.change.backupSignIns': 'Viens iestatījums atstāj saglabātos pieteikšanās datus ārpus dublējumiem un eksportiem. Bez dublējumu paroles ārpusē paliek arī atslēga un galamērķi.',
   'new.change.speedLimit': 'Uzdevums var ierobežot savu ātrumu KB/s, un virs 950 to rāda kā MB/s.',
   'new.change.runHistory': 'Pārskatā redzams pēdējo trīsdesmit dienu grafiks, katram uzdevumam tā pēdējās desmit palaišanas, un vēsture ir sakārtota pa dienām.',
+  'new.change.confirmDeletes': '{option}: Palaišana pārnes visu pārējo un atstāj dzēšanu, līdz tu to atzīmē priekšskatījumā.',
+  'new.change.optionalBrakes': 'Jauni uzdevumi sākas bez bremzēm. Jebkurš procents virs 0 ieslēdz bremzi, un tavi esošie uzdevumi patur savējās.',
   'new.change.jobListCompact': 'Tālrunī filtrs un kārtošana ir blakus uzdevumu saraksta virsrakstam, un poga, kas palaiž uzdevumu, ir blakus tā grafikam.',
   'new.change.fortressPairing': 'Kartīte {fortress} atkal ir flīzē {pairing}, blakus grupai, ko tā ņem līdzi.',
   'new.change.pairedDevice': 'Sapārota ierīce var būt galamērķis: izvēlies {peer} un vienu no mapēm, ko tā kopīgo. Faili iet tieši starp ierīcēm, kad tās sasniedz cita citu, un citādi caur releju, šifrēti tā, lai relejs tos nevarētu izlasīt.',

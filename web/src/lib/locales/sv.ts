@@ -2499,6 +2499,8 @@ const sv: Translations = {
   'new.change.backupSignIns': 'En inställning håller de sparade inloggningsuppgifterna utanför säkerhetskopior och exporter. Utan lösenord för säkerhetskopior stannar även nyckeln och målen utanför.',
   'new.change.speedLimit': 'Ett jobb kan begränsa sin hastighet i KB/s, som visas som MB/s över 950.',
   'new.change.runHistory': 'Översikten visar de senaste trettio dagarna i ett diagram, varje jobb visar sina tio senaste körningar och historiken är uppdelad per dag.',
+  'new.change.confirmDeletes': '{option}: En körning för över allt annat och låter raderingar vänta tills du bockar för dem i förhandsgranskningen.',
+  'new.change.optionalBrakes': 'Nya jobb börjar utan bromsar. Varje procent över 0 slår på en broms, och jobben du redan har behåller sina.',
   'new.change.jobListCompact': 'På telefonen står filtret och sorteringen bredvid jobblistans rubrik, och knappen som kör ett jobb står bredvid dess schema.',
   'new.change.fortressPairing': 'Kortet {fortress} är tillbaka på rutan {pairing}, intill gruppen det tar med sig.',
   'new.change.pairedDevice': 'En parkopplad enhet kan vara ett mål: välj {peer} och en av mapparna den delar. Filerna går direkt mellan enheterna när de når varandra, och annars via reläet, krypterade så att reläet inte kan läsa dem.',

@@ -2499,6 +2499,8 @@ const gl: Translations = {
   'new.change.backupSignIns': 'Un axuste deixa os datos de acceso gardados fóra das copias e das exportacións. Sen contrasinal das copias, a chave e os destinos tamén quedan fóra.',
   'new.change.speedLimit': 'Unha tarefa pode limitar a súa velocidade en KB/s, que se mostra en MB/s por riba de 950.',
   'new.change.runHistory': 'O resumo mostra un gráfico dos últimos trinta días, cada tarefa mostra as súas dez últimas execucións e o historial está ordenado por días.',
+  'new.change.confirmDeletes': '{option}: Unha execución transfire todo o demais e deixa os borrados pendentes ata que os marques na vista previa.',
+  'new.change.optionalBrakes': 'As tarefas novas comezan sen freos. Calquera porcentaxe por riba de 0 activa un, e as tarefas que xa tes conservan os seus.',
   'new.change.jobListCompact': 'No teléfono, o filtro e a orde están xunto ao título da lista de tarefas, e o botón que executa unha tarefa está xunto á súa programación.',
   'new.change.fortressPairing': 'A tarxeta {fortress} volve estar no mosaico {pairing}, xunto ao grupo que leva consigo.',
   'new.change.pairedDevice': 'Un dispositivo emparellado pode ser un destino: escolle {peer} e un dos cartafoles que comparte. Os ficheiros van directamente entre os dispositivos cando se poden conectar entre eles, e se non, a través do relé, cifrados de xeito que o relé non os pode ler.',

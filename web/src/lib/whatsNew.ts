@@ -66,6 +66,13 @@ const OVERVIEW: TranslationKey[] = ['nav.overview']
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    after: '3.3.8',
+    changes: [
+      { id: 'confirm-deletes', where: JOBS, text: 'new.change.confirmDeletes', names: { option: 'job.confirmDeletes' } },
+      { id: 'optional-brakes', where: JOBS, text: 'new.change.optionalBrakes' },
+    ],
+  },
+  {
     after: '3.3.7',
     changes: [
       { id: 'remote-control', where: INSTANCES, text: 'new.change.remoteControl' },

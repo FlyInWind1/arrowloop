@@ -2499,6 +2499,8 @@ const is: Translations = {
   'new.change.backupSignIns': 'Stilling heldur vistuðum innskráningarupplýsingum utan við afrit og útflutning. Án lykilorðs afrita verða lykillinn og áfangastaðirnir líka eftir.',
   'new.change.speedLimit': 'Verk getur takmarkað hraðann sinn í KB/s, sem birtist sem MB/s yfir 950.',
   'new.change.runHistory': 'Yfirlitið sýnir síðustu þrjátíu daga á grafi, hvert verk sýnir síðustu tíu keyrslur sínar og sagan er flokkuð eftir dögum.',
+  'new.change.confirmDeletes': '{option}: Keyrsla flytur allt annað og lætur eyðingar bíða þar til þú hakar við þær í forskoðuninni.',
+  'new.change.optionalBrakes': 'Ný verk byrja án hemla. Hvaða prósenta sem er yfir 0 kveikir á hemli, og verkin sem þú átt fyrir halda sínum.',
   'new.change.jobListCompact': 'Í símanum eru sían og röðunin við hliðina á titli verkefnalistans og hnappurinn sem keyrir verkefni er við hliðina á tímaáætlun þess.',
   'new.change.fortressPairing': 'Spjaldið {fortress} er aftur á flísinni {pairing}, við hópinn sem það tekur með sér.',
   'new.change.pairedDevice': 'Parað tæki getur verið áfangastaður: veldu {peer} og eina af möppunum sem það deilir. Skrárnar fara beint á milli tækjanna þegar þau ná hvort til annars, og annars um relay, dulkóðaðar þannig að relay getur ekki lesið þær.',

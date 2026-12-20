@@ -2499,6 +2499,8 @@ const hu: Translations = {
   'new.change.backupSignIns': 'Egy beállítás kihagyja a tárolt belépési adatokat a mentésekből és az exportokból. A mentések jelszava nélkül a kulcs és a célok is kimaradnak.',
   'new.change.speedLimit': 'Egy feladat KB/s egységben korlátozhatja a sebességét, 950 fölött MB/s egységben látszik.',
   'new.change.runHistory': 'Az áttekintés diagramon mutatja az utolsó harminc napot, minden feladat az utolsó tíz futását, az előzmények pedig napok szerint vannak felsorolva.',
+  'new.change.confirmDeletes': '{option}: A futás minden mást átvisz, a törléseket pedig meghagyja, amíg be nem jelölöd őket az előnézetben.',
+  'new.change.optionalBrakes': 'Az új feladatok fékek nélkül indulnak. Bármely 0 feletti százalék bekapcsol egy féket, a meglévő feladataid pedig megtartják a sajátjukat.',
   'new.change.jobListCompact': 'Telefonon a szűrő és a rendezés a feladatlista címe mellett van, a feladatot futtató gomb pedig az ütemezése mellett.',
   'new.change.fortressPairing': 'A(z) {fortress} kártya ismét a(z) {pairing} csempén van, a csoport mellett, amelyet magával visz.',
   'new.change.pairedDevice': 'Egy párosított eszköz is lehet cél: válaszd a {peer} lehetőséget és az általa megosztott mappák egyikét. A fájlok közvetlenül mennek az eszközök között, ha elérik egymást, egyébként a relayen keresztül, úgy titkosítva, hogy a relay ne tudja elolvasni őket.',
