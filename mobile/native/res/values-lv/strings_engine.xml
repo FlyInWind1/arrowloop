@@ -31,6 +31,7 @@
     <string name="anomaly_overdue">Grafiks netiek ievērots jau vairākas dienas</string>
     <string name="anomaly_unusual">Palaišana bija tālu ārpus ierastā</string>
     <string name="anomaly_differs">Abas puses pēc palaišanas un vēl viena piegājiena joprojām atšķiras, un nākamā palaišana mēģinās vēlreiz</string>
+    <string name="anomaly_waiting">Jūs gaida dzēšana, to varat atzīmēt priekšskatījumā</string>
     <string name="failure_of_job">%1$s: %2$s</string>
     <string name="failure_engine_said">Dzinējs ziņoja: %1$s</string>
     <string name="failure_space_left">Mērķī (kreisajā pusē) brīvi ir %1$s, bet šis uzdevums ierakstītu vismaz %2$s.</string>

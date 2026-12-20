@@ -31,6 +31,7 @@
     <string name="anomaly_overdue">Plán se už několik dní nedodržuje</string>
     <string name="anomaly_unusual">Běh byl daleko mimo obvyklé hodnoty</string>
     <string name="anomaly_differs">Obě strany se po běhu a ještě jednom průchodu stále liší a další běh to zkusí znovu</string>
+    <string name="anomaly_waiting">Na tebe čekají mazání, zaškrtnout je můžeš v náhledu</string>
     <string name="failure_of_job">%1$s: %2$s</string>
     <string name="failure_engine_said">Motor hlásil: %1$s</string>
     <string name="failure_space_left">V cíli (vlevo) je volných %1$s a tato úloha by zapsala nejméně %2$s.</string>

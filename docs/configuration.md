@@ -88,9 +88,11 @@ manager happened to start the process in.
 | `ignoreDenied` | `false` | Keep a file or folder the job has no permission to read or write from failing a run when it is left for later twice in a row. The file still shows in the run's list with its reason. See [Files without permission](#files-without-permission). |
 | `checkAfterRun` | `false` | List both sides again once a run is done and carry what is still to do in one more pass. What still differs after that is left for later by name. See [Checking both sides after a run](#checking-both-sides-after-a-run). |
 | `reportOnly` | `false` | Compare on every automatic turn and apply nothing. A run somebody starts by hand still applies. |
-| `brakePercent` | `50` | Hold a run deleting more than this share of known files. `0` switches the brake off. |
-| `changePercent` | `50` | Hold a run overwriting more than this share of known files. `0` switches the brake off. |
+| `confirmDeletes` | `false` | Leave every deletion until somebody ticks it in the preview, and carry everything else. See [Confirming deletions](safety.md#confirming-deletions). |
+| `brakePercent` | `50` | Hold a run deleting more than this share of known files. `0` switches the brake off. A new job starts with `0`. |
+| `changePercent` | `50` | Hold a run overwriting more than this share of known files. `0` switches the brake off. A new job starts with `0`. |
 | `brakeFloor` | `10` | Never trip either brake below this many deletions or overwrites. |
+| `emptyGuard` | `true` | Hold a run when a side lists nothing although it held files. A new job starts with `false`. |
 | `vpn` | none | The VPN of the settings every connection of the job's runs goes through, by its id; see [Through a VPN](#through-a-vpn). |
 | `before` | none | A shell command run before every run. If it fails, the run does not start. See below. |
 | `after` | none | A shell command run after every run, successful or not. If it fails, the run is marked failed. |
@@ -110,9 +112,10 @@ manager happened to start the process in.
     a switch labelled with a negative is one people set backwards.
 
 !!! tip "Zero is not the same as leaving it out"
-    `brakePercent`, `changePercent` and `brakeFloor` distinguish an explicit `0`
-    from an absent field on purpose. Switching off a brake has to be something
-    you typed, never something you got by forgetting a line.
+    A job made in the interface has its brakes written out, at `0` and `false`
+    until you set them. A job written by hand that leaves `brakePercent`,
+    `changePercent` or `emptyGuard` out runs with the value in the table, and so
+    does a job from an older version.
 
 !!! note "A one-way job restores, it does not skip"
     Both sides are still compared, because comparing is how the engine knows
@@ -167,7 +170,8 @@ names the files, until a later check finds the sides matching or the note is
 acknowledged. Every run of such a job ends its list with one line about the check: that the
 sides match, that one more pass carried what was left, how many files still
 differ, or why the check could not be made, such as a safety brake that
-refused what it found.
+refused what it found. On a job that waits for its deletions to be confirmed
+the line counts those that are left.
 
 The check reads both sides once more, which takes about as long as the
 comparison at the start of a run. A run of changes picked in the preview and an
@@ -652,11 +656,10 @@ again.
 
 A run a brake refuses holds its job until somebody answers it; see
 [A refused run holds the job](safety.md#a-refused-run-holds-the-job). The brakes
-themselves are set per job, with `brakePercent`, `changePercent` and
-`brakeFloor`, because what is implausible depends on the folder: a download
-folder is emptied on purpose, a photo archive is not. In the interface a job's
-own brakes are set on the job's page, in its **Safety brakes** card, with
-**Override**.
+themselves are set per job, with `brakePercent`, `changePercent`, `brakeFloor`
+and `emptyGuard`, because what is implausible depends on the folder: a download
+folder is emptied on purpose, a photo archive is not. In the interface they are
+on the job's page, in its **Safety brakes** card.
 
 `anomalies` sets the notes that hold nothing. `failingAfter` is how many
 failed runs in a row make one, and `overdueDays` how many days late a scheduled
@@ -666,7 +669,8 @@ that many days late. `0` switches either off. `unusual` says whether a run far
 outside what its job usually does makes a note, which it does unless set to
 `false`; see [Unusual runs](safety.md#unusual-runs). `"off": true` switches
 all three off together with the Anomalies page. The brakes keep holding then, since they
-are set on their own; a held job is answered from its own status. `notifyHeld` and `notifyNotes`
+are set on their own; a held job is answered from its own status, and so are
+deletions waiting to be confirmed. `notifyHeld` and `notifyNotes`
 say whether a held job and a note are sent where runs report to; a held job is
 by default and a note is not. The desktop app also shows them as a notification
 of the system. On Windows and macOS it plays ArrowLoop's own sound, which keeps
@@ -1012,8 +1016,8 @@ gets told on **Safety net**. How long a run is kept, `historyKeep`, is on
 
 Every job carries its own values. A new job starts from the values the engine
 uses for a setting a job leaves out: both ways, no schedule, a quiet period of
-5 seconds, a modification window of 2 seconds, 4 transfers, and brakes at 50 %
-with a floor of 10.
+5 seconds, a modification window of 2 seconds and 4 transfers. The brakes are
+the exception: a new job has them off.
 
 A file from a version that still had a `defaults` block is converted when it is
 read: each value in the block is written into every job that leaves it unset,

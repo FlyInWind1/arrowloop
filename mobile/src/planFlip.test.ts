@@ -69,5 +69,27 @@ test("the preview offers a turn per row and one side for all", () => {
   assert.match(screen, /t\("preview\.flip", \{ path: actionName\(action\) \}\)/);
   assert.match(screen, /labelKey="preview\.allLeft"/);
   assert.match(screen, /labelKey="preview\.allRight"/);
-  assert.match(screen, /api\.run\(job, flipRun\(plan, flipped, answers\)\)/);
+  assert.match(screen, /api\.run\(job, flipRun\(plan, flipped, answers, off\)\)/);
+});
+
+const asking: Plan = {
+  actions: [
+    { path: "new.txt", kind: "copy", from: "left", to: "right", reason: reason("newOnSide", "left") },
+    { path: "gone.txt", kind: "delete", to: "right", reason: reason("deletedOnSide", "left"), right: { path: "gone.txt", size: 1, mod: "" } },
+  ],
+  dirs: [{ path: "emptied", kind: "rmdir", to: "right", reason: reason("dirDeletedOnSide", "left") }],
+  unchanged: 0,
+  agreed: 0,
+  confirmDeletes: true,
+};
+
+test("deletions left unticked stay out of the run, which names every other row", () => {
+  const sent = flipRun(asking, new Set(), {}, new Set(["gone.txt", "emptied"]));
+  assert.deepEqual(sent, { only: ["new.txt"], shown: { "new.txt": { kind: "copy", from: "left", to: "right" } } });
+});
+
+test("a ticked deletion is named with what it showed, so it runs", () => {
+  const sent = flipRun(asking, new Set(), {}, new Set(["emptied"]));
+  assert.deepEqual(sent?.only, ["new.txt", "gone.txt"]);
+  assert.deepEqual(sent?.shown?.["gone.txt"], { kind: "delete", from: undefined, to: "right" });
 });

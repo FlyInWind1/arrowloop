@@ -31,6 +31,7 @@
     <string name="anomaly_overdue">Schemat har inte hållits på flera dagar</string>
     <string name="anomaly_unusual">En körning låg långt från det vanliga</string>
     <string name="anomaly_differs">De två sidorna skiljer sig fortfarande åt efter körningen och ytterligare en genomgång, och nästa körning försöker igen</string>
+    <string name="anomaly_waiting">Raderingar väntar på dig, och du kan bocka för dem i förhandsgranskningen</string>
     <string name="failure_of_job">%1$s: %2$s</string>
     <string name="failure_engine_said">Motorn rapporterade: %1$s</string>
     <string name="failure_space_left">Målet (vänster) har %1$s ledigt, och det här jobbet skulle skriva minst %2$s.</string>

@@ -31,6 +31,7 @@
     <string name="anomaly_overdue">Графикът не е спазван от дни</string>
     <string name="anomaly_unusual">Изпълнение беше далеч извън обичайното</string>
     <string name="anomaly_differs">Двете страни все още се различават след изпълнението и още едно преминаване, а следващото изпълнение ще опита отново</string>
+    <string name="anomaly_waiting">Изтривания чакат теб и можеш да ги отметнеш в прегледа</string>
     <string name="failure_of_job">%1$s: %2$s</string>
     <string name="failure_engine_said">Двигателят съобщи: %1$s</string>
     <string name="failure_space_left">На целта (лявата страна) са свободни %1$s, а тази задача би записала поне %2$s.</string>

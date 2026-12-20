@@ -31,6 +31,7 @@
     <string name="anomaly_overdue">Programul nu mai e respectat de câteva zile</string>
     <string name="anomaly_unusual">O rulare a fost mult în afara obișnuitului</string>
     <string name="anomaly_differs">Cele două părți încă diferă după rulare și încă o trecere, iar următoarea rulare încearcă din nou</string>
+    <string name="anomaly_waiting">Te așteaptă ștergeri și le poți bifa în previzualizare</string>
     <string name="failure_of_job">%1$s: %2$s</string>
     <string name="failure_engine_said">Motorul a raportat: %1$s</string>
     <string name="failure_space_left">Destinația (stânga) are %1$s liberi, iar această sarcină ar scrie cel puțin %2$s.</string>

@@ -31,6 +31,7 @@
     <string name="anomaly_overdue">ไม่ได้ทำตามกำหนดการมาหลายวันแล้ว</string>
     <string name="anomaly_unusual">การทำงานครั้งหนึ่งต่างจากปกติมาก</string>
     <string name="anomaly_differs">ทั้งสองฝั่งยังคงต่างกันหลังการทำงานและการตรวจอีกรอบ และการทำงานครั้งถัดไปจะลองใหม่</string>
+    <string name="anomaly_waiting">มีการลบที่รอคุณอยู่ และคุณติ๊กเลือกได้ในตัวอย่าง</string>
     <string name="failure_of_job">%1$s: %2$s</string>
     <string name="failure_engine_said">เครื่องยนต์แจ้งว่า: %1$s</string>
     <string name="failure_space_left">ปลายทาง (ซ้าย) มีที่ว่าง %1$s แต่งานนี้จะเขียนอย่างน้อย %2$s</string>

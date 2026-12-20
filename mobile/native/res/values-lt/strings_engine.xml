@@ -31,6 +31,7 @@
     <string name="anomaly_overdue">Tvarkaraščio nesilaikoma jau kelias dienas</string>
     <string name="anomaly_unusual">Paleidimas buvo toli nuo įprasto</string>
     <string name="anomaly_differs">Abi pusės po paleidimo ir dar vieno perėjimo vis dar skiriasi, o kitas paleidimas bandys dar kartą</string>
+    <string name="anomaly_waiting">Jūsų laukia šalinimai, juos galite pažymėti peržiūroje</string>
     <string name="failure_of_job">%1$s: %2$s</string>
     <string name="failure_engine_said">Variklis pranešė: %1$s</string>
     <string name="failure_space_left">Paskirties vietoje (kairėje) laisva %1$s, o ši užduotis įrašytų bent %2$s.</string>

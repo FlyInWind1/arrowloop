@@ -241,9 +241,9 @@ func withoutCommands(entry map[string]any) map[string]any {
 // ownerKeys are the job's settings that stay as the owner set them, whatever
 // the group sends: the id, which the job's history is kept under, the state
 // database, which would otherwise be written wherever the group says, and the
-// trash and the brakes, which keep a mirror the group sets up from deleting
-// outright and unchecked.
-var ownerKeys = []string{"id", "state", "noTrash", "brakePercent", "changePercent", "brakeFloor"}
+// trash, the brakes and the wait for a confirmation, which keep a mirror the
+// group sets up from deleting outright and unchecked.
+var ownerKeys = []string{"id", "state", "noTrash", "brakePercent", "changePercent", "brakeFloor", "emptyGuard", "confirmDeletes"}
 
 // fitForOwner makes entry what another member may save over stored, and
 // returns the name it saves under. Keys are compared in any case, as Load

@@ -475,3 +475,67 @@ describe('turning a row around', () => {
     expect(screen.queryByRole('button', { name: 'Phone wins for all' })).toBeNull()
   })
 })
+
+describe('deletions to confirm', () => {
+  const file = (path: string) => ({ path, size: 1, mod: '2026-01-01T10:00:00Z' })
+  const asking: Plan = {
+    ...plan,
+    confirmDeletes: true,
+    actions: [
+      { path: 'new.txt', kind: 'copy', from: 'left', to: 'right', reason: { code: 'newOnSide', vars: { side: 'left' }, text: '' }, left: file('new.txt') },
+      { path: 'gone.txt', kind: 'delete', to: 'right', reason: { code: 'deletedOnSide', vars: { side: 'left' }, text: '' }, right: file('gone.txt') },
+    ],
+    dirs: [{ path: 'emptied', kind: 'rmdir', to: 'right', reason: { code: 'dirDeletedOnSide', vars: { side: 'left' }, text: '' } }],
+  }
+  const tick = (path: string) => screen.getByRole('checkbox', { name: `Include ${path}` })
+  const ticks = () => ['new.txt', 'gone.txt', 'emptied'].map((path) => tick(path).getAttribute('aria-checked'))
+  const turnAround = () => fireEvent.click(screen.getByRole('button', { name: 'Turn gone.txt around' }))
+
+  async function open(shown: Plan = asking) {
+    planned = () => Promise.resolve(shown)
+    const job = { name: 'docs', left: '/mnt/user/Phone', right: '/mnt/user/NAS', direction: 'both' }
+    render(
+      <Places.Provider value={{ jobs: [job], drives: [], targets: [] }}>
+        <Preview job="docs" onDone={() => undefined} />
+      </Places.Provider>,
+    )
+    await screen.findByText('gone.txt')
+  }
+  afterEach(() => {
+    planned = () => Promise.resolve(plan)
+    run.mockClear()
+  })
+
+  it('start unticked and stay out of the run until somebody ticks them', async () => {
+    await open()
+    expect(ticks()).toEqual(['true', 'false', 'false'])
+    expect(screen.getByText(/a deletion only runs once you tick it/)).toBeTruthy()
+
+    fireEvent.click(tick('gone.txt'))
+    fireEvent.click(screen.getByRole('button', { name: /Run 2 of 3/ }))
+    await waitFor(() => expect(run).toHaveBeenCalled())
+    expect(run.mock.calls[0][1]).toEqual(['new.txt', 'gone.txt'])
+  })
+
+  it('join the run when they are turned around and wait again when turned back', async () => {
+    await open()
+    turnAround()
+    expect(ticks()).toEqual(['true', 'true', 'false'])
+    turnAround()
+    expect(ticks()).toEqual(['true', 'false', 'false'])
+  })
+
+  it('come back when the side that still has them wins for all', async () => {
+    await open()
+    fireEvent.click(screen.getByRole('button', { name: 'NAS wins for all' }))
+    expect(ticks()).toEqual(['true', 'true', 'false'])
+    fireEvent.click(screen.getByRole('button', { name: 'Phone wins for all' }))
+    expect(ticks()).toEqual(['true', 'false', 'false'])
+  })
+
+  it('start ticked on a job that does not ask', async () => {
+    await open({ ...asking, confirmDeletes: false })
+    expect(ticks()).toEqual(['true', 'true', 'true'])
+    expect(screen.queryByText(/a deletion only runs once you tick it/)).toBeNull()
+  })
+})

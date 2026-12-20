@@ -8,7 +8,8 @@ import (
 )
 
 // Starting holds the values a new job begins with: what the engine runs a job
-// with that leaves them out. A nil FoldCase asks the two sides.
+// with that leaves them out, apart from the brakes, which a new job switches on
+// by asking for them. A nil FoldCase asks the two sides.
 type Starting struct {
 	Direction         string `json:"direction"`
 	Mode              string `json:"mode"`
@@ -33,6 +34,8 @@ type Starting struct {
 	BrakePercent      int    `json:"brakePercent"`
 	ChangePercent     int    `json:"changePercent"`
 	BrakeFloor        int    `json:"brakeFloor"`
+	EmptyGuard        bool   `json:"emptyGuard"`
+	ConfirmDeletes    bool   `json:"confirmDeletes"`
 	ReconnectTries    int    `json:"reconnectTries"`
 	ReconnectPause    string `json:"reconnectPause"`
 	FoldCase          *bool  `json:"foldCase"`
@@ -48,11 +51,45 @@ func StartingValues() Starting {
 		QuietPeriod:    o.QuietPeriod.String(),
 		ModWindow:      o.ModWindow.String(),
 		Transfers:      o.Transfers,
-		BrakePercent:   o.BrakePercent,
-		ChangePercent:  o.ChangePercent,
 		BrakeFloor:     o.BrakeFloor,
 		ReconnectTries: o.ReconnectTries,
 		ReconnectPause: o.ReconnectPause.String(),
+	}
+}
+
+// unsetBrakes is what a job in the file runs with where it leaves a brake out.
+func unsetBrakes() map[string]any {
+	o := plan.DefaultOptions()
+	return map[string]any{
+		"brakePercent": o.BrakePercent, "changePercent": o.ChangePercent,
+		"brakeFloor": o.BrakeFloor, "emptyGuard": true,
+	}
+}
+
+// giveBrakes writes each of brakes that j leaves out into it.
+func giveBrakes(j, brakes map[string]any) {
+	for key, v := range brakes {
+		if lookup(j, key) == nil {
+			put(j, key, v)
+		}
+	}
+}
+
+// startBrakes gives each job in doc that neither c nor the file on disk held
+// before the brakes a new job starts with. Left out, they would read as those
+// of an older job.
+func (c *Config) startBrakes(doc map[string]any, onDisk *Config) {
+	start := StartingValues()
+	for _, j := range docJobs(doc) {
+		_, had := c.Find(idOf(j))
+		_, has := onDisk.Find(idOf(j))
+		if had || has {
+			continue
+		}
+		giveBrakes(j, map[string]any{
+			"brakePercent": start.BrakePercent, "changePercent": start.ChangePercent,
+			"brakeFloor": start.BrakeFloor, "emptyGuard": start.EmptyGuard,
+		})
 	}
 }
 

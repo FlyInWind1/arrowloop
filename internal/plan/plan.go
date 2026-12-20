@@ -95,6 +95,7 @@ var reasonText = map[string]string{
 	// What the check after a run found, when the job asks for one.
 	"afterCheckSame":    "Checked both sides after the run: they match.",
 	"afterCheckCarried": "Checked both sides after the run: one more pass carried what was still to do ({count}), and they match now.",
+	"afterCheckWaiting": "Checked both sides after the run: only the deletions waiting for you are left ({count}).",
 	"afterCheckDiffer":  "Checked both sides after the run: they still differ ({count}). The run's list names each file.",
 	"afterCheckFailed":  "Could not check both sides after the run: {error}.",
 	"stillDiffers":      "The two sides still differ here after the run and one more pass. The next run tries again.",
@@ -311,6 +312,11 @@ type Plan struct {
 	// Dirs is empty unless the job syncs empty directories, which needs both
 	// sides to be able to hold one.
 	Dirs []DirAction
+	// Waiting names the files and folders whose deletion waits for somebody to
+	// confirm it, as the side about to lose them calls them.
+	Waiting []string
+	// ConfirmDeletes says the job waits for such a confirmation.
+	ConfirmDeletes bool
 	// Young counts the files a one-way job keeps on its source until they
 	// reach MinAge. They are not skips: waiting is what the job was told to
 	// do, so a run does not report them as left for later.
@@ -319,6 +325,8 @@ type Plan struct {
 	// held lists the pairs neither side changed since they were recorded,
 	// which Move mode still takes off the source.
 	held []Action
+	// holding says the plan lets its deletions wait.
+	holding bool
 }
 
 // Options is the per-job settings shared by the comparison and the apply stage.
@@ -368,6 +376,16 @@ type Options struct {
 	// BrakeFloor is a number of deletions, or of overwrites, at or below which
 	// neither brake trips, so a tiny job is not blocked by its own arithmetic.
 	BrakeFloor int
+
+	// AllowEmpty plans against a side that lists nothing as against any other,
+	// without the guard that takes it for a disk that is away.
+	AllowEmpty bool
+
+	// ConfirmDeletes takes every deletion out of the plan until somebody
+	// confirms it, and Confirming leaves them in for the preview that asks and
+	// for the run of the rows ticked there.
+	ConfirmDeletes bool
+	Confirming     bool
 
 	// Approved holds the marks of changes a brake refused and somebody then
 	// allowed. A brake lets a plan with one of these marks through, so the
@@ -553,14 +571,14 @@ func Build(ctx context.Context, left, right *scan.Listing, prev map[string]state
 	// An emptied side somebody accepted deletes everything on the other one,
 	// which is what they were shown, so the brakes stay out of that run too.
 	emptied := emptySide(left, right, from, to, len(prev), mirror, opt.Direction)
-	if emptied != nil && !opt.Unbraked {
+	if emptied != nil && !opt.Unbraked && !opt.AllowEmpty {
 		if !slices.Contains(opt.Approved, emptied.Mark()) {
 			return nil, emptied
 		}
 		opt.Unbraked = true
 	}
 
-	out := &Plan{}
+	out := &Plan{ConfirmDeletes: opt.ConfirmDeletes}
 	blocked := map[string]bool{}
 	for side, listing := range map[Side]*scan.Listing{Left: left, Right: right} {
 		for _, c := range listing.Collisions {
@@ -706,6 +724,7 @@ func Build(ctx context.Context, left, right *scan.Listing, prev map[string]state
 	// The brake weighs the plan after enforce, which adds a mirror's
 	// deletions. With no record yet, a mirror weighs them against what the
 	// destination holds.
+	holdDeletes(out, opt)
 	known := len(prev)
 	if known == 0 && mirror {
 		known = len(to.Files)
@@ -714,6 +733,54 @@ func Build(ctx context.Context, left, right *scan.Listing, prev map[string]state
 		return nil, err
 	}
 	return out, nil
+}
+
+// holdDeletes lets the plan's deletions wait on a job that wants them
+// confirmed, unless this plan is the one to confirm or somebody approved them
+// when a brake refused them.
+func holdDeletes(p *Plan, opt Options) {
+	if !opt.ConfirmDeletes || opt.Confirming || opt.Unbraked || slices.Contains(opt.Approved, weigh(p, BrakeDelete).Mark) {
+		return
+	}
+	p.holding = true
+	p.Actions = slices.DeleteFunc(p.Actions, func(a Action) bool {
+		if !a.Deletes() {
+			return false
+		}
+		p.Waiting = append(p.Waiting, a.DstPath)
+		return true
+	})
+}
+
+// SetDirs gives the plan its folders. Where the deletions wait, the folders to
+// remove wait with them.
+func (p *Plan) SetDirs(dirs []DirAction) {
+	if p.holding {
+		dirs = slices.DeleteFunc(dirs, func(d DirAction) bool {
+			if !d.Removes() {
+				return false
+			}
+			p.Waiting = append(p.Waiting, d.DstPath)
+			return true
+		})
+	}
+	p.Dirs = dirs
+}
+
+// Deletions names what the plan deletes, as Waiting does.
+func (p *Plan) Deletions() []string {
+	var out []string
+	for _, a := range p.Actions {
+		if a.Deletes() {
+			out = append(out, a.DstPath)
+		}
+	}
+	for _, d := range p.Dirs {
+		if d.Removes() {
+			out = append(out, d.DstPath)
+		}
+	}
+	return out
 }
 
 // emptySide reports a side that lists nothing where files are expected, or nil.
@@ -1007,7 +1074,7 @@ func checkBrakes(p *Plan, known int, opt Options) error {
 		kind    Brake
 		percent int
 	}{{BrakeDelete, opt.BrakePercent}, {BrakeChange, opt.ChangePercent}} {
-		if brake.percent <= 0 {
+		if brake.percent <= 0 || brake.kind == BrakeDelete && opt.ConfirmDeletes {
 			continue
 		}
 		e := weigh(p, brake.kind)
@@ -1026,11 +1093,17 @@ func checkBrakes(p *Plan, known int, opt Options) error {
 func counts(a Action, kind Brake) bool {
 	switch kind {
 	case BrakeDelete:
-		return a.Kind == Delete && (a.LeftNow != nil || a.RightNow != nil)
+		return a.Deletes()
 	case BrakeChange:
 		return a.Kind == Copy && a.there() != nil
 	}
 	return false
+}
+
+// Deletes reports whether the action removes a file, rather than the record of
+// one gone on both sides.
+func (a Action) Deletes() bool {
+	return a.Kind == Delete && (a.LeftNow != nil || a.RightNow != nil)
 }
 
 // there is what the side an action writes to holds right now.
@@ -1152,6 +1225,10 @@ type DirAction struct {
 	LeftPath  string
 	RightPath string
 }
+
+// Removes reports whether the action takes a folder off a side, rather than the
+// record of one gone on both.
+func (d DirAction) Removes() bool { return d.Kind == RemoveDir && d.DstPath != "" }
 
 // BuildDirs compares the directory listings the same way files are compared.
 // It matters for empty directories, which no file implies. Removal goes

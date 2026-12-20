@@ -26,38 +26,61 @@ folder cannot be created, so a run that would delete or keep an old version
 stops before it changes anything and says so. The check on the job page names
 this too. Such a job either gets `noTrash` or a side one folder further down.
 
+## Confirming deletions
+
+**Confirm deletions first**, in a job's **Safety brakes** card, lets every
+deletion wait for you. A run carries over everything else and leaves the files
+and empty folders it would delete where they are. The job gets a note that
+counts and names them, and the preview lists them without a tick. Tick the ones
+that should go ahead and press **Run**. On a two-way job you can also turn a
+deletion around with its arrow, which brings the file back on the side that lost
+it. What you leave unticked waits on.
+
+Files a [move](configuration.md#copy-only-mirror-or-move) takes off its source
+after copying them do not wait, and neither do renames. The mass-delete brake
+has nothing to do on such a job, so it stays out of the way.
+
+## The brakes are yours to switch on
+
+A new job starts without brakes. The two below are a share of the job's files in
+percent: `0` is off, and any other number switches the brake on. The guard
+against an empty side is a switch. Jobs from before this was a choice keep their
+brakes at 50 % and the guard on until you change them.
+
 ## The mass-delete brake
 
-A run that would delete more than half the known files stops and says so, naming
-the first paths it would have touched. Below ten deletions it never fires,
-because deleting three of four files is proportionate and almost certainly what
-you meant.
+A run that would delete more than the set share of the known files stops and
+says so, naming the first paths it would have touched. Below ten deletions it
+never fires, because deleting three of four files is proportionate and almost
+certainly what you meant.
 
 ## The mass-change brake
 
-A run that would overwrite more than half the known files stops the same way.
+A run that would overwrite more than the set share of the known files stops the same way.
 That is what a tree looks like after something encrypted it in place: every
 name still there, every content different. A new file is no change and neither
 is a rename, since neither replaces anything. Both brakes share the floor of
 ten.
 
-## An empty side is never believed
+## The guard against an empty side
 
-If a side lists no files at all while the record says it held some, the run is
-refused. A job set to [`mirror`](configuration.md#copy-only-mirror-or-move) is
+With **Guard against an empty side** on, a run is refused if a side lists no
+files at all while the record says it held some. A job set to [`mirror`](configuration.md#copy-only-mirror-or-move) is
 also refused when its source lists nothing and the destination holds files,
 with or without a record.
 
 !!! danger "This is the classic total loss, and it is not a bug"
     A disk fails to mount. The side lists nothing. The engine reads that
     correctly as "everything was deleted" and correctly deletes it on the other
-    side. Nothing malfunctioned. The only defence is to refuse to believe an
-    empty side.
+    side. Nothing malfunctioned. The guard refuses to believe an empty side, and
+    confirming deletions first leaves the other side alone as well.
 
-The two brakes cover different ground and both are needed. The percentage brake
-does nothing for a job with five files in it, because five deletions is below
-its floor; that case is caught only by the refusal above. There is a test that
-fails if either one is removed.
+A local folder that is missing altogether stops the run in any case, with or
+without the guard.
+
+The guard and the percentage brake cover different ground. The brake does
+nothing for a job with five files in it, because five deletions is below its
+floor; that case is caught only by the guard.
 
 ## A refused run holds the job
 

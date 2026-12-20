@@ -31,6 +31,7 @@
     <string name="anomaly_overdue">Egutegia ez da betetzen egunak dira</string>
     <string name="anomaly_unusual">Exekuzio bat ohikotik oso urrun egon da</string>
     <string name="anomaly_differs">Bi aldeak desberdinak dira oraindik exekuzioaren eta beste pasaldi baten ondoren, eta hurrengo exekuzioa berriro saiatuko da</string>
+    <string name="anomaly_waiting">Ezabaketak zure zain daude, eta aurrebistan marka ditzakezu</string>
     <string name="failure_of_job">%1$s: %2$s</string>
     <string name="failure_engine_said">Motorrak hau jakinarazi du: %1$s</string>
     <string name="failure_space_left">Helburuak (ezkerra) %1$s libre ditu, eta lan honek gutxienez %2$s idatziko lituzke.</string>

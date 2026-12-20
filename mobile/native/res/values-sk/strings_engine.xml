@@ -31,6 +31,7 @@
     <string name="anomaly_overdue">Plán sa už niekoľko dní nedodržiava</string>
     <string name="anomaly_unusual">Beh bol ďaleko mimo obvyklého</string>
     <string name="anomaly_differs">Obe strany sa po behu a ešte jednom prechode stále líšia a ďalší beh to skúsi znova</string>
+    <string name="anomaly_waiting">Čakajú na teba mazania, zaškrtnúť ich môžeš v náhľade</string>
     <string name="failure_of_job">%1$s: %2$s</string>
     <string name="failure_engine_said">Motor hlásil: %1$s</string>
     <string name="failure_space_left">V cieli (vľavo) je voľných %1$s a táto úloha by zapísala aspoň %2$s.</string>

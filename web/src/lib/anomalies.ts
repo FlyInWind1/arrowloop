@@ -4,7 +4,7 @@
 import type { Failure } from './failure'
 import type { TranslationKey } from './i18n.data'
 
-export type AnomalyKind = 'delete' | 'change' | 'empty' | 'failing' | 'overdue' | 'unusual' | 'differs'
+export type AnomalyKind = 'delete' | 'change' | 'empty' | 'failing' | 'overdue' | 'unusual' | 'differs' | 'waiting'
 export type Severity = 'critical' | 'warning' | 'info'
 export type Outcome = 'ran' | 'takenBack' | 'acknowledged' | 'resolved'
 
@@ -18,7 +18,7 @@ export type Finding = {
   held: boolean
   since: string
   seen: string
-  /** Files a brake counted, failed runs in a row, days without a run, or files that still differ. */
+  /** Files a brake counted, failed runs in a row, days without a run, files that still differ, or deletions to confirm. */
   count?: number
   known?: number
   limit?: number
@@ -134,6 +134,8 @@ export function shortLine(f: Finding, t: Translate, places: [string, string], la
       return unusual(f, t, lang)[0] ?? ''
     case 'differs':
       return t('anomaly.short.differs', { count: number(f.count ?? 0, lang) })
+    case 'waiting':
+      return t('anomaly.short.waiting', { count: number(f.count ?? 0, lang) })
     default:
       return t('anomaly.short.overdue', { count: number(f.count ?? 0, lang) })
   }
@@ -162,6 +164,8 @@ export function sentence(f: Finding, t: Translate, places: [string, string], lan
       return unusual(f, t, lang).join(' ')
     case 'differs':
       return t('anomaly.say.differs', { count: number(f.count ?? 0, lang) })
+    case 'waiting':
+      return t('anomaly.say.waiting', { count: number(f.count ?? 0, lang) })
     default:
       return t('anomaly.say.overdue', { count: number(f.count ?? 0, lang) })
   }
@@ -189,9 +193,16 @@ export function figures(f: Finding, t: Translate, lang: string): [string, string
   }
 }
 
-/** What the list of a finding's files holds: what a brake would touch, or what still differs. */
+/** What the list of a finding's files holds: what a brake would touch, what still differs or what waits to be deleted. */
 export function filesHint(f: Finding): TranslationKey {
-  return f.kind === 'differs' ? 'anomaly.filesHintDiffers' : 'anomaly.filesHint'
+  switch (f.kind) {
+    case 'differs':
+      return 'anomaly.filesHintDiffers'
+    case 'waiting':
+      return 'anomaly.filesHintWaiting'
+    default:
+      return 'anomaly.filesHint'
+  }
 }
 
 /**

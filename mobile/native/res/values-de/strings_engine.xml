@@ -41,6 +41,7 @@
     <string name="anomaly_overdue">Der Zeitplan wird seit Tagen nicht eingehalten</string>
     <string name="anomaly_unusual">Ein Lauf lag weit außerhalb des Üblichen</string>
     <string name="anomaly_differs">Die beiden Seiten weichen nach dem Lauf und einem weiteren Durchgang noch voneinander ab, und der nächste Lauf versucht es wieder</string>
+    <string name="anomaly_waiting">Löschungen warten auf dich, du kannst sie in der Vorschau anhaken</string>
 
     <string name="failure_of_job">%1$s: %2$s</string>
     <string name="failure_engine_said">Meldung des Motors: %1$s</string>

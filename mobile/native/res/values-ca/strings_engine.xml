@@ -31,6 +31,7 @@
     <string name="anomaly_overdue">Fa dies que no es compleix la planificació</string>
     <string name="anomaly_unusual">Una execució ha estat molt lluny del que és habitual</string>
     <string name="anomaly_differs">Els dos costats encara són diferents després de l\'execució i una passada més, i la propera execució ho torna a intentar</string>
+    <string name="anomaly_waiting">Hi ha esborrats que t\'esperen i els pots marcar a la previsualització</string>
     <string name="failure_of_job">%1$s: %2$s</string>
     <string name="failure_engine_said">El motor ha informat: %1$s</string>
     <string name="failure_space_left">La destinació (banda esquerra) té %1$s lliures, i aquesta tasca n\'escriuria com a mínim %2$s.</string>

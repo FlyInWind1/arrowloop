@@ -12,7 +12,7 @@ import (
 
 // KindCheck is the kind of the line a run writes about the check after it,
 // which names no file. Its Code is afterCheckSame, afterCheckCarried,
-// afterCheckDiffer or afterCheckFailed.
+// afterCheckWaiting, afterCheckDiffer or afterCheckFailed.
 const KindCheck = "check"
 
 // Found is what the check after a run found: whether it could compare the
@@ -75,9 +75,12 @@ func CheckAfter(ctx context.Context, ends apply.Ends, db *state.DB, opt Options,
 	}
 	differ := append(todo, settling(p)...)
 	if len(differ) == 0 {
-		if ran > 0 {
+		switch {
+		case len(p.Waiting) > 0:
+			line("afterCheckWaiting", "count", strconv.Itoa(len(p.Waiting)))
+		case ran > 0:
 			line("afterCheckCarried", "count", strconv.Itoa(ran))
-		} else {
+		default:
 			line("afterCheckSame")
 		}
 		return done, Found{Compared: true}, nil

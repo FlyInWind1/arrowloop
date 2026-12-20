@@ -369,8 +369,8 @@ func TestTheSettingsCarryANewJobAndNoDefaults(t *testing.T) {
 		t.Errorf("the settings still carry defaults: %v", settings["defaults"])
 	}
 	fresh, _ := settings["newJob"].(map[string]any)
-	if fresh["direction"] != "both" || fresh["transfers"] != float64(4) || fresh["brakePercent"] != float64(50) {
-		t.Errorf("a new job starts from %v, want both ways, 4 transfers and the brake at 50", fresh)
+	if fresh["direction"] != "both" || fresh["transfers"] != float64(4) || fresh["brakePercent"] != float64(0) || fresh["emptyGuard"] != false {
+		t.Errorf("a new job starts from %v, want both ways, 4 transfers and no brake", fresh)
 	}
 
 	settings["defaults"] = map[string]any{"transfers": 9}

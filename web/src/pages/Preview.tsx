@@ -15,6 +15,7 @@ import { SubCard } from '../lib/glimstone/SubCard'
 import { actionName } from '../lib/actionName'
 import { actionLanes, arrowGlyph, dueKey, laneWords, markKey, type Lanes } from '../lib/actionLanes'
 import { kindKey, moveWay } from '../lib/actionWay'
+import { leftOut, passedBy, toConfirm } from '../lib/confirmDeletes'
 import { dayTime } from '../lib/dayTime'
 import { allTo, canFlip, flipEffect, flippedLanes, turned } from '../lib/flip'
 import {
@@ -53,7 +54,8 @@ export function Preview({ job, onDone }: { job: string; onDone: () => void }) {
 /**
  * A job's plan before anything moves: each proposed change with its direction
  * and the engine's reason, each one picked to start with and each one can be
- * left out, and nothing runs until the button is pressed.
+ * left out, and nothing runs until the button is pressed. On a job that asks
+ * before it deletes, the deletions start unpicked.
  */
 export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }) {
   const { t } = useT()
@@ -107,7 +109,11 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
     setFlipped(new Set())
     api
       .plan(job, leaving.signal)
-      .then((p) => !leaving.signal.aborted && setPlan(p))
+      .then((p) => {
+        if (leaving.signal.aborted) return
+        setPlan(p)
+        setUnticked(toConfirm(p))
+      })
       .catch((e: Error) => !leaving.signal.aborted && setError(failed(e)))
     return () => leaving.abort()
   }, [job])
@@ -115,6 +121,7 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
   const everything = useMemo(() => (plan ? [...plan.actions, ...plan.dirs] : []), [plan])
   const ticked = useMemo(() => everything.filter((a) => !unticked.has(a.path)), [everything, unticked])
   const chosen = useMemo(() => ticked.map((a) => a.path), [ticked])
+  const waiting = useMemo(() => (plan ? toConfirm(plan) : new Set<string>()), [plan])
   const turnable = useMemo(() => (oneWay ? [] : everything.filter(canFlip)), [everything, oneWay])
 
   function toggle(path: string) {
@@ -126,13 +133,16 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
     })
   }
 
+  function turnTo(next: Set<string>) {
+    setUnticked(leftOut(waiting, flipped, next, unticked))
+    setFlipped(next)
+  }
+
   function flip(path: string) {
-    setFlipped((prev) => {
-      const next = new Set(prev)
-      if (next.has(path)) next.delete(path)
-      else next.add(path)
-      return next
-    })
+    const next = new Set(flipped)
+    if (next.has(path)) next.delete(path)
+    else next.add(path)
+    turnTo(next)
   }
 
   async function start() {
@@ -200,14 +210,14 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
               labelKey="preview.allLeft"
               hint={t('preview.allHint', { side: leftName })}
               disabled={busy}
-              onClick={() => setFlipped((prev) => allTo(turnable, 'left', prev, unticked))}
+              onClick={() => turnTo(allTo(turnable, 'left', flipped, passedBy(waiting, unticked)))}
             />
             <IconAction
               title={t('preview.allRight', { side: rightName })}
               labelKey="preview.allRight"
               hint={t('preview.allHint', { side: rightName })}
               disabled={busy}
-              onClick={() => setFlipped((prev) => allTo(turnable, 'right', prev, unticked))}
+              onClick={() => turnTo(allTo(turnable, 'right', flipped, passedBy(waiting, unticked)))}
             />
           </div>
         )}
@@ -233,6 +243,7 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
         <>
           <p className="mb-2 flex items-center gap-1.5 text-subline text-stone-textMuted">
             {t('preview.explain')}
+            {waiting.size > 0 && <> {t('preview.confirmDeletes')}</>}
           </p>
           <div style={lane}>
             <div className="flex flex-wrap @3xl:flex-nowrap">
@@ -245,6 +256,7 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
                   <Row
                     action={a}
                     ticked={!unticked.has(a.path)}
+                    waits={waiting.has(a.path)}
                     onToggle={() => toggle(a.path)}
                     resolution={resolutions[a.path] ?? a.resolve ?? 'both'}
                     onResolve={(next) => setResolutions((prev) => ({ ...prev, [a.path]: next }))}
@@ -318,6 +330,7 @@ const tone = {
 function Row({
   action,
   ticked,
+  waits,
   onToggle,
   resolution,
   onResolve,
@@ -327,6 +340,8 @@ function Row({
 }: {
   action: Action
   ticked: boolean
+  /** A deletion to confirm, which turning it around answers as well. */
+  waits: boolean
   onToggle: () => void
   resolution: Resolution
   onResolve: (next: Resolution) => void
@@ -366,7 +381,7 @@ function Row({
             onFlip && {
               name: t('preview.flip', { path: actionName(action) }),
               on: turn,
-              disabled: !ticked,
+              disabled: !ticked && !waits,
               onClick: onFlip,
             }
           }

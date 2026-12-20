@@ -80,6 +80,7 @@ export function JobPage({ name }: { name: string }) {
   const findings = live.findings.filter((f) => f.job === name)
   const held = findings.find((f) => f.held)
   const notes = findings.filter((f) => !f.held)
+  const toAnswer = held ?? findings.find((f) => f.kind === 'waiting')
 
   if (!job) {
     return (
@@ -140,11 +141,11 @@ export function JobPage({ name }: { name: string }) {
         }
       />
 
-      {/* Without the Anomalies page a held run is answered here. */}
-      {anomalies === false && held && (
-        <Card title={t('job.heldCard')} hueIndex={6}>
+      {/* Without the Anomalies page a held run and waiting deletions are answered here. */}
+      {anomalies === false && toAnswer && (
+        <Card title={t(toAnswer.held ? 'job.heldCard' : 'anomaly.kind.waiting')} hueIndex={6}>
           <ul className="flex flex-col">
-            <FindingCard finding={held} onJobPage onChanged={live.onSaved} />
+            <FindingCard finding={toAnswer} onJobPage onPreview={() => ask('preview')} onChanged={live.onSaved} />
           </ul>
         </Card>
       )}

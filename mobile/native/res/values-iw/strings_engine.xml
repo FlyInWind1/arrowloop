@@ -31,6 +31,7 @@
     <string name="anomaly_overdue">לוח הזמנים לא נשמר כבר כמה ימים</string>
     <string name="anomaly_unusual">הרצה חרגה בהרבה מהרגיל</string>
     <string name="anomaly_differs">שני הצדדים עדיין שונים אחרי ההרצה ומעבר נוסף, וההרצה הבאה תנסה שוב</string>
+    <string name="anomaly_waiting">מחיקות ממתינות לך, ואפשר לסמן אותן בתצוגה המקדימה</string>
     <string name="failure_of_job">%1$s: %2$s</string>
     <string name="failure_engine_said">המנוע דיווח: %1$s</string>
     <string name="failure_space_left">ביעד (שמאל) פנויים %1$s, והמשימה הזו תכתוב לפחות %2$s.</string>

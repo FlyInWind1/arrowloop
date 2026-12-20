@@ -245,7 +245,7 @@ func Prepare(ctx context.Context, ends apply.Ends, db *state.DB, opt Options) (*
 			}
 			visibleDirs[key] = entry
 		}
-		p.Dirs = plan.EnforceDirs(plan.BuildDirs(left, right, visibleDirs), compare.Direction, compare.Mode)
+		p.SetDirs(plan.EnforceDirs(plan.BuildDirs(left, right, visibleDirs), compare.Direction, compare.Mode))
 	}
 
 	// The unread folders go first, since a report names only the first few.

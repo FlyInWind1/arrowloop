@@ -31,6 +31,7 @@
     <string name="anomaly_overdue">چند روز است که زمان‌بندی رعایت نشده است</string>
     <string name="anomaly_unusual">یک اجرا بسیار بیرون از حالت معمول بود</string>
     <string name="anomaly_differs">دو طرف پس از اجرا و یک دور دیگر هنوز با هم فرق دارند، و اجرای بعدی دوباره تلاش می‌کند</string>
+    <string name="anomaly_waiting">حذف‌هایی منتظر تو هستند و می‌توانی آن‌ها را در پیش‌نمایش تیک بزنی</string>
     <string name="failure_of_job">%1$s: %2$s</string>
     <string name="failure_engine_said">موتور گزارش داد: %1$s</string>
     <string name="failure_space_left">در مقصد (چپ) %1$s جای خالی هست و این کار دست‌کم %2$s می‌نوشت.</string>

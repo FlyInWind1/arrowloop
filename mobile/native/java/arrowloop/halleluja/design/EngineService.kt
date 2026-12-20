@@ -970,5 +970,6 @@ internal fun foundSaid(kind: String): Int? = when (kind) {
     "overdue" -> R.string.anomaly_overdue
     "unusual" -> R.string.anomaly_unusual
     "differs" -> R.string.anomaly_differs
+    "waiting" -> R.string.anomaly_waiting
     else -> null
 }

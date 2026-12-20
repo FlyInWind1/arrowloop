@@ -31,6 +31,7 @@
     <string name="anomaly_overdue">Het schema wordt al dagen niet gehaald</string>
     <string name="anomaly_unusual">Een run lag ver buiten het gebruikelijke</string>
     <string name="anomaly_differs">De twee kanten verschillen nog steeds na de run en nog een ronde, en de volgende run probeert het opnieuw</string>
+    <string name="anomaly_waiting">Er wachten verwijderingen op je, je kunt ze in het voorbeeld aanvinken</string>
     <string name="failure_of_job">%1$s: %2$s</string>
     <string name="failure_engine_said">De motor meldde: %1$s</string>
     <string name="failure_space_left">Op het doel (links) is %1$s vrij, en deze taak zou minstens %2$s schrijven.</string>

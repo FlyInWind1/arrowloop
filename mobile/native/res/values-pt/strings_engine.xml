@@ -31,6 +31,7 @@
     <string name="anomaly_overdue">Há dias que o agendamento não é cumprido</string>
     <string name="anomaly_unusual">Uma execução ficou muito fora do habitual</string>
     <string name="anomaly_differs">Os dois lados continuam diferentes após a execução e mais uma passagem, e a próxima execução volta a tentar</string>
+    <string name="anomaly_waiting">Há eliminações à tua espera e podes marcá-las na pré-visualização</string>
     <string name="failure_of_job">%1$s: %2$s</string>
     <string name="failure_engine_said">O motor indicou: %1$s</string>
     <string name="failure_space_left">O destino (esquerda) tem %1$s livres, e esta tarefa escreveria pelo menos %2$s.</string>

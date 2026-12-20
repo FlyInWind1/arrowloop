@@ -23,9 +23,9 @@ Read the message; each refusal names its own reason.
 mounted, a path changed, or a credential expired. The engine will not treat an
 empty side as a deletion, which is the point.
 
-**"mass-delete brake"** means the run would have removed more than half of what
-it knows about, and **"mass-change brake"** that it would have overwritten that
-much. The job is held and listed under Anomalies, where you let the change run
+**"mass-delete brake"** means the run would have removed more of what it knows
+about than the job allows, and **"mass-change brake"** that it would have
+overwritten that much. The job is held and listed under Anomalies, where you let the change run
 or take it back. The `sync` command has nobody to ask, so it stops; run it
 once with `-brake-percent 0` or `-change-percent 0` if the change is genuinely
 what you wanted.

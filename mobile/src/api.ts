@@ -236,6 +236,10 @@ export interface JobConfig {
   links?: boolean;
   brakePercent?: number;
   changePercent?: number;
+  /** Holds a run when a side lists nothing. Missing means on. */
+  emptyGuard?: boolean;
+  /** Leaves every deletion until somebody ticks it in the preview. */
+  confirmDeletes?: boolean;
   /**
    * The VPN of the settings every connection of the job's runs goes through,
    * by its id. A file from before there could be several says true.
@@ -379,6 +383,8 @@ export interface Plan {
   agreed: number;
   /** Files a one-way job keeps until they are old enough. An older engine does not say. */
   young?: number;
+  /** The job deletes only what is ticked here. An older engine does not say. */
+  confirmDeletes?: boolean;
 }
 
 /** Whether a job can work at all; the engine's sentence travels beside the code. */

@@ -10,7 +10,9 @@ import { InfoBubble } from '../lib/glimstone/InfoBubble'
 import { figures, filesHint, leadingAnswer, sentence, type Finding, type Severity } from '../lib/anomalies'
 import { api } from '../lib/api'
 import { useT } from '../lib/i18n'
+import { jobCardPlace } from '../lib/jobCards'
 import { useOpenJob } from '../lib/openJob'
+import { navigate } from '../lib/router'
 import { useToast } from '../lib/toast'
 
 /** How many of the files a brake counted the card names; the rest are counted. */
@@ -27,7 +29,8 @@ const BADGE_TONE: Record<Severity, 'fail' | 'warn' | 'neutral'> = {
  * a finding out: how bad it is, the job, what happened, the figures, the files
  * a brake counted, and the way out. Nothing opens over it. A held job is run
  * anyway or taken back, both of which ask first; a note is acknowledged or the
- * job is run.
+ * job is run. Deletions waiting to be confirmed lead to the preview, where they
+ * are ticked.
  *
  * Every card starts at the height of the plainest one, its head, one sentence
  * and its answers, so a list of them reads as one; a card with more to say
@@ -38,6 +41,7 @@ export function FindingCard({
   lead = false,
   card = false,
   onJobPage = false,
+  onPreview,
   onChanged,
   onAllowed,
 }: {
@@ -48,6 +52,8 @@ export function FindingCard({
   card?: boolean
   /** The card stands on its job's own page, which needs no way to open it. */
   onJobPage?: boolean
+  /** Shows the job's preview on the page the card stands on, instead of going to it. */
+  onPreview?: () => void
   /** Asks for the findings again once an answer went out. */
   onChanged?: () => void
   /** Called when a held change is let run, so a refusal after it can say so. */
@@ -154,6 +160,7 @@ export function FindingCard({
       />,
     ]
   } else if (f.open) {
+    const tone = lead ? 'accent' : 'neutral'
     start = (
       <Button
         label={t('anomaly.acknowledge')}
@@ -164,14 +171,24 @@ export function FindingCard({
     )
     end = [
       open,
-      <Button
-        key="run"
-        label={t('jobs.runNow')}
-        labelKey="jobs.runNow"
-        title={t('jobs.runNowHint')}
-        tone={lead ? 'accent' : 'neutral'}
-        onClick={() => void runNow()}
-      />,
+      f.kind === 'waiting' ? (
+        <Button
+          key="preview"
+          label={t('jobs.preview')}
+          labelKey="jobs.preview"
+          tone={tone}
+          onClick={onPreview ?? (() => navigate(jobCardPlace(f.job, 'preview')))}
+        />
+      ) : (
+        <Button
+          key="run"
+          label={t('jobs.runNow')}
+          labelKey="jobs.runNow"
+          title={t('jobs.runNowHint')}
+          tone={tone}
+          onClick={() => void runNow()}
+        />
+      ),
     ]
   }
 

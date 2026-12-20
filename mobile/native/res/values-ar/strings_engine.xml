@@ -31,6 +31,7 @@
     <string name="anomaly_overdue">لم يُلتزم بالجدول منذ أيام</string>
     <string name="anomaly_unusual">تشغيل خرج كثيرًا عن المعتاد</string>
     <string name="anomaly_differs">لا يزال الجانبان مختلفين بعد التشغيل وجولة إضافية، وسيحاول التشغيل التالي مجددًا</string>
+    <string name="anomaly_waiting">عمليات حذف بانتظارك، ويمكنك تحديدها في المعاينة</string>
     <string name="failure_of_job">%1$s: %2$s</string>
     <string name="failure_engine_said">أفاد المحرك: %1$s</string>
     <string name="failure_space_left">المساحة الفارغة في الوجهة (اليسار) %1$s، وهذه المهمة ستكتب %2$s على الأقل.</string>

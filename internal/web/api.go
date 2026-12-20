@@ -571,6 +571,8 @@ type planView struct {
 	Agreed     int          `json:"agreed"`
 	// Young counts the files a one-way job keeps until they are old enough.
 	Young int `json:"young"`
+	// ConfirmDeletes says a deletion in the list runs only once it is ticked.
+	ConfirmDeletes bool `json:"confirmDeletes"`
 }
 
 // sideView is one side's version of a file: what it is called there, how big
@@ -612,6 +614,8 @@ func viewOf(p *plan.Plan) planView {
 		Unchanged:  p.Unchanged,
 		Agreed:     len(p.Agreed),
 		Young:      p.Young,
+
+		ConfirmDeletes: p.ConfirmDeletes,
 	}
 	for _, a := range p.Actions {
 		// The same description a run compares the ticked rows with.

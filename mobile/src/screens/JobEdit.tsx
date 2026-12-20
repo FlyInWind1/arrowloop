@@ -638,18 +638,34 @@ export function JobEdit() {
           they are the job's own setting rather than the Anomalies screen's. */}
       <Disclosure label={t("job.brakes")} hint={t("job.brakesHint")} open={opened.brakes} onToggle={toggle("brakes")}>
         <Card>
-          {BRAKES.map(({ setting, label, hint }) => (
-            <NumberField
-              key={setting}
-              label={t(label)}
-              hint={t(hint)}
-              value={String(job[setting] ?? brakes[setting])}
-              onChange={(v) => {
-                const value = Number(v.replace(/[^\d]/g, ""));
-                if (!Number.isNaN(value)) set({ [setting]: Math.min(100, value) });
-              }}
-            />
-          ))}
+          <Toggle
+            label={t("job.confirmDeletes")}
+            hint={t("job.confirmDeletesHint")}
+            value={Boolean(job.confirmDeletes)}
+            onChange={(confirmDeletes) => set({ confirmDeletes }, true)}
+          />
+          {BRAKES.map(({ setting, label, hint }) => {
+            const share = job[setting] ?? brakes[setting];
+            return (
+              <NumberField
+                key={setting}
+                label={t(label)}
+                hint={t(hint)}
+                unit={share === 0 ? t("engine.off") : undefined}
+                value={String(share)}
+                onChange={(v) => {
+                  const value = Number(v.replace(/[^\d]/g, ""));
+                  if (!Number.isNaN(value)) set({ [setting]: Math.min(100, value) });
+                }}
+              />
+            );
+          })}
+          <Toggle
+            label={t("engine.emptyGuard")}
+            hint={t("engine.emptyGuardHint")}
+            value={job.emptyGuard ?? true}
+            onChange={(emptyGuard) => set({ emptyGuard }, true)}
+          />
         </Card>
       </Disclosure>
       {editing ? <UsualSection job={editing} open={opened.usual} onToggle={toggle("usual")} /> : null}

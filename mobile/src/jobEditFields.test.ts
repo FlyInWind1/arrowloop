@@ -12,7 +12,7 @@ test("a renamed job's screen goes on under the new name, so its run card, trash 
 });
 
 test("a brake the job leaves unset shows the engine's default, not zero", () => {
-  const field = /BRAKES\.map\([\s\S]*?value=\{(.*)\}/.exec(screen)?.[1] ?? "";
+  const field = /BRAKES\.map\([\s\S]*?const share = (.*);/.exec(screen)?.[1] ?? "";
   assert.match(field, /brakes\[setting\]/);
   assert.doesNotMatch(field, /\?\? 0\b/);
 });

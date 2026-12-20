@@ -405,6 +405,19 @@ describe('a job page', () => {
     expect(saveConfig.mock.calls[0][0].find((j) => j.name === 'photos')).toMatchObject({ brakePercent: 30, brakeFloor: 20 })
   })
 
+  it('says off beside a brake at zero and switches the guard and the confirmed deletions', async () => {
+    config.mockImplementation(() => Promise.resolve({ jobs: [{ ...pair()[0]!, brakePercent: 0, changePercent: 40, emptyGuard: false }, pair()[1]!] }))
+    page()
+    const row = (name: string) => screen.getByRole('spinbutton', { name }).closest('.flex-wrap') as HTMLElement
+    await screen.findByRole('spinbutton', { name: en['engine.brakePercent'] })
+    expect(within(row(en['engine.brakePercent'])).getByText('off')).toBeTruthy()
+    expect(within(row(en['engine.changePercent'])).queryByText('off')).toBeNull()
+    expect(screen.getByRole('switch', { name: en['engine.emptyGuard'] }).getAttribute('aria-checked')).toBe('false')
+    fireEvent.click(screen.getByRole('switch', { name: en['job.confirmDeletes'] }))
+    await waitFor(() => expect(saveConfig).toHaveBeenCalled(), { timeout: 3000 })
+    expect(saveConfig.mock.calls[0][0].find((j) => j.name === 'photos')).toMatchObject({ confirmDeletes: true, emptyGuard: false })
+  })
+
   it('edits a job in one window with every setting in reach and every section open', async () => {
     page()
     await openEditor()
@@ -473,6 +486,17 @@ describe('a job page', () => {
     expect(within(card).queryByRole('button', { name: 'Open job' })).toBeNull()
     const filled = screen.getAllByRole('button').filter((b) => b.className.split(' ').includes('glim-btn--accent'))
     expect(filled.map((b) => b.textContent?.trim())).toEqual(['Run now'])
+    followSettings({})
+  })
+
+  it('leads from waiting deletions to the preview on the page while the anomaly notes are off', async () => {
+    const waiting: Finding = { id: 'f2', job: 'photos', kind: 'waiting', severity: 'info', held: false, count: 2, since: '2027-03-01T03:00:00Z', seen: '', open: true }
+    followSettings({ anomalies: { off: true } })
+    page('photos', [], [waiting])
+    const card = (await screen.findByText(/Deletions are waiting for you \(2\)/)).closest('li') as HTMLElement
+    expect(within(card).queryByRole('button', { name: 'Run now' })).toBeNull()
+    fireEvent.click(within(card).getByRole('button', { name: 'Preview' }))
+    await waitFor(() => expect(document.getElementById('job-preview')!.textContent).toContain('Working out'))
     followSettings({})
   })
 

@@ -31,6 +31,7 @@
     <string name="anomaly_overdue">Napok óta nem tartják be az ütemezést</string>
     <string name="anomaly_unusual">Egy futás messze kilógott a megszokottból</string>
     <string name="anomaly_differs">A két oldal a futás és még egy menet után is eltér, a következő futás újra megpróbálja</string>
+    <string name="anomaly_waiting">Törlések várnak rád, az előnézetben jelölheted be őket</string>
     <string name="failure_of_job">%1$s: %2$s</string>
     <string name="failure_engine_said">A motor jelentése: %1$s</string>
     <string name="failure_space_left">A célon (bal oldal) %1$s szabad hely van, ez a feladat pedig legalább %2$s adatot írna.</string>

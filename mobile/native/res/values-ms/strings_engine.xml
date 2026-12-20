@@ -31,6 +31,7 @@
     <string name="anomaly_overdue">Jadual tidak dipatuhi sejak beberapa hari</string>
     <string name="anomaly_unusual">Satu larian jauh di luar kebiasaan</string>
     <string name="anomaly_differs">Kedua-dua pihak masih berbeza selepas larian dan satu laluan lagi, dan larian seterusnya akan mencuba semula</string>
+    <string name="anomaly_waiting">Ada pemadaman yang menunggu anda, dan anda boleh menandakannya dalam pratonton</string>
     <string name="failure_of_job">%1$s: %2$s</string>
     <string name="failure_engine_said">Enjin melaporkan: %1$s</string>
     <string name="failure_space_left">Destinasi (kiri) ada %1$s ruang kosong, dan tugas ini akan menulis sekurang-kurangnya %2$s.</string>
