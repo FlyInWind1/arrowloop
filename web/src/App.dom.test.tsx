@@ -10,6 +10,7 @@ let emit: (ev: RunEvent) => void = () => undefined
 const jobs = vi.fn(() => Promise.resolve([] as Job[]))
 const history = vi.fn(() => Promise.resolve([] as Run[]))
 const desktop = vi.fn(() => false)
+const pairs = vi.fn(() => false)
 const settled: WindowSettings = {
   tray: false,
   closeToTray: false,
@@ -33,7 +34,7 @@ vi.mock('./lib/api', async (actual) => ({
     working: () => Promise.resolve([]),
     history: () => history(),
     volumes: () => Promise.resolve({ volumes: [] }),
-    capabilities: () => Promise.resolve({ window: desktop(), version: 'test' }),
+    capabilities: () => Promise.resolve({ window: desktop(), version: 'test', pairing: pairs() }),
     window: () => Promise.resolve(settled),
     saveWindow: (next: WindowSettings) => saveWindow(next),
     conflicts: () => Promise.resolve({ conflicts: [], unread: [] }),
@@ -78,6 +79,8 @@ beforeEach(() => {
   history.mockImplementation(() => Promise.resolve([]))
   desktop.mockReset()
   desktop.mockImplementation(() => false)
+  pairs.mockReset()
+  pairs.mockImplementation(() => false)
   trashAll.mockReset()
   trashAll.mockImplementation(() => Promise.resolve({ sides: [] }))
   anomalies.mockReset()
@@ -107,6 +110,16 @@ function show() {
 }
 
 describe('the app', () => {
+  it('lists the shared folders on the targets page in the sidebar', async () => {
+    pairs.mockImplementation(() => true)
+    settings.mockImplementation(() => Promise.resolve({ shares: [{ id: 'photos', name: 'Photos', path: '/mnt/photos', write: false }] }))
+    localStorage.setItem('arrowloop.navPins', JSON.stringify({ targets: true }))
+    window.history.replaceState(null, '', '/targets')
+    show()
+
+    expect(await screen.findByText('/mnt/photos')).toBeTruthy()
+  })
+
   it('leaves the job list alone while a job is previewed', async () => {
     show()
     await waitFor(() => expect(jobs).toHaveBeenCalled())

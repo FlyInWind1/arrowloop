@@ -20,6 +20,7 @@ import { Targets } from './pages/Targets'
 import { Trash } from './pages/Trash'
 import { Welcome } from './pages/Welcome'
 import { Settings } from './pages/settings/Settings'
+import { SharedFoldersHere } from './pages/settings/SharesCard'
 import { DEFAULT_ACCENT, type LookProps } from './pages/settings/LookPage'
 import { settingsTiles } from './pages/settings/tiles'
 import { WhatsNewHost } from './pages/settings/WhatsNew'
@@ -524,7 +525,13 @@ export function App({ signOut = false }: { signOut?: boolean }) {
   ) : view.page === 'remoteJob' ? (
     <RemoteJob instance={view.instance} name={view.name} back="/instances" />
   ) : view.page === 'targets' ? (
-    <Targets />
+    canPair ? (
+      <SharedFoldersHere hueIndex={1}>
+        <Targets />
+      </SharedFoldersHere>
+    ) : (
+      <Targets />
+    )
   ) : view.page === 'instances' ? (
     <Instances />
   ) : view.page === 'conflicts' ? (
