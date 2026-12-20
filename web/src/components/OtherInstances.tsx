@@ -1,4 +1,5 @@
 import { componentText } from '@glimstone/core'
+import { Collapsible } from '@glimstone/react/Collapsible'
 import { InstanceCard, type InstanceFigure } from '@glimstone/react/InstanceCard'
 import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 
@@ -18,6 +19,7 @@ import { InfoBubble } from '../lib/glimstone/InfoBubble'
 import { SubCard } from '../lib/glimstone/SubCard'
 import { useT, type Translate, type TranslationKey } from '../lib/i18n'
 import { jobStatus, latestRuns } from '../lib/jobList'
+import { useKeptSet } from '../lib/keptSet'
 import { useLive } from '../lib/live'
 import { useNarrow } from '../lib/narrow'
 import { lastAndNext } from '../lib/overviewHead'
@@ -35,9 +37,10 @@ const RECENT = 5
 
 /**
  * Every instance paired with this one on the instance card the sibling apps
- * stand theirs on, in the same grid. Open shows an instance's whole interface
- * in a window. Inside such a window, and for an instance that does not answer,
- * it shows the instance's jobs and latest runs instead, where a job can be
+ * stand theirs on, in the same grid. Its jobs unfold on the card, and this
+ * browser keeps which cards are unfolded. Open shows an instance's whole
+ * interface in a window. Inside such a window, and for an instance that does
+ * not answer, it shows the instance's jobs and latest runs instead, where a job can be
  * started or stopped and its name opens it to be edited. `lead` stands first
  * in the grid, also while no other instance is paired; without another
  * instance `empty` follows it.
@@ -47,6 +50,7 @@ export function OtherInstances({ firstHue, empty = null, lead }: { firstHue: num
   const text = componentText(lang).instanceCard
   const [instances, load] = useOtherInstances()
   const [opened, setOpened] = useState('')
+  const [unfolded, toggle] = useKeptSet('arrowloop.unfoldedInstances')
   const next = useNextRunLine()
 
   if (instances.length === 0 && !lead) return empty
@@ -54,10 +58,16 @@ export function OtherInstances({ firstHue, empty = null, lead }: { firstHue: num
   const open = instances.findIndex((other) => other.id === opened)
   return (
     <>
-      <section className="glim-instance-grid" aria-label={t(lead ? 'nav.instances' : 'instances.title')}>
+      <section
+        className="glim-instance-grid"
+        // Rows of one height would stretch every card to the unfolded one.
+        style={instances.some((other) => unfolded.has(other.id) && answeredJobs(other).length > 0) ? { gridAutoRows: 'auto', alignItems: 'start' } : undefined}
+        aria-label={t(lead ? 'nav.instances' : 'instances.title')}
+      >
         {lead}
         {instances.map((other, i) => {
           const kind = kindName(t, other.deployment)
+          const jobs = answeredJobs(other)
           return (
             <InstanceCard
               key={other.id}
@@ -78,7 +88,13 @@ export function OtherInstances({ firstHue, empty = null, lead }: { firstHue: num
               onOpen={() => setOpened(other.id)}
               text={text}
               hueIndex={firstHue + offset + i}
-            />
+            >
+              {jobs.length > 0 && (
+                <Collapsible label={t('nav.jobs')} open={unfolded.has(other.id)} onOpenChange={() => toggle(other.id)}>
+                  <JobRows instance={other} jobs={jobs} onChanged={load} />
+                </Collapsible>
+              )}
+            </InstanceCard>
           )
         })}
       </section>
@@ -241,6 +257,11 @@ function StateBadge({ state }: { state: OtherInstance['state'] }) {
   return <Badge tone="neutral">{t('pairing.notReachable')}</Badge>
 }
 
+/** The jobs of an instance, none while it does not answer. */
+function answeredJobs(other: OtherInstance): Job[] {
+  return other.state === 'ok' ? (other.jobs ?? []) : []
+}
+
 function jobFigures(jobs: Job[], t: Translate): InstanceFigure[] {
   const running = jobs.filter((job) => job.running).length
   return [
@@ -291,11 +312,7 @@ function Insides({ instance, onChanged }: { instance: OtherInstance; onChanged: 
     <div className="@container">
       <div className="grid grid-cols-1 items-start gap-8 @3xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] @3xl:gap-6">
         <SubCard title={t('nav.jobs')}>
-          <ul className="-mx-2 flex flex-col">
-            {jobs.map((job) => (
-              <OtherJob key={job.name} instance={instance} job={job} onChanged={onChanged} />
-            ))}
-          </ul>
+          <JobRows instance={instance} jobs={jobs} onChanged={onChanged} />
         </SubCard>
         <div data-testid="instance-runs" className="flex min-w-0 flex-col">
           <SubCard title={t('activity.recent')}>
@@ -312,6 +329,16 @@ function Insides({ instance, onChanged }: { instance: OtherInstance; onChanged: 
         </div>
       </div>
     </div>
+  )
+}
+
+function JobRows({ instance, jobs, onChanged }: { instance: OtherInstance; jobs: Job[]; onChanged: () => void }) {
+  return (
+    <ul className="-mx-2 flex flex-col">
+      {jobs.map((job) => (
+        <OtherJob key={job.name} instance={instance} job={job} onChanged={onChanged} />
+      ))}
+    </ul>
   )
 }
 

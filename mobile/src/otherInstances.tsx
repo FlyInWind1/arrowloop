@@ -10,11 +10,12 @@ import { clock } from "./clock";
 import { engine } from "./engine";
 import { Refusal } from "./fields";
 import { useT, type T } from "./i18n";
+import { useKeptSet } from "./keptSet";
 import type { MoreStack, Nav } from "./nav";
 import { kindName, seenAt } from "./pairing";
 import { runButtonOff } from "./runButton";
 import { space, text } from "./theme";
-import { Badge, Body, Button, Caption, Empty, EvenHeights, InfoBubble, InstanceCard, Sheet, SubCard, useTheme } from "./ui";
+import { Badge, Body, Button, Caption, Disclosure, Empty, EvenHeights, InfoBubble, InstanceCard, Sheet, SubCard, useTheme } from "./ui";
 
 const MARK = require("../assets/icon.png");
 
@@ -25,12 +26,15 @@ const REFRESH_MS = 15_000;
 /** How many of an instance's latest runs its window lists. */
 const RECENT = 3;
 
+/** Where the phone keeps which instances show their jobs on the card. */
+const UNFOLDED = "arrowloop.unfoldedInstances";
+
 /**
- * Every instance paired with this phone on an instance card. Open shows an
- * answering instance's whole interface in a window this phone's engine
- * carries. One that does not answer, or runs an ArrowLoop from before such
- * windows, shows its jobs and latest runs in a sheet instead, where a job can
- * be started or stopped. Outside a
+ * Every instance paired with this phone on an instance card, where its jobs
+ * unfold. Open shows an answering instance's whole interface in a window this
+ * phone's engine carries. One that does not answer, or runs an ArrowLoop from
+ * before such windows, shows its jobs and latest runs in a sheet instead,
+ * where a job can be started or stopped. Outside a
  * group, or with an engine that cannot pair, it draws `empty`, once the
  * engine has answered. Until then it draws `reading`, with the reason when a
  * read failed.
@@ -52,6 +56,7 @@ export function OtherInstances({
   const { instances, error, load } = useOtherInstances();
   const [opened, setOpened] = useState("");
   const [refused, setRefused] = useState("");
+  const [unfolded, toggle] = useKeptSet(UNFOLDED);
   const next = useNextRunLine();
 
   async function openInstance(other: OtherInstance) {
@@ -83,6 +88,7 @@ export function OtherInstances({
       {lead}
       {instances.map((other, i) => {
         const kind = kindName(t, other.deployment);
+        const jobs = other.state === "ok" ? (other.jobs ?? []) : [];
         return (
           <InstanceCard
             key={other.id}
@@ -103,7 +109,16 @@ export function OtherInstances({
             onOpen={() => void openInstance(other)}
             text={text}
             hue={firstHue + offset + i}
-          />
+            uneven={jobs.length > 0 && unfolded.has(other.id)}
+          >
+            {jobs.length > 0 ? (
+              <Disclosure label={t("nav.jobs")} open={unfolded.has(other.id)} onToggle={() => toggle(other.id)}>
+                {jobs.map((job) => (
+                  <OtherJob key={job.name} instance={other} job={job} onChanged={load} />
+                ))}
+              </Disclosure>
+            ) : null}
+          </InstanceCard>
         );
       })}
       {open ? <InstanceWindow instance={open} refused={refused} onChanged={load} onClose={() => setOpened("")} /> : null}

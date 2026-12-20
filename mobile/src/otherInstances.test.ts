@@ -45,8 +45,25 @@ test("the card's foot holds one line beside Open: why the instance shows nothing
   assert.match(source, /t\("jobs\.fact\.next", \{ when: clock\(next, lang\) \}\)/);
 });
 
-test("the jobs and latest runs of an instance stand in the window Open opens, not on its card", () => {
-  assert.doesNotMatch(cards, /<OtherJob\b/);
+test("the jobs of an instance unfold on its card, and the phone keeps which are unfolded", () => {
+  assert.match(source, /const UNFOLDED = "arrowloop\.unfoldedInstances";/);
+  assert.match(cards, /const \[unfolded, toggle\] = useKeptSet\(UNFOLDED\);/);
+  assert.match(cards, /<Disclosure label=\{t\("nav\.jobs"\)\} open=\{unfolded\.has\(other\.id\)\} onToggle=\{\(\) => toggle\(other\.id\)\}>/);
+  assert.match(cards, /<OtherJob key=\{job\.name\} instance=\{other\} job=\{job\} onChanged=\{load\} \/>/);
+});
+
+test("an instance without jobs, or that does not answer, has nothing to unfold", () => {
+  assert.match(cards, /const jobs = other\.state === "ok" \? \(other\.jobs \?\? \[\]\) : \[\];/);
+  assert.match(cards, /\{jobs\.length > 0 \? \(/);
+});
+
+test("an unfolded card grows by itself and leaves the others at their height", () => {
+  assert.match(cards, /uneven=\{jobs\.length > 0 && unfolded\.has\(other\.id\)\}/);
+  const card = ui.slice(ui.indexOf("export function InstanceCard("));
+  assert.match(card, /const row = useContext\(EvenCards\);\s*const even = uneven \? null : row;/);
+});
+
+test("the latest runs of an instance stand in the window Open opens, not on its card", () => {
   assert.doesNotMatch(cards, /<LatestRuns\b/);
   const window_ = source.slice(source.indexOf("function InstanceWindow("));
   assert.match(window_, /<Sheet open title=\{instance\.name \|\| kindName\(t, instance\.deployment\)\} onClose=\{onClose\} centred>/);
@@ -75,7 +92,6 @@ test("an instance whose window does not open shows its jobs with the reason", ()
 test("every instance card on the page is as tall as the tallest", () => {
   assert.match(cards, /<EvenHeights>/);
   const card = ui.slice(ui.indexOf("export function InstanceCard("));
-  assert.match(card, /const even = useContext\(EvenCards\)/);
   assert.match(card, /minHeight: even\.tallest/);
   assert.match(card, /onLayout=\{even \? \(e\) => even\.measured\(e\.nativeEvent\.layout\.height\) : undefined\}/);
   assert.match(ui, /instanceActs: \{[^}]*marginTop: "auto"/);

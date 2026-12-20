@@ -45,7 +45,16 @@ async function openWindow(name = 'Cellar') {
   return screen.findByRole('dialog', { name: new RegExp(`^(Remote control: )?${name}$`) })
 }
 
+async function unfold(name = 'Cellar') {
+  await screen.findByText(name)
+  const card = cards().find((c) => c.dataset.glimTitle === name)!
+  fireEvent.click(within(card).getByRole('button', { name: 'Jobs' }))
+  await waitFor(() => expect(within(card).getByRole('button', { name: 'Jobs' }).getAttribute('aria-expanded')).toBe('true'))
+  return card
+}
+
 beforeEach(() => {
+  localStorage.clear()
   instances.mockReset()
   runOnInstance.mockReset()
   stopOnInstance.mockReset()
@@ -67,7 +76,7 @@ describe('the other instances', () => {
     expect(await screen.findByText('nobody here')).toBeTruthy()
   })
 
-  it('keeps the jobs and last runs of an instance off its card and behind Open', async () => {
+  it('keeps the jobs of an instance folded on its card and its last runs behind Open', async () => {
     instances.mockResolvedValue([cellar])
     render(<OtherInstances firstHue={1} />)
     await screen.findByText('Cellar')
@@ -76,6 +85,48 @@ describe('the other instances', () => {
     expect(within(card).queryByRole('button', { name: 'Run now' })).toBeNull()
     expect(within(card).queryByText('Last runs')).toBeNull()
     expect(within(card).getByRole('button', { name: 'Open' })).toBeTruthy()
+    expect(within(card).getByRole('button', { name: 'Jobs' }).getAttribute('aria-expanded')).toBe('false')
+  })
+
+  it('unfolds the jobs on the card, where one can be started and opened', async () => {
+    instances.mockResolvedValue([cellar])
+    runOnInstance.mockResolvedValue({ job: 'Photos', status: 'started' })
+    render(<OtherInstances firstHue={1} />)
+    const card = await unfold()
+    expect(await within(card).findByRole('link', { name: 'Photos' })).toBeTruthy()
+    fireEvent.click(within(card).getByRole('button', { name: 'Run now' }))
+    await waitFor(() => expect(runOnInstance).toHaveBeenCalledWith('c'.repeat(40), 'Photos'))
+  })
+
+  it('finds the jobs of an instance unfolded again, and only of that one', async () => {
+    instances.mockResolvedValue([cellar, { ...cellar, id: 'd'.repeat(40), name: 'Attic' }])
+    const first = render(<OtherInstances firstHue={1} />)
+    await unfold()
+    first.unmount()
+    render(<OtherInstances firstHue={1} />)
+    await screen.findByText('Cellar')
+    expect(cards().map((c) => within(c).getByRole('button', { name: 'Jobs' }).getAttribute('aria-expanded'))).toEqual(['true', 'false'])
+  })
+
+  it('has nothing to unfold on an instance without jobs or without an answer', async () => {
+    instances.mockResolvedValue([
+      { ...cellar, jobs: [] },
+      { id: 'a'.repeat(40), name: 'Laptop', deployment: 'desktop', state: 'away', lastSeen: 1 },
+    ])
+    render(<OtherInstances firstHue={1} />)
+    await screen.findByText('Cellar')
+    expect(screen.queryByRole('button', { name: 'Jobs' })).toBeNull()
+  })
+
+  it('leaves the other cards at their own height while one is unfolded', async () => {
+    instances.mockResolvedValue([cellar])
+    render(<OtherInstances firstHue={1} />)
+    await screen.findByText('Cellar')
+    const grid = screen.getByRole('region', { name: 'Other instances' })
+    expect(grid.style.gridAutoRows).toBe('')
+    await unfold()
+    expect(grid.style.gridAutoRows).toBe('auto')
+    expect(grid.style.alignItems).toBe('start')
   })
 
   it('opens the whole interface of an instance that answers in a window as large as the page', async () => {

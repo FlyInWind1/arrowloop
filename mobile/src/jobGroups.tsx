@@ -1,4 +1,3 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useState } from "react";
 import { I18nManager, StyleSheet, Text, View, type AccessibilityActionEvent, type GestureResponderEvent } from "react-native";
 
@@ -8,6 +7,7 @@ import { ColorPicker, EditableSwatch } from "./ColorPicker";
 import { Field } from "./fields";
 import { Glyph } from "./glyphs";
 import { useT, type TranslationKey } from "./i18n";
+import { useKeptSet } from "./keptSet";
 import { softOn, space, text } from "./theme";
 import { AxisLabel, Button, Empty, Press, Sheet, useTheme } from "./ui";
 
@@ -15,28 +15,8 @@ import { AxisLabel, Button, Empty, Press, Sheet, useTheme } from "./ui";
 // HueChoice draw them on the web: a group's heading, the window that names one
 // and the row its colour is chosen in.
 
-const KEY = "arrowloop.foldedGroups";
-
-/** The groups somebody folded, kept on this phone, and a toggle for one. */
-export function useFolded(): [ReadonlySet<string>, (id: string) => void] {
-  const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
-  useEffect(() => {
-    AsyncStorage.getItem(KEY)
-      .then((raw) => {
-        const ids = raw ? (JSON.parse(raw) as unknown) : [];
-        if (Array.isArray(ids)) setFolded(new Set(ids.filter((id): id is string => typeof id === "string")));
-      })
-      .catch(() => {});
-  }, []);
-  const toggle = (id: string) =>
-    setFolded((now) => {
-      const next = new Set(now);
-      if (!next.delete(id)) next.add(id);
-      void AsyncStorage.setItem(KEY, JSON.stringify([...next])).catch(() => {});
-      return next;
-    });
-  return [folded, toggle];
-}
+/** The groups somebody folded on this phone, and a toggle for one. */
+export const useFolded = () => useKeptSet("arrowloop.foldedGroups");
 
 /** A fresh id for a group made here. */
 export function newGroupId(): string {

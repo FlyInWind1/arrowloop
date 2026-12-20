@@ -40,6 +40,7 @@ import { colorsInUse, filtering, listShown, NO_FILTER, passes, PLAIN_LOOK, readL
 import { JobGroupWindow, newGroupId } from '../components/JobGroupWindow'
 import { ConfirmWindow } from '../components/ConfirmWindow'
 import { useJobView } from '../lib/jobView'
+import { useKeptSet } from '../lib/keptSet'
 import { useOpenJob } from '../lib/openJob'
 import { usePlaces } from '../lib/places'
 import { navigate } from '../lib/router'
@@ -143,7 +144,7 @@ export function Jobs({
   )
   const worn = useMemo(() => colorsInUse([...(config.jobs ?? []).map((j) => j.color), ...groups.map((g) => g.color)]), [config.jobs, groups])
   const showing = useMemo(() => listShown(arranged, facts, look.filter, look.sort, lang), [arranged, facts, look, lang])
-  const [folded, setFolded] = useFolded()
+  const [folded, setFolded] = useKeptSet('arrowloop.foldedGroups')
   // A group's heading carries its jobs, so they leave the list while it is held.
   const [carried, setCarried] = useState<string | null>(null)
   const hidden = carried ? new Set([...folded, carried]) : folded
@@ -914,30 +915,4 @@ function useListLook(): [ListLook, (next: ListLook) => void] {
     }
   }
   return [look, change]
-}
-
-/**
- * The groups somebody folded, kept in this browser, since how the list looks
- * on one screen is nobody else's business. Toggling a group folds or opens it.
- */
-function useFolded(): [ReadonlySet<string>, (id: string) => void] {
-  const KEY = 'arrowloop.foldedGroups'
-  const [folded, setFolded] = useState<ReadonlySet<string>>(() => {
-    try {
-      return new Set(JSON.parse(localStorage.getItem(KEY) ?? '[]') as string[])
-    } catch {
-      return new Set()
-    }
-  })
-  function toggle(id: string) {
-    const next = new Set(folded)
-    if (!next.delete(id)) next.add(id)
-    setFolded(next)
-    try {
-      localStorage.setItem(KEY, JSON.stringify([...next]))
-    } catch {
-      // A browser that keeps nothing still folds for this visit.
-    }
-  }
-  return [folded, toggle]
 }
