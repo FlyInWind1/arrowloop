@@ -1,6 +1,10 @@
 package scan
 
-import "context"
+import (
+	"context"
+
+	"github.com/rclone/rclone/fs/hash"
+)
 
 // Stage names a part of reading a job, before any file moves.
 type Stage string
@@ -69,4 +73,22 @@ type summingKey struct{}
 // reads a file to its end for a checksum.
 func WithSumming(ctx context.Context, announce func(path string)) context.Context {
 	return context.WithValue(ctx, summingKey{}, announce)
+}
+
+type hashKey struct{}
+
+// WithHash returns a context under which Hash reads the named checksum type.
+// Both sides agree on one type for a run, so a stored hash can be compared
+// with a freshly read one; MD5 stays the default where none was agreed.
+func WithHash(ctx context.Context, t hash.Type) context.Context {
+	return context.WithValue(ctx, hashKey{}, t)
+}
+
+// HashFrom returns the checksum type agreed for this run, or MD5 when none
+// was set.
+func HashFrom(ctx context.Context) hash.Type {
+	if t, ok := ctx.Value(hashKey{}).(hash.Type); ok {
+		return t
+	}
+	return hash.MD5
 }
