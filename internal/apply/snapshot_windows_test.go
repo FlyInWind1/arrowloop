@@ -120,6 +120,24 @@ func TestAFailedSnapshotIsReportedWithItsError(t *testing.T) {
 	}
 }
 
+func TestAFileMissingFromTheSnapshotWaitsAsHeldOpen(t *testing.T) {
+	for name, dir := range map[string]string{
+		"without the file": t.TempDir(),
+		"already dropped":  filepath.Join(t.TempDir(), "gone"),
+	} {
+		t.Run(name, func(t *testing.T) {
+			j := newLockJob(t)
+			writeTo(t, j.left, "notes.txt", "an edit made while the document is open")
+			defer lockFile(t, filepath.Join(j.left, "notes.txt"))()
+
+			res := runWith(t, j, frozen{dir: dir})
+			if len(res.Skipped) != 1 || res.Skipped[0].Reason.Code != "heldOpen" {
+				t.Fatalf("skipped %+v with the entries %+v, want the file postponed as heldOpen", res.Skipped, res.Entries)
+			}
+		})
+	}
+}
+
 // The whole way through a real shadow copy and rclone's local backend, which
 // has to accept the device path the copy is read through.
 func TestALockedSourceIsCopiedFromARealShadowCopy(t *testing.T) {
