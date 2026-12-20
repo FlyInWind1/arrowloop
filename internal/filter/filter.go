@@ -7,6 +7,7 @@
 package filter
 
 import (
+	"encoding/json"
 	"fmt"
 	"regexp"
 	"slices"
@@ -149,6 +150,52 @@ func (s *Set) Patterns() []string {
 		return nil
 	}
 	return s.patterns
+}
+
+// rulesSig is the on-disk form of the rules that could touch a subtree: the
+// include and exclude patterns that mayReach says can affect dir. It is plain
+// JSON with a fixed field order, so callers compare it as a string and can see
+// exactly which rules changed when it differs.
+type rulesSig struct {
+	Include []string `json:"include"`
+	Exclude []string `json:"exclude"`
+}
+
+// RulesSig returns the deterministic JSON signature of the rules that could
+// touch dir's subtree. The incremental scanner stores this per directory and
+// rescans whenever it differs from the rules now in force, so a rule change
+// (an include widened, an exclude lifted) cannot be masked by an unchanged
+// server etag.
+//
+// A pattern that cannot reach dir's subtree cannot change what is found there,
+// so leaving it out keeps unrelated rule edits from forcing a rescan. Both
+// lists are sorted so the signature depends on the rule set, not the order the
+// patterns were written in. Empty slices marshal to [] rather than null, so
+// "no matching rules" has one stable encoding.
+func (s *Set) RulesSig(dir string) string {
+	sig := rulesSig{Include: []string{}, Exclude: []string{}}
+	if s != nil {
+		dir = norm.NFC.String(dir)
+		for _, p := range s.only {
+			if mayReach(p, dir) {
+				sig.Include = append(sig.Include, p)
+			}
+		}
+		for _, p := range s.patterns {
+			if mayReach(p, dir) {
+				sig.Exclude = append(sig.Exclude, p)
+			}
+		}
+		slices.Sort(sig.Include)
+		slices.Sort(sig.Exclude)
+	}
+	b, err := json.Marshal(sig)
+	if err != nil {
+		// rulesSig holds only []string, so marshalling cannot fail. Keeping the
+		// error branch honest avoids a silent empty signature if that changes.
+		return "{}"
+	}
+	return string(b)
 }
 
 // Excluded reports whether a relative path is hidden from the job.
