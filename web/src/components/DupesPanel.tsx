@@ -39,7 +39,7 @@ export function DupesPanel({ job }: { job: string }) {
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex justify-end gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
         {(['left', 'right'] as const).map((which) => (
           <Button
             key={which}
