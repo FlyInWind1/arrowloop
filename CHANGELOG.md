@@ -10,6 +10,23 @@ The full notes for each release are in
 
 ## Unreleased
 
+## 3.3.9 - 2026-12-20
+
+## ✨ Added
+
+- **Confirm deletions first.** With this new switch in a job's Safety brakes, a run carries over everything else and leaves every deletion for you. The preview lists them without a tick, on the phone too, and only the ones you tick are deleted. Thanks to @userw2891 for the idea ([#383](https://github.com/junkerderprovinz/arrowloop/issues/383)).
+
+## ⚡ Improved
+
+- **The safety brakes are optional.** New jobs start without them. Any percentage above 0 switches a brake on, and the guard against an empty side has its own switch. Existing jobs keep the brakes they have.
+
+## 🐛 Fixed
+
+- **Sync on Android 11 and older.** Opening Settings or Instances in 3.3.8 stopped the sync engine, and the app could no longer connect to it. The engine keeps running there again. Thanks to @PONYATIN for the report ([#392](https://github.com/junkerderprovinz/arrowloop/issues/392)).
+- **Google targets renew their sign-in.** With "Sign in with client credentials" switched on, a Google target worked for an hour and then failed with unsupported_grant_type, because Google doesn't offer that kind of sign-in. The switch is gone for Google, and a target saved with it renews its token again. Thanks to @zabrowarnyrafal for the report ([#362](https://github.com/junkerderprovinz/arrowloop/issues/362)).
+- **Shared folders on the Targets page in the sidebar.** With Targets pinned to the sidebar, its page lists the folders this instance shares next to the drives, as it does in Settings. Thanks to @NearestWater262 for checking ([#391](https://github.com/junkerderprovinz/arrowloop/issues/391)).
+- **Open files on Windows.** When another program held a file open and Windows had no shadow copy of it, the run left the file out without saying so. The file is listed as postponed, with the reason, and waits until the other program closes it.
+
 ## 3.3.8 - 2026-12-19
 
 ArrowLoop 3.3.8 opens another instance's whole interface from the Instances page and shows for each paired device whether files go direct, over Yggdrasil or through the relay. A job's window is split into sections that open on their own, backups can leave the sign-ins out, and there are fixes for Android, Linux and Windows.
