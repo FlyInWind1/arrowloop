@@ -1097,6 +1097,7 @@ const gl: Translations = {
   'engine.emptyGuard': 'Protección contra un lado baleiro',
   'engine.emptyGuardHint': 'Se de súpeto un lado non mostra nada, a execución detense e pregúntache primeiro. Unha unidade que non está conectada vese igual.',
   'engine.off': 'desactivado',
+  'engine.brakeRests': 'Desactivado mentres «{option}» está activado',
   'engine.transfers': 'Ficheiros á vez',
   'engine.transfersHint': 'Cantos ficheiros move unha tarefa á vez. Máis é máis rápido nunha liña rápida e máis lento nun disco lento, porque a cabeza pasa o tempo buscando en vez de ler.',
   'engine.modWindow': 'Tolerancia da marca de tempo',

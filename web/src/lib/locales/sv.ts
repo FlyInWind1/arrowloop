@@ -1097,6 +1097,7 @@ const sv: Translations = {
   'engine.emptyGuard': 'Skydd mot en tom sida',
   'engine.emptyGuardHint': 'Om en sida plötsligt inte visar något stannar körningen och frågar dig först. En enhet som inte är ansluten ser likadan ut.',
   'engine.off': 'av',
+  'engine.brakeRests': 'Av så länge ”{option}” är på',
   'engine.transfers': 'Filer samtidigt',
   'engine.transfersHint': 'Hur många filer ett jobb flyttar samtidigt. Fler går fortare på en snabb förbindelse och långsammare på en långsam disk, eftersom huvudet ägnar tiden åt att söka i stället för att läsa.',
   'engine.modWindow': 'Tidsstämpeltolerans',

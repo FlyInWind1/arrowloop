@@ -1097,6 +1097,7 @@ const sl: Translations = {
   'engine.emptyGuard': 'Zaščita pred prazno stranjo',
   'engine.emptyGuardHint': 'Če ena stran nenadoma ne pokaže ničesar, se zagon ustavi in te najprej vpraša. Pogon, ki ni povezan, je videti enako.',
   'engine.off': 'izklopljena',
+  'engine.brakeRests': 'Izklopljena, dokler je vklopljeno „{option}“',
   'engine.transfers': 'Datotek hkrati',
   'engine.transfersHint': 'Koliko datotek eno opravilo premakne hkrati. Več je hitreje na hitri povezavi in počasneje na počasnem disku, ker glava čas porabi za iskanje namesto za branje.',
   'engine.modWindow': 'Dovoljeno odstopanje časovnega žiga',

@@ -1097,6 +1097,7 @@ const id: Translations = {
   'engine.emptyGuard': 'Perlindungan dari sisi kosong',
   'engine.emptyGuardHint': 'Kalau satu sisi tiba-tiba tidak menampilkan apa pun, proses berhenti dan bertanya dulu kepadamu. Drive yang tidak terhubung terlihat sama saja.',
   'engine.off': 'mati',
+  'engine.brakeRests': 'Mati selama “{option}” menyala',
   'engine.transfers': 'Berkas sekaligus',
   'engine.transfersHint': 'Berapa banyak berkas yang dipindahkan satu tugas sekaligus. Lebih banyak lebih cepat pada sambungan cepat dan lebih lambat pada diska lambat, karena kepala menghabiskan waktu mencari alih-alih membaca.',
   'engine.modWindow': 'Toleransi stempel waktu',

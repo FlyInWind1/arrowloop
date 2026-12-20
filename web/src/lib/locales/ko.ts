@@ -1097,6 +1097,7 @@ const ko: Translations = {
   'engine.emptyGuard': '빈 쪽 보호',
   'engine.emptyGuardHint': '한쪽에 갑자기 아무것도 나타나지 않으면 실행이 멈추고 먼저 물어봅니다. 연결되지 않은 드라이브도 똑같이 보입니다.',
   'engine.off': '꺼짐',
+  'engine.brakeRests': '“{option}”이 켜져 있는 동안 꺼집니다',
   'engine.transfers': '동시 파일 수',
   'engine.transfersHint': '한 작업이 동시에 옮기는 파일 수입니다. 빠른 회선에서는 많을수록 빠르고, 느린 디스크에서는 오히려 느려집니다. 헤드가 읽기보다 탐색에 시간을 쓰기 때문입니다.',
   'engine.modWindow': '타임스탬프 허용 오차',

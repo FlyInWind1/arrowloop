@@ -647,8 +647,9 @@ export function JobEdit() {
                 key={setting}
                 label={t(label)}
                 hint={t(hint)}
-                unit={share === 0 || rests ? t("engine.off") : undefined}
-                disabled={rests}
+                unit="%"
+                rests={rests ? t("engine.brakeRests", { option: t("job.confirmDeletes") }) : undefined}
+                end={share === 0 && !rests ? <Caption>{t("engine.off")}</Caption> : null}
                 value={String(share)}
                 onChange={(v) => {
                   const value = Number(v.replace(/[^\d]/g, ""));

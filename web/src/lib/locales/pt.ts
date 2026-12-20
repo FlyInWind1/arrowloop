@@ -1097,6 +1097,7 @@ const pt: Translations = {
   'engine.emptyGuard': 'Proteção contra um lado vazio',
   'engine.emptyGuardHint': 'Se de repente um lado não mostrar nada, a execução para e pergunta-te primeiro. Uma unidade que não está ligada tem o mesmo aspeto.',
   'engine.off': 'desligado',
+  'engine.brakeRests': 'Desligado enquanto «{option}» estiver ativado',
   'engine.transfers': 'Ficheiros ao mesmo tempo',
   'engine.transfersHint': 'Quantos ficheiros uma tarefa move ao mesmo tempo. Mais é mais rápido numa ligação rápida e mais lento num disco lento, porque a cabeça passa o tempo a procurar em vez de ler.',
   'engine.modWindow': 'Tolerância do carimbo temporal',

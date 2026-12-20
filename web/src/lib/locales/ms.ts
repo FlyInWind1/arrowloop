@@ -1097,6 +1097,7 @@ const ms: Translations = {
   'engine.emptyGuard': 'Perlindungan daripada bahagian kosong',
   'engine.emptyGuardHint': 'Jika satu bahagian tiba-tiba tidak menunjukkan apa-apa, larian berhenti dan bertanya kepada anda dahulu. Pemacu yang tidak bersambung kelihatan sama sahaja.',
   'engine.off': 'mati',
+  'engine.brakeRests': 'Mati selagi “{option}” dihidupkan',
   'engine.transfers': 'Fail serentak',
   'engine.transfersHint': 'Berapa banyak fail yang dipindahkan oleh satu tugas serentak. Lebih banyak lebih laju pada talian laju dan lebih perlahan pada cakera perlahan, kerana kepala menghabiskan masa mencari dan bukannya membaca.',
   'engine.modWindow': 'Toleransi cap masa',

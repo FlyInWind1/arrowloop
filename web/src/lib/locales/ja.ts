@@ -1097,6 +1097,7 @@ const ja: Translations = {
   'engine.emptyGuard': '空の側に対する保護',
   'engine.emptyGuardHint': '片側に急に何も表示されなくなると、実行は止まり、先に確認を求めます。接続されていないドライブも同じように見えます。',
   'engine.off': 'オフ',
+  'engine.brakeRests': '「{option}」がオンの間はオフです',
   'engine.transfers': '同時に扱うファイル数',
   'engine.transfersHint': '1つのジョブが同時に扱うファイル数です。速い回線では多いほうが速く、遅いディスクでは遅くなります。ヘッドが読むよりシークに時間を使うためです。',
   'engine.modWindow': 'タイムスタンプの許容差',

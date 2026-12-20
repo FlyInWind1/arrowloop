@@ -1097,6 +1097,7 @@ const ro: Translations = {
   'engine.emptyGuard': 'Protecție împotriva unei părți goale',
   'engine.emptyGuardHint': 'Dacă o parte nu mai arată deodată nimic, rularea se oprește și te întreabă mai întâi. O unitate care nu este conectată arată la fel.',
   'engine.off': 'oprită',
+  'engine.brakeRests': 'Oprită cât timp „{option}” este activat',
   'engine.transfers': 'Fișiere simultane',
   'engine.transfersHint': 'Câte fișiere mută o sarcină în același timp. Mai multe înseamnă mai rapid pe o linie rapidă și mai lent pe un disc lent, fiindcă capul își petrece timpul căutând în loc să citească.',
   'engine.modWindow': 'Toleranță pentru marcaj temporal',

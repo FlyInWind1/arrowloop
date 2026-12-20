@@ -1097,6 +1097,7 @@ const da: Translations = {
   'engine.emptyGuard': 'Værn mod en tom side',
   'engine.emptyGuardHint': 'Hvis den ene side pludselig ikke viser noget, stopper kørslen og spørger dig først. Et drev, der ikke er forbundet, ser ud på samme måde.',
   'engine.off': 'fra',
+  'engine.brakeRests': 'Slået fra, så længe »{option}« er slået til',
   'engine.transfers': 'Filer ad gangen',
   'engine.transfersHint': 'Hvor mange filer ét job flytter samtidig. Flere er hurtigere på en hurtig forbindelse og langsommere på en langsom disk, fordi hovedet bruger tiden på at søge i stedet for at læse.',
   'engine.modWindow': 'Tidsstempeltolerance',

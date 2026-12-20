@@ -1097,6 +1097,7 @@ const cs: Translations = {
   'engine.emptyGuard': 'Ochrana před prázdnou stranou',
   'engine.emptyGuardHint': 'Když jedna strana najednou nevypíše vůbec nic, běh se zastaví a nejdřív se tě zeptá. Nepřipojený disk vypadá stejně.',
   'engine.off': 'vypnutá',
+  'engine.brakeRests': 'Vypnutá, dokud je zapnuto „{option}“',
   'engine.transfers': 'Souborů současně',
   'engine.transfersHint': 'Kolik souborů jedna úloha přesouvá současně. Více je rychlejší na rychlé lince a pomalejší na pomalém disku, protože hlava tráví čas hledáním místo čtením.',
   'engine.modWindow': 'Tolerance času změny',
