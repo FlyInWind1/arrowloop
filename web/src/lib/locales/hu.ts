@@ -1097,6 +1097,7 @@ const hu: Translations = {
   'engine.emptyGuard': 'Védelem az üres oldal ellen',
   'engine.emptyGuardHint': 'Ha az egyik oldal hirtelen semmit sem mutat, a futás megáll, és előbb megkérdez téged. Egy nem csatlakoztatott meghajtó ugyanígy néz ki.',
   'engine.off': 'kikapcsolva',
+  'engine.brakeRests': 'Kikapcsolva, amíg a(z) „{option}” be van kapcsolva',
   'engine.transfers': 'Egyszerre fájl',
   'engine.transfersHint': 'Hány fájlt mozgat egy feladat egyszerre. Több gyorsabb egy gyors vonalon és lassabb egy lassú lemezen, mert a fej keresgéléssel tölti az idejét olvasás helyett.',
   'engine.modWindow': 'Időbélyeg-tűrés',

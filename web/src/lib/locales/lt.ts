@@ -1097,6 +1097,7 @@ const lt: Translations = {
   'engine.emptyGuard': 'Apsauga nuo tuščios pusės',
   'engine.emptyGuardHint': 'Jei viena pusė staiga nieko neberodo, paleidimas sustoja ir pirmiausia paklausia tavęs. Neprijungtas diskas atrodo lygiai taip pat.',
   'engine.off': 'išjungtas',
+  'engine.brakeRests': 'Išjungtas, kol įjungta „{option}“',
   'engine.transfers': 'Failų vienu metu',
   'engine.transfersHint': 'Kiek failų viena užduotis perkelia vienu metu. Daugiau yra greičiau greitu ryšiu ir lėčiau lėtame diske, nes galvutė laiką leidžia ieškodama, o ne skaitydama.',
   'engine.modWindow': 'Laiko žymos paklaida',

@@ -1097,6 +1097,7 @@ const it: Translations = {
   'engine.emptyGuard': 'Protezione da un lato vuoto',
   'engine.emptyGuardHint': 'Se un lato all\'improvviso non mostra più nulla, l\'esecuzione si ferma e prima te lo chiede. Un\'unità non connessa appare allo stesso modo.',
   'engine.off': 'disattivato',
+  'engine.brakeRests': 'Disattivato finché «{option}» è attivo',
   'engine.transfers': 'File in parallelo',
   'engine.transfersHint': 'Quanti file un lavoro sposta contemporaneamente. Di più è più veloce su una linea veloce e più lento su un disco lento, perché la testina passa il tempo a cercare invece che a leggere.',
   'engine.modWindow': 'Tolleranza sull\'orario',

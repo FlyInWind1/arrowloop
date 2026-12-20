@@ -1097,6 +1097,7 @@ const eu: Translations = {
   'engine.emptyGuard': 'Alde huts baten aurkako babesa',
   'engine.emptyGuardHint': 'Alde batek bat-batean ezer erakusten ez badu, exekuzioa gelditu egiten da eta lehenik zuri galdetzen dizu. Konektatu gabeko unitate batek itxura bera du.',
   'engine.off': 'itzalita',
+  'engine.brakeRests': 'Itzalita, «{option}» aktibatuta dagoen bitartean',
   'engine.transfers': 'Fitxategi aldi berean',
   'engine.transfersHint': 'Lan batek zenbat fitxategi mugitzen dituen aldi berean. Gehiago azkarragoa da lotura azkar batean eta motelagoa disko motel batean, buruak irakurri beharrean bilatzen baitu denbora.',
   'engine.modWindow': 'Denbora-zigiluaren tolerantzia',

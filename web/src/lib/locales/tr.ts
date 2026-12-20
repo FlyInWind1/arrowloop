@@ -1097,6 +1097,7 @@ const tr: Translations = {
   'engine.emptyGuard': 'Boş tarafa karşı koruma',
   'engine.emptyGuardHint': 'Bir taraf birdenbire hiçbir şey göstermezse çalıştırma durur ve önce sana sorar. Bağlı olmayan bir sürücü de aynı böyle görünür.',
   'engine.off': 'kapalı',
+  'engine.brakeRests': '“{option}” açık olduğu sürece kapalı',
   'engine.transfers': 'Aynı anda dosya',
   'engine.transfersHint': 'Bir işin aynı anda kaç dosya taşıdığı. Hızlı bir hatta daha fazlası daha hızlıdır, yavaş bir diskte ise daha yavaştır, çünkü kafa okumak yerine arayarak vakit geçirir.',
   'engine.modWindow': 'Zaman damgası toleransı',

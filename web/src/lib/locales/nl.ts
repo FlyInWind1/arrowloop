@@ -1097,6 +1097,7 @@ const nl: Translations = {
   'engine.emptyGuard': 'Bescherming tegen een lege kant',
   'engine.emptyGuardHint': 'Als een kant plotseling niets meer laat zien, stopt de run en vraagt hij het je eerst. Een schijf die niet verbonden is, ziet er precies zo uit.',
   'engine.off': 'uit',
+  'engine.brakeRests': 'Uit zolang “{option}” aan staat',
   'engine.transfers': 'Bestanden tegelijk',
   'engine.transfersHint': 'Hoeveel bestanden één taak tegelijk verplaatst. Meer is sneller op een snelle lijn en trager op een trage schijf, omdat de kop dan zoekt in plaats van leest.',
   'engine.modWindow': 'Tijdstempeltolerantie',

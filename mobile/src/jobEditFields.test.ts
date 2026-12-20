@@ -48,9 +48,14 @@ test("a cleared longest pause leaves the engine's own rather than writing zero",
   assert.match(field, /written=\{/);
 });
 
-test("the mass-delete brake rests while deletions wait to be confirmed", () => {
+test("the mass-delete brake rests while deletions wait to be confirmed, and says why", () => {
   assert.match(screen, /const rests = setting === "brakePercent" && Boolean\(job\.confirmDeletes\);/);
-  assert.match(screen, /disabled=\{rests\}/);
+  assert.match(screen, /rests=\{rests \? t\("engine\.brakeRests", \{ option: t\("job\.confirmDeletes"\) \}\) : undefined\}/);
+});
+
+test("a brake counts in per cent", () => {
+  const field = /BRAKES\.map\([\s\S]*?\/>/.exec(screen)?.[0] ?? "";
+  assert.match(field, /unit="%"/);
 });
 
 test("the confirmed deletions stand below the brakes and above the guard", () => {

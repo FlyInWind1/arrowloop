@@ -23,7 +23,7 @@ export function Field({
   unit,
   hidePlaceholderOnFocus,
   maxLength,
-  disabled,
+  rests,
   end,
 }: {
   label: string;
@@ -45,7 +45,8 @@ export function Field({
   /** What the number counts, such as days, written inside the box after it. */
   unit?: string;
   maxLength?: number;
-  disabled?: boolean;
+  /** Why the setting has no effect right now, said under the field, which takes no input then. */
+  rests?: string;
   /** What belongs to the field, such as a button, at the end of its name's line. */
   end?: ReactNode;
 }) {
@@ -66,12 +67,12 @@ export function Field({
             styles.row,
             short ? (unit ? styles.unitBox : styles.shortBox) : null,
             unit ? [styles.withUnit, { backgroundColor: fill, ...corners.control }] : null,
-            disabled ? styles.disabled : null,
+            rests ? styles.resting : null,
           ]}
         >
           <TextInput
             value={value}
-            editable={!disabled}
+            editable={!rests}
             onChangeText={onChange}
             onFocus={() => setFocused(true)}
             onBlur={() => {
@@ -114,6 +115,7 @@ export function Field({
         </View>
       </View>
       {error ? <Refusal text={error} /> : null}
+      {rests ? <Text style={[styles.reason, { color: p.textSub }]}>{rests}</Text> : null}
     </View>
   );
 }
@@ -232,14 +234,16 @@ export function NumberField({
   label,
   hint,
   unit,
-  disabled,
+  rests,
+  end,
   value,
   onChange,
 }: {
   label: string;
   hint?: string;
   unit?: string;
-  disabled?: boolean;
+  rests?: string;
+  end?: ReactNode;
   value: string;
   onChange: (next: string) => void;
 }) {
@@ -251,7 +255,8 @@ export function NumberField({
       keyboard="numeric"
       short
       unit={unit}
-      disabled={disabled}
+      rests={rests}
+      end={end}
       value={typed ?? value}
       onChange={(next) => {
         setTyped(next);
@@ -372,7 +377,8 @@ const styles = StyleSheet.create({
   shortBox: { width: 104 },
   // Wide enough for a unit such as "Minuten" after three digits.
   unitBox: { minWidth: 136 },
-  disabled: { opacity: 0.45 },
+  resting: { opacity: 0.45 },
+  reason: { fontSize: text.subline, lineHeight: 18 },
   withUnit: { alignItems: "center", gap: 0, paddingEnd: space.md },
   beforeUnit: { paddingEnd: space.xs, textAlign: "right" },
   unit: { fontSize: text.body },

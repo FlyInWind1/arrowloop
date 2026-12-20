@@ -1097,6 +1097,7 @@ const ca: Translations = {
   'engine.emptyGuard': 'Protecció contra un costat buit',
   'engine.emptyGuardHint': 'Si de cop un costat no mostra res, l\'execució s\'atura i primer et pregunta. Una unitat que no està connectada es veu igual.',
   'engine.off': 'desactivat',
+  'engine.brakeRests': 'Desactivat mentre «{option}» està activat',
   'engine.transfers': 'Fitxers alhora',
   'engine.transfersHint': 'Quants fitxers mou una tasca alhora. Més és més ràpid en una línia ràpida i més lent en un disc lent, perquè el capçal es passa el temps cercant en comptes de llegir.',
   'engine.modWindow': 'Tolerància de marca de temps',

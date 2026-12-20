@@ -1097,6 +1097,7 @@ const es: Translations = {
   'engine.emptyGuard': 'Protección contra un lado vacío',
   'engine.emptyGuardHint': 'Si de repente un lado no muestra nada, la ejecución se detiene y te pregunta primero. Una unidad que no está conectada se ve igual.',
   'engine.off': 'desactivado',
+  'engine.brakeRests': 'Desactivado mientras «{option}» está activado',
   'engine.transfers': 'Archivos a la vez',
   'engine.transfersHint': 'Cuántos archivos mueve una tarea a la vez. Más es más rápido en una línea rápida y más lento en un disco lento, porque el cabezal se pasa el tiempo buscando en vez de leyendo.',
   'engine.modWindow': 'Tolerancia de marca de tiempo',

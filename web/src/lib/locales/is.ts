@@ -1097,6 +1097,7 @@ const is: Translations = {
   'engine.emptyGuard': 'Vörn gegn tómri hlið',
   'engine.emptyGuardHint': 'Ef önnur hliðin sýnir skyndilega ekkert stöðvast keyrslan og spyr þig fyrst. Drif sem er ekki tengt lítur eins út.',
   'engine.off': 'slökkt',
+  'engine.brakeRests': 'Slökkt á meðan „{option}“ er virkt',
   'engine.transfers': 'Skrár í einu',
   'engine.transfersHint': 'Hversu margar skrár eitt verk færir samtímis. Fleiri er hraðar á hraðri tengingu og hægar á hægum diski, því hausinn eyðir tímanum í leit í stað lesturs.',
   'engine.modWindow': 'Vikmörk tímastimpils',

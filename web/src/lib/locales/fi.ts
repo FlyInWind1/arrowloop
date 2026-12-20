@@ -1097,6 +1097,7 @@ const fi: Translations = {
   'engine.emptyGuard': 'Suoja tyhjää puolta vastaan',
   'engine.emptyGuardHint': 'Jos toinen puoli ei yhtäkkiä näytä mitään, ajo pysähtyy ja kysyy ensin sinulta. Asema, joka ei ole yhteydessä, näyttää aivan samalta.',
   'engine.off': 'pois',
+  'engine.brakeRests': 'Pois päältä niin kauan kuin ”{option}” on päällä',
   'engine.transfers': 'Tiedostoja kerralla',
   'engine.transfersHint': 'Kuinka montaa tiedostoa yksi työ siirtää yhtä aikaa. Enemmän on nopeampaa nopealla yhteydellä ja hitaampaa hitaalla levyllä, koska pää käyttää aikansa hakemiseen eikä lukemiseen.',
   'engine.modWindow': 'Aikaleiman toleranssi',

@@ -1097,6 +1097,7 @@ const et: Translations = {
   'engine.emptyGuard': 'Kaitse tühja poole eest',
   'engine.emptyGuardHint': 'Kui üks pool ei näita äkki enam midagi, käivitus peatub ja küsib enne sinult. Ühendamata ketas näeb välja täpselt samasugune.',
   'engine.off': 'väljas',
+  'engine.brakeRests': 'Väljas, kuni „{option}“ on sisse lülitatud',
   'engine.transfers': 'Faile korraga',
   'engine.transfersHint': 'Mitu faili üks töö korraga liigutab. Rohkem on kiirem kiirel ühendusel ja aeglasem aeglasel kettal, sest pea kulutab aja otsimisele lugemise asemel.',
   'engine.modWindow': 'Ajatempli lubatud hälve',

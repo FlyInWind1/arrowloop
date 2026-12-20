@@ -1097,6 +1097,7 @@ const zh: Translations = {
   'engine.emptyGuard': '空侧保护',
   'engine.emptyGuardHint': '如果有一侧突然什么都不显示，运行会停下来先问你。没有连接的驱动器看起来也是这样。',
   'engine.off': '关',
+  'engine.brakeRests': '“{option}”打开时，此项关闭',
   'engine.transfers': '同时传输的文件',
   'engine.transfersHint': '一个任务同时搬动多少文件。线路快时越多越快，磁盘慢时反而更慢，因为磁头把时间花在寻道而不是读取上。',
   'engine.modWindow': '时间戳容差',

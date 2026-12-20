@@ -1097,6 +1097,7 @@ const pl: Translations = {
   'engine.emptyGuard': 'Ochrona przed pustą stroną',
   'engine.emptyGuardHint': 'Jeśli jedna strona nagle nic nie pokazuje, przebieg zatrzymuje się i najpierw cię pyta. Niepodłączony dysk wygląda tak samo.',
   'engine.off': 'wyłączony',
+  'engine.brakeRests': 'Wyłączony, dopóki włączone jest „{option}”',
   'engine.transfers': 'Pliki naraz',
   'engine.transfersHint': 'Ile plików jedno zadanie przenosi jednocześnie. Więcej jest szybsze na szybkim łączu i wolniejsze na wolnym dysku, bo głowica spędza czas na szukaniu zamiast na czytaniu.',
   'engine.modWindow': 'Tolerancja znacznika czasu',

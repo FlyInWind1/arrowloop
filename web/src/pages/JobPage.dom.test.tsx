@@ -412,19 +412,20 @@ describe('a job page', () => {
     await screen.findByRole('spinbutton', { name: en['engine.brakePercent'] })
     expect(within(row(en['engine.brakePercent'])).getByText('off')).toBeTruthy()
     expect(within(row(en['engine.changePercent'])).queryByText('off')).toBeNull()
+    expect(within(row(en['engine.changePercent'])).getByText('%')).toBeTruthy()
     expect(screen.getByRole('switch', { name: en['engine.emptyGuard'] }).getAttribute('aria-checked')).toBe('false')
     fireEvent.click(screen.getByRole('switch', { name: en['job.confirmDeletes'] }))
     await waitFor(() => expect(saveConfig).toHaveBeenCalled(), { timeout: 3000 })
     expect(saveConfig.mock.calls[0][0].find((j) => j.name === 'photos')).toMatchObject({ confirmDeletes: true, emptyGuard: false })
   })
 
-  it('rests the mass-delete brake while deletions wait to be confirmed', async () => {
+  it('rests the mass-delete brake while deletions wait to be confirmed, and says why', async () => {
     config.mockImplementation(() => Promise.resolve({ jobs: [{ ...pair()[0]!, brakePercent: 30, changePercent: 40, confirmDeletes: true }, pair()[1]!] }))
     page()
     const brake = (await screen.findByRole('spinbutton', { name: en['engine.brakePercent'] })) as HTMLInputElement
     expect(brake.disabled).toBe(true)
     expect(brake.value).toBe('30')
-    expect(within(brake.closest('.flex-wrap') as HTMLElement).getByText('off')).toBeTruthy()
+    expect(within(brake.closest('.flex-wrap') as HTMLElement).getByText('Off while "Confirm deletions first" is on')).toBeTruthy()
     expect((screen.getByRole('spinbutton', { name: en['engine.changePercent'] }) as HTMLInputElement).disabled).toBe(false)
   })
 

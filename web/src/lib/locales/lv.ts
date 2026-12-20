@@ -1097,6 +1097,7 @@ const lv: Translations = {
   'engine.emptyGuard': 'Aizsardzība pret tukšu pusi',
   'engine.emptyGuardHint': 'Ja viena puse pēkšņi vairs neko neuzrāda, palaišana apstājas un vispirms pajautā tev. Disks, kas nav pievienots, izskatās tieši tāpat.',
   'engine.off': 'izslēgta',
+  'engine.brakeRests': 'Izslēgta, kamēr ir ieslēgts „{option}“',
   'engine.transfers': 'Faili vienlaikus',
   'engine.transfersHint': 'Cik failus viens uzdevums pārvieto vienlaikus. Vairāk ir ātrāk uz ātras līnijas un lēnāk uz lēna diska, jo galviņa laiku pavada meklējot, nevis lasot.',
   'engine.modWindow': 'Laikspiedola pielaide',

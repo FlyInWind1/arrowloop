@@ -1097,6 +1097,7 @@ const no: Translations = {
   'engine.emptyGuard': 'Vern mot en tom side',
   'engine.emptyGuardHint': 'Hvis den ene siden plutselig ikke viser noe, stopper kjøringen og spør deg først. En disk som ikke er tilkoblet, ser helt lik ut.',
   'engine.off': 'av',
+  'engine.brakeRests': 'Av så lenge «{option}» er på',
   'engine.transfers': 'Filer samtidig',
   'engine.transfersHint': 'Hvor mange filer én jobb flytter samtidig. Flere er raskere på en rask linje og tregere på en treg disk, fordi hodet bruker tiden på å søke i stedet for å lese.',
   'engine.modWindow': 'Tidsstempeltoleranse',

@@ -1097,6 +1097,7 @@ const sk: Translations = {
   'engine.emptyGuard': 'Ochrana pred prázdnou stranou',
   'engine.emptyGuardHint': 'Keď jedna strana zrazu nezobrazí vôbec nič, beh sa zastaví a najprv sa ťa opýta. Nepripojený disk vyzerá rovnako.',
   'engine.off': 'vypnutá',
+  'engine.brakeRests': 'Vypnutá, kým je zapnuté „{option}“',
   'engine.transfers': 'Súborov naraz',
   'engine.transfersHint': 'Koľko súborov presúva jedna úloha naraz. Viac je rýchlejšie na rýchlej linke a pomalšie na pomalom disku, lebo hlava trávi čas hľadaním namiesto čítania.',
   'engine.modWindow': 'Tolerancia času zmeny',

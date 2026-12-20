@@ -1097,6 +1097,7 @@ const fr: Translations = {
   'engine.emptyGuard': 'Protection contre un côté vide',
   'engine.emptyGuardHint': 'Si un côté n\'affiche soudain plus rien, l\'exécution s\'arrête et te demande d\'abord. Un disque qui n\'est pas connecté donne la même image.',
   'engine.off': 'désactivé',
+  'engine.brakeRests': 'Désactivé tant que « {option} » est activé',
   'engine.transfers': 'Fichiers simultanés',
   'engine.transfersHint': 'Combien de fichiers une tâche déplace en même temps. Davantage va plus vite sur une ligne rapide et moins vite sur un disque lent, parce que la tête passe son temps à chercher au lieu de lire.',
   'engine.modWindow': 'Tolérance d\'horodatage',

@@ -1097,6 +1097,7 @@ const vi: Translations = {
   'engine.emptyGuard': 'Bảo vệ khi một bên trống',
   'engine.emptyGuardHint': 'Nếu một bên đột nhiên không hiện gì cả, lần chạy sẽ dừng lại và hỏi bạn trước. Ổ đĩa chưa kết nối trông cũng y như vậy.',
   'engine.off': 'tắt',
+  'engine.brakeRests': 'Tắt khi “{option}” đang bật',
   'engine.transfers': 'Số tệp cùng lúc',
   'engine.transfersHint': 'Một công việc chuyển bao nhiêu tệp cùng lúc. Nhiều hơn thì nhanh hơn trên đường truyền nhanh và chậm hơn trên ổ đĩa chậm, vì đầu đọc mất thời gian tìm thay vì đọc.',
   'engine.modWindow': 'Dung sai dấu thời gian',

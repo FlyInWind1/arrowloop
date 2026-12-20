@@ -1097,6 +1097,7 @@ const hr: Translations = {
   'engine.emptyGuard': 'Zaštita od prazne strane',
   'engine.emptyGuardHint': 'Ako jedna strana odjednom ne pokazuje ništa, izvođenje staje i prvo te pita. Pogon koji nije povezan izgleda isto.',
   'engine.off': 'isključena',
+  'engine.brakeRests': 'Isključena dok je uključeno „{option}“',
   'engine.transfers': 'Datoteka odjednom',
   'engine.transfersHint': 'Koliko datoteka jedan zadatak premješta istodobno. Više je brže na brzoj vezi i sporije na sporom disku, jer glava vrijeme troši na traženje umjesto na čitanje.',
   'engine.modWindow': 'Tolerancija vremenske oznake',
