@@ -37,6 +37,8 @@ const (
 	Unusual Kind = "unusual"
 	// Differs is a job whose check after a run still found the sides apart.
 	Differs Kind = "differs"
+	// Waiting is a job with deletions nobody has confirmed yet.
+	Waiting Kind = "waiting"
 )
 
 // Holds reports whether a finding of this kind stops its job.
@@ -49,7 +51,7 @@ func (k Kind) Severity() string {
 	switch k {
 	case Change, Empty:
 		return "critical"
-	case Overdue:
+	case Overdue, Waiting:
 		return "info"
 	}
 	return "warning"
@@ -85,9 +87,9 @@ type Finding struct {
 	Since time.Time `json:"since"`
 	Seen  time.Time `json:"seen"`
 
-	// Count is the files a brake counted, the failed runs in a row, or the
-	// days a schedule has been missed. Known and Limit are what a brake
-	// measured it against.
+	// Count is the files a brake counted, the failed runs in a row, the days a
+	// schedule has been missed, or the deletions waiting. Known and Limit are
+	// what a brake measured it against.
 	Count int `json:"count,omitempty"`
 	Known int `json:"known,omitempty"`
 	Limit int `json:"limit,omitempty"`

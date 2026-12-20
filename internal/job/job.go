@@ -621,6 +621,14 @@ type Job struct {
 	ChangePercent *int `json:"changePercent,omitempty"`
 	BrakeFloor    *int `json:"brakeFloor,omitempty"`
 
+	// EmptyGuard holds a run that finds a side empty which held files before.
+	// Left out it is on, as for every job from before it could be switched off.
+	EmptyGuard *bool `json:"emptyGuard,omitempty"`
+
+	// ConfirmDeletes lets every deletion wait until somebody confirms it in the
+	// preview, while a run carries everything else.
+	ConfirmDeletes bool `json:"confirmDeletes,omitempty"`
+
 	// ReconnectTries is how many times a run tries again once the connection
 	// to a side is lost, and ReconnectPause the longest wait between two
 	// tries, as a duration. Either left out takes the engine's own, six tries
@@ -1193,6 +1201,8 @@ func (j Job) Options() (engine.Options, error) {
 	if j.BrakeFloor != nil {
 		compare.BrakeFloor = *j.BrakeFloor
 	}
+	compare.AllowEmpty = j.EmptyGuard != nil && !*j.EmptyGuard
+	compare.ConfirmDeletes = j.ConfirmDeletes
 	if j.ReconnectTries != 0 {
 		if j.ReconnectTries < minReconnectTries || j.ReconnectTries > maxReconnectTries {
 			return engine.Options{}, fmt.Errorf("reconnectTries %d: it has to be a number of tries from %d to %d", j.ReconnectTries, minReconnectTries, maxReconnectTries)
@@ -1396,6 +1406,11 @@ func (c *Config) replace(doc []byte, settle func(map[string]any)) (*Config, erro
 		for k, v := range probe {
 			into[k] = v
 		}
+		// A defaults block holds the brakes of the jobs that leave them out.
+		inheritDefaults(into)
+		for _, j := range docJobs(into) {
+			giveBrakes(j, unsetBrakes())
+		}
 		settle(into)
 	})
 }
@@ -1441,6 +1456,7 @@ func (c *Config) write(base *Config, edit func(map[string]any)) (*Config, error)
 	edit(doc)
 	base.settleIDs(doc)
 	c.settleCreated(doc, base, time.Now())
+	c.startBrakes(doc, base)
 	settleGroupIDs(doc)
 	base.followRenames(doc)
 	keepCommands(base, doc)
@@ -1501,13 +1517,18 @@ func (c *Config) onDisk() (*Config, error) {
 	return fresh, nil
 }
 
-// JobsAsMaps returns the jobs as they stand in the file, for editing.
+// JobsAsMaps returns the jobs as they stand in the file, for editing. A job that
+// leaves its brakes out gets the ones it runs with, so whoever edits it sees
+// them.
 func (c *Config) JobsAsMaps() ([]map[string]any, error) {
 	var doc struct {
 		Jobs []map[string]any `json:"jobs"`
 	}
 	if err := json.Unmarshal(c.raw, &doc); err != nil {
 		return nil, fmt.Errorf("re-read the configuration: %w", err)
+	}
+	for _, j := range doc.Jobs {
+		giveBrakes(j, unsetBrakes())
 	}
 	return doc.Jobs, nil
 }

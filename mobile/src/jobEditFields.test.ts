@@ -12,7 +12,7 @@ test("a renamed job's screen goes on under the new name, so its run card, trash 
 });
 
 test("a brake the job leaves unset shows the engine's default, not zero", () => {
-  const field = /BRAKES\.map\([\s\S]*?value=\{(.*)\}/.exec(screen)?.[1] ?? "";
+  const field = /BRAKES\.map\([\s\S]*?const share = (.*);/.exec(screen)?.[1] ?? "";
   assert.match(field, /brakes\[setting\]/);
   assert.doesNotMatch(field, /\?\? 0\b/);
 });
@@ -46,4 +46,15 @@ test("a job's tries and longest pause after a lost connection can be set on the 
 test("a cleared longest pause leaves the engine's own rather than writing zero", () => {
   const field = /label=\{t\("edit\.reconnectPause"\)\}[\s\S]*?\/>/.exec(screen)?.[0] ?? "";
   assert.match(field, /written=\{/);
+});
+
+test("the mass-delete brake rests while deletions wait to be confirmed", () => {
+  assert.match(screen, /const rests = setting === "brakePercent" && Boolean\(job\.confirmDeletes\);/);
+  assert.match(screen, /disabled=\{rests\}/);
+});
+
+test("the confirmed deletions stand below the brakes and above the guard", () => {
+  const at = (key: string) => screen.indexOf(`label={t("${key}")}`);
+  assert.ok(screen.indexOf("BRAKES.map(") < at("job.confirmDeletes"));
+  assert.ok(at("job.confirmDeletes") < at("engine.emptyGuard"));
 });

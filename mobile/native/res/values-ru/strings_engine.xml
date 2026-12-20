@@ -31,6 +31,7 @@
     <string name="anomaly_overdue">Расписание не соблюдается уже несколько дней</string>
     <string name="anomaly_unusual">Запуск сильно вышел за обычные рамки</string>
     <string name="anomaly_differs">Стороны всё ещё различаются после запуска и ещё одного прохода, следующий запуск попробует снова</string>
+    <string name="anomaly_waiting">Удаления ждут вашего решения, отметить их можно в предпросмотре</string>
     <string name="failure_of_job">%1$s: %2$s</string>
     <string name="failure_engine_said">Движок сообщил: %1$s</string>
     <string name="failure_space_left">В назначении (слева) свободно %1$s, а это задание записало бы не меньше %2$s.</string>

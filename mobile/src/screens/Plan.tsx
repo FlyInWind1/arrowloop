@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { actionName } from "../../../web/src/lib/actionName";
 import { dueKey, laneLine, laneWords, markKey, type LaneKey, type Lanes } from "../../../web/src/lib/actionLanes";
+import { leftOut, passedBy, toConfirm } from "../../../web/src/lib/confirmDeletes";
 import { failureLine } from "../../../web/src/lib/failure";
 import { allTo } from "../../../web/src/lib/flip";
 import { api, EngineError, type Job, type Plan as PlanType } from "../api";
@@ -20,12 +21,14 @@ import { RunProgress } from "../progress";
 import { mixHex, space, text } from "../theme";
 import { bytes } from "../usage";
 import { useEngineStream } from "../useEngine";
-import { Button, Caption, Card, Choice, Empty, GlyphTile, ListEnd, ListPiece, ListTop, MovingList, Page, useSideRoom, useTheme } from "../ui";
+import { Button, Caption, Card, Choice, Empty, GlyphTile, ListEnd, ListPiece, ListTop, MovingList, Page, Press, SelectMark, useSideRoom, useTheme } from "../ui";
 
 /**
  * Lists what a job would do without changing anything, as a table read from
  * top to bottom: first which way each file goes, then what happened to it,
- * so a stray deletion or a backwards arrow stands out before the names do.
+ * so a stray deletion or a backwards arrow stands out before the names do. On
+ * a job that asks before it deletes, each deletion has a tick and starts
+ * without it.
  */
 export function Plan() {
   const route = useRoute<RouteProp<JobsStack, "Plan">>();
@@ -45,12 +48,17 @@ export function Plan() {
   // The sides' names, which the reading's stage goes by.
   const [listed, setListed] = useState<Job>();
   const [flipped, setFlipped] = useState<Set<string>>(new Set());
+  const [off, setOff] = useState<Set<string>>(new Set());
   const [answers, setAnswers] = useState<Record<string, Keep>>({});
 
   useEffect(() => {
     const leaving = new AbortController();
     api.plan(job, leaving.signal).then(
-      (answer) => !leaving.signal.aborted && setPlan(answer),
+      (answer) => {
+        if (leaving.signal.aborted) return;
+        setPlan(answer);
+        setOff(toConfirm(answer));
+      },
       (e: Error) => {
         if (leaving.signal.aborted) return;
         setAway(e instanceof EngineError && e.status === 0);
@@ -77,7 +85,9 @@ export function Plan() {
     );
   }
 
-  const actions = plan.actions ?? [];
+  // Folders are not listed, except one whose removal waits to be ticked.
+  const waiting = toConfirm(plan);
+  const actions = [...(plan.actions ?? []), ...(plan.dirs ?? []).filter((d) => waiting.has(d.path))];
 
   // A file kept back for its age is counted beside the unchanged ones, so a
   // job that waits does not look as if it had nothing to send.
@@ -94,21 +104,25 @@ export function Plan() {
   // A one-way job never writes to its source, and a turned row would. Until
   // the job is known nothing is offered.
   const twoWay = listed !== undefined && listed.direction !== "leftToRight" && listed.direction !== "rightToLeft";
-  const rows = previewRows(actions, flipped, twoWay);
+  const rows = previewRows(actions, flipped, twoWay, waiting);
   const turnable = rows.filter((row) => row.turnable).map((row) => row.action);
-  const flip = (path: string) =>
-    setFlipped((was) => {
-      const next = new Set(was);
-      if (next.has(path)) next.delete(path);
-      else next.add(path);
-      return next;
-    });
+  const switched = (set: Set<string>, path: string) => {
+    const next = new Set(set);
+    if (next.has(path)) next.delete(path);
+    else next.add(path);
+    return next;
+  };
+  const turnTo = (next: Set<string>) => {
+    setOff(leftOut(waiting, flipped, next, off));
+    setFlipped(next);
+  };
+  const chosen = rows.length - off.size;
 
   const run = async () => {
     setRunning(true);
     try {
       if (!(await mayRunJob(job, t))) return;
-      await api.run(job, flipRun(plan, flipped, answers));
+      await api.run(job, flipRun(plan, flipped, answers, off));
       nav.goBack();
     } catch (e) {
       setError((e as Error).message);
@@ -129,22 +143,23 @@ export function Plan() {
               labelKey="preview.allLeft"
               hint={t("preview.allHint", { side: leftName })}
               snug
-              onPress={() => setFlipped((was) => allTo(turnable, "left", was, new Set()))}
+              onPress={() => turnTo(allTo(turnable, "left", flipped, passedBy(waiting, off)))}
             />
             <Button
               label={t("preview.allRight", { side: rightName })}
               labelKey="preview.allRight"
               hint={t("preview.allHint", { side: rightName })}
               snug
-              onPress={() => setFlipped((was) => allTo(turnable, "right", was, new Set()))}
+              onPress={() => turnTo(allTo(turnable, "right", flipped, passedBy(waiting, off)))}
             />
           </View>
         ) : null}
-        {/* Nothing can be deselected here, so the desktop's "Run 5 of 12" count
-            would always show the same number twice. */}
+        {/* Only a deletion to confirm can be left out here. Without one the
+            desktop's "Run 5 of 12" would show the same number twice. */}
         <Button
-          label={t("jobs.runNow")}
+          label={waiting.size > 0 ? t("preview.run", { chosen, total: rows.length }) : t("jobs.runNow")}
           labelKey="jobs.runNow"
+          disabled={chosen === 0}
           tone="accent"
           hint={t("phone.previewExplain")}
           busy={running}
@@ -158,6 +173,7 @@ export function Plan() {
         contentContainerStyle={styles.list}
         ListHeaderComponent={
           <>
+            {waiting.size > 0 ? <Caption>{t("preview.confirmDeletes")}</Caption> : null}
             {/* The two sides in the order the arrows run between them. */}
             <ListTop title={`${leftName} ↔ ${rightName}`} hue={0} />
             <ListPiece>
@@ -175,7 +191,15 @@ export function Plan() {
         }
         renderItem={({ item, index }) => {
           const { action } = item;
-          const line = <PlanRow row={item} sideOf={sideOf} onFlip={() => flip(action.path)} />;
+          const line = (
+            <PlanRow
+              row={item}
+              sideOf={sideOf}
+              ticked={!off.has(action.path)}
+              onTick={() => setOff(switched(off, action.path))}
+              onFlip={() => turnTo(switched(flipped, action.path))}
+            />
+          );
           return (
             // Each row reaches a point under the next, so the page's ground
             // shows no seam where a row ends between two pixels.
@@ -218,9 +242,22 @@ const LANE = 72;
  * side's column with the way between them, as on the web, then the file with
  * its folder over the quiet line of time and size. Where the row can be
  * turned around the arrow is the button that turns it, and the words move
- * with it.
+ * with it. A deletion to confirm has a tick before its file, and a tap on
+ * either sets it.
  */
-function PlanRow({ row, sideOf, onFlip }: { row: PreviewRow; sideOf: (side: string) => string; onFlip: () => void }) {
+function PlanRow({
+  row,
+  sideOf,
+  ticked,
+  onTick,
+  onFlip,
+}: {
+  row: PreviewRow;
+  sideOf: (side: string) => string;
+  ticked: boolean;
+  onTick: () => void;
+  onFlip: () => void;
+}) {
   const { t, lang, rtl } = useT();
   const { p } = useTheme();
   const { action } = row;
@@ -234,6 +271,24 @@ function PlanRow({ row, sideOf, onFlip }: { row: PreviewRow; sideOf: (side: stri
       return row.versions.length > 1 ? `${sideOf(side)} ${said}` : said;
     })
     .join("   ");
+
+  const file = (
+    <>
+      <Text style={[styles.name, { color: p.text }]} numberOfLines={2}>
+        {row.name}
+        {row.folder ? <Text style={{ color: p.textSub }}>{`  ${row.folder}`}</Text> : null}
+      </Text>
+      {row.way ? <Text style={[styles.quiet, { color: p.textSub }]}>{row.way}</Text> : null}
+      {row.effect ? (
+        <Text style={[styles.quiet, { color: row.effect.effect === "trash" ? p.failInk : p.textSub }]}>
+          {row.effect.effect === "trash"
+            ? t("preview.flippedTrash", { side: sideOf(row.effect.side) })
+            : t("preview.flippedRestore", { side: sideOf(row.effect.side) })}
+        </Text>
+      ) : null}
+      {quiet ? <Text style={[styles.quiet, { color: p.textMuted }]}>{quiet}</Text> : null}
+    </>
+  );
 
   return (
     <View style={styles.row}>
@@ -258,21 +313,20 @@ function PlanRow({ row, sideOf, onFlip }: { row: PreviewRow; sideOf: (side: stri
         )}
       </View>
       <Lane lanes={row.lanes} side="right" />
-      <View style={styles.file}>
-        <Text style={[styles.name, { color: p.text }]} numberOfLines={2}>
-          {row.name}
-          {row.folder ? <Text style={{ color: p.textSub }}>{`  ${row.folder}`}</Text> : null}
-        </Text>
-        {row.way ? <Text style={[styles.quiet, { color: p.textSub }]}>{row.way}</Text> : null}
-        {row.effect ? (
-          <Text style={[styles.quiet, { color: row.effect.effect === "trash" ? p.failInk : p.textSub }]}>
-            {row.effect.effect === "trash"
-              ? t("preview.flippedTrash", { side: sideOf(row.effect.side) })
-              : t("preview.flippedRestore", { side: sideOf(row.effect.side) })}
-          </Text>
-        ) : null}
-        {quiet ? <Text style={[styles.quiet, { color: p.textMuted }]}>{quiet}</Text> : null}
-      </View>
+      {row.waits ? (
+        <Press
+          onPress={onTick}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: ticked }}
+          accessibilityLabel={t("job.pick", { path: actionName(action) })}
+          style={styles.tick}
+        >
+          <SelectMark on={ticked} />
+          <View style={styles.file}>{file}</View>
+        </Press>
+      ) : (
+        <View style={styles.file}>{file}</View>
+      )}
     </View>
   );
 }
@@ -378,6 +432,7 @@ const styles = StyleSheet.create({
   toWay: { textAlign: "right" },
   loud: { fontWeight: "700" },
   file: { flex: 1, minWidth: 0, gap: 2 },
+  tick: { flex: 1, minWidth: 0, minHeight: BUTTON_HEIGHT, flexDirection: "row", alignItems: "center", gap: space.sm },
   name: { fontSize: text.body, lineHeight: 20 },
   quiet: { fontSize: text.meta, lineHeight: 16 },
 });

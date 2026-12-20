@@ -31,6 +31,7 @@
     <string name="anomaly_overdue">Tímaáætlunin hefur ekki staðist dögum saman</string>
     <string name="anomaly_unusual">Keyrsla var langt frá því venjulega</string>
     <string name="anomaly_differs">Hliðarnar tvær eru enn ólíkar eftir keyrsluna og eina umferð til viðbótar, og næsta keyrsla reynir aftur</string>
+    <string name="anomaly_waiting">Eyðingar bíða eftir þér og þú getur hakað við þær í forskoðuninni</string>
     <string name="failure_of_job">%1$s: %2$s</string>
     <string name="failure_engine_said">Vélin tilkynnti: %1$s</string>
     <string name="failure_space_left">Á áfangastaðnum (vinstri) eru %1$s laus, og þetta verk myndi skrifa að minnsta kosti %2$s.</string>

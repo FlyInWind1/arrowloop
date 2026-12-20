@@ -32,5 +32,7 @@ describe('the tray words', () => {
   it('name every kind of finding a notification can be about', () => {
     const words = trayWords(t)
     expect(words.kindUnusual).toBe(de['anomaly.kind.unusual'])
+    expect(words.kindDiffers).toBe(de['anomaly.kind.differs'])
+    expect(words.kindWaiting).toBe(de['anomaly.kind.waiting'])
   })
 })

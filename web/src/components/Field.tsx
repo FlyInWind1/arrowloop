@@ -168,12 +168,14 @@ export function NumberField({
   min,
   max,
   label,
+  disabled,
 }: {
   value: number
   onChange: (next: number) => void
   min?: number
   max?: number
   label?: string
+  disabled?: boolean
 }) {
   const box = useRef<HTMLInputElement>(null)
   useEffect(() => {
@@ -192,6 +194,7 @@ export function NumberField({
         min={min}
         max={max}
         aria-label={label}
+        disabled={disabled}
         onChange={(e) => {
           const next = parseInt(e.target.value, 10)
           // An empty box is a value being typed; passing NaN up would write a

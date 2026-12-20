@@ -31,6 +31,7 @@
     <string name="anomaly_overdue">Zamanlamaya günlerdir uyulmuyor</string>
     <string name="anomaly_unusual">Bir çalıştırma olağanın çok dışındaydı</string>
     <string name="anomaly_differs">İki taraf çalıştırma ve bir tur daha sonrasında hâlâ farklı, sonraki çalıştırma yeniden deneyecek</string>
+    <string name="anomaly_waiting">Seni bekleyen silmeler var, onları önizlemede işaretleyebilirsin</string>
     <string name="failure_of_job">%1$s: %2$s</string>
     <string name="failure_engine_said">Motor şunu bildirdi: %1$s</string>
     <string name="failure_space_left">Hedefte (sol) %1$s boş yer var, bu işin ise en az %2$s yazması gerekiyor.</string>

@@ -31,6 +31,7 @@
     <string name="anomaly_overdue">Raspored se ne poštuje već danima</string>
     <string name="anomaly_unusual">Izvođenje je bilo daleko izvan uobičajenog</string>
     <string name="anomaly_differs">Dvije strane i dalje se razlikuju nakon izvođenja i još jednog prolaza, a sljedeće izvođenje pokušat će ponovno</string>
+    <string name="anomaly_waiting">Brisanja čekaju na tebe, a možeš ih označiti u pregledu</string>
     <string name="failure_of_job">%1$s: %2$s</string>
     <string name="failure_engine_said">Pogon je javio: %1$s</string>
     <string name="failure_space_left">Na odredištu (lijevo) slobodno je %1$s, a ovaj bi zadatak zapisao najmanje %2$s.</string>

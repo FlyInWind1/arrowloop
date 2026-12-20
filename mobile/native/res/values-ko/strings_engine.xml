@@ -31,6 +31,7 @@
     <string name="anomaly_overdue">며칠째 일정이 지켜지지 않았습니다</string>
     <string name="anomaly_unusual">실행이 평소 범위를 크게 벗어났습니다</string>
     <string name="anomaly_differs">실행과 한 번의 추가 처리 후에도 양쪽이 여전히 다르며, 다음 실행에서 다시 시도합니다</string>
+    <string name="anomaly_waiting">삭제가 확인을 기다리고 있으며, 미리 보기에서 체크할 수 있습니다</string>
     <string name="failure_of_job">%1$s: %2$s</string>
     <string name="failure_engine_said">엔진의 보고: %1$s</string>
     <string name="failure_space_left">대상(왼쪽)의 여유 공간은 %1$s이며, 이 작업은 %2$s 이상을 쓰게 됩니다.</string>

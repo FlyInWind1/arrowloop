@@ -31,6 +31,7 @@
     <string name="anomaly_overdue">Lịch đã không được tuân thủ nhiều ngày</string>
     <string name="anomaly_unusual">Một lần chạy khác xa bình thường</string>
     <string name="anomaly_differs">Hai bên vẫn khác nhau sau lần chạy và thêm một lượt nữa, lần chạy tiếp theo sẽ thử lại</string>
+    <string name="anomaly_waiting">Có mục xóa đang chờ bạn, bạn có thể đánh dấu chúng trong bản xem trước</string>
     <string name="failure_of_job">%1$s: %2$s</string>
     <string name="failure_engine_said">Bộ máy báo: %1$s</string>
     <string name="failure_space_left">Đích (bên trái) còn trống %1$s, còn công việc này sẽ ghi ít nhất %2$s.</string>

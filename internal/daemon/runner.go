@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -460,6 +461,11 @@ func (r *Runner) runClaimed(ctx context.Context, ref string, auto bool, ans answ
 		err = fmt.Errorf("%w: %w", ErrHeld, err)
 	} else if p != nil {
 		r.settle(key, ans.outcome, ans.kinds...)
+		// Taking a change back plans nothing but that, so it says nothing
+		// about the deletions waiting beside it.
+		if ans.outcome != anomaly.TakenBack {
+			notes = append(notes, r.waitingDeletes(j, p.Waiting)...)
+		}
 	}
 	noted := func() {
 		for _, n := range notes {
@@ -759,6 +765,8 @@ func (r *Runner) executeOnce(ctx context.Context, j job.Job, only []string, show
 	}
 	opt.Compare.Approved = how.approved
 	opt.Compare.Unbraked = how.back != ""
+	// Ticking a row in the preview is the confirmation.
+	opt.Compare.Confirming = only != nil
 	if how.back != "" {
 		// Taking back puts the side that changed back as it was. On a one-way
 		// job that may be either side, and the job's direction would turn the
@@ -833,11 +841,18 @@ func (r *Runner) executeOnce(ctx context.Context, j job.Job, only []string, show
 		return apply.Result{}, nil, err
 	}
 	if only != nil {
-		full := len(p.Actions)
+		full, deletions := len(p.Actions), p.Deletions()
 		for _, path := range keep(p, only, shown) {
 			r.log("%s: %s changed since the preview and is left for the next run", j.Name, path)
 		}
 		r.log("%s: running %d of %d proposed changes, as chosen", j.Name, len(p.Actions), full)
+		if j.ConfirmDeletes {
+			picked := map[string]bool{}
+			for _, path := range p.Deletions() {
+				picked[path] = true
+			}
+			p.Waiting = slices.DeleteFunc(deletions, func(path string) bool { return picked[path] })
+		}
 	}
 	applyResolutions(p, resolve, r.log, j.Name)
 	if opt.Compare.Direction == plan.Both {
@@ -848,6 +863,20 @@ func (r *Runner) executeOnce(ctx context.Context, j job.Job, only []string, show
 
 	res, err := engine.ExecuteWatched(ctx, ends, db, p, compare, watcher)
 	return res, p, err
+}
+
+// waitingDeletes makes the note naming the deletions a job leaves until
+// somebody confirms them, or closes it once none is left.
+func (r *Runner) waitingDeletes(j job.Job, paths []string) []raised {
+	if len(paths) == 0 {
+		r.settle(j.Key(), anomaly.Resolved, anomaly.Waiting)
+		return nil
+	}
+	stored, change := r.anomalies.Raise(anomaly.Finding{
+		JobID: j.Key(), Job: j.Name, Kind: anomaly.Waiting, Count: len(paths), Paths: paths,
+		Detail: fmt.Sprintf("deletions waiting to be confirmed in the preview: %d", len(paths)),
+	})
+	return []raised{{stored, change}}
 }
 
 // checked follows a full run that went well with the check after it, on a

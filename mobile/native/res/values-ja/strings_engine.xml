@@ -31,6 +31,7 @@
     <string name="anomaly_overdue">何日もスケジュールどおりに実行されていません</string>
     <string name="anomaly_unusual">実行がいつもの範囲から大きく外れました</string>
     <string name="anomaly_differs">実行と追加の1回の処理の後も両側はまだ異なっており、次の実行で再試行します</string>
+    <string name="anomaly_waiting">削除があなたの確認を待っています。プレビューでチェックを入れられます</string>
     <string name="failure_of_job">%1$s：%2$s</string>
     <string name="failure_engine_said">エンジンからの報告: %1$s</string>
     <string name="failure_space_left">宛先 (左) の空きは %1$s ですが、このジョブは少なくとも %2$s を書き込みます。</string>

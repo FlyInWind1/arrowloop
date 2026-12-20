@@ -120,6 +120,7 @@ func (r *Runner) preview(ctx context.Context, j job.Job) (*plan.Plan, error) {
 	if err != nil {
 		return nil, err
 	}
+	opt.Compare.Confirming = true
 	reading := &readingFor{runner: r, job: j, preview: true}
 	defer reading.stop()
 	ctx = scan.WithWatch(engine.Configure(ctx, opt), reading.report)

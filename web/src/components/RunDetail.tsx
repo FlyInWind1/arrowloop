@@ -33,6 +33,7 @@ function tone(e: RunEntry): 'ok' | 'warn' | 'fail' | 'neutral' {
   if (unreadFolder(e)) return 'warn'
   if (e.Kind === 'conflict' || e.Kind === 'changing') return 'warn'
   if (e.Kind === 'connection') return e.Code === 'connectionBack' ? 'ok' : 'warn'
+  if (e.Code === 'afterCheckWaiting') return 'neutral'
   if (e.Kind === 'check') return e.Code === 'afterCheckSame' || e.Code === 'afterCheckCarried' ? 'ok' : 'warn'
   return 'neutral'
 }

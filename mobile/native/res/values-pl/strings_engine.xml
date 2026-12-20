@@ -31,6 +31,7 @@
     <string name="anomaly_overdue">Harmonogram nie jest dotrzymywany od kilku dni</string>
     <string name="anomaly_unusual">Przebieg był daleko od zwykłego</string>
     <string name="anomaly_differs">Obie strony nadal się różnią po przebiegu i jeszcze jednym przejściu, a następny przebieg spróbuje ponownie</string>
+    <string name="anomaly_waiting">Usunięcia czekają na ciebie, możesz je zaznaczyć w podglądzie</string>
     <string name="failure_of_job">%1$s: %2$s</string>
     <string name="failure_engine_said">Silnik zgłosił: %1$s</string>
     <string name="failure_space_left">Cel (lewa strona) ma %1$s wolnego miejsca, a to zadanie zapisałoby co najmniej %2$s.</string>

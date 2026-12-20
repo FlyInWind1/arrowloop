@@ -185,6 +185,7 @@ export function Anomalies() {
           onAcknowledge={() => acknowledge(f)}
           onRun={() => runNow(f.job)}
           onOpenJob={() => openJob(f.job)}
+          onPreview={() => nav.getParent()?.navigate("JobsTab", { screen: "Plan", params: { name: f.job }, initial: false })}
         />
       ))}
 
@@ -235,7 +236,7 @@ function SeverityTiles({
  * is, the job, what happened, the figures, the engine's words for a failure,
  * the files a brake counted, and the way out. A held job has two answers, run
  * or take back, with the one usually meant last; a note is acknowledged or the
- * job is run. Every button is quiet, since a button inside a card is never the
+ * job is run, and deletions to confirm lead to the preview. Every button is quiet, since a button inside a card is never the
  * screen's accent. Every card starts at the height of the plainest one, and a
  * card with more to say opens in place.
  */
@@ -246,6 +247,7 @@ function FindingCard({
   onAcknowledge,
   onRun,
   onOpenJob,
+  onPreview,
 }: {
   finding: Finding;
   places: [string, string];
@@ -253,6 +255,7 @@ function FindingCard({
   onAcknowledge: () => void;
   onRun: () => void;
   onOpenJob: () => void;
+  onPreview: () => void;
 }) {
   const { t, lang } = useT();
   const paths = (f.paths ?? []).slice(0, SHOWN_FILES);
@@ -282,7 +285,11 @@ function FindingCard({
     answers = [
       <Button key="ack" label={t("anomaly.acknowledge")} labelKey="anomaly.acknowledge" onPress={onAcknowledge} />,
       open,
-      <Button key="run" label={t("jobs.runNow")} labelKey="jobs.runNow" onPress={onRun} />,
+      f.kind === "waiting" ? (
+        <Button key="preview" label={t("jobs.preview")} labelKey="jobs.preview" onPress={onPreview} />
+      ) : (
+        <Button key="run" label={t("jobs.runNow")} labelKey="jobs.runNow" onPress={onRun} />
+      ),
     ];
   }
 

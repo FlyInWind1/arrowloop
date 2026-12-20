@@ -31,6 +31,7 @@
     <string name="anomaly_overdue">Jadwal sudah berhari-hari tidak ditepati</string>
     <string name="anomaly_unusual">Sebuah proses jauh di luar kebiasaan</string>
     <string name="anomaly_differs">Kedua sisi masih berbeda setelah proses dan satu putaran lagi, dan proses berikutnya akan mencoba lagi</string>
+    <string name="anomaly_waiting">Ada penghapusan yang menunggumu, dan kamu bisa mencentangnya di pratinjau</string>
     <string name="failure_of_job">%1$s: %2$s</string>
     <string name="failure_engine_said">Mesin melaporkan: %1$s</string>
     <string name="failure_space_left">Tujuan (kiri) punya %1$s ruang kosong, sedangkan tugas ini akan menulis setidaknya %2$s.</string>

@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 )
@@ -379,6 +380,14 @@ func TestAFindingIsSaidInTheInterfaceWordsOrInEnglish(t *testing.T) {
 	// An interface from before the findings handed over none of these words.
 	if got := (Words{}).Found("fotos", "overdue", false); got != `A note about "fotos": Overdue` {
 		t.Errorf("without words a note reads %q, want it in English", got)
+	}
+}
+
+func TestEveryKindOfNoteSaysWhatWasFound(t *testing.T) {
+	for _, kind := range []string{"delete", "change", "empty", "failing", "overdue", "unusual", "differs", "waiting"} {
+		if got := (Words{}).Found("fotos", kind, false); strings.HasSuffix(got, ": ") {
+			t.Errorf("a note of the kind %s reads %q", kind, got)
+		}
 	}
 }
 

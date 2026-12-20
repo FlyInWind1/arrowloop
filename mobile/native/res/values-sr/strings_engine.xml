@@ -31,6 +31,7 @@
     <string name="anomaly_overdue">Распоред се већ данима не поштује</string>
     <string name="anomaly_unusual">Извршавање је било далеко изван уобичајеног</string>
     <string name="anomaly_differs">Две стране се и даље разликују након извршавања и још једног пролаза, а следеће извршавање ће покушати поново</string>
+    <string name="anomaly_waiting">Брисања чекају на тебе, а можеш да их означиш у прегледу</string>
     <string name="failure_of_job">%1$s: %2$s</string>
     <string name="failure_engine_said">Мотор је јавио: %1$s</string>
     <string name="failure_space_left">На одредишту (лево) слободно је %1$s, а овај посао би уписао најмање %2$s.</string>

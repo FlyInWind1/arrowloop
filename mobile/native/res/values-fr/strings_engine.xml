@@ -31,6 +31,7 @@
     <string name="anomaly_overdue">Le planning n\'est plus respecté depuis des jours</string>
     <string name="anomaly_unusual">Une exécution est sortie très loin de l\'habituel</string>
     <string name="anomaly_differs">Les deux côtés diffèrent encore après l\'exécution et un passage de plus, et la prochaine exécution réessaie</string>
+    <string name="anomaly_waiting">Des suppressions vous attendent, vous pouvez les cocher dans l\'aperçu</string>
     <string name="failure_of_job">%1$s : %2$s</string>
     <string name="failure_engine_said">Le moteur a signalé : %1$s</string>
     <string name="failure_space_left">La destination (gauche) n\'a que %1$s de libre, et cette tâche écrirait au moins %2$s.</string>

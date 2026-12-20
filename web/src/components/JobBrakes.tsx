@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { NumberField } from './Field'
 import { SettingRow } from './SettingRow'
+import { ToggleRow } from './ToggleRow'
 import { Card } from '../lib/glimstone/Card'
 import type { RawJob } from '../lib/api'
 import { useT } from '../lib/i18n'
@@ -17,16 +18,19 @@ const BRAKES: {
   label: 'engine.brakePercent' | 'engine.changePercent' | 'engine.brakeFloor'
   hint: 'engine.brakePercentHint' | 'engine.changePercentHint' | 'engine.brakeFloorHint'
   max: number
+  /** Whether a zero switches it off. */
+  zeroIsOff?: boolean
 }[] = [
-  { setting: 'brakePercent', label: 'engine.brakePercent', hint: 'engine.brakePercentHint', max: 100 },
-  { setting: 'changePercent', label: 'engine.changePercent', hint: 'engine.changePercentHint', max: 100 },
+  { setting: 'brakePercent', label: 'engine.brakePercent', hint: 'engine.brakePercentHint', max: 100, zeroIsOff: true },
+  { setting: 'changePercent', label: 'engine.changePercent', hint: 'engine.changePercentHint', max: 100, zeroIsOff: true },
   { setting: 'brakeFloor', label: 'engine.brakeFloor', hint: 'engine.brakeFloorHint', max: 100000 },
 ]
 
 /**
- * The brakes that hold a run of this job. They hold whether or not the anomaly
- * notes are on. They are written through the page's own copy of the
- * configuration, so editing the job afterwards keeps them.
+ * What keeps a run of this job from doing too much: the switch that lets
+ * deletions wait for a tick, and the brakes that hold a run. They work whether
+ * or not the anomaly notes are on, and are written through the page's own copy
+ * of the configuration, so editing the job afterwards keeps them.
  */
 export function BrakesCard({
   job,
@@ -72,17 +76,31 @@ export function BrakesCard({
   return (
     <div data-new="job-brakes">
       <Card title={t('job.brakes')} hint={t('job.brakesHint')} hueIndex={hueIndex}>
-        {BRAKES.map(({ setting, label, hint, max }) => (
-          <SettingRow key={setting} label={t(label)} hint={t(hint)}>
-            <NumberField
-              value={typed[setting] ?? saved[setting] ?? config.newJob?.[setting] ?? 0}
-              min={0}
-              max={max}
-              label={t(label)}
-              onChange={(v) => type(setting, v)}
-            />
-          </SettingRow>
-        ))}
+        {BRAKES.map(({ setting, label, hint, max, zeroIsOff }) => {
+          const value = typed[setting] ?? saved[setting] ?? config.newJob?.[setting] ?? 0
+          // The engine leaves a brake on deletions out while they wait to be confirmed.
+          const rests = setting === 'brakePercent' && (saved.confirmDeletes ?? false)
+          return (
+            <SettingRow key={setting} label={t(label)} hint={t(hint)}>
+              <span className="flex items-center gap-2">
+                {zeroIsOff && (value === 0 || rests) && <span className="text-subline text-stone-textMuted">{t('engine.off')}</span>}
+                <NumberField value={value} min={0} max={max} label={t(label)} disabled={rests} onChange={(v) => type(setting, v)} />
+              </span>
+            </SettingRow>
+          )
+        })}
+        <ToggleRow
+          label={t('job.confirmDeletes')}
+          hint={t('job.confirmDeletesHint')}
+          checked={saved.confirmDeletes ?? false}
+          onChange={(confirmDeletes) => write({ confirmDeletes })}
+        />
+        <ToggleRow
+          label={t('engine.emptyGuard')}
+          hint={t('engine.emptyGuardHint')}
+          checked={saved.emptyGuard ?? true}
+          onChange={(emptyGuard) => write({ emptyGuard })}
+        />
       </Card>
     </div>
   )

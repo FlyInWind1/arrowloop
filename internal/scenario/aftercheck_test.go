@@ -133,6 +133,27 @@ func TestTheCheckSaysTheSidesMatchWhenNothingIsLeft(t *testing.T) {
 	}
 }
 
+func TestTheCheckCountsTheDeletionsWaitingForAnAnswer(t *testing.T) {
+	j := aMirror(t)
+	j.opt.Compare.ConfirmDeletes = true
+	write(t, j.left, "gone.txt", "deleted on the source later")
+	j.run(t)
+	if err := os.Remove(filepath.Join(j.left, "gone.txt")); err != nil {
+		t.Fatal(err)
+	}
+
+	res, found := j.runCheckedFound(t, &savedDuring{})
+	if !onRight(j, "gone.txt") {
+		t.Fatal("the check carried a deletion nobody confirmed")
+	}
+	if !found.Compared || len(found.Differ) != 0 {
+		t.Errorf("the check returns %+v, want no path that differs", found)
+	}
+	if line := checkLine(t, res); line.Code != "afterCheckWaiting" || line.Vars["count"] != "1" {
+		t.Errorf("the check says %q with %v, want it to count the waiting deletion", line.Code, line.Vars)
+	}
+}
+
 // The second pass is the only one. What is saved during it is still there
 // when the check ends, and the run leaves it for later by name.
 func TestWhatStillDiffersAfterTheSecondPassIsLeftForLaterByName(t *testing.T) {

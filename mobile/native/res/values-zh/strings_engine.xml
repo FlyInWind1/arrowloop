@@ -31,6 +31,7 @@
     <string name="anomaly_overdue">计划已经好几天没有按时执行</string>
     <string name="anomaly_unusual">一次运行远远超出常规</string>
     <string name="anomaly_differs">运行并再处理一遍后，两侧仍然不同，下次运行会再试</string>
+    <string name="anomaly_waiting">有删除等你确认，可以在预览中勾选</string>
     <string name="failure_of_job">%1$s：%2$s</string>
     <string name="failure_engine_said">引擎报告：%1$s</string>
     <string name="failure_space_left">目标（左侧）剩余 %1$s，而这份任务至少要写入 %2$s。</string>

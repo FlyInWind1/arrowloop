@@ -279,9 +279,9 @@ func (r *Runner) Findings(ctx context.Context) (open, closed []anomaly.Finding) 
 		return ok
 	})
 	if cfg.Anomalies.Off {
-		// What still holds a job has to stay answerable; the notes made before
-		// the switch wait unseen until it is on again.
-		return slices.DeleteFunc(open, func(f anomaly.Finding) bool { return !f.Held }), nil
+		// What still holds a job or a deletion has to stay answerable; the notes
+		// made before the switch wait unseen until it is on again.
+		return slices.DeleteFunc(open, func(f anomaly.Finding) bool { return !f.Held && f.Kind != anomaly.Waiting }), nil
 	}
 	return open, closed
 }

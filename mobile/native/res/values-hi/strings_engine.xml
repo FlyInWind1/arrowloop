@@ -31,6 +31,7 @@
     <string name="anomaly_overdue">कई दिनों से समय-सारणी का पालन नहीं हुआ</string>
     <string name="anomaly_unusual">एक रन सामान्य से बहुत अलग रहा</string>
     <string name="anomaly_differs">रन और एक और पास के बाद भी दोनों तरफ़ अलग हैं, और अगला रन फिर से कोशिश करेगा</string>
+    <string name="anomaly_waiting">विलोपन आपकी प्रतीक्षा में हैं, आप झलक में उन पर टिक लगा सकते हैं</string>
     <string name="failure_of_job">%1$s: %2$s</string>
     <string name="failure_engine_said">इंजन ने बताया: %1$s</string>
     <string name="failure_space_left">गंतव्य (बाएँ) पर %1$s खाली है, और यह काम कम से कम %2$s लिखेगा।</string>

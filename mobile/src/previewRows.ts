@@ -21,14 +21,22 @@ export interface PreviewRow {
   versions: { side: Side; version: SideVersion }[];
   turnable: boolean;
   turned: boolean;
+  /** A deletion that only runs once it is ticked. */
+  waits: boolean;
 }
 
 /**
  * The plan as table rows, conflicts first since nothing settles them by
  * itself. `twoWay` offers the arrow for turning: a one-way job never writes
- * to its source, and a turned row would.
+ * to its source, and a turned row would. `waiting` names the deletions to
+ * confirm.
  */
-export function previewRows(actions: Action[], flipped: Set<string>, twoWay: boolean): PreviewRow[] {
+export function previewRows(
+  actions: Action[],
+  flipped: Set<string>,
+  twoWay: boolean,
+  waiting: Set<string> = new Set(),
+): PreviewRow[] {
   const ordered = [...actions.filter((a) => a.kind === "conflict"), ...actions.filter((a) => a.kind !== "conflict")];
   return ordered.map((action) => {
     const turnable = twoWay && action.kind !== "conflict" && canFlip(action);
@@ -46,6 +54,7 @@ export function previewRows(actions: Action[], flipped: Set<string>, twoWay: boo
       versions: versionsOf(action, lanes.arrow),
       turnable,
       turned: on,
+      waits: waiting.has(action.path),
     };
   });
 }

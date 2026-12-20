@@ -87,6 +87,15 @@ func TestSidesThatStillDifferNeedYouOnceWithTheNote(t *testing.T) {
 	}
 }
 
+func TestDeletionsWaitingForAnAnswerNeedYou(t *testing.T) {
+	s := snapshot()
+	s.Findings = []anomaly.Finding{{ID: "f1", JobID: "Musik", Job: "Musik", Kind: anomaly.Waiting, Count: 2}}
+
+	if n := needFor(t, Report(s, "en"), "job.waiting"); n.Severity != status.SeverityInfo || n.Text != "Musik: deletions are waiting for you (2)." {
+		t.Errorf("the waiting deletions read %+v", n)
+	}
+}
+
 func TestAFailedLastRunNeedsYouUnlessAFindingSaysMore(t *testing.T) {
 	s := snapshot()
 	s.Latest = []history.Run{{ID: 7, Job: "Musik", Err: "dial tcp: refused"}, {ID: 8, Job: "Fotos", Err: "held"}}

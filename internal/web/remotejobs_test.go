@@ -196,22 +196,33 @@ func TestARenamedJobTakesNoCommandsOfAnother(t *testing.T) {
 }
 
 func TestTheOwnersTrashAndBrakesStayAsTheOwnerSetThem(t *testing.T) {
-	a, b, _, bID := pairedPair(t, `{"jobs":[{"name":"photos","left":"%[1]s/left","right":"%[1]s/right","state":"%[1]s/photos.db","quietPeriod":"0s","brakePercent":25}]}`)
+	a, b, _, bID := pairedPair(t, `{"jobs":[{"name":"photos","left":"%[1]s/left","right":"%[1]s/right","state":"%[1]s/photos.db","quietPeriod":"0s","brakePercent":25,"confirmDeletes":true}]}`)
 	got := openOn(t, a, bID, "photos")
 
 	got.Job["noTrash"] = true
 	got.Job["brakePercent"] = 0
 	got.Job["ChangePercent"] = 0
 	got.Job["brakeFloor"] = 0
+	got.Job["emptyGuard"] = false
+	got.Job["confirmDeletes"] = false
 	got.Job["mode"], got.Job["direction"] = "mirror", "leftToRight"
 	if status, body := saveOn(t, a, bID, "photos", got.Job); status != http.StatusOK {
 		t.Fatalf("save = %d %s", status, body)
 	}
 	file := readFile(t, b.configPath)
-	lower := strings.ToLower(file)
-	if strings.Contains(lower, "notrash") || strings.Contains(lower, "changepercent") || strings.Contains(lower, "brakefloor") ||
-		!strings.Contains(file, `"brakePercent": 25`) || !strings.Contains(file, `"mirror"`) {
-		t.Errorf("the owner's file after the save:\n%s\nwant the new mode with the trash and the brakes as the owner set them", file)
+	for _, want := range []string{
+		`"mode": "mirror"`, `"brakePercent": 25`, `"changePercent": 50`, `"brakeFloor": 10`,
+		`"emptyGuard": true`, `"confirmDeletes": true`,
+	} {
+		if !strings.Contains(file, want) {
+			t.Errorf("the owner's file lacks %s", want)
+		}
+	}
+	if strings.Contains(strings.ToLower(file), "notrash") {
+		t.Error("the save from the group switched the owner's trash off")
+	}
+	if t.Failed() {
+		t.Logf("the owner's file after the save:\n%s", file)
 	}
 }
 

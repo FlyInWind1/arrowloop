@@ -31,6 +31,7 @@
     <string name="anomaly_overdue">Tidsplanen har ikke blitt holdt på flere dager</string>
     <string name="anomaly_unusual">En kjøring lå langt utenfor det vanlige</string>
     <string name="anomaly_differs">De to sidene er fortsatt ulike etter kjøringen og en gjennomgang til, og neste kjøring prøver igjen</string>
+    <string name="anomaly_waiting">Slettinger venter på deg, og du kan hake av for dem i forhåndsvisningen</string>
     <string name="failure_of_job">%1$s: %2$s</string>
     <string name="failure_engine_said">Motoren meldte: %1$s</string>
     <string name="failure_space_left">Målet (venstre) har %1$s ledig, og denne jobben ville skrevet minst %2$s.</string>

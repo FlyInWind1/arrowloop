@@ -31,6 +31,7 @@
     <string name="anomaly_overdue">Urnik se že več dni ne upošteva</string>
     <string name="anomaly_unusual">Zagon je bil daleč zunaj običajnega</string>
     <string name="anomaly_differs">Obe strani se po zagonu in še enem prehodu še vedno razlikujeta, naslednji zagon pa bo poskusil znova</string>
+    <string name="anomaly_waiting">Brisanja čakajo nate, označiš jih lahko v predogledu</string>
     <string name="failure_of_job">%1$s: %2$s</string>
     <string name="failure_engine_said">Pogon je sporočil: %1$s</string>
     <string name="failure_space_left">Na cilju (levo) je %1$s prostega, to opravilo pa bi zapisalo vsaj %2$s.</string>

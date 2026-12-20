@@ -32,7 +32,10 @@ export function JobStatusLine({
 }) {
   const { t, locale } = useT()
   const goTo = useGoTo()
+  // Without the Anomalies page a finding is answered on the job's own page.
   const anomalies = useAnomaliesOn()
+  const findingPlace = (finding?: string): Place =>
+    anomalies === false ? { tab: 'jobs', job: job.name } : { tab: 'anomalies', job: job.name, finding }
   // The status sits inside a row that opens the job, which a click on a
   // badge that leads elsewhere must not do as well.
   const lead = (e: MouseEvent, place: Place) => {
@@ -62,14 +65,8 @@ export function JobStatusLine({
       )
     }
     case 'held':
-      // Without the Anomalies page the held run is answered on the job's own page.
       return (
-        <button
-          type="button"
-          onClick={(e) =>
-            lead(e, anomalies === false ? { tab: 'jobs', job: job.name } : { tab: 'anomalies', job: job.name, finding: heldFinding })
-          }
-        >
+        <button type="button" onClick={(e) => lead(e, findingPlace(heldFinding))}>
           <Badge tone="warn">{t('status.held')}</Badge>
         </button>
       )
@@ -83,7 +80,7 @@ export function JobStatusLine({
       // A run that skipped files has its answer on the job's own page, which
       // the row around the badge already opens.
       return noteFinding ? (
-        <button type="button" onClick={(e) => lead(e, { tab: 'anomalies', job: job.name, finding: noteFinding })}>
+        <button type="button" onClick={(e) => lead(e, findingPlace(noteFinding))}>
           <Badge tone="warn">{t('status.warned')}</Badge>
         </button>
       ) : (

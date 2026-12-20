@@ -150,9 +150,9 @@ Back works as well.
 Under it, one card for each thing to see or do: **Runs**, where a click opens a
 run's details; **Files touched**, newest first (History searches across every
 job); **Preview**; **Check**; **Duplicates**; **Safety brakes**, with the
-job's own brakes; and, once the job's runs are learned, **Usual
-run**, with how many files a run
-usually deletes and copies and how long it takes.
+switch that lets deletions wait for you and the job's own brakes; and, once
+the job's runs are learned, **Usual run**, with how many files a run usually
+deletes and copies and how long it takes.
 
 ## The preview
 
@@ -160,7 +160,9 @@ usually deletes and copies and how long it takes.
 product exists for. It lists every proposed change with its direction and the
 reason the engine gives for it. Every row starts included; take the mark off a
 row to leave that change out. Nothing moves until the run button, which counts
-what is included, is pressed.
+what is included, is pressed. On a job set to
+[confirm deletions first](safety.md#confirming-deletions) the deletions start
+left out until you mark them. The phone app has a mark on those rows only.
 
 The run then plans again and keeps only the paths that were included, rather
 than replaying the plan that was on screen: between reading a preview and
@@ -506,7 +508,8 @@ files it counted, the first ten by name and the rest as a number. **Show less**
 closes it again. Its answers stand on the card: a held job offers **Run anyway**
 and **Take back**, which ask first and are explained in
 [A refused run holds the job](safety.md#a-refused-run-holds-the-job); a note
-offers **Acknowledge** and **Run now**; an unusual run offers **Acknowledge**.
+offers **Acknowledge** and **Run now**; an unusual run offers **Acknowledge**;
+deletions waiting to be confirmed offer **Preview**, where you tick them.
 **Open job** leads to the job's page, which is also where a job gets brakes of
 its own.
 
@@ -529,7 +532,7 @@ is made or sent, and the notes made before stay out of sight until the switch
 is on again. The brakes keep holding, since they belong to the safety net and
 have limits of their own: a held job still shows **Held**, and a click on it
 leads to the job's page, where the finding stands as a card with **Run anyway**
-and **Take back**.
+and **Take back**. Deletions waiting to be confirmed stand there the same way.
 
 ## Settings
 

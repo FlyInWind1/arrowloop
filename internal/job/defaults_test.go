@@ -209,7 +209,8 @@ func TestSavedSettingsLeaveTheDefaultsOut(t *testing.T) {
 	}
 }
 
-// A job written with the starting values runs as one that leaves them out.
+// A job written with the starting values runs as one that leaves them out,
+// apart from the brakes.
 func TestANewJobStartsFromTheEnginesOwnValues(t *testing.T) {
 	values, err := json.Marshal(job.StartingValues())
 	if err != nil {
@@ -222,7 +223,7 @@ func TestANewJobStartsFromTheEnginesOwnValues(t *testing.T) {
 	fresh["name"], fresh["left"], fresh["right"], fresh["state"] = "fresh", "/tmp/a", "/tmp/b", "a.db"
 	doc, _ := json.Marshal(map[string]any{"jobs": []any{fresh}})
 	started := write(t, string(doc))
-	bare := write(t, `{"jobs":[{"name":"bare",`+sides+`}]}`)
+	bare := write(t, `{"jobs":[{"name":"bare","brakePercent":0,"changePercent":0,"emptyGuard":false,`+sides+`}]}`)
 
 	if g, e := effective(t, started.Jobs[0]), effective(t, bare.Jobs[0]); g != e {
 		t.Errorf("a job with the starting values runs with\n%s\nwant\n%s", g, e)

@@ -287,6 +287,8 @@ export type Plan = {
   agreed: number
   /** Files a one-way job keeps until they are old enough. An older engine does not say. */
   young?: number
+  /** The job deletes only what is ticked here. An older engine does not say. */
+  confirmDeletes?: boolean
 }
 
 /** One error from outside a run's files, with its secrets already left out by the engine. */
@@ -397,6 +399,10 @@ export type RawJob = {
   changePercent?: number
   /** Below this many files a brake does not hold. */
   brakeFloor?: number
+  /** Holds a run when a side lists nothing. Missing means on. */
+  emptyGuard?: boolean
+  /** Leaves every deletion until somebody ticks it in the preview. */
+  confirmDeletes?: boolean
   /** Files copied at once. */
   transfers?: number
   /** How far apart two modification times may be and still count as the same, as a Go duration. */
