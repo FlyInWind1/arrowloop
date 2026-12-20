@@ -40,6 +40,11 @@ type Entry struct {
 	Size int64
 	Mod  time.Time
 
+	// Seeded marks a row filled in from the last run because its directory's
+	// etag had not changed. It has no live object; plan treats it as unchanged
+	// and settle must not re-list the directory to confirm it.
+	Seeded bool
+
 	obj     fs.Object
 	hashed  bool
 	hashsum string
@@ -96,6 +101,11 @@ type Listing struct {
 	Unsupported []Unsupported
 	// Absent says the root itself is not there, which lists as empty.
 	Absent bool
+	// FolderIDs maps each directory's relative path to the etag seen this run
+	// and the rules signature that was in force for it. It is filled only when
+	// Options.Incremental is enabled, and the engine persists it after a
+	// successful run so the next run can decide what to skip.
+	FolderIDs map[string]PrevFolder
 }
 
 // Unreadable is a folder below the root that could not be listed.
@@ -122,6 +132,53 @@ type Options struct {
 	// both sides can hold an empty directory, which bucket backends such as S3
 	// cannot.
 	Dirs bool
+
+	// Incremental reuses last run's file rows for directories whose etag has
+	// not changed, so a steady run need not list a large unchanged tree. The
+	// zero value (Incremental.Enabled false) lists everything, which is what
+	// every backend other than Nextcloud WebDAV must do.
+	Incremental Incremental
+}
+
+// Incremental carries the previous run's directory etags, rules signature and
+// file rows into a scan. Only Enabled is required to start reusing rows: every
+// missing piece falls back to a full listing for that directory.
+type Incremental struct {
+	// Enabled gates the whole path. It is set only for a job whose remote is a
+	// Nextcloud WebDAV share, the one backend whose collection etag cascades.
+	Enabled bool
+
+	// PrevEtags maps a directory's relative path to state recorded last run.
+	// It is keyed by the backend's path, not the matching key, because etag is
+	// a property of the directory on this side.
+	PrevEtags map[string]PrevFolder
+
+	// Seeds holds last run's file rows, keyed by matching key. A row is
+	// replayed into the listing when its directory is skipped.
+	Seeds map[string]StateRow
+
+	// RulesSig is the signature of the rules in force this run, for the
+	// directory passed in. A directory whose recorded signature differs is
+	// rescanned even if its etag is unchanged, so a lifted exclude or a widened
+	// include cannot be masked.
+	RulesSig func(dir string) string
+}
+
+// PrevFolder is one directory's etag and rules signature from the last run.
+type PrevFolder struct {
+	Etag     string
+	RulesSig string
+}
+
+// StateRow is one file row from the last run, sufficient to rebuild a scan
+// Entry without opening the file. Hash is the side's own checksum; when it is
+// empty, size and modification time decide sameness as they do in a full scan.
+type StateRow struct {
+	Key  string
+	Path string
+	Size int64
+	Mod  time.Time
+	Hash string
 }
 
 // Names the tool keeps for itself inside a synced tree. They are skipped
@@ -177,7 +234,26 @@ func List(ctx context.Context, f fs.Fs, opt Options) (*Listing, error) {
 	defer dropStats(group)
 	ctx = accounting.WithStatsGroup(ctx, group)
 	stats := accounting.Stats(ctx)
-	side := pruned{Fs: f, exclude: opt.Exclude, mu: &sync.Mutex{}, excluded: &out.Excluded, sealed: &out.Sealed, hidden: &out.Hidden, kept: &out.Kept, unreadable: &out.Unreadable, unsupported: &out.Unsupported}
+	if opt.Incremental.Enabled {
+		out.FolderIDs = make(map[string]PrevFolder)
+	}
+	// Index each seed row under every ancestor directory so a skipped subtree
+	// can be filled in with one lookup. A file "a/b/c.jpg" is filed under both
+	// "a" and "a/b"; skipping either replays it. Empty directories are covered
+	// by PrevEtags rather than seeds, since they have no file row.
+	seedsUnder := make(map[string][]StateRow)
+	for _, row := range opt.Incremental.Seeds {
+		for d := path.Dir(row.Path); d != "." && d != ""; d = path.Dir(d) {
+			seedsUnder[d] = append(seedsUnder[d], row)
+		}
+	}
+	side := pruned{
+		Fs: f, exclude: opt.Exclude, mu: &sync.Mutex{},
+		excluded: &out.Excluded, sealed: &out.Sealed, hidden: &out.Hidden,
+		kept: &out.Kept, unreadable: &out.Unreadable, unsupported: &out.Unsupported,
+		inc: opt.Incremental, files: &out.Files, dirs: &out.Dirs,
+		foldCase: opt.FoldCase, folderIDs: &out.FolderIDs, seedsUnder: seedsUnder,
+	}
 	side.local, _ = localRoot(f)
 	err := walk.ListR(ctx, side, "", true, -1, listType, func(entries fs.DirEntries) error {
 		defer func() { Report(ctx, Reading{Stage: StageList, Done: found}) }()
@@ -199,7 +275,9 @@ func List(ctx context.Context, f fs.Fs, opt Options) (*Listing, error) {
 				if opt.Exclude.Excluded(rel) {
 					continue
 				}
+				side.mu.Lock()
 				out.Dirs[pathid.Key(rel, opt.FoldCase)] = rel
+				side.mu.Unlock()
 				continue
 			}
 			obj, ok := entry.(fs.Object)
@@ -216,11 +294,16 @@ func List(ctx context.Context, f fs.Fs, opt Options) (*Listing, error) {
 			}
 			found++
 			key := pathid.Key(rel, opt.FoldCase)
+			// pruned.List backfills seeded rows from worker goroutines while
+			// this callback runs, so both writes to the listing share a lock.
+			side.mu.Lock()
 			if first, seen := out.Files[key]; seen {
 				clashes[key] = append(clashes[key], first.Path, rel)
+				side.mu.Unlock()
 				continue
 			}
 			out.Files[key] = &Entry{Path: rel, Key: key, Size: obj.Size(), Mod: obj.ModTime(ctx), obj: obj}
+			side.mu.Unlock()
 		}
 		return nil
 	})
@@ -304,6 +387,15 @@ type pruned struct {
 	unreadable  *[]Unreadable
 	unsupported *[]Unsupported
 	local       string
+
+	// Incremental scanning. files/dirs/folderIDs point at the listing being
+	// built so a skipped subtree can be filled in from last run's rows.
+	inc        Incremental
+	files      *Side
+	dirs       *map[string]string
+	folderIDs  *map[string]PrevFolder
+	foldCase   bool
+	seedsUnder map[string][]StateRow
 }
 
 // hid notes a path the exclude patterns hid. Folders are listed while the
@@ -314,11 +406,91 @@ func (p pruned) hid(rel string) {
 	*p.excluded = append(*p.excluded, rel)
 }
 
+// noteFolders records each child directory's etag for the next run and, when
+// incremental scanning is on, drops children whose etag and rules signature
+// are unchanged. A dropped child is never recursed into (the walker takes its
+// recursion list from these entries) and never reaches the file callback; in
+// its place the subtree's rows from last run are replayed into the listing.
+//
+// The entries slice is rebuilt in place, preserving order. Everything is
+// guarded by p.mu because the callback writes the same listing from the walk's
+// single consumer goroutine while several workers call List concurrently.
+func (p pruned) noteFolders(ctx context.Context, parent string, entries fs.DirEntries) fs.DirEntries {
+	if !p.inc.Enabled {
+		return entries
+	}
+	kept := entries[:0]
+	for _, entry := range entries {
+		dir, ok := entry.(fs.Directory)
+		if !ok {
+			kept = append(kept, entry)
+			continue
+		}
+		rel := path.Clean(dir.Remote())
+		if IsReserved(rel) || p.exclude.ExcludesTree(rel) {
+			// Reserved and fully excluded trees are pruned in the callback
+			// and the walker respectively; keep their entries untouched here.
+			kept = append(kept, entry)
+			continue
+		}
+		etag := dir.ID()
+		want := p.inc.RulesSig(rel)
+		// etag records are keyed by the matching key so the two sides' spellings
+		// line up in the database; the subtree index below uses the backend
+		// path as returned by this side.
+		folderKey := pathid.Key(rel, p.foldCase)
+		prev, known := p.inc.PrevEtags[folderKey]
+
+		p.mu.Lock()
+		if etag == "" || !known || prev.Etag == "" || prev.Etag != etag || prev.RulesSig != want {
+			// No usable id, no record, or something changed: keep the child
+			// so the walker lists it, and remember its id for next time.
+			(*p.folderIDs)[folderKey] = PrevFolder{Etag: etag, RulesSig: want}
+			p.mu.Unlock()
+			kept = append(kept, entry)
+			continue
+		}
+		// Unchanged subtree: replay last run's rows under this directory and
+		// carry its etag/signature forward so the table keeps every level.
+		(*p.folderIDs)[folderKey] = prev
+		// Keep the descendants' etag rows too. The whole table is replaced each
+		// run, so dropping them here would make a later move under this subtree
+		// treat every deep directory as unknown and re-list it all. A parent's
+		// etag held ⇒ no file moved in or out below it, so they are still valid.
+		for key, child := range p.inc.PrevEtags {
+			if strings.HasPrefix(key, folderKey+"/") {
+				(*p.folderIDs)[key] = child
+			}
+		}
+		for _, row := range p.seedsUnder[rel] {
+			if p.exclude.Excluded(row.Path) {
+				continue
+			}
+			key := pathid.Key(row.Path, p.foldCase)
+			if _, exists := (*p.files)[key]; exists {
+				continue
+			}
+			(*p.files)[key] = &Entry{
+				Path:    row.Path,
+				Key:     key,
+				Size:    row.Size,
+				Mod:     row.Mod,
+				hashed:  true,
+				hashsum: row.Hash,
+				Seeded:  true,
+			}
+		}
+		p.mu.Unlock()
+	}
+	return kept
+}
+
 func (p pruned) List(ctx context.Context, dir string) (fs.DirEntries, error) {
 	if dir == "" {
 		entries, err := p.Fs.List(ctx, dir)
 		if err == nil {
 			p.noteUnsupported(dir, entries)
+			entries = p.noteFolders(ctx, dir, entries)
 		}
 		return entries, err
 	}
@@ -338,6 +510,7 @@ func (p pruned) List(ctx context.Context, dir string) (fs.DirEntries, error) {
 	entries, err := listCounted(ctx, p.Fs, dir)
 	if err == nil {
 		p.noteUnsupported(dir, entries)
+		entries = p.noteFolders(ctx, dir, entries)
 		return entries, nil
 	}
 	gone := errors.Is(err, fs.ErrorDirNotFound)

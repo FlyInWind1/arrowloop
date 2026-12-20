@@ -87,6 +87,12 @@ CREATE TABLE IF NOT EXISTS flux (
 	sent_hash   TEXT NOT NULL DEFAULT '',
 	sent_side   TEXT NOT NULL DEFAULT ''
 );
+CREATE TABLE IF NOT EXISTS folder_id (
+	path       TEXT PRIMARY KEY,
+	left_id    TEXT NOT NULL,
+	right_id   TEXT NOT NULL,
+	rules_sig  TEXT NOT NULL
+);
 `
 
 // version is the state database's layout. It goes up when a newer layout
@@ -464,6 +470,69 @@ func (d *DB) PutDir(ctx context.Context, e Dir) error {
 func (d *DB) ForgetDir(ctx context.Context, path string) error {
 	if _, err := d.sql.ExecContext(ctx, `DELETE FROM dirs WHERE path = ?`, path); err != nil {
 		return fmt.Errorf("forget dir %q: %w", path, err)
+	}
+	return nil
+}
+
+// FolderID is one directory's last-seen etag on each side together with the
+// signature of the rules that were active for its subtree when it was seen.
+// An empty ID means that side could not report a usable etag.
+type FolderID struct {
+	Path     string
+	LeftID   string
+	RightID  string
+	RulesSig string
+}
+
+// AllFolderIDs returns every directory etag record from the last successful
+// run, keyed by relative path. Callers compare these against the current
+// listing to decide which subtrees can be reused instead of re-listed.
+func (d *DB) AllFolderIDs(ctx context.Context) (map[string]FolderID, error) {
+	rows, err := d.sql.QueryContext(ctx, `SELECT path, left_id, right_id, rules_sig FROM folder_id`)
+	if err != nil {
+		return nil, fmt.Errorf("read folder_id: %w", err)
+	}
+	defer rows.Close()
+
+	out := make(map[string]FolderID)
+	for rows.Next() {
+		var f FolderID
+		if err := rows.Scan(&f.Path, &f.LeftID, &f.RightID, &f.RulesSig); err != nil {
+			return nil, fmt.Errorf("scan folder_id row: %w", err)
+		}
+		out[f.Path] = f
+	}
+	return out, rows.Err()
+}
+
+// ReplaceFolderIDs swaps the whole folder_id table for rows in one
+// transaction. A synchronous run's directory set is passed in full, so a
+// DELETE-then-insert leaves no stale rows: a removed directory cannot survive
+// in the table. Passing an empty slice clears the table, which is how an
+// incremental run that saw no directories (a none-includes job) resets it.
+func (d *DB) ReplaceFolderIDs(ctx context.Context, rows []FolderID) error {
+	tx, err := d.sql.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("begin folder_id replace: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	if _, err := tx.ExecContext(ctx, `DELETE FROM folder_id`); err != nil {
+		return fmt.Errorf("clear folder_id: %w", err)
+	}
+	stmt, err := tx.PrepareContext(ctx,
+		`INSERT INTO folder_id (path, left_id, right_id, rules_sig) VALUES (?, ?, ?, ?)`)
+	if err != nil {
+		return fmt.Errorf("prepare folder_id insert: %w", err)
+	}
+	defer func() { _ = stmt.Close() }()
+	for _, f := range rows {
+		if _, err := stmt.ExecContext(ctx, f.Path, f.LeftID, f.RightID, f.RulesSig); err != nil {
+			return fmt.Errorf("insert folder_id %q: %w", f.Path, err)
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("commit folder_id replace: %w", err)
 	}
 	return nil
 }
