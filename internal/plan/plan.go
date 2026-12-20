@@ -1124,10 +1124,13 @@ func detectRenames(ctx context.Context, p *Plan, dir Direction) {
 		size int64
 		hash string
 	}
-	copied := map[int64]bool{}
+	// A rename leaves a copy onto an empty target. Keep its source: when the
+	// deletion's own side cannot produce a hash (a remote without checksums),
+	// the copy's source is the same content on a side that can.
+	copied := map[int64]*scan.Entry{}
 	for _, a := range p.Actions {
 		if src := a.from(); a.Kind == Copy && a.there() == nil && src != nil {
-			copied[src.Size] = true
+			copied[src.Size] = src
 		}
 	}
 	logR("rename: %d actions, %d sizes with an empty-target copy, dir=%s", len(p.Actions), len(copied), dir)
@@ -1151,13 +1154,20 @@ func detectRenames(ctx context.Context, p *Plan, dir Direction) {
 		}
 		// A row settled without a copy, after a move or for two sides that
 		// already agreed, holds no checksum that means reading a local file.
-		// The file the deletion would remove still holds the agreed content.
-		if h == "" && copied[size] {
+		// Read whichever side still holds the agreed content: the deletion
+		// victim, or the source of the matching copy when the victim is a
+		// backend without checksums.
+		if h == "" && copied[size] != nil {
 			logR("rename: delete %s dst=%s size=%d prev %s hash empty, fallback read", a.Path, a.Dst, size, side)
-			h = a.there().Hash(ctx)
+			if there := a.there(); there != nil {
+				h = there.Hash(ctx)
+			}
+			if h == "" {
+				h = copied[size].Hash(ctx)
+			}
 		}
 		if h == "" {
-			logR("rename: delete %s dst=%s size=%d prev %s hash empty, copied=%t -> skip", a.Path, a.Dst, size, side, copied[size])
+			logR("rename: delete %s dst=%s size=%d prev %s hash empty, copied=%t -> skip", a.Path, a.Dst, size, side, copied[size] != nil)
 			continue
 		}
 		logR("rename: delete %s dst=%s size=%d hash=%.12s", a.Path, a.Dst, size, h)
