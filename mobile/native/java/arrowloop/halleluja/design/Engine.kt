@@ -304,6 +304,8 @@ object Engine {
         builder.environment()["ARROWLOOP_FILE_ACCESS"] = Storage.accessFile(context).absolutePath
         builder.environment()["ARROWLOOP_VOLUMES_FILE"] = Storage.volumesFile(context).absolutePath
         builder.environment()["ARROWLOOP_DEVICE_NAME"] = deviceName(context)
+        // The engine cannot ask Android itself, see internal/hostos/hostos_linux.go.
+        builder.environment()["HOST_OS"] = "Android ${Build.VERSION.RELEASE}"
         // The phone reports runs through Android's notifications alone, so the
         // engine skips the message channels and Healthchecks checks its
         // configuration may hold. See internal/daemon/notify.go.

@@ -10,7 +10,8 @@ import (
 )
 
 // Name is the system this instance runs on, or "" when it cannot tell. A
-// container learns it only from HOST_OS, which Unraid's templates pass in.
+// container and a phone learn it only from HOST_OS, which Unraid's templates
+// and the Android app pass in.
 func Name(deployment string) string {
 	if host := strings.TrimSpace(os.Getenv("HOST_OS")); host != "" {
 		return host
@@ -59,12 +60,4 @@ func macName(version string) string {
 		return ""
 	}
 	return "macOS " + major
-}
-
-func androidName(release string) string {
-	release = strings.TrimSpace(release)
-	if release == "" {
-		return ""
-	}
-	return "Android " + release
 }

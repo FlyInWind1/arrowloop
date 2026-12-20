@@ -54,19 +54,6 @@ func TestMacOSIsNamedByItsMajorVersion(t *testing.T) {
 	}
 }
 
-func TestAndroidIsNamedByItsRelease(t *testing.T) {
-	for _, c := range []struct{ release, want string }{
-		{"15\n", "Android 15"},
-		{"14", "Android 14"},
-		{"\n", ""},
-		{"", ""},
-	} {
-		if got := androidName(c.release); got != c.want {
-			t.Errorf("androidName(%q) = %q, want %q", c.release, got, c.want)
-		}
-	}
-}
-
 func TestHostOSNamesTheSystemAContainerRunsOn(t *testing.T) {
 	t.Setenv("HOST_OS", "Unraid")
 	if got := Name("container"); got != "Unraid" {
