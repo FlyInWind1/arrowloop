@@ -973,6 +973,7 @@ func newer(l, r *scan.Entry, window time.Duration) Resolution {
 // the deleted name from the source, which it cannot do once the deletion has
 // become part of a move towards the source.
 func detectRenames(ctx context.Context, p *Plan, dir Direction) {
+	logR := renameLog(ctx)
 	type key struct {
 		size int64
 		hash string
@@ -983,6 +984,7 @@ func detectRenames(ctx context.Context, p *Plan, dir Direction) {
 			copied[src.Size] = true
 		}
 	}
+	logR("rename: %d actions, %d sizes with an empty-target copy, dir=%s", len(p.Actions), len(copied), dir)
 	deletions := map[key]int{}
 	for i, a := range p.Actions {
 		// A record cleanup for a path gone on both sides has no file to move.
@@ -996,21 +998,27 @@ func detectRenames(ctx context.Context, p *Plan, dir Direction) {
 		// opposite the deletion. The deleting side may be a backend that
 		// records no hash, such as SFTP without a remote shell.
 		h, size := a.Prev.RightHash, a.Prev.RightSize
+		side := "right"
 		if a.Dst == Right {
 			h, size = a.Prev.LeftHash, a.Prev.LeftSize
+			side = "left"
 		}
 		// A row settled without a copy, after a move or for two sides that
 		// already agreed, holds no checksum that means reading a local file.
 		// The file the deletion would remove still holds the agreed content.
 		if h == "" && copied[size] {
+			logR("rename: delete %s dst=%s size=%d prev %s hash empty, fallback read", a.Path, a.Dst, size, side)
 			h = a.there().Hash(ctx)
 		}
 		if h == "" {
+			logR("rename: delete %s dst=%s size=%d prev %s hash empty, copied=%t -> skip", a.Path, a.Dst, size, side, copied[size])
 			continue
 		}
+		logR("rename: delete %s dst=%s size=%d hash=%.12s", a.Path, a.Dst, size, h)
 		deletions[key{size, h}] = i
 	}
 	if len(deletions) == 0 {
+		logR("rename: no deletions with a hash, nothing to fold")
 		return
 	}
 
@@ -1028,12 +1036,15 @@ func detectRenames(ctx context.Context, p *Plan, dir Direction) {
 		}
 		h := src.Hash(ctx)
 		if h == "" {
+			logR("rename: copy %s size=%d src hash empty -> skip", a.Path, src.Size)
 			continue
 		}
 		j, ok := deletions[key{src.Size, h}]
 		if !ok || removed[j] || p.Actions[j].Dst != a.Dst {
+			logR("rename: copy %s size=%d hash=%.12s no match (hit=%t size=%d)", a.Path, src.Size, h, ok, src.Size)
 			continue
 		}
+		logR("rename: copy %s size=%d hash=%.12s MATCHED delete %s", a.Path, src.Size, h, p.Actions[j].Path)
 		gone := p.Actions[j]
 		there := gone.LeftNow
 		if gone.Dst == Right {
