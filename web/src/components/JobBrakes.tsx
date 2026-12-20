@@ -76,23 +76,25 @@ export function BrakesCard({
   return (
     <div data-new="job-brakes">
       <Card title={t('job.brakes')} hint={t('job.brakesHint')} hueIndex={hueIndex}>
+        {BRAKES.map(({ setting, label, hint, max, zeroIsOff }) => {
+          const value = typed[setting] ?? saved[setting] ?? config.newJob?.[setting] ?? 0
+          // The engine leaves a brake on deletions out while they wait to be confirmed.
+          const rests = setting === 'brakePercent' && (saved.confirmDeletes ?? false)
+          return (
+            <SettingRow key={setting} label={t(label)} hint={t(hint)}>
+              <span className="flex items-center gap-2">
+                {zeroIsOff && (value === 0 || rests) && <span className="text-subline text-stone-textMuted">{t('engine.off')}</span>}
+                <NumberField value={value} min={0} max={max} label={t(label)} disabled={rests} onChange={(v) => type(setting, v)} />
+              </span>
+            </SettingRow>
+          )
+        })}
         <ToggleRow
           label={t('job.confirmDeletes')}
           hint={t('job.confirmDeletesHint')}
           checked={saved.confirmDeletes ?? false}
           onChange={(confirmDeletes) => write({ confirmDeletes })}
         />
-        {BRAKES.map(({ setting, label, hint, max, zeroIsOff }) => {
-          const value = typed[setting] ?? saved[setting] ?? config.newJob?.[setting] ?? 0
-          return (
-            <SettingRow key={setting} label={t(label)} hint={t(hint)}>
-              <span className="flex items-center gap-2">
-                {zeroIsOff && value === 0 && <span className="text-subline text-stone-textMuted">{t('engine.off')}</span>}
-                <NumberField value={value} min={0} max={max} label={t(label)} onChange={(v) => type(setting, v)} />
-              </span>
-            </SettingRow>
-          )
-        })}
         <ToggleRow
           label={t('engine.emptyGuard')}
           hint={t('engine.emptyGuardHint')}

@@ -418,6 +418,25 @@ describe('a job page', () => {
     expect(saveConfig.mock.calls[0][0].find((j) => j.name === 'photos')).toMatchObject({ confirmDeletes: true, emptyGuard: false })
   })
 
+  it('rests the mass-delete brake while deletions wait to be confirmed', async () => {
+    config.mockImplementation(() => Promise.resolve({ jobs: [{ ...pair()[0]!, brakePercent: 30, changePercent: 40, confirmDeletes: true }, pair()[1]!] }))
+    page()
+    const brake = (await screen.findByRole('spinbutton', { name: en['engine.brakePercent'] })) as HTMLInputElement
+    expect(brake.disabled).toBe(true)
+    expect(brake.value).toBe('30')
+    expect(within(brake.closest('.flex-wrap') as HTMLElement).getByText('off')).toBeTruthy()
+    expect((screen.getByRole('spinbutton', { name: en['engine.changePercent'] }) as HTMLInputElement).disabled).toBe(false)
+  })
+
+  it('puts the confirmed deletions below the brakes and above the guard', async () => {
+    page()
+    const floor = await screen.findByRole('spinbutton', { name: en['engine.brakeFloor'] })
+    const confirm = screen.getByRole('switch', { name: en['job.confirmDeletes'] })
+    const guard = screen.getByRole('switch', { name: en['engine.emptyGuard'] })
+    expect(floor.compareDocumentPosition(confirm) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(confirm.compareDocumentPosition(guard) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it('edits a job in one window with every setting in reach and every section open', async () => {
     page()
     await openEditor()

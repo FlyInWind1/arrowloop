@@ -38,7 +38,8 @@ it. What you leave unticked waits on.
 
 Files a [move](configuration.md#copy-only-mirror-or-move) takes off its source
 after copying them do not wait, and neither do renames. The mass-delete brake
-has nothing to do on such a job, so it stays out of the way.
+has nothing to do on such a job, so it is off and cannot be changed until you
+switch the confirmation off again.
 
 ## The brakes are yours to switch on
 

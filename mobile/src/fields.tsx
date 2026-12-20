@@ -23,6 +23,7 @@ export function Field({
   unit,
   hidePlaceholderOnFocus,
   maxLength,
+  disabled,
   end,
 }: {
   label: string;
@@ -44,6 +45,7 @@ export function Field({
   /** What the number counts, such as days, written inside the box after it. */
   unit?: string;
   maxLength?: number;
+  disabled?: boolean;
   /** What belongs to the field, such as a button, at the end of its name's line. */
   end?: ReactNode;
 }) {
@@ -64,10 +66,12 @@ export function Field({
             styles.row,
             short ? (unit ? styles.unitBox : styles.shortBox) : null,
             unit ? [styles.withUnit, { backgroundColor: fill, ...corners.control }] : null,
+            disabled ? styles.disabled : null,
           ]}
         >
           <TextInput
             value={value}
+            editable={!disabled}
             onChangeText={onChange}
             onFocus={() => setFocused(true)}
             onBlur={() => {
@@ -228,12 +232,14 @@ export function NumberField({
   label,
   hint,
   unit,
+  disabled,
   value,
   onChange,
 }: {
   label: string;
   hint?: string;
   unit?: string;
+  disabled?: boolean;
   value: string;
   onChange: (next: string) => void;
 }) {
@@ -245,6 +251,7 @@ export function NumberField({
       keyboard="numeric"
       short
       unit={unit}
+      disabled={disabled}
       value={typed ?? value}
       onChange={(next) => {
         setTyped(next);
@@ -365,6 +372,7 @@ const styles = StyleSheet.create({
   shortBox: { width: 104 },
   // Wide enough for a unit such as "Minuten" after three digits.
   unitBox: { minWidth: 136 },
+  disabled: { opacity: 0.45 },
   withUnit: { alignItems: "center", gap: 0, paddingEnd: space.md },
   beforeUnit: { paddingEnd: space.xs, textAlign: "right" },
   unit: { fontSize: text.body },

@@ -638,20 +638,17 @@ export function JobEdit() {
           they are the job's own setting rather than the Anomalies screen's. */}
       <Disclosure label={t("job.brakes")} hint={t("job.brakesHint")} open={opened.brakes} onToggle={toggle("brakes")}>
         <Card>
-          <Toggle
-            label={t("job.confirmDeletes")}
-            hint={t("job.confirmDeletesHint")}
-            value={Boolean(job.confirmDeletes)}
-            onChange={(confirmDeletes) => set({ confirmDeletes }, true)}
-          />
           {BRAKES.map(({ setting, label, hint }) => {
             const share = job[setting] ?? brakes[setting];
+            // The engine leaves a brake on deletions out while they wait to be confirmed.
+            const rests = setting === "brakePercent" && Boolean(job.confirmDeletes);
             return (
               <NumberField
                 key={setting}
                 label={t(label)}
                 hint={t(hint)}
-                unit={share === 0 ? t("engine.off") : undefined}
+                unit={share === 0 || rests ? t("engine.off") : undefined}
+                disabled={rests}
                 value={String(share)}
                 onChange={(v) => {
                   const value = Number(v.replace(/[^\d]/g, ""));
@@ -660,6 +657,12 @@ export function JobEdit() {
               />
             );
           })}
+          <Toggle
+            label={t("job.confirmDeletes")}
+            hint={t("job.confirmDeletesHint")}
+            value={Boolean(job.confirmDeletes)}
+            onChange={(confirmDeletes) => set({ confirmDeletes }, true)}
+          />
           <Toggle
             label={t("engine.emptyGuard")}
             hint={t("engine.emptyGuardHint")}
