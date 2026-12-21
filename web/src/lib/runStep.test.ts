@@ -62,6 +62,10 @@ describe('the line over the count of a running job', () => {
     expect(stepKey('conflict', true)).toBe('progress.conflict')
   })
 
+  it('keeps a move a move while its bytes are sent over', () => {
+    expect(stepKey('move', true)).toBe('progress.move')
+  })
+
   it.each(Object.entries(allLocales))('is worded in %s for every step', (lang, table) => {
     for (const kind of [...kinds, undefined]) {
       expect(table[stepKey(kind)], `${lang} has no line for ${kind ?? 'the first event'}`).toBeTruthy()
