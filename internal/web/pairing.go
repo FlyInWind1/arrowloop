@@ -71,6 +71,7 @@ func (s *Server) StartPairing() {
 	}
 	s.groupMu.Lock()
 	defer s.groupMu.Unlock()
+	s.stopped = false
 	s.openGroupLocked()
 }
 
@@ -78,6 +79,7 @@ func (s *Server) StartPairing() {
 func (s *Server) StopPairing() {
 	s.groupMu.Lock()
 	defer s.groupMu.Unlock()
+	s.stopped = true
 	s.closeGroupLocked()
 	s.liveMu.Lock()
 	r := s.route
@@ -182,6 +184,9 @@ func (s *Server) generation() uint64 {
 func (s *Server) applyGroup() {
 	s.groupMu.Lock()
 	defer s.groupMu.Unlock()
+	if s.stopped {
+		return
+	}
 	s.closeGroupLocked()
 	s.openGroupLocked()
 }

@@ -164,6 +164,9 @@ type Server struct {
 	// keeps two mints of a member key apart, and groupOnce builds group, what
 	// another member may call here.
 	groupMu sync.Mutex
+	// stopped is set between StopPairing and StartPairing, guarded by
+	// groupMu, so a phrase handed over just before stopping opens nothing.
+	stopped bool
 	liveMu  sync.Mutex
 	live    *group.Group
 	liveGen uint64

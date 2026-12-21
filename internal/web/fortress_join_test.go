@@ -619,3 +619,13 @@ func TestTheOtherAppsSeeArrowLoopsLogoAndServerUnderAnyName(t *testing.T) {
 		})
 	})
 }
+
+func TestAPhraseHandedOverAfterStoppingOpensNoGroup(t *testing.T) {
+	a := newNode(t, testRelay(t))
+	a.join(t, newWords(t))
+	a.server.StopPairing()
+	a.server.ApplyGroup()
+	if a.server.InFortress() {
+		t.Error("a stopped instance opened its fortress again")
+	}
+}

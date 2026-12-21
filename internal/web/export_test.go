@@ -153,3 +153,7 @@ func (s *Server) PassChangeAgain(ctx context.Context) []string {
 	paired := s.fortressNow().Pairing()
 	return s.passChange(ctx, paired, online(paired.Members(), nil), s.Pairing.Get())
 }
+
+// ApplyGroup opens the group again under what the pairing holds, as a phrase
+// another member hands over does.
+func (s *Server) ApplyGroup() { s.applyGroup() }
