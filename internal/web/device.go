@@ -41,20 +41,23 @@ func (s *Server) writeDevice(w http.ResponseWriter, r *http.Request) {
 // Unlike the other run routes it blocks until they are done, because the caller
 // is Android holding a wake lock until the copying has finished. The summary
 // lets the phone's notification tell success from failure. A wake-up because
-// the phone's media changed runs the watching jobs as well.
+// the phone's media changed runs the watching jobs it reached as well.
 func (s *Server) runDue(w http.ResponseWriter, r *http.Request) {
 	var body struct {
-		Changed bool `json:"changed"`
+		Changed    bool     `json:"changed"`
+		Paths      []string `json:"paths"`
+		Unresolved bool     `json:"unresolved"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 		writeError(w, http.StatusBadRequest, fmt.Errorf("read the request: %w", err))
 		return
 	}
-	run := s.Runner.RunDue
+	var due dueAnswer
 	if body.Changed {
-		run = s.Runner.RunChanged
+		due.Due = s.Runner.RunChanged(r.Context(), daemon.Change{Paths: body.Paths, Unresolved: body.Unresolved})
+	} else {
+		due.Due = s.Runner.RunDue(r.Context())
 	}
-	due := dueAnswer{Due: run(r.Context())}
 	if due.Reason != "" {
 		due.Failure = failure.Of(due.Reason)
 		for _, j := range s.Runner.Config().Jobs {

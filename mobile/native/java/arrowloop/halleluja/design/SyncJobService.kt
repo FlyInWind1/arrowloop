@@ -27,10 +27,10 @@ class SyncJobService : JobService() {
 
     override fun onStartJob(params: JobParameters): Boolean {
         val job = params.extras.getString(Waker.START_JOB)
-        val changed = params.jobId == Waker.WATCH
+        val change = if (params.jobId == Waker.WATCH) Waker.change(this, params.triggeredContentUris) else null
         Log.i(TAG, if (job == null) "woken by Android, handing over to the engine" else "starting job $job for an automation app")
         try {
-            if (job == null) EngineService.runDue(this, changed) else EngineService.startJob(this, job)
+            if (job == null) EngineService.runDue(this, change) else EngineService.startJob(this, job)
             // No retry: the periodic job comes round again, and the content
             // trigger is scheduled anew.
             rearm(params)
@@ -42,7 +42,7 @@ class SyncJobService : JobService() {
             // as Android gives it.
             Log.i(TAG, "running inside the job, since Android refused the service: ${e.message}")
         }
-        val run = Inside(params, job, changed)
+        val run = Inside(params, job, change)
         if (!bindService(Intent(this, EngineService::class.java), run, BIND_AUTO_CREATE)) {
             unbindService(run)
             rearm(params)
@@ -74,7 +74,7 @@ class SyncJobService : JobService() {
     private inner class Inside(
         private val params: JobParameters,
         private val job: String?,
-        private val changed: Boolean,
+        private val change: MediaChange?,
     ) : ServiceConnection {
 
         private var binder: EngineService.Run? = null
@@ -83,7 +83,7 @@ class SyncJobService : JobService() {
             val run = service as EngineService.Run
             binder = run
             // The run ends on its own thread.
-            if (job == null) run.start(changed) { main.post { done() } } else run.startJob(job) { main.post { done() } }
+            if (job == null) run.start(change) { main.post { done() } } else run.startJob(job) { main.post { done() } }
         }
 
         override fun onServiceDisconnected(name: ComponentName?) {}

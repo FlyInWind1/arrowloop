@@ -4,9 +4,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
@@ -143,12 +145,203 @@ func TestAChangeRunsTheWatchingJobsBeforeTheirTurn(t *testing.T) {
 	if due := r.RunDue(context.Background()); due.Ran != 0 {
 		t.Fatalf("a wake-up by the clock ran %+v, want nothing before the next turn", due.Jobs)
 	}
-	due := r.RunChanged(context.Background())
+	due := r.RunChanged(context.Background(), daemon.Change{})
 
 	if len(due.Jobs) != 1 || due.Jobs[0].Job != "camera" || due.Jobs[0].Err != nil {
 		t.Fatalf("a change ran %+v, want camera alone", due.Jobs)
 	}
 	if _, err := os.Stat(filepath.Join(right, "IMG_2.jpg")); err != nil {
 		t.Errorf("the new photo did not arrive: %v", err)
+	}
+}
+
+// phoneFolders is a runner with two watching jobs, one for the camera and one
+// for screenshots, each copying its own folder of the phone away, and both
+// run once. It returns the two phone folders.
+func phoneFolders(t *testing.T) (r *daemon.Runner, camera, screens string) {
+	t.Helper()
+	cfg, hist, _, _ := fixture(t, func(dir, left, right string) string {
+		camera, screens = filepath.Join(left, "DCIM"), filepath.Join(left, "Pictures")
+		for _, d := range []string{filepath.Join(camera, "Camera"), screens, filepath.Join(right, "camera"), filepath.Join(right, "screens")} {
+			if err := os.MkdirAll(d, 0o755); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return fmt.Sprintf(`{"jobs":[
+			{"name":"camera","left":"%s","right":"%s","state":"%s","direction":"leftToRight","schedule":"0 * * * *","watch":true,"quietPeriod":"0s"},
+			{"name":"screens","left":"%s","right":"%s","state":"%s","direction":"leftToRight","schedule":"0 * * * *","watch":true,"quietPeriod":"0s"}]}`,
+			jsonPath(camera), jsonPath(filepath.Join(right, "camera")), jsonPath(filepath.Join(dir, "camera.db")),
+			jsonPath(screens), jsonPath(filepath.Join(right, "screens")), jsonPath(filepath.Join(dir, "screens.db")))
+	})
+	if err := os.WriteFile(filepath.Join(camera, "Camera", "IMG_1.jpg"), []byte("old photo"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	r = daemon.New(cfg, hist, nil)
+	if due := r.RunDue(context.Background()); due.Ran != 2 || due.Failed != 0 {
+		t.Fatalf("the first wake-up ran %+v, want both jobs", due.Jobs)
+	}
+	return r, camera, screens
+}
+
+func ranJobs(due daemon.Due) []string {
+	var ran []string
+	for _, o := range due.Jobs {
+		ran = append(ran, o.Job)
+	}
+	return ran
+}
+
+// Android tells which photo changed, so only the job whose folder holds it
+// has anything to do.
+func TestAChangeToAFileRunsOnlyTheJobWhoseFolderHoldsIt(t *testing.T) {
+	r, camera, _ := phoneFolders(t)
+	photo := filepath.Join(camera, "Camera", "IMG_2.jpg")
+	if err := os.WriteFile(photo, []byte("new photo"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	due := r.RunChanged(context.Background(), daemon.Change{Paths: []string{photo}})
+
+	if ran := ranJobs(due); len(ran) != 1 || ran[0] != "camera" {
+		t.Fatalf("a new photo in the camera folder ran %v, want camera alone", ran)
+	}
+}
+
+func TestAChangedPathMatchesItsFolderHoweverItIsWritten(t *testing.T) {
+	for name, path := range map[string]func(camera string) string{
+		"with a trailing slash": func(camera string) string { return camera + string(filepath.Separator) },
+		"in other case":         func(camera string) string { return filepath.Join(filepath.Dir(camera), "dcim", "Camera", "IMG_1.jpg") },
+		"with dots":             func(camera string) string { return filepath.Join(camera, "Camera", "..", "Camera", ".", "IMG_1.jpg") },
+	} {
+		t.Run(name, func(t *testing.T) {
+			r, camera, _ := phoneFolders(t)
+
+			due := r.RunChanged(context.Background(), daemon.Change{Paths: []string{path(camera)}})
+
+			if ran := ranJobs(due); len(ran) != 1 || ran[0] != "camera" {
+				t.Fatalf("a change at %s ran %v, want camera alone", path(camera), ran)
+			}
+		})
+	}
+}
+
+func TestAChangeOutsideEveryWatchedFolderRunsNoJob(t *testing.T) {
+	r, camera, _ := phoneFolders(t)
+	for _, elsewhere := range []string{
+		filepath.Join(filepath.Dir(camera), "Download", "IMG_3.jpg"),
+		// A sibling whose name starts like the watched folder.
+		camera + "2" + string(filepath.Separator) + "IMG_3.jpg",
+	} {
+		if due := r.RunChanged(context.Background(), daemon.Change{Paths: []string{elsewhere}}); due.Ran != 0 {
+			t.Errorf("a change at %s ran %v, want nothing", elsewhere, ranJobs(due))
+		}
+	}
+}
+
+func TestAChangeRunsAJobWhosePhoneFolderIsItsRightSide(t *testing.T) {
+	cfg, hist, _, right := fixture(t, func(dir, left, right string) string {
+		return fmt.Sprintf(`{"jobs":[{"name":"restore","left":"%s","right":"%s","state":"%s","direction":"leftToRight","schedule":"0 * * * *","watch":true,"quietPeriod":"0s"}]}`,
+			jsonPath(left), jsonPath(right), jsonPath(filepath.Join(dir, "restore.db")))
+	})
+	r := daemon.New(cfg, hist, nil)
+	r.RunDue(context.Background())
+
+	due := r.RunChanged(context.Background(), daemon.Change{Paths: []string{filepath.Join(right, "IMG_1.jpg")}})
+
+	if ran := ranJobs(due); len(ran) != 1 || ran[0] != "restore" {
+		t.Fatalf("a change on the right side ran %v, want restore", ran)
+	}
+}
+
+// age sets every folder under root back to an hour ago, as if nothing had
+// touched them since the last run. A file system whose times run ahead of the
+// clock would otherwise leave them newer than that run.
+func age(t *testing.T, root string) {
+	t.Helper()
+	then := time.Now().Add(-time.Hour)
+	err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || !d.IsDir() {
+			return err
+		}
+		return os.Chtimes(p, then, then)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+// A deleted photo is gone from Android's media store by the time the phone
+// asks it where the photo was, so the phone cannot name the folder.
+func TestADeletionThePhoneCannotPlaceRunsOnlyTheJobWhoseFolderChanged(t *testing.T) {
+	r, camera, _ := phoneFolders(t)
+	// Both sides of the jobs are folders here, and the first run wrote to
+	// the far ones.
+	age(t, filepath.Dir(filepath.Dir(camera)))
+	if err := os.Remove(filepath.Join(camera, "Camera", "IMG_1.jpg")); err != nil {
+		t.Fatal(err)
+	}
+
+	due := r.RunChanged(context.Background(), daemon.Change{Unresolved: true})
+
+	if ran := ranJobs(due); len(ran) != 1 || ran[0] != "camera" {
+		t.Fatalf("a deletion in the camera folder ran %v, want camera alone", ran)
+	}
+}
+
+func TestAChangeThePhoneCannotPlaceRunsNothingWhereNoFolderChanged(t *testing.T) {
+	r, camera, _ := phoneFolders(t)
+	age(t, filepath.Dir(filepath.Dir(camera)))
+
+	if due := r.RunChanged(context.Background(), daemon.Change{Unresolved: true}); due.Ran != 0 {
+		t.Fatalf("a change in no watched folder ran %v, want nothing", ranJobs(due))
+	}
+}
+
+// Every run writes into ArrowLoop's own folder on its sides, which is no
+// change a later run has to look at.
+func TestAJobsOwnRunIsNoChangeThePhoneCannotPlace(t *testing.T) {
+	r, camera, _ := phoneFolders(t)
+	age(t, filepath.Dir(filepath.Dir(camera)))
+	if due := r.RunChanged(context.Background(), daemon.Change{}); due.Ran != 2 || due.Failed != 0 {
+		t.Fatalf("the run with nothing to do ran %+v, want both jobs", due.Jobs)
+	}
+
+	if due := r.RunChanged(context.Background(), daemon.Change{Unresolved: true}); due.Ran != 0 {
+		t.Fatalf("a change in no watched folder after a run ran %v, want nothing", ranJobs(due))
+	}
+}
+
+// Android tells of a photo more than once, and a photo the job's last run
+// already found is no news.
+func TestAChangeToAFileTheLastRunFoundRunsNothing(t *testing.T) {
+	r, camera, _ := phoneFolders(t)
+	age(t, filepath.Dir(filepath.Dir(camera)))
+	photo := filepath.Join(camera, "Camera", "IMG_1.jpg")
+	then := time.Now().Add(-time.Hour)
+	if err := os.Chtimes(photo, then, then); err != nil {
+		t.Fatal(err)
+	}
+
+	if due := r.RunChanged(context.Background(), daemon.Change{Paths: []string{photo}}); due.Ran != 0 {
+		t.Fatalf("a photo the last run found ran %v, want nothing", ranJobs(due))
+	}
+}
+
+func TestAPhotoMovedInWithAnOldTimeRunsItsJob(t *testing.T) {
+	r, camera, _ := phoneFolders(t)
+	age(t, filepath.Dir(filepath.Dir(camera)))
+	photo := filepath.Join(camera, "Camera", "IMG_0.jpg")
+	if err := os.WriteFile(photo, []byte("an old photo"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	then := time.Now().Add(-48 * time.Hour)
+	if err := os.Chtimes(photo, then, then); err != nil {
+		t.Fatal(err)
+	}
+
+	due := r.RunChanged(context.Background(), daemon.Change{Paths: []string{photo}})
+
+	if ran := ranJobs(due); len(ran) != 1 || ran[0] != "camera" {
+		t.Fatalf("an old photo moved into the camera folder ran %v, want camera", ran)
 	}
 }
