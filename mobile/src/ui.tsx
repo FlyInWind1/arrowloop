@@ -1414,6 +1414,7 @@ export function ConfirmButton({
   labelKey,
   glyph,
   verb = "delete",
+  question,
   onConfirm,
 }: {
   label: string;
@@ -1421,6 +1422,8 @@ export function ConfirmButton({
   /** A glyph name overriding the one `labelKey` would pick. */
   glyph?: string;
   verb?: ConfirmVerb;
+  /** A question of the caller's own, such as "Really leave?", in place of the verb's. */
+  question?: string;
   onConfirm: () => void;
 }) {
   const { lang } = useT();
@@ -1445,7 +1448,7 @@ export function ConfirmButton({
     drain.start();
     return () => drain.stop();
   }, [armed, draining, left]);
-  const asked = confirmLabel(words, verb);
+  const asked = confirmLabel(words, verb, question);
   const paint = armed ? armedPaint(p.failSolid, p.surface, scheme) : undefined;
   return (
     <Button

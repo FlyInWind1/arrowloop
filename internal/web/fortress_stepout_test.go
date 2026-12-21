@@ -87,4 +87,10 @@ func TestAnInstanceThatRejoinsIsListedAgain(t *testing.T) {
 		t.Fatalf("after rejoining = %+v, want in", v)
 	}
 	eventually(t, "the other instance to list it again", func() bool { return lists(b.standing(t), aID) })
+
+	a.server.StopPairing()
+	a.server.StartPairing()
+	if v := a.standing(t); !v.Joined || v.SteppedOut {
+		t.Errorf("after a restart = %+v, want still in", v)
+	}
 }

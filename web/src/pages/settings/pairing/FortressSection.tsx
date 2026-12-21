@@ -25,7 +25,7 @@ import { api, ApiError, type Phrase } from '../../../lib/api'
 import { at } from '../../../lib/base'
 import { dayTime } from '../../../lib/dayTime'
 import { inDesktopWindow } from '../../../lib/desk'
-import { fortressApps, fortressPermissions, leftNames, permissionOf, SELF, statusLines, type FortressInfo, type MemberStatus } from '../../../lib/fortress'
+import { fortressApps, fortressPermissions, fortressStanding, leftNames, permissionOf, SELF, statusLines, type FortressInfo, type MemberStatus } from '../../../lib/fortress'
 import { useT } from '../../../lib/i18n'
 import type { Translate } from '../../../lib/i18n.data'
 import { refusalText, seenAgo } from '../../../lib/pairing'
@@ -37,6 +37,7 @@ import { useToast } from '../../../lib/toast'
 const LABEL_KEYS = {
   join: 'pairing.join',
   leave: 'pairing.leave',
+  rejoin: 'pairing.join',
   showPhrase: 'pairing.show',
   changePhrase: 'fortress.changePhrase',
   remove: 'pairing.remove',
@@ -149,7 +150,8 @@ export function PhraseRow({ fortress, pairedWith, onRefresh }: { fortress: Fortr
 
 /**
  * ArrowLoop's place in the fortress, on the Pairing tile. Inside one, the
- * Fortress card comes first, where ArrowLoop leaves and the other apps show or
+ * Fortress card comes first, where ArrowLoop steps out and back in, or leaves
+ * a fortress it joined with words of its own, and the other apps show or
  * hide, while the phrase shows and changes on the phrase card. Once a member
  * says the phrase changed and nobody in reach hands the new one over, it asks
  * for the new words. The other apps with their permissions follow. Outside,
@@ -168,7 +170,7 @@ export function FortressSection({
   pairedWith: string[]
   hueStart: number
   onFortress: (f: FortressInfo) => void
-  /** Reads the group again, which joining and leaving change as well. */
+  /** Reads the group again, which joining, leaving and stepping out change as well. */
   onRefresh: () => void
 }) {
   const { t, lang, locale } = useT()
@@ -222,15 +224,20 @@ export function FortressSection({
       return { error: e instanceof ApiError && e.code === 'inFortress' ? t('fortress.inFortress') : refusalText(t, e) }
     }
   }
-  const onLeave = async (): Promise<FortressAnswer> => {
+  // Each of the three reopens the group, so the pairing cards read it again.
+  const move = (call: () => Promise<FortressInfo>) => async (): Promise<FortressAnswer> => {
     try {
-      onFortress(await api.leaveFortress())
+      onFortress(await call())
       onRefresh()
       return { ok: true }
     } catch (e) {
       return { error: refusalText(t, e) }
     }
   }
+  const onLeave = move(api.leaveFortress)
+  const onStepOut = move(api.stepOutOfFortress)
+  const onRejoin = move(api.rejoinFortress)
+  const standing = fortressStanding(fortress)
   const onRemove = async (id: string): Promise<FortressAnswer> => {
     try {
       onFortress(await api.removeFortressMember(id))
@@ -250,12 +257,12 @@ export function FortressSection({
 
   return (
     <div id="fortress" data-new="fortress-card" className="flex scroll-mt-6 flex-col gap-8">
-      {fortress.joined && (
+      {standing !== 'outside' && (
         <FortressPairing
           text={{ ...text, pairing: t('fortress.title') }}
           lang={lang}
           app={SELF}
-          onLeave={onLeave}
+          {...(standing === 'ownPhrase' ? { onLeave } : { onStepOut, onRejoin, steppedOut: standing === 'steppedOut' })}
           pairedWith={pairedWith}
           labelKeys={LABEL_KEYS}
           hueIndex={hueStart}
@@ -269,6 +276,8 @@ export function FortressSection({
         lang={lang}
         app={SELF}
         joined={fortress.joined}
+        steppedOut={standing === 'steppedOut'}
+        onRejoin={onRejoin}
         hideSwitch
         showOthers={showOthers}
         apps={apps}

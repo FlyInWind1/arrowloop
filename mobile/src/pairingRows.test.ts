@@ -173,12 +173,13 @@ test("in a fortress the phrase card holds Show phrase and Change in one row", ()
   assert.doesNotMatch(fortressCard, /text\.showPhrase|text\.changePhrase|showFortressPhrase|changeFortressPhrase/);
 });
 
-test("the fortress card keeps Leave and the switch for the other apps as two rows with a line between them", () => {
-  const leave = fortressCard.indexOf("label={text.leaveRow}");
-  const rule = fortressCard.indexOf("styles.rule", leave);
+test("the fortress card keeps how ArrowLoop stands and the switch for the other apps as two rows with a line between them", () => {
+  const inside = fortressCard.indexOf("{fortress.phraseChanged ?");
+  const standing = fortressCard.indexOf("{membership}", inside);
+  const rule = fortressCard.indexOf("styles.rule", standing);
   const others = fortressCard.indexOf("label={text.showOthers}", rule);
-  assert.ok(leave > 0 && rule > leave && others > rule);
-  assert.match(fortressCard, /<Row\s+label=\{text\.leaveRow\}/);
+  assert.ok(inside > 0 && standing > inside && rule > standing && others > rule);
+  assert.match(fortressCard, /<Row\s+label=\{row\.label\}/);
   assert.match(fortressCard, /<Toggle label=\{text\.showOthers\} hint=\{text\.about\} value=\{showOthers\}/);
   assert.match(fortressCard, /if \(showOthers\) \{/);
 });

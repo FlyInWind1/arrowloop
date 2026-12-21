@@ -53,6 +53,19 @@ export type FortressInfo = {
   phraseChanged: boolean
 }
 
+/**
+ * Where this instance stands, which picks the row the fortress card shows:
+ * outside, in by pairing with Leave fortress stepping out, stepped out with
+ * Rejoin, or in on words of its own, which Leave fortress leaves for good.
+ */
+export type FortressStanding = 'outside' | 'in' | 'steppedOut' | 'ownPhrase'
+
+export function fortressStanding(f: Pick<FortressInfo, 'joined' | 'steppedOut' | 'phrase'>): FortressStanding {
+  if (f.steppedOut) return 'steppedOut'
+  if (!f.joined) return 'outside'
+  return f.phrase ? 'ownPhrase' : 'in'
+}
+
 /** A member a phrase change did not reach. `app` is empty for one that never said which app it runs. */
 export type FortressLeft = { app: string; device: string }
 

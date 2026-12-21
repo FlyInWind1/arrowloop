@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { en } from './i18n'
-import { fortressApps, fortressPermissions, leftNames, pairedWith, permissionOf, statusLines, type FortressMember } from './fortress'
+import { fortressApps, fortressPermissions, fortressStanding, leftNames, pairedWith, permissionOf, statusLines, type FortressMember } from './fortress'
 
 const t = (key: keyof typeof en, vars: Record<string, string | number> = {}) =>
   en[key].replace(/\{(\w+)\}/g, (all, name: string) => (name in vars ? String(vars[name]) : all))
@@ -152,5 +152,26 @@ describe('the pairing that moves into the fortress', () => {
   it('names a device once when it was paired again under a new key', () => {
     const names = pairedWith({ members: [{ id: '1', name: 'Pixel', approved: true }], away: [{ id: '2', name: 'Pixel' }] })
     expect(names).toEqual(['Pixel'])
+  })
+})
+
+describe('where ArrowLoop stands in the fortress', () => {
+  const at = (joined: boolean, phrase: boolean, steppedOut: boolean) => fortressStanding({ joined, phrase, steppedOut })
+
+  it('is in by pairing while it holds no phrase of its own', () => {
+    expect(at(true, false, false)).toBe('in')
+  })
+
+  it('stands on its own words in a fortress it joined with them', () => {
+    expect(at(true, true, false)).toBe('ownPhrase')
+  })
+
+  it('counts as stepped out even where the engine still reports it joined', () => {
+    expect(at(false, false, true)).toBe('steppedOut')
+    expect(at(true, false, true)).toBe('steppedOut')
+  })
+
+  it('is outside while nothing pairs it', () => {
+    expect(at(false, false, false)).toBe('outside')
   })
 })
