@@ -123,18 +123,50 @@ type pair struct {
 	plainNames     [2]string
 }
 
+// versions is the two versions by side: the set-aside copy on the side it
+// came from, the plain file on the other.
+func (p pair) versions() [2]fs.Object {
+	v := p.plains
+	v[p.Side] = p.copies[p.Side]
+	return v
+}
+
 func (p pair) open(ctx context.Context) Open {
 	version := func(o fs.Object) Version {
 		return Version{Path: o.Remote(), Size: o.Size(), Mod: o.ModTime(ctx)}
 	}
-	out := Open{SetAside: p.SetAside}
-	out.Left, out.Right = version(p.plains[plan.Left]), version(p.plains[plan.Right])
-	if p.Side == plan.Left {
-		out.Left = version(p.copies[plan.Left])
-	} else {
-		out.Right = version(p.copies[plan.Right])
+	v := p.versions()
+	return Open{SetAside: p.SetAside, Left: version(v[plan.Left]), Right: version(v[plan.Right])}
+}
+
+// ErrNotOpen says no open conflict set aside the copy asked for.
+var ErrNotOpen = errors.New("no open conflict set this copy aside")
+
+// OpenConflict finds the open conflict that set the copy called name aside,
+// as OpenConflicts lists it, and opens its two versions by side.
+func OpenConflict(ctx context.Context, ends Ends, db *state.DB, name string, foldCase bool) (Open, [2]fs.Object, error) {
+	rows, err := db.Containing(ctx, ".conflict-")
+	if err != nil {
+		return Open{}, [2]fs.Object{}, err
 	}
-	return out
+	kept, err := db.Kept(ctx)
+	if err != nil {
+		return Open{}, [2]fs.Object{}, err
+	}
+	for _, row := range rows {
+		if aside, ok := ParseSetAside(row.LeftPath); !ok || aside.Copy != name || kept[row.Path] {
+			continue
+		}
+		pair, err := findPair(ctx, ends, db, row, foldCase)
+		if errors.Is(err, errGone) {
+			break
+		}
+		if err != nil {
+			return Open{}, [2]fs.Object{}, err
+		}
+		return pair.open(ctx), pair.versions(), nil
+	}
+	return Open{}, [2]fs.Object{}, fmt.Errorf("%w: %s", ErrNotOpen, name)
 }
 
 // findPair opens a set-aside copy and its plain file on both sides. The plain

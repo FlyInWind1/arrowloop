@@ -123,8 +123,9 @@ const RULES: Rule[] = [
   [/^preview\.allLeft$/i, 'IconKeepLeft'],
   [/^preview\.allRight$/i, 'IconKeepRight'],
 
-  // This app's own verbs, above anything generic.
-  [/preview|dryRun/i, 'IconPreview'],
+  // This app's own verbs, above anything generic. Comparing a conflict's two
+  // versions looks at them as a preview looks at a run.
+  [/preview|dryRun|^compare\.open$/i, 'IconPreview'],
   // Syncing is the circle the jobs tab wears, and sits above the run rule
   // because `syncNow` contains its word.
   [/^tray\.syncNow$/i, 'IconSync'],

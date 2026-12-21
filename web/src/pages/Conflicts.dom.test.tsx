@@ -7,10 +7,17 @@ import { LiveJobs } from '../lib/live'
 import { ToastProvider } from '../lib/toast'
 
 const decide = vi.fn((_job: string, decisions: unknown[]) => Promise.resolve({ run: { Skipped: 0 }, decisions }))
+const compare = vi.fn((_job: string, _copy: string) => {
+  const side = { path: 'a.txt', size: 10, mod: '2027-03-01T03:00:00Z', kind: 'text' }
+  return Promise.resolve({ left: { ...side, text: 'old\n' }, right: { ...side, text: 'new\n' } })
+})
 
 vi.mock('../lib/api', () => ({
   ApiError: class extends Error {},
-  api: { decide: (job: string, decisions: unknown[]) => decide(job, decisions) },
+  api: {
+    decide: (job: string, decisions: unknown[]) => decide(job, decisions),
+    compareConflict: (job: string, copy: string) => compare(job, copy),
+  },
 }))
 
 const { Conflicts } = await import('./Conflicts')
@@ -48,6 +55,7 @@ const keep = (card: HTMLElement, side: 'left' | 'right') =>
 afterEach(() => {
   cleanup()
   decide.mockClear()
+  compare.mockClear()
 })
 
 describe('the conflicts list', () => {
@@ -68,7 +76,7 @@ describe('the conflicts list', () => {
     page([{ ...conflict('a.txt'), why: 'changedBoth' }])
     const a = card('a.txt')
     expect(within(a).getByText(/Both sides changed this file since the last sync/)).toBeTruthy()
-    expect(within(a).getAllByRole('button').map((b) => b.textContent?.trim())).toEqual(['Keep this one', 'Keep this one', 'Keep both files'])
+    expect(within(a).getAllByRole('button').map((b) => b.textContent?.trim())).toEqual(['Compare', 'Keep this one', 'Keep this one', 'Keep both files'])
     expect(within(sideOf(a, 'left')).getByText('/home/me/Docs')).toBeTruthy()
     expect(within(sideOf(a, 'right')).getByText('/srv/backup/Docs')).toBeTruthy()
     expect(within(a).getByText('The other version goes to the trash.')).toBeTruthy()
@@ -98,6 +106,18 @@ describe('the conflicts list', () => {
     const tone = (side: 'left' | 'right') => keep(card('a.txt'), side).className.split(' ')
     expect(tone('right')).toContain('glim-btn--accent')
     expect(tone('left')).not.toContain('glim-btn--accent')
+  })
+
+  it('compares a conflict in a window that keeps the version chosen there', async () => {
+    page()
+    fireEvent.click(within(card('b.txt')).getByRole('button', { name: 'Compare' }))
+    const window = screen.getByRole('dialog', { name: 'Compare' })
+    expect(compare).toHaveBeenCalledWith('docs', 'b.txt.conflict')
+    await within(window).findByText('new')
+    fireEvent.click(within(window).getByRole('button', { name: 'Keep the left version, trash the right' }))
+    await waitFor(() => expect(decide).toHaveBeenCalled())
+    expect(decide.mock.calls[0][1]).toEqual([{ copy: 'b.txt.conflict', keep: 'left' }])
+    expect(screen.queryByRole('dialog', { name: 'Compare' })).toBeNull()
   })
 
   it('keeps both files from the button under the two sides', async () => {

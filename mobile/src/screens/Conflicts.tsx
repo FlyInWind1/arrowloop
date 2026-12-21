@@ -1,3 +1,4 @@
+import { useNavigation } from "@react-navigation/native";
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { api, EngineError, type Job, type Keep, type OpenConflict, type Remote } from "../api";
@@ -17,6 +18,7 @@ import { Tiles } from "../tiles";
 import { Badge, Body, Button, Caption, Card, Empty, Mono, OnWell, Page, Pair, Sheet, useConfirmWindow, useTheme } from "../ui";
 import { useWaiting } from "../waiting";
 import { useFrame } from "../frame";
+import type { ConflictsStack, Nav } from "../nav";
 
 const nameOf = (path: string) => path.split("/").pop() ?? path;
 
@@ -48,13 +50,15 @@ function keepLabel(keep: Keep, job: Job | undefined, t: T): string {
 
 /**
  * Every open conflict across the jobs, a card each, saying which file it is
- * and what went wrong. Each side shows what it holds above a button that keeps
- * it, and a last button keeps both files. A chip per kind of conflict and the
+ * and what went wrong. Compare opens both versions on a screen of their own.
+ * Each side shows what it holds above a button that keeps it, and a last
+ * button keeps both files. A chip per kind of conflict and the
  * job filter in the head narrow the list, and from two conflicts shown up the
  * same answers for all of them stand at the foot and ask first.
  */
 export function Conflicts() {
   const { t, lang } = useT();
+  const nav = useNavigation<Nav<ConflictsStack>>();
   const { wide } = useFrame();
   const { p, corners, accent } = useTheme();
   // What sets the two sides apart is washed in the accent, so it shows without reading both.
@@ -153,6 +157,13 @@ export function Conflicts() {
             <Mono>{c.plain}</Mono>
             <Caption>{c.job}</Caption>
             <Body>{t(WHY[c.why ?? ""] ?? "conflict.why.unknown")}</Body>
+            <Button
+              label={t("compare.open")}
+              labelKey="compare.open"
+              glyph="IconPreview"
+              disabled={busy}
+              onPress={() => nav.navigate("ConflictCompare", { conflict: c, places: [leftPlace, rightPlace] })}
+            />
             <View style={wide ? styles.sidesAcross : styles.sides}>
               {(["left", "right"] as const).map((side) => {
                 const place = side === "left" ? leftPlace : rightPlace;

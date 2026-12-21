@@ -1,4 +1,5 @@
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import type { OpenConflict } from "./api";
 import type { TranslationKey } from "./i18n";
 import type { TileId } from "./settingsTiles";
 
@@ -29,6 +30,8 @@ export type JobsStack = {
 
 export type ConflictsStack = {
   ConflictList: undefined;
+  /** `places` names the two sides, for the answers at its foot. */
+  ConflictCompare: { conflict: OpenConflict; places: [string, string] };
 };
 
 export type HistoryStack = {

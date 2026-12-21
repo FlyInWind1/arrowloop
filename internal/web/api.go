@@ -312,6 +312,7 @@ func (s *Server) routes() *http.ServeMux {
 	mux.HandleFunc("GET /api/trash", s.listAllTrash)
 	mux.HandleFunc("GET /api/conflicts", s.listConflicts)
 	mux.HandleFunc("POST /api/jobs/{name}/conflicts", s.decideConflicts)
+	mux.HandleFunc("GET /api/jobs/{name}/conflicts/compare", s.compareConflict)
 	mux.HandleFunc("GET /api/anomalies", s.listAnomalies)
 	mux.HandleFunc("GET /api/anomalies/learning", s.listLearning)
 	mux.HandleFunc("POST /api/anomalies/{id}/acknowledge", s.acknowledgeAnomaly)

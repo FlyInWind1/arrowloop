@@ -7,6 +7,7 @@ import type { RelayUsage } from '@glimstone/core/relayCard'
 import type { FindingListing, JobLearning } from './anomalies'
 import type { RunAtStart } from './atStart'
 import type { RefusedCertificate } from './certificate'
+import type { Comparison } from './compare'
 import type { Failure } from './failure'
 import type { ImportPlan } from './importPlan'
 import type { JobGroup } from './jobGroups'
@@ -1198,6 +1199,10 @@ export const api = {
    */
   decide: (job: string, decisions: { copy: string; keep: Resolution }[]) =>
     post<{ job: string; run: Run }>(`/api/jobs/${encodeURIComponent(job)}/conflicts`, { decisions }),
+
+  /** Both versions of one open conflict, named by its set-aside copy, to tell them apart before one is kept. */
+  compareConflict: (job: string, copy: string) =>
+    request<Comparison>(`/api/jobs/${encodeURIComponent(job)}/conflicts/compare?copy=${encodeURIComponent(copy)}`),
 
   pruneTrash: (job: string, side: string, olderThanDays: number, mark: string) =>
     request<{ entries: number; bytes: number; unknown: number }>(

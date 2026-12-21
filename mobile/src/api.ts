@@ -13,6 +13,7 @@ import type { Built } from "./toolRows";
 import type { FindingListing, JobLearning } from "../../web/src/lib/anomalies";
 import type { RunAtStart } from "../../web/src/lib/atStart";
 import type { RefusedCertificate } from "../../web/src/lib/certificate";
+import type { Comparison } from "../../web/src/lib/compare";
 import type { Failure } from "../../web/src/lib/failure";
 import type { FortressInfo, FortressLeft, FortressPermission } from "../../web/src/lib/fortress";
 import type { ImportPlan } from "../../web/src/lib/importPlan";
@@ -736,6 +737,9 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ decisions }),
     }),
+  /** Both versions of one open conflict, named by its set-aside copy, to tell them apart before one is kept. */
+  compareConflict: (job: string, copy: string) =>
+    call<Comparison>(`/api/jobs/${name(job)}/conflicts/compare?copy=${encodeURIComponent(copy)}`),
 
   versions: (job: string, side: string) => call<Bin>(`/api/jobs/${name(job)}/versions/${side}`),
   restoreVersion: (job: string, side: string, path: string, runId: string) =>
