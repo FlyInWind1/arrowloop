@@ -8,18 +8,11 @@
 // because Escape and the trap must work after focus has left this subtree.
 // `ref` (a plain prop in React 19) is the card the hook traps focus in.
 import type { ReactNode, Ref } from "react";
-import { leaveBehind, splitQuestion, type ConfirmButtonText, type ConfirmVerb } from "@glimstone/core";
+import { leaveBehind, splitQuestion, type ConfirmAsk } from "@glimstone/core";
 import { ConfirmButton } from "@glimstone/react/ConfirmButton";
 import { Badge } from "./Badge.tsx";
 import { Button } from "./Button.tsx";
 import { IconCancel, IconClose } from "./glyphs.tsx";
-
-/** What the confirm button asks on its first press; see ConfirmButton. */
-export interface ConfirmAsk {
-  verb?: ConfirmVerb;
-  question?: string;
-  text?: ConfirmButtonText;
-}
 
 export interface ConfirmDialogProps {
   /** A generic title such as "Confirm"; the call site's own text is `message`. */
@@ -43,8 +36,7 @@ export interface ConfirmDialogProps {
    *  the two controls are not announced alike. Leave it out and the button is
    *  not drawn, since a corner close beside Cancel reads as a second choice. */
   closeLabel?: string;
-  /** Makes Confirm a button that asks once more before it answers, for an
-   *  action that cannot be undone. */
+  /** Makes Confirm ask once more before it answers, as a ConfirmButton does. */
   confirmAsk?: ConfirmAsk;
   onConfirm: () => void;
   onCancel: () => void;
@@ -126,10 +118,10 @@ export function ConfirmDialog({
               label={confirmLabel}
               labelKey={confirmLabelKey ?? null}
               glyph={confirmGlyph}
+              tone="accent"
               verb={confirmAsk.verb}
               question={confirmAsk.question}
               text={confirmAsk.text}
-              fit
               onConfirm={onConfirm}
             />
           ) : (

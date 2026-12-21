@@ -105,7 +105,7 @@ test("the relay card shows its state at the top end of the card, level with the 
 });
 
 test("the relay card says under the way whether a data limit applies, with a meter only against one", () => {
-  assert.match(relayCard, /const limit = relayLimitLine\(mode, routes, usage, words, lang\);/);
+  assert.match(relayCard, /const limit = relayLimitLine\(relay\.follows \? "instance" : mode, routes, usage, words, lang\);/);
   assert.match(relayCard, /limit\.value !== undefined \? \(\s*<View style=\{styles\.limitMeter\}>\s*<Meter done=\{limit\.value\} total=\{1\} \/>/);
   const lines = relayCard.indexOf("relayWayLines(mode, words)");
   assert.ok(lines > 0 && lines < relayCard.indexOf("{limit.text}"), "the limit line follows the way's sentences");

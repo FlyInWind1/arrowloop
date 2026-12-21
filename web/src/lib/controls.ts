@@ -41,34 +41,17 @@ export function hidesLabel(mode: LabelMode): boolean {
  * 'buttons':   action buttons throughout the app.
  * 'sidebar':   the navigation rail.
  * 'tabs':      tab strips inside pages.
- * 'bottombar': the bar that replaces the rail in a phone layout.
+ *
+ * A phone's bottom bar has no axis: it always shows its glyphs alone.
  */
 export type ControlAxis = 'buttons' | 'sidebar' | 'tabs';
 
-/**
- * Only an app with a phone layout has a bar, so its axis has a type of its own
- * and stays out of CONTROL_AXES. An app without a bar never lists a row that
- * changes nothing, and state it keys by ControlAxis keeps compiling.
- */
-export type BarAxis = 'bottombar';
-
-/** Every axis the engine can store and apply. */
-export type LabelAxis = ControlAxis | BarAxis;
-
-/** The axes every adopting app has. */
 export const CONTROL_AXES: ControlAxis[] = ['buttons', 'sidebar', 'tabs'];
 
-/**
- * An app with a bar appends this to its label settings, explaining that the
- * row only affects the phone layout, and passes it to applyStoredLabelModes.
- */
-export const BOTTOM_BAR_AXIS: BarAxis = 'bottombar';
-
-const ATTRIBUTE: Record<LabelAxis, string> = {
+const ATTRIBUTE: Record<ControlAxis, string> = {
   buttons: 'data-labels-buttons',
   sidebar: 'data-labels-sidebar',
   tabs: 'data-labels-tabs',
-  bottombar: 'data-labels-bottombar',
 };
 
 /** The default for every axis, so adding the setting changes no interface. */
@@ -79,7 +62,7 @@ function isLabelMode(v: unknown): v is LabelMode {
 }
 
 /** The stored preference for one axis, defaulting when unset or corrupt. */
-export function getLabelMode(axis: LabelAxis): LabelMode {
+export function getLabelMode(axis: ControlAxis): LabelMode {
   let stored: string | null = null;
   try {
     stored = localStorage.getItem(storageKey(`labels-${axis}`));
@@ -93,7 +76,7 @@ export function getLabelMode(axis: LabelAxis): LabelMode {
  * Sets the attribute the stylesheet keys off, validating first, so a caller
  * can pass an unvalidated value straight out of storage.
  */
-export function applyLabelMode(axis: LabelAxis, mode: LabelMode | string | undefined): void {
+export function applyLabelMode(axis: ControlAxis, mode: LabelMode | string | undefined): void {
   document.documentElement.setAttribute(
     ATTRIBUTE[axis],
     isLabelMode(mode) ? mode : DEFAULT_LABEL_MODE,
@@ -101,7 +84,7 @@ export function applyLabelMode(axis: LabelAxis, mode: LabelMode | string | undef
 }
 
 /** Persists the choice and applies it at once. */
-export function setLabelMode(axis: LabelAxis, mode: LabelMode): void {
+export function setLabelMode(axis: ControlAxis, mode: LabelMode): void {
   try {
     localStorage.setItem(storageKey(`labels-${axis}`), mode);
   } catch {
@@ -112,11 +95,10 @@ export function setLabelMode(axis: LabelAxis, mode: LabelMode): void {
 
 /**
  * Call at boot from the app root, before first render, or a reload in a
- * non-default mode opens in `textGlyph` and snaps over. An app with a bar
- * passes [BOTTOM_BAR_AXIS].
+ * non-default mode opens in `textGlyph` and snaps over.
  */
-export function applyStoredLabelModes(extraAxes: LabelAxis[] = []): void {
-  for (const axis of [...CONTROL_AXES, ...extraAxes]) applyLabelMode(axis, getLabelMode(axis));
+export function applyStoredLabelModes(): void {
+  for (const axis of CONTROL_AXES) applyLabelMode(axis, getLabelMode(axis));
 }
 
 const LABEL_MODE_CHANGED = 'bv:label-mode-changed';

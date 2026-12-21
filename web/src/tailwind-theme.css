@@ -16,16 +16,26 @@
   /* The type scale as text-status, text-title, text-section, text-body,
      text-subline and text-meta. Each key names its own runtime property, which
      works because @theme compiles into a cascade layer that the unlayered :root
-     in tokens.css outranks. */
+     in tokens.css outranks. Each size brings its line height, so text never
+     takes the line its parent happened to have. */
   --text-status: var(--text-status);
+  --text-status--line-height: 1.75rem;
   --text-title: var(--text-title);
+  --text-title--line-height: 1.5rem;
   --text-section: var(--text-section);
+  --text-section--line-height: 1.25rem;
   --text-body: var(--text-body);
+  --text-body--line-height: 1.25rem;
   --text-subline: var(--text-subline);
+  --text-subline--line-height: 1.125rem;
   --text-meta: var(--text-meta);
+  --text-meta--line-height: 1rem;
   --text-heading: var(--text-heading);
+  --text-heading--line-height: 1.75rem;
   --text-dense: var(--text-dense);
+  --text-dense--line-height: 1rem;
   --text-caption: var(--text-caption);
+  --text-caption--line-height: 1rem;
 
   --color-stone-ground: var(--stone-ground);
   --color-stone-sidebar: var(--stone-sidebar);

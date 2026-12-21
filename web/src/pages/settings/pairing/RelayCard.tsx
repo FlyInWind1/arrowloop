@@ -83,6 +83,7 @@ export function RelayCard({ group, relay, hueIndex, onRelay, onRefresh }: {
       checking={checking}
       usage={relayUsageShown(relay)}
       canServe={relay.canServe}
+      follows={relay.follows}
       onPick={pick}
       onAddress={address.type}
       onProxy={proxy.type}

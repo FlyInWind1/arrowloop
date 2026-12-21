@@ -1308,7 +1308,8 @@ function RelayCard({
 
   const state = relayState({ form: mode, connected: relay.connected, grouped: group.active, address: address.value }, words);
   const said = relaySaid(mode, state.status, address.value, words);
-  const limit = relayLimitLine(mode, routes, usage, words, lang);
+  // A followed relay has no limit of ParleyPort's, as GlimStone's card counts it.
+  const limit = relayLimitLine(relay.follows ? "instance" : mode, routes, usage, words, lang);
   const addressNote = relayAddressError(address.value, address.error, words);
   const badges = (
     <View style={[styles.line, styles.end]}>
@@ -1335,16 +1336,18 @@ function RelayCard({
       {relayWayLines(mode, words).map((line) => (
         <Body key={line}>{line}</Body>
       ))}
-      <View style={styles.line}>
-        {limit.value !== undefined ? (
-          <View style={styles.limitMeter}>
-            <Meter done={limit.value} total={1} />
+      {limit.text ? (
+        <View style={styles.line}>
+          {limit.value !== undefined ? (
+            <View style={styles.limitMeter}>
+              <Meter done={limit.value} total={1} />
+            </View>
+          ) : null}
+          <View style={styles.grow}>
+            <Body muted>{limit.text}</Body>
           </View>
-        ) : null}
-        <View style={styles.grow}>
-          <Body muted>{limit.text}</Body>
         </View>
-      </View>
+      ) : null}
       {mode === "own" ? (
         <Field label={words.address} value={address.value} onChange={address.type} placeholder={words.addressExample} error={addressNote} />
       ) : null}

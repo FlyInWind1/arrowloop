@@ -53,7 +53,7 @@ test("an instance that follows the relay another one serves names it, without Pa
   ]);
   assert.equal(relayUsageShown({ follows: "Cellar", usage: { used: 340_000_000, daily: 2_000_000_000 } }), undefined);
   assert.deepEqual(relayUsageShown({ usage: { used: 1, daily: 2 } }), { used: 1, daily: 2 });
-  assert.equal(relayLimitLine("project", ["relay"], undefined, words, "en").text, en["relay.noLimitOwn"]);
+  assert.equal(relayLimitLine("instance", ["relay"], undefined, words, "en").text, en["relay.noLimitOwn"]);
   assert.equal(relayRoutes("project", words)[1], en["relay.routeYggdrasilInstance"]);
   assert.equal(relayRoutes("own", words)[1], en["relay.routeYggdrasilInstance"]);
 });
@@ -68,8 +68,8 @@ test("the Yggdrasil step names the relay's limit on ParleyPort alone", () => {
 test("ParleyPort counts today against its limit while a member goes through the relay, and says no limit when all go directly", () => {
   const words = relayText(translator(en));
   const usage = { used: 340_000_000, daily: 2_000_000_000 };
-  assert.deepEqual(relayLimitLine("project", ["lan", "relay"], usage, words, "en"), { text: "Transferred today: 340 MB of 2 GB. Everyone shares the project's relay, so what it passes on has a daily limit.", value: 0.17 });
+  assert.deepEqual(relayLimitLine("project", ["lan", "relay"], usage, words, "en"), { text: "Transferred today: 340 MB of 2 GB", value: 0.17 });
   assert.equal(relayLimitLine("project", ["lan"], usage, words, "en").text, en["relay.noLimitLan"]);
   assert.equal(relayLimitLine("project", ["yggdrasil"], usage, words, "en").text, en["relay.noLimitYggdrasil"]);
-  assert.equal(relayLimitLine("own", ["relay"], usage, words, "en").text, en["relay.noLimitOwn"]);
+  assert.equal(relayLimitLine("own", ["relay"], { used: 1_200_000_000, daily: 0 }, words, "en").text, en["relay.noLimitOwn"]);
 });
