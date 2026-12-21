@@ -849,9 +849,7 @@ body {
    side holds is washed in that side's colour: the left in red, as what the
    right would lose, the right in green. */
 .al-diff {
-  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  font-size: 12.5px;
-  line-height: 19px;
+  font: var(--text-subline) / 19px ui-monospace, 'Cascadia Mono', Consolas, monospace;
   color: var(--stone-text);
   text-align: start;
 }
