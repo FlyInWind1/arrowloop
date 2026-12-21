@@ -5,10 +5,14 @@ import type { Translate } from './i18n.data.ts'
 /**
  * The relay card's words from ArrowLoop's own tables, which the browser and
  * the phone share. An instance that follows the relay `follows` serves keeps
- * its own way picked, so the words of that way name the instance instead.
+ * its own way picked, so the words of that way name the instance instead, and
+ * a self-hosted relay taken over from the instance `from` names where it came from.
  */
-export function relayText(t: Translate, follows = ''): RelayCardText {
+export function relayText(t: Translate, follows = '', from = ''): RelayCardText {
   const text = words(t)
+  if (!follows && from) {
+    return { ...text, okOwn: t('relay.okTaken', { name: from }), ownSentence: t('relay.takenSentence', { name: from }) }
+  }
   if (!follows) return text
   const ok = t('relay.okFollowed', { name: follows })
   return {

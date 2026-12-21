@@ -2799,6 +2799,8 @@ const ca: Translations = {
   'relay.checkFollowedFilter': 'Un tallafoc o un filtre DNS bloqueja l\'adreça de {name}?',
   'relay.serveAddress': 'Adreça d\'aquesta instància des de fora',
   'relay.serveUnset': 'Aquesta instància farà de repetidor per al teu grup quan n\'introdueixis l\'adreça des de fora. Aleshores les altres hi canvien per si soles.',
+  'relay.okTaken': 'Les teves instàncies es connecten entre elles a través del teu ParleyPort a {host}, que {name} ha introduït per al grup.',
+  'relay.takenSentence': '{name} ha introduït aquest ParleyPort per a tot el grup, i totes les instàncies el segueixen.',
   'instances.title': 'Altres instàncies',
   'instances.hint': 'Cada instància aparellada amb aquesta, amb les seves tasques. Obre-la i en veuràs tota la interfície aquí mateix, com si hi fossis al davant.',
   'instances.hintOpen': 'Cada instància aparellada amb aquesta, amb les seves tasques. Obre-la i en veuràs tota la interfície aquí mateix, com si hi fossis al davant.',

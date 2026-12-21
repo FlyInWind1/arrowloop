@@ -2799,6 +2799,8 @@ const nl: Translations = {
   'relay.checkFollowedFilter': 'Blokkeert een firewall of DNS-filter het adres van {name}?',
   'relay.serveAddress': 'Adres van deze instantie van buitenaf',
   'relay.serveUnset': 'Deze instantie dient als relay voor je groep zodra je haar adres van buitenaf invult. De andere schakelen er dan vanzelf naar over.',
+  'relay.okTaken': 'Je instanties bereiken elkaar via je ParleyPort op {host}, die {name} voor de groep heeft ingevoerd.',
+  'relay.takenSentence': '{name} heeft deze ParleyPort voor de hele groep ingevoerd, en elke instantie volgt hem.',
   'instances.title': 'Andere instanties',
   'instances.hint': 'Elke instantie die met deze gekoppeld is, met haar taken. Open er een en je ziet de hele interface meteen hier, alsof je ervoor zit.',
   'instances.hintOpen': 'Elke instantie die met deze gekoppeld is, met haar taken. Open er een en je ziet de hele interface meteen hier, alsof je ervoor zit.',

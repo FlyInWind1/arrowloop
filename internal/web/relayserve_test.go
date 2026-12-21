@@ -26,6 +26,7 @@ type relayState struct {
 	ServeURL     string `json:"serveUrl"`
 	Follows      string `json:"follows"`
 	RelayProxy   string `json:"relayProxy"`
+	From         string `json:"from"`
 }
 
 func (n *node) relay(t *testing.T) relayState {
@@ -251,5 +252,36 @@ func TestTheServedAddressHasToBeOneTheOthersCanOpen(t *testing.T) {
 	}
 	if a.relay(t).Serve {
 		t.Error("the switch went on with an address it refused")
+	}
+}
+
+func TestAnOwnRelayEnteredOnOneInstanceGoesToTheWholeGroup(t *testing.T) {
+	r, own := testRelay(t), testRelay(t)
+	a, b := newNode(t, r), newNode(t, r)
+	_, bID := pair(t, a, b)
+	if status, body := a.send(t, http.MethodPut, "/api/connect", `{"name":"Cellar"}`); status != http.StatusOK {
+		t.Fatalf("rename = %d %s", status, body)
+	}
+
+	a.saveRelay(t, `{"mode":"own","relayUrl":"`+own+`"}`)
+	eventually(t, "the other instance on the relay Cellar brought", func() bool {
+		v := b.relay(t)
+		return v.Mode == "own" && v.RelayURL == own && v.From == "Cellar" && v.Connected
+	})
+	if v := a.relay(t); v.From != "" {
+		t.Errorf("the instance it was entered on = %+v, want it to come from nobody", v)
+	}
+	eventually(t, "the other instance reached over the new relay", func() bool {
+		rows := a.instances(t)
+		return len(rows) == 1 && rows[0].ID == bID && rows[0].State == "ok"
+	})
+
+	b.saveRelay(t, `{"mode":"own","relayUrl":"`+r+`"}`)
+	eventually(t, "Cellar on the relay the other instance brought back", func() bool {
+		v := a.relay(t)
+		return v.RelayURL == r && v.From != "" && v.Connected
+	})
+	if v := b.relay(t); v.From != "" {
+		t.Errorf("the instance it was entered on by hand = %+v, want it to come from nobody", v)
 	}
 }

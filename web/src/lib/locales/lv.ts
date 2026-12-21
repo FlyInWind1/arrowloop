@@ -2799,6 +2799,8 @@ const lv: Translations = {
   'relay.checkFollowedFilter': 'Vai ugunsmūris vai DNS filtrs bloķē {name} adresi?',
   'relay.serveAddress': 'Šīs instances adrese no ārpuses',
   'relay.serveUnset': 'Šī instance kalpos tavai grupai kā relay, tiklīdz ievadīsi tās adresi no ārpuses. Tad pārējās pašas pārslēgsies uz to.',
+  'relay.okTaken': 'Tavas instances sasniedz cita citu caur tavu ParleyPort adresē {host}, ko grupai ievadīja {name}.',
+  'relay.takenSentence': '{name} ievadīja šo ParleyPort visai grupai, un katra instance tam seko.',
   'instances.title': 'Citas instances',
   'instances.hint': 'Katra ar šo sapārotā instance ar saviem uzdevumiem. Atver to, un tepat redzēsi visu tās saskarni, it kā sēdētu tai priekšā.',
   'instances.hintOpen': 'Katra ar šo sapārotā instance ar saviem uzdevumiem. Atver to, un tepat redzēsi visu tās saskarni, it kā sēdētu tai priekšā.',

@@ -2799,6 +2799,8 @@ const tr: Translations = {
   'relay.checkFollowedFilter': 'Bir güvenlik duvarı veya DNS filtresi {name} adresini engelliyor mu?',
   'relay.serveAddress': 'Bu örneğin dışarıdan adresi',
   'relay.serveUnset': 'Dışarıdan adresini girdiğin anda bu örnek grubun için röle görevi görür. Diğerleri de kendiliğinden ona geçer.',
+  'relay.okTaken': 'Örneklerin birbirine, {name} adlı örneğin grup için girdiği {host} adresindeki ParleyPort\'un üzerinden ulaşıyor.',
+  'relay.takenSentence': '{name} adlı örnek bu ParleyPort\'u tüm grup için girdi ve her örnek onu izliyor.',
   'instances.title': 'Diğer örnekler',
   'instances.hint': 'Bu örnekle eşleştirilmiş her örnek, işleriyle birlikte. Açtığında tüm arayüzünü hemen burada, karşısında oturuyormuş gibi görürsün.',
   'instances.hintOpen': 'Bu örnekle eşleştirilmiş her örnek, işleriyle birlikte. Açtığında tüm arayüzünü hemen burada, karşısında oturuyormuş gibi görürsün.',

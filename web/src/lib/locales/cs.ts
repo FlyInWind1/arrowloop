@@ -2799,6 +2799,8 @@ const cs: Translations = {
   'relay.checkFollowedFilter': 'Blokuje firewall nebo DNS filtr adresu {name}?',
   'relay.serveAddress': 'Adresa této instance zvenčí',
   'relay.serveUnset': 'Tato instance poslouží tvé skupině jako přeposílač, jakmile zadáš její adresu zvenčí. Ostatní se na ni pak přepnou samy.',
+  'relay.okTaken': 'Tvoje instance se k sobě dostanou přes tvůj ParleyPort na {host}, který pro skupinu zadala instance {name}.',
+  'relay.takenSentence': 'Instance {name} zadala tento ParleyPort pro celou skupinu a každá instance ho následuje.',
   'instances.title': 'Další instance',
   'instances.hint': 'Každá instance spárovaná s touto i s jejími úlohami. Když ji otevřeš, uvidíš celé její rozhraní přímo tady, jako bys seděl u ní.',
   'instances.hintOpen': 'Každá instance spárovaná s touto i s jejími úlohami. Když ji otevřeš, uvidíš celé její rozhraní přímo tady, jako bys seděl u ní.',

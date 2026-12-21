@@ -2799,6 +2799,8 @@ const ko: Translations = {
   'relay.checkFollowedFilter': '방화벽이나 DNS 필터가 {name}의 주소를 막고 있나요?',
   'relay.serveAddress': '외부에서 본 이 인스턴스의 주소',
   'relay.serveUnset': '외부에서 본 주소를 입력하면 이 인스턴스가 그룹의 릴레이 역할을 합니다. 그러면 다른 인스턴스는 알아서 이쪽으로 전환합니다.',
+  'relay.okTaken': '인스턴스들이 {name}이(가) 그룹에 입력한 {host}의 ParleyPort를 통해 서로 연결됩니다.',
+  'relay.takenSentence': '{name}이(가) 그룹 전체에 이 ParleyPort를 입력했고, 모든 인스턴스가 이를 따릅니다.',
   'instances.title': '다른 인스턴스',
   'instances.hint': '이 인스턴스와 페어링된 모든 인스턴스와 그 작업입니다. 열면 그 앞에 앉은 것처럼 전체 화면을 여기서 바로 쓸 수 있습니다.',
   'instances.hintOpen': '이 인스턴스와 페어링된 모든 인스턴스와 그 작업입니다. 열면 그 앞에 앉은 것처럼 전체 화면을 여기서 바로 쓸 수 있습니다.',

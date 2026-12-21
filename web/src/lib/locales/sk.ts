@@ -2799,6 +2799,8 @@ const sk: Translations = {
   'relay.checkFollowedFilter': 'Blokuje firewall alebo DNS filter adresu {name}?',
   'relay.serveAddress': 'Adresa tejto inštancie zvonku',
   'relay.serveUnset': 'Táto inštancia poslúži tvojej skupine ako relay, len čo zadáš jej adresu zvonku. Ostatné sa na ňu potom prepnú samy.',
+  'relay.okTaken': 'Tvoje inštancie sa navzájom dosiahnu cez tvoj ParleyPort na {host}, ktorý pre skupinu zadala inštancia {name}.',
+  'relay.takenSentence': 'Inštancia {name} zadala tento ParleyPort pre celú skupinu a každá inštancia ho nasleduje.',
   'instances.title': 'Ďalšie inštancie',
   'instances.hint': 'Každá inštancia spárovaná s touto aj s jej úlohami. Keď ju otvoríš, uvidíš celé jej rozhranie priamo tu, ako keby si sedel pri nej.',
   'instances.hintOpen': 'Každá inštancia spárovaná s touto aj s jej úlohami. Keď ju otvoríš, uvidíš celé jej rozhranie priamo tu, ako keby si sedel pri nej.',

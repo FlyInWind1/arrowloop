@@ -1,7 +1,6 @@
 import { instanceKindOf, kindGlyphSvg } from "@glimstone/core/kindGlyph";
 import {
   RELAY_RUN_COMMAND,
-  relayAddressError,
   relayChecks,
   relayHidden,
   relayLimitLine,
@@ -26,7 +25,7 @@ import { Alert, Image, StyleSheet, Text, View } from "react-native";
 import Svg, { Path, SvgXml } from "react-native-svg";
 import { SettingsBack } from "../settingsNav";
 import { ConnectionRow, MARK as MARK_SIZE } from "../connectionRow";
-import { api, EngineError, type ConnectInfo, type GroupMember, type RelayChange, type RelayConfig, type RelayMode } from "../api";
+import { api, EngineError, type ConnectInfo, type GroupMember, type RelayConfig, type RelayMode } from "../api";
 import { QR } from "../donate";
 import { engine } from "../engine";
 import { Field, Refusal } from "../fields";
@@ -50,7 +49,7 @@ import {
   type FortressInfo,
 } from "../../../web/src/lib/fortress";
 import { contrastOn, softOn, space, text, TOUCH } from "../theme";
-import { AxisLabel, Badge, Body, Button, Caption, Choice, Empty, InfoBubble, Meter, Mono, Page, Press, Row, Section, Sheet, SubCard, Title, Toggle, useConfirmWindow, useTheme, type Tone } from "../ui";
+import { AxisLabel, Badge, Body, Button, Caption, Empty, InfoBubble, Meter, Mono, Page, Press, Row, Section, Sheet, SubCard, Title, Toggle, useConfirmWindow, useTheme, type Tone } from "../ui";
 
 /** How long typing has to pause before a name or an address is saved. */
 const SETTLE_MS = 800;
@@ -1244,31 +1243,10 @@ function InstanceCard({
   );
 }
 
-const CLOUD = "M5.4 16.5h9.2a3.9 3.9 0 0 0 .6-7.8A5.4 5.4 0 0 0 4.9 7.3a4.6 4.6 0 0 0 .5 9.2z";
-
-/** A relay route as a filled glyph, as the web's selector draws it. */
-function RouteMark({ mode, ink }: { mode: RelayMode; ink: string }) {
-  if (mode === "own") {
-    return (
-      <Svg width={18} height={18} viewBox="0 0 20 20" fill={ink}>
-        <Path d="M10 2.4 2.3 9.2c-.5.4-.2 1.2.5 1.2h1.6V17a1 1 0 0 0 1 1h3.1v-4.6h3V18h3.1a1 1 0 0 0 1-1v-6.6h1.6c.7 0 1-.8.5-1.2z" />
-      </Svg>
-    );
-  }
-  return (
-    <Svg width={18} height={18} viewBox="0 0 20 20" fill={ink}>
-      <Path d={CLOUD} />
-    </Svg>
-  );
-}
-
-const MODES: RelayMode[] = ["project", "own"];
-
 /**
  * Which relay carries the group when its members cannot reach each other
- * directly: ParleyPort or a self-hosted one. A phone is reached by nobody, so
- * it never serves the relay itself, and the engine follows an instance of the
- * group that does. Every control saves on its own.
+ * directly. The instances choose it and the phone follows them, so the card
+ * only shows it, with the proxy the phone reaches a self-hosted one through.
  */
 function RelayCard({
   group,
@@ -1282,35 +1260,17 @@ function RelayCard({
   onRefresh: () => void;
 }) {
   const { t, lang } = useT();
-  const [mode, setMode] = useState<RelayMode>(relay.mode);
-  const [refusal, setRefusal] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
-  const save = (change: RelayChange) => api.saveRelay(change).then(onRelay);
-  const address = useTyped(relay.relayUrl, (relayUrl) => save({ relayUrl }));
-  const proxy = useTyped(relay.relayProxy ?? "", (relayProxy) => save({ relayProxy }));
-  const words = useMemo(() => relayText(t, relay.follows), [t, relay.follows]);
+  const proxy = useTyped(relay.relayProxy ?? "", (relayProxy) => api.saveRelay({ relayProxy }).then(onRelay));
+  const words = useMemo(() => relayText(t, relay.follows, relay.from), [t, relay.follows, relay.from]);
   const routes = useMemo(() => memberRoutes(group.members), [group.members]);
   const usage = relayUsageShown(relay);
+  const mode = relay.mode;
 
-  // The screen reads the relay again whenever the group changes, which must not undo what is picked.
-  useEffect(() => setMode(relay.mode), [relay.mode]);
-
-  function pick(next: RelayMode) {
-    if (next === mode) return;
-    const before = mode;
-    setMode(next);
-    setRefusal(null);
-    api.saveRelay({ mode: next }).then(onRelay, (e: unknown) => {
-      setMode(before);
-      setRefusal(refusalText(t, e));
-    });
-  }
-
-  const state = relayState({ form: mode, connected: relay.connected, grouped: group.active, address: address.value }, words);
-  const said = relaySaid(mode, state.status, address.value, words);
+  const state = relayState({ form: mode, connected: relay.connected, grouped: group.active, address: relay.relayUrl }, words);
+  const said = relaySaid(mode, state.status, relay.relayUrl, words);
   // A followed relay has no limit of ParleyPort's, as GlimStone's card counts it.
   const limit = relayLimitLine(relay.follows ? "instance" : mode, routes, usage, words, lang);
-  const addressNote = relayAddressError(address.value, address.error, words);
   const badges = (
     <View style={[styles.line, styles.end]}>
       {relayViaBadges(routes, words).map((via) => (
@@ -1322,16 +1282,6 @@ function RelayCard({
 
   return (
     <Section title={words.title} hue={6} action={badges}>
-      <Choice<RelayMode>
-        hue={0}
-        options={MODES.map((m) => ({
-          value: m,
-          label: words[m],
-          glyph: (ink: string) => <RouteMark mode={m} ink={ink} />,
-        }))}
-        value={mode}
-        onChange={pick}
-      />
       {said ? <Body>{said}</Body> : null}
       {relayWayLines(mode, words).map((line) => (
         <Body key={line}>{line}</Body>
@@ -1348,11 +1298,8 @@ function RelayCard({
           </View>
         </View>
       ) : null}
-      {mode === "own" ? (
-        <Field label={words.address} value={address.value} onChange={address.type} placeholder={words.addressExample} error={addressNote} />
-      ) : null}
-      {mode === "own" && !addressNote && relayPlaintext(address.value) ? (
-        <Notice id={relayPlaintextNoticeKey(address.value)}>{words.plaintextWarning}</Notice>
+      {mode === "own" && relayPlaintext(relay.relayUrl) ? (
+        <Notice id={relayPlaintextNoticeKey(relay.relayUrl)}>{words.plaintextWarning}</Notice>
       ) : null}
       {mode === "own" ? (
         <Field
@@ -1364,7 +1311,6 @@ function RelayCard({
           error={proxy.error}
         />
       ) : null}
-      {refusal ? <Refusal text={refusal} /> : null}
       <View style={[styles.actions, styles.end]}>
         <Button label={words.checkAgain} labelKey="relay.checkAgain" glyph="IconRetry" onPress={onRefresh} />
         <Button label={words.more} labelKey="relay.more" glyph="IconInfo" onPress={() => setOpen(true)} />

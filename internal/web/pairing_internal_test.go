@@ -18,6 +18,7 @@ import (
 // to the group has to be added here too, so nobody widens it by accident.
 var groupAllowlist = []string{
 	"GET " + legacyHelloPath,
+	"PUT " + takeRelayPath,
 	"GET /api/jobs",
 	"GET /api/versions",
 	"POST /api/jobs/{name}/run",

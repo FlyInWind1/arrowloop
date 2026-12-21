@@ -2799,6 +2799,8 @@ const ja: Translations = {
   'relay.checkFollowedFilter': 'ファイアウォールや DNS フィルターが {name} のアドレスをブロックしていませんか？',
   'relay.serveAddress': '外部から見たこのインスタンスのアドレス',
   'relay.serveUnset': '外部から見たアドレスを入力すると、このインスタンスがグループのリレーになります。その後、ほかのインスタンスは自動でこちらに切り替わります。',
+  'relay.okTaken': 'インスタンス同士は、{name} がグループ用に入力した {host} の ParleyPort を通じてつながっています。',
+  'relay.takenSentence': '{name} がこの ParleyPort をグループ全体に入力しました。すべてのインスタンスがこれに従います。',
   'instances.title': 'ほかのインスタンス',
   'instances.hint': 'このインスタンスとペアリングされた各インスタンスとそのジョブです。開くと、その前に座っているかのように、画面全体をここで操作できます。',
   'instances.hintOpen': 'このインスタンスとペアリングされた各インスタンスとそのジョブです。開くと、その前に座っているかのように、画面全体をここで操作できます。',

@@ -2799,6 +2799,8 @@ const fr: Translations = {
   'relay.checkFollowedFilter': 'Un pare-feu ou un filtre DNS bloque-t-il l\'adresse de {name} ?',
   'relay.serveAddress': 'Adresse de cette instance depuis l\'extérieur',
   'relay.serveUnset': 'Cette instance sert de relais à votre groupe dès que vous saisissez son adresse depuis l\'extérieur. Les autres y passent alors d\'elles-mêmes.',
+  'relay.okTaken': 'Vos instances se joignent par votre ParleyPort à {host}, que {name} a saisi pour le groupe.',
+  'relay.takenSentence': '{name} a saisi ce ParleyPort pour tout le groupe, et chaque instance le suit.',
   'instances.title': 'Autres instances',
   'instances.hint': 'Chaque instance appairée avec celle-ci, avec ses tâches. Ouvrez-la pour voir toute son interface ici même, comme si vous étiez devant.',
   'instances.hintOpen': 'Chaque instance appairée avec celle-ci, avec ses tâches. Ouvrez-la pour voir toute son interface ici même, comme si vous étiez devant.',

@@ -2799,6 +2799,8 @@ const is: Translations = {
   'relay.checkFollowedFilter': 'Lokar eldveggur eða DNS-sía á vistfang {name}?',
   'relay.serveAddress': 'Vistfang þessa tilviks utan frá',
   'relay.serveUnset': 'Þetta tilvik þjónar sem relay fyrir hópinn þinn um leið og þú slærð inn vistfang þess utan frá. Hin skipta þá sjálfkrafa yfir á það.',
+  'relay.okTaken': 'Tilvikin þín ná hvert til annars í gegnum ParleyPort hjá þér á {host}, sem {name} skráði fyrir hópinn.',
+  'relay.takenSentence': '{name} skráði þetta ParleyPort fyrir allan hópinn og hvert tilvik fylgir því.',
   'instances.title': 'Önnur tilvik',
   'instances.hint': 'Hvert tilvik sem er parað við þetta, með verkum sínum. Opnaðu það og þú sérð allt viðmót þess hér, eins og þú sætir fyrir framan það.',
   'instances.hintOpen': 'Hvert tilvik sem er parað við þetta, með verkum sínum. Opnaðu það og þú sérð allt viðmót þess hér, eins og þú sætir fyrir framan það.',

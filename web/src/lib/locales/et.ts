@@ -2799,6 +2799,8 @@ const et: Translations = {
   'relay.checkFollowedFilter': 'Kas tulemüür või DNS-filter blokeerib {name} aadressi?',
   'relay.serveAddress': 'Selle eksemplari aadress väljastpoolt',
   'relay.serveUnset': 'See eksemplar on sinu grupi edastaja kohe, kui sisestad selle aadressi väljastpoolt. Seejärel lähevad teised sellele ise üle.',
+  'relay.okTaken': 'Sinu eksemplarid jõuavad üksteiseni sinu ParleyPorti kaudu aadressil {host}, mille {name} grupile sisestas.',
+  'relay.takenSentence': '{name} sisestas selle ParleyPorti kogu grupile ja iga eksemplar järgib seda.',
   'instances.title': 'Teised eksemplarid',
   'instances.hint': 'Iga sellega seotud eksemplar koos oma töödega. Ava see ja näed kogu selle liidest siinsamas, nagu istuksid selle ees.',
   'instances.hintOpen': 'Iga sellega seotud eksemplar koos oma töödega. Ava see ja näed kogu selle liidest siinsamas, nagu istuksid selle ees.',

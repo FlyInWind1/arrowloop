@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/junkerderprovinz/arrowloop/internal/security"
 )
@@ -244,5 +245,72 @@ func TestAFileSealedBeforeAgeIsSealedWithAgeOnOpen(t *testing.T) {
 	}
 	if _, err := Open(dir, bytes.Repeat([]byte{8}, 32)); !errors.Is(err, security.ErrWrongKey) {
 		t.Errorf("another key gave %v, want ErrWrongKey", err)
+	}
+}
+
+func TestARelayTakenOverGoesBackOnlyWhenItsInstanceTakesItBack(t *testing.T) {
+	t1 := time.Date(2026, 12, 20, 10, 0, 0, 0, time.UTC)
+	st := State{RelayMode: ModeProject}
+	if !st.TakeRelay("cellar", "wss://relay.example.org", t1) {
+		t.Fatal("taking a relay over changed nothing")
+	}
+	if st.Mode() != ModeOwn || st.RelayURL != "wss://relay.example.org" || st.RelayFrom != "cellar" {
+		t.Fatalf("after taking it over = %+v", st)
+	}
+	if st.TakeRelay("cellar", "wss://relay.example.org", t1) {
+		t.Error("the same word heard twice counted as a change")
+	}
+	if st.TakeRelay("attic", "", t1.Add(time.Minute)) {
+		t.Errorf("another instance taking its relay back moved this one: %+v", st)
+	}
+	if !st.TakeRelay("cellar", "", t1.Add(time.Minute)) || st.Mode() != ModeProject || st.RelayURL != "" || st.RelayFrom != "" {
+		t.Errorf("after cellar took it back = %+v, want ParleyPort again", st)
+	}
+}
+
+func TestTheRelayChosenLastWins(t *testing.T) {
+	t1 := time.Date(2026, 12, 20, 10, 0, 0, 0, time.UTC)
+	st := State{RelayMode: ModeOwn, RelayURL: "wss://attic.example.org", RelayChosen: t1}
+	if st.TakeRelay("cellar", "wss://cellar.example.org", t1.Add(-time.Minute)) {
+		t.Errorf("a relay chosen before the one chosen here replaced it: %+v", st)
+	}
+	if !st.TakeRelay("cellar", "wss://cellar.example.org", t1.Add(time.Minute)) || st.RelayFrom != "cellar" {
+		t.Errorf("a relay chosen after the one chosen here = %+v, want it taken over", st)
+	}
+}
+
+func TestTheSameRelayChosenHereStaysChosenHere(t *testing.T) {
+	st := State{RelayMode: ModeOwn, RelayURL: "wss://relay.example.org"}
+	if st.TakeRelay("cellar", "wss://relay.example.org", time.Date(2026, 12, 20, 10, 0, 0, 0, time.UTC)) || st.RelayFrom != "" {
+		t.Errorf("the relay this instance chose itself = %+v, want it still its own", st)
+	}
+}
+
+func TestTheSameRelayWrittenAnotherWayStaysChosenHere(t *testing.T) {
+	st := State{RelayMode: ModeOwn, RelayURL: "https://relay.example.org/relay/connect"}
+	if st.TakeRelay("cellar", "https://relay.example.org/", time.Date(2026, 12, 20, 10, 0, 0, 0, time.UTC)) || st.RelayFrom != "" {
+		t.Errorf("the relay this instance chose itself = %+v, want it still its own", st)
+	}
+}
+
+func TestWhereARelayCameFromSurvivesARestart(t *testing.T) {
+	dir := t.TempDir()
+	s, err := Open(dir, key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	chosen := time.Date(2026, 12, 20, 10, 0, 0, 0, time.UTC)
+	if err := s.Update(func(st *State) error {
+		st.TakeRelay("cellar", "wss://relay.example.org", chosen)
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	again, err := Open(dir, key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := again.Get(); got.RelayFrom != "cellar" || got.RelayURL != "wss://relay.example.org" || !got.RelayChosen.Equal(chosen) {
+		t.Errorf("after a restart = %+v", got)
 	}
 }

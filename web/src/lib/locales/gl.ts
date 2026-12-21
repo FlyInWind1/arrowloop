@@ -2799,6 +2799,8 @@ const gl: Translations = {
   'relay.checkFollowedFilter': 'Un cortalumes ou un filtro DNS bloquea o enderezo de {name}?',
   'relay.serveAddress': 'Enderezo desta instancia desde fóra',
   'relay.serveUnset': 'Esta instancia serve de relé para o teu grupo en canto introduzas o seu enderezo desde fóra. Entón as demais pasan a ela soas.',
+  'relay.okTaken': 'As túas instancias conéctanse entre si a través do teu ParleyPort en {host}, que {name} introduciu para o grupo.',
+  'relay.takenSentence': '{name} introduciu este ParleyPort para todo o grupo, e todas as instancias o seguen.',
   'instances.title': 'Outras instancias',
   'instances.hint': 'Cada instancia emparellada con esta, coas súas tarefas. Ábrea e verás toda a súa interface aquí mesmo, coma se estiveses diante dela.',
   'instances.hintOpen': 'Cada instancia emparellada con esta, coas súas tarefas. Ábrea e verás toda a súa interface aquí mesmo, coma se estiveses diante dela.',

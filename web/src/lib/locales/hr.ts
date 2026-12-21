@@ -2799,6 +2799,8 @@ const hr: Translations = {
   'relay.checkFollowedFilter': 'Blokira li vatrozid ili DNS filtar adresu instance {name}?',
   'relay.serveAddress': 'Adresa ove instance izvana',
   'relay.serveUnset': 'Ova instanca služi tvojoj grupi kao relej čim uneseš njezinu adresu izvana. Ostale tada same prelaze na nju.',
+  'relay.okTaken': 'Tvoje instance dopiru jedna do druge preko tvog ParleyPorta na {host}, koji je instanca {name} unijela za grupu.',
+  'relay.takenSentence': 'Instanca {name} unijela je ovaj ParleyPort za cijelu grupu i svaka instanca ga slijedi.',
   'instances.title': 'Ostale instance',
   'instances.hint': 'Svaka instanca uparena s ovom, zajedno sa svojim zadacima. Otvori je i vidjet ćeš cijelo njezino sučelje odmah ovdje, kao da sjediš pred njom.',
   'instances.hintOpen': 'Svaka instanca uparena s ovom, zajedno sa svojim zadacima. Otvori je i vidjet ćeš cijelo njezino sučelje odmah ovdje, kao da sjediš pred njom.',

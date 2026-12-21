@@ -2799,6 +2799,8 @@ const vi: Translations = {
   'relay.checkFollowedFilter': 'Tường lửa hoặc bộ lọc DNS có chặn địa chỉ của {name} không?',
   'relay.serveAddress': 'Địa chỉ của phiên bản này từ bên ngoài',
   'relay.serveUnset': 'Phiên bản này làm relay cho nhóm của bạn ngay khi bạn nhập địa chỉ của nó từ bên ngoài. Sau đó các phiên bản khác tự chuyển sang nó.',
+  'relay.okTaken': 'Các phiên bản của bạn kết nối với nhau qua ParleyPort của bạn tại {host}, do {name} nhập cho nhóm.',
+  'relay.takenSentence': '{name} đã nhập ParleyPort này cho cả nhóm, và mọi phiên bản đều theo nó.',
   'instances.title': 'Các phiên bản khác',
   'instances.hint': 'Mọi phiên bản đã ghép nối với phiên bản này, cùng các công việc của nó. Mở ra để thấy toàn bộ giao diện của nó ngay tại đây, như thể bạn đang ngồi trước nó.',
   'instances.hintOpen': 'Mọi phiên bản đã ghép nối với phiên bản này, cùng các công việc của nó. Mở ra để thấy toàn bộ giao diện của nó ngay tại đây, như thể bạn đang ngồi trước nó.',

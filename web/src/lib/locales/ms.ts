@@ -2799,6 +2799,8 @@ const ms: Translations = {
   'relay.checkFollowedFilter': 'Adakah tembok api atau penapis DNS menyekat alamat {name}?',
   'relay.serveAddress': 'Alamat instans ini dari luar',
   'relay.serveUnset': 'Instans ini berfungsi sebagai relay untuk kumpulan anda sebaik sahaja anda memasukkan alamatnya dari luar. Selepas itu instans lain beralih kepadanya dengan sendiri.',
+  'relay.okTaken': 'Instans anda saling berhubung melalui ParleyPort anda di {host}, yang dimasukkan oleh {name} untuk kumpulan.',
+  'relay.takenSentence': '{name} memasukkan ParleyPort ini untuk seluruh kumpulan, dan setiap instans mengikutinya.',
   'instances.title': 'Instans lain',
   'instances.hint': 'Setiap instans yang digandingkan dengan instans ini, bersama tugasnya. Bukanya untuk melihat seluruh antara mukanya terus di sini, seolah-olah kamu duduk di hadapannya.',
   'instances.hintOpen': 'Setiap instans yang digandingkan dengan instans ini, bersama tugasnya. Bukanya untuk melihat seluruh antara mukanya terus di sini, seolah-olah kamu duduk di hadapannya.',

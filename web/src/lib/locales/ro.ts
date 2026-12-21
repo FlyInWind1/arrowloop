@@ -2799,6 +2799,8 @@ const ro: Translations = {
   'relay.checkFollowedFilter': 'Blochează un firewall sau un filtru DNS adresa lui {name}?',
   'relay.serveAddress': 'Adresa acestei instanțe din exterior',
   'relay.serveUnset': 'Această instanță servește drept relay pentru grupul tău de îndată ce îi introduci adresa din exterior. Celelalte trec apoi singure pe ea.',
+  'relay.okTaken': 'Instanțele tale se conectează între ele prin ParleyPort-ul tău de la {host}, pe care {name} l-a introdus pentru grup.',
+  'relay.takenSentence': '{name} a introdus acest ParleyPort pentru tot grupul, iar fiecare instanță îl urmează.',
   'instances.title': 'Alte instanțe',
   'instances.hint': 'Fiecare instanță împerecheată cu aceasta, cu sarcinile ei. Deschide-o și îi vezi toată interfața chiar aici, ca și cum ai sta în fața ei.',
   'instances.hintOpen': 'Fiecare instanță împerecheată cu aceasta, cu sarcinile ei. Deschide-o și îi vezi toată interfața chiar aici, ca și cum ai sta în fața ei.',

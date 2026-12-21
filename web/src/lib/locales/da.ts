@@ -2799,6 +2799,8 @@ const da: Translations = {
   'relay.checkFollowedFilter': 'Blokerer en firewall eller et DNS-filter adressen på {name}?',
   'relay.serveAddress': 'Denne instans\' adresse udefra',
   'relay.serveUnset': 'Denne instans fungerer som videresender for din gruppe, så snart du angiver dens adresse udefra. De andre skifter derefter selv over til den.',
+  'relay.okTaken': 'Dine instanser når hinanden gennem din ParleyPort på {host}, som {name} har angivet for gruppen.',
+  'relay.takenSentence': '{name} har angivet denne ParleyPort for hele gruppen, og alle instanser følger den.',
   'instances.title': 'Andre instanser',
   'instances.hint': 'Hver instans, der er parret med denne, med sine job. Åbn den, så ser du hele dens brugerflade lige her, som om du sad foran den.',
   'instances.hintOpen': 'Hver instans, der er parret med denne, med sine job. Åbn den, så ser du hele dens brugerflade lige her, som om du sad foran den.',

@@ -2799,6 +2799,8 @@ const pt: Translations = {
   'relay.checkFollowedFilter': 'Uma firewall ou um filtro DNS bloqueia o endereço de {name}?',
   'relay.serveAddress': 'Endereço desta instância a partir do exterior',
   'relay.serveUnset': 'Esta instância serve de relay ao teu grupo assim que introduzires o endereço dela a partir do exterior. As outras passam então para ela sozinhas.',
+  'relay.okTaken': 'As tuas instâncias chegam umas às outras através do teu ParleyPort em {host}, que {name} introduziu para o grupo.',
+  'relay.takenSentence': '{name} introduziu este ParleyPort para todo o grupo, e todas as instâncias o seguem.',
   'instances.title': 'Outras instâncias',
   'instances.hint': 'Cada instância emparelhada com esta, com as suas tarefas. Abre-a e vês toda a sua interface mesmo aqui, como se estivesses à frente dela.',
   'instances.hintOpen': 'Cada instância emparelhada com esta, com as suas tarefas. Abre-a e vês toda a sua interface mesmo aqui, como se estivesses à frente dela.',

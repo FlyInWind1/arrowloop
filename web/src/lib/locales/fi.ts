@@ -2799,6 +2799,8 @@ const fi: Translations = {
   'relay.checkFollowedFilter': 'Estääkö palomuuri tai DNS-suodatin instanssin {name} osoitteen?',
   'relay.serveAddress': 'Tämän instanssin osoite ulkopuolelta',
   'relay.serveUnset': 'Tämä instanssi toimii ryhmäsi releenä, kun annat sen osoitteen ulkopuolelta. Muut siirtyvät siihen sitten itsestään.',
+  'relay.okTaken': 'Instanssisi tavoittavat toisensa ParleyPortisi kautta osoitteessa {host}, jonka {name} syötti ryhmälle.',
+  'relay.takenSentence': '{name} syötti tämän ParleyPortin koko ryhmälle, ja jokainen instanssi seuraa sitä.',
   'instances.title': 'Muut instanssit',
   'instances.hint': 'Jokainen tähän pariutettu instanssi töineen. Avaa se, niin näet sen koko käyttöliittymän suoraan täällä, kuin istuisit sen ääressä.',
   'instances.hintOpen': 'Jokainen tähän pariutettu instanssi töineen. Avaa se, niin näet sen koko käyttöliittymän suoraan täällä, kuin istuisit sen ääressä.',

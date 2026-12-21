@@ -2799,6 +2799,8 @@ const es: Translations = {
   'relay.checkFollowedFilter': '¿Bloquea un cortafuegos o un filtro DNS la dirección de {name}?',
   'relay.serveAddress': 'Dirección de esta instancia desde fuera',
   'relay.serveUnset': 'Esta instancia sirve de repetidor para tu grupo en cuanto introduces su dirección desde fuera. Entonces las demás se pasan a ella solas.',
+  'relay.okTaken': 'Tus instancias se conectan entre sí a través de tu ParleyPort en {host}, que {name} introdujo para el grupo.',
+  'relay.takenSentence': '{name} introdujo este ParleyPort para todo el grupo, y todas las instancias lo siguen.',
   'instances.title': 'Otras instancias',
   'instances.hint': 'Cada instancia emparejada con esta, con sus tareas. Ábrela y verás toda su interfaz aquí mismo, como si estuvieras delante.',
   'instances.hintOpen': 'Cada instancia emparejada con esta, con sus tareas. Ábrela y verás toda su interfaz aquí mismo, como si estuvieras delante.',

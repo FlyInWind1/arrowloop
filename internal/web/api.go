@@ -15,6 +15,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	kitfortress "github.com/junkerderprovinz/parleyport/kit/fortress"
@@ -186,6 +187,12 @@ type Server struct {
 	memberMu  sync.Mutex
 	groupOnce sync.Once
 	group     http.Handler
+
+	// toldRelay is the relay each member heard from this instance, guarded by
+	// toldMu, and telling is set while tellRelayLater passes it on.
+	toldMu    sync.Mutex
+	toldRelay map[string]relayWord
+	telling   atomic.Bool
 
 	// watchers are told when the group changes; see WatchGroup.
 	watchMu  sync.Mutex

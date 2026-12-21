@@ -2799,6 +2799,8 @@ const id: Translations = {
   'relay.checkFollowedFilter': 'Apakah firewall atau filter DNS memblokir alamat {name}?',
   'relay.serveAddress': 'Alamat instance ini dari luar',
   'relay.serveUnset': 'Instance ini menjadi relay untuk grup Anda begitu Anda memasukkan alamatnya dari luar. Setelah itu instance lain beralih ke sana dengan sendirinya.',
+  'relay.okTaken': 'Instance Anda saling terhubung lewat ParleyPort Anda di {host}, yang dimasukkan {name} untuk grup.',
+  'relay.takenSentence': '{name} memasukkan ParleyPort ini untuk seluruh grup, dan setiap instance mengikutinya.',
   'instances.title': 'Instance lain',
   'instances.hint': 'Setiap instance yang dipasangkan dengan instance ini, beserta tugasnya. Buka untuk melihat seluruh antarmukanya langsung di sini, seolah kamu duduk di depannya.',
   'instances.hintOpen': 'Setiap instance yang dipasangkan dengan instance ini, beserta tugasnya. Buka untuk melihat seluruh antarmukanya langsung di sini, seolah kamu duduk di depannya.',

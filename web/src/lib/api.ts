@@ -901,6 +901,8 @@ export type RelayConfig = {
   canServe: boolean
   /** The instance of the group whose served relay this one calls over first, missing while it uses its own. */
   follows?: string
+  /** The instance whose self-hosted relay this one took over, missing for one chosen here. */
+  from?: string
   /** What the relay carried for the group today, missing until it says so. A daily of 0 means no limit. */
   usage?: RelayUsage
 }

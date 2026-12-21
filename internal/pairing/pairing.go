@@ -19,6 +19,7 @@ import (
 
 	"github.com/junkerderprovinz/parleyport/kit/group"
 	"github.com/junkerderprovinz/parleyport/kit/keys"
+	"github.com/junkerderprovinz/parleyport/kit/relay"
 
 	"github.com/junkerderprovinz/arrowloop/internal/fsretry"
 	"github.com/junkerderprovinz/arrowloop/internal/security"
@@ -67,6 +68,11 @@ type State struct {
 	// RelayServeURL is where the other members reach this instance from
 	// outside, which it tells them while it serves.
 	RelayServeURL string
+	// RelayFrom is the member whose own relay this instance took over, ""
+	// for a relay chosen here, and RelayChosen when that relay was chosen
+	// by hand, here or there. The relay chosen last wins in the group.
+	RelayFrom   string
+	RelayChosen time.Time
 	// Name is what the other instances see, "" for the hostname.
 	Name string
 	// JoinedAt is when this instance made or entered its phrase, and
@@ -113,6 +119,26 @@ func (s State) Mode() string {
 	return ModeProject
 }
 
+// TakeRelay follows the own relay member from chose by hand at chosen, ""
+// for ParleyPort, and reports whether anything changed. A relay chosen before
+// the one this instance has changes nothing, nor does the relay it chose
+// itself, and ParleyPort only moves an instance that follows that member.
+func (s *State) TakeRelay(from, url string, chosen time.Time) bool {
+	if !chosen.After(s.RelayChosen) || url == "" && (from == "" || s.RelayFrom != from) {
+		return false
+	}
+	if s.Mode() == ModeOwn && relay.SameRelay(s.RelayURL, url) && s.RelayFrom == "" {
+		return false
+	}
+	if url == "" {
+		s.RelayMode, s.RelayURL, s.RelayFrom = ModeProject, "", ""
+	} else {
+		s.RelayMode, s.RelayURL, s.RelayFrom = ModeOwn, url, from
+	}
+	s.RelayChosen = chosen
+	return true
+}
+
 // onDisk is the file's shape, with the secret, the key and the group sealed.
 type onDisk struct {
 	Secret       string    `json:"secret,omitempty"`
@@ -122,6 +148,8 @@ type onDisk struct {
 	RelayProxy   string    `json:"relayProxy,omitempty"`
 	RelayServe   bool      `json:"relayServe,omitempty"`
 	ServeURL     string    `json:"relayServeUrl,omitempty"`
+	RelayFrom    string    `json:"relayFrom,omitempty"`
+	RelayChosen  time.Time `json:"relayChosen,omitzero"`
 	Name         string    `json:"name,omitempty"`
 	JoinedAt     time.Time `json:"joinedAt,omitzero"`
 	MemberSeenAt time.Time `json:"memberSeenAt,omitzero"`
@@ -195,7 +223,7 @@ func (s *Store) read(body []byte) (outdated bool, err error) {
 		return false, fmt.Errorf("%s is damaged (%v); delete it to leave the group and pair again", s.path, err)
 	}
 	st := State{
-		RelayMode: d.RelayMode, RelayURL: d.RelayURL, RelayProxy: d.RelayProxy, RelayServe: d.RelayServe, RelayServeURL: d.ServeURL, Name: d.Name,
+		RelayMode: d.RelayMode, RelayURL: d.RelayURL, RelayProxy: d.RelayProxy, RelayServe: d.RelayServe, RelayServeURL: d.ServeURL, RelayFrom: d.RelayFrom, RelayChosen: d.RelayChosen, Name: d.Name,
 		JoinedAt: d.JoinedAt, MemberSeenAt: d.MemberSeenAt, Fortress: d.Fortress, FortressChanged: d.FortressChanged,
 		RemovedHere: d.RemovedHere,
 	}
@@ -412,7 +440,7 @@ func (g blobStore) Save(raw []byte) error {
 
 func (s *Store) write(st State, b blobs) error {
 	d := onDisk{
-		RelayMode: st.RelayMode, RelayURL: st.RelayURL, RelayProxy: st.RelayProxy, RelayServe: st.RelayServe, ServeURL: st.RelayServeURL, Name: st.Name,
+		RelayMode: st.RelayMode, RelayURL: st.RelayURL, RelayProxy: st.RelayProxy, RelayServe: st.RelayServe, ServeURL: st.RelayServeURL, RelayFrom: st.RelayFrom, RelayChosen: st.RelayChosen, Name: st.Name,
 		JoinedAt: st.JoinedAt, MemberSeenAt: st.MemberSeenAt, Fortress: st.Fortress, FortressChanged: st.FortressChanged,
 		RemovedHere: st.RemovedHere,
 	}

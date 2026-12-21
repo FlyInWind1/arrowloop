@@ -2799,6 +2799,8 @@ const sv: Translations = {
   'relay.checkFollowedFilter': 'Blockerar en brandvägg eller ett DNS-filter adressen till {name}?',
   'relay.serveAddress': 'Den här instansens adress utifrån',
   'relay.serveUnset': 'Den här instansen fungerar som relä för din grupp så snart du anger dess adress utifrån. De andra byter då över till den av sig själva.',
+  'relay.okTaken': 'Dina instanser når varandra via din ParleyPort på {host}, som {name} har angett för gruppen.',
+  'relay.takenSentence': '{name} har angett denna ParleyPort för hela gruppen, och varje instans följer den.',
   'instances.title': 'Andra instanser',
   'instances.hint': 'Varje instans som är parkopplad med den här, med sina jobb. Öppna den så ser du hela dess gränssnitt direkt här, som om du satt framför den.',
   'instances.hintOpen': 'Varje instans som är parkopplad med den här, med sina jobb. Öppna den så ser du hela dess gränssnitt direkt här, som om du satt framför den.',

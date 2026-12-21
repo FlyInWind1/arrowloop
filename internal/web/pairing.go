@@ -244,6 +244,7 @@ func (s *Server) openGroupLocked() {
 		OnChange: func() {
 			s.noteMemberSeen(gen)
 			s.groupChanged()
+			s.tellRelayLater()
 		},
 		OnRemoved: func() {
 			s.groupMu.Lock()
@@ -874,6 +875,8 @@ type relayView struct {
 	// Follows names the instance of the group whose served relay this one
 	// is connected to and calls over first, "" while it calls over its own.
 	Follows string `json:"follows,omitempty"`
+	// From names the instance whose own relay this one took over.
+	From string `json:"from,omitempty"`
 	// Usage is how much the relay carried for the group today, left out
 	// until the relay has said so. Daily is 0 when it names no limit.
 	Usage *relayUsage `json:"usage,omitempty"`
@@ -888,7 +891,7 @@ func (s *Server) relayView() relayView {
 	st := s.Pairing.Get()
 	v := relayView{
 		Mode: st.Mode(), RelayURL: st.RelayURL, RelayProxy: st.RelayProxy, ProjectRelayURL: relay.DefaultURL, Connected: s.relayConnected(),
-		Serve: st.RelayServe, ServeURL: st.RelayServeURL, CanServe: s.canServe(),
+		Serve: st.RelayServe, ServeURL: st.RelayServeURL, CanServe: s.canServe(), From: s.relayFrom(st),
 	}
 	// Sockets admitted before the switch went off are dropped when the group
 	// opens again, so the count only means something while it is on.
@@ -962,7 +965,9 @@ func (s *Server) writeRelay(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	chosen := false
 	if err := s.Pairing.Update(func(st *pairing.State) error {
+		before := *st
 		if req.Mode != nil {
 			st.RelayMode = *req.Mode
 		}
@@ -978,10 +983,22 @@ func (s *Server) writeRelay(w http.ResponseWriter, r *http.Request) {
 		if req.ServeURL != nil {
 			st.RelayServeURL = strings.TrimSpace(*req.ServeURL)
 		}
+		if chosen = handChosen(before, *st); chosen {
+			st.RelayFrom, st.RelayChosen = "", time.Now()
+		}
 		return nil
 	}); err != nil {
 		writeError(w, http.StatusInternalServerError, err)
 		return
+	}
+	// Told on the relay the others are on now, before this instance leaves it.
+	if g := s.joined(); chosen && g != nil {
+		s.toldMu.Lock()
+		s.toldRelay = nil
+		s.toldMu.Unlock()
+		ctx, cancel := context.WithTimeout(r.Context(), 2*relayTimeout)
+		s.tellRelay(ctx, g)
+		cancel()
 	}
 	s.applyGroup()
 	writeJSON(w, http.StatusOK, s.relayView())
@@ -1142,6 +1159,7 @@ const legacyHelloPath = "/api/group/hello"
 func groupRoutes() []groupRoute {
 	return []groupRoute{
 		{"GET " + legacyHelloPath, (*Server).groupHello},
+		{"PUT " + takeRelayPath, (*Server).groupTakeRelay},
 		{"GET /api/jobs", (*Server).listJobs},
 		{"GET /api/versions", (*Server).versions},
 		{"POST /api/jobs/{name}/run", (*Server).groupRunJob},

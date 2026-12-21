@@ -37,7 +37,7 @@ export function RelayCard({ group, relay, hueIndex, onRelay, onRefresh }: {
   const proxy = useTyped(relay.relayProxy ?? '', (relayProxy) => save({ relayProxy }))
   const [checking, setChecking] = useState(false)
 
-  const text = useMemo(() => relayText(t, relay.follows), [t, relay.follows])
+  const text = useMemo(() => relayText(t, relay.follows, relay.from), [t, relay.follows, relay.from])
   const routes = useMemo(() => memberRoutes(group.members), [group.members])
 
   // Picking the instance route is what makes this instance serve, at the

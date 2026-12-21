@@ -112,17 +112,17 @@ test("the relay card says under the way whether a data limit applies, with a met
   assert.doesNotMatch(screen, /relayUsageLine/);
 });
 
-test("the relay card says a missing or refused address under the address field", () => {
-  assert.match(screen, /import \{[^}]*\brelayAddressError\b[^}]*\} from "@glimstone\/core\/relayCard"/);
-  assert.match(relayCard, /const addressNote = relayAddressError\(address\.value, address\.error, words\);/);
-  const field = /<Field\s+label=\{words\.address\}[^>]*\/>/.exec(relayCard)?.[0] ?? "";
-  assert.match(field, /error=\{addressNote\}/);
-  assert.match(relayCard, /!addressNote && relayPlaintext\(address\.value\)/, "a refused address is not also warned about");
+test("the phone shows the relay the instances chose and offers no choice of its own", () => {
+  assert.doesNotMatch(relayCard, /<Choice\b/);
+  assert.doesNotMatch(relayCard, /words\.address\b/);
+  assert.doesNotMatch(relayCard, /saveRelay\(\{ (mode|relayUrl)\b/);
+  assert.match(relayCard, /relayText\(t, relay\.follows, relay\.from\)/);
+  assert.match(relayCard, /<Field\s+label=\{words\.proxy\}/);
 });
 
 test("the warning about an address without TLS is a notice its cross closes for that address alone", () => {
   assert.match(screen, /import \{[^}]*\brelayPlaintextNoticeKey\b[^}]*\} from "@glimstone\/core\/relayCard"/);
-  assert.match(relayCard, /<Notice id=\{relayPlaintextNoticeKey\(address\.value\)\}>\{words\.plaintextWarning\}<\/Notice>/);
+  assert.match(relayCard, /<Notice id=\{relayPlaintextNoticeKey\(relay\.relayUrl\)\}>\{words\.plaintextWarning\}<\/Notice>/);
 });
 
 test("the relay card keeps how files travel, the encryption, what the relay sees and what to check in its Info & setup window", () => {
