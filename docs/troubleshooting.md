@@ -200,8 +200,7 @@ moves.
 ## Still stuck?
 
 Open a [GitHub issue](https://github.com/junkerderprovinz/arrowloop/issues) and
-attach the bug report. **Bug report** on the **Help** card under **Settings,
-Info** downloads it as a ZIP and copies a short summary to paste into the
-issue. [Info](interface.md#info) says what the ZIP holds and what
-it leaves out. For a crash that restarted the container, the container log has
+paste the bug report into it. **Bug report** on the **Help** card under
+**Settings, Info** copies it. [Info](interface.md#info) says what it holds and
+what it leaves out. For a crash that restarted the container, the container log has
 the last line before the end.

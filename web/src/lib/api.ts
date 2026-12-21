@@ -1293,18 +1293,11 @@ export const api = {
     ),
 
   /**
-   * The bug report: a zip with a summary to paste into an issue, the system,
-   * a CPU profile, the settings and jobs without secrets, the last runs and
-   * the recent log.
+   * The bug report as one text to paste into an issue: a summary, then the
+   * system, a CPU profile's busiest functions, the settings and jobs without
+   * secrets, the last runs and the recent log, each folded away.
    */
-  diagnostics: async (): Promise<Blob> => {
-    const res = await fetch(at('/api/diagnostics'))
-    if (!res.ok) throw await failure(res)
-    return res.blob()
-  },
-
-  /** The summary from the top of the bug report, to paste into an issue. */
-  diagnosticsSummary: () => request<{ summary: string }>('/api/diagnostics/summary'),
+  diagnostics: () => request<{ report: string }>('/api/diagnostics'),
 
   /** The folders inside one folder. An empty path asks for the roots. */
   browse: (path?: string, hidden?: boolean) => request<FolderListing>(`/api/browse${browseQuery(path, hidden)}`),

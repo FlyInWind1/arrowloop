@@ -1,15 +1,12 @@
 package web_test
 
 import (
-	"archive/zip"
-	"bytes"
-	"compress/gzip"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -20,58 +17,58 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/security"
 )
 
-// bundleMembers are the members of the bug report in the order it holds them.
-var bundleMembers = []string{
-	"summary.md", "manifest.json", "system.json", "process.json", "cpu.pprof", "cpu-top.txt",
-	"goroutines.txt", "heap.txt", "tools.json", "state.json", "settings.json", "jobs.json",
-	"runs.json", "findings.json", "systemlog.json", "log.txt",
+// reportParts are the parts of the bug report after its summary, in order.
+var reportParts = []string{
+	"system.json", "process.json", "cpu-top.txt", "goroutines.txt", "heap.txt", "tools.json",
+	"state.json", "settings.json", "jobs.json", "runs.json", "findings.json", "systemlog.json", "log.txt",
 }
 
 type bundled struct{ name, body string }
 
-// bundleFrom downloads the bug report from srv and unpacks it. The CPU
-// profile is gzipped, so it is unpacked too, for a search to see inside it.
-func bundleFrom(t *testing.T, srv *httptest.Server) []bundled {
+// reportFrom fetches the bug report from srv and splits it into the summary,
+// under the name "summary", and its folded parts.
+func reportFrom(t *testing.T, srv *httptest.Server) (string, []bundled) {
 	t.Helper()
 	resp, err := srv.Client().Get(srv.URL + "/api/diagnostics")
 	if err != nil {
 		t.Fatalf("GET: %v", err)
 	}
 	defer resp.Body.Close()
-	raw, err := io.ReadAll(resp.Body)
-	if err != nil {
-		t.Fatalf("read: %v", err)
+	var got struct {
+		Report string `json:"report"`
 	}
 	if resp.StatusCode != http.StatusOK {
+		raw, _ := io.ReadAll(resp.Body)
 		t.Fatalf("status %s: %s", resp.Status, raw)
 	}
-	zr, err := zip.NewReader(bytes.NewReader(raw), int64(len(raw)))
-	if err != nil {
-		t.Fatalf("the report is not a zip: %v", err)
+	if err := json.NewDecoder(resp.Body).Decode(&got); err != nil {
+		t.Fatalf("decode: %v", err)
 	}
-	var out []bundled
-	for _, f := range zr.File {
-		rc, err := f.Open()
-		if err != nil {
-			t.Fatalf("open %s: %v", f.Name, err)
+	return got.Report, partsOf(t, got.Report)
+}
+
+func partsOf(t *testing.T, report string) []bundled {
+	t.Helper()
+	chunks := strings.Split(report, "<details><summary>")
+	out := []bundled{{"summary", chunks[0]}}
+	for _, c := range chunks[1:] {
+		title, rest, ok := strings.Cut(c, "</summary>\n\n")
+		name, _, _ := strings.Cut(title, ":")
+		fence, rest, ok2 := strings.Cut(rest, "\n")
+		fence = strings.TrimRight(fence, "abcdefghijklmnopqrstuvwxyz")
+		body, _, ok3 := strings.Cut(rest, "\n"+fence+"\n\n</details>")
+		if !ok || !ok2 || !ok3 || !strings.HasPrefix(fence, "```") {
+			t.Fatalf("a part of the report is not folded as expected:\n%s", c)
 		}
-		body, err := io.ReadAll(rc)
-		rc.Close()
-		if err != nil {
-			t.Fatalf("read %s: %v", f.Name, err)
-		}
-		if strings.HasSuffix(f.Name, ".pprof") {
-			gz, err := gzip.NewReader(bytes.NewReader(body))
-			if err != nil {
-				t.Fatalf("%s is not gzipped: %v", f.Name, err)
-			}
-			if body, err = io.ReadAll(gz); err != nil {
-				t.Fatalf("unpack %s: %v", f.Name, err)
-			}
-		}
-		out = append(out, bundled{f.Name, string(body)})
+		out = append(out, bundled{name, body})
 	}
 	return out
+}
+
+func bundleFrom(t *testing.T, srv *httptest.Server) []bundled {
+	t.Helper()
+	_, parts := reportFrom(t, srv)
+	return parts
 }
 
 func byName(members []bundled) map[string]string {
@@ -82,59 +79,31 @@ func byName(members []bundled) map[string]string {
 	return out
 }
 
-func TestTheBugReportHoldsItsMembersInTheirOrder(t *testing.T) {
+func TestTheBugReportHoldsItsPartsInTheirOrder(t *testing.T) {
 	h := newHarness(t)
-	resp, err := h.srv.Client().Get(h.srv.URL + "/api/diagnostics")
-	if err != nil {
-		t.Fatalf("GET: %v", err)
-	}
-	resp.Body.Close()
-	if got := resp.Header.Get("Content-Type"); got != "application/zip" {
-		t.Errorf("Content-Type = %q", got)
-	}
-	if got := resp.Header.Get("Content-Disposition"); !regexp.MustCompile(`^attachment; filename="arrowloop-diagnostics-\d{4}-\d\d-\d\d\.zip"$`).MatchString(got) {
-		t.Errorf("Content-Disposition = %q", got)
-	}
-
-	members := bundleFrom(t, h.srv)
+	report, parts := reportFrom(t, h.srv)
 	var names []string
-	for _, m := range members {
-		names = append(names, m.name)
+	for _, p := range parts[1:] {
+		names = append(names, p.name)
 	}
-	if !slices.Equal(names, bundleMembers) {
-		t.Fatalf("the report holds %q, want %q", names, bundleMembers)
+	if !slices.Equal(names, reportParts) {
+		t.Fatalf("the report holds %q, want %q", names, reportParts)
 	}
-
-	var manifest struct {
-		Product   string   `json:"product"`
-		Version   string   `json:"version"`
-		Redacted  bool     `json:"redacted"`
-		RemovedOn []string `json:"removedOnPurpose"`
-		Files     []struct {
-			Name  string `json:"name"`
-			About string `json:"about"`
-		} `json:"files"`
+	if !strings.HasPrefix(report, "## ArrowLoop diagnostics") {
+		t.Errorf("the report does not open with its summary:\n%.300s", report)
 	}
-	if err := json.Unmarshal([]byte(byName(members)["manifest.json"]), &manifest); err != nil {
-		t.Fatalf("decode the manifest: %v", err)
-	}
-	if manifest.Product != "ArrowLoop" || !manifest.Redacted {
-		t.Errorf("the manifest says %+v", manifest)
-	}
-	for _, want := range []string{"the pairing and fortress phrases, member keys and names", "the values of environment variables, APP_KEY among them"} {
-		if !slices.Contains(manifest.RemovedOn, want) {
-			t.Errorf("the manifest does not say it left out %q: %q", want, manifest.RemovedOn)
+	for _, want := range []string{
+		"This is a bug report, not a backup of the configuration.",
+		"the pairing and fortress phrases, member keys and names",
+		"the values of environment variables, APP_KEY among them",
+		"<details><summary>runs.json: The last runs with their errors scrubbed.</summary>",
+	} {
+		if !strings.Contains(report, want) {
+			t.Errorf("the report does not say %q", want)
 		}
 	}
-	var listed []string
-	for _, f := range manifest.Files {
-		listed = append(listed, f.Name)
-		if strings.TrimSpace(f.About) == "" {
-			t.Errorf("the manifest says nothing about %s", f.Name)
-		}
-	}
-	if !slices.Equal(listed, bundleMembers) {
-		t.Errorf("the manifest lists %q, want %q", listed, bundleMembers)
+	if strings.Contains(report, "cpu.pprof") {
+		t.Errorf("the report names the binary profile, which a text cannot carry")
 	}
 }
 
@@ -216,10 +185,10 @@ func TestTheBugReportCarriesNoPlantedSecret(t *testing.T) {
 
 func TestTheBugReportOpensWithASummaryToPaste(t *testing.T) {
 	h := newHarness(t)
-	summary := byName(bundleFrom(t, h.srv))["summary.md"]
+	summary := byName(bundleFrom(t, h.srv))["summary"]
 	for _, want := range []string{"## ArrowLoop diagnostics", "Uptime", "CPU", "Memory", "Goroutines", "Jobs running", "Failed runs", "### What looks wrong"} {
 		if !strings.Contains(summary, want) {
-			t.Errorf("summary.md does not say %q:\n%s", want, summary)
+			t.Errorf("the summary does not say %q:\n%s", want, summary)
 		}
 	}
 }
@@ -275,11 +244,23 @@ func TestTheBugReportCarriesWhatTheProcessSpendsItsTimeOn(t *testing.T) {
 	}
 }
 
-func TestTheBugReportKeepsAMegabyteOfLog(t *testing.T) {
-	logged(t, strings.Repeat(strings.Repeat("x", 999)+"\n", 600))
+func TestTheBugReportFitsAnIssueAndKeepsTheNewestLog(t *testing.T) {
+	var log strings.Builder
+	for i := range 2000 {
+		fmt.Fprintf(&log, "line %04d %s\n", i, strings.Repeat("x", 490))
+	}
+	logged(t, log.String())
 	h := newHarness(t)
-	if n := len(byName(bundleFrom(t, h.srv))["log.txt"]); n < 500<<10 {
-		t.Errorf("log.txt holds %d bytes of the 600 KB logged", n)
+	report, parts := reportFrom(t, h.srv)
+	if n := len(report); n > 50_000 {
+		t.Errorf("the report is %d characters, more than an issue takes beside its form", n)
+	}
+	got := byName(parts)["log.txt"]
+	if !strings.Contains(got, "line 1999 ") || strings.Contains(got, "line 0000 ") {
+		t.Errorf("the log does not keep its newest lines and leave out the oldest:\n%.200s", got)
+	}
+	if !strings.HasPrefix(got, "[older lines left out]") {
+		t.Errorf("the log does not say lines were left out:\n%.200s", got)
 	}
 }
 
@@ -327,27 +308,14 @@ func TestTheBugReportSaysWhichTargetsAnswer(t *testing.T) {
 			t.Errorf("%s answers %v (listed %v), want %v; targets %+v", target, got, ok, want, state.Targets)
 		}
 	}
-	if !strings.Contains(got["summary.md"], "off cannot be reached") {
-		t.Errorf("the summary does not name the target that does not answer:\n%s", got["summary.md"])
+	if !strings.Contains(got["summary"], "off cannot be reached") {
+		t.Errorf("the summary does not name the target that does not answer:\n%s", got["summary"])
 	}
 }
 
-func TestTheSummaryCanBeCopiedOnItsOwn(t *testing.T) {
-	h := newHarness(t)
-	var got struct {
-		Summary string `json:"summary"`
-	}
-	h.get(t, "/api/diagnostics/summary", &got)
-	if !strings.HasPrefix(got.Summary, "## ArrowLoop diagnostics") || !strings.Contains(got.Summary, "Goroutines") {
-		t.Errorf("summary = %q", got.Summary)
-	}
-}
-
-func TestTheSummaryWaitsForASignIn(t *testing.T) {
+func TestTheBugReportWaitsForASignIn(t *testing.T) {
 	n := nodeWith(t, setup{password: "correct horse battery staple"}, newHarness(t))
-	for _, path := range []string{"/api/diagnostics/summary", "/api/diagnostics"} {
-		if status, body := n.send(t, http.MethodGet, path, ""); status != http.StatusUnauthorized {
-			t.Errorf("%s without a sign-in = %d %s", path, status, body)
-		}
+	if status, body := n.send(t, http.MethodGet, "/api/diagnostics", ""); status != http.StatusUnauthorized {
+		t.Errorf("the report without a sign-in = %d %s", status, body)
 	}
 }

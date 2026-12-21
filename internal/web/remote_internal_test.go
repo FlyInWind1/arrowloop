@@ -268,7 +268,6 @@ func TestAWindowLeavesTheGroupTheSettingsFileAndTheProgramAlone(t *testing.T) {
 		"POST /api/key/backup",
 		"POST /api/remote/abc/window",
 		"GET /api/diagnostics",
-		"GET /api/diagnostics/summary",
 		"GET /api/signin/v1/accounts",
 		"PUT /api/x/../relay/config",
 	}
@@ -365,9 +364,7 @@ func TestShortTextTravelsAsItIs(t *testing.T) {
 }
 
 func TestAPageTheFortressOpenedGetsNoDiagnostics(t *testing.T) {
-	for _, p := range []string{"/api/diagnostics", "/api/diagnostics/summary"} {
-		if !closedToOpened(http.MethodGet, p) {
-			t.Errorf("GET %s is open to a page the fortress opened", p)
-		}
+	if !closedToOpened(http.MethodGet, "/api/diagnostics") {
+		t.Error("the bug report is open to a page the fortress opened")
 	}
 }

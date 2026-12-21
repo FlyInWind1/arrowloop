@@ -7,8 +7,7 @@ import { GLIMSTONE_VERSION } from '../../lib/glimstone/version'
 import { CHANGES } from '../../lib/whatsNew'
 
 const updateCheck = vi.fn()
-const diagnostics = vi.fn(() => Promise.resolve(new Blob(['PK'], { type: 'application/zip' })))
-const diagnosticsSummary = vi.fn()
+const diagnostics = vi.fn()
 const versions = vi.fn(() =>
   Promise.resolve<{
     arrowloop: string
@@ -42,7 +41,6 @@ vi.mock('../../lib/api', async (actual) => ({
     versions: () => versions(),
     updateCheck: () => updateCheck(),
     diagnostics: () => diagnostics(),
-    diagnosticsSummary: () => diagnosticsSummary(),
     settings: () => Promise.resolve({}),
     saveSettings: (s: Settings) => saveSettings(s),
     windowUpdate: () => windowUpdate(),
@@ -53,8 +51,6 @@ vi.mock('../../lib/api', async (actual) => ({
 vi.mock('../../lib/toast', () => ({
   useToast: () => (message: string, severity?: string) => pushed.push({ message, severity }),
 }))
-const downloaded = vi.fn()
-vi.mock('../../lib/download', () => ({ download: (...args: unknown[]) => downloaded(...args) }))
 
 const { InfoPage } = await import('./InfoPage')
 
@@ -68,7 +64,6 @@ beforeEach(() => {
   pushed.length = 0
   updateCheck.mockReset()
   saveSettings.mockClear()
-  downloaded.mockReset()
   localStorage.clear()
 })
 afterEach(() => {
@@ -363,42 +358,39 @@ describe('the Info tile', () => {
     expect(await screen.findByText('Updates come through the store you got the app from.')).toBeTruthy()
   })
 
-  it('hands the bug report to the browser as a zip and copies its summary with the same click', async () => {
+  it('copies the whole bug report with one click and says so', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(window, 'isSecureContext', { value: true, configurable: true })
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
-    diagnosticsSummary.mockResolvedValue({ summary: '## ArrowLoop diagnostics' })
+    diagnostics.mockResolvedValue({ report: '## ArrowLoop diagnostics\n\n<details><summary>log.txt</summary>' })
     render(<InfoPage version="v1.8.0" {...server} />)
     const report = screen.getByRole('button', { name: /Bug report/ })
-    expect(report.textContent).toContain('Download')
+    expect(report.textContent).toContain('Copy')
     await click(/Bug report/)
-    await waitFor(() => expect(downloaded).toHaveBeenCalledTimes(1))
-    expect(downloaded.mock.calls[0]?.[0]).toMatch(/^arrowloop-diagnostics-\d{4}-\d\d-\d\d\.zip$/)
-    expect(downloaded.mock.calls[0]?.[1]).toBeInstanceOf(Blob)
-    expect(writeText).toHaveBeenCalledWith('## ArrowLoop diagnostics')
-    await waitFor(() => expect(report.textContent).toContain('Summary copied'))
-    expect(screen.queryByRole('button', { name: /^Summary/ })).toBeNull()
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith('## ArrowLoop diagnostics\n\n<details><summary>log.txt</summary>'))
+    await waitFor(() => expect(report.textContent).toContain('Copied'))
     expect(pushed).toHaveLength(0)
   })
 
-  it("shows the server's refusal of the bug report once, in its own words", async () => {
-    diagnosticsSummary.mockRejectedValue(new ApiError('this interface is password protected, sign in first', 401, 'signInFirst'))
-    diagnostics.mockRejectedValueOnce(new ApiError('this interface is password protected, sign in first', 401, 'signInFirst'))
+  it("shows the server's refusal of the bug report in its own words", async () => {
+    diagnostics.mockRejectedValue(new ApiError('this interface is password protected, sign in first', 401, 'signInFirst'))
     render(<InfoPage version="v1.8.0" {...server} />)
     await click(/Bug report/)
     await waitFor(() => expect(pushed).toHaveLength(1))
     expect(pushed[0].message).toContain('sign in first')
     expect(pushed[0].severity).toBe('fail')
-    expect(downloaded).not.toHaveBeenCalled()
   })
 
-  it('still downloads the bug report when its summary cannot be had', async () => {
-    diagnosticsSummary.mockRejectedValue(new Error('summary failed'))
+  it('says so when the browser keeps the bug report off the clipboard', async () => {
+    Object.defineProperty(window, 'isSecureContext', { value: true, configurable: true })
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: vi.fn().mockRejectedValue(new Error('denied')) }, configurable: true })
+    Object.defineProperty(document, 'execCommand', { value: () => false, configurable: true })
+    diagnostics.mockResolvedValue({ report: '## ArrowLoop diagnostics' })
     render(<InfoPage version="v1.8.0" {...server} />)
     await click(/Bug report/)
-    await waitFor(() => expect(downloaded).toHaveBeenCalledTimes(1))
-    expect(screen.getByRole('button', { name: /Bug report/ }).textContent).toContain('Download')
-    expect(pushed).toHaveLength(0)
+    await waitFor(() => expect(pushed).toHaveLength(1))
+    expect(pushed[0].message).toBe('The browser did not let the report onto the clipboard. Press Bug report again.')
+    expect(screen.getByRole('button', { name: /Bug report/ }).textContent).toContain('Copy')
   })
 
   it('reaches GitHub, Discord and the manual through the system in the desktop build', async () => {

@@ -88,7 +88,6 @@ func TestTheGroupReachesNothingElse(t *testing.T) {
 		{http.MethodPost, "/api/jobs/photos/trash/left/empty", http.StatusNotFound},
 		{http.MethodPost, "/api/import", http.StatusNotFound},
 		{http.MethodGet, "/api/diagnostics", http.StatusNotFound},
-		{http.MethodGet, "/api/diagnostics/summary", http.StatusNotFound},
 		{http.MethodGet, "/api/connect", http.StatusNotFound},
 		{http.MethodPost, "/api/connect/reveal", http.StatusNotFound},
 		{http.MethodPut, "/api/relay/config", http.StatusNotFound},

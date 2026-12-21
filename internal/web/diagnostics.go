@@ -1,18 +1,14 @@
 package web
 
 import (
-	"archive/zip"
-	"bytes"
 	"context"
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/junkerderprovinz/arrowloop/internal/anomaly"
-	"github.com/junkerderprovinz/arrowloop/internal/boot"
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
 	"github.com/junkerderprovinz/arrowloop/internal/history"
 	"github.com/junkerderprovinz/arrowloop/internal/logring"
@@ -20,38 +16,17 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/scrub"
 )
 
-// diagFile is one member of the bug report: a name and the bytes behind it.
+// diagFile is one part of the bug report: a name and the bytes behind it.
 type diagFile struct {
 	Name string
 	Data []byte
 }
 
-// diagManifest is the report's cover sheet. It says above all that the file
-// is redacted, so nobody takes it for a backup of the configuration.
-type diagManifest struct {
-	Product   string         `json:"product"`
-	Version   string         `json:"version"`
-	CreatedAt string         `json:"createdAt"`
-	Redacted  bool           `json:"redacted"`
-	RemovedOn []string       `json:"removedOnPurpose"`
-	Notes     []string       `json:"notes"`
-	Files     []diagFileNote `json:"files"`
-}
-
-// diagFileNote is one line of the manifest's table of contents.
-type diagFileNote struct {
-	Name  string `json:"name"`
-	About string `json:"about"`
-}
-
-// diagAbout says in one sentence what each member holds.
+// diagAbout says in one sentence what each part holds.
 var diagAbout = map[string]string{
-	"summary.md":     "A short summary to paste into a GitHub issue, with what looks wrong.",
-	"manifest.json":  "What this file is, what was left out and what each member holds.",
 	"system.json":    "The operating system, kernel, processor, memory, container limits, network interfaces and mounts with their free space.",
 	"process.json":   "The process: uptime, CPU time, threads, open files, memory, Go runtime and GC figures, build and the names of the environment variables.",
-	"cpu.pprof":      "A CPU profile of the process, for go tool pprof.",
-	"cpu-top.txt":    "The functions the CPU profile found busiest.",
+	"cpu-top.txt":    "The functions a short CPU profile found busiest.",
 	"goroutines.txt": "Every goroutine with its stack, grouped and counted.",
 	"heap.txt":       "Where the live memory was allocated.",
 	"tools.json":     "The versions of rclone, age, ParleyPort, Yggdrasil, SQLite, Go and the installer this build carries.",
@@ -64,8 +39,20 @@ var diagAbout = map[string]string{
 	"log.txt":        "The recent log of this process, scrubbed.",
 }
 
-// diagLogCap bounds the log member at the size of the ring.
-const diagLogCap = 1 << 20
+// diagRemoved is what the report leaves out on purpose, said at its top so
+// nobody takes it for a backup of the configuration.
+var diagRemoved = []string{
+	"the pairing and fortress phrases, member keys and names",
+	"the values of environment variables, APP_KEY among them",
+	"the sign-in: password hash, two-factor secrets, passkeys, sessions and API tokens",
+	"the install's key and the password of the settings backups",
+	"the credentials of the storage targets and the parameters of connection strings",
+	"notification passwords, tokens and webhook addresses, and every address that names a person or a server of theirs",
+	"the commands of the hooks and what a failed hook printed",
+	"the names of the files behind each finding",
+	"the name of the person in a home folder, written as ~",
+	"the relay's address, the VPN logins and the wifi networks they trust",
+}
 
 // reportRuns is how far back the report reaches. A failure that matters is
 // almost always among the last runs.
@@ -98,40 +85,18 @@ type reportFinding struct {
 	Files int `json:"files,omitempty"`
 }
 
-// diagnostics hands out the bug report as a zip of its members. The file goes
-// into a public issue, so it leaves out the secrets, says only whether a
+// diagnostics answers with the bug report as one text to paste into an issue.
+// The text goes public, so it leaves out the secrets, says only whether a
 // notification address is set, and scrubs the errors and the paths.
-//
-// It is built in memory, so a failure halfway through still answers with an
-// error instead of a cut-off file.
 func (s *Server) diagnostics(w http.ResponseWriter, r *http.Request) {
-	files := s.buildDiagnostics(r.Context())
-	var buf bytes.Buffer
-	zw := zip.NewWriter(&buf)
-	for _, f := range files {
-		fw, err := zw.Create(f.Name)
-		if err == nil {
-			_, err = fw.Write(f.Data)
-		}
-		if err != nil {
-			writeError(w, http.StatusInternalServerError, fmt.Errorf("build the bug report: %w", err))
-			return
-		}
-	}
-	if err := zw.Close(); err != nil {
-		writeError(w, http.StatusInternalServerError, fmt.Errorf("build the bug report: %w", err))
-		return
-	}
-	name := "arrowloop-diagnostics-" + time.Now().UTC().Format("2006-01-02") + ".zip"
-	w.Header().Set("Content-Type", "application/zip")
-	w.Header().Set("Content-Disposition", `attachment; filename="`+name+`"`)
-	_, _ = w.Write(buf.Bytes())
+	summary, parts := s.buildDiagnostics(r.Context())
+	writeJSON(w, http.StatusOK, map[string]string{"report": reportText(summary, parts)})
 }
 
-// buildDiagnostics puts the members together. A read that fails becomes the
-// content of its member, since a report that refuses to be made over one
-// query is worthless exactly when it is needed.
-func (s *Server) buildDiagnostics(ctx context.Context) []diagFile {
+// buildDiagnostics gathers the summary and the parts. A read that fails
+// becomes the content of its part, since a report that refuses to be made
+// over one query is worthless exactly when it is needed.
+func (s *Server) buildDiagnostics(ctx context.Context) (string, []diagFile) {
 	var files []diagFile
 	add := func(name string, v any, err error) {
 		if err == nil {
@@ -153,7 +118,6 @@ func (s *Server) buildDiagnostics(ctx context.Context) []diagFile {
 	cfg, clean := facts.cfg, facts.clean
 	add("system.json", facts.system, nil)
 	add("process.json", facts.process, nil)
-	files = append(files, diagFile{Name: "cpu.pprof", Data: facts.cpu.Profile})
 	text("cpu-top.txt", cpuTopText(facts.cpu))
 	text("goroutines.txt", pprofText("goroutine"))
 	text("heap.txt", pprofText("heap"))
@@ -177,48 +141,8 @@ func (s *Server) buildDiagnostics(ctx context.Context) []diagFile {
 		lines = []history.SystemLine{}
 	}
 	add("systemlog.json", lines, err)
-
-	logText := withoutNames(clean(logring.Default.String()), s.memberNames())
-	if len(logText) > diagLogCap {
-		logText = "[older lines left out]\n" + logText[len(logText)-diagLogCap:]
-	}
-	text("log.txt", logText)
-
-	body := files
-	files = []diagFile{{Name: "summary.md", Data: []byte(facts.summaryText())}}
-	add("manifest.json", diagnosticsManifest(append([]diagFile{{Name: "summary.md"}, {Name: "manifest.json"}}, body...)), nil)
-	return append(files, body...)
-}
-
-// diagnosticsManifest is manifest.json for a report of these members.
-func diagnosticsManifest(members []diagFile) diagManifest {
-	notes := make([]diagFileNote, 0, len(members))
-	for _, f := range members {
-		notes = append(notes, diagFileNote{Name: f.Name, About: diagAbout[f.Name]})
-	}
-	return diagManifest{
-		Product:   "ArrowLoop",
-		Version:   boot.Version,
-		CreatedAt: time.Now().UTC().Format(time.RFC3339),
-		Redacted:  true,
-		RemovedOn: []string{
-			"the pairing and fortress phrases, member keys and names",
-			"the values of environment variables, APP_KEY among them",
-			"the sign-in: password hash, two-factor secrets, passkeys, sessions and API tokens",
-			"the install's key and the password of the settings backups",
-			"the credentials of the storage targets and the parameters of connection strings",
-			"notification passwords, tokens and webhook addresses, and every address that names a person or a server of theirs",
-			"the commands of the hooks and what a failed hook printed",
-			"the names of the files behind each finding",
-			"the name of the person in a home folder, written as ~",
-			"the relay's address, the VPN logins and the wifi networks they trust",
-		},
-		Notes: []string{
-			"This is a bug report, not a backup of the configuration. Do not restore from it.",
-			"log.txt holds the recent output of this process and starts empty after a restart. For a run before it, look at the container's log with docker logs.",
-		},
-		Files: notes,
-	}
+	text("log.txt", withoutNames(clean(logring.Default.String()), s.memberNames()))
+	return facts.summaryText(), files
 }
 
 func (s *Server) reportJobs(ctx context.Context) []reportJob {

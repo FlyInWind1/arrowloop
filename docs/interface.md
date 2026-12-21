@@ -759,17 +759,18 @@ release waits, its notes on GitHub.
 desktop app on Windows and Linux, its installer PommelPorter. The (i) beside a
 name says what it is, and each number opens that project's newest release.
 **Help** leads to GitHub, to the ArrowLoop Discord server and to this manual,
-and **Bug report** downloads a ZIP for a GitHub issue: the versions, the
-settings and jobs without passwords or keys, the last 100 runs, the open
-anomalies, the system log and the recent log. For a closer look it adds the
-system with the container's limits, a five-second CPU profile, the goroutines
-and the memory, the versions of rclone and SQLite, the pairing, fortress and LAN
-state and whether each target answers. Phrases, keys, member names and the
-values of environment variables stay out, and the ZIP lists what it left out in
-its own manifest. It opens with `summary.md`, a short text to paste into the
-issue, and the same click puts that text on the clipboard. Nothing is sent:
-you attach the file to an issue yourself. On the phone it copies the report
-instead. Then comes **About**.
+and **Bug report** copies a text to paste into a GitHub issue. It opens with
+a short summary of what looks wrong, and below it each part is folded away
+under its name: the versions, the settings and jobs without passwords or keys,
+the last runs, the open anomalies, the system log, the system with the
+container's limits, the functions a short CPU profile found busiest, the
+goroutines and the memory, the versions of rclone and SQLite, the pairing,
+fortress and LAN state, whether each target answers, and as much of the recent
+log as still fits. Every part has its own limit, so the whole text stays small
+enough for one issue. Phrases, keys, member names and the values of environment
+variables stay out, and the text lists what it left out. Nothing is sent: you
+paste it into an issue yourself. On the phone it copies the phone's own report.
+Then comes **About**.
 
 ## What's new
 

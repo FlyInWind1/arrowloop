@@ -5,8 +5,8 @@
  * on a detached one, and the object URL is revoked so its blob does not stay in
  * memory for the life of the page.
  */
-export function download(name: string, body: string | Blob, type = 'text/plain;charset=utf-8') {
-  const blob = typeof body === 'string' ? new Blob([body], { type }) : body
+export function download(name: string, body: string, type = 'text/plain;charset=utf-8') {
+  const blob = new Blob([body], { type })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
