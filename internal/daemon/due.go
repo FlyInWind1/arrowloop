@@ -4,6 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"time"
@@ -166,21 +169,30 @@ func (r *Runner) returned() []string {
 
 // RunDue runs the due jobs one at a time and reports what happened. It blocks,
 // because the wake-up calling it has to know when the phone may sleep again.
-func (r *Runner) RunDue(ctx context.Context) Due { return r.runDue(ctx, false) }
+func (r *Runner) RunDue(ctx context.Context) Due { return r.runDue(ctx, nil) }
 
 // RunChanged is RunDue for a phone whose media just changed. The engine was
-// not up to watch, so the jobs that watch a local folder run as well, as
+// not up to watch, so the watching jobs the change reached run as well, as
 // their watcher would have started them.
-func (r *Runner) RunChanged(ctx context.Context) Due { return r.runDue(ctx, true) }
+func (r *Runner) RunChanged(ctx context.Context, c Change) Due { return r.runDue(ctx, &c) }
 
-func (r *Runner) runDue(ctx context.Context, changed bool) Due {
+// Change is what a phone could tell of a change to its media: the files it
+// found, and whether there were some it could not place, such as a photo
+// already deleted. The zero Change tells nothing, so it reaches every watching
+// job.
+type Change struct {
+	Paths      []string
+	Unresolved bool
+}
+
+func (r *Runner) runDue(ctx context.Context, change *Change) Due {
 	// A phone's engine has no clock ticking between wake-ups, so the look at
 	// the schedules happens here.
 	r.overdue(ctx, time.Now())
 	r.backUpIfDue(time.Now())
 	due := r.Due(ctx, time.Now())
-	if changed {
-		for _, key := range r.watching() {
+	if change != nil {
+		for _, key := range r.reached(ctx, *change) {
 			if !slices.Contains(due, key) {
 				due = append(due, key)
 			}
@@ -258,22 +270,115 @@ func (r *Runner) runDue(ctx context.Context, changed bool) Due {
 	return out
 }
 
-// watching is the jobs that watch a local folder which is there.
-func (r *Runner) watching() []string {
+// reached is the watching jobs a change on the phone reached: those with a
+// local folder holding one of its paths and, when some of it could not be
+// placed, those with a folder that changed since they last succeeded.
+func (r *Runner) reached(ctx context.Context, c Change) []string {
 	cfg := r.config()
+	known := len(c.Paths) > 0 || c.Unresolved
+	paths := make([]string, len(c.Paths))
+	for i, p := range c.Paths {
+		paths[i] = foldedPath(p)
+	}
 	var keys []string
 	for _, j := range cfg.Jobs {
 		if !cfg.RunsOnItsOwn(j) || !j.Watch {
 			continue
 		}
+		var roots []string
 		for _, s := range localSides(j) {
 			if s.root != "" {
-				keys = append(keys, j.Key())
-				break
+				roots = append(roots, s.root)
 			}
+		}
+		if len(roots) == 0 {
+			continue
+		}
+		if !known || holdsAny(roots, paths) || c.Unresolved && r.changedSinceSuccess(ctx, j.Key(), roots) {
+			keys = append(keys, j.Key())
 		}
 	}
 	return keys
+}
+
+// holdsAny reports whether one of paths, each a foldedPath, is one of
+// roots or lies below it.
+func holdsAny(roots, paths []string) bool {
+	for _, root := range roots {
+		root = foldedPath(root)
+		within := strings.TrimSuffix(root, string(filepath.Separator)) + string(filepath.Separator)
+		for _, p := range paths {
+			if p == root || strings.HasPrefix(p, within) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// foldedPath is a path cleaned, with its links followed, since a job may name
+// a phone folder through /sdcard, and in lower case. The phone's shared
+// storage and its cards ignore case; on a file system that minds it, the most
+// this costs is a run too many. A file that is gone keeps its name under its
+// folder's real path.
+func foldedPath(p string) string {
+	p = filepath.Clean(p)
+	if real, err := filepath.EvalSymlinks(p); err == nil {
+		p = real
+	} else if dir, err := filepath.EvalSymlinks(filepath.Dir(p)); err == nil {
+		p = filepath.Join(dir, filepath.Base(p))
+	}
+	return strings.ToLower(p)
+}
+
+// changedSinceSuccess reports whether a folder in one of roots was written to
+// after the job's last good run began. The start rather than the end, so a
+// deletion during that run is not taken as one it saw. A job that never
+// succeeded, or whose history cannot be read, counts as changed.
+func (r *Runner) changedSinceSuccess(ctx context.Context, key string, roots []string) bool {
+	if r.hist == nil {
+		return true
+	}
+	runs, err := r.hist.Recent(ctx, key, history.ShowSucceeded, 1)
+	if err != nil || len(runs) == 0 {
+		return true
+	}
+	for _, root := range roots {
+		if folderChangedSince(root, runs[0].Started.Add(-coarseTimes)) {
+			return true
+		}
+	}
+	return false
+}
+
+// coarseTimes is how far a folder's time may lag the clock. A FAT card keeps
+// times to two seconds, rounded down.
+const coarseTimes = 2 * time.Second
+
+// folderChangedSince reports whether root or a folder below it was written to
+// after since. Adding, deleting or renaming a file touches the folder holding
+// it, so this finds a deletion without reading a file. A folder that cannot
+// be read counts as changed, which leaves the verdict to the job's run.
+func folderChangedSince(root string, since time.Time) bool {
+	changed := false
+	filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			changed = true
+			return filepath.SkipAll
+		}
+		if !d.IsDir() {
+			return nil
+		}
+		// On Windows d.Info comes from the parent's listing, which a
+		// network drive answers from a cache.
+		info, err := os.Lstat(p)
+		if err != nil || info.ModTime().After(since) {
+			changed = true
+			return filepath.SkipAll
+		}
+		return nil
+	})
+	return changed
 }
 
 // goneTooLong reports whether a job whose server is out of reach has missed

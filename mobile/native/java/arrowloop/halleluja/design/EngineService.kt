@@ -86,8 +86,12 @@ class EngineService : Service() {
             ACTION_START -> intent?.getStringExtra(EXTRA_JOB)?.let(asked::add)
         }
         val forScreens = intent?.action == ACTION_GUARD
-        val changed = intent?.action == ACTION_CHANGED
-        val wake = intent?.action == null || changed
+        val change = if (intent?.action == ACTION_CHANGED) {
+            MediaChange(intent.getStringArrayListExtra(EXTRA_PATHS).orEmpty(), intent.getBooleanExtra(EXTRA_UNRESOLVED, false))
+        } else {
+            null
+        }
+        val wake = intent?.action == null || change != null
 
         // Before any work: a foreground service that does not call
         // startForeground within a few seconds is killed.
@@ -115,7 +119,7 @@ class EngineService : Service() {
             return START_NOT_STICKY
         }
 
-        if (!begin(wake, changed)) {
+        if (!begin(wake, change)) {
             Log.i(TAG, if (wake) "woke during a run, leaving it to finish" else "asked to start a job during a run, which takes it on")
         }
 
@@ -130,9 +134,9 @@ class EngineService : Service() {
      * firing while a long run copies, and a second run would only find every
      * job claimed and stop the service under the first.
      */
-    private fun begin(wake: Boolean, changed: Boolean = false, then: () -> Unit = {}): Boolean {
+    private fun begin(wake: Boolean, change: MediaChange? = null, then: () -> Unit = {}): Boolean {
         if (!running.compareAndSet(false, true)) return false
-        go(wake, changed, then)
+        go(wake, change, then)
         tick()
         return true
     }
@@ -158,7 +162,7 @@ class EngineService : Service() {
     }
 
     /** Does the run under way on a thread of its own, starting the engine again if a stop took it. */
-    private fun go(wake: Boolean, changed: Boolean, then: () -> Unit) {
+    private fun go(wake: Boolean, change: MediaChange?, then: () -> Unit) {
         cut = false
         stopped = false
 
@@ -171,7 +175,7 @@ class EngineService : Service() {
             // open the engine belongs to the screens, and stopping it would
             // blank them.
             if (Engine.start(this)) ours = true
-            val failed = !work(wake, changed)
+            val failed = !work(wake, change)
             // On the main thread, where the starts arrive: one asked for
             // after the run last looked is either taken on there, or finds
             // no run under way and begins its own.
@@ -232,8 +236,8 @@ class EngineService : Service() {
      */
     inner class Run : Binder() {
         /** Calls done when the run is over, or at once while another is under way. */
-        fun start(changed: Boolean, done: () -> Unit) {
-            if (!begin(wake = true, changed = changed, then = done)) done()
+        fun start(change: MediaChange?, done: () -> Unit) {
+            if (!begin(wake = true, change = change, then = done)) done()
         }
 
         /** Starts a job an automation app asked for, which a run under way takes on. */
@@ -255,7 +259,7 @@ class EngineService : Service() {
      * wake-up, then starts what automation apps asked for. Both block until the
      * copying is done, hence the thread. Reports whether the run got through.
      */
-    private fun work(wake: Boolean, changed: Boolean): Boolean {
+    private fun work(wake: Boolean, change: MediaChange?): Boolean {
         try {
             waitForEngine()
             Device.awaitUnblocked(this)
@@ -266,7 +270,7 @@ class EngineService : Service() {
                 throw Silent(R.string.notify_failed_conditions, "the engine did not take the run conditions")
             }
             if (wake) {
-                val due = runDueNow(changed)
+                val due = runDueNow(change)
                 Log.i(TAG, "woke, ran ${due.ran} job(s), ${due.failed} failed")
                 report(due)
             }
@@ -287,7 +291,7 @@ class EngineService : Service() {
     /** Ends the run and calls then, unless starts were asked for meanwhile, which the run goes on with. */
     private fun wrapUp(then: () -> Unit, failed: Boolean) {
         if (carriesOn(asked.isNotEmpty(), failed, stopped)) {
-            go(wake = false, changed = false, then)
+            go(wake = false, change = null, then)
             return
         }
         asked.clear()
@@ -400,7 +404,7 @@ class EngineService : Service() {
      */
     private class Silent(val said: Int, log: String, vararg val args: Any) : IllegalStateException(log)
 
-    private fun runDueNow(changed: Boolean): Due {
+    private fun runDueNow(change: MediaChange?): Due {
         val call = Engine.connect(this, "/api/run-due")
         call.requestMethod = "POST"
         call.setRequestProperty("Content-Type", "application/json")
@@ -408,7 +412,7 @@ class EngineService : Service() {
         call.connectTimeout = 5000
         // No read timeout: the answer arrives when the copying has finished.
         call.readTimeout = 0
-        OutputStreamWriter(call.outputStream).use { it.write(dueRequest(changed)) }
+        OutputStreamWriter(call.outputStream).use { it.write(dueRequest(change)) }
         val body = call.inputStream.bufferedReader().readText()
         call.disconnect()
 
@@ -743,6 +747,8 @@ class EngineService : Service() {
         private const val ACTION_START = "arrowloop.halleluja.design.START"
         private const val ACTION_CHANGED = "arrowloop.halleluja.design.CHANGED"
         private const val EXTRA_JOB = "arrowloop.halleluja.design.JOB"
+        private const val EXTRA_PATHS = "arrowloop.halleluja.design.PATHS"
+        private const val EXTRA_UNRESOLVED = "arrowloop.halleluja.design.UNRESOLVED"
         private const val ACTION_GUARD = "arrowloop.halleluja.design.GUARD"
         private const val ACTION_RELEASE = "arrowloop.halleluja.design.RELEASE"
 
@@ -764,12 +770,16 @@ class EngineService : Service() {
         private var guarded = false
 
         /**
-         * Starts the service to run whatever is due, and the jobs watching a
-         * folder when the wake-up is for a change. Only a wake-up calls this.
+         * Starts the service to run whatever is due, and the watching jobs a
+         * change reached when the wake-up is for one. Only a wake-up calls this.
          */
-        fun runDue(context: Context, changed: Boolean) {
+        fun runDue(context: Context, change: MediaChange?) {
             val intent = Intent(context, EngineService::class.java)
-            if (changed) intent.action = ACTION_CHANGED
+            if (change != null) {
+                intent.action = ACTION_CHANGED
+                intent.putStringArrayListExtra(EXTRA_PATHS, ArrayList(change.paths))
+                intent.putExtra(EXTRA_UNRESOLVED, change.unresolved)
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(intent)
             } else {
@@ -949,13 +959,6 @@ internal fun failedNote(cut: Boolean, stopped: Boolean): FailedNote = when {
     cut -> FailedNote.CUT
     else -> FailedNote.REASON
 }
-
-/**
- * The body of a wake-up's call to /api/run-due. The engine was not up to watch
- * while the app was closed, so a wake-up for a change asks it to run the jobs
- * that watch a folder as well as the due ones.
- */
-internal fun dueRequest(changed: Boolean): String = if (changed) """{"changed":true}""" else "{}"
 
 /**
  * What the engine found, as the notification says it, by the finding's kind.

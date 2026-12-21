@@ -4,7 +4,10 @@ import android.app.job.JobInfo
 import android.app.job.JobScheduler
 import android.content.ComponentName
 import android.content.Context
+import android.database.Cursor
+import android.net.Uri
 import android.os.Build
+import android.os.Environment
 import android.os.PersistableBundle
 import android.provider.MediaStore
 import android.util.Log
@@ -16,7 +19,8 @@ import java.io.IOException
  * no permanent notification are needed. The timer fires every fifteen
  * minutes and the engine decides from its own cron expressions which jobs are
  * due. The content trigger fires when the media store changes, such as when
- * the camera takes a photo, and runs the jobs that watch a folder as well.
+ * the camera takes a photo, and runs the watching jobs whose folder holds
+ * what changed as well.
  */
 object Waker {
 
@@ -90,6 +94,52 @@ object Waker {
                 .build(),
         )
     }
+
+    /**
+     * What a content trigger's wake-up knows of the change: where each row
+     * Android listed lies. Without a list, which Android leaves out when there
+     * were too many changes, every watching job runs. A deleted row is gone
+     * from the store before it can be asked, so the engine looks for such a
+     * change in the folders themselves.
+     */
+    fun change(context: Context, uris: Array<Uri>?): MediaChange {
+        if (uris.isNullOrEmpty()) return MediaChange()
+        val primary = Environment.getExternalStorageDirectory().absolutePath
+        val columns = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            arrayOf(DATA, MediaStore.MediaColumns.VOLUME_NAME, MediaStore.MediaColumns.RELATIVE_PATH, DISPLAY_NAME)
+        } else {
+            arrayOf(DATA, DISPLAY_NAME)
+        }
+        val paths = mutableListOf<String>()
+        var unresolved = false
+        for (uri in uris) {
+            // A change to a whole collection names no row.
+            val path = if (uri.lastPathSegment?.toLongOrNull() == null) null else try {
+                context.contentResolver.query(uri, columns, null, null, null)?.use { row ->
+                    if (!row.moveToFirst()) null
+                    else mediaPath(
+                        row.text(DATA),
+                        row.text(MediaStore.MediaColumns.VOLUME_NAME),
+                        row.text(MediaStore.MediaColumns.RELATIVE_PATH),
+                        row.text(DISPLAY_NAME),
+                        primary,
+                    )
+                }
+            } catch (e: RuntimeException) {
+                Log.w(TAG, "could not look up $uri: ${e.message}")
+                null
+            }
+            if (path == null) unresolved = true else paths += path
+        }
+        return MediaChange(paths, unresolved)
+    }
+
+    @Suppress("DEPRECATION")
+    private const val DATA = MediaStore.MediaColumns.DATA
+    private const val DISPLAY_NAME = MediaStore.MediaColumns.DISPLAY_NAME
+
+    private fun Cursor.text(column: String): String? =
+        getColumnIndex(column).takeIf { it >= 0 }?.let { if (isNull(it)) null else getString(it) }
 
     /**
      * Schedules a start an automation app asked for when Android refused the

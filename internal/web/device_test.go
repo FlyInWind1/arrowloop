@@ -139,3 +139,26 @@ func TestAWakeUpForAChangeRunsTheWatchingJobs(t *testing.T) {
 		t.Errorf("a wake-up for a change ran %d jobs, want the watching one", got)
 	}
 }
+
+func TestAWakeUpForAChangeRunsOnlyTheJobThatHoldsTheFile(t *testing.T) {
+	h := engineFor(t, `{"jobs":[{"name":"camera","left":"%[1]s/left","right":"%[1]s/right","state":"%[1]s/camera.db","direction":"leftToRight","schedule":"0 * * * *","watch":true,"quietPeriod":"0s"}]}`)
+	ran := func(paths ...string) int {
+		t.Helper()
+		body, _ := json.Marshal(map[string]any{"changed": true, "paths": paths})
+		resp := h.post(t, "/api/run-due", string(body))
+		defer resp.Body.Close()
+		var due struct{ Ran int }
+		if err := json.NewDecoder(resp.Body).Decode(&due); err != nil {
+			t.Fatalf("decode: %v", err)
+		}
+		return due.Ran
+	}
+	h.post(t, "/api/run-due", `{}`).Body.Close()
+
+	if got := ran(h.dir + "/elsewhere/IMG_1.jpg"); got != 0 {
+		t.Fatalf("a change outside the job's folder ran %d jobs, want none", got)
+	}
+	if got := ran(h.left + "/IMG_1.jpg"); got != 1 {
+		t.Errorf("a change inside the job's folder ran %d jobs, want the job", got)
+	}
+}
