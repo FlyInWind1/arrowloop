@@ -9,6 +9,7 @@ import (
 	"encoding/hex"
 	"flag"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"os"
@@ -38,6 +39,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/flatpak"
 	"github.com/junkerderprovinz/arrowloop/internal/history"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
+	"github.com/junkerderprovinz/arrowloop/internal/logring"
 	"github.com/junkerderprovinz/arrowloop/internal/pairing"
 	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
 	"github.com/junkerderprovinz/arrowloop/internal/security"
@@ -92,6 +94,9 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	// The bug report carries the recent log, which the app shows nowhere
+	// else.
+	log.SetOutput(io.MultiWriter(log.Writer(), logring.Default))
 
 	// Wails turns WebKit's DMA-BUF renderer off on NVIDIA itself, but cannot
 	// see the driver from inside a Flatpak.

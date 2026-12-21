@@ -5,6 +5,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"os/signal"
 	"path/filepath"
@@ -17,6 +18,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/engine"
 	"github.com/junkerderprovinz/arrowloop/internal/history"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
+	"github.com/junkerderprovinz/arrowloop/internal/logring"
 	"github.com/junkerderprovinz/arrowloop/internal/service"
 )
 
@@ -67,8 +69,12 @@ func openHistory(ctx context.Context, cfg *job.Config, log func(format string, a
 	return cfg, hist, nil
 }
 
+// logOut is where the log goes: stdout, which a container's owner reads with
+// docker logs, and the ring the bug report reads.
+var logOut io.Writer = io.MultiWriter(os.Stdout, logring.Default)
+
 func logf(format string, args ...any) {
-	fmt.Printf("%s  %s\n", time.Now().Format("15:04:05"), fmt.Sprintf(format, args...))
+	fmt.Fprintf(logOut, "%s  %s\n", time.Now().Format("15:04:05"), fmt.Sprintf(format, args...))
 }
 
 // progress is logf for a command whose standard output is its result, so a
