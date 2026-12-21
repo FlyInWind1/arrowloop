@@ -70,9 +70,10 @@ SOMETIMES = {
     # skip nothing.
     "Entry": {"Code", "Vars"},
     # Only an own relay with a daily limit reports what it carried, only a
-    # member on the relay another instance serves names that instance, and the
-    # check's engine has no relay.
-    "RelayConfig": {"usage", "follows"},
+    # member on the relay another instance serves names that instance, only a
+    # relay another member passed on names where it came from, and the check's
+    # engine has no relay.
+    "RelayConfig": {"usage", "follows", "from"},
     # Only a move names the side it renames on, only a conflict in a job that
     # lets the newer version win carries its answer, and the check's plan
     # moves nothing and has no conflict.
