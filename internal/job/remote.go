@@ -303,3 +303,18 @@ func atShareList(side string) bool {
 	p, err := locate(side)
 	return err == nil && strings.HasPrefix(p.target, "smb ") && p.path == ""
 }
+
+// Server names the server a side lies on: a target's backend and the settings
+// that pick out the server, without the account and the path, or the target's
+// name where its settings do not tell its server. A side on this machine has
+// none.
+func Server(side string) string {
+	if p, err := locate(side); err == nil {
+		return p.target
+	}
+	parsed, err := fspath.Parse(strings.TrimSpace(side))
+	if err != nil {
+		return ""
+	}
+	return parsed.ConfigString
+}

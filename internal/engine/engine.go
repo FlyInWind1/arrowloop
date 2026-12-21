@@ -391,7 +391,7 @@ func answers(ctx context.Context, f fs.Fs) error {
 	if _, local := apply.LocalPath(f, ""); local {
 		return nil
 	}
-	wait := time.Duration(fs.GetConfig(ctx).ConnectTimeout) * 5 / 4
+	wait := answerWait(ctx)
 	probe, cancel := context.WithTimeout(ctx, wait)
 	defer cancel()
 	done := make(chan error, 1)
@@ -416,6 +416,50 @@ func answers(ctx context.Context, f fs.Fs) error {
 		}
 		return fmt.Errorf("no answer within %s", wait)
 	}
+}
+
+func answerWait(ctx context.Context) time.Duration {
+	return time.Duration(fs.GetConfig(ctx).ConnectTimeout) * 5 / 4
+}
+
+// Open opens one side of a job and has a server answer one lookup, all within
+// the time answers gives it, since most backends make their first connection
+// while opening and rclone tries a silent server ten times over. It also gives
+// up once ctx is done. A side that opens after it gave up is closed again.
+func Open(ctx context.Context, path string) (fs.Fs, error) {
+	type opened struct {
+		f   fs.Fs
+		err error
+	}
+	done := make(chan opened, 1)
+	go func() {
+		f, err := fs.NewFs(ctx, path)
+		if err == nil {
+			if err = answers(ctx, f); err != nil {
+				apply.Ends{Left: f}.Close(context.WithoutCancel(ctx))
+				f = nil
+			}
+		}
+		done <- opened{f, err}
+	}()
+	wait := answerWait(ctx)
+	timer := time.NewTimer(wait)
+	defer timer.Stop()
+	var err error
+	select {
+	case o := <-done:
+		return o.f, o.err
+	case <-timer.C:
+		err = fmt.Errorf("no answer within %s", wait)
+	case <-ctx.Done():
+		err = ctx.Err()
+	}
+	go func() {
+		if o := <-done; o.f != nil {
+			apply.Ends{Left: o.f}.Close(context.WithoutCancel(ctx))
+		}
+	}()
+	return nil, err
 }
 
 // away refuses a side on this machine whose folder is not there while the
