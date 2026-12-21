@@ -2798,6 +2798,8 @@ const et: Translations = {
   'relay.moreFollowed': 'Kõik {name} releest',
   'relay.setupFollowed': 'Midagi pole vaja seadistada. Sinu instants {name} on grupi relee ja see siin lülitub sellele ise.',
   'relay.checkFollowedFilter': 'Kas tulemüür või DNS-filter blokeerib {name} aadressi?',
+  'relay.okTaken': 'Sinu eksemplarid jõuavad üksteiseni sinu ParleyPorti kaudu aadressil {host}, mille {name} grupile sisestas.',
+  'relay.takenSentence': '{name} sisestas selle ParleyPorti kogu grupile ja iga eksemplar järgib seda.',
   'instances.title': 'Teised eksemplarid',
   'instances.hint': 'Iga sellega seotud eksemplar koos oma töödega. Ava see ja näed kogu selle liidest siinsamas, nagu istuksid selle ees.',
   'instances.hintOpen': 'Iga sellega seotud eksemplar koos oma töödega. Ava see ja näed kogu selle liidest siinsamas, nagu istuksid selle ees.',

@@ -2798,6 +2798,8 @@ const sl: Translations = {
   'relay.moreFollowed': 'Vse o releju primerka {name}',
   'relay.setupFollowed': 'Ničesar ni treba nastaviti. Tvoj primerek {name} je rele skupine, ta pa sam preklopi nanj.',
   'relay.checkFollowedFilter': 'Ali požarni zid ali filter DNS blokira naslov primerka {name}?',
+  'relay.okTaken': 'Tvoje instance se dosežejo prek tvojega ParleyPorta na {host}, ki ga je za skupino vnesla instanca {name}.',
+  'relay.takenSentence': 'Instanca {name} je ta ParleyPort vnesla za celo skupino in vsaka instanca mu sledi.',
   'instances.title': 'Druge instance',
   'instances.hint': 'Vsaka instanca, ki je seznanjena s to, skupaj s svojimi opravili. Odpri jo in ves njen vmesnik boš videl kar tukaj, kot bi sedel pred njo.',
   'instances.hintOpen': 'Vsaka instanca, ki je seznanjena s to, skupaj s svojimi opravili. Odpri jo in ves njen vmesnik boš videl kar tukaj, kot bi sedel pred njo.',

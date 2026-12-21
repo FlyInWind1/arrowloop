@@ -2798,6 +2798,8 @@ const sv: Translations = {
   'relay.moreFollowed': 'Allt om reläet på {name}',
   'relay.setupFollowed': 'Det finns inget att ställa in. Din instans {name} är gruppens relä, och den här byter till det av sig själv.',
   'relay.checkFollowedFilter': 'Blockerar en brandvägg eller ett DNS-filter adressen till {name}?',
+  'relay.okTaken': 'Dina instanser når varandra via din ParleyPort på {host}, som {name} har angett för gruppen.',
+  'relay.takenSentence': '{name} har angett denna ParleyPort för hela gruppen, och varje instans följer den.',
   'instances.title': 'Andra instanser',
   'instances.hint': 'Varje instans som är parkopplad med den här, med sina jobb. Öppna den så ser du hela dess gränssnitt direkt här, som om du satt framför den.',
   'instances.hintOpen': 'Varje instans som är parkopplad med den här, med sina jobb. Öppna den så ser du hela dess gränssnitt direkt här, som om du satt framför den.',

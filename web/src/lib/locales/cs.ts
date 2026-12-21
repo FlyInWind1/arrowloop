@@ -2798,6 +2798,8 @@ const cs: Translations = {
   'relay.moreFollowed': 'Vše o relé instance {name}',
   'relay.setupFollowed': 'Není co nastavovat. Tvoje instance {name} slouží skupině jako relé a tahle na něj přejde sama.',
   'relay.checkFollowedFilter': 'Blokuje firewall nebo DNS filtr adresu {name}?',
+  'relay.okTaken': 'Tvoje instance se k sobě dostanou přes tvůj ParleyPort na {host}, který pro skupinu zadala instance {name}.',
+  'relay.takenSentence': 'Instance {name} zadala tento ParleyPort pro celou skupinu a každá instance ho následuje.',
   'instances.title': 'Další instance',
   'instances.hint': 'Každá instance spárovaná s touto i s jejími úlohami. Když ji otevřeš, uvidíš celé její rozhraní přímo tady, jako bys seděl u ní.',
   'instances.hintOpen': 'Každá instance spárovaná s touto i s jejími úlohami. Když ji otevřeš, uvidíš celé její rozhraní přímo tady, jako bys seděl u ní.',

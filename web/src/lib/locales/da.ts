@@ -2798,6 +2798,8 @@ const da: Translations = {
   'relay.moreFollowed': 'Alt om relæet på {name}',
   'relay.setupFollowed': 'Der er intet at sætte op. Din instans {name} er gruppens relæ, og denne skifter selv over til det.',
   'relay.checkFollowedFilter': 'Blokerer en firewall eller et DNS-filter adressen på {name}?',
+  'relay.okTaken': 'Dine instanser når hinanden gennem din ParleyPort på {host}, som {name} har angivet for gruppen.',
+  'relay.takenSentence': '{name} har angivet denne ParleyPort for hele gruppen, og alle instanser følger den.',
   'instances.title': 'Andre instanser',
   'instances.hint': 'Hver instans, der er parret med denne, med sine job. Åbn den, så ser du hele dens brugerflade lige her, som om du sad foran den.',
   'instances.hintOpen': 'Hver instans, der er parret med denne, med sine job. Åbn den, så ser du hele dens brugerflade lige her, som om du sad foran den.',

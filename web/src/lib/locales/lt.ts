@@ -2798,6 +2798,8 @@ const lt: Translations = {
   'relay.moreFollowed': 'Viskas apie {name} retransliatorių',
   'relay.setupFollowed': 'Nieko nereikia nustatyti. Tavo egzempliorius {name} yra grupės retransliatorius, o šis pats persijungia į jį.',
   'relay.checkFollowedFilter': 'Ar užkarda ar DNS filtras blokuoja {name} adresą?',
+  'relay.okTaken': 'Tavo egzemplioriai pasiekia vienas kitą per tavo ParleyPort adresu {host}, kurį grupei įvedė {name}.',
+  'relay.takenSentence': '{name} įvedė šį ParleyPort visai grupei, ir kiekvienas egzempliorius jį naudoja.',
   'instances.title': 'Kiti egzemplioriai',
   'instances.hint': 'Kiekvienas su šiuo susietas egzempliorius su savo užduotimis. Atidaryk jį ir visą jo sąsają matysi čia pat, lyg sėdėtum prie jo.',
   'instances.hintOpen': 'Kiekvienas su šiuo susietas egzempliorius su savo užduotimis. Atidaryk jį ir visą jo sąsają matysi čia pat, lyg sėdėtum prie jo.',

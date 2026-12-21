@@ -2798,6 +2798,8 @@ const ca: Translations = {
   'relay.moreFollowed': 'Tot sobre el relé de {name}',
   'relay.setupFollowed': 'No cal configurar res. La teva instància {name} fa de relé del grup, i aquesta hi passa tota sola.',
   'relay.checkFollowedFilter': 'Un tallafoc o un filtre DNS bloqueja l\'adreça de {name}?',
+  'relay.okTaken': 'Les teves instàncies es connecten entre elles a través del teu ParleyPort a {host}, que {name} ha introduït per al grup.',
+  'relay.takenSentence': '{name} ha introduït aquest ParleyPort per a tot el grup, i totes les instàncies el segueixen.',
   'instances.title': 'Altres instàncies',
   'instances.hint': 'Cada instància aparellada amb aquesta, amb les seves tasques. Obre-la i en veuràs tota la interfície aquí mateix, com si hi fossis al davant.',
   'instances.hintOpen': 'Cada instància aparellada amb aquesta, amb les seves tasques. Obre-la i en veuràs tota la interfície aquí mateix, com si hi fossis al davant.',

@@ -2798,6 +2798,8 @@ const zh: Translations = {
   'relay.moreFollowed': '关于 {name} 中继的一切',
   'relay.setupFollowed': '无需设置。你的实例 {name} 充当组的中继，这个实例会自动切换过去。',
   'relay.checkFollowedFilter': '防火墙或 DNS 过滤器是否拦截了 {name} 的地址？',
+  'relay.okTaken': '你的实例通过你在 {host} 的 ParleyPort 互相连接，这是 {name} 为群组填写的。',
+  'relay.takenSentence': '{name} 为整个群组填写了这个 ParleyPort，每个实例都会跟随它。',
   'instances.title': '其他实例',
   'instances.hint': '与此实例配对的每个实例及其任务。打开后，它的完整界面就显示在这里，就像你坐在它面前一样。',
   'instances.hintOpen': '与此实例配对的每个实例及其任务。打开后，它的完整界面就显示在这里，就像你坐在它面前一样。',

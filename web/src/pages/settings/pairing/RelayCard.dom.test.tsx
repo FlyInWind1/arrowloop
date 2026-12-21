@@ -148,6 +148,12 @@ describe('the relay card', () => {
     expect(text()).not.toContain(en['relay.checkProjectFilter'])
   })
 
+  it('names the instance a self-hosted relay was taken over from', () => {
+    card({ mode: 'own', relayUrl: 'wss://relay.example.org/relay/connect', connected: true, from: 'Cellar' })
+    expect(said()).toBe('Your instances reach each other through your ParleyPort at relay.example.org, which Cellar entered for the group.')
+    expect(text()).toContain('Cellar entered this ParleyPort for the whole group, and every instance follows it.')
+  })
+
   it('says a self-hosted relay has no data limit, whatever it carried today', () => {
     card({ mode: 'own', relayUrl: 'wss://relay.example.org', usage: { used: 1_200_000_000, daily: 0 } })
     const count = document.querySelector('[data-relay="count"]')!

@@ -2798,6 +2798,8 @@ const pt: Translations = {
   'relay.moreFollowed': 'Tudo sobre o relay de {name}',
   'relay.setupFollowed': 'Não há nada para configurar. A tua instância {name} serve de relay ao grupo, e esta passa para ele sozinha.',
   'relay.checkFollowedFilter': 'Uma firewall ou um filtro DNS bloqueia o endereço de {name}?',
+  'relay.okTaken': 'As tuas instâncias chegam umas às outras através do teu ParleyPort em {host}, que {name} introduziu para o grupo.',
+  'relay.takenSentence': '{name} introduziu este ParleyPort para todo o grupo, e todas as instâncias o seguem.',
   'instances.title': 'Outras instâncias',
   'instances.hint': 'Cada instância emparelhada com esta, com as suas tarefas. Abre-a e vês toda a sua interface mesmo aqui, como se estivesses à frente dela.',
   'instances.hintOpen': 'Cada instância emparelhada com esta, com as suas tarefas. Abre-a e vês toda a sua interface mesmo aqui, como se estivesses à frente dela.',

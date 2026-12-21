@@ -688,7 +688,11 @@ sit behind a router that lets nothing in does the relay carry the files too.
 **ParleyPort** is
 the relay the project runs at `parleyport.halleluja.design`, free of charge.
 **Self-hosted** takes the address of a ParleyPort you run yourself, from your
-server's app store or with Docker. **This instance** makes this instance the
+server's app store or with Docker. Entered on one instance, it goes to every
+instance of the group, which names the instance it came from, and the relay
+chosen last wins. When that instance goes back to ParleyPort, so do the others.
+The phone shows the relay the instances chose and only keeps its own proxy.
+**This instance** makes this instance the
 relay of your group. Pick it on the instance that is reachable from outside,
 opened at the address the others reach it at. It answers them at
 `/relay/connect` there, behind the same reverse proxy and certificate. The

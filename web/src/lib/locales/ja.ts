@@ -2798,6 +2798,8 @@ const ja: Translations = {
   'relay.moreFollowed': '{name} のリレーについて',
   'relay.setupFollowed': '設定は不要です。インスタンス {name} がグループのリレーになり、このインスタンスは自動でそちらに切り替わります。',
   'relay.checkFollowedFilter': 'ファイアウォールや DNS フィルターが {name} のアドレスをブロックしていませんか？',
+  'relay.okTaken': 'インスタンス同士は、{name} がグループ用に入力した {host} の ParleyPort を通じてつながっています。',
+  'relay.takenSentence': '{name} がこの ParleyPort をグループ全体に入力しました。すべてのインスタンスがこれに従います。',
   'instances.title': 'ほかのインスタンス',
   'instances.hint': 'このインスタンスとペアリングされた各インスタンスとそのジョブです。開くと、その前に座っているかのように、画面全体をここで操作できます。',
   'instances.hintOpen': 'このインスタンスとペアリングされた各インスタンスとそのジョブです。開くと、その前に座っているかのように、画面全体をここで操作できます。',

@@ -2798,6 +2798,8 @@ const pl: Translations = {
   'relay.moreFollowed': 'Wszystko o przekaźniku {name}',
   'relay.setupFollowed': 'Nie trzeba nic ustawiać. Twoja instancja {name} jest przekaźnikiem grupy, a ta przełącza się na niego sama.',
   'relay.checkFollowedFilter': 'Czy zapora lub filtr DNS blokuje adres {name}?',
+  'relay.okTaken': 'Twoje instancje łączą się ze sobą przez twój ParleyPort pod adresem {host}, który {name} wpisała dla grupy.',
+  'relay.takenSentence': '{name} wpisała ten ParleyPort dla całej grupy i każda instancja z niego korzysta.',
   'instances.title': 'Inne instancje',
   'instances.hint': 'Każda instancja sparowana z tą, razem ze swoimi zadaniami. Otwórz ją, a cały jej interfejs zobaczysz od razu tutaj, jakbyś przed nią siedział.',
   'instances.hintOpen': 'Każda instancja sparowana z tą, razem ze swoimi zadaniami. Otwórz ją, a cały jej interfejs zobaczysz od razu tutaj, jakbyś przed nią siedział.',

@@ -2798,6 +2798,8 @@ const vi: Translations = {
   'relay.moreFollowed': 'Mọi điều về relay của {name}',
   'relay.setupFollowed': 'Không cần thiết lập gì. Phiên bản {name} của bạn làm relay cho nhóm, và phiên bản này tự chuyển sang đó.',
   'relay.checkFollowedFilter': 'Tường lửa hoặc bộ lọc DNS có chặn địa chỉ của {name} không?',
+  'relay.okTaken': 'Các phiên bản của bạn kết nối với nhau qua ParleyPort của bạn tại {host}, do {name} nhập cho nhóm.',
+  'relay.takenSentence': '{name} đã nhập ParleyPort này cho cả nhóm, và mọi phiên bản đều theo nó.',
   'instances.title': 'Các phiên bản khác',
   'instances.hint': 'Mọi phiên bản đã ghép nối với phiên bản này, cùng các công việc của nó. Mở ra để thấy toàn bộ giao diện của nó ngay tại đây, như thể bạn đang ngồi trước nó.',
   'instances.hintOpen': 'Mọi phiên bản đã ghép nối với phiên bản này, cùng các công việc của nó. Mở ra để thấy toàn bộ giao diện của nó ngay tại đây, như thể bạn đang ngồi trước nó.',

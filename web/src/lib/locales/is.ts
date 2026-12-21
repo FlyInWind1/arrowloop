@@ -2798,6 +2798,8 @@ const is: Translations = {
   'relay.moreFollowed': 'Allt um endurvarpa {name}',
   'relay.setupFollowed': 'Það þarf ekkert að setja upp. Tilvikið þitt {name} er endurvarpi hópsins og þetta skiptir sjálft yfir á hann.',
   'relay.checkFollowedFilter': 'Lokar eldveggur eða DNS-sía á vistfang {name}?',
+  'relay.okTaken': 'Tilvikin þín ná hvert til annars í gegnum ParleyPort hjá þér á {host}, sem {name} skráði fyrir hópinn.',
+  'relay.takenSentence': '{name} skráði þetta ParleyPort fyrir allan hópinn og hvert tilvik fylgir því.',
   'instances.title': 'Önnur tilvik',
   'instances.hint': 'Hvert tilvik sem er parað við þetta, með verkum sínum. Opnaðu það og þú sérð allt viðmót þess hér, eins og þú sætir fyrir framan það.',
   'instances.hintOpen': 'Hvert tilvik sem er parað við þetta, með verkum sínum. Opnaðu það og þú sérð allt viðmót þess hér, eins og þú sætir fyrir framan það.',

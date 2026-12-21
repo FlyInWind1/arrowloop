@@ -58,6 +58,18 @@ test("an instance that follows the relay another one serves names it, without Pa
   assert.equal(relayRoutes("own", words)[1], en["relay.routeYggdrasilInstance"]);
 });
 
+test("a self-hosted ParleyPort taken over from another instance names the instance it came from", () => {
+  const words = relayText(translator(en), "", "Cellar");
+  assert.equal(
+    relaySaid("own", "ok", "wss://relay.example.org/relay/connect", words),
+    "Your instances reach each other through your ParleyPort at relay.example.org, which Cellar entered for the group.",
+  );
+  assert.deepEqual(relayWayLines("own", words), [
+    "Cellar entered this ParleyPort for the whole group, and every instance follows it.",
+  ]);
+  assert.equal(relayText(translator(en)).ownSentence, en["relay.ownSentence"]);
+});
+
 test("the Yggdrasil step names the relay's limit on ParleyPort alone", () => {
   const words = relayText(translator(de));
   assert.equal(relayRoutes("project", words)[1], de["relay.routeYggdrasil"]);

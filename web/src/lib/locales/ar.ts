@@ -2798,6 +2798,8 @@ const ar: Translations = {
   'relay.moreFollowed': 'كل شيء عن مرحّل {name}',
   'relay.setupFollowed': 'لا يوجد ما تعدّه. تعمل نسختك {name} كمرحّل للمجموعة، وتنتقل هذه النسخة إليه تلقائيًا.',
   'relay.checkFollowedFilter': 'هل يحظر جدار حماية أو مرشّح DNS عنوان {name}؟',
+  'relay.okTaken': 'تصل مثيلاتك إلى بعضها عبر ParleyPort الخاص بك على {host}، الذي أدخله {name} للمجموعة.',
+  'relay.takenSentence': 'أدخل {name} خادم ParleyPort هذا للمجموعة كلها، وكل مثيل يتبعه.',
   'instances.title': 'النسخ الأخرى',
   'instances.hint': 'كل نسخة مقترنة بهذه النسخة مع مهامها. افتحها لترى واجهتها كاملة هنا مباشرة، كأنك تجلس أمامها.',
   'instances.hintOpen': 'كل نسخة مقترنة بهذه النسخة مع مهامها. افتحها لترى واجهتها كاملة هنا مباشرة، كأنك تجلس أمامها.',

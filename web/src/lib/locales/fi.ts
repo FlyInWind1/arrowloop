@@ -2798,6 +2798,8 @@ const fi: Translations = {
   'relay.moreFollowed': 'Kaikki instanssin {name} välittimestä',
   'relay.setupFollowed': 'Mitään ei tarvitse asettaa. Instanssisi {name} toimii ryhmän välittimenä, ja tämä siirtyy siihen itsestään.',
   'relay.checkFollowedFilter': 'Estääkö palomuuri tai DNS-suodatin instanssin {name} osoitteen?',
+  'relay.okTaken': 'Instanssisi tavoittavat toisensa ParleyPortisi kautta osoitteessa {host}, jonka {name} syötti ryhmälle.',
+  'relay.takenSentence': '{name} syötti tämän ParleyPortin koko ryhmälle, ja jokainen instanssi seuraa sitä.',
   'instances.title': 'Muut instanssit',
   'instances.hint': 'Jokainen tähän pariutettu instanssi töineen. Avaa se, niin näet sen koko käyttöliittymän suoraan täällä, kuin istuisit sen ääressä.',
   'instances.hintOpen': 'Jokainen tähän pariutettu instanssi töineen. Avaa se, niin näet sen koko käyttöliittymän suoraan täällä, kuin istuisit sen ääressä.',

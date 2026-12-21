@@ -2798,6 +2798,8 @@ const ms: Translations = {
   'relay.moreFollowed': 'Semua tentang geganti {name}',
   'relay.setupFollowed': 'Tiada apa yang perlu disediakan. Instans anda {name} menjadi geganti kumpulan, dan instans ini beralih kepadanya dengan sendiri.',
   'relay.checkFollowedFilter': 'Adakah tembok api atau penapis DNS menyekat alamat {name}?',
+  'relay.okTaken': 'Instans anda saling berhubung melalui ParleyPort anda di {host}, yang dimasukkan oleh {name} untuk kumpulan.',
+  'relay.takenSentence': '{name} memasukkan ParleyPort ini untuk seluruh kumpulan, dan setiap instans mengikutinya.',
   'instances.title': 'Instans lain',
   'instances.hint': 'Setiap instans yang digandingkan dengan instans ini, bersama tugasnya. Bukanya untuk melihat seluruh antara mukanya terus di sini, seolah-olah kamu duduk di hadapannya.',
   'instances.hintOpen': 'Setiap instans yang digandingkan dengan instans ini, bersama tugasnya. Bukanya untuk melihat seluruh antara mukanya terus di sini, seolah-olah kamu duduk di hadapannya.',

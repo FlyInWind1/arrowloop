@@ -2798,6 +2798,8 @@ const id: Translations = {
   'relay.moreFollowed': 'Semua tentang relay {name}',
   'relay.setupFollowed': 'Tidak ada yang perlu diatur. Instansmu {name} menjadi relay grup, dan instans ini beralih ke sana dengan sendirinya.',
   'relay.checkFollowedFilter': 'Apakah firewall atau filter DNS memblokir alamat {name}?',
+  'relay.okTaken': 'Instance Anda saling terhubung lewat ParleyPort Anda di {host}, yang dimasukkan {name} untuk grup.',
+  'relay.takenSentence': '{name} memasukkan ParleyPort ini untuk seluruh grup, dan setiap instance mengikutinya.',
   'instances.title': 'Instance lain',
   'instances.hint': 'Setiap instance yang dipasangkan dengan instance ini, beserta tugasnya. Buka untuk melihat seluruh antarmukanya langsung di sini, seolah kamu duduk di depannya.',
   'instances.hintOpen': 'Setiap instance yang dipasangkan dengan instance ini, beserta tugasnya. Buka untuk melihat seluruh antarmukanya langsung di sini, seolah kamu duduk di depannya.',

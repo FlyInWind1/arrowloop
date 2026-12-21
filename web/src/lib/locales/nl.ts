@@ -2798,6 +2798,8 @@ const nl: Translations = {
   'relay.moreFollowed': 'Alles over de relay van {name}',
   'relay.setupFollowed': 'Je hoeft niets in te stellen. Je instantie {name} is de relay van de groep, en deze schakelt er vanzelf naar over.',
   'relay.checkFollowedFilter': 'Blokkeert een firewall of DNS-filter het adres van {name}?',
+  'relay.okTaken': 'Je instanties bereiken elkaar via je ParleyPort op {host}, die {name} voor de groep heeft ingevoerd.',
+  'relay.takenSentence': '{name} heeft deze ParleyPort voor de hele groep ingevoerd, en elke instantie volgt hem.',
   'instances.title': 'Andere instanties',
   'instances.hint': 'Elke instantie die met deze gekoppeld is, met haar taken. Open er een en je ziet de hele interface meteen hier, alsof je ervoor zit.',
   'instances.hintOpen': 'Elke instantie die met deze gekoppeld is, met haar taken. Open er een en je ziet de hele interface meteen hier, alsof je ervoor zit.',

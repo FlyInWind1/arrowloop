@@ -2798,6 +2798,8 @@ const eu: Translations = {
   'relay.moreFollowed': '{name}(r)en errelearen inguruko guztia',
   'relay.setupFollowed': 'Ez dago ezer konfiguratzeko. Zure {name} instantzia taldearen errelea da, eta hau berez aldatzen da harengana.',
   'relay.checkFollowedFilter': 'Suebaki batek edo DNS iragazki batek blokeatzen al du {name}(r)en helbidea?',
+  'relay.okTaken': 'Zure instantziak {host} helbideko zure ParleyPort-en bidez iristen dira elkarrengana, {name} instantziak taldearentzat sartu zuena.',
+  'relay.takenSentence': '{name} instantziak ParleyPort hau talde osoarentzat sartu zuen, eta instantzia guztiek jarraitzen diote.',
   'instances.title': 'Beste instantziak',
   'instances.hint': 'Honekin parekatutako instantzia bakoitza, bere lanekin. Ireki eta bere interfaze osoa ikusiko duzu hemen bertan, aurrean egongo bazina bezala.',
   'instances.hintOpen': 'Honekin parekatutako instantzia bakoitza, bere lanekin. Ireki eta bere interfaze osoa ikusiko duzu hemen bertan, aurrean egongo bazina bezala.',

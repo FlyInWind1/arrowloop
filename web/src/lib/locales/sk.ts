@@ -2798,6 +2798,8 @@ const sk: Translations = {
   'relay.moreFollowed': 'Všetko o relé inštancie {name}',
   'relay.setupFollowed': 'Nie je čo nastavovať. Tvoja inštancia {name} slúži skupine ako relé a táto naň prejde sama.',
   'relay.checkFollowedFilter': 'Blokuje firewall alebo DNS filter adresu {name}?',
+  'relay.okTaken': 'Tvoje inštancie sa navzájom dosiahnu cez tvoj ParleyPort na {host}, ktorý pre skupinu zadala inštancia {name}.',
+  'relay.takenSentence': 'Inštancia {name} zadala tento ParleyPort pre celú skupinu a každá inštancia ho nasleduje.',
   'instances.title': 'Ďalšie inštancie',
   'instances.hint': 'Každá inštancia spárovaná s touto aj s jej úlohami. Keď ju otvoríš, uvidíš celé jej rozhranie priamo tu, ako keby si sedel pri nej.',
   'instances.hintOpen': 'Každá inštancia spárovaná s touto aj s jej úlohami. Keď ju otvoríš, uvidíš celé jej rozhranie priamo tu, ako keby si sedel pri nej.',

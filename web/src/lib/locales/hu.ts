@@ -2798,6 +2798,8 @@ const hu: Translations = {
   'relay.moreFollowed': 'Minden a(z) {name} reléjéről',
   'relay.setupFollowed': 'Nincs mit beállítani. A(z) {name} példányod a csoport reléje, és ez magától átvált rá.',
   'relay.checkFollowedFilter': 'Blokkolja tűzfal vagy DNS-szűrő a(z) {name} címét?',
+  'relay.okTaken': 'A példányaid a(z) {host} címen futó ParleyPortodon keresztül érik el egymást, amelyet a(z) {name} adott meg a csoportnak.',
+  'relay.takenSentence': 'A(z) {name} adta meg ezt a ParleyPortot az egész csoportnak, és minden példány ezt követi.',
   'instances.title': 'Más példányok',
   'instances.hint': 'Minden ezzel párosított példány a feladataival. Nyisd meg, és itt helyben látod a teljes felületét, mintha előtte ülnél.',
   'instances.hintOpen': 'Minden ezzel párosított példány a feladataival. Nyisd meg, és itt helyben látod a teljes felületét, mintha előtte ülnél.',

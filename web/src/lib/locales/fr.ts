@@ -2798,6 +2798,8 @@ const fr: Translations = {
   'relay.moreFollowed': 'Tout sur le relais de {name}',
   'relay.setupFollowed': 'Rien à configurer. Votre instance {name} sert de relais au groupe, et celle-ci y passe d\'elle-même.',
   'relay.checkFollowedFilter': 'Un pare-feu ou un filtre DNS bloque-t-il l\'adresse de {name} ?',
+  'relay.okTaken': 'Vos instances se joignent par votre ParleyPort à {host}, que {name} a saisi pour le groupe.',
+  'relay.takenSentence': '{name} a saisi ce ParleyPort pour tout le groupe, et chaque instance le suit.',
   'instances.title': 'Autres instances',
   'instances.hint': 'Chaque instance appairée avec celle-ci, avec ses tâches. Ouvrez-la pour voir toute son interface ici même, comme si vous étiez devant.',
   'instances.hintOpen': 'Chaque instance appairée avec celle-ci, avec ses tâches. Ouvrez-la pour voir toute son interface ici même, comme si vous étiez devant.',
