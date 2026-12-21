@@ -2170,6 +2170,7 @@ const no: Translations = {
   'info.flatpakRepo': 'Flatpak-kilde',
   'info.bugReport': 'Feilrapport',
   'info.download': 'Last ned',
+  'info.summary': 'Sammendrag',
   'new.title': 'Nytt',
   'new.hint': 'Hva oppdateringene brakte, ett kort per utgivelse. En lysende prikk markerer hver endring på siden den hører til, og et klikk skjuler den. En prikk på en lenke forsvinner når alt bak den er sett.',
   'new.windowTitle': 'Nytt i {version}',

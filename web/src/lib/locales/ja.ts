@@ -2170,6 +2170,7 @@ const ja: Translations = {
   'info.flatpakRepo': 'Flatpak リポジトリ',
   'info.bugReport': 'バグレポート',
   'info.download': 'ダウンロード',
+  'info.summary': '概要',
   'new.title': '新機能',
   'new.hint': 'アップデートで変わった点を、リリースごとに 1 枚のカードで示します。変更箇所には、それぞれのページに光る点が付き、クリックすると消えます。リンクの点は、その先をすべて確認すると消えます。',
   'new.windowTitle': '{version} の新機能',

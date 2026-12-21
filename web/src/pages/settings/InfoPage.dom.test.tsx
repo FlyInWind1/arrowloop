@@ -7,7 +7,8 @@ import { GLIMSTONE_VERSION } from '../../lib/glimstone/version'
 import { CHANGES } from '../../lib/whatsNew'
 
 const updateCheck = vi.fn()
-const diagnostics = vi.fn(() => Promise.resolve('{"versions":{}}'))
+const diagnostics = vi.fn(() => Promise.resolve(new Blob(['PK'], { type: 'application/zip' })))
+const diagnosticsSummary = vi.fn()
 const versions = vi.fn(() =>
   Promise.resolve<{
     arrowloop: string
@@ -41,6 +42,7 @@ vi.mock('../../lib/api', async (actual) => ({
     versions: () => versions(),
     updateCheck: () => updateCheck(),
     diagnostics: () => diagnostics(),
+    diagnosticsSummary: () => diagnosticsSummary(),
     settings: () => Promise.resolve({}),
     saveSettings: (s: Settings) => saveSettings(s),
     windowUpdate: () => windowUpdate(),
@@ -361,11 +363,35 @@ describe('the Info tile', () => {
     expect(await screen.findByText('Updates come through the store you got the app from.')).toBeTruthy()
   })
 
-  it('hands the bug report to the browser as a file', async () => {
+  it('hands the bug report to the browser as a zip', async () => {
     render(<InfoPage version="v1.8.0" {...server} />)
     await click(/Bug report/)
     await waitFor(() => expect(downloaded).toHaveBeenCalledTimes(1))
-    expect(downloaded.mock.calls[0]?.[0]).toMatch(/^arrowloop-report-\d{4}-\d\d-\d\d\.json$/)
+    expect(downloaded.mock.calls[0]?.[0]).toMatch(/^arrowloop-diagnostics-\d{4}-\d\d-\d\d\.zip$/)
+    expect(downloaded.mock.calls[0]?.[1]).toBeInstanceOf(Blob)
+  })
+
+  it('copies the summary of the bug report beside its download and says so', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(window, 'isSecureContext', { value: true, configurable: true })
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    diagnosticsSummary.mockResolvedValue({ summary: '## ArrowLoop diagnostics' })
+    render(<InfoPage version="v1.8.0" {...server} />)
+    const copy = screen.getByRole('button', { name: /Summary/ })
+    expect(copy.textContent).toContain('Copy')
+    await click(/Summary/)
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith('## ArrowLoop diagnostics'))
+    await waitFor(() => expect(copy.textContent).toContain('Copied'))
+    expect(pushed).toHaveLength(0)
+  })
+
+  it("shows the server's refusal of the summary in its own words", async () => {
+    diagnosticsSummary.mockRejectedValue(new ApiError('this interface is password protected, sign in first', 401, 'signInFirst'))
+    render(<InfoPage version="v1.8.0" {...server} />)
+    await click(/Summary/)
+    await waitFor(() => expect(pushed).toHaveLength(1))
+    expect(pushed[0].message).toContain('sign in first')
+    expect(pushed[0].severity).toBe('fail')
   })
 
   it('reaches GitHub, Discord and the manual through the system in the desktop build', async () => {

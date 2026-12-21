@@ -2170,6 +2170,7 @@ const lt: Translations = {
   'info.flatpakRepo': 'Flatpak saugykla',
   'info.bugReport': 'Klaidos ataskaita',
   'info.download': 'Atsisiųsti',
+  'info.summary': 'Santrauka',
   'new.title': 'Kas naujo',
   'new.hint': 'Ką atnešė atnaujinimai, po kortelę kiekvienam leidimui. Švytintis taškas pažymi kiekvieną pakeitimą jo puslapyje, o spustelėjus jis dingsta. Taškas ant nuorodos dingsta, kai peržiūrima viskas, kas už jos.',
   'new.windowTitle': 'Kas naujo {version} versijoje',

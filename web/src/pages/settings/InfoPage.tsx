@@ -1,4 +1,4 @@
-import { componentText, type ComponentRow, type UpdateRoute, type UpdateState } from '@glimstone/core'
+import { componentText, copyText, type ComponentRow, type UpdateRoute, type UpdateState } from '@glimstone/core'
 import { useEffect, useMemo, useState } from 'react'
 
 import { About } from '../../components/About'
@@ -182,7 +182,20 @@ export function InfoPage({
   const bugReport = () => {
     api
       .diagnostics()
-      .then((text) => download(`arrowloop-report-${new Date().toISOString().slice(0, 10)}.json`, text, 'application/json'))
+      .then((zip) => download(`arrowloop-diagnostics-${new Date().toISOString().slice(0, 10)}.zip`, zip))
+      .catch((e: Error) => push(e.message, 'fail'))
+  }
+
+  const [copied, setCopied] = useState(false)
+  const copySummary = () => {
+    api
+      .diagnosticsSummary()
+      .then(({ summary }) => copyText(summary))
+      .then((done) => {
+        if (!done) return
+        setCopied(true)
+        setTimeout(() => setCopied(false), 1800)
+      })
       .catch((e: Error) => push(e.message, 'fail'))
   }
 
@@ -242,12 +255,17 @@ export function InfoPage({
               markClass="glim-docs-mark"
             />
           )}
-          {/* The file goes with an issue on GitHub, so it lights up beside it. */}
+          {/* The file goes with an issue on GitHub, so it lights up beside it,
+              and its summary is copied to paste into the issue as well. */}
           <ReadmeButton
             brand="github"
-            parts={[{ name: t('info.bugReport'), sub: t('info.download'), onClick: bugReport }]}
+            parts={[
+              { name: t('info.bugReport'), sub: t('info.download'), onClick: bugReport },
+              { name: t('info.summary'), sub: copied ? t('common.copied') : t('common.copy'), onClick: copySummary },
+            ]}
             mark={<IconDiagnostics />}
             markClass="glim-github-mark"
+            note={copied}
           />
         </div>
       </Card>

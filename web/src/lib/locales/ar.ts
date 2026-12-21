@@ -2170,6 +2170,7 @@ const ar: Translations = {
   'info.flatpakRepo': 'مستودع Flatpak',
   'info.bugReport': 'تقرير الخطأ',
   'info.download': 'تنزيل',
+  'info.summary': 'ملخص',
   'new.title': 'الجديد',
   'new.hint': 'ما جلبته التحديثات، بطاقة لكل إصدار. تشير نقطة متوهجة إلى كل تغيير في صفحته، والنقر عليها يخفيها. وتختفي النقطة على الرابط بعد رؤية كل ما خلفه.',
   'new.windowTitle': 'الجديد في {version}',

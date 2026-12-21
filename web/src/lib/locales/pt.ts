@@ -2170,6 +2170,7 @@ const pt: Translations = {
   'info.flatpakRepo': 'Repositório Flatpak',
   'info.bugReport': 'Relatório de erros',
   'info.download': 'Transferir',
+  'info.summary': 'Resumo',
   'new.title': 'Novidades',
   'new.hint': 'O que as atualizações trouxeram, um cartão por versão. Um ponto luminoso marca cada alteração na respetiva página, e um clique nele esconde-o. Um ponto numa ligação desaparece quando tudo o que está por trás foi visto.',
   'new.windowTitle': 'Novidades da {version}',

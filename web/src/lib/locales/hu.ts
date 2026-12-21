@@ -2170,6 +2170,7 @@ const hu: Translations = {
   'info.flatpakRepo': 'Flatpak-tároló',
   'info.bugReport': 'Hibajelentés',
   'info.download': 'Letöltés',
+  'info.summary': 'Összegzés',
   'new.title': 'Újdonságok',
   'new.hint': 'Mit hoztak a frissítések, kiadásonként egy kártya. Egy világító pont jelöli az egyes változásokat a saját oldalukon, és rákattintva eltűnik. A hivatkozásokon lévő pont akkor tűnik el, ha mindent láttál, ami mögötte van.',
   'new.windowTitle': 'Újdonságok: {version}',

@@ -2170,6 +2170,7 @@ const ko: Translations = {
   'info.flatpakRepo': 'Flatpak 저장소',
   'info.bugReport': '버그 보고서',
   'info.download': '다운로드',
+  'info.summary': '요약',
   'new.title': '새로운 기능',
   'new.hint': '업데이트로 달라진 내용을 릴리스마다 카드 한 장으로 보여 줍니다. 변경된 곳마다 해당 페이지에 빛나는 점이 표시되며, 누르면 사라집니다. 링크의 점은 그 안의 내용을 모두 확인하면 사라집니다.',
   'new.windowTitle': '{version}의 새로운 기능',

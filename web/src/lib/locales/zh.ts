@@ -2170,6 +2170,7 @@ const zh: Translations = {
   'info.flatpakRepo': 'Flatpak 软件源',
   'info.bugReport': '错误报告',
   'info.download': '下载',
+  'info.summary': '摘要',
   'new.title': '新增内容',
   'new.hint': '更新带来了什么，每个版本一张卡片。发光的圆点标记每处改动所在的页面，点击圆点即可隐藏。链接上的圆点会在其后的内容都看过之后消失。',
   'new.windowTitle': '{version} 新增内容',

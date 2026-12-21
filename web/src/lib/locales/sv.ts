@@ -2170,6 +2170,7 @@ const sv: Translations = {
   'info.flatpakRepo': 'Flatpak-förråd',
   'info.bugReport': 'Felrapport',
   'info.download': 'Ladda ner',
+  'info.summary': 'Sammanfattning',
   'new.title': 'Vad är nytt',
   'new.hint': 'Vad uppdateringarna har gett, ett kort per utgåva. En glödande prick markerar varje ändring på sin sida, och ett klick på den döljer den. En prick på en länk försvinner när allt bakom den har setts.',
   'new.windowTitle': 'Nytt i {version}',

@@ -2170,6 +2170,7 @@ const lv: Translations = {
   'info.flatpakRepo': 'Flatpak repozitorijs',
   'info.bugReport': 'Kļūdu pārskats',
   'info.download': 'Lejupielādēt',
+  'info.summary': 'Kopsavilkums',
   'new.title': 'Kas jauns',
   'new.hint': 'Ko atnesa atjauninājumi, pa kartei katram izlaidumam. Spīdošs punkts atzīmē katru izmaiņu tās lapā, un klikšķis to paslēpj. Punkts uz saites pazūd, kad viss aiz tās ir apskatīts.',
   'new.windowTitle': 'Jaunais versijā {version}',

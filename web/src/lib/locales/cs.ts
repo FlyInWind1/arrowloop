@@ -2170,6 +2170,7 @@ const cs: Translations = {
   'info.flatpakRepo': 'Repozitář Flatpak',
   'info.bugReport': 'Hlášení chyby',
   'info.download': 'Stáhnout',
+  'info.summary': 'Souhrn',
   'new.title': 'Co je nového',
   'new.hint': 'Co přinesly aktualizace, jedna karta na vydání. Zářící tečka označuje každou změnu na její stránce a kliknutím se skryje. Tečka u odkazu zmizí, jakmile je vidět všechno, co za ním je.',
   'new.windowTitle': 'Novinky ve verzi {version}',

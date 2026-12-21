@@ -2170,6 +2170,7 @@ const fi: Translations = {
   'info.flatpakRepo': 'Flatpak-lähde',
   'info.bugReport': 'Virheraportti',
   'info.download': 'Lataa',
+  'info.summary': 'Yhteenveto',
   'new.title': 'Uutta',
   'new.hint': 'Mitä päivitykset toivat, yksi kortti julkaisua kohti. Hehkuva piste merkitsee jokaisen muutoksen sen omalla sivulla, ja napsautus piilottaa sen. Linkin piste poistuu, kun kaikki sen takana on nähty.',
   'new.windowTitle': 'Uutta versiossa {version}',

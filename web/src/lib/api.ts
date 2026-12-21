@@ -1292,12 +1292,19 @@ export const api = {
       { method: 'POST' },
     ),
 
-  /** The bug report: versions, settings and jobs without secrets, the last runs. */
-  diagnostics: async (): Promise<string> => {
+  /**
+   * The bug report: a zip with a summary to paste into an issue, the system,
+   * a CPU profile, the settings and jobs without secrets, the last runs and
+   * the recent log.
+   */
+  diagnostics: async (): Promise<Blob> => {
     const res = await fetch(at('/api/diagnostics'))
     if (!res.ok) throw await failure(res)
-    return res.text()
+    return res.blob()
   },
+
+  /** The summary from the top of the bug report, to paste into an issue. */
+  diagnosticsSummary: () => request<{ summary: string }>('/api/diagnostics/summary'),
 
   /** The folders inside one folder. An empty path asks for the roots. */
   browse: (path?: string, hidden?: boolean) => request<FolderListing>(`/api/browse${browseQuery(path, hidden)}`),

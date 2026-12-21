@@ -2170,6 +2170,7 @@ const vi: Translations = {
   'info.flatpakRepo': 'Kho Flatpak',
   'info.bugReport': 'Báo cáo lỗi',
   'info.download': 'Tải xuống',
+  'info.summary': 'Tóm tắt',
   'new.title': 'Có gì mới',
   'new.hint': 'Các bản cập nhật đã mang lại gì, mỗi bản phát hành một thẻ. Một chấm phát sáng đánh dấu mỗi thay đổi trên trang của nó, nhấp vào chấm để ẩn đi. Chấm trên một liên kết sẽ mất khi mọi thứ phía sau đã được xem.',
   'new.windowTitle': 'Có gì mới trong {version}',

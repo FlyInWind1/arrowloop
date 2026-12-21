@@ -2170,6 +2170,7 @@ const ca: Translations = {
   'info.flatpakRepo': 'Repositori Flatpak',
   'info.bugReport': 'Informe d\'error',
   'info.download': 'Baixa',
+  'info.summary': 'Resum',
   'new.title': 'Novetats',
   'new.hint': 'Què han portat les actualitzacions, una targeta per versió. Un punt lluminós marca cada canvi a la seva pàgina, i fer-hi clic l\'amaga. El punt d\'un enllaç desapareix quan s\'ha vist tot el que hi ha al darrere.',
   'new.windowTitle': 'Novetats de la {version}',

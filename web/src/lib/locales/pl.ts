@@ -2170,6 +2170,7 @@ const pl: Translations = {
   'info.flatpakRepo': 'Repozytorium Flatpak',
   'info.bugReport': 'Raport o błędzie',
   'info.download': 'Pobierz',
+  'info.summary': 'Podsumowanie',
   'new.title': 'Co nowego',
   'new.hint': 'Co przyniosły aktualizacje, jedna karta na wydanie. Świecąca kropka oznacza każdą zmianę na jej stronie, a kliknięcie ją ukrywa. Kropka przy odnośniku znika, gdy wszystko, co za nim jest, zostało obejrzane.',
   'new.windowTitle': 'Nowości w wersji {version}',

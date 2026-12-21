@@ -2170,6 +2170,7 @@ const is: Translations = {
   'info.flatpakRepo': 'Flatpak-safn',
   'info.bugReport': 'Villuskýrsla',
   'info.download': 'Sækja',
+  'info.summary': 'Samantekt',
   'new.title': 'Hvað er nýtt',
   'new.hint': 'Hvað uppfærslurnar komu með, eitt spjald fyrir hverja útgáfu. Ljómandi punktur merkir hverja breytingu á sinni síðu og smellur á hann felur hann. Punktur á tengli hverfur þegar allt á bak við hann hefur sést.',
   'new.windowTitle': 'Nýtt í {version}',
