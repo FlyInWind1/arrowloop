@@ -1,3 +1,4 @@
+import { componentText } from '@glimstone/core'
 import { ConflictSides, type ConflictSidesText, type ConflictVersion } from '@glimstone/react/ConflictSides'
 import { useRef, useState } from 'react'
 
@@ -274,7 +275,7 @@ function ConflictCard({
   idle: boolean
   onDecide: (keep: Resolution) => void
 }) {
-  const { t, locale } = useT()
+  const { t, locale, lang } = useT()
   const { drives } = usePlaces()
   const places = { left: job && sideName(job.left, drives), right: job && sideName(job.right, drives) }
   const text: ConflictSidesText = {
@@ -282,6 +283,8 @@ function ConflictCard({
     right: t('edit.right'),
     newer: t('conflict.newer'),
     size: t('conflict.size'),
+    // The engine always reports both sizes, so GlimStone's own words do for the case that never shows.
+    sizeUnknown: componentText(lang).conflictSides.sizeUnknown,
     changed: t('conflict.changed'),
     namedNow: t('conflict.namedNow'),
     keep: t('conflict.keepThis'),
