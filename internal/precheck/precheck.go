@@ -222,6 +222,9 @@ func Check(ctx context.Context, j job.Job, opt Opts) Report {
 		if view.Free == nil {
 			rep.noteSide("spaceUnknown", side, false, unknownWhy(err)...)
 		}
+		if !probesWrites(f) {
+			continue
+		}
 		if absent[side] {
 			// The local backend's Put creates missing parents, so a probe here
 			// would create the mistyped folder.
@@ -405,6 +408,15 @@ func unknownWhy(err error) []string {
 		return nil
 	}
 	return []string{"error", err.Error()}
+}
+
+// probesWrites says whether a side should be write-probed. A probe writes a
+// file and removes it, which a remote server records in its activity as a
+// create and a delete, so only local sides are probed. A remote side that
+// refuses writes fails at its first real write instead.
+func probesWrites(f rclonefs.Fs) bool {
+	features := f.Features()
+	return features != nil && features.IsLocal
 }
 
 // probeWrite proves a side can be written to, which listing it does not: a

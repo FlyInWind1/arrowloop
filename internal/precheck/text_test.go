@@ -1,7 +1,13 @@
 package precheck
 
 import (
+	"context"
+	"path/filepath"
 	"testing"
+
+	_ "github.com/rclone/rclone/backend/local"
+	_ "github.com/rclone/rclone/backend/memory"
+	rclonefs "github.com/rclone/rclone/fs"
 
 	"github.com/junkerderprovinz/arrowloop/internal/plan"
 )
@@ -16,3 +22,43 @@ func TestTheSpaceFindingKeepsTheWordsTheInterfaceReads(t *testing.T) {
 		t.Errorf("the space finding reads %q, want %q", got, want)
 	}
 }
+
+// A write probe leaves a create and a delete in a remote server's activity,
+// so only local sides are probed. Remote sides are checked by their quota and
+// by the first real write instead.
+func TestOnlyLocalSidesAreWriteProbed(t *testing.T) {
+	ctx := context.Background()
+
+	local, err := rclonefs.NewFs(ctx, t.TempDir())
+	if err != nil {
+		t.Fatalf("open local: %v", err)
+	}
+	if !probesWrites(local) {
+		t.Error("a local side must be probed, or a read-only mount would pass the check")
+	}
+
+	remote, err := rclonefs.NewFs(ctx, ":memory:precheck-probes-writes")
+	if err != nil {
+		t.Fatalf("open remote: %v", err)
+	}
+	if probesWrites(remote) {
+		t.Error("a remote side must not be probed, or the probe shows up in the server's activity log")
+	}
+}
+
+// A side whose backend reports no features is treated as remote: without a
+// local marker there is no basis for writing a probe to it.
+func TestProbesWritesWithoutFeatures(t *testing.T) {
+	base, err := rclonefs.NewFs(context.Background(), filepath.Join(t.TempDir(), "side"))
+	if err != nil {
+		t.Fatalf("open local: %v", err)
+	}
+	if probesWrites(featureless{base}) {
+		t.Error("a side that cannot say it is local must not be probed")
+	}
+}
+
+// featureless hides the backend's features from probesWrites.
+type featureless struct{ rclonefs.Fs }
+
+func (featureless) Features() *rclonefs.Features { return nil }
