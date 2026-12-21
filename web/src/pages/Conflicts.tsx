@@ -1,14 +1,16 @@
 import { ConflictSides, type ConflictSidesText, type ConflictVersion } from '@glimstone/react/ConflictSides'
 import { useRef, useState } from 'react'
 
+import { CompareWindow } from '../components/CompareWindow'
 import { JobChip } from '../components/JobChip'
 import { FilterChoice, ListHead, ListSearch, Narrowed, type Head, type ListSort } from '../components/ListHead'
 import { Menu } from '../components/Menu'
 import { PageActions } from '../components/PageActions'
 import { Tiles } from '../components/Tiles'
-import { IconConflict } from '../components/glyphs'
+import { IconConflict, IconPreview } from '../components/glyphs'
 import { Empty, Stack } from '../components/Shell'
 import { Since } from '../components/Since'
+import { Button } from '../lib/glimstone/Button'
 import { Card } from '../lib/glimstone/Card'
 import { ConfirmWindow } from '../components/ConfirmWindow'
 import { ApiError, api, type ConflictListing, type Job, type OpenConflict, type Resolution, type SideVersion } from '../lib/api'
@@ -256,7 +258,8 @@ export function Conflicts({
  * One conflict, readable without opening anything: the file, which job found
  * it and why, and each side's version with its own button that keeps it, the
  * newer side lit and what differs between them marked. Keeping both stands
- * under the two.
+ * under the two. Compare opens both versions in a window that answers the
+ * same way.
  */
 function ConflictCard({
   hue,
@@ -276,6 +279,7 @@ function ConflictCard({
 }) {
   const { t, locale } = useT()
   const { drives } = usePlaces()
+  const [comparing, setComparing] = useState(false)
   const places = { left: job && sideName(job.left, drives), right: job && sideName(job.right, drives) }
   const text: ConflictSidesText = {
     left: t('edit.left'),
@@ -301,6 +305,7 @@ function ConflictCard({
               <span className="shrink-0 text-subline text-stone-textMuted">
                 {c.job} · {t('conflict.metAt')} <Since when={c.at} />
               </span>
+              <Button label={t('compare.open')} labelKey="compare.open" glyph={<IconPreview />} onClick={() => setComparing(true)} />
             </div>
             <p className="text-body text-stone-textSub">{t(WHY[c.why ?? ''] ?? 'conflict.why.unknown')}</p>
           </div>
@@ -317,6 +322,19 @@ function ConflictCard({
           />
         </div>
       </Card>
+      {comparing && (
+        <CompareWindow
+          conflict={c}
+          places={places}
+          hueIndex={hue}
+          busy={busy}
+          onKeep={(keep) => {
+            setComparing(false)
+            onDecide(keep)
+          }}
+          onClose={() => setComparing(false)}
+        />
+      )}
     </li>
   )
 }

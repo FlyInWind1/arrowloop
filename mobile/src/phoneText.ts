@@ -14,6 +14,8 @@ export const en = {
   'stats.runs': 'runs: {count}',
   'stats.failed': '{count} failed',
   'stats.window': 'the last {days} days',
+  'compare.whichStays': 'Which version stays?',
+  'compare.both': 'Both',
 };
 
 export type PhoneKey = keyof typeof en;
@@ -33,6 +35,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': 'Läufe: {count}',
     'stats.failed': 'fehlgeschlagen: {count}',
     'stats.window': 'die letzten {days} Tage',
+    'compare.whichStays': 'Welche Fassung bleibt?',
+    'compare.both': 'Beide',
   },
   ar: {
     'runs.strip': 'آخر عشر عمليات تشغيل، الأحدث على اليمين',
@@ -47,6 +51,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': 'عمليات التشغيل: {count}',
     'stats.failed': 'أخفقت: {count}',
     'stats.window': 'آخر {days} يوم',
+    'compare.whichStays': 'أي نسخة تبقى؟',
+    'compare.both': 'كلتاهما',
   },
   bg: {
     'runs.strip': 'Последните десет изпълнения, най-новото вдясно',
@@ -61,6 +67,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': 'изпълнения: {count}',
     'stats.failed': 'неуспешни: {count}',
     'stats.window': 'последните {days} дни',
+    'compare.whichStays': 'Коя версия остава?',
+    'compare.both': 'И двете',
   },
   ca: {
     'runs.strip': 'Les deu últimes execucions, la més recent a la dreta',
@@ -75,6 +83,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': 'execucions: {count}',
     'stats.failed': 'fallides: {count}',
     'stats.window': 'els últims {days} dies',
+    'compare.whichStays': 'Quina versió es queda?',
+    'compare.both': 'Totes dues',
   },
   cs: {
     'runs.strip': 'Posledních deset běhů, nejnovější vpravo',
@@ -89,6 +99,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': 'spuštění: {count}',
     'stats.failed': 'selhalo: {count}',
     'stats.window': 'posledních {days} dní',
+    'compare.whichStays': 'Která verze zůstane?',
+    'compare.both': 'Obě',
   },
   da: {
     'runs.strip': 'De sidste ti kørsler, den nyeste til højre',
@@ -103,6 +115,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': 'kørsler: {count}',
     'stats.failed': 'mislykkedes: {count}',
     'stats.window': 'de seneste {days} dage',
+    'compare.whichStays': 'Hvilken version bliver?',
+    'compare.both': 'Begge',
   },
   el: {
     'runs.strip': 'Οι δέκα τελευταίες εκτελέσεις, η νεότερη δεξιά',
@@ -117,6 +131,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': 'εκτελέσεις: {count}',
     'stats.failed': 'απέτυχαν: {count}',
     'stats.window': 'οι τελευταίες {days} ημέρες',
+    'compare.whichStays': 'Ποια έκδοση μένει;',
+    'compare.both': 'Και οι δύο',
   },
   es: {
     'runs.strip': 'Las diez últimas ejecuciones, la más reciente a la derecha',
@@ -131,6 +147,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': 'ejecuciones: {count}',
     'stats.failed': 'fallidas: {count}',
     'stats.window': 'los últimos {days} días',
+    'compare.whichStays': '¿Qué versión se queda?',
+    'compare.both': 'Ambas',
   },
   et: {
     'runs.strip': 'Viimased kümme käivitust, uusim paremal',
@@ -145,6 +163,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': 'käivitusi: {count}',
     'stats.failed': 'ebaõnnestus: {count}',
     'stats.window': 'viimased {days} päeva',
+    'compare.whichStays': 'Milline versioon jääb?',
+    'compare.both': 'Mõlemad',
   },
   eu: {
     'runs.strip': 'Azken hamar exekuzioak, berriena eskuinean',
@@ -159,6 +179,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': 'exekuzioak: {count}',
     'stats.failed': 'huts eginda: {count}',
     'stats.window': 'azken {days} egunak',
+    'compare.whichStays': 'Zein bertsio geratzen da?',
+    'compare.both': 'Biak',
   },
   fa: {
     'runs.strip': 'ده اجرای آخر، تازه‌ترین در سمت راست',
@@ -173,6 +195,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': '{count} اجرا',
     'stats.failed': '{count} ناموفق',
     'stats.window': '{days} روز گذشته',
+    'compare.whichStays': 'کدام نسخه می‌ماند؟',
+    'compare.both': 'هر دو',
   },
   fi: {
     'runs.strip': 'Kymmenen viimeistä ajoa, uusin oikealla',
@@ -187,6 +211,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': 'ajoja: {count}',
     'stats.failed': 'epäonnistui: {count}',
     'stats.window': 'viimeiset {days} päivää',
+    'compare.whichStays': 'Kumpi versio jää?',
+    'compare.both': 'Molemmat',
   },
   fr: {
     'runs.strip': 'Les dix dernières exécutions, la plus récente à droite',
@@ -201,6 +227,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': 'exécutions : {count}',
     'stats.failed': 'en échec : {count}',
     'stats.window': 'les {days} derniers jours',
+    'compare.whichStays': 'Quelle version reste ?',
+    'compare.both': 'Les deux',
   },
   gl: {
     'runs.strip': 'As dez últimas execucións, a máis recente á dereita',
@@ -215,6 +243,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': 'execucións: {count}',
     'stats.failed': 'falladas: {count}',
     'stats.window': 'os últimos {days} días',
+    'compare.whichStays': 'Que versión queda?',
+    'compare.both': 'As dúas',
   },
   he: {
     'runs.strip': 'עשר ההרצות האחרונות, החדשה ביותר מימין',
@@ -229,6 +259,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': 'הרצות: {count}',
     'stats.failed': 'נכשלו: {count}',
     'stats.window': '{days} הימים האחרונים',
+    'compare.whichStays': 'איזו גרסה נשארת?',
+    'compare.both': 'שתיהן',
   },
   hi: {
     'runs.strip': 'पिछले दस चक्र, सबसे नया दाईं ओर',
@@ -243,6 +275,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': 'रन: {count}',
     'stats.failed': 'विफल: {count}',
     'stats.window': 'पिछले {days} दिन',
+    'compare.whichStays': 'कौन सा संस्करण रहेगा?',
+    'compare.both': 'दोनों',
   },
   hr: {
     'runs.strip': 'Posljednjih deset pokretanja, najnovije desno',
@@ -257,6 +291,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': 'pokretanja: {count}',
     'stats.failed': 'neuspjelo: {count}',
     'stats.window': 'posljednjih {days} dana',
+    'compare.whichStays': 'Koja verzija ostaje?',
+    'compare.both': 'Obje',
   },
   hu: {
     'runs.strip': 'Az utolsó tíz futás, a legújabb jobbra',
@@ -271,6 +307,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': '{count} futás',
     'stats.failed': '{count} sikertelen',
     'stats.window': 'az elmúlt {days} nap',
+    'compare.whichStays': 'Melyik változat marad?',
+    'compare.both': 'Mindkettő',
   },
   id: {
     'runs.strip': 'Sepuluh proses terakhir, yang terbaru di kanan',
@@ -285,6 +323,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': '{count} eksekusi',
     'stats.failed': '{count} gagal',
     'stats.window': '{days} hari terakhir',
+    'compare.whichStays': 'Versi mana yang tetap?',
+    'compare.both': 'Keduanya',
   },
   is: {
     'runs.strip': 'Síðustu tíu keyrslur, sú nýjasta lengst til hægri',
@@ -299,6 +339,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': 'keyrslur: {count}',
     'stats.failed': 'mistókst: {count}',
     'stats.window': 'síðustu {days} dagar',
+    'compare.whichStays': 'Hvaða útgáfa verður eftir?',
+    'compare.both': 'Báðar',
   },
   it: {
     'runs.strip': 'Le ultime dieci esecuzioni, la più recente a destra',
@@ -313,6 +355,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': 'esecuzioni: {count}',
     'stats.failed': 'fallite: {count}',
     'stats.window': 'gli ultimi {days} giorni',
+    'compare.whichStays': 'Quale versione resta?',
+    'compare.both': 'Entrambe',
   },
   ja: {
     'runs.strip': '直近 10 回の実行、右端が最新',
@@ -327,6 +371,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': '実行 {count} 回',
     'stats.failed': '失敗 {count} 回',
     'stats.window': '直近 {days} 日間',
+    'compare.whichStays': 'どちらの版を残しますか？',
+    'compare.both': '両方',
   },
   ko: {
     'runs.strip': '최근 실행 10회, 가장 최근이 오른쪽',
@@ -341,6 +387,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': '실행 {count}회',
     'stats.failed': '실패 {count}회',
     'stats.window': '최근 {days}일',
+    'compare.whichStays': '어느 버전을 남길까요?',
+    'compare.both': '둘 다',
   },
   lt: {
     'runs.strip': 'Paskutiniai dešimt paleidimų, naujausias dešinėje',
@@ -355,6 +403,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': 'paleidimų: {count}',
     'stats.failed': 'nepavyko: {count}',
     'stats.window': 'pastarosios {days} dienos',
+    'compare.whichStays': 'Kuri versija lieka?',
+    'compare.both': 'Abi',
   },
   lv: {
     'runs.strip': 'Pēdējās desmit palaišanas, jaunākā pa labi',
@@ -369,6 +419,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': 'izpildes: {count}',
     'stats.failed': 'neizdevās: {count}',
     'stats.window': 'pēdējās {days} dienas',
+    'compare.whichStays': 'Kura versija paliek?',
+    'compare.both': 'Abas',
   },
   ms: {
     'runs.strip': 'Sepuluh larian terakhir, yang terbaru di kanan',
@@ -383,6 +435,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': '{count} larian',
     'stats.failed': '{count} gagal',
     'stats.window': '{days} hari terakhir',
+    'compare.whichStays': 'Versi mana yang kekal?',
+    'compare.both': 'Kedua-duanya',
   },
   nl: {
     'runs.strip': 'De laatste tien runs, de nieuwste rechts',
@@ -397,6 +451,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': 'uitvoeringen: {count}',
     'stats.failed': 'mislukt: {count}',
     'stats.window': 'de laatste {days} dagen',
+    'compare.whichStays': 'Welke versie blijft?',
+    'compare.both': 'Beide',
   },
   no: {
     'runs.strip': 'De ti siste kjøringene, den nyeste til høyre',
@@ -411,6 +467,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': 'kjøringer: {count}',
     'stats.failed': 'mislyktes: {count}',
     'stats.window': 'de siste {days} dagene',
+    'compare.whichStays': 'Hvilken versjon blir?',
+    'compare.both': 'Begge',
   },
   pl: {
     'runs.strip': 'Ostatnie dziesięć przebiegów, najnowszy po prawej',
@@ -425,6 +483,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': 'uruchomienia: {count}',
     'stats.failed': 'nieudane: {count}',
     'stats.window': 'ostatnie {days} dni',
+    'compare.whichStays': 'Która wersja zostaje?',
+    'compare.both': 'Obie',
   },
   pt: {
     'runs.strip': 'As dez últimas execuções, a mais recente à direita',
@@ -439,6 +499,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': 'execuções: {count}',
     'stats.failed': 'falhadas: {count}',
     'stats.window': 'os últimos {days} dias',
+    'compare.whichStays': 'Que versão fica?',
+    'compare.both': 'Ambas',
   },
   ro: {
     'runs.strip': 'Ultimele zece rulări, cea mai nouă în dreapta',
@@ -453,6 +515,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': 'rulări: {count}',
     'stats.failed': 'eșuate: {count}',
     'stats.window': 'ultimele {days} zile',
+    'compare.whichStays': 'Ce versiune rămâne?',
+    'compare.both': 'Ambele',
   },
   ru: {
     'runs.strip': 'Последние десять запусков, самый новый справа',
@@ -467,6 +531,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': 'запусков: {count}',
     'stats.failed': 'сбоев: {count}',
     'stats.window': 'за последние {days} дней',
+    'compare.whichStays': 'Какая версия остаётся?',
+    'compare.both': 'Обе',
   },
   sk: {
     'runs.strip': 'Posledných desať behov, najnovší vpravo',
@@ -481,6 +547,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': 'spustení: {count}',
     'stats.failed': 'zlyhalo: {count}',
     'stats.window': 'posledných {days} dní',
+    'compare.whichStays': 'Ktorá verzia zostane?',
+    'compare.both': 'Obe',
   },
   sl: {
     'runs.strip': 'Zadnjih deset zagonov, najnovejši desno',
@@ -495,6 +563,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': 'zagonov: {count}',
     'stats.failed': 'spodletelo: {count}',
     'stats.window': 'zadnjih {days} dni',
+    'compare.whichStays': 'Katera različica ostane?',
+    'compare.both': 'Obe',
   },
   sr: {
     'runs.strip': 'Последњих десет покретања, најновије десно',
@@ -509,6 +579,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': 'покретања: {count}',
     'stats.failed': 'неуспело: {count}',
     'stats.window': 'последњих {days} дана',
+    'compare.whichStays': 'Која верзија остаје?',
+    'compare.both': 'Обе',
   },
   sv: {
     'runs.strip': 'De tio senaste körningarna, den nyaste längst till höger',
@@ -523,6 +595,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': 'körningar: {count}',
     'stats.failed': 'misslyckade: {count}',
     'stats.window': 'de senaste {days} dagarna',
+    'compare.whichStays': 'Vilken version blir kvar?',
+    'compare.both': 'Båda',
   },
   th: {
     'runs.strip': 'การทำงานสิบครั้งล่าสุด ครั้งใหม่สุดอยู่ทางขวา',
@@ -537,6 +611,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': 'ทำงาน {count} ครั้ง',
     'stats.failed': 'ล้มเหลว {count} ครั้ง',
     'stats.window': '{days} วันล่าสุด',
+    'compare.whichStays': 'จะเก็บฉบับไหนไว้',
+    'compare.both': 'ทั้งสอง',
   },
   tr: {
     'runs.strip': 'Son on çalıştırma, en yenisi sağda',
@@ -551,6 +627,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': '{count} çalıştırma',
     'stats.failed': '{count} başarısız',
     'stats.window': 'son {days} gün',
+    'compare.whichStays': 'Hangi sürüm kalsın?',
+    'compare.both': 'İkisi de',
   },
   uk: {
     'runs.strip': 'Останні десять запусків, найновіший праворуч',
@@ -565,6 +643,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': 'запусків: {count}',
     'stats.failed': 'збоїв: {count}',
     'stats.window': 'за останні {days} днів',
+    'compare.whichStays': 'Яка версія залишається?',
+    'compare.both': 'Обидві',
   },
   vi: {
     'runs.strip': 'Mười lần chạy gần nhất, mới nhất ở bên phải',
@@ -579,6 +659,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': '{count} lần chạy',
     'stats.failed': '{count} lần lỗi',
     'stats.window': '{days} ngày gần đây',
+    'compare.whichStays': 'Giữ lại bản nào?',
+    'compare.both': 'Cả hai',
   },
   zh: {
     'runs.strip': '最近十次运行，最新的在右边',
@@ -593,5 +675,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'stats.runs': '运行 {count} 次',
     'stats.failed': '失败 {count} 次',
     'stats.window': '最近 {days} 天',
+    'compare.whichStays': '保留哪个版本？',
+    'compare.both': '两个都留',
   },
 };

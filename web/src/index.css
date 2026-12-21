@@ -844,3 +844,74 @@ body {
 .al-run-log > li:nth-child(even) .glim-badge--neutral {
   background-color: color-mix(in srgb, var(--stone-surface2), var(--stone-surface3));
 }
+
+/* A conflict's two texts line by line (CompareWindow.tsx). A line only one
+   side holds is washed in that side's colour: the left in red, as what the
+   right would lose, the right in green. */
+.al-diff {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 19px;
+  color: var(--stone-text);
+  text-align: start;
+}
+.al-diff-row {
+  display: flex;
+  min-height: 19px;
+}
+.al-diff-n {
+  flex: none;
+  width: 3.5em;
+  padding-inline-end: 6px;
+  text-align: end;
+  color: var(--stone-text-muted);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+.al-diff-t {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-inline: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.al-diff-row[data-kind='left'] {
+  background-color: color-mix(in srgb, var(--status-fail-solid) 14%, transparent);
+  box-shadow: inset 3px 0 var(--status-fail-solid);
+}
+.al-diff-row[data-kind='right'] {
+  background-color: color-mix(in srgb, var(--status-ok-solid) 14%, transparent);
+  box-shadow: inset 3px 0 var(--status-ok-solid);
+}
+.al-diff-key {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+.al-diff-key[data-kind='left'] {
+  background-color: var(--status-fail-solid);
+}
+.al-diff-key[data-kind='right'] {
+  background-color: var(--status-ok-solid);
+}
+.al-diff-fold {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 30px;
+  margin-block: 2px;
+  padding-inline: 10px;
+  border-radius: 4px;
+  background-color: var(--stone-surface3);
+  color: var(--stone-text-sub);
+  font: 500 var(--text-subline) / 1 var(--font-sans);
+  text-align: start;
+  cursor: pointer;
+}
+.al-diff-fold:hover {
+  color: var(--stone-text);
+}
+.al-diff-fold[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}

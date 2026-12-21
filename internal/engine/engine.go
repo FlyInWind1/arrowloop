@@ -495,6 +495,12 @@ func Conflicts(ctx context.Context, ends apply.Ends, db *state.DB, opt Options) 
 	return apply.OpenConflicts(ctx, ends, db, foldCase(ends, opt))
 }
 
+// Conflict opens the two versions of the open conflict that set the copy
+// called name aside.
+func Conflict(ctx context.Context, ends apply.Ends, db *state.DB, name string, opt Options) (apply.Open, [2]fs.Object, error) {
+	return apply.OpenConflict(ctx, ends, db, name, foldCase(ends, opt))
+}
+
 // Decide carries out the choices somebody made on those conflicts.
 func Decide(ctx context.Context, ends apply.Ends, db *state.DB, decisions []apply.Decision, opt Options, watcher apply.Progress) (apply.Result, error) {
 	compare := opt.Compare

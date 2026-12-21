@@ -2,6 +2,7 @@ package web
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -113,5 +114,49 @@ func (s *Server) decideConflicts(w http.ResponseWriter, r *http.Request) {
 		// A run that went wrong halfway is still a run, and its record says
 		// what it managed.
 		writeJSON(w, http.StatusOK, map[string]any{"job": name, "run": run})
+	}
+}
+
+// comparedView is one version of a conflict with what it holds: its text, or
+// its picture as a data address an img element shows as it is.
+type comparedView struct {
+	sideView
+	Kind     string  `json:"kind"`
+	Text     *string `json:"text,omitempty"`
+	Picture  string  `json:"picture,omitempty"`
+	TooLarge bool    `json:"tooLarge,omitempty"`
+	Limit    int64   `json:"limit,omitempty"`
+}
+
+func comparedOf(c daemon.Content) comparedView {
+	out := comparedView{sideView: versionView(c.Version), Kind: c.Kind, TooLarge: c.TooLarge, Limit: c.Limit}
+	switch {
+	case c.Body == nil:
+	case c.Kind == daemon.KindText:
+		text := string(c.Body)
+		out.Text = &text
+	case c.Kind == daemon.KindPicture:
+		out.Picture = "data:" + c.Type + ";base64," + base64.StdEncoding.EncodeToString(c.Body)
+	}
+	return out
+}
+
+// compareConflict answers with both versions of one open conflict, named by
+// its set-aside copy, so they can be told apart before one is kept. Only a
+// copy the job's record holds is read, through the job's own sides.
+func (s *Server) compareConflict(w http.ResponseWriter, r *http.Request) {
+	got, err := s.Runner.CompareConflict(r.Context(), r.PathValue("name"), r.URL.Query().Get("copy"))
+	switch {
+	case errors.Is(err, daemon.ErrNoSuchJob), errors.Is(err, apply.ErrNotOpen):
+		writeError(w, http.StatusNotFound, err)
+	case errors.Is(err, daemon.ErrOneWay):
+		writeError(w, http.StatusBadRequest, err)
+	case err != nil:
+		writeError(w, http.StatusBadGateway, err)
+	default:
+		writeJSON(w, http.StatusOK, struct {
+			Left  comparedView `json:"left"`
+			Right comparedView `json:"right"`
+		}{comparedOf(got.Left), comparedOf(got.Right)})
 	}
 }

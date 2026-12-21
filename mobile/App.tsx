@@ -54,6 +54,7 @@ import { Jobs } from "./src/screens/Jobs";
 import { Language } from "./src/screens/Language";
 import { Overview } from "./src/screens/Overview";
 import { Pairing } from "./src/screens/Pairing";
+import { ConflictCompare } from "./src/screens/ConflictCompare";
 import { Plan } from "./src/screens/Plan";
 import { Settings } from "./src/screens/Settings";
 import { SyncSettings } from "./src/screens/SyncSettings";
@@ -309,6 +310,7 @@ function Shell() {
                     component={Conflicts}
                     options={{ title: t("nav.conflicts") }}
                   />
+                  <ConflictsNav.Screen name="ConflictCompare" component={ConflictCompare} options={{ title: t("compare.open") }} />
                 </ConflictsNav.Navigator>
               )}
             </Tabs.Screen>
