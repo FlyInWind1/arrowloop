@@ -75,7 +75,7 @@ function page(name = 'photos', conflicted: string[] = [], findings: Finding[] = 
     <ToastProvider>
       <GoTo.Provider value={went}>
         <LiveJobs.Provider
-          value={{ jobs: [job('photos'), job('music')], findings, conflicted, progress: {}, speeds: {}, onSaved: saved }}
+          value={{ jobs: [job('photos'), job('music')], findings, conflicted, progress: {}, speeds: {}, moving: {}, onSaved: saved }}
         >
           <JobPage name={name} />
         </LiveJobs.Provider>
@@ -125,7 +125,7 @@ describe('a job page', () => {
     render(
       <ToastProvider>
         <LiveJobs.Provider
-          value={{ jobs: [{ ...job('photos'), running: true }], findings: [], conflicted: [], progress: {}, speeds: {}, onSaved: () => undefined }}
+          value={{ jobs: [{ ...job('photos'), running: true }], findings: [], conflicted: [], progress: {}, speeds: {}, moving: {}, onSaved: () => undefined }}
         >
           <JobPage name="photos" />
         </LiveJobs.Provider>
@@ -141,7 +141,7 @@ describe('a job page', () => {
     render(
       <ToastProvider>
         <LiveJobs.Provider
-          value={{ jobs: [{ ...job('photos'), running: true }], findings: [], conflicted: [], progress: { photos: event }, speeds: {}, onSaved: () => undefined }}
+          value={{ jobs: [{ ...job('photos'), running: true }], findings: [], conflicted: [], progress: { photos: event }, speeds: {}, moving: {}, onSaved: () => undefined }}
         >
           <JobPage name="photos" />
         </LiveJobs.Provider>
@@ -160,7 +160,7 @@ describe('a job page', () => {
     render(
       <ToastProvider>
         <LiveJobs.Provider
-          value={{ jobs: [{ ...job('photos'), running: true }], findings: [], conflicted: [], progress: { photos: event }, speeds: { photos: speed }, onSaved: () => undefined }}
+          value={{ jobs: [{ ...job('photos'), running: true }], findings: [], conflicted: [], progress: { photos: event }, speeds: { photos: speed }, moving: {}, onSaved: () => undefined }}
         >
           <JobPage name="photos" />
         </LiveJobs.Provider>
@@ -313,7 +313,7 @@ describe('a job page', () => {
     render(
       <ToastProvider>
         <LiveJobs.Provider
-          value={{ jobs: [{ ...job('photos'), running: true }], findings: [], conflicted: [], progress: {}, speeds: {}, onSaved: () => undefined }}
+          value={{ jobs: [{ ...job('photos'), running: true }], findings: [], conflicted: [], progress: {}, speeds: {}, moving: {}, onSaved: () => undefined }}
         >
           <JobPage name="photos" />
         </LiveJobs.Provider>
@@ -369,7 +369,7 @@ describe('a job page', () => {
       render(
         <ToastProvider>
           <LiveJobs.Provider
-            value={{ jobs: [{ ...job('photos'), recent }], findings: [], conflicted: [], progress: {}, speeds: {}, onSaved: () => undefined }}
+            value={{ jobs: [{ ...job('photos'), recent }], findings: [], conflicted: [], progress: {}, speeds: {}, moving: {}, onSaved: () => undefined }}
           >
             <JobPage name="photos" />
           </LiveJobs.Provider>

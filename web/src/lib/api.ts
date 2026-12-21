@@ -60,6 +60,7 @@ export type { Reason } from './i18n'
 import type { Reason } from './i18n'
 import { inDesktopWindow, watchDesktop } from './desk'
 import type { FortressInfo, FortressLeft, FortressPermission, MemberStatus } from './fortress'
+import type { Moving } from './inTransfer'
 import type { Working } from './working'
 import { at } from './base'
 import { learnTargets } from './targetLabels'
@@ -677,12 +678,11 @@ export type ConflictListing = {
 
 export type RunEvent = {
   job: string
-  /** `moving` carries the files in the air and the speed; only the speed is
-   *  drawn here, and the phase has to be known so its frames do not fall
-   *  through to the generic handler. See App.tsx. `group` names no job and
-   *  says only that the pairing group changed. A preview sends how far it
-   *  has read as `previewing`, with the fields of a progress event, and ends
-   *  with `previewed`. */
+  /** `moving` carries the files in the air and the speed, and the phase has
+   *  to be known so its frames do not fall through to the generic handler.
+   *  See App.tsx. `group` names no job and says only that the pairing group
+   *  changed. A preview sends how far it has read as `previewing`, with the
+   *  fields of a progress event, and ends with `previewed`. */
   phase: 'started' | 'progress' | 'finished' | 'moving' | 'anomaly' | 'group' | 'previewing' | 'previewed'
   error?: string
   /** On `finished`: a safety brake refused the run, which is a finding and no failure. */
@@ -703,6 +703,8 @@ export type RunEvent = {
   guess?: boolean
   /** Bytes a second, on a `moving` frame, while anything moves at all. */
   speed?: number
+  /** The files in transfer, on a `moving` frame. */
+  moving?: Moving[]
 }
 
 /** A refusal from the engine. The status tells a wrong password from a lockout

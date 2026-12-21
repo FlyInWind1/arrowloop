@@ -71,7 +71,7 @@ async function pageMenu(): Promise<string[]> {
   render(
     <ToastProvider>
       <GoTo.Provider value={() => undefined}>
-        <LiveJobs.Provider value={{ jobs: [photos], findings: [], conflicted: [], progress: {}, speeds: {}, onSaved: () => undefined }}>
+        <LiveJobs.Provider value={{ jobs: [photos], findings: [], conflicted: [], progress: {}, speeds: {}, moving: {}, onSaved: () => undefined }}>
           <JobPage name="photos" />
         </LiveJobs.Provider>
       </GoTo.Provider>

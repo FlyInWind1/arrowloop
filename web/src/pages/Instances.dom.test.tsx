@@ -36,7 +36,7 @@ const cellar: OtherInstance = { id: 'c'.repeat(40), name: 'Cellar', deployment: 
 
 function page(jobs: Job[] = []) {
   return render(
-    <LiveJobs.Provider value={{ jobs, findings: [], conflicted: [], progress: {}, speeds: {}, onSaved: () => {} }}>
+    <LiveJobs.Provider value={{ jobs, findings: [], conflicted: [], progress: {}, speeds: {}, moving: {}, onSaved: () => {} }}>
       <Instances />
     </LiveJobs.Provider>,
   )

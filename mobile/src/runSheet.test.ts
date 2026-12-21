@@ -22,3 +22,14 @@ test("the log is saved as the same text it shares, under the name the web gives 
   assert.match(sheet, /engine\.saveText\(runLogName\(run\), log\)/);
   assert.match(sheet, /Share\.share\(\{ message: log,/);
 });
+
+test("the files in transfer come from the engine's stream, heard only while the run goes", () => {
+  assert.match(sheet, /useEngineStream\(Boolean\(run\?\.Running\),/);
+  assert.match(sheet, /heardMoving\(/);
+});
+
+test("the files in transfer stand above the ones done, where they are seen without scrolling", () => {
+  const live = sheet.indexOf("{transfer ? (");
+  assert.ok(live > 0);
+  assert.ok(live < sheet.indexOf("{groups.map((group) => {"));
+});

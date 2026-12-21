@@ -197,3 +197,60 @@ describe('the time of a line', () => {
     expect(container.querySelector('time')).toBeNull()
   })
 })
+
+describe('the files a running run has in transfer', () => {
+  const big = { path: 'images/disk.iso', bytes: 42, size: 100, side: 'right' }
+
+  it('stand above the finished lines with how much of each has arrived', async () => {
+    entries.mockResolvedValueOnce([{ Kind: 'copy', Side: 'right', Path: 'notes.md', Note: '', Size: 12 }])
+    render(
+      <Places.Provider value={{ jobs: [code], drives: [], targets: [] }}>
+        <RunDetail run={7} job="code" started={STARTED} running moving={[big]} />
+      </Places.Provider>,
+    )
+
+    const path = await screen.findByText('images/disk.iso')
+    const line = path.closest('li')!
+    expect(line.textContent).toMatch(/^Copying/)
+    expect(line.textContent).toContain('42%')
+    expect(path.compareDocumentPosition(screen.getByText('notes.md')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('name what has arrived where the service does not say how big the file is', async () => {
+    entries.mockResolvedValueOnce([])
+    render(
+      <Places.Provider value={{ jobs: [code], drives: [], targets: [] }}>
+        <RunDetail run={7} job="code" started={STARTED} running moving={[{ ...big, bytes: 3 * 1024 * 1024, size: -1 }]} />
+      </Places.Provider>,
+    )
+
+    const line = (await screen.findByText('images/disk.iso')).closest('li')!
+    expect(line.textContent).toContain('MB')
+    expect(line.textContent).not.toContain('%')
+  })
+
+  it('show before the run has written a line, and the run is not said to have found nothing', async () => {
+    entries.mockResolvedValueOnce([])
+    render(
+      <Places.Provider value={{ jobs: [code], drives: [], targets: [] }}>
+        <RunDetail run={7} job="code" started={STARTED} running moving={[big]} />
+      </Places.Provider>,
+    )
+
+    expect(await screen.findByText('images/disk.iso')).toBeTruthy()
+    expect(screen.queryByText('This run found nothing to do.')).toBeNull()
+  })
+
+  it('leave out a file once its line is written', async () => {
+    entries.mockResolvedValueOnce([{ Kind: 'copy', Side: 'right', Path: 'images/disk.iso', Note: '', Size: 100 }])
+    render(
+      <Places.Provider value={{ jobs: [code], drives: [], targets: [] }}>
+        <RunDetail run={7} job="code" started={STARTED} running moving={[big]} />
+      </Places.Provider>,
+    )
+
+    await screen.findByText('images/disk.iso')
+    expect(screen.getAllByText('images/disk.iso')).toHaveLength(1)
+    expect(screen.queryByText('42%')).toBeNull()
+  })
+})

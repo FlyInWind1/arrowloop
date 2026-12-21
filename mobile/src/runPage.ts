@@ -1,5 +1,6 @@
 import { binned, groupWord, plainKey } from "../../web/src/lib/entryLabel.ts";
-import type { Entry, Run, Tally } from "./api";
+import { inTransfer } from "../../web/src/lib/inTransfer.ts";
+import type { Entry, Moving, Run, Tally } from "./api";
 import type { T } from "./i18n";
 
 /** How many of a run's newest lines the sheet reads, however big the run is. */
@@ -66,4 +67,14 @@ export function groupMore(t: T, group: RunGroup, run: Pick<Run, "NoTrash"> | nul
     return t("trash.more", { total: group.total, shown });
   }
   return t("common.shownOf", { total: group.total, shown });
+}
+
+/**
+ * The files a run still going has in transfer, headed with their count as a
+ * kind's group is, or nothing while none is left to name.
+ */
+export function transferGroup(t: T, moving: readonly Moving[], entries: Entry[]): { heading: string; files: Moving[] } | null {
+  const files = inTransfer(moving, entries);
+  if (files.length === 0) return null;
+  return { heading: `${t("history.inTransfer")} · ${files.length}`, files };
 }

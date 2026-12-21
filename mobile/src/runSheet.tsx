@@ -1,20 +1,22 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Share, StyleSheet, Text, View } from "react-native";
-import { entryLabel, entryNote, runLine, unreadFolder } from "../../web/src/lib/entryLabel";
+import { entryLabel, entryNote, runLine, transferLabel, unreadFolder } from "../../web/src/lib/entryLabel";
 import { failureLine } from "../../web/src/lib/failure";
+import { arrived, heardMoving } from "../../web/src/lib/inTransfer";
 import { runLength } from "../../web/src/lib/runLength";
 import { acrossDays, runLog, runLogName, stoppedText } from "../../web/src/lib/runLog";
 import { sameRun } from "../../web/src/lib/sameRun";
-import { api, failed, type Entry, type Job, type Run } from "./api";
+import { api, failed, type Entry, type Job, type Moving, type Run } from "./api";
 import { clock, lineTime } from "./clock";
 import { engine } from "./engine";
 import { fileWay } from "./fileWay";
 import { Glyph } from "./glyphs";
 import { useT } from "./i18n";
 import { counters } from "./runLine";
-import { groupHeading, groupMore, readPage, runGroups, sharedLines } from "./runPage";
+import { groupHeading, groupMore, readPage, runGroups, sharedLines, transferGroup } from "./runPage";
 import { space, text } from "./theme";
-import { AxisLabel, Badge, Body, Button, Caption, Empty, Mono, Pair, Sheet, useTheme } from "./ui";
+import { AxisLabel, Badge, Body, Button, Caption, Empty, Meter, Mono, Pair, Sheet, useTheme } from "./ui";
+import { useEngineStream } from "./useEngine";
 
 /**
  * The run a sheet shows: its job, and its id and the run itself where the
@@ -35,8 +37,9 @@ const FOLLOWED = 5;
  * What one run did, path by path, in a sheet over the list. The entries are
  * fetched only when it opens, since the lists need nothing but the summaries,
  * and only the newest of them with the count of each kind, which keeps a big
- * run cheap to follow. A run still going is read again while it goes, and
- * once it ends the sheet takes up its stored record.
+ * run cheap to follow. A run still going is read again while it goes, with
+ * the files it has in transfer from the engine's stream, and once it ends the
+ * sheet takes up its stored record.
  */
 export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; jobs: Job[]; onClose: () => void }) {
   const { t, lang, spell } = useT();
@@ -45,12 +48,16 @@ export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; job
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [kinds, setKinds] = useState<Record<string, number> | undefined>(undefined);
   const [error, setError] = useState("");
+  const [moving, setMoving] = useState<Record<string, Moving[]>>({});
+  const heard = useRef(moving);
 
   useEffect(() => {
     setRun(opened?.run ?? null);
     setEntries(null);
     setKinds(undefined);
     setError("");
+    heard.current = {};
+    setMoving({});
     if (!opened) return;
     let shown = opened.run;
     let gone = false;
@@ -90,10 +97,20 @@ export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; job
     };
   }, [opened]);
 
+  // A busy run sends its counts many times a second, and only its frames of
+  // files in transfer, its start and its end change what the sheet shows.
+  useEngineStream(Boolean(run?.Running), (event) => {
+    const next = heardMoving(heard.current, event);
+    if (next === heard.current) return;
+    heard.current = next;
+    setMoving(next);
+  });
+
   const groups = runGroups(entries ?? [], kinds);
   const length = run ? runLength(run, t, lang, Date.now()) : null;
   const line = !run ? "" : failed(run) ? failureLine(run.Err, run.Failure, t, lang) : counters(run, t, lang);
   const job = jobs.find((j) => j.name === opened?.job);
+  const transfer = run?.Running && opened ? transferGroup(t, moving[opened.job] ?? [], entries ?? []) : null;
 
   const dated = run ? acrossDays(run.Started, (entries ?? []).map((e) => e.At)) : false;
 
@@ -143,6 +160,18 @@ export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; job
       ) : null}
       {error ? <Body>{error}</Body> : null}
       {!error && entries === null ? <Caption>{t("history.working")}</Caption> : null}
+      {transfer ? (
+        <View style={styles.group}>
+          <AxisLabel>{transfer.heading}</AxisLabel>
+          {transfer.files.map((m, i) => (
+            <View key={m.path} style={[styles.line, styles.moving, corners.control, i % 2 === 1 ? { backgroundColor: p.surface2 } : null]}>
+              <Mono>{m.path}</Mono>
+              <Caption>{`${transferLabel(t, m.side, job, [])} · ${arrived(m, lang)}`}</Caption>
+              {m.size > 0 ? <Meter done={m.bytes} total={m.size} /> : null}
+            </View>
+          ))}
+        </View>
+      ) : null}
       {groups.map((group) => {
         const more = groupMore(t, group, run);
         return (
@@ -231,6 +260,7 @@ const styles = StyleSheet.create({
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.sm },
   group: { gap: 2 },
   line: { paddingHorizontal: space.sm, paddingVertical: space.xs },
+  moving: { gap: space.xs },
   way: { flexDirection: "row", alignItems: "center", gap: space.xs, flexShrink: 1, minWidth: 0 },
   place: { fontSize: text.subline, lineHeight: 18, flexShrink: 1 },
   lineHead: { flexDirection: "row", alignItems: "baseline", gap: space.sm },
