@@ -272,6 +272,21 @@ class EngineModule(private val context: ReactApplicationContext) :
         }.start()
     }
 
+    /**
+     * Opens the window of the app that keeps a shared folder locked, over the
+     * screens, which come back once it closes. Resolves as it opens.
+     */
+    @ReactMethod
+    fun unlock(folder: String, promise: Promise) {
+        val activity = context.currentActivity
+        if (activity == null) {
+            promise.reject("unlock", "there is no screen to open the window over")
+            return
+        }
+        activity.startActivity(Unlock.intent(activity, folder))
+        promise.resolve(null)
+    }
+
     private fun foldersToJs() = Arguments.createArray().apply {
         for (folder in Docs.folders(context)) {
             pushMap(

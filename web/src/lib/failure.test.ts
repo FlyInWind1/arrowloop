@@ -95,6 +95,13 @@ describe('a failed run in words', () => {
     })
   })
 
+  it('names the shared folder its app keeps locked, without the engine\'s English', () => {
+    const raw = 'list Apps: error listing "": sftp: "the shared folder Vault is locked in the app that shares it" (SSH_FX_FAILURE)'
+    const locked = { code: 'folderLocked', params: { folder: 'Vault' } }
+    expect(sayFailure(raw, locked, tIn(de), 'de')).toEqual({ said: de['failure.folderLocked'].replace('{folder}', 'Vault') })
+    expect(sayFailure(raw, locked, tIn(en), 'en').said).toContain('Vault')
+  })
+
   it("says a relay without bridges without the engine's English", () => {
     const raw = 'failed to open source object: the relay of this group is too old to carry files'
     expect(sayFailure(raw, { code: 'noBridges' }, tIn(de), 'de')).toEqual({ said: de['failure.noBridges'] })

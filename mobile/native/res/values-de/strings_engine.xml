@@ -88,4 +88,8 @@
     <string name="notify_syncing">%1$s wird abgeglichen</string>
     <string name="notify_queued">Wartet, bis ein anderer Auftrag fertig ist.</string>
     <string name="notify_speed">%1$s/s</string>
+    <string name="failure_folder_locked">Der geteilte Ordner %1$s ist in der App gesperrt, die ihn teilt, daher wurde nichts geändert. Entsperre ihn, dann läuft der Auftrag wieder.</string>
+    <string name="notify_locked">Der Ordner %1$s ist gesperrt</string>
+    <string name="notify_locked_why">ArrowLoop kommt an diesen geteilten Ordner nicht heran, solange er gesperrt ist. Tippe, um ihn zu entsperren, dann starten die Aufträge, die ihn brauchen, wieder.</string>
+    <string name="notify_unlock">Entsperren</string>
 </resources>

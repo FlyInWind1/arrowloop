@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/junkerderprovinz/arrowloop/internal/appdocs"
 	"github.com/junkerderprovinz/arrowloop/internal/apply"
 	"github.com/junkerderprovinz/arrowloop/internal/certpin"
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
@@ -86,6 +87,10 @@ func TestTheEnginesOwnSentencesCarryTheirFigures(t *testing.T) {
 		{
 			`left side ":arrowloop-peer,member=cellar,share=docs:": ` + peerfs.ErrOlderPeer.Error(),
 			failure.Failure{Code: failure.OlderPeer},
+		},
+		{
+			fmt.Sprintf(`list Apps: error listing "": sftp: %q (SSH_FX_FAILURE)`, &appdocs.LockedError{Folder: "Vault"}),
+			failure.Failure{Code: failure.FolderLocked, Params: map[string]string{"folder": "Vault"}},
 		},
 		{
 			(&apply.LostError{Side: plan.Left, Tries: 6, Err: errors.New(`the connection stalled: nothing of "film.mkv" moved for 1m0s`)}).Error(),

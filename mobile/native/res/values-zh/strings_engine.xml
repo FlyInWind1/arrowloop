@@ -75,4 +75,8 @@
     <string name="notify_syncing">正在同步 %1$s</string>
     <string name="notify_queued">正在等待另一个任务完成。</string>
     <string name="notify_speed">%1$s/s</string>
+    <string name="failure_folder_locked">共享文件夹 %1$s 在共享它的应用中处于锁定状态，因此没有做任何更改。解锁后，该任务会再次运行。</string>
+    <string name="notify_locked">文件夹 %1$s 已锁定</string>
+    <string name="notify_locked_why">此共享文件夹锁定期间，ArrowLoop 无法访问它。点按即可解锁，需要它的任务会再次启动。</string>
+    <string name="notify_unlock">解锁</string>
 </resources>

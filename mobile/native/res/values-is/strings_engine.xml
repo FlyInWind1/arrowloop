@@ -75,4 +75,8 @@
     <string name="notify_syncing">Samstilli %1$s</string>
     <string name="notify_queued">Bíður eftir að annað verk klárist.</string>
     <string name="notify_speed">%1$s/s</string>
+    <string name="failure_folder_locked">Samnýtta mappan %1$s er læst í forritinu sem deilir henni, svo engu var breytt. Aflæstu henni og verkið keyrir aftur.</string>
+    <string name="notify_locked">Mappan %1$s er læst</string>
+    <string name="notify_locked_why">ArrowLoop nær ekki í þessa samnýttu möppu á meðan hún er læst. Ýttu til að aflæsa henni og verkin sem þurfa hana fara aftur af stað.</string>
+    <string name="notify_unlock">Aflæsa</string>
 </resources>

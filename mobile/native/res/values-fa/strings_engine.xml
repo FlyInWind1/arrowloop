@@ -75,4 +75,8 @@
     <string name="notify_syncing">همگام‌سازی %1$s</string>
     <string name="notify_queued">در انتظار تمام شدن کاری دیگر.</string>
     <string name="notify_speed">%1$s/s</string>
+    <string name="failure_folder_locked">پوشهٔ اشتراکی %1$s در برنامه‌ای که آن را به اشتراک می‌گذارد قفل است، پس چیزی تغییر نکرد. قفلش را باز کن تا کار دوباره اجرا شود.</string>
+    <string name="notify_locked">پوشهٔ %1$s قفل است</string>
+    <string name="notify_locked_why">ArrowLoop تا وقتی این پوشهٔ اشتراکی قفل است به آن دسترسی ندارد. برای باز کردن قفل ضربه بزن تا کارهایی که به آن نیاز دارند دوباره شروع شوند.</string>
+    <string name="notify_unlock">باز کردن قفل</string>
 </resources>

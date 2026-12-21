@@ -141,4 +141,8 @@
     <string name="notify_queued">Waiting for another job to finish.</string>
     <!-- One placeholder: a size, such as 3.2 MB. -->
     <string name="notify_speed">%1$s/s</string>
+    <string name="failure_folder_locked">The shared folder %1$s is locked in the app that shares it, so nothing was changed. Unlock it, and the job runs again.</string>
+    <string name="notify_locked">%1$s is locked</string>
+    <string name="notify_locked_why">ArrowLoop cannot reach this shared folder while it is locked. Tap to unlock it, and the jobs that need it start again.</string>
+    <string name="notify_unlock">Unlock</string>
 </resources>

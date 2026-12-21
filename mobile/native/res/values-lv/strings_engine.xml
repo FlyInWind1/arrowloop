@@ -75,4 +75,8 @@
     <string name="notify_syncing">Sinhronizē: %1$s</string>
     <string name="notify_queued">Gaida, kamēr beigsies cits uzdevums.</string>
     <string name="notify_speed">%1$s/s</string>
+    <string name="failure_folder_locked">Koplietotā mape %1$s ir bloķēta lietotnē, kas to koplieto, tāpēc nekas netika mainīts. Atbloķē to, un uzdevums tiks palaists vēlreiz.</string>
+    <string name="notify_locked">Mape %1$s ir bloķēta</string>
+    <string name="notify_locked_why">ArrowLoop nevar piekļūt šai koplietotajai mapei, kamēr tā ir bloķēta. Pieskaries, lai to atbloķētu, un uzdevumi, kam tā vajadzīga, sāksies no jauna.</string>
+    <string name="notify_unlock">Atbloķēt</string>
 </resources>

@@ -81,6 +81,7 @@ const SAID: Record<string, Partial<Record<Side | 'either' | 'path', TranslationK
   noBridges: { either: 'failure.noBridges' },
   relayLimit: { either: 'failure.relayLimit' },
   olderPeer: { either: 'failure.olderPeer' },
+  folderLocked: { either: 'failure.folderLocked' },
 }
 
 /**
@@ -107,7 +108,12 @@ export function sayFailure(
     ((p.path && sentences.path) ||
       (side === 'left' || side === 'right' ? (sentences[side] ?? sentences.either) : sentences.either))
   if (!failure || !key) return { said: t('failure.engineSaid'), engine: raw }
-  const said = t(key, { free: bytes(Number(p.free), lang), needed: bytes(Number(p.needed), lang), path: p.path ?? '' })
+  const said = t(key, {
+    free: bytes(Number(p.free), lang),
+    needed: bytes(Number(p.needed), lang),
+    path: p.path ?? '',
+    folder: p.folder ?? '',
+  })
   if (failure.twice) {
     const hint = failure.twice.denied ? ` ${t('failure.leftTwice.ignoreDenied', { option: t('edit.ignoreDenied') })}` : ''
     return { said: said + hint, files: leftFiles(failure.twice, t, spell) }

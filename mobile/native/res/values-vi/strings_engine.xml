@@ -75,4 +75,8 @@
     <string name="notify_syncing">Đang đồng bộ %1$s</string>
     <string name="notify_queued">Đang chờ một tác vụ khác xong.</string>
     <string name="notify_speed">%1$s/s</string>
+    <string name="failure_folder_locked">Thư mục chia sẻ %1$s đang bị khoá trong ứng dụng chia sẻ nó, nên không có gì bị thay đổi. Hãy mở khoá, rồi công việc sẽ chạy lại.</string>
+    <string name="notify_locked">Thư mục %1$s đang bị khoá</string>
+    <string name="notify_locked_why">ArrowLoop không truy cập được thư mục chia sẻ này khi nó đang bị khoá. Chạm để mở khoá, rồi các công việc cần nó sẽ bắt đầu lại.</string>
+    <string name="notify_unlock">Mở khoá</string>
 </resources>

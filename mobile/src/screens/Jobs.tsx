@@ -52,6 +52,7 @@ import { TitleBar } from "../titleBar";
 import { useEngineEvents } from "../useEngine";
 import { newestRead } from "../newest";
 import { runButtonOff } from "../runButton";
+import { UnlockButton } from "../unlockButton";
 import { useWaiting } from "../waiting";
 import { WayGlyph, wayLabel, wayOf } from "../way";
 import {
@@ -934,13 +935,16 @@ function JobCard({
   // is the screen's one accent. A running job's button cancels the run; the
   // hold and the rest are in More at the card's top.
   const run = (
-    <Button
-      wide={false}
-      label={job.running ? t("jobs.cancelRun") : t("jobs.runNow")}
-      labelKey={job.running ? "jobs.cancelRun" : "jobs.runNow"}
-      busy={busy}
-      onPress={onAct}
-    />
+    <>
+      <UnlockButton job={job} />
+      <Button
+        wide={false}
+        label={job.running ? t("jobs.cancelRun") : t("jobs.runNow")}
+        labelKey={job.running ? "jobs.cancelRun" : "jobs.runNow"}
+        busy={busy}
+        onPress={onAct}
+      />
+    </>
   );
 
   return (
@@ -1082,6 +1086,7 @@ function JobRow({
           </View>
         </View>
       )}
+      <UnlockButton job={job} glyphOnly />
       <Button
         label={job.running ? t("jobs.cancelRun") : t("jobs.runNow")}
         labelKey={job.running ? "jobs.cancelRun" : "jobs.runNow"}
@@ -1132,15 +1137,18 @@ function ListedRow({
       onOpen={onOpen}
       moving={moving}
       action={
-        <Button
-          label={job.running ? t("jobs.cancelRun") : t("jobs.runNow")}
-          labelKey={job.running ? "jobs.cancelRun" : "jobs.runNow"}
-          glyphOnly
-          snug
-          wide={false}
-          busy={busy}
-          onPress={onAct}
-        />
+        <>
+          <UnlockButton job={job} glyphOnly snug />
+          <Button
+            label={job.running ? t("jobs.cancelRun") : t("jobs.runNow")}
+            labelKey={job.running ? "jobs.cancelRun" : "jobs.runNow"}
+            glyphOnly
+            snug
+            wide={false}
+            busy={busy}
+            onPress={onAct}
+          />
+        </>
       }
       menu={<CardMenu items={menu} glyphOnly snug />}
     />

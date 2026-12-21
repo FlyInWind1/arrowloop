@@ -75,4 +75,8 @@
     <string name="notify_syncing">%1$s eşitleniyor</string>
     <string name="notify_queued">Başka bir işin bitmesini bekliyor.</string>
     <string name="notify_speed">%1$s/s</string>
+    <string name="failure_folder_locked">Paylaşılan %1$s klasörü onu paylaşan uygulamada kilitli, bu yüzden hiçbir şey değiştirilmedi. Kilidini aç, iş yeniden çalışsın.</string>
+    <string name="notify_locked">%1$s klasörü kilitli</string>
+    <string name="notify_locked_why">ArrowLoop bu paylaşılan klasöre kilitli olduğu sürece erişemez. Kilidini açmak için dokun, ona ihtiyaç duyan işler yeniden başlar.</string>
+    <string name="notify_unlock">Kilidi aç</string>
 </resources>

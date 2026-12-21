@@ -67,7 +67,7 @@ class EngineService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        channel()
+        channels(this)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -442,17 +442,26 @@ class EngineService : Service() {
 
     /** A job as /api/jobs lists it, with its recent runs. */
     private class Seen(json: JSONObject) {
+        val runs: List<JSONObject> = json.optJSONArray("recent").let { a ->
+            (0 until (a?.length() ?: 0)).mapNotNull { a!!.optJSONObject(it) }
+        }
         val job = StartJob.Listed(
             id = json.optString("id"),
             ready = json.optString("left").isNotEmpty() && json.optString("right").isNotEmpty(),
             paused = json.optBoolean("disabled"),
             running = json.optBoolean("running"),
+            lockedOut = StartJob.lockedOut(
+                runs.map {
+                    StartJob.Recent(
+                        it.optLong("ID"),
+                        it.optBoolean("Running"),
+                        it.optJSONObject("Failure")?.optString("code") ?: "",
+                    )
+                },
+            ),
         )
         val name: String = json.optString("name")
         val busy = job.running || json.optBoolean("queued")
-        val runs: List<JSONObject> = json.optJSONArray("recent").let { a ->
-            (0 until (a?.length() ?: 0)).mapNotNull { a!!.optJSONObject(it) }
-        }
         val newest = runs.maxOfOrNull { it.optLong("ID") } ?: 0L
     }
 
@@ -493,8 +502,11 @@ class EngineService : Service() {
                 if (ids.isEmpty()) {
                     Log.w(
                         TAG,
-                        if (job == StartJob.ALL) "asked to start every job, and none is ready"
-                        else "asked to start job $job, which is gone or not ready, ignoring it",
+                        when (job) {
+                            StartJob.ALL -> "asked to start every job, and none is ready"
+                            StartJob.UNLOCKED -> "asked to start the jobs a locked folder failed, and none is ready"
+                            else -> "asked to start job $job, which is gone or not ready, ignoring it"
+                        },
                     )
                 }
                 for (id in ids) {
@@ -574,6 +586,7 @@ class EngineService : Service() {
             "stopped" -> getString(R.string.failure_stopped)
             "beforeFailed" -> getString(R.string.failure_before)
             "afterFailed" -> getString(R.string.failure_after)
+            "folderLocked" -> getString(R.string.failure_folder_locked, due.params["folder"] ?: "")
             else -> return getString(R.string.failure_engine_said, due.reason)
         }
         return if (due.failedJob.isEmpty()) said else getString(R.string.failure_of_job, due.failedJob, said)
@@ -618,35 +631,6 @@ class EngineService : Service() {
         guarding.set(false)
         release()
         super.onDestroy()
-    }
-
-    /**
-     * Creates one channel per thing the app can say: running, finished,
-     * failed, found. Failures and findings make a sound. Android lets only the person change
-     * a channel's importance once it exists, so these are starting points.
-     */
-    private fun channel() {
-        val manager = getSystemService(NotificationManager::class.java)
-        val wanted = listOf(
-            Triple(CHANNEL, R.string.channel_engine, R.string.channel_engine_why)
-                to NotificationManager.IMPORTANCE_LOW,
-            Triple(CHANNEL_DONE, R.string.channel_done, R.string.channel_done_why)
-                to NotificationManager.IMPORTANCE_LOW,
-            Triple(CHANNEL_FAILED, R.string.channel_failed, R.string.channel_failed_why)
-                to NotificationManager.IMPORTANCE_DEFAULT,
-            Triple(CHANNEL_ANOMALY, R.string.channel_anomaly, R.string.channel_anomaly_why)
-                to NotificationManager.IMPORTANCE_DEFAULT,
-        )
-        for ((names, importance) in wanted) {
-            val (id, title, why) = names
-            if (manager.getNotificationChannel(id) != null) continue
-            manager.createNotificationChannel(
-                NotificationChannel(id, getString(title), importance).apply {
-                    description = getString(why)
-                    setShowBadge(id == CHANNEL_FAILED || id == CHANNEL_ANOMALY)
-                },
-            )
-        }
     }
 
     /**
@@ -762,6 +746,35 @@ class EngineService : Service() {
         /** Whether a guard was started that the returning screens have to release. */
         @Volatile
         private var guarded = false
+
+        /**
+         * Creates one channel per thing the app can say: running, finished,
+         * failed, found. Failures and findings make a sound. Android lets only the person change
+         * a channel's importance once it exists, so these are starting points.
+         */
+        fun channels(context: Context) {
+            val manager = context.getSystemService(NotificationManager::class.java)
+            val wanted = listOf(
+                Triple(CHANNEL, R.string.channel_engine, R.string.channel_engine_why)
+                    to NotificationManager.IMPORTANCE_LOW,
+                Triple(CHANNEL_DONE, R.string.channel_done, R.string.channel_done_why)
+                    to NotificationManager.IMPORTANCE_LOW,
+                Triple(CHANNEL_FAILED, R.string.channel_failed, R.string.channel_failed_why)
+                    to NotificationManager.IMPORTANCE_DEFAULT,
+                Triple(CHANNEL_ANOMALY, R.string.channel_anomaly, R.string.channel_anomaly_why)
+                    to NotificationManager.IMPORTANCE_DEFAULT,
+            )
+            for ((names, importance) in wanted) {
+                val (id, title, why) = names
+                if (manager.getNotificationChannel(id) != null) continue
+                manager.createNotificationChannel(
+                    NotificationChannel(id, context.getString(title), importance).apply {
+                        description = context.getString(why)
+                        setShowBadge(id == CHANNEL_FAILED || id == CHANNEL_ANOMALY)
+                    },
+                )
+            }
+        }
 
         /**
          * Starts the service to run whatever is due, and the jobs watching a

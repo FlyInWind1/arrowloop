@@ -75,4 +75,8 @@
     <string name="notify_syncing">Synchronizace %1$s</string>
     <string name="notify_queued">Čeká, až skončí jiná úloha.</string>
     <string name="notify_speed">%1$s/s</string>
+    <string name="failure_folder_locked">Sdílená složka %1$s je zamčená v aplikaci, která ji sdílí, takže se nic nezměnilo. Odemkni ji a úloha poběží znovu.</string>
+    <string name="notify_locked">Složka %1$s je zamčená</string>
+    <string name="notify_locked_why">ArrowLoop se k této sdílené složce nedostane, dokud je zamčená. Klepni pro odemčení a úlohy, které ji potřebují, se spustí znovu.</string>
+    <string name="notify_unlock">Odemknout</string>
 </resources>

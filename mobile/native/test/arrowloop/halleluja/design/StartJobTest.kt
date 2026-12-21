@@ -1,6 +1,7 @@
 package arrowloop.halleluja.design
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -141,4 +142,29 @@ class StartJobTest {
     fun `a draft starts nothing`() {
         assertEquals(emptyList<String>(), StartJob.toStart("000000000003", listed))
     }
+
+    @Test
+    fun `an unlocked folder starts the jobs its lock failed that may run`() {
+        val after = listOf(
+            StartJob.Listed(id = "000000000001", ready = true, paused = false, running = false, lockedOut = true),
+            StartJob.Listed(id = "000000000002", ready = true, paused = false, running = false),
+            StartJob.Listed(id = "000000000003", ready = true, paused = true, running = false, lockedOut = true),
+            StartJob.Listed(id = "000000000004", ready = true, paused = false, running = true, lockedOut = true),
+        )
+        assertEquals(listOf("000000000001"), StartJob.toStart(StartJob.UNLOCKED, after))
+    }
+
+    @Test
+    fun `a job whose last run met a locked folder counts as locked out`() {
+        assertTrue(StartJob.lockedOut(listOf(run(3, "folderLocked"), run(2, ""))))
+        assertFalse(StartJob.lockedOut(listOf(run(3, "permissionDenied"), run(2, "folderLocked"))))
+        assertFalse(StartJob.lockedOut(emptyList()))
+    }
+
+    @Test
+    fun `a run still going leaves the lock of the run before it standing`() {
+        assertTrue(StartJob.lockedOut(listOf(run(-1, "", going = true), run(2, "folderLocked"))))
+    }
+
+    private fun run(id: Long, failure: String, going: Boolean = false) = StartJob.Recent(id, going, failure)
 }

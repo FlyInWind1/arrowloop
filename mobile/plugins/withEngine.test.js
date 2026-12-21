@@ -7,6 +7,7 @@ const {
   addRemote,
   addRotation,
   addStartJob,
+  addUnlock,
   leaveOutDependencyInfo,
   pinDevServer,
 } = require("./withEngine.js");
@@ -105,6 +106,20 @@ test("only the app itself opens the window on another instance", () => {
   // A turn of the screen keeps the web view, as its ticket is spent.
   assert.match(window.$["android:configChanges"], /orientation/);
   assert.match(window.$["android:configChanges"], /screenSize/);
+});
+
+test("the unlock window opens from the app and its notification alone, over whatever is on screen", () => {
+  const app = {};
+  addUnlock(app);
+  addUnlock(app);
+  assert.equal(app.activity.length, 1);
+  const unlock = app.activity[0];
+  assert.equal(unlock.$["android:name"], ".UnlockActivity");
+  assert.equal(unlock.$["android:exported"], "false");
+  assert.equal(unlock["intent-filter"], undefined);
+  assert.match(unlock.$["android:theme"], /Translucent/);
+  // From the notification it starts a task of its own rather than bring the app's screens up.
+  assert.equal(unlock.$["android:taskAffinity"], "");
 });
 
 test("a second prebuild adds the plug-in once", () => {

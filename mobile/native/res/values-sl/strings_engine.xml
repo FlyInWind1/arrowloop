@@ -75,4 +75,8 @@
     <string name="notify_syncing">Sinhronizacija: %1$s</string>
     <string name="notify_queued">Čaka, da se konča drugo opravilo.</string>
     <string name="notify_speed">%1$s/s</string>
+    <string name="failure_folder_locked">Deljena mapa %1$s je zaklenjena v aplikaciji, ki jo deli, zato se ni nič spremenilo. Odkleni jo in opravilo se bo znova zagnalo.</string>
+    <string name="notify_locked">Mapa %1$s je zaklenjena</string>
+    <string name="notify_locked_why">ArrowLoop do te deljene mape ne more, dokler je zaklenjena. Tapni, da jo odkleneš, in opravila, ki jo potrebujejo, se bodo znova zagnala.</string>
+    <string name="notify_unlock">Odkleni</string>
 </resources>

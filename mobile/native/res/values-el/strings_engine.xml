@@ -75,4 +75,8 @@
     <string name="notify_syncing">Συγχρονισμός %1$s</string>
     <string name="notify_queued">Περιμένει να τελειώσει μια άλλη εργασία.</string>
     <string name="notify_speed">%1$s/s</string>
+    <string name="failure_folder_locked">Ο κοινόχρηστος φάκελος %1$s είναι κλειδωμένος στην εφαρμογή που τον μοιράζεται, οπότε δεν άλλαξε τίποτα. Ξεκλείδωσέ τον και η εργασία θα εκτελεστεί ξανά.</string>
+    <string name="notify_locked">Ο φάκελος %1$s είναι κλειδωμένος</string>
+    <string name="notify_locked_why">Το ArrowLoop δεν μπορεί να φτάσει σε αυτόν τον κοινόχρηστο φάκελο όσο είναι κλειδωμένος. Πάτησε για να τον ξεκλειδώσεις και οι εργασίες που τον χρειάζονται θα ξεκινήσουν ξανά.</string>
+    <string name="notify_unlock">Ξεκλείδωμα</string>
 </resources>

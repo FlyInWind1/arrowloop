@@ -75,4 +75,8 @@
     <string name="notify_syncing">%1$s 동기화 중</string>
     <string name="notify_queued">다른 작업이 끝나기를 기다리는 중입니다.</string>
     <string name="notify_speed">%1$s/s</string>
+    <string name="failure_folder_locked">공유 폴더 %1$s이(가) 이를 공유하는 앱에서 잠겨 있어 아무것도 변경되지 않았습니다. 잠금을 해제하면 작업이 다시 실행됩니다.</string>
+    <string name="notify_locked">%1$s 폴더가 잠겨 있습니다</string>
+    <string name="notify_locked_why">이 공유 폴더가 잠겨 있는 동안 ArrowLoop는 접근할 수 없습니다. 탭하여 잠금을 해제하면 이 폴더가 필요한 작업이 다시 시작됩니다.</string>
+    <string name="notify_unlock">잠금 해제</string>
 </resources>

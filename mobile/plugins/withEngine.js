@@ -243,6 +243,7 @@ function withEngineManifest(config) {
 
     addStartJob(app);
     addRemote(app);
+    addUnlock(app);
     addOptionalHardware(cfg.modResults.manifest);
     AndroidConfig.Manifest.ensureToolsAvailable(cfg.modResults);
     addLegacyStorage(cfg.modResults.manifest);
@@ -329,6 +330,28 @@ function addRemote(app) {
         "android:theme": "@android:style/Theme.DeviceDefault.NoActionBar",
         "android:configChanges": "orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode",
         "android:windowSoftInputMode": "adjustResize",
+      },
+    });
+  }
+  return app;
+}
+
+/**
+ * Adds the window that has another app unlock a shared folder, which draws
+ * nothing of its own. Opened from its notification it starts a task of its
+ * own, so the unlock does not bring the app's screens along.
+ */
+function addUnlock(app) {
+  app.activity = app.activity ?? [];
+  if (!app.activity.some((a) => a.$["android:name"] === ".UnlockActivity")) {
+    app.activity.push({
+      $: {
+        "android:name": ".UnlockActivity",
+        "android:exported": "false",
+        "android:theme": "@android:style/Theme.Translucent.NoTitleBar",
+        "android:taskAffinity": "",
+        "android:excludeFromRecents": "true",
+        "android:configChanges": "orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode",
       },
     });
   }
@@ -767,6 +790,7 @@ module.exports = function withEngine(config) {
 module.exports.addRotation = addRotation;
 module.exports.addStartJob = addStartJob;
 module.exports.addRemote = addRemote;
+module.exports.addUnlock = addUnlock;
 module.exports.addOptionalHardware = addOptionalHardware;
 module.exports.addLegacyStorage = addLegacyStorage;
 module.exports.leaveOutDependencyInfo = leaveOutDependencyInfo;

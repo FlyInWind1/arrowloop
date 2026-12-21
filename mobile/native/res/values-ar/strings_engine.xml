@@ -75,4 +75,8 @@
     <string name="notify_syncing">مزامنة %1$s</string>
     <string name="notify_queued">بانتظار أن تنتهي مهمة أخرى.</string>
     <string name="notify_speed">%1$s/s</string>
+    <string name="failure_folder_locked">المجلد المشترك %1$s مقفل في التطبيق الذي يشاركه، لذلك لم يتغير شيء. افتح قفله، وستعمل المهمة مرة أخرى.</string>
+    <string name="notify_locked">المجلد %1$s مقفل</string>
+    <string name="notify_locked_why">لا يستطيع ArrowLoop الوصول إلى هذا المجلد المشترك ما دام مقفلًا. اضغط لفتح قفله، وستبدأ المهام التي تحتاجه من جديد.</string>
+    <string name="notify_unlock">فتح القفل</string>
 </resources>

@@ -75,4 +75,8 @@
     <string name="notify_syncing">%1$s を同期中</string>
     <string name="notify_queued">別のジョブが終わるのを待っています。</string>
     <string name="notify_speed">%1$s/s</string>
+    <string name="failure_folder_locked">共有フォルダー %1$s は共有元のアプリでロックされているため、何も変更されていません。ロックを解除すると、ジョブがもう一度実行されます。</string>
+    <string name="notify_locked">フォルダー %1$s はロックされています</string>
+    <string name="notify_locked_why">この共有フォルダーはロックされている間、ArrowLoop からアクセスできません。タップしてロックを解除すると、このフォルダーを使うジョブが再び開始されます。</string>
+    <string name="notify_unlock">ロックを解除</string>
 </resources>
