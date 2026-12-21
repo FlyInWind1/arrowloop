@@ -89,6 +89,11 @@ interface EngineNativeModule {
   addSharedFolder(): Promise<SharedFolder[]>;
   /** Gives a folder back and starts the engine over. */
   removeSharedFolder(uri: string): Promise<SharedFolder[]>;
+  /**
+   * Shows the window of the app that keeps a shared folder locked, by its name
+   * in the Apps target, and starts the jobs its lock failed once it is open.
+   */
+  unlock(folder: string): Promise<void>;
 }
 
 export interface EngineLogs {
@@ -295,6 +300,7 @@ export const engine = {
   sharedFolders: (): Promise<SharedFolder[]> => (native ? native.sharedFolders() : Promise.resolve([])),
   addSharedFolder: () => (native ? native.addSharedFolder() : missing()),
   removeSharedFolder: (uri: string) => (native ? native.removeSharedFolder(uri) : missing()),
+  unlock: (folder: string) => (native ? native.unlock(folder) : missing()),
   /** Whether this build has an engine at all. */
   available: Boolean(native),
 };

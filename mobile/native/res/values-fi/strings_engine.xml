@@ -75,4 +75,8 @@
     <string name="notify_syncing">Synkronoidaan: %1$s</string>
     <string name="notify_queued">Odottaa, että toinen tehtävä valmistuu.</string>
     <string name="notify_speed">%1$s/s</string>
+    <string name="failure_folder_locked">Jaettu kansio %1$s on lukittu sen jakavassa sovelluksessa, joten mitään ei muutettu. Avaa lukitus, niin työ ajetaan uudelleen.</string>
+    <string name="notify_locked">Kansio %1$s on lukittu</string>
+    <string name="notify_locked_why">ArrowLoop ei pääse tähän jaettuun kansioon, kun se on lukittu. Avaa lukitus napauttamalla, niin sitä tarvitsevat työt käynnistyvät uudelleen.</string>
+    <string name="notify_unlock">Avaa lukitus</string>
 </resources>

@@ -75,4 +75,8 @@
     <string name="notify_syncing">Synkroniserer %1$s</string>
     <string name="notify_queued">Venter på at en annen jobb skal bli ferdig.</string>
     <string name="notify_speed">%1$s/s</string>
+    <string name="failure_folder_locked">Den delte mappen %1$s er låst i appen som deler den, så ingenting ble endret. Lås den opp, så kjører jobben igjen.</string>
+    <string name="notify_locked">Mappen %1$s er låst</string>
+    <string name="notify_locked_why">ArrowLoop når ikke denne delte mappen så lenge den er låst. Trykk for å låse den opp, så starter jobbene som trenger den, igjen.</string>
+    <string name="notify_unlock">Lås opp</string>
 </resources>

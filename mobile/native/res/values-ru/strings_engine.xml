@@ -75,4 +75,8 @@
     <string name="notify_syncing">Синхронизация: %1$s</string>
     <string name="notify_queued">Ждёт, пока завершится другое задание.</string>
     <string name="notify_speed">%1$s/s</string>
+    <string name="failure_folder_locked">Общая папка %1$s заблокирована в приложении, которое её предоставляет, поэтому ничего не изменилось. Разблокируй её, и задание запустится снова.</string>
+    <string name="notify_locked">Папка %1$s заблокирована</string>
+    <string name="notify_locked_why">ArrowLoop не может получить доступ к этой общей папке, пока она заблокирована. Нажми, чтобы разблокировать её, и задания, которым она нужна, запустятся снова.</string>
+    <string name="notify_unlock">Разблокировать</string>
 </resources>

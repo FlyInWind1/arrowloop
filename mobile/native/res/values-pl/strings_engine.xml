@@ -75,4 +75,8 @@
     <string name="notify_syncing">Synchronizacja: %1$s</string>
     <string name="notify_queued">Czeka, aż skończy się inne zadanie.</string>
     <string name="notify_speed">%1$s/s</string>
+    <string name="failure_folder_locked">Udostępniony folder %1$s jest zablokowany w aplikacji, która go udostępnia, więc nic nie zostało zmienione. Odblokuj go, a zadanie uruchomi się ponownie.</string>
+    <string name="notify_locked">Folder %1$s jest zablokowany</string>
+    <string name="notify_locked_why">ArrowLoop nie ma dostępu do tego udostępnionego folderu, dopóki jest zablokowany. Dotknij, aby go odblokować, a zadania, które go potrzebują, uruchomią się ponownie.</string>
+    <string name="notify_unlock">Odblokuj</string>
 </resources>

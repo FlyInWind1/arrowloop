@@ -75,4 +75,8 @@
     <string name="notify_syncing">Синхронізація: %1$s</string>
     <string name="notify_queued">Чекає, доки завершиться інше завдання.</string>
     <string name="notify_speed">%1$s/s</string>
+    <string name="failure_folder_locked">Спільна тека %1$s заблокована в застосунку, який її надає, тож нічого не змінено. Розблокуй її, і завдання запуститься знову.</string>
+    <string name="notify_locked">Теку %1$s заблоковано</string>
+    <string name="notify_locked_why">ArrowLoop не може дістатися до цієї спільної теки, доки вона заблокована. Торкнися, щоб розблокувати її, і завдання, яким вона потрібна, запустяться знову.</string>
+    <string name="notify_unlock">Розблокувати</string>
 </resources>

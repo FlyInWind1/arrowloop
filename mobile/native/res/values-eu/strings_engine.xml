@@ -75,4 +75,8 @@
     <string name="notify_syncing">%1$s sinkronizatzen</string>
     <string name="notify_queued">Beste lan bat amaitu arte zain.</string>
     <string name="notify_speed">%1$s/s</string>
+    <string name="failure_folder_locked">%1$s karpeta partekatua blokeatuta dago partekatzen duen aplikazioan, beraz ez da ezer aldatu. Desblokeatu, eta lana berriro exekutatuko da.</string>
+    <string name="notify_locked">%1$s karpeta blokeatuta dago</string>
+    <string name="notify_locked_why">ArrowLoop-ek ezin du karpeta partekatu honetara iritsi blokeatuta dagoen bitartean. Sakatu desblokeatzeko, eta behar duten lanak berriro hasiko dira.</string>
+    <string name="notify_unlock">Desblokeatu</string>
 </resources>

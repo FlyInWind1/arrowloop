@@ -21,6 +21,12 @@ object StartJob {
     /** What the bundle names in place of a job id to start every job. */
     const val ALL = "all"
 
+    /**
+     * What UnlockActivity asks for once a shared folder is open: the jobs whose
+     * last run its lock failed. No bundle may name it, see [read].
+     */
+    const val UNLOCKED = "unlocked"
+
     // Outside com.twofortyfouram, which the plug-in API keeps for itself.
     const val KEY_VERSION = "arrowloop.halleluja.design.extra.VERSION"
     const val KEY_JOB = "arrowloop.halleluja.design.extra.JOB"
@@ -40,8 +46,21 @@ object StartJob {
     /** A job the picker offers. */
     data class Job(val id: String, val name: String, val paused: Boolean)
 
-    /** A job as the running engine lists it. */
-    data class Listed(val id: String, val ready: Boolean, val paused: Boolean, val running: Boolean)
+    /** A job as the running engine lists it. lockedOut says its last run met a locked shared folder. */
+    data class Listed(
+        val id: String,
+        val ready: Boolean,
+        val paused: Boolean,
+        val running: Boolean,
+        val lockedOut: Boolean = false,
+    )
+
+    /** One of a job's recent runs: its id, whether it is still going, and its kind of failure. */
+    data class Recent(val id: Long, val going: Boolean, val failure: String)
+
+    /** Whether the newest finished of a job's runs failed on a locked shared folder; internal/failure. */
+    fun lockedOut(runs: List<Recent>): Boolean =
+        runs.filter { !it.going }.maxByOrNull { it.id }?.failure == "folderLocked"
 
     /** The proof for a choice: HMAC-SHA256 over the version and the job, as hex. */
     fun proof(key: String, job: String): String {
@@ -93,15 +112,15 @@ object StartJob {
 
     /**
      * The ids to start. All of them means what Run all on the screens starts:
-     * every job with both sides that is neither paused nor running. One job
+     * every job with both sides that is neither paused nor running, and the
+     * unlocked ones the same among the jobs a locked folder failed. One job
      * starts even while paused, as Run now does.
      */
-    fun toStart(job: String, listed: List<Listed>): List<String> =
-        if (job == ALL) {
-            listed.filter { it.ready && !it.paused && !it.running }.map { it.id }
-        } else {
-            listed.filter { it.id == job && it.ready }.map { it.id }
-        }
+    fun toStart(job: String, listed: List<Listed>): List<String> = when (job) {
+        ALL -> listed.filter { it.ready && !it.paused && !it.running }.map { it.id }
+        UNLOCKED -> listed.filter { it.lockedOut && it.ready && !it.paused && !it.running }.map { it.id }
+        else -> listed.filter { it.id == job && it.ready }.map { it.id }
+    }
 
     /**
      * Asks the engine to start one job over call, opened on its

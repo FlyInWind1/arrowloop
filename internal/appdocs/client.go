@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"strings"
 
 	"github.com/pkg/sftp"
 )
@@ -36,7 +37,8 @@ type entry struct {
 
 type answer struct {
 	// Code is "missing" for something that is not there, "denied" for a
-	// change the folder does not allow, and empty with no error.
+	// change the folder does not allow, "locked" for a folder its app keeps
+	// locked, and empty with no error.
 	Code    string  `json:"code,omitempty"`
 	Error   string  `json:"error,omitempty"`
 	Entry   *entry  `json:"entry,omitempty"`
@@ -87,6 +89,9 @@ func (c *client) call(req request, body io.Reader, out io.Writer) (answer, error
 		return a, sftp.ErrSSHFxNoSuchFile
 	case a.Code == "denied":
 		return a, sftp.ErrSSHFxPermissionDenied
+	case a.Code == "locked":
+		folder, _, _ := strings.Cut(strings.TrimPrefix(req.Path, "/"), "/")
+		return a, &LockedError{Folder: folder}
 	case a.Error != "":
 		return a, errors.New(a.Error)
 	}
@@ -95,6 +100,21 @@ func (c *client) call(req request, body io.Reader, out io.Writer) (answer, error
 	}
 	return a, nil
 }
+
+// LockedError is the answer for a shared folder its app keeps locked until
+// somebody unlocks it there, as Cryptomator does with a vault.
+type LockedError struct {
+	Folder string
+}
+
+func (e *LockedError) Error() string {
+	return "the shared folder " + e.Folder + " is locked in the app that shares it"
+}
+
+// Unwrap gives the SFTP server a status that carries the sentence to rclone,
+// which turns a refusal into a bare "permission denied". A failure also fails
+// the run where a folder it may not read would only be left out.
+func (e *LockedError) Unwrap() error { return sftp.ErrSSHFxFailure }
 
 func writeChunks(w io.Writer, from io.Reader) error {
 	buf := make([]byte, 4+chunkSize)

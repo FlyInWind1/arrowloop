@@ -75,4 +75,8 @@
     <string name="notify_syncing">Se sincronizează %1$s</string>
     <string name="notify_queued">Așteaptă să se termine altă sarcină.</string>
     <string name="notify_speed">%1$s/s</string>
+    <string name="failure_folder_locked">Dosarul partajat %1$s este blocat în aplicația care îl partajează, așa că nu s-a schimbat nimic. Deblochează-l și sarcina va rula din nou.</string>
+    <string name="notify_locked">Dosarul %1$s este blocat</string>
+    <string name="notify_locked_why">ArrowLoop nu poate ajunge la acest dosar partajat cât timp este blocat. Atinge pentru a-l debloca, iar sarcinile care au nevoie de el vor porni din nou.</string>
+    <string name="notify_unlock">Deblochează</string>
 </resources>

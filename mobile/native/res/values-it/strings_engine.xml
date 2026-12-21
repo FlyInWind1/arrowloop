@@ -75,4 +75,8 @@
     <string name="notify_syncing">Sincronizzazione di %1$s</string>
     <string name="notify_queued">In attesa che finisca un\'altra attività.</string>
     <string name="notify_speed">%1$s/s</string>
+    <string name="failure_folder_locked">La cartella condivisa %1$s è bloccata nell\'app che la condivide, quindi non è stato cambiato nulla. Sbloccala e il lavoro ripartirà.</string>
+    <string name="notify_locked">La cartella %1$s è bloccata</string>
+    <string name="notify_locked_why">ArrowLoop non può raggiungere questa cartella condivisa finché è bloccata. Tocca per sbloccarla e i lavori che ne hanno bisogno ripartiranno.</string>
+    <string name="notify_unlock">Sblocca</string>
 </resources>

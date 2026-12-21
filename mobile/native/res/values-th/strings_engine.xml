@@ -75,4 +75,8 @@
     <string name="notify_syncing">กำลังซิงค์ %1$s</string>
     <string name="notify_queued">กำลังรอให้งานอื่นเสร็จ</string>
     <string name="notify_speed">%1$s/s</string>
+    <string name="failure_folder_locked">โฟลเดอร์ที่แชร์ %1$s ถูกล็อกอยู่ในแอปที่แชร์ จึงไม่มีอะไรถูกเปลี่ยน ปลดล็อกแล้วงานจะทำงานอีกครั้ง</string>
+    <string name="notify_locked">โฟลเดอร์ %1$s ถูกล็อก</string>
+    <string name="notify_locked_why">ArrowLoop เข้าถึงโฟลเดอร์ที่แชร์นี้ไม่ได้ขณะที่ถูกล็อก แตะเพื่อปลดล็อก แล้วงานที่ต้องใช้โฟลเดอร์นี้จะเริ่มอีกครั้ง</string>
+    <string name="notify_unlock">ปลดล็อก</string>
 </resources>

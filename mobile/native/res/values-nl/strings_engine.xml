@@ -75,4 +75,8 @@
     <string name="notify_syncing">%1$s wordt gesynchroniseerd</string>
     <string name="notify_queued">Wacht tot een andere taak klaar is.</string>
     <string name="notify_speed">%1$s/s</string>
+    <string name="failure_folder_locked">De gedeelde map %1$s is vergrendeld in de app die hem deelt, dus er is niets veranderd. Ontgrendel hem en de taak wordt opnieuw uitgevoerd.</string>
+    <string name="notify_locked">De map %1$s is vergrendeld</string>
+    <string name="notify_locked_why">ArrowLoop kan deze gedeelde map niet bereiken zolang hij vergrendeld is. Tik om hem te ontgrendelen, dan starten de taken die hem nodig hebben opnieuw.</string>
+    <string name="notify_unlock">Ontgrendelen</string>
 </resources>

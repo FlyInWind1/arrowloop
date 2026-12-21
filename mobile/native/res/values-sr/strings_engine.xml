@@ -75,4 +75,8 @@
     <string name="notify_syncing">Синхронизација: %1$s</string>
     <string name="notify_queued">Чека да се други задатак заврши.</string>
     <string name="notify_speed">%1$s/s</string>
+    <string name="failure_folder_locked">Дељена фасцикла %1$s закључана је у апликацији која је дели, па ништа није промењено. Откључај је и посао ће се поново покренути.</string>
+    <string name="notify_locked">Фасцикла %1$s је закључана</string>
+    <string name="notify_locked_why">ArrowLoop не може да приступи овој дељеној фасцикли док је закључана. Додирни да је откључаш и послови којима је потребна поново ће се покренути.</string>
+    <string name="notify_unlock">Откључај</string>
 </resources>

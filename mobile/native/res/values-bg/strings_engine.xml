@@ -75,4 +75,8 @@
     <string name="notify_syncing">Синхронизиране на %1$s</string>
     <string name="notify_queued">Чака друга задача да приключи.</string>
     <string name="notify_speed">%1$s/s</string>
+    <string name="failure_folder_locked">Споделената папка %1$s е заключена в приложението, което я споделя, затова нищо не е променено. Отключи я и задачата ще се изпълни отново.</string>
+    <string name="notify_locked">Папката %1$s е заключена</string>
+    <string name="notify_locked_why">ArrowLoop няма достъп до тази споделена папка, докато е заключена. Докосни, за да я отключиш, и задачите, които се нуждаят от нея, ще започнат отново.</string>
+    <string name="notify_unlock">Отключване</string>
 </resources>

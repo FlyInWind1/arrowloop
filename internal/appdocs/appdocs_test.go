@@ -11,6 +11,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -20,6 +21,9 @@ import (
 	"github.com/rclone/rclone/fs/config"
 	"github.com/rclone/rclone/fs/config/configfile"
 	"github.com/rclone/rclone/fs/sync"
+
+	"github.com/junkerderprovinz/arrowloop/internal/failure"
+	"github.com/junkerderprovinz/arrowloop/internal/scan"
 )
 
 func TestMain(m *testing.M) {
@@ -47,6 +51,9 @@ type fakeApp struct {
 	root string
 	// cut makes a read stop after the first chunk without ending it.
 	cut bool
+	// locked is a folder whose app answers for nothing inside it, as a
+	// Cryptomator vault does until it is unlocked.
+	locked string
 }
 
 func (f *fakeApp) client() *client {
@@ -70,6 +77,11 @@ func (f *fakeApp) serve(conn net.Conn) {
 	}
 	at := filepath.Join(f.root, filepath.FromSlash(req.Path))
 	var a answer
+	if f.locked != "" && (strings.HasPrefix(req.Path, "/"+f.locked+"/") || req.Op == "list" && req.Path == "/"+f.locked) {
+		reply, _ := json.Marshal(answer{Code: "locked", Error: f.locked + " is locked"})
+		conn.Write(append(reply, '\n'))
+		return
+	}
 	var body []byte
 	switch req.Op {
 	case "stat":
@@ -256,5 +268,34 @@ func TestSomethingMissingIsReportedAsMissing(t *testing.T) {
 	app := &fakeApp{root: t.TempDir()}
 	if _, err := app.client().stat("/nothing"); !missing(err) {
 		t.Fatalf("stat of nothing: %v", err)
+	}
+}
+
+func TestALockedFolderFailsTheListingAsLocked(t *testing.T) {
+	app, _ := shared(t)
+	app.locked = "rime"
+	_, err := scan.List(context.Background(), remoteFs(t, Shared.Name+":rime"), scan.Options{})
+	if err == nil {
+		t.Fatal("a locked folder was listed")
+	}
+	want := failure.Failure{Code: failure.FolderLocked, Params: map[string]string{"folder": "rime"}}
+	if got := failure.Of(err.Error()); got == nil || got.Code != want.Code || got.Params["folder"] != "rime" {
+		t.Fatalf("Of(%q) = %+v, want %+v", err, got, want)
+	}
+}
+
+func TestALockedFolderLeavesTheOtherSideAlone(t *testing.T) {
+	app, _ := shared(t)
+	app.locked = "rime"
+	dst := t.TempDir()
+	kept := filepath.Join(dst, "user.dict.txt")
+	if err := os.WriteFile(kept, []byte("你好 nihao 3"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := sync.Sync(context.Background(), remoteFs(t, dst), remoteFs(t, Shared.Name+":rime"), false); err == nil {
+		t.Fatal("a sync from a locked folder went through")
+	}
+	if _, err := os.Stat(kept); err != nil {
+		t.Fatalf("the file on the other side: %v", err)
 	}
 }

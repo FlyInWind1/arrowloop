@@ -75,4 +75,8 @@
     <string name="notify_syncing">Sincronizando %1$s</string>
     <string name="notify_queued">Esperando a que termine otra tarea.</string>
     <string name="notify_speed">%1$s/s</string>
+    <string name="failure_folder_locked">La carpeta compartida %1$s está bloqueada en la app que la comparte, así que no se ha cambiado nada. Desbloquéala y la tarea volverá a ejecutarse.</string>
+    <string name="notify_locked">La carpeta %1$s está bloqueada</string>
+    <string name="notify_locked_why">ArrowLoop no puede acceder a esta carpeta compartida mientras esté bloqueada. Toca para desbloquearla y las tareas que la necesitan volverán a empezar.</string>
+    <string name="notify_unlock">Desbloquear</string>
 </resources>

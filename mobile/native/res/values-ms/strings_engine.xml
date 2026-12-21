@@ -75,4 +75,8 @@
     <string name="notify_syncing">Menyegerakkan %1$s</string>
     <string name="notify_queued">Menunggu tugas lain selesai.</string>
     <string name="notify_speed">%1$s/s</string>
+    <string name="failure_folder_locked">Folder kongsi %1$s dikunci dalam aplikasi yang berkongsinya, jadi tiada apa-apa yang diubah. Buka kuncinya, dan tugas ini akan berjalan semula.</string>
+    <string name="notify_locked">Folder %1$s dikunci</string>
+    <string name="notify_locked_why">ArrowLoop tidak dapat mencapai folder kongsi ini selagi ia dikunci. Ketik untuk membuka kuncinya, dan tugas yang memerlukannya akan bermula semula.</string>
+    <string name="notify_unlock">Buka kunci</string>
 </resources>

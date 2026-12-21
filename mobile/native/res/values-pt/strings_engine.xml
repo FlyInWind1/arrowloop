@@ -75,4 +75,8 @@
     <string name="notify_syncing">Sincronização de %1$s</string>
     <string name="notify_queued">À espera que outra tarefa termine.</string>
     <string name="notify_speed">%1$s/s</string>
+    <string name="failure_folder_locked">A pasta partilhada %1$s está bloqueada na app que a partilha, por isso nada foi alterado. Desbloqueia-a e a tarefa volta a ser executada.</string>
+    <string name="notify_locked">A pasta %1$s está bloqueada</string>
+    <string name="notify_locked_why">O ArrowLoop não consegue aceder a esta pasta partilhada enquanto estiver bloqueada. Toca para a desbloquear, e as tarefas que precisam dela recomeçam.</string>
+    <string name="notify_unlock">Desbloquear</string>
 </resources>

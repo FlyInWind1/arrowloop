@@ -75,4 +75,8 @@
     <string name="notify_syncing">%1$s सिंक हो रहा है</string>
     <string name="notify_queued">दूसरे जॉब के पूरा होने का इंतज़ार कर रहा है।</string>
     <string name="notify_speed">%1$s/s</string>
+    <string name="failure_folder_locked">साझा फ़ोल्डर %1$s उसे साझा करने वाले ऐप में लॉक है, इसलिए कुछ नहीं बदला गया। इसका ताला खोलें, फिर काम दोबारा चलेगा।</string>
+    <string name="notify_locked">फ़ोल्डर %1$s लॉक है</string>
+    <string name="notify_locked_why">जब तक यह साझा फ़ोल्डर लॉक है, ArrowLoop इस तक नहीं पहुँच सकता। ताला खोलने के लिए टैप करें, फिर जिन कामों को इसकी ज़रूरत है वे दोबारा शुरू होंगे।</string>
+    <string name="notify_unlock">ताला खोलें</string>
 </resources>

@@ -72,10 +72,12 @@ const (
 	NoBridges            = "noBridges"
 	RelayLimit           = "relayLimit"
 	OlderPeer            = "olderPeer"
+	FolderLocked         = "folderLocked"
 )
 
 // The sentences the engine composes itself, in internal/daemon, internal/apply,
-// internal/precheck, internal/peerfs and the trash listing of internal/web.
+// internal/precheck, internal/peerfs, internal/appdocs and the trash listing of
+// internal/web.
 // Their tests build them from there, so a change to one of them fails a test
 // instead of turning its failures back into English. Each may follow a job's
 // name or a finding's own words, as in a notification.
@@ -93,6 +95,9 @@ var (
 	bridge = regexp.MustCompile(`(?:^|: )the relay of this group is too old to carry files`)
 	older  = regexp.MustCompile(`(?:^|: )the paired device runs an older ArrowLoop that shares no folders`)
 	relay  = regexp.MustCompile(`(?:^|: )the relay has carried all it allows for this group today or for everyone this month`)
+	// After SFTP's quote rather than a colon, since the sentence reaches the
+	// engine as the status of the shared folders' server.
+	locked = regexp.MustCompile(`the shared folder (.+?) is locked in the app that shares it`)
 )
 
 // refused is the provider's own code for a renewal it refused, as rclone's
@@ -253,6 +258,9 @@ func of(text string, err error) *Failure {
 	}
 	if older.MatchString(text) {
 		return &Failure{Code: OlderPeer}
+	}
+	if m := locked.FindStringSubmatch(text); m != nil {
+		return &Failure{Code: FolderLocked, Params: map[string]string{"folder": m[1]}}
 	}
 	// Ahead of the rules, since the backend's reason after it is a refusal.
 	if m := binned.FindStringSubmatch(text); m != nil {

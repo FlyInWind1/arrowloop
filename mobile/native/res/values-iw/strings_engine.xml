@@ -75,4 +75,8 @@
     <string name="notify_syncing">מסנכרן את %1$s</string>
     <string name="notify_queued">ממתינה שמשימה אחרת תסתיים.</string>
     <string name="notify_speed">%1$s/s</string>
+    <string name="failure_folder_locked">התיקייה המשותפת %1$s נעולה באפליקציה שמשתפת אותה, ולכן שום דבר לא השתנה. יש לבטל את הנעילה, והמשימה תרוץ שוב.</string>
+    <string name="notify_locked">התיקייה %1$s נעולה</string>
+    <string name="notify_locked_why">ArrowLoop לא יכול לגשת לתיקייה המשותפת הזו כל עוד היא נעולה. יש להקיש כדי לבטל את הנעילה, והמשימות שזקוקות לה יתחילו שוב.</string>
+    <string name="notify_unlock">ביטול נעילה</string>
 </resources>

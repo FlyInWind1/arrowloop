@@ -1,5 +1,7 @@
 package arrowloop.halleluja.design
 
+import android.app.AuthenticationRequiredException
+import android.app.PendingIntent
 import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
@@ -190,14 +192,16 @@ object Docs {
         } catch (e: Refusal) {
             e.code?.let { reply.put("code", it) }
             reply.put("error", e.message)
-        } catch (e: FileNotFoundException) {
-            reply.put("code", "missing").put("error", e.message ?: "not there")
-        } catch (e: SecurityException) {
-            reply.put("code", "denied").put("error", e.message ?: "not allowed")
         } catch (e: Exception) {
             // Providers throw what they like, IllegalArgumentException and
             // UnsupportedOperationException among them.
-            reply.put("error", "${e.javaClass.simpleName}: ${e.message}")
+            val code = refusal(e)
+            if (code == null) reply.put("error", "${e.javaClass.simpleName}: ${e.message}")
+            else reply.put("code", code).put("error", e.message ?: code)
+        }
+        val folder = request.optString("path").split('/').firstOrNull { it.isNotEmpty() }
+        if (folder != null) {
+            if (reply.optString("code") == "locked") Unlock.locked(context, folder) else Unlock.open(context, folder)
         }
         // The engine sends a whole file before it reads the answer, so a
         // refused write still has to take it in.
@@ -474,6 +478,27 @@ object Docs {
         }
     }
 
+    /**
+     * What unlocks the shared folder of that name while its app keeps it
+     * locked, or null while it is open. A folder that fails another way is not
+     * locked, and the run that tries it says why.
+     */
+    fun unlockWay(context: Context, folder: String): PendingIntent? {
+        val tree = folders(context).firstOrNull { it.name == folder }?.uri ?: return null
+        val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+        return try {
+            // Cryptomator answers for a vault's top even while it is locked,
+            // and refuses to list what is in it.
+            context.contentResolver.query(children, arrayOf(Document.COLUMN_DOCUMENT_ID), null, null, null)?.close()
+            null
+        } catch (e: AuthenticationRequiredException) {
+            e.userAction
+        } catch (e: Exception) {
+            Log.w(TAG, "shared folders: $folder: ${e.javaClass.simpleName} ${e.message}")
+            null
+        }
+    }
+
     /** The system's folder picker. */
     fun pickIntent(): Intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(
         Intent.FLAG_GRANT_READ_URI_PERMISSION or
@@ -493,6 +518,18 @@ object Docs {
     /** Whether some app on the phone answers the folder picker. */
     fun canPick(context: Context): Boolean =
         context.packageManager.queryIntentActivities(pickIntent(), PackageManager.MATCH_DEFAULT_ONLY).isNotEmpty()
+}
+
+/**
+ * The code internal/appdocs reads for what a provider threw, or null for one
+ * it has none for. A provider asking for its user, as Cryptomator does for a
+ * locked vault, throws a kind of SecurityException, so it is told apart first.
+ */
+internal fun refusal(e: Exception): String? = when (e) {
+    is AuthenticationRequiredException -> "locked"
+    is SecurityException -> "denied"
+    is FileNotFoundException -> "missing"
+    else -> null
 }
 
 /** The names the granted folders go by, by tree URI, and the new ones among them to keep from now on. */

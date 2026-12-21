@@ -75,4 +75,8 @@
     <string name="notify_syncing">Szinkronizálás: %1$s</string>
     <string name="notify_queued">Arra vár, hogy egy másik feladat befejeződjön.</string>
     <string name="notify_speed">%1$s/s</string>
+    <string name="failure_folder_locked">A(z) %1$s megosztott mappa zárolva van az azt megosztó alkalmazásban, ezért semmi sem változott. Oldd fel, és a feladat újra lefut.</string>
+    <string name="notify_locked">A(z) %1$s mappa zárolva van</string>
+    <string name="notify_locked_why">Az ArrowLoop nem éri el ezt a megosztott mappát, amíg zárolva van. Koppints a feloldáshoz, és az ezt igénylő feladatok újra elindulnak.</string>
+    <string name="notify_unlock">Feloldás</string>
 </resources>

@@ -1,6 +1,8 @@
 package arrowloop.halleluja.design
 
+import android.app.AuthenticationRequiredException
 import java.io.Closeable
+import java.io.FileNotFoundException
 import java.io.IOException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -30,6 +32,22 @@ class DocsTest {
         val conn = Connection()
         assertNull(exchange(conn) {})
         assertTrue(conn.closed)
+    }
+
+    @Test
+    fun `a provider asking for its user is answered as locked, not as a refusal`() {
+        assertEquals("locked", refusal(authenticationRequired()))
+        assertEquals("denied", refusal(SecurityException("not allowed")))
+        assertEquals("missing", refusal(FileNotFoundException("gone")))
+        assertNull(refusal(IllegalArgumentException("no such column")))
+    }
+
+    // android.jar's constructors only throw in a unit test, and the class
+    // check needs no more than an instance.
+    private fun authenticationRequired(): Exception {
+        val unsafe = Class.forName("sun.misc.Unsafe").getDeclaredField("theUnsafe").apply { isAccessible = true }.get(null)
+        val make = unsafe.javaClass.getMethod("allocateInstance", Class::class.java)
+        return make.invoke(unsafe, AuthenticationRequiredException::class.java) as Exception
     }
 }
 
