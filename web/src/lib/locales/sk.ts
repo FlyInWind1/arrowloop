@@ -2170,7 +2170,7 @@ const sk: Translations = {
   'info.flatpakRepo': 'Repozitár Flatpak',
   'info.bugReport': 'Hlásenie o chybe',
   'info.download': 'Stiahnuť',
-  'info.summary': 'Súhrn',
+  'info.summaryCopied': 'Súhrn skopírovaný',
   'new.title': 'Novinky',
   'new.hint': 'Čo priniesli aktualizácie, jedna karta na vydanie. Žiariaci bod označuje každú zmenu na jej stránke a kliknutie ho skryje. Bod na odkaze zmizne, keď je všetko za ním videné.',
   'new.windowTitle': 'Novinky vo verzii {version}',

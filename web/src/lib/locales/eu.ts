@@ -2170,7 +2170,7 @@ const eu: Translations = {
   'info.flatpakRepo': 'Flatpak biltegia',
   'info.bugReport': 'Akats-txostena',
   'info.download': 'Deskargatu',
-  'info.summary': 'Laburpena',
+  'info.summaryCopied': 'Laburpena kopiatuta',
   'new.title': 'Berritasunak',
   'new.hint': 'Eguneratzeek zer ekarri duten, txartel bat bertsio bakoitzeko. Puntu argiztatu batek aldaketa bakoitza markatzen du bere orrian, eta klik eginez ezkutatzen da. Esteka bateko puntua desagertu egiten da atzean dagoen guztia ikusi denean.',
   'new.windowTitle': '{version} bertsioko berritasunak',

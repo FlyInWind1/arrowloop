@@ -2170,7 +2170,7 @@ const ms: Translations = {
   'info.flatpakRepo': 'Repositori Flatpak',
   'info.bugReport': 'Laporan pepijat',
   'info.download': 'Muat turun',
-  'info.summary': 'Ringkasan',
+  'info.summaryCopied': 'Ringkasan disalin',
   'new.title': 'Apa yang baharu',
   'new.hint': 'Apa yang dibawa oleh kemas kini, satu kad bagi setiap keluaran. Titik bercahaya menandakan setiap perubahan pada halamannya, dan satu klik menyembunyikannya. Titik pada pautan hilang apabila semua yang ada di sebaliknya sudah dilihat.',
   'new.windowTitle': 'Baharu dalam {version}',

@@ -363,35 +363,33 @@ describe('the Info tile', () => {
     expect(await screen.findByText('Updates come through the store you got the app from.')).toBeTruthy()
   })
 
-  it('hands the bug report to the browser as a zip', async () => {
-    render(<InfoPage version="v1.8.0" {...server} />)
-    await click(/Bug report/)
-    await waitFor(() => expect(downloaded).toHaveBeenCalledTimes(1))
-    expect(downloaded.mock.calls[0]?.[0]).toMatch(/^arrowloop-diagnostics-\d{4}-\d\d-\d\d\.zip$/)
-    expect(downloaded.mock.calls[0]?.[1]).toBeInstanceOf(Blob)
-  })
-
-  it('copies the summary of the bug report beside its download and says so', async () => {
+  it('hands the bug report to the browser as a zip and copies its summary with the same click', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(window, 'isSecureContext', { value: true, configurable: true })
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
     diagnosticsSummary.mockResolvedValue({ summary: '## ArrowLoop diagnostics' })
     render(<InfoPage version="v1.8.0" {...server} />)
-    const copy = screen.getByRole('button', { name: /Summary/ })
-    expect(copy.textContent).toContain('Copy')
-    await click(/Summary/)
-    await waitFor(() => expect(writeText).toHaveBeenCalledWith('## ArrowLoop diagnostics'))
-    await waitFor(() => expect(copy.textContent).toContain('Copied'))
+    const report = screen.getByRole('button', { name: /Bug report/ })
+    expect(report.textContent).toContain('Download')
+    await click(/Bug report/)
+    await waitFor(() => expect(downloaded).toHaveBeenCalledTimes(1))
+    expect(downloaded.mock.calls[0]?.[0]).toMatch(/^arrowloop-diagnostics-\d{4}-\d\d-\d\d\.zip$/)
+    expect(downloaded.mock.calls[0]?.[1]).toBeInstanceOf(Blob)
+    expect(writeText).toHaveBeenCalledWith('## ArrowLoop diagnostics')
+    await waitFor(() => expect(report.textContent).toContain('Summary copied'))
+    expect(screen.queryByRole('button', { name: /^Summary/ })).toBeNull()
     expect(pushed).toHaveLength(0)
   })
 
-  it("shows the server's refusal of the summary in its own words", async () => {
+  it("shows the server's refusal of the bug report once, in its own words", async () => {
     diagnosticsSummary.mockRejectedValue(new ApiError('this interface is password protected, sign in first', 401, 'signInFirst'))
+    diagnostics.mockRejectedValueOnce(new ApiError('this interface is password protected, sign in first', 401, 'signInFirst'))
     render(<InfoPage version="v1.8.0" {...server} />)
-    await click(/Summary/)
+    await click(/Bug report/)
     await waitFor(() => expect(pushed).toHaveLength(1))
     expect(pushed[0].message).toContain('sign in first')
     expect(pushed[0].severity).toBe('fail')
+    expect(downloaded).not.toHaveBeenCalled()
   })
 
   it('reaches GitHub, Discord and the manual through the system in the desktop build', async () => {

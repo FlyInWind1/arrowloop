@@ -2170,7 +2170,7 @@ const tr: Translations = {
   'info.flatpakRepo': 'Flatpak deposu',
   'info.bugReport': 'Hata raporu',
   'info.download': 'İndir',
-  'info.summary': 'Özet',
+  'info.summaryCopied': 'Özet kopyalandı',
   'new.title': 'Yenilikler',
   'new.hint': 'Güncellemelerin getirdikleri, her sürüm için bir kart. Parlayan bir nokta her değişikliği kendi sayfasında işaretler, üzerine tıklarsan gizlenir. Bir bağlantıdaki nokta, arkasındaki her şey görüldüğünde kaybolur.',
   'new.windowTitle': '{version} sürümündeki yenilikler',

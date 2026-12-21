@@ -2170,7 +2170,7 @@ const hr: Translations = {
   'info.flatpakRepo': 'Flatpak repozitorij',
   'info.bugReport': 'Izvješće o grešci',
   'info.download': 'Preuzmi',
-  'info.summary': 'Sažetak',
+  'info.summaryCopied': 'Sažetak kopiran',
   'new.title': 'Što je novo',
   'new.hint': 'Što su ažuriranja donijela, jedna kartica po izdanju. Svjetleća točka označava svaku promjenu na njezinoj stranici, a klik je skriva. Točka na poveznici nestaje kad se vidi sve što je iza nje.',
   'new.windowTitle': 'Novo u verziji {version}',

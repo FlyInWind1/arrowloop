@@ -2170,7 +2170,7 @@ const nl: Translations = {
   'info.flatpakRepo': 'Flatpak-repository',
   'info.bugReport': 'Foutrapport',
   'info.download': 'Downloaden',
-  'info.summary': 'Samenvatting',
+  'info.summaryCopied': 'Samenvatting gekopieerd',
   'new.title': 'Wat is nieuw',
   'new.hint': 'Wat de updates brachten, één kaart per release. Een gloeiende stip markeert elke wijziging op de bijbehorende pagina, en een klik erop verbergt hem. Een stip op een link verdwijnt zodra alles erachter is bekeken.',
   'new.windowTitle': 'Nieuw in {version}',

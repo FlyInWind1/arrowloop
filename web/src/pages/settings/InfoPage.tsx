@@ -179,19 +179,16 @@ export function InfoPage({
       ).filter((row) => row.version)
     : []
 
+  // The summary is fetched and copied first, while the click still lets the
+  // page write to the clipboard, and the zip follows.
+  const [copied, setCopied] = useState(false)
   const bugReport = () => {
     api
-      .diagnostics()
-      .then((zip) => download(`arrowloop-diagnostics-${new Date().toISOString().slice(0, 10)}.zip`, zip))
-      .catch((e: Error) => push(e.message, 'fail'))
-  }
-
-  const [copied, setCopied] = useState(false)
-  const copySummary = () => {
-    api
       .diagnosticsSummary()
-      .then(({ summary }) => copyText(summary))
-      .then((done) => {
+      .then(async ({ summary }) => {
+        const done = await copyText(summary)
+        const zip = await api.diagnostics()
+        download(`arrowloop-diagnostics-${new Date().toISOString().slice(0, 10)}.zip`, zip)
         if (!done) return
         setCopied(true)
         setTimeout(() => setCopied(false), 1800)
@@ -255,14 +252,10 @@ export function InfoPage({
               markClass="glim-docs-mark"
             />
           )}
-          {/* The file goes with an issue on GitHub, so it lights up beside it,
-              and its summary is copied to paste into the issue as well. */}
+          {/* The file goes with an issue on GitHub, so it lights up beside it. */}
           <ReadmeButton
             brand="github"
-            parts={[
-              { name: t('info.bugReport'), sub: t('info.download'), onClick: bugReport },
-              { name: t('info.summary'), sub: copied ? t('common.copied') : t('common.copy'), onClick: copySummary },
-            ]}
+            parts={[{ name: t('info.bugReport'), sub: copied ? t('info.summaryCopied') : t('info.download'), onClick: bugReport }]}
             mark={<IconDiagnostics />}
             markClass="glim-github-mark"
             note={copied}

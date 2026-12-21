@@ -2170,7 +2170,7 @@ const et: Translations = {
   'info.flatpakRepo': 'Flatpaki hoidla',
   'info.bugReport': 'Veaaruanne',
   'info.download': 'Laadi alla',
-  'info.summary': 'Kokkuvõte',
+  'info.summaryCopied': 'Kokkuvõte kopeeritud',
   'new.title': 'Mis on uut',
   'new.hint': 'Mida uuendused tõid, üks kaart väljalaske kohta. Helendav täpp tähistab iga muudatust selle lehel ja sellele klõpsamine peidab selle. Lingil olev täpp kaob, kui kõik selle taga on nähtud.',
   'new.windowTitle': 'Uut versioonis {version}',

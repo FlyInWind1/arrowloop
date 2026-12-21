@@ -2170,7 +2170,7 @@ const he: Translations = {
   'info.flatpakRepo': 'מאגר Flatpak',
   'info.bugReport': 'דוח תקלה',
   'info.download': 'הורדה',
-  'info.summary': 'תקציר',
+  'info.summaryCopied': 'התקציר הועתק',
   'new.title': 'מה חדש',
   'new.hint': 'מה שהעדכונים הביאו, כרטיס אחד לכל גרסה. נקודה זוהרת מסמנת כל שינוי בעמוד שלו, ולחיצה עליה מסתירה אותה. נקודה על קישור נעלמת כשכל מה שמאחוריו נראה.',
   'new.windowTitle': 'חדש בגרסה {version}',

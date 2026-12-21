@@ -2170,7 +2170,7 @@ const fa: Translations = {
   'info.flatpakRepo': 'مخزن Flatpak',
   'info.bugReport': 'گزارش خطا',
   'info.download': 'بارگیری',
-  'info.summary': 'خلاصه',
+  'info.summaryCopied': 'خلاصه کپی شد',
   'new.title': 'تازه‌ها',
   'new.hint': 'آنچه به‌روزرسانی‌ها آوردند، یک کارت برای هر انتشار. یک نقطهٔ درخشان هر تغییر را در صفحهٔ خودش نشان می‌دهد و با یک کلیک پنهان می‌شود. نقطهٔ روی یک پیوند وقتی از بین می‌رود که همهٔ چیزهای پشت آن دیده شده باشد.',
   'new.windowTitle': 'تازه‌های {version}',

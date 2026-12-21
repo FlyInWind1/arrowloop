@@ -2170,7 +2170,7 @@ const ro: Translations = {
   'info.flatpakRepo': 'Depozit Flatpak',
   'info.bugReport': 'Raport de eroare',
   'info.download': 'Descarcă',
-  'info.summary': 'Rezumat',
+  'info.summaryCopied': 'Rezumat copiat',
   'new.title': 'Noutăți',
   'new.hint': 'Ce au adus actualizările, câte un card pentru fiecare versiune. Un punct luminos marchează fiecare schimbare pe pagina ei, iar un clic îl ascunde. Un punct de pe un link dispare când tot ce se află în spatele lui a fost văzut.',
   'new.windowTitle': 'Noutăți în {version}',

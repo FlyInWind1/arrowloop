@@ -2170,7 +2170,7 @@ const gl: Translations = {
   'info.flatpakRepo': 'Repositorio Flatpak',
   'info.bugReport': 'Informe de erros',
   'info.download': 'Descargar',
-  'info.summary': 'Resumo',
+  'info.summaryCopied': 'Resumo copiado',
   'new.title': 'Novidades',
   'new.hint': 'Que trouxeron as actualizacións, unha tarxeta por versión. Un punto brillante marca cada cambio na súa páxina e un clic ocúltao. Un punto nunha ligazón desaparece cando se viu todo o que hai detrás.',
   'new.windowTitle': 'Novidades da {version}',

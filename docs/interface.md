@@ -767,7 +767,7 @@ and the memory, the versions of rclone and SQLite, the pairing, fortress and LAN
 state and whether each target answers. Phrases, keys, member names and the
 values of environment variables stay out, and the ZIP lists what it left out in
 its own manifest. It opens with `summary.md`, a short text to paste into the
-issue, and **Summary** beside the button copies the same text. Nothing is sent:
+issue, and the same click puts that text on the clipboard. Nothing is sent:
 you attach the file to an issue yourself. On the phone it copies the report
 instead. Then comes **About**.
 
