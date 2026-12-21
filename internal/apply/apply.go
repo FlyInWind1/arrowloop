@@ -1336,6 +1336,14 @@ func discard(ctx context.Context, f fs.Fs, obj fs.Object, runID string) error {
 	return trash.Move(ctx, f, dst, obj.Remote())
 }
 
+// isNextcloud reports whether a side is a WebDAV remote configured for
+// Nextcloud. Its server keeps the previous bytes of an overwritten file as a
+// version, so a resolved conflict's loser needs no copy in our own trash.
+func isNextcloud(f fs.Fs) bool {
+	nc, ok := f.(interface{ IsNextcloud() bool })
+	return ok && nc.IsNextcloud()
+}
+
 // resolveConflict keeps both versions and leaves the two sides identical. The
 // newer file keeps the plain name and the older one is kept beside it under a
 // name that says where it came from. That can pick the wrong file, but it
@@ -1455,6 +1463,12 @@ func chosenSteps(ends Ends, act plan.Action, runID string, window time.Duration)
 			obj, err := asScanned(ctx, loserFs, loser, loserNow.Path, loserNow, window)
 			if err != nil {
 				return err
+			}
+			// Nextcloud already versions what a copy overwrites, so binning the
+			// loser here would only add a delete and a create to its activity.
+			// A loser spelled differently still has to go, or both names stay.
+			if isNextcloud(loserFs) && loserNow.Path == winnerNow.Path {
+				return nil
 			}
 			return discard(ctx, loserFs, obj, runID)
 		}),
