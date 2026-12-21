@@ -90,6 +90,7 @@ function outside(over: Partial<FortressInfo> = {}): FortressInfo {
     removed: [],
     removedHere: false,
     phraseChanged: false,
+    steppedOut: false,
     ...over,
   }
 }

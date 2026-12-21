@@ -905,6 +905,10 @@ export const api = {
     call<FortressInfo>("/api/fortress/permissions", { method: "PUT", body: JSON.stringify(p) }),
   /** Leaves the fortress, and with it the pairing its phrase holds. */
   leaveFortress: () => call<FortressInfo>("/api/fortress", { method: "DELETE" }),
+  /** Steps out of the fortress and keeps the pairing. The members keep its place. */
+  stepOutOfFortress: () => call<FortressInfo>("/api/fortress/step-out", { method: "POST", body: "{}" }),
+  /** Comes back into the fortress after stepping out, on the phrase it holds. */
+  rejoinFortress: () => call<FortressInfo>("/api/fortress/rejoin", { method: "POST", body: "{}" }),
   relay: () => call<RelayConfig>("/api/relay/config"),
   saveRelay: (change: RelayChange) =>
     call<RelayConfig>("/api/relay/config", { method: "PUT", body: JSON.stringify(change) }),

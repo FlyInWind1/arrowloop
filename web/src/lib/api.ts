@@ -1436,6 +1436,12 @@ export const api = {
   /** Leaves the fortress, and with it the pairing its phrase holds. */
   leaveFortress: () => request<FortressInfo>('/api/fortress', { method: 'DELETE' }),
 
+  /** Steps out of the fortress and keeps the pairing. The members keep its place. */
+  stepOutOfFortress: () => post<FortressInfo>('/api/fortress/step-out'),
+
+  /** Comes back into the fortress after stepping out, on the phrase it holds. */
+  rejoinFortress: () => post<FortressInfo>('/api/fortress/rejoin'),
+
   /** Opens another member's pages through the fortress and answers the path of the tab that shows them. */
   openFortressMember: (id: string) => post<{ path: string }>(`/api/fortress/open/${encodeURIComponent(id)}`),
 

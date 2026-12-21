@@ -122,7 +122,7 @@ function stateBadges(row: HTMLElement): (string | null)[] {
   return [...row.querySelectorAll('.glim-connection-about [data-glim="Badge"]')].map((b) => b.textContent)
 }
 
-const noFortress: FortressInfo = { joined: false, phrase: false, device: 'nas', defaultDevice: 'nas', passwordSet: true, members: [], permissions: [], removed: [], removedHere: false, phraseChanged: false }
+const noFortress: FortressInfo = { joined: false, phrase: false, device: 'nas', defaultDevice: 'nas', passwordSet: true, members: [], permissions: [], removed: [], removedHere: false, phraseChanged: false, steppedOut: false }
 
 beforeEach(() => {
   for (const fn of [connect, relay, makePhrase, joinGroup, approveMember, revealPhrase, fortress, removeMember, instances]) fn.mockReset()

@@ -32,8 +32,11 @@ export type FortressPermission = { from: string; to: string; action: string; on:
 
 /** Where this instance stands in the fortress. It never carries the phrase. */
 export type FortressInfo = {
+  /** In the fortress. Every paired instance is, unless it stepped out. */
   joined: boolean
-  /** Whether this instance keeps the phrase to show and change it. */
+  /** Paired, but stepped out of the fortress until it rejoins. */
+  steppedOut: boolean
+  /** Whether this instance joined the fortress on its phrase and keeps it to show and change. */
   phrase: boolean
   device: string
   defaultDevice: string

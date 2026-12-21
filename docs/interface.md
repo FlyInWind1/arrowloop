@@ -718,6 +718,10 @@ phrase once it is back, and the old pairing stays open for it for 30 days.
 After that the old pairing closes, and the card names every instance that never
 came, so you can bring it in with the phrase or remove it.
 
+A paired ArrowLoop needs no join of its own: it is in the fortress of its
+pairing phrase from the start, and another app that holds the same phrase meets
+it there.
+
 **Show the other apps of the fortress**, on the same card, shows a card for
 every other app with its instances, and the permissions. A permission is one
 thing another app may do here: see the jobs, start a job, see the targets for

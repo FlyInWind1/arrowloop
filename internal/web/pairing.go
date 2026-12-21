@@ -221,50 +221,7 @@ func (s *Server) openGroupLocked() {
 	s.openRouteLocked()
 	mode, relayURL := relayOf(st)
 	gen := s.generation()
-	if st.Fortress {
-		s.openFortressLocked(st, id, mode, relayURL, gen)
-		return
-	}
-	g, err := group.Open(group.Config{
-		Domain:     pairing.Domain,
-		Secret:     st.Secret,
-		Identity:   id,
-		Self:       s.self(st),
-		Relay:      mode,
-		RelayURL:   relayURL,
-		RelayProxy: relayProxyOf(st),
-		LAN:        s.network(),
-		Store:      s.Pairing.GroupStore(),
-		// Every ArrowLoop is an instance, its phone and desktop app included,
-		// so a device of another kind holds the phrase and nothing else.
-		Kinds:  []member.Kind{member.KindInstance},
-		Ports:  s.groupPorts(),
-		Stream: s.sharedFolders().Stream(),
-		Upload: s.sharedFolders().Upload(),
-		OnChange: func() {
-			s.noteMemberSeen(gen)
-			s.groupChanged()
-		},
-		OnRemoved: func() {
-			s.groupMu.Lock()
-			defer s.groupMu.Unlock()
-			if s.generation() == gen {
-				s.logf("pairing: an instance of the group took this one out, so it left the group")
-				s.enterGroupLocked(nil)
-			}
-		},
-	}, kitfortress.Moving(s.groupHandler(), movedKeeper{s}))
-	if err != nil {
-		s.trouble("pairing: could not join the group: %v", err)
-		return
-	}
-	if err := s.Pairing.MoveLegacy(g); err != nil {
-		s.trouble("pairing: could not take over the group from before: %v", err)
-	}
-	s.liveMu.Lock()
-	s.live = g
-	s.liveMu.Unlock()
-	s.groupChanged()
+	s.openFortressLocked(st, id, mode, relayURL, gen)
 }
 
 // relayOf is the relay mode and address st gives the kit.

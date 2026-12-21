@@ -122,7 +122,7 @@ export function Pairing() {
       ) : null}
       {group ? (
         <>
-          {fortress?.joined ? (
+          {fortress?.phrase ? (
             <FortressPhraseCard fortress={fortress} onRefresh={load} />
           ) : (
             <PhraseCard group={group} stage={stage} onCreatedHere={setCreatedHere} onGroup={takeGroup} onRefresh={load} />
