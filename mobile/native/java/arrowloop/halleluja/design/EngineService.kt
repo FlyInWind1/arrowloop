@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.PowerManager
 import android.text.format.DateUtils
 import android.text.format.Formatter
 import android.util.Log
@@ -62,6 +63,9 @@ class EngineService : Service() {
     private val asked = ConcurrentLinkedQueue<String>()
 
     private val main = Handler(Looper.getMainLooper())
+
+    /** Keeps the processor running while a run is under way, screen off or not. */
+    private val awake by lazy { KeepAwake(partialWakeLock(this)) }
 
     override fun onBind(intent: Intent?): IBinder = Run()
 
@@ -132,6 +136,7 @@ class EngineService : Service() {
      */
     private fun begin(wake: Boolean, changed: Boolean = false, then: () -> Unit = {}): Boolean {
         if (!running.compareAndSet(false, true)) return false
+        awake.hold()
         go(wake, changed, then)
         tick()
         return true
@@ -582,6 +587,7 @@ class EngineService : Service() {
     private fun size(bytes: String?): String = Formatter.formatShortFileSize(this, bytes?.toLongOrNull() ?: 0L)
 
     private fun finish() {
+        awake.drop()
         release()
         // A run from the screens still needs the service's place in the
         // foreground; its guard stops the service when that run is over.
@@ -616,6 +622,7 @@ class EngineService : Service() {
 
     override fun onDestroy() {
         guarding.set(false)
+        awake.drop()
         release()
         super.onDestroy()
     }
@@ -972,4 +979,16 @@ internal fun foundSaid(kind: String): Int? = when (kind) {
     "differs" -> R.string.anomaly_differs
     "waiting" -> R.string.anomaly_waiting
     else -> null
+}
+
+/** A partial wake lock that one release lets go of, however often it was taken. */
+internal fun partialWakeLock(context: Context): Lock {
+    val lock = context.getSystemService(PowerManager::class.java)
+        .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ArrowLoop:run")
+    lock.setReferenceCounted(false)
+    return object : Lock {
+        override val isHeld get() = lock.isHeld
+        override fun acquire(timeoutMs: Long) = lock.acquire(timeoutMs)
+        override fun release() = lock.release()
+    }
 }

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/junkerderprovinz/arrowloop/internal/failure"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
 	"github.com/junkerderprovinz/arrowloop/internal/precheck"
 )
@@ -26,18 +27,24 @@ func (r *Runner) roomFor(ctx context.Context, j job.Job) error {
 // cannot be staged on a real disk.
 var checkSpace = precheck.Check
 
-// refusalFrom decides which of a report's findings stops a run: only the space
-// finding. The run reports an unreachable side better itself, and creates a
-// side that does not exist yet, so refusing over those would fail the first run
-// of every new job.
+// refusalFrom decides which of a report's findings stops a run: the space
+// finding, and a server out of reach, which the run would only wait for once
+// more. The run reports any other side it cannot open better itself, and
+// creates a side that does not exist yet, so refusing over those would fail the
+// first run of every new job.
 func refusalFrom(report precheck.Report) error {
 	if report.OK {
 		return nil
 	}
 	var tight []string
 	for _, f := range report.Findings {
-		if f.Code == "notEnoughSpace" {
+		switch f.Code {
+		case "notEnoughSpace":
 			tight = append(tight, f.Text)
+		case "sideUnreachable":
+			if why := failure.Of(f.Vars["error"]); why != nil && why.Code == failure.Unreachable {
+				return errors.New(f.Text)
+			}
 		}
 	}
 	if len(tight) == 0 {

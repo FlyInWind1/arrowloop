@@ -36,6 +36,11 @@ test("the manifest lets the app read the wifi's name", () => {
   }
 });
 
+test("the manifest lets a run keep the phone awake", () => {
+  // EngineService holds a partial wake lock while a run is under way, which Android refuses without it.
+  assert.ok(app.expo.android.permissions.includes("android.permission.WAKE_LOCK"));
+});
+
 test("the manifest leaves the orientation to the activity", () => {
   assert.equal(app.expo.orientation, "default");
 });

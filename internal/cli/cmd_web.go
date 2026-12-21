@@ -121,6 +121,9 @@ func (o Options) cmdWeb(ctx context.Context, args []string) error {
 	case deployed == "phone":
 		runner.HoldStartRuns(held.Reported())
 	}
+	if deployed == "phone" {
+		runner.RetryOutOfReachAtWakeUps()
+	}
 	if file := os.Getenv(accessVar); file != "" {
 		runner.SetAccess(fileAccess(file))
 	}

@@ -126,6 +126,9 @@ func (r *Runner) Retrying(ctx context.Context, now time.Time) []string {
 		if lastFail.Add(policy.WaitFor(fails)).After(now) {
 			continue
 		}
+		if r.retryAtWakeUps && r.lastOutOfReach(ctx, key) {
+			continue
+		}
 		due = append(due, key)
 	}
 	return due
@@ -199,15 +202,25 @@ func (r *Runner) runDue(ctx context.Context, changed bool) Due {
 	// A job a run hands on to joins the round, so the wake-up lasts until the
 	// chain is through.
 	round := context.WithValue(ctx, wakeUp{}, true)
+	// The servers a run of this wake-up found out of reach. Each further job
+	// on one of them would only wait out the connect timeout again.
+	away := map[string]bool{}
 	for i := 0; i < len(due); i++ {
 		if ctx.Err() != nil {
 			break
 		}
 		key, name := due[i], names[i]
-		rec, err := r.runAndReport(round, key)
-		if next := r.nextAfter(key, rec, err); next != "" && !slices.Contains(due[i+1:], next) {
-			due = append(due, next)
-			names = append(names, r.nameOf(next))
+		var rec history.Run
+		var err error
+		if r.onServerAway(key, away) {
+			err = ErrServerAway
+			r.log("%s: %v", name, err)
+		} else {
+			rec, err = r.runAndReport(round, key)
+			if next := r.nextAfter(key, rec, err); next != "" && !slices.Contains(due[i+1:], next) {
+				due = append(due, next)
+				names = append(names, r.nameOf(next))
+			}
 		}
 		out.Ran++
 		o := Outcome{Job: name, Run: rec, Err: err}
@@ -219,6 +232,11 @@ func (r *Runner) runDue(ctx context.Context, changed bool) Due {
 		switch {
 		case errors.Is(err, ErrWithdrawn):
 			// Removed or paused while it waited, so nothing ran.
+		case errors.Is(err, ErrServerAway):
+			out.Held++
+			if since, gone := r.goneTooLong(ctx, key, time.Now()); gone {
+				out.Gone = append(out.Gone, Gone{Job: name, Since: since})
+			}
 		case o.Skipped():
 			out.Held++
 		case err != nil && r.noNetwork(ctx, key):
@@ -232,6 +250,9 @@ func (r *Runner) runDue(ctx context.Context, changed bool) Due {
 			// stays owed and its retries go on, and a server that stays away
 			// gets the note about a job that keeps failing.
 			out.Held++
+			if server := r.unreachedServer(key, err); server != "" {
+				away[server] = true
+			}
 			if since, gone := r.goneTooLong(ctx, key, time.Now()); gone {
 				out.Gone = append(out.Gone, Gone{Job: name, Since: since})
 			}
@@ -368,10 +389,11 @@ type Outcome struct {
 }
 
 // Skipped reports whether the job did not run for a reason that is not a
-// failure: its drive is away, something holds it, it is already running, or it
-// was paused or removed while it waited.
+// failure: its drive is away, something holds it, it is already running, its
+// server was out of reach for another job of the wake-up, or it was paused or
+// removed while it waited.
 func (o Outcome) Skipped() bool {
-	for _, reason := range []error{ErrHeldBack, ErrVolumeMissing, ErrAlreadyRunning, ErrHeld, ErrWithdrawn} {
+	for _, reason := range []error{ErrHeldBack, ErrVolumeMissing, ErrAlreadyRunning, ErrHeld, ErrWithdrawn, ErrServerAway} {
 		if errors.Is(o.Err, reason) {
 			return true
 		}
@@ -410,3 +432,64 @@ func (r *Runner) lastSuccess(ctx context.Context, key string) (time.Time, bool, 
 	}
 	return r.hist.LastSuccess(ctx, key)
 }
+
+// ErrServerAway holds a job of a wake-up whose server another job of the same
+// wake-up found out of reach.
+var ErrServerAway = errors.New("waiting for its server, which was out of reach earlier in this wake-up")
+
+// onServerAway reports whether a side of the job lies on one of the servers
+// in away.
+func (r *Runner) onServerAway(key string, away map[string]bool) bool {
+	j, ok := r.config().Find(key)
+	if !ok {
+		return false
+	}
+	for _, side := range []string{j.Left, j.Right} {
+		if server := job.Server(side); server != "" && away[server] {
+			return true
+		}
+	}
+	return false
+}
+
+// unreachedServer is the server a run that failed with err found out of reach:
+// the one on the side the failure names, or else the job's only server. It is
+// "" when that cannot be told, and no other job is held for it. A job's own VPN
+// that did not come up says nothing about jobs that reach the server without it.
+func (r *Runner) unreachedServer(key string, err error) string {
+	j, ok := r.config().Find(key)
+	f := failure.OfError(err)
+	if !ok || f == nil || f.Code != failure.Unreachable {
+		return ""
+	}
+	left, right := job.Server(j.Left), job.Server(j.Right)
+	switch f.Params["side"] {
+	case "left":
+		return left
+	case "right":
+		return right
+	}
+	switch {
+	case left == "":
+		return right
+	case right == "":
+		return left
+	}
+	return ""
+}
+
+// lastOutOfReach reports whether the job's newest run failed for want of a way
+// to its server.
+func (r *Runner) lastOutOfReach(ctx context.Context, key string) bool {
+	runs, err := r.hist.Recent(ctx, key, history.ShowAll, 1)
+	if err != nil || len(runs) == 0 {
+		return false
+	}
+	f := failure.Of(runs[0].Err)
+	return f != nil && (f.Code == failure.Unreachable || f.Code == failure.VPNDown)
+}
+
+// RetryOutOfReachAtWakeUps leaves a run that found its server out of reach to
+// the next wake-up instead of the minute check, for a phone, whose wake-up
+// would otherwise stay awake for the tries. Call it before Serve.
+func (r *Runner) RetryOutOfReachAtWakeUps() { r.retryAtWakeUps = true }
