@@ -180,20 +180,23 @@ export function InfoPage({
     : []
 
   // The summary is fetched and copied first, while the click still lets the
-  // page write to the clipboard, and the zip follows.
+  // page write to the clipboard. The zip matters more, so it comes even when
+  // the summary does not, and only its refusal is shown.
   const [copied, setCopied] = useState(false)
-  const bugReport = () => {
-    api
+  const bugReport = async () => {
+    const copiedNow = await api
       .diagnosticsSummary()
-      .then(async ({ summary }) => {
-        const done = await copyText(summary)
-        const zip = await api.diagnostics()
-        download(`arrowloop-diagnostics-${new Date().toISOString().slice(0, 10)}.zip`, zip)
-        if (!done) return
-        setCopied(true)
-        setTimeout(() => setCopied(false), 1800)
-      })
-      .catch((e: Error) => push(e.message, 'fail'))
+      .then(({ summary }) => copyText(summary))
+      .catch(() => false)
+    try {
+      download(`arrowloop-diagnostics-${new Date().toISOString().slice(0, 10)}.zip`, await api.diagnostics())
+    } catch (e) {
+      push((e as Error).message, 'fail')
+      return
+    }
+    if (!copiedNow) return
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1800)
   }
 
   return (
@@ -255,7 +258,7 @@ export function InfoPage({
           {/* The file goes with an issue on GitHub, so it lights up beside it. */}
           <ReadmeButton
             brand="github"
-            parts={[{ name: t('info.bugReport'), sub: copied ? t('info.summaryCopied') : t('info.download'), onClick: bugReport }]}
+            parts={[{ name: t('info.bugReport'), sub: copied ? t('info.summaryCopied') : t('info.download'), onClick: () => void bugReport() }]}
             mark={<IconDiagnostics />}
             markClass="glim-github-mark"
             note={copied}

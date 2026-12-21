@@ -392,6 +392,15 @@ describe('the Info tile', () => {
     expect(downloaded).not.toHaveBeenCalled()
   })
 
+  it('still downloads the bug report when its summary cannot be had', async () => {
+    diagnosticsSummary.mockRejectedValue(new Error('summary failed'))
+    render(<InfoPage version="v1.8.0" {...server} />)
+    await click(/Bug report/)
+    await waitFor(() => expect(downloaded).toHaveBeenCalledTimes(1))
+    expect(screen.getByRole('button', { name: /Bug report/ }).textContent).toContain('Download')
+    expect(pushed).toHaveLength(0)
+  })
+
   it('reaches GitHub, Discord and the manual through the system in the desktop build', async () => {
     const fetch = desktop()
     const open = vi.spyOn(window, 'open')
