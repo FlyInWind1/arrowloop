@@ -28,8 +28,8 @@ const (
 	summaryTopCount   = 10
 )
 
-// diagFacts is what the summary and the parts after it are written from,
-// gathered once.
+// diagFacts is what the summary is written from, gathered once for the
+// report and its members alike.
 type diagFacts struct {
 	cpu     cpuReading
 	system  diagSystem
@@ -44,9 +44,9 @@ type diagFacts struct {
 	runsErr error
 }
 
-func (s *Server) gatherFacts(ctx context.Context, window time.Duration) diagFacts {
+func (s *Server) gatherFacts(ctx context.Context) diagFacts {
 	cfg := s.Runner.Config()
-	f := diagFacts{cpu: measureCPU(window), cfg: cfg, clean: scrub.Knowing(cfg.Jobs)}
+	f := diagFacts{cpu: measureCPU(diagCPUWindow), cfg: cfg, clean: scrub.Knowing(cfg.Jobs)}
 	f.system = s.systemDiagnostics(f.cpu)
 	f.process = processDiagnostics(f.cpu)
 	f.tools = s.toolsDiagnostics()
@@ -62,8 +62,8 @@ func (s *Server) gatherFacts(ctx context.Context, window time.Duration) diagFact
 	return f
 }
 
-// summaryText opens the bug report: what looks wrong, short enough to read
-// in the issue before anybody unfolds a part.
+// summaryText is summary.md: what a reader of the report sees first, short
+// enough to read in the issue and plain enough to need no tool.
 func (f diagFacts) summaryText() string {
 	var b strings.Builder
 	line := func(format string, a ...any) { fmt.Fprintf(&b, "- "+format+"\n", a...) }

@@ -365,6 +365,6 @@ func TestShortTextTravelsAsItIs(t *testing.T) {
 
 func TestAPageTheFortressOpenedGetsNoDiagnostics(t *testing.T) {
 	if !closedToOpened(http.MethodGet, "/api/diagnostics") {
-		t.Error("the bug report is open to a page the fortress opened")
+		t.Error("GET /api/diagnostics is open to a page the fortress opened")
 	}
 }

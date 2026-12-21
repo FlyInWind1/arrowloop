@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { de, en } from "../../web/src/lib/i18n.data.ts";
 import type { SystemLine } from "./api";
-import { exitKind, exitLine, exitSentence, logText, reportLines, scrubbed, standing, standingSentence, type Exit } from "./exits.ts";
+import { exitKind, exitLine, exitSentence, logText, standing, standingSentence, type Exit } from "./exits.ts";
 import { translator } from "./translate.ts";
 
 const exit = (over: Partial<Exit>): Exit => ({
@@ -74,35 +74,6 @@ test("a status is named only where there is one, such as the signal of a native 
 
 test("a reason or importance the app does not know is named by its number", () => {
   assert.equal(exitLine(exit({ reason: 99, importance: 150 })), "2026-12-06 21:04:11 UTC  reason 99, importance 150");
-});
-
-test("the report holds the newest three exits with their description and no trace", () => {
-  const exits = [
-    exit({ at: 4000, reason: 6, description: "Input dispatching timed out", trace: "\"main\" prio=5 tid=1" }),
-    exit({ at: 3000, reason: 3, importance: 400 }),
-    exit({ at: 2000, reason: 10, importance: 100 }),
-    exit({ at: 1000, reason: 4 }),
-  ];
-  assert.deepEqual(reportLines(exits), [
-    "exit:     1970-01-01 00:00:04 UTC  anr, foreground_service: Input dispatching timed out",
-    "exit:     1970-01-01 00:00:03 UTC  low_memory, cached",
-    "exit:     1970-01-01 00:00:02 UTC  user_requested, foreground",
-  ]);
-});
-
-test("a phone that keeps no exits adds nothing to the report", () => {
-  assert.deepEqual(reportLines([]), []);
-});
-
-test("a description loses paths, links and addresses, and keeps the names of the app's parts", () => {
-  assert.equal(
-    scrubbed("executing service arrowloop.halleluja.design/.EngineService"),
-    "executing service arrowloop.halleluja.design/.EngineService",
-  );
-  assert.equal(scrubbed("open /storage/emulated/0/DCIM/a.jpg: denied"), "open <path>: denied");
-  assert.equal(scrubbed("dial sftp://nas.home:22/backup failed"), "dial <link> failed");
-  assert.equal(scrubbed("no route to 192.168.10.5:22"), "no route to <address>");
-  assert.equal(scrubbed("mail me at someone@example.org"), "mail me at <address>");
 });
 
 const line = (over: Partial<SystemLine>): SystemLine => ({

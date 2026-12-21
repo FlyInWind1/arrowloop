@@ -4,10 +4,8 @@ import (
 	"context"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 	"time"
-	"unicode/utf8"
 )
 
 func init() {
@@ -113,27 +111,5 @@ func TestTheProcessFileReadsTheKernelsCounters(t *testing.T) {
 	p := readProcSelf()
 	if p.threads == 0 || p.rssBytes == 0 {
 		t.Errorf("readProcSelf = %+v, want threads and resident memory", p)
-	}
-}
-
-func TestEveryPartStaysWhenAllOfThemAreLong(t *testing.T) {
-	var parts []diagFile
-	for _, name := range []string{"system.json", "process.json", "cpu-top.txt", "goroutines.txt", "heap.txt", "tools.json", "state.json", "settings.json", "jobs.json", "runs.json", "findings.json", "systemlog.json", "log.txt"} {
-		parts = append(parts, diagFile{Name: name, Data: []byte(strings.Repeat("ünïcödé "+name+" ```\n", 20000))})
-	}
-	text := reportText("## ArrowLoop diagnostics\n", parts)
-	if len(text) > reportBudget {
-		t.Errorf("the report is %d characters, over its budget of %d", len(text), reportBudget)
-	}
-	if !utf8.ValidString(text) {
-		t.Errorf("a cut split a character")
-	}
-	for _, p := range parts {
-		if !strings.Contains(text, "<details><summary>"+p.Name) {
-			t.Errorf("%s was crowded out", p.Name)
-		}
-	}
-	if !strings.Contains(text, "````text\n") {
-		t.Errorf("a part holding a fence is not fenced around it")
 	}
 }

@@ -1,4 +1,4 @@
-import { COPIED_MS, componentText, copyText, type ComponentRow, type UpdateRoute, type UpdateState } from '@glimstone/core'
+import { componentText, type ComponentRow, type UpdateRoute, type UpdateState } from '@glimstone/core'
 import { useEffect, useMemo, useState } from 'react'
 
 import { About } from '../../components/About'
@@ -8,6 +8,7 @@ import { Stack } from '../../components/Shell'
 import { api, ApiError, type DeskUpdate, type Deployment, type WindowSettings } from '../../lib/api'
 import { MANUAL_SVG } from '../../lib/appMarks'
 import { onUpdateReady } from '../../lib/desk'
+import { download } from '../../lib/download'
 import { AGE_REPO, DISCORD, MANUAL, PARLEYPORT_REPO, POMMELPORTER_REPO, RCLONE_REPO, REPO, YGGDRASIL_REPO } from '../../lib/donate'
 import { openExternal } from '../../lib/external'
 import { InfoComponentsCard, InfoVersionCard } from '../../lib/glimstone/InfoTile'
@@ -178,18 +179,10 @@ export function InfoPage({
       ).filter((row) => row.version)
     : []
 
-  const [copied, setCopied] = useState(false)
   const bugReport = () => {
     api
       .diagnostics()
-      .then(async ({ report }) => {
-        if (!(await copyText(report))) {
-          push(t('info.copyRefused'), 'fail')
-          return
-        }
-        setCopied(true)
-        setTimeout(() => setCopied(false), COPIED_MS)
-      })
+      .then((zip) => download(`arrowloop-diagnostics-${new Date().toISOString().slice(0, 10)}.zip`, zip))
       .catch((e: Error) => push(e.message, 'fail'))
   }
 
@@ -252,10 +245,9 @@ export function InfoPage({
           {/* The file goes with an issue on GitHub, so it lights up beside it. */}
           <ReadmeButton
             brand="github"
-            parts={[{ name: t('info.bugReport'), sub: copied ? t('common.copied') : t('common.copy'), onClick: bugReport }]}
+            parts={[{ name: t('info.bugReport'), sub: t('info.download'), onClick: bugReport }]}
             mark={<IconDiagnostics />}
             markClass="glim-github-mark"
-            note={copied}
           />
         </div>
       </Card>
