@@ -285,3 +285,26 @@ func TestAnOwnRelayEnteredOnOneInstanceGoesToTheWholeGroup(t *testing.T) {
 		t.Errorf("the instance it was entered on by hand = %+v, want it to come from nobody", v)
 	}
 }
+
+func TestAnInstanceThatWasAwayHearsTheRelayTheGroupMovedTo(t *testing.T) {
+	network := onOneNetwork(t)
+	r, own := testRelay(t), testRelay(t)
+	a := nodeWith(t, setup{relay: r, lan: network()}, newHarness(t))
+	b := nodeWith(t, setup{relay: r, lan: network()}, newHarness(t))
+	_, bID := pair(t, a, b)
+	eventually(t, "the other instance in reach", func() bool {
+		rows := a.instances(t)
+		return len(rows) == 1 && rows[0].ID == bID && rows[0].State == "ok"
+	})
+
+	b.server.StopPairing()
+	a.saveRelay(t, `{"mode":"own","relayUrl":"`+own+`"}`)
+	if v := b.relay(t); v.RelayURL == own {
+		t.Fatalf("an instance that was away heard of the relay = %+v", v)
+	}
+	b.server.StartPairing()
+	eventually(t, "the instance that was away on the relay the group moved to", func() bool {
+		v := b.relay(t)
+		return v.RelayURL == own && v.Connected
+	})
+}
