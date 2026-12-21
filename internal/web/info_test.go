@@ -3,7 +3,6 @@ package web_test
 import (
 	"context"
 	"encoding/json"
-	"io"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
@@ -196,23 +195,7 @@ func TestTheBugReportCarriesNoSecret(t *testing.T) {
 	if err != nil {
 		t.Fatalf("record a run: %v", err)
 	}
-
-	resp, err := h.srv.Client().Get(h.srv.URL + "/api/diagnostics")
-	if err != nil {
-		t.Fatalf("GET: %v", err)
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		t.Fatalf("status %s", resp.Status)
-	}
-	if got := resp.Header.Get("Content-Disposition"); !strings.HasPrefix(got, "attachment;") {
-		t.Errorf("Content-Disposition = %q, want an attachment", got)
-	}
-	var raw json.RawMessage
-	if err := json.NewDecoder(resp.Body).Decode(&raw); err != nil {
-		t.Fatalf("decode: %v", err)
-	}
-	text := string(raw)
+	text := bugReport(t, h)
 	for _, secret := range []string{"abc123secret", "syt_tokensecret"} {
 		if strings.Contains(text, secret) {
 			t.Errorf("the report carries %q", secret)
@@ -225,21 +208,21 @@ func TestTheBugReportCarriesNoSecret(t *testing.T) {
 	}
 }
 
+// bugReport is every member of the bug report in one text, to search.
 func bugReport(t *testing.T, h *harness) string {
 	t.Helper()
-	resp, err := h.srv.Client().Get(h.srv.URL + "/api/diagnostics")
-	if err != nil {
-		t.Fatalf("GET: %v", err)
+	var b strings.Builder
+	for _, m := range bundleFrom(t, h.srv) {
+		b.WriteString(m.body)
+		b.WriteString("\n")
 	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		t.Fatalf("status %s", resp.Status)
-	}
-	var buf strings.Builder
-	if _, err := io.Copy(&buf, resp.Body); err != nil {
-		t.Fatalf("read: %v", err)
-	}
-	return buf.String()
+	return b.String()
+}
+
+// reportMember is one member of the bug report.
+func reportMember(t *testing.T, h *harness, name string) string {
+	t.Helper()
+	return byName(bundleFrom(t, h.srv))[name]
 }
 
 func TestTheBugReportLeavesOutTheConnectionStringARunFailedOn(t *testing.T) {
@@ -275,16 +258,14 @@ func TestTheBugReportLeavesOutWhatAHookPrinted(t *testing.T) {
 func TestTheBugReportCountsAFindingsFilesWithoutNamingThem(t *testing.T) {
 	h := newHarness(t)
 	heldJob(t, h)
-	var got struct {
-		Findings []map[string]any `json:"findings"`
-	}
-	if err := json.Unmarshal([]byte(bugReport(t, h)), &got); err != nil {
+	var findings []map[string]any
+	if err := json.Unmarshal([]byte(reportMember(t, h, "findings.json")), &findings); err != nil {
 		t.Fatalf("decode: %v", err)
 	}
-	if len(got.Findings) != 1 {
-		t.Fatalf("findings = %v, want the one brake", got.Findings)
+	if len(findings) != 1 {
+		t.Fatalf("findings = %v, want the one brake", findings)
 	}
-	f := got.Findings[0]
+	f := findings[0]
 	if _, named := f["paths"]; named {
 		t.Errorf("the finding names its files: %v", f["paths"])
 	}
@@ -349,20 +330,18 @@ func TestTheBugReportNamesNoAddress(t *testing.T) {
 		}
 	}
 	var got struct {
-		Settings struct {
-			Notify struct {
-				Channels []struct {
-					Matrix map[string]any `json:"matrix"`
-					SMTP   map[string]any `json:"smtp"`
-				} `json:"channels"`
-			} `json:"notify"`
-		} `json:"settings"`
+		Notify struct {
+			Channels []struct {
+				Matrix map[string]any `json:"matrix"`
+				SMTP   map[string]any `json:"smtp"`
+			} `json:"channels"`
+		} `json:"notify"`
 	}
-	if err := json.Unmarshal([]byte(text), &got); err != nil {
+	if err := json.Unmarshal([]byte(reportMember(t, h, "settings.json")), &got); err != nil {
 		t.Fatalf("decode: %v", err)
 	}
-	if c := got.Settings.Notify.Channels; len(c) != 2 || c[0].Matrix["room"] != "set" || c[1].SMTP["to"] != "set" || c[1].SMTP["port"] != float64(587) {
-		t.Errorf("the report lost which settings are filled in: %+v", got.Settings.Notify)
+	if c := got.Notify.Channels; len(c) != 2 || c[0].Matrix["room"] != "set" || c[1].SMTP["to"] != "set" || c[1].SMTP["port"] != float64(587) {
+		t.Errorf("the report lost which settings are filled in: %+v", got.Notify)
 	}
 }
 

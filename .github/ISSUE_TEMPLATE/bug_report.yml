@@ -19,6 +19,15 @@ body:
       required: true
 
   - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics report
+      description: >
+        Please attach the report from Settings, Info. On the Help card, Bug report
+        downloads it as a ZIP, which you can drag into this field.
+      placeholder: Drop the downloaded ZIP here.
+
+  - type: textarea
     id: what-you-expected
     attributes:
       label: What you expected instead

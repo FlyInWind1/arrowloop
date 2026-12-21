@@ -771,10 +771,17 @@ release waits, its notes on GitHub.
 desktop app on Windows and Linux, its installer PommelPorter. The (i) beside a
 name says what it is, and each number opens that project's newest release.
 **Help** leads to GitHub, to the ArrowLoop Discord server and to this manual,
-and **Bug report** downloads one file with the versions, the settings and jobs
-without passwords or keys, the last 100 runs and the open anomalies. Nothing is
-sent: you attach the file to an issue yourself. On the phone it copies the
-report instead. Then comes **About**.
+and **Bug report** downloads a ZIP for a GitHub issue: the versions, the
+settings and jobs without passwords or keys, the last 100 runs, the open
+anomalies, the system log and the recent log. For a closer look it adds the
+system with the container's limits, a five-second CPU profile, the goroutines
+and the memory, the versions of rclone and SQLite, the pairing, fortress and LAN
+state and whether each target answers. It opens with `summary.md`, a short
+overview of what looks wrong. Phrases, keys, member names, the values of
+environment variables, what hooks printed, the names of the files behind a
+finding and the name of your user folder stay out, and the ZIP lists what it
+left out in its own manifest. Nothing is sent: you attach the ZIP to an issue
+yourself. On the phone it asks where to save the same ZIP. Then comes **About**.
 
 ## What's new
 

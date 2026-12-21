@@ -14,6 +14,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.os.PowerManager
+import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.provider.Settings
 import android.util.Base64
@@ -30,6 +31,8 @@ import org.json.JSONException
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.FutureTask
 
 /**
  * The native side of src/engine.ts: only what JavaScript cannot do, such as
@@ -568,17 +571,39 @@ class EngineModule(private val context: ReactApplicationContext) :
      * on Back. The picker reaches a cloud app's folders as well as the phone's.
      */
     @ReactMethod
-    fun saveText(name: String, text: String, promise: Promise) {
+    fun saveText(name: String, text: String, promise: Promise) =
+        save(name, "text/plain", promise) { text.toByteArray(Charsets.UTF_8) }
+
+    /**
+     * Asks through Android's file picker where the bug report goes, offering
+     * the given name, and writes the engine's zip there. Resolves true once
+     * written and false on Back. The engine is asked at once, so its five
+     * seconds of profiling pass while the person picks.
+     */
+    @ReactMethod
+    fun saveDiagnostics(name: String, promise: Promise) {
+        val zip = FutureTask<ByteArray> { Diagnostics.read(Engine.connect(context, Diagnostics.PATH)) }
+        Thread(zip).start()
+        save(name, "application/zip", promise) {
+            try {
+                zip.get()
+            } catch (e: ExecutionException) {
+                throw e.cause ?: e
+            }
+        }
+    }
+
+    private fun save(name: String, type: String, promise: Promise, bytes: () -> ByteArray) {
         val activity = context.currentActivity
         if (activity == null) {
             promise.reject("save", "there is no screen to ask in front of")
             return
         }
         saving?.second?.reject("save", "another file was already being saved")
-        saving = text to promise
+        saving = bytes to promise
         val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
             .addCategory(Intent.CATEGORY_OPENABLE)
-            .setType("text/plain")
+            .setType(type)
             .putExtra(Intent.EXTRA_TITLE, name)
         try {
             activity.startActivityForResult(intent, SAVE_REQUEST)
@@ -735,21 +760,28 @@ class EngineModule(private val context: ReactApplicationContext) :
             return
         }
         if (requestCode == SAVE_REQUEST) {
-            val (text, waiting) = saving ?: return
+            val (bytes, waiting) = saving ?: return
             saving = null
             val uri = data?.data
             if (resultCode != Activity.RESULT_OK || uri == null) {
                 waiting.resolve(false)
                 return
             }
-            // A long log written to a cloud app's folder can take a while.
+            // The engine may still be building the zip, and a cloud app's folder can be slow.
             Thread {
                 try {
+                    val body = bytes()
                     val out = context.contentResolver.openOutputStream(uri, "wt")
                         ?: throw IOException("could not open $uri")
-                    out.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+                    out.use { it.write(body) }
                     waiting.resolve(true)
                 } catch (e: Exception) {
+                    // The picker made the file already, and an empty one would pass for the report.
+                    try {
+                        DocumentsContract.deleteDocument(context.contentResolver, uri)
+                    } catch (_: Exception) {
+                        // A provider that cannot delete keeps the empty file.
+                    }
                     waiting.reject("save", e.message ?: "could not write the file")
                 }
             }.start()
@@ -801,6 +833,6 @@ class EngineModule(private val context: ReactApplicationContext) :
 
     private var choosing: Promise? = null
 
-    /** The text waiting for the place the picker gives it, and who hears how it went. */
-    private var saving: Pair<String, Promise>? = null
+    /** What goes into the place the picker gives, and who hears how it went. */
+    private var saving: Pair<() -> ByteArray, Promise>? = null
 }

@@ -39,6 +39,8 @@ interface EngineNativeModule {
   pickBackup(): Promise<PickedFile | null>;
   /** Asks where a text file goes, offering the name, and writes it; resolves false on Back. */
   saveText(name: string, text: string): Promise<boolean>;
+  /** Asks where the bug report goes, offering the name, and writes the engine's zip; resolves false on Back. */
+  saveDiagnostics(name: string): Promise<boolean>;
   /** Whether the phone has a real screen lock rather than a swipe. */
   hasDeviceLock(): Promise<boolean>;
   /** Asks for the phone's lock and resolves true when it was given. */
@@ -267,6 +269,7 @@ export const engine = {
   backupPath: () => (native ? native.backupPath() : missing()),
   pickBackup: () => (native ? native.pickBackup() : missing()),
   saveText: (name: string, text: string) => (native ? native.saveText(name, text) : missing()),
+  saveDiagnostics: (name: string) => (native ? native.saveDiagnostics(name) : missing()),
   hasDeviceLock: () => (native ? native.hasDeviceLock() : Promise.resolve(false)),
   confirmDeviceLock: (title: string, detail: string) =>
     native ? native.confirmDeviceLock(title, detail) : missing(),

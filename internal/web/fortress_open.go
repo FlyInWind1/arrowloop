@@ -49,6 +49,8 @@ var closedPrefixes = []string{
 	"/api/fortress/open",
 	"/api/fortress/members",
 	"/api/key",
+	// The bug report shows the whole instance, which is the owner's to hand out.
+	"/api/diagnostics",
 	strings.TrimSuffix(kitfortress.OpenPath, "/"),
 	strings.TrimSuffix(remotePrefix, "/"),
 	"/api/remote",

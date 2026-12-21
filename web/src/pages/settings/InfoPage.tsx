@@ -182,7 +182,7 @@ export function InfoPage({
   const bugReport = () => {
     api
       .diagnostics()
-      .then((text) => download(`arrowloop-report-${new Date().toISOString().slice(0, 10)}.json`, text, 'application/json'))
+      .then((zip) => download(`arrowloop-diagnostics-${new Date().toISOString().slice(0, 10)}.zip`, zip))
       .catch((e: Error) => push(e.message, 'fail'))
   }
 

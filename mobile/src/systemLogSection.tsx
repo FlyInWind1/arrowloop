@@ -24,7 +24,7 @@ const at = (exit: Exit) => new Date(exit.at).toISOString();
  * The errors from rclone, the connections and the integrations, newest first,
  * as on the web's General tile. Above them, why Android last ended the app,
  * and behind Details the exits and the engine's own log, ready to go with a
- * report. `head` is the bug report's summary of the app and the phone.
+ * report. `head` names the app and the phone at the top of that log.
  */
 export function SystemLogSection({ hue, head, exits }: { hue: number; head: string; exits: Exit[] }) {
   const { t, lang } = useT();

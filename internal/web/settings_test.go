@@ -226,8 +226,8 @@ func TestTheOlderKeysStayInTheFileAndOffThePage(t *testing.T) {
 	if got := len(h.runner.Config().Notify.Channels); got != 2 {
 		t.Fatalf("the older file gave %d channels", got)
 	}
-	for _, path := range []string{"/api/settings", "/api/diagnostics"} {
-		_, text := doJSON(t, h.srv, http.MethodGet, path, "")
+	_, settings := doJSON(t, h.srv, http.MethodGet, "/api/settings", "")
+	for path, text := range map[string]string{"/api/settings": settings, "/api/diagnostics": bugReport(t, h)} {
 		for _, secret := range []string{"OLDHOOK", "syt_OLDTOKEN"} {
 			if strings.Contains(text, secret) {
 				t.Errorf("%s carries %s", path, secret)

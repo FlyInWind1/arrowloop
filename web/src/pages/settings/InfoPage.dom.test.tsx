@@ -7,7 +7,7 @@ import { GLIMSTONE_VERSION } from '../../lib/glimstone/version'
 import { CHANGES } from '../../lib/whatsNew'
 
 const updateCheck = vi.fn()
-const diagnostics = vi.fn(() => Promise.resolve('{"versions":{}}'))
+const diagnostics = vi.fn(() => Promise.resolve(new Blob(['PK'], { type: 'application/zip' })))
 const versions = vi.fn(() =>
   Promise.resolve<{
     arrowloop: string
@@ -361,11 +361,30 @@ describe('the Info tile', () => {
     expect(await screen.findByText('Updates come through the store you got the app from.')).toBeTruthy()
   })
 
-  it('hands the bug report to the browser as a file', async () => {
+  it('hands the bug report to the browser as a zip and leaves the clipboard alone', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(window, 'isSecureContext', { value: true, configurable: true })
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
     render(<InfoPage version="v1.8.0" {...server} />)
+    const report = screen.getByRole('button', { name: /Bug report/ })
+    expect(report.textContent).toContain('Download')
     await click(/Bug report/)
     await waitFor(() => expect(downloaded).toHaveBeenCalledTimes(1))
-    expect(downloaded.mock.calls[0]?.[0]).toMatch(/^arrowloop-report-\d{4}-\d\d-\d\d\.json$/)
+    expect(downloaded.mock.calls[0]?.[0]).toMatch(/^arrowloop-diagnostics-\d{4}-\d\d-\d\d\.zip$/)
+    expect(downloaded.mock.calls[0]?.[1]).toBeInstanceOf(Blob)
+    expect(writeText).not.toHaveBeenCalled()
+    expect(report.textContent).toContain('Download')
+    expect(pushed).toHaveLength(0)
+  })
+
+  it("shows the server's refusal of the bug report once, in its own words", async () => {
+    diagnostics.mockRejectedValueOnce(new ApiError('this interface is password protected, sign in first', 401, 'signInFirst'))
+    render(<InfoPage version="v1.8.0" {...server} />)
+    await click(/Bug report/)
+    await waitFor(() => expect(pushed).toHaveLength(1))
+    expect(pushed[0].message).toContain('sign in first')
+    expect(pushed[0].severity).toBe('fail')
+    expect(downloaded).not.toHaveBeenCalled()
   })
 
   it('reaches GitHub, Discord and the manual through the system in the desktop build', async () => {

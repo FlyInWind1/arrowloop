@@ -17,7 +17,8 @@ import { ownBackup, ownBackupFile, startExport } from "../backupFile";
 import { AutoBackupSection } from "../autoBackup";
 import { HistorySection } from "../historySection";
 import { SystemLogSection } from "../systemLogSection";
-import { reportLines, type Exit } from "../exits";
+import { diagnosticsName } from "../diagnostics";
+import type { Exit } from "../exits";
 import { IntegrationsSection } from "../vpnSection";
 import { rootActions, rootStatus, shizukuStatus, switchesHeld } from "../rootCard";
 import {
@@ -184,7 +185,7 @@ export function Settings() {
   const [dockered, setDockered] = useState(0);
   const [crypto, setCrypto] = useState(false);
   const [dockerCopied, setDockerCopied] = useState(false);
-  const [reportCopied, setReportCopied] = useState(false);
+  const [reportSaved, setReportSaved] = useState(false);
   const [exits, setExits] = useState<Exit[]>([]);
   const [built, setBuilt] = useState<Built | null>(null);
   const [updates, setUpdates] = useState(updatesFrom(""));
@@ -198,10 +199,10 @@ export function Settings() {
     return () => clearTimeout(id);
   }, [dockerCopied]);
   useEffect(() => {
-    if (!reportCopied) return;
-    const id = setTimeout(() => setReportCopied(false), 2000);
+    if (!reportSaved) return;
+    const id = setTimeout(() => setReportSaved(false), 2000);
     return () => clearTimeout(id);
-  }, [reportCopied]);
+  }, [reportSaved]);
 
   // The palette swatch a second press would open.
   const [armed, setArmed] = useState<number | null>(null);
@@ -438,10 +439,10 @@ export function Settings() {
     return () => hidden.remove();
   }, []);
 
-  // What a report needs and nothing more. No path, no job or target name and
-  // no address: it is meant to be pasted into a public issue.
+  // The app and the phone above the log Details hands out. No path, no job or
+  // target name and no address, since the log may go into a public issue.
   const appVersion = Constants.expoConfig?.version ?? "?";
-  const reportHead = [
+  const logHead = [
     `app:      ${appVersion} (${Constants.expoConfig?.android?.versionCode ?? "?"})`,
     `engine:   ${version ?? "?"}`,
     `android:  ${Platform.Version}`,
@@ -449,7 +450,6 @@ export function Settings() {
     `look:     design=${look.theme}${look.theme === "system" ? ` (${scheme})` : ""} corners=${look.shape} rainbow=${look.rainbow ? "on" : "off"} labels=${look.labels} motion=${look.motion}${reduced ? " (reduced)" : ""} light=${look.light} glyphs=${look.glyphs}`,
     `glimstone: ${GLIMSTONE_VERSION}`,
   ].join("\n");
-  const report = [reportHead, ...reportLines(exits)].join("\n");
 
   /**
    * Asks before taking every job and every storage location out of the app,
@@ -1164,7 +1164,7 @@ export function Settings() {
       </OnTile>
 
       <OnTile section="systemLog">
-        <SystemLogSection hue={13} head={reportHead} exits={exits} />
+        <SystemLogSection hue={13} head={logHead} exits={exits} />
       </OnTile>
 
       {/* The forms of ArrowLoop a phone is not, in the README's order: the
@@ -1358,21 +1358,22 @@ export function Settings() {
               onPress={() => Linking.openURL(MANUAL)}
             />
             {/* The report goes with an issue on GitHub, so it lights up beside
-                it. It is copied rather than downloaded, ready to paste. */}
+                it. It is the engine's zip, the file the web's Bug report downloads. */}
             <ReadmeButton
               label={t("info.bugReport")}
-              sub={reportCopied ? t("problems.copied") : t("problems.copy")}
+              sub={reportSaved ? t("problems.saved") : t("problems.save")}
               tile={TILE.github}
               mark={(lit, ink) => <Glyph name="IconDiagnostics" color={lit ? ink : p.text} />}
               confirm={reported}
               onPress={() =>
-                // The line changes only once the copy has landed.
-                void engine.copy(report).then(
-                  () => {
-                    setReportCopied(true);
+                // The line changes only once the file is written, and Back leaves it as it was.
+                void engine.saveDiagnostics(diagnosticsName()).then(
+                  (saved) => {
+                    if (!saved) return;
+                    setReportSaved(true);
                     setReported((n) => n + 1);
                   },
-                  () => {},
+                  (e: unknown) => Alert.alert(t("info.bugReport"), errorText(t, e)),
                 )
               }
             />

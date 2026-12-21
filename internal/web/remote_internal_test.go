@@ -267,6 +267,7 @@ func TestAWindowLeavesTheGroupTheSettingsFileAndTheProgramAlone(t *testing.T) {
 		"POST /api/window/restart",
 		"POST /api/key/backup",
 		"POST /api/remote/abc/window",
+		"GET /api/diagnostics",
 		"GET /api/signin/v1/accounts",
 		"PUT /api/x/../relay/config",
 	}
@@ -359,5 +360,11 @@ func TestShortTextTravelsAsItIs(t *testing.T) {
 	rec := record(true, "application/json", []byte(`{"jobs":[]}`))
 	if out := rec.done(); string(out) != `{"jobs":[]}` || rec.header.Get("Content-Encoding") != "" {
 		t.Errorf("short text came out as %q, encoded %q", out, rec.header.Get("Content-Encoding"))
+	}
+}
+
+func TestAPageTheFortressOpenedGetsNoDiagnostics(t *testing.T) {
+	if !closedToOpened(http.MethodGet, "/api/diagnostics") {
+		t.Error("GET /api/diagnostics is open to a page the fortress opened")
 	}
 }

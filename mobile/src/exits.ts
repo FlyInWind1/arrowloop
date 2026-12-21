@@ -98,28 +98,6 @@ export function exitLine(exit: Exit): string {
   return `${utc(exit.at)}  ${reason}, ${importance}${status}`;
 }
 
-/**
- * A description with what could point at a person taken out, since the
- * report goes into a public issue. Component names such as
- * arrowloop.halleluja.design/.EngineService stay: they are what tells a hang
- * in the service from one on the screen.
- */
-export function scrubbed(text: string): string {
-  return text
-    .replace(/\b[a-z][a-z0-9+.-]*:\/\/\S+/gi, "<link>")
-    .replace(/(^|[\s(='"])\/[^\s)'":]+/g, "$1<path>")
-    .replace(/\S+@\S+\.\S+/g, "<address>")
-    .replace(/\b\d{1,3}(\.\d{1,3}){3}(:\d+)?\b/g, "<address>");
-}
-
-/** The bug report's lines for the newest three exits. */
-export function reportLines(exits: Exit[]): string[] {
-  return exits.slice(0, 3).map((exit) => {
-    const description = scrubbed(exit.description.trim());
-    return `exit:     ${exitLine(exit)}${description ? `: ${description}` : ""}`;
-  });
-}
-
 const indented = (text: string) =>
   text
     .trimEnd()

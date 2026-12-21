@@ -1294,11 +1294,14 @@ export const api = {
       { method: 'POST' },
     ),
 
-  /** The bug report: versions, settings and jobs without secrets, the last runs. */
-  diagnostics: async (): Promise<string> => {
+  /**
+   * The bug report: a zip with a summary, the system, a CPU profile, the
+   * settings and jobs without secrets, the last runs and the recent log.
+   */
+  diagnostics: async (): Promise<Blob> => {
     const res = await fetch(at('/api/diagnostics'))
     if (!res.ok) throw await failure(res)
-    return res.text()
+    return res.blob()
   },
 
   /** The folders inside one folder. An empty path asks for the roots. */
