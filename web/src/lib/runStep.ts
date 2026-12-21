@@ -16,9 +16,10 @@ const STEPS = new Map<string, TranslationKey>([
 /**
  * What a run's count is counting once both sides are read, by the kind of the
  * step it last finished. While bytes are on their way a file is being copied,
- * whatever finished before it, unless a conflict is sending its winner over.
+ * whatever finished before it, unless a conflict or a move is sending its
+ * winner over: both name the operation a person actually asked for.
  */
 export function stepKey(kind: string | undefined, sending = false): TranslationKey {
-  if (sending && kind !== 'conflict') return 'progress.copy'
+  if (sending && kind !== 'conflict' && kind !== 'move') return 'progress.copy'
   return STEPS.get(kind ?? '') ?? 'progress.working'
 }
