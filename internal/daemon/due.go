@@ -272,15 +272,13 @@ func (r *Runner) runDue(ctx context.Context, change *Change) Due {
 }
 
 // reached is the watching jobs a change on the phone reached: those with a
-// local folder holding one of its paths and, when some of it could not be
-// placed, those with a folder that changed since they last succeeded.
+// local folder holding one of its paths that changed since they last
+// succeeded and, when some of it could not be placed, those with a folder
+// that changed since then. Android tells of the same photo more than once,
+// and a later wake-up should not run a job again for what it already took.
 func (r *Runner) reached(ctx context.Context, c Change) []string {
 	cfg := r.config()
 	known := len(c.Paths) > 0 || c.Unresolved
-	paths := make([]string, len(c.Paths))
-	for i, p := range c.Paths {
-		paths[i] = foldedPath(p)
-	}
 	var keys []string
 	for _, j := range cfg.Jobs {
 		if !cfg.RunsOnItsOwn(j) || !j.Watch {
@@ -295,26 +293,51 @@ func (r *Runner) reached(ctx context.Context, c Change) []string {
 		if len(roots) == 0 {
 			continue
 		}
-		if !known || holdsAny(roots, paths) || c.Unresolved && r.changedSinceSuccess(ctx, j.Key(), roots) {
+		held := heldBy(roots, c.Paths)
+		if !known || (len(held) > 0 || c.Unresolved) && r.changedSinceSuccess(ctx, j.Key(), func(since time.Time) bool {
+			return slices.ContainsFunc(held, func(p string) bool { return pathChangedSince(p, since) }) ||
+				c.Unresolved && slices.ContainsFunc(roots, func(root string) bool { return folderChangedSince(root, since) })
+		}) {
 			keys = append(keys, j.Key())
 		}
 	}
 	return keys
 }
 
-// holdsAny reports whether one of paths, each a foldedPath, is one of
-// roots or lies below it.
-func holdsAny(roots, paths []string) bool {
-	for _, root := range roots {
-		root = foldedPath(root)
-		within := strings.TrimSuffix(root, string(filepath.Separator)) + string(filepath.Separator)
-		for _, p := range paths {
-			if p == root || strings.HasPrefix(p, within) {
-				return true
+// heldBy returns those of paths that are one of roots or lie below it.
+func heldBy(roots, paths []string) []string {
+	var held []string
+	for _, p := range paths {
+		folded := foldedPath(p)
+		for _, root := range roots {
+			root = foldedPath(root)
+			within := strings.TrimSuffix(root, string(filepath.Separator)) + string(filepath.Separator)
+			if folded == root || strings.HasPrefix(folded, within) {
+				held = append(held, p)
+				break
 			}
 		}
 	}
-	return false
+	return held
+}
+
+// pathChangedSince reports whether a file was written to after since, or
+// came into its folder then: a photo moved in keeps its old time, but the
+// folder it lands in does not. A folder counts when something below it
+// changed, and a path that cannot be read counts as changed.
+func pathChangedSince(p string, since time.Time) bool {
+	info, err := os.Lstat(p)
+	if err != nil {
+		return true
+	}
+	if info.IsDir() {
+		return folderChangedSince(p, since)
+	}
+	if info.ModTime().After(since) {
+		return true
+	}
+	folder, err := os.Lstat(filepath.Dir(p))
+	return err != nil || folder.ModTime().After(since)
 }
 
 // foldedPath is a path cleaned, with its links followed, since a job may name
@@ -332,11 +355,11 @@ func foldedPath(p string) string {
 	return strings.ToLower(p)
 }
 
-// changedSinceSuccess reports whether a folder in one of roots was written to
-// after the job's last good run began. The start rather than the end, so a
-// deletion during that run is not taken as one it saw. A job that never
-// succeeded, or whose history cannot be read, counts as changed.
-func (r *Runner) changedSinceSuccess(ctx context.Context, key string, roots []string) bool {
+// changedSinceSuccess asks changed whether something was written to after the
+// job's last good run began. The start rather than the end, so a change
+// during that run is not taken as one it saw. A job that never succeeded, or
+// whose history cannot be read, counts as changed.
+func (r *Runner) changedSinceSuccess(ctx context.Context, key string, changed func(since time.Time) bool) bool {
 	if r.hist == nil {
 		return true
 	}
@@ -344,12 +367,7 @@ func (r *Runner) changedSinceSuccess(ctx context.Context, key string, roots []st
 	if err != nil || len(runs) == 0 {
 		return true
 	}
-	for _, root := range roots {
-		if folderChangedSince(root, runs[0].Started.Add(-coarseTimes)) {
-			return true
-		}
-	}
-	return false
+	return changed(runs[0].Started.Add(-coarseTimes))
 }
 
 // coarseTimes is how far a folder's time may lag the clock. A FAT card keeps
@@ -357,8 +375,9 @@ func (r *Runner) changedSinceSuccess(ctx context.Context, key string, roots []st
 const coarseTimes = 2 * time.Second
 
 // folderChangedSince reports whether root or a folder below it, other than
-// ArrowLoop's own, was written to after since. Adding, deleting or renaming a file touches the folder holding
-// it, so this finds a deletion without reading a file. A folder that cannot
+// ArrowLoop's own, was written to after since. Adding, deleting or renaming a
+// file touches the folder holding it, so this finds a deletion without
+// reading a file. A folder that cannot
 // be read counts as changed, which leaves the verdict to the job's run.
 func folderChangedSince(root string, since time.Time) bool {
 	changed := false

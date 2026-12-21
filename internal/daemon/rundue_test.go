@@ -310,3 +310,38 @@ func TestAJobsOwnRunIsNoChangeThePhoneCannotPlace(t *testing.T) {
 		t.Fatalf("a change in no watched folder after a run ran %v, want nothing", ranJobs(due))
 	}
 }
+
+// Android tells of a photo more than once, and a photo the job's last run
+// already found is no news.
+func TestAChangeToAFileTheLastRunFoundRunsNothing(t *testing.T) {
+	r, camera, _ := phoneFolders(t)
+	age(t, filepath.Dir(filepath.Dir(camera)))
+	photo := filepath.Join(camera, "Camera", "IMG_1.jpg")
+	then := time.Now().Add(-time.Hour)
+	if err := os.Chtimes(photo, then, then); err != nil {
+		t.Fatal(err)
+	}
+
+	if due := r.RunChanged(context.Background(), daemon.Change{Paths: []string{photo}}); due.Ran != 0 {
+		t.Fatalf("a photo the last run found ran %v, want nothing", ranJobs(due))
+	}
+}
+
+func TestAPhotoMovedInWithAnOldTimeRunsItsJob(t *testing.T) {
+	r, camera, _ := phoneFolders(t)
+	age(t, filepath.Dir(filepath.Dir(camera)))
+	photo := filepath.Join(camera, "Camera", "IMG_0.jpg")
+	if err := os.WriteFile(photo, []byte("an old photo"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	then := time.Now().Add(-48 * time.Hour)
+	if err := os.Chtimes(photo, then, then); err != nil {
+		t.Fatal(err)
+	}
+
+	due := r.RunChanged(context.Background(), daemon.Change{Paths: []string{photo}})
+
+	if ran := ranJobs(due); len(ran) != 1 || ran[0] != "camera" {
+		t.Fatalf("an old photo moved into the camera folder ran %v, want camera", ran)
+	}
+}
