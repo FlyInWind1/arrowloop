@@ -54,22 +54,13 @@ func midway(t *testing.T, r *Runner) {
 	}
 }
 
-func copying(t *testing.T) (*Runner, string) {
-	t.Helper()
-	r, _, right := newRunner(t)
-	// Files just written are otherwise left for later, and there would be no
-	// copying to stop.
-	r.config().Jobs[0].QuietPeriod = "0s"
-	return r, right
-}
-
 func TestAStoppedRunIsRecordedAsStoppedAndNotAsFailed(t *testing.T) {
 	for name, stop := range map[string]func(r *Runner){
 		"cancelled": func(r *Runner) { r.Cancel("test") },
 		"paused":    func(r *Runner) { r.Reload(paused(r)) },
 	} {
 		t.Run(name, func(t *testing.T) {
-			r, _ := copying(t)
+			r, _, _ := newRunner(t)
 			run := stopMidway(t, r, func() { stop(r) })
 			if !run.Stopped || run.Failed() {
 				t.Errorf("the run is recorded as %+v, want stopped and not failed", run)
@@ -81,7 +72,7 @@ func TestAStoppedRunIsRecordedAsStoppedAndNotAsFailed(t *testing.T) {
 // Whoever stopped the run knows, so nobody is told it failed, and the run
 // says nothing about how the job usually does.
 func TestAStoppedRunSendsNoFailureAndLeavesTheNotesAlone(t *testing.T) {
-	r, _ := copying(t)
+	r, _, _ := newRunner(t)
 	hook, hc := newInbox(t), newInbox(t)
 	notifying(r, slack("hook", hook.url("/hook"), notify.OnFailure), checks(hc.url("/check"), nil))
 	one := 1
@@ -105,7 +96,7 @@ func TestAStoppedRunSendsNoFailureAndLeavesTheNotesAlone(t *testing.T) {
 // Pausing in the middle of a big copy costs only the file in flight: the
 // next run skips what the stopped one finished.
 func TestTheRunAfterAStopPicksUpWhereItStopped(t *testing.T) {
-	r, right := copying(t)
+	r, _, right := newRunner(t)
 	stopMidway(t, r, func() { r.Reload(paused(r)) })
 	there, err := os.ReadDir(right)
 	if err != nil {
@@ -130,7 +121,7 @@ func TestTheRunAfterAStopPicksUpWhereItStopped(t *testing.T) {
 // A script after the run tells a stopped run from a good one and from a
 // failed one.
 func TestTheAfterCommandHearsTheRunWasStopped(t *testing.T) {
-	r, _ := copying(t)
+	r, _, _ := newRunner(t)
 	out := filepath.Join(t.TempDir(), "outcome")
 	cmd := `echo $ARROWLOOP_RESULT > "` + out + `"`
 	if runtime.GOOS == "windows" {
@@ -151,7 +142,7 @@ func TestTheAfterCommandHearsTheRunWasStopped(t *testing.T) {
 // Stopping a job during a wake-up is no failure the phone should tell of, and
 // what the run copied before the stop still counts.
 func TestAStoppedRunInAWakeUpIsNoFailure(t *testing.T) {
-	r, _ := copying(t)
+	r, _, _ := newRunner(t)
 	r.config().Jobs[0].Schedule = "0 3 * * *"
 	got := make(chan Due, 1)
 	go func() { got <- r.RunDue(context.Background()) }()
@@ -171,7 +162,7 @@ func TestAStoppedRunInAWakeUpIsNoFailure(t *testing.T) {
 }
 
 func TestAStoppedRunInAGroupIsNoFailure(t *testing.T) {
-	r, _ := copying(t)
+	r, _, _ := newRunner(t)
 	r.config().Jobs[0].Group = "backup"
 	r.config().Groups = []job.Group{{ID: "backup", Name: "Backup"}}
 	log := &heard{}
@@ -208,7 +199,7 @@ func TestAStoppedRunSaysWhyItStopped(t *testing.T) {
 		}, history.StoppedEnding},
 	} {
 		t.Run(name, func(t *testing.T) {
-			r, _ := copying(t)
+			r, _, _ := newRunner(t)
 			if run := stopMidway(t, r, func() { c.stop(r) }); run.StopReason != c.want {
 				t.Errorf("the stopped run gives %q as its reason, want %q", run.StopReason, c.want)
 			}
@@ -219,7 +210,7 @@ func TestAStoppedRunSaysWhyItStopped(t *testing.T) {
 // A program that ends without stopping its runs first, as a scheduler whose
 // context is cancelled does, still says so.
 func TestARunCutShortByItsCallerSaysArrowLoopEnded(t *testing.T) {
-	r, _ := copying(t)
+	r, _, _ := newRunner(t)
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan struct{})
 	go func() {

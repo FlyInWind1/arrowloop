@@ -891,6 +891,7 @@ export function InstanceCard({
   hue,
   children,
   actions,
+  uneven = false,
 }: {
   /** The app's logo, on every card of the app. */
   logo?: ReactNode;
@@ -914,11 +915,14 @@ export function InstanceCard({
   children?: ReactNode;
   /** Buttons of the card's own, where it has no Open. */
   actions?: ReactNode;
+  /** Takes the height of what it holds and leaves the other cards at theirs. */
+  uneven?: boolean;
 }) {
   const { p, corners, accent, hueAt, edge, flat } = useTheme();
   const fill = (hue !== undefined ? hueAt(hue) : undefined) ?? accent;
   const arrival = useArrival();
-  const even = useContext(EvenCards);
+  const row = useContext(EvenCards);
+  const even = uneven ? null : row;
   const shown = facts?.filter(Boolean) ?? [];
   const brow = instanceEyebrow(eyebrow, system);
   const acts =

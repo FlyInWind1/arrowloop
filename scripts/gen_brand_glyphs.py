@@ -404,8 +404,9 @@ def tile(name, slug, colour):
 
 # Marks whose layers do not survive one ink, lit with the brand's own
 # single-colour mark from Simple Icons instead: Proton Drive's two folders in
-# overlapping gradients come out as a fragment.
-HOVER = {"IconProtonDrive": "protondrive"}
+# overlapping gradients come out as a fragment. A local mark brings its lit
+# drawing as <slug>-lit.svg in brand-paths.
+HOVER = {"IconProtonDrive": "protondrive", "IconPremiumize": "premiumize", "IconGarage": "garage"}
 
 
 # The brands' own colours, keyed by slug, from the set's own data file.
@@ -1105,7 +1106,8 @@ CSS_HEAD = """/* Brand marks that need a different lightness on one of the two g
 def with_hover(component, name, slug):
     """A mark followed by the brand's single-colour mark, which a lit tile shows
     in its place (.glim-mark-rest and .glim-mark-hover in tokens.css)."""
-    svg = io.open(SRC / (slug + ".svg"), encoding="utf-8").read()
+    lit = BRAND_DIR / (slug + "-lit.svg")
+    svg = io.open(lit if lit.is_file() else SRC / (slug + ".svg"), encoding="utf-8").read()
     box = re.search(r'viewBox="([^"]+)"', svg).group(1)
     paths = "\n".join('      <path d="%s" />' % d for d in re.findall(r'<path d="([^"]+)"', svg))
     hover = crop_to_ink(

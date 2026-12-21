@@ -236,7 +236,7 @@ function useCardAsked(ready: boolean): [CardAsked, (card: JobPageCard) => void] 
   useEffect(() => {
     const { card } = asked
     if (!card || !ready) return
-    if (new URLSearchParams(window.location.search).has('card')) navigate(pathname, { replace: true })
+    navigate(pathname, { replace: true })
     const el = document.getElementById(JOB_CARDS[card])
     if (!el) return
     const control = el.querySelector<HTMLElement>('button:not(:disabled)') ?? el

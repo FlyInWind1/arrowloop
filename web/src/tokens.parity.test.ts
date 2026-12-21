@@ -21,3 +21,13 @@ describe('the copies of GlimStone', () => {
     expect(local('tailwind-theme.css') === source('tailwind-theme.css'), 'copy packages/core/tailwind-theme.css again').toBe(true)
   })
 })
+
+describe('a browser without relative colours', () => {
+  it('finds a plain value for every page colour mixed from the tone or the accent', () => {
+    const [copied, fallback = ''] = local('tokens.css').split('@supports not (color: oklch(from red l c h))')
+    const mixed = [...copied.matchAll(/(--(?:stone|surface|toggle|sidebar|field|hover|accent)[\w-]*): [^;]*\(from /g)].map((m) => m[1])
+    const missing = new Set(mixed.filter((name) => !fallback.includes(`${name}: `)))
+    expect([...missing]).toEqual([])
+    expect(fallback).not.toContain('(from ')
+  })
+})

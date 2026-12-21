@@ -18,7 +18,10 @@ function subscribe(listener: () => void) {
   }
 }
 
-const here = () => inApp(window.location.pathname) + window.location.search
+/** What a history entry holds where the browser keeps the page's address as it was. */
+type Entry = { to?: string } | null
+
+const here = () => (window.history.state as Entry)?.to ?? inApp(window.location.pathname) + window.location.search
 
 /**
  * Goes to an address inside the app. Asking for the address already shown adds
@@ -26,8 +29,14 @@ const here = () => inApp(window.location.pathname) + window.location.search
  */
 export function navigate(to: string, { replace = false }: { replace?: boolean } = {}) {
   if (to === here()) return
-  if (replace) window.history.replaceState(null, '', at(to))
-  else window.history.pushState(null, '', at(to))
+  const change = replace ? 'replaceState' : 'pushState'
+  try {
+    window.history[change](null, '', at(to))
+  } catch {
+    // In a sandboxed window WebKit and older Chromium releases refuse another
+    // address, but take an entry that keeps the old one.
+    window.history[change]({ to } satisfies Entry, '')
+  }
   for (const listener of listeners) listener()
 }
 

@@ -38,6 +38,9 @@ func TestTheAfterCommandLearnsTheOutcome(t *testing.T) {
 		cmd = `> "` + out + `" echo %ARROWLOOP_RESULT% %ARROWLOOP_SKIPPED%`
 	}
 	r.config().Jobs[0].After = cmd
+	// The files were written a moment ago, so a long quiet period skips every
+	// one of them and gives the command a count to pass on.
+	r.config().Jobs[0].QuietPeriod = "8760h"
 
 	rec, err := r.Run(context.Background(), "test")
 	if err != nil {
