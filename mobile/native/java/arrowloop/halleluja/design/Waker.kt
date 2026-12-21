@@ -89,6 +89,10 @@ object Waker {
                 )
                 .setTriggerContentUpdateDelay(SETTLE_MS)
                 .setTriggerContentMaxDelay(SETTLE_MAX_MS)
+                // Changes seen while the last wake-up ran carry over to this
+                // trigger and fire it at once, past the settle delay, so a
+                // burst of photos would wake the phone for each few of them.
+                .setMinimumLatency(SETTLE_MS)
                 // Android cannot persist a content-triggered job, so
                 // BootReceiver arms it again after a reboot.
                 .build(),

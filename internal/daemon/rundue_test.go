@@ -296,3 +296,17 @@ func TestAChangeThePhoneCannotPlaceRunsNothingWhereNoFolderChanged(t *testing.T)
 		t.Fatalf("a change in no watched folder ran %v, want nothing", ranJobs(due))
 	}
 }
+
+// Every run writes into ArrowLoop's own folder on its sides, which is no
+// change a later run has to look at.
+func TestAJobsOwnRunIsNoChangeThePhoneCannotPlace(t *testing.T) {
+	r, camera, _ := phoneFolders(t)
+	age(t, filepath.Dir(filepath.Dir(camera)))
+	if due := r.RunChanged(context.Background(), daemon.Change{}); due.Ran != 2 || due.Failed != 0 {
+		t.Fatalf("the run with nothing to do ran %+v, want both jobs", due.Jobs)
+	}
+
+	if due := r.RunChanged(context.Background(), daemon.Change{Unresolved: true}); due.Ran != 0 {
+		t.Fatalf("a change in no watched folder after a run ran %v, want nothing", ranJobs(due))
+	}
+}

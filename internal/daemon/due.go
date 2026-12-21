@@ -16,6 +16,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
 	"github.com/junkerderprovinz/arrowloop/internal/history"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
+	"github.com/junkerderprovinz/arrowloop/internal/scan"
 )
 
 // Due is the jobs whose schedule has come round since they last succeeded. On
@@ -355,8 +356,8 @@ func (r *Runner) changedSinceSuccess(ctx context.Context, key string, roots []st
 // times to two seconds, rounded down.
 const coarseTimes = 2 * time.Second
 
-// folderChangedSince reports whether root or a folder below it was written to
-// after since. Adding, deleting or renaming a file touches the folder holding
+// folderChangedSince reports whether root or a folder below it, other than
+// ArrowLoop's own, was written to after since. Adding, deleting or renaming a file touches the folder holding
 // it, so this finds a deletion without reading a file. A folder that cannot
 // be read counts as changed, which leaves the verdict to the job's run.
 func folderChangedSince(root string, since time.Time) bool {
@@ -368,6 +369,10 @@ func folderChangedSince(root string, since time.Time) bool {
 		}
 		if !d.IsDir() {
 			return nil
+		}
+		// Every run writes there, so it would always look changed.
+		if d.Name() == scan.MetaDir {
+			return filepath.SkipDir
 		}
 		// On Windows d.Info comes from the parent's listing, which a
 		// network drive answers from a cache.
