@@ -3,8 +3,9 @@ import { useEffect, useState } from 'react'
 import { Badge } from '../lib/glimstone/Badge'
 import { InfoBubble } from '../lib/glimstone/InfoBubble'
 import { api, type RunEntry } from '../lib/api'
-import { entryLabel, entryNote, runLine, unreadFolder } from '../lib/entryLabel'
+import { entryLabel, entryNote, runLine, transferLabel, unreadFolder } from '../lib/entryLabel'
 import { useGoTo } from '../lib/goTo'
+import { arrived, inTransfer, type Moving } from '../lib/inTransfer'
 import { usePlaces } from '../lib/places'
 import { acrossDays, lineClock } from '../lib/runLog'
 import { useSpelling, useT } from '../lib/i18n'
@@ -44,6 +45,7 @@ export function RunDetail({
   started,
   tick = 0,
   running = false,
+  moving = [],
   onEntries,
 }: {
   run: number
@@ -54,10 +56,12 @@ export function RunDetail({
   tick?: number
   /** Whether the run is still going, and may yet find something to do. */
   running?: boolean
+  /** The files the run has in transfer, while it goes. */
+  moving?: Moving[]
   /** Hears the lines once they are read, for a window that offers to save them. */
   onEntries?: (entries: RunEntry[]) => void
 }) {
-  const { t, locale } = useT()
+  const { t, lang, locale } = useT()
   const spell = useSpelling()
   const goTo = useGoTo()
   const { jobs, drives } = usePlaces()
@@ -92,7 +96,8 @@ export function RunDetail({
   if (error) return <p className="py-2 text-subline text-statusFail">{error}</p>
   if (entries === null) return <p className="py-2 text-subline text-stone-textMuted">{t('history.loading')}</p>
   const nothing = <p className="py-2 text-subline text-stone-textMuted">{t('history.nothing')}</p>
-  if (entries.length === 0) return nothing
+  const flying = inTransfer(moving, entries)
+  if (entries.length === 0 && flying.length === 0) return nothing
 
   const keptBoth = entries.filter((e) => e.Kind === 'conflict' && e.Note === KEPT_BOTH).length
   // A run from an older engine has no times, and its lines keep the three columns.
@@ -109,6 +114,24 @@ export function RunDetail({
       <ul
         className={`al-run-log flex flex-col sm:grid sm:gap-x-3 ${timed ? 'sm:grid-cols-[auto_auto_fit-content(40%)_minmax(0,1fr)]' : 'sm:grid-cols-[auto_fit-content(40%)_minmax(0,1fr)]'}`}
       >
+        {/* What is in transfer stands first, where it is seen without scrolling past what is done. */}
+        {flying.map((m) => (
+          <li
+            key={`moving-${m.path}`}
+            className={`flex flex-col items-start rounded-control px-2 py-1.5 text-subline even:bg-stone-surface2/60 max-sm:gap-1 sm:grid sm:grid-cols-subgrid ${timed ? 'sm:col-span-4' : 'sm:col-span-3'}`}
+          >
+            <span className="flex items-center gap-2 sm:contents">
+              {timed && <span />}
+              <Badge tone="active" className="justify-self-start">
+                {transferLabel(t, m.side, config, drives)}
+              </Badge>
+            </span>
+            <span className="min-w-0 break-all font-mono text-stone-text" title={m.path}>
+              {m.path}
+            </span>
+            <span className="glim-num min-w-0 text-stone-textMuted">{arrived(m, lang)}</span>
+          </li>
+        ))}
         {entries.map((e, i) => {
           const note = entryNote(t, e, spell)
           return (

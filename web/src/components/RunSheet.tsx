@@ -12,6 +12,7 @@ import { download } from '../lib/download'
 import { entryLabel, entryNote } from '../lib/entryLabel'
 import { Button } from '../lib/glimstone/Button'
 import { useSpelling, useT } from '../lib/i18n'
+import { useLive } from '../lib/live'
 import { useLiveTick } from '../lib/liveTick'
 import { usePlaces } from '../lib/places'
 import { runLength } from '../lib/runLength'
@@ -63,6 +64,7 @@ export function RunSheet({ run, onClose }: { run: Run; onClose: () => void }) {
   const { t, lang, locale } = useT()
   const spell = useSpelling()
   const { jobs, drives } = usePlaces()
+  const { moving } = useLive()
   const tick = useLiveTick(!!run.Running)
   // Null until the lines are read, so nothing is copied that claims the run did nothing.
   const [entries, setEntries] = useState<RunEntry[] | null>(null)
@@ -134,6 +136,7 @@ export function RunSheet({ run, onClose }: { run: Run; onClose: () => void }) {
           started={run.Started}
           tick={run.Running ? tick : 0}
           running={!!run.Running}
+          moving={run.Running ? moving[run.Job] : undefined}
           onEntries={setEntries}
         />
       </div>

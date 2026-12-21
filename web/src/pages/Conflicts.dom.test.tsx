@@ -33,7 +33,7 @@ const docs = { name: 'docs', left: '/home/me/Docs', right: '/srv/backup/Docs' } 
 function page(conflicts = listing.conflicts) {
   render(
     <ToastProvider>
-      <LiveJobs.Provider value={{ jobs: [docs], findings: [], conflicted: [], progress: {}, speeds: {}, onSaved: () => undefined }}>
+      <LiveJobs.Provider value={{ jobs: [docs], findings: [], conflicted: [], progress: {}, speeds: {}, moving: {}, onSaved: () => undefined }}>
         <Conflicts listing={{ conflicts, unread: [] }} job="" onJob={() => undefined} onChanged={() => undefined} onCheck={() => undefined} />
       </LiveJobs.Provider>
     </ToastProvider>,

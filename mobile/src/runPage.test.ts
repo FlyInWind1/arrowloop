@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Entry, Tally } from "./api";
-import { groupHeading, groupMore, PAGE, readPage, runGroups, sharedLines, type RunGroup } from "./runPage.ts";
+import { groupHeading, groupMore, PAGE, readPage, runGroups, sharedLines, transferGroup, type RunGroup } from "./runPage.ts";
 
 const copy = (i: number): Entry => ({ Kind: "copy", Side: "right", Path: `foto-${i}.jpg`, Note: "" });
 
@@ -128,4 +128,22 @@ test("a group that shows every line has no caption", () => {
 test("a group the page no longer reaches still tells the trash from a deletion", () => {
   assert.equal(groupHeading(said, trash([], 500), { NoTrash: false }), "entry.binned · 500");
   assert.equal(groupHeading(said, trash([], 500), { NoTrash: true }), "entry.deleted · 500");
+});
+
+test("the files in transfer are headed with how many there are, as a kind's group is", () => {
+  const said = ((key: string) => key) as Parameters<typeof transferGroup>[0];
+  const moving = [
+    { path: "foto-3.jpg", bytes: 5, size: 10, side: "right" },
+    { path: "foto-2.jpg", bytes: 1, size: 10, side: "right" },
+  ];
+  const group = transferGroup(said, moving, [copy(1)]);
+  assert.equal(group?.heading, "history.inTransfer · 2");
+  assert.deepEqual(group?.files.map((m) => m.path), ["foto-2.jpg", "foto-3.jpg"]);
+});
+
+test("a file whose line the run has written leaves the files in transfer, and with none left there is no group", () => {
+  const said = ((key: string) => key) as Parameters<typeof transferGroup>[0];
+  const moving = [{ path: "foto-1.jpg", bytes: 10, size: 10, side: "right" }];
+  assert.equal(transferGroup(said, moving, [copy(1)]), null);
+  assert.equal(transferGroup(said, [], []), null);
 });

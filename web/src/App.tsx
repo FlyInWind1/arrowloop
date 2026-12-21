@@ -38,6 +38,7 @@ import {
 } from './lib/api'
 import type { FindingListing } from './lib/anomalies'
 import { mergeConflicts } from './lib/conflicts'
+import { heardMoving, type Moving } from './lib/inTransfer'
 import { engineSpeeds, joinedRuns } from './lib/joinedRuns'
 import { inJobOrder, mergeTrash, trashTotals } from './lib/trashView'
 import { GoTo, type Place } from './lib/goTo'
@@ -168,6 +169,7 @@ export function App({ signOut = false }: { signOut?: boolean }) {
   const [runs, setRuns] = useState<Run[]>([])
   const [progress, setProgress] = useState<Record<string, RunEvent>>({})
   const [speeds, setSpeeds] = useState<Record<string, number>>({})
+  const [moving, setMoving] = useState<Record<string, Moving[]>>({})
   const [error, setError] = useState<string | null>(null)
 
   const [theme, setTheme] = useState<ThemeChoice>(storedTheme)
@@ -316,9 +318,10 @@ export function App({ signOut = false }: { signOut?: boolean }) {
       conflicted: [...new Set(conflicts?.conflicts.map((c) => c.job))],
       progress,
       speeds,
+      moving,
       onSaved: saved,
     }),
-    [jobs, findings, conflicts, progress, speeds, saved],
+    [jobs, findings, conflicts, progress, speeds, moving, saved],
   )
 
   useEffect(() => {
@@ -354,12 +357,12 @@ export function App({ signOut = false }: { signOut?: boolean }) {
         askFindings()
         return
       }
-      // "moving" frames arrive twice a second during a run. Only their speed
-      // is drawn here, and falling through would refetch the job list each
-      // time.
+      // "moving" frames arrive twice a second during a run, and falling
+      // through would refetch the job list each time.
       if (ev.phase === 'moving') {
         const speed = ev.speed ?? 0
         setSpeeds((prev) => ((prev[ev.job] ?? 0) === speed ? prev : { ...prev, [ev.job]: speed }))
+        setMoving((prev) => heardMoving(prev, ev))
         return
       }
       if (ev.phase === 'progress') {
@@ -378,6 +381,7 @@ export function App({ signOut = false }: { signOut?: boolean }) {
         delete next[ev.job]
         return next
       })
+      setMoving((prev) => heardMoving(prev, ev))
       refresh()
       if (ev.phase === 'finished') {
         reloadWaiting(ev.job)

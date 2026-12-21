@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { Job, Run, RunEntry } from '../lib/api'
+import { LiveJobs, type Live } from '../lib/live'
 import { Places } from '../lib/places'
 
 const copyText = vi.fn((_text: string) => Promise.resolve(true))
@@ -52,11 +53,13 @@ const run = {
   Err: '',
 } as Run
 
-function open() {
+function open(shown: Run = run, moving: Live['moving'] = {}) {
   render(
-    <Places.Provider value={{ jobs: [photos], drives: [], targets: [] }}>
-      <RunSheet run={run} onClose={() => undefined} />
-    </Places.Provider>,
+    <LiveJobs.Provider value={{ jobs: [photos], findings: [], conflicted: [], progress: {}, speeds: {}, moving, onSaved: () => undefined }}>
+      <Places.Provider value={{ jobs: [photos], drives: [], targets: [] }}>
+        <RunSheet run={shown} onClose={() => undefined} />
+      </Places.Provider>
+    </LiveJobs.Provider>,
   )
 }
 
@@ -80,5 +83,25 @@ describe('a run window', () => {
     const [name, body] = download.mock.calls[0]!
     expect(name).toBe('arrowloop-Photos-2026-11-16_202700.txt')
     expect(body).toContain('Started: 2026-11-16 20:27:00\n')
+  })
+})
+
+describe('the window of a run still going', () => {
+  const going = { ...run, Finished: '', Running: true } as Run
+  const moving = { Photos: [{ path: 'Camera/c.jpg', bytes: 30, size: 120, side: 'right' }] }
+
+  it('shows the file in transfer beside the ones done, and copies only those done', async () => {
+    open(going, moving)
+    expect(await screen.findByText('Camera/c.jpg')).toBeTruthy()
+    expect(screen.getByText('Camera/b.jpg')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Copy' }))
+    await screen.findByRole('button', { name: 'Copied' })
+    expect(copyText.mock.calls[0]![0]).not.toContain('Camera/c.jpg')
+  })
+
+  it('shows none once the run has ended', async () => {
+    open(run, moving)
+    await screen.findByText('Camera/b.jpg')
+    expect(screen.queryByText('Camera/c.jpg')).toBeNull()
   })
 })

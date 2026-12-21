@@ -907,7 +907,7 @@ describe('a job card', () => {
       <ToastProvider>
         <GoTo.Provider value={went}>
           <OpenJob.Provider value={opened}>
-            <LiveJobs.Provider value={{ jobs: [], findings: [held], conflicted: [], progress: {}, speeds: {}, onSaved: () => {} }}>
+            <LiveJobs.Provider value={{ jobs: [], findings: [held], conflicted: [], progress: {}, speeds: {}, moving: {}, onSaved: () => {} }}>
               <Jobs jobs={[job('music')]} findings={[held]} progress={{}} onSaved={() => undefined} />
             </LiveJobs.Provider>
           </OpenJob.Provider>
