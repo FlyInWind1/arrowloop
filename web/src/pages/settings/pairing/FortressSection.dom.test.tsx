@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 // The fortress on the Pairing tile: outside one, the twelve words join it;
 // inside, the Fortress card on top shows the phrase behind a fresh sign-in
-// with its QR code, changes it and lets ArrowLoop leave, and every
-// permission saves as it is switched. Where the last sign-in is a while ago,
+// with its QR code, changes it and lets ArrowLoop step out and back in, or
+// leave one it joined with its own words, and every permission saves as it is
+// switched. Where the last sign-in is a while ago,
 // the password question stands in for a new one.
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { fortressText } from '@glimstone/core'
@@ -18,6 +19,7 @@ const calls: string[] = []
 const toasts: string[] = []
 let joinRefusal: Error | null = null
 let openRefusal: Error | null = null
+let stepOutRefusal: Error | null = null
 let passwordSet = true
 // Whether the last sign-in is recent enough for the phrase, and whether the
 // kit may ask for the password instead of a new one.
@@ -52,6 +54,14 @@ vi.mock('../../../lib/api', async (original) => {
       leaveFortress: () => {
         calls.push('leave')
         return Promise.resolve(outside())
+      },
+      stepOutOfFortress: () => {
+        calls.push('step out')
+        return stepOutRefusal ? Promise.reject(stepOutRefusal) : Promise.resolve(outside({ steppedOut: true }))
+      },
+      rejoinFortress: () => {
+        calls.push('rejoin')
+        return Promise.resolve(joined({ phrase: false }))
       },
       openFortressMember: (id: string) => {
         calls.push(`open ${id}`)
@@ -90,6 +100,7 @@ function outside(over: Partial<FortressInfo> = {}): FortressInfo {
     removed: [],
     removedHere: false,
     phraseChanged: false,
+    steppedOut: false,
     ...over,
   }
 }
@@ -138,6 +149,7 @@ beforeEach(() => {
   toasts.length = 0
   joinRefusal = null
   openRefusal = null
+  stepOutRefusal = null
   passwordSet = true
   fresh = false
   askPassword = true
@@ -471,6 +483,69 @@ describe('the fortress on the Pairing tile', () => {
       render(<Page start={outside({ removedHere: true })} />)
       expect(await screen.findByText('Removed from the fortress')).toBeTruthy()
       expect(screen.getByRole('img', { name: 'Another app in the fortress removed ArrowLoop. Once the phrase has changed, the new one gets you back in.' })).toBeTruthy()
+    })
+  })
+  describe('in the fortress pairing put ArrowLoop in', () => {
+    const glim = fortressText('en')
+    const paired = () => joined({ phrase: false })
+    const row = () => button('stepOut')?.closest('.glim-field-row') ?? button('rejoin')?.closest('.glim-field-row')
+
+    it('says In on the Your fortress row and offers Leave fortress there', async () => {
+      render(<Page start={paired()} />)
+      await waitFor(() => expect(button('stepOut')).toBeTruthy())
+      expect(row()!.textContent).toContain(glim.yourFortress)
+      expect(row()!.textContent).toContain(glim.inFortress)
+      expect(button('stepOut').textContent).toContain(glim.leave)
+      expect(button('open-leave')).toBeNull()
+    })
+
+    it('steps out only on the second press of Leave fortress and asks no phrase to come back', async () => {
+      render(<Page start={paired()} />)
+      fireEvent.click(await waitFor(() => button('stepOut')))
+      expect(button('stepOut').textContent).toContain(glim.stepOutAsk)
+      expect(calls).toEqual([])
+      await act(async () => fireEvent.click(button('stepOut')))
+      expect(calls).toEqual(['step out'])
+      await waitFor(() => expect(row()!.textContent).toContain(glim.steppedOut))
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(refreshed).toHaveBeenCalled()
+    })
+
+    it('rejoins with one press and no words to type', async () => {
+      render(<Page start={outside({ steppedOut: true })} />)
+      const rejoin = await waitFor(() => document.querySelector<HTMLButtonElement>('[data-glim="FortressPairing"] [data-fortress="rejoin"]')!)
+      expect(rejoin.textContent).toContain(glim.rejoin)
+      await act(async () => fireEvent.click(rejoin))
+      expect(calls).toEqual(['rejoin'])
+      await waitFor(() => expect(row()!.textContent).toContain(glim.inFortress))
+      expect(document.querySelector('[data-word]')).toBeNull()
+    })
+
+    it('says on the Fortress card that ArrowLoop stepped out and rejoins from there too', async () => {
+      render(<Page start={outside({ steppedOut: true })} />)
+      expect(await screen.findByText(glim.steppedOutTitle)).toBeTruthy()
+      expect(screen.queryByText('Not in a fortress yet')).toBeNull()
+      const card = document.querySelector('[data-glim="Fortress"]')!
+      await act(async () => fireEvent.click(card.querySelector<HTMLButtonElement>('[data-fortress="rejoin"]')!))
+      expect(calls).toEqual(['rejoin'])
+    })
+
+    it('says why it could not step out and stays in', async () => {
+      stepOutRefusal = new ApiError('busy', 409, 'phraseExists')
+      render(<Page start={paired()} />)
+      fireEvent.click(await waitFor(() => button('stepOut')))
+      await act(async () => fireEvent.click(button('stepOut')))
+      expect((await screen.findByRole('alert')).textContent).toBe(en['pairing.errExists'])
+      expect(row()!.textContent).toContain(glim.inFortress)
+    })
+
+    it('keeps Leave fortress behind its window on a fortress joined with its own words', async () => {
+      render(<Page start={joined()} />)
+      await waitFor(() => expect(button('open-leave')).toBeTruthy())
+      expect(button('stepOut')).toBeNull()
+      fireEvent.click(button('open-leave'))
+      await act(async () => fireEvent.click(button('leave')))
+      expect(calls).toEqual(['leave'])
     })
   })
 })

@@ -107,7 +107,7 @@ export function PairingPage() {
       )}
       {group && (
         <>
-          {inFortress ? (
+          {fortress?.phrase ? (
             <FortressPhraseCard fortress={fortress} pairedWith={pairedWith(group)} hueIndex={3} onRefresh={load} />
           ) : (
             <PhraseCard group={group} stage={stage} hueIndex={3} onCreatedHere={setCreatedHere} onGroup={takeGroup} onRefresh={load} />

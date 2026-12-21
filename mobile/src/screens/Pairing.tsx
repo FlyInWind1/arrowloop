@@ -29,6 +29,7 @@ import { api, EngineError, type ConnectInfo, type GroupMember, type RelayConfig,
 import { QR } from "../donate";
 import { engine } from "../engine";
 import { Field, Refusal } from "../fields";
+import { membershipRow } from "../fortressMembership";
 import { fill, othersLine } from "../glimstone/fortressText";
 import { fortressText } from "../glimstone/fortressTexts";
 import { joinRefusalText } from "../glimstone/joinRefusal";
@@ -49,7 +50,7 @@ import {
   type FortressInfo,
 } from "../../../web/src/lib/fortress";
 import { contrastOn, softOn, space, text, TOUCH } from "../theme";
-import { AxisLabel, Badge, Body, Button, Caption, Empty, InfoBubble, Meter, Mono, Page, Press, Row, Section, Sheet, SubCard, Title, Toggle, useConfirmWindow, useTheme, type Tone } from "../ui";
+import { AxisLabel, Badge, Body, Button, Caption, ConfirmButton, Empty, InfoBubble, Meter, Mono, Page, Press, Row, Section, Sheet, SubCard, Title, Toggle, useConfirmWindow, useTheme, type Tone } from "../ui";
 
 /** How long typing has to pause before a name or an address is saved. */
 const SETTLE_MS = 800;
@@ -121,7 +122,7 @@ export function Pairing() {
       ) : null}
       {group ? (
         <>
-          {fortress?.joined ? (
+          {fortress?.phrase ? (
             <FortressPhraseCard fortress={fortress} onRefresh={load} />
           ) : (
             <PhraseCard group={group} stage={stage} onCreatedHere={setCreatedHere} onGroup={takeGroup} onRefresh={load} />
@@ -753,7 +754,9 @@ function useShowOthers(): [boolean, (on: boolean) => void] {
 
 /**
  * The fortress, as on the web: outside one, the twelve words join it; inside,
- * leaving and the switch for the other apps as two rows of one card. With the
+ * how ArrowLoop stands with stepping out, or leaving a fortress it joined with
+ * words of its own, and the switch for the other apps as two rows of one card.
+ * Stepped out, the card says so and Rejoin brings it back. With the
  * switch on, a card for each other app and one for the permissions that
  * involve ArrowLoop follow. Every switch saves as it flips. Once a member says
  * the phrase changed and nobody in reach hands the new one over, it asks for
@@ -771,7 +774,7 @@ function FortressCard({
   pairedWith: string[];
   hue: number;
   onFortress: (f: FortressInfo) => void;
-  /** Reads the group again, which joining and leaving change as well. */
+  /** Reads the group again, which joining, leaving and stepping out change as well. */
   onRefresh: () => void;
 }) {
   const { t, lang } = useT();
@@ -799,6 +802,12 @@ function FortressCard({
     }
   }
 
+  const move = (call: () => Promise<FortressInfo>) =>
+    void run(async () => {
+      onFortress(await call());
+      onRefresh();
+    });
+
   const leave = () =>
     Alert.alert(
       text.leaveTitle,
@@ -808,14 +817,32 @@ function FortressCard({
         {
           text: text.leaveConfirm,
           // Not "destructive": GlimStone paints no delete red, dialogs included.
-          onPress: () =>
-            void run(async () => {
-              onFortress(await api.leaveFortress());
-              onRefresh();
-            }),
+          onPress: () => move(api.leaveFortress),
         },
       ],
     );
+
+  const row = membershipRow(fortress, text, {
+    leave,
+    stepOut: () => move(api.stepOutOfFortress),
+    rejoin: () => move(api.rejoinFortress),
+  });
+  const membership = row ? (
+    <Row
+      label={row.label}
+      hint={row.hint}
+      control={
+        <View style={[styles.line, styles.end]}>
+          {row.badge ? <Badge label={row.badge.label} tone={row.badge.tone} /> : null}
+          {row.button.ask ? (
+            <ConfirmButton label={row.button.label} labelKey={row.button.labelKey} question={row.button.ask} onConfirm={row.button.onPress} />
+          ) : (
+            <Button label={row.button.label} labelKey={row.button.labelKey} disabled={busy} onPress={row.button.onPress} />
+          )}
+        </View>
+      }
+    />
+  ) : null;
 
   async function join(phrase: string): Promise<string | null> {
     try {
@@ -854,7 +881,15 @@ function FortressCard({
   let foot: ReactNode = null;
   let about = text.about;
   let others: ReactNode = null;
-  if (!fortress.joined) {
+  if (fortress.steppedOut) {
+    about = fill(text.steppedOutHint, app);
+    body = (
+      <>
+        <Empty nested glyph="IconLink" title={text.steppedOutTitle} />
+        {membership}
+      </>
+    );
+  } else if (!fortress.joined) {
     body = entering ? (
       <>
         {paired.length > 0 ? <Body>{fill(text.moves, { ...app, devices })}</Body> : null}
@@ -891,11 +926,7 @@ function FortressCard({
             </View>
           </>
         ) : null}
-        <Row
-          label={text.leaveRow}
-          hint={fill(text.leaveAbout, app)}
-          control={<Button label={text.leaveConfirm} labelKey="pairing.leave" glyph="IconSignOut" disabled={busy} onPress={leave} />}
-        />
+        {membership}
         <View style={[styles.rule, { borderTopColor: p.border }]}>
           <Toggle label={text.showOthers} hint={text.about} value={showOthers} onChange={setShowOthers} />
           <Caption>{othersLine(text, lang, apps)}</Caption>

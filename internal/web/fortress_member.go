@@ -53,7 +53,9 @@ func (s *Server) fortressNow() *kitfortress.Fortress {
 }
 
 // openFortressLocked opens the fortress st names, and the pairing with it,
-// with groupMu held.
+// with groupMu held. Holding a phrase makes an instance a member, so one
+// paired on the app's own phrase is in the fortress of that phrase, and one
+// that stepped out opens its pairing alone.
 func (s *Server) openFortressLocked(st pairing.State, id member.Identity, mode group.RelayMode, relayURL string, gen uint64) {
 	if st.FortressPrevious != nil && time.Since(st.FortressChanged) >= previousKept {
 		if err := s.Pairing.ForgetFortressPrevious(); err != nil {
@@ -63,7 +65,11 @@ func (s *Server) openFortressLocked(st pairing.State, id member.Identity, mode g
 			st = s.Pairing.Get()
 		}
 	}
-	network := s.fortressLAN()
+	out := s.steppedOut()
+	var network *lan.Service
+	if !out {
+		network = s.fortressLAN()
+	}
 	cfg := s.fortressConfig(st, id, mode, relayURL, network)
 	cfg.Previous = st.FortressPrevious
 	cfg.Keeper = fortressKeeper{s}
@@ -80,11 +86,20 @@ func (s *Server) openFortressLocked(st pairing.State, id member.Identity, mode g
 			OnChange: func() {
 				s.noteMemberSeen(gen)
 				s.groupChanged()
+				s.tellRelayLater()
 			},
 		},
 		Serve: s.groupHandler(),
 	}
+	if !st.Fortress {
+		// A sibling that joins a fortress on another phrase hands that one over.
+		cfg.Pairing.Serve = kitfortress.Moving(cfg.Pairing.Serve, movedKeeper{s})
+	}
 	cfg.OnRemoved = func() { s.removedFrom(gen) }
+	if out {
+		s.openPairingAloneLocked(cfg)
+		return
+	}
 	f, err := kitfortress.Open(cfg)
 	if err != nil {
 		if network != nil {
@@ -92,6 +107,9 @@ func (s *Server) openFortressLocked(st pairing.State, id member.Identity, mode g
 		}
 		s.trouble("fortress: could not join the fortress: %v", err)
 		return
+	}
+	if err := s.Pairing.MoveLegacy(f.Pairing()); err != nil {
+		s.trouble("pairing: could not take over the group from before: %v", err)
 	}
 	s.liveMu.Lock()
 	s.fort, s.fortLAN, s.live = f, network, f.Pairing()
@@ -105,6 +123,64 @@ func (s *Server) openFortressLocked(st pairing.State, id member.Identity, mode g
 		s.moving.Go(func() { s.move(ctx, st, id, mode, relayURL) })
 	}
 	s.groupChanged()
+}
+
+// openPairingAloneLocked opens the pairing of an instance that stepped out of
+// the fortress, with groupMu held.
+func (s *Server) openPairingAloneLocked(cfg kitfortress.Config) {
+	g, err := kitfortress.OpenPairing(cfg)
+	if err != nil {
+		s.trouble("pairing: could not join the group: %v", err)
+		return
+	}
+	if err := s.Pairing.MoveLegacy(g); err != nil {
+		s.trouble("pairing: could not take over the group from before: %v", err)
+	}
+	s.liveMu.Lock()
+	s.live = g
+	s.liveMu.Unlock()
+	s.groupChanged()
+}
+
+// steppedOut reports whether this instance stepped out of the fortress and
+// has not rejoined.
+func (s *Server) steppedOut() bool {
+	out, err := kitfortress.SteppedOut(s.Pairing.FortressStore())
+	if err != nil {
+		s.trouble("fortress: could not read whether this instance stepped out: %v", err)
+	}
+	return out
+}
+
+// stepOut takes this instance out of the fortress and keeps its pairing. The
+// members keep its place, so rejoin brings it back on the phrase it holds.
+func (s *Server) stepOut() error {
+	s.groupMu.Lock()
+	defer s.groupMu.Unlock()
+	f := s.fortressNow()
+	if f == nil {
+		return errNoFortress
+	}
+	if err := f.StepOut(); err != nil {
+		return err
+	}
+	s.closeGroupLocked()
+	s.openGroupLocked()
+	return nil
+}
+
+func (s *Server) rejoin() error {
+	s.groupMu.Lock()
+	defer s.groupMu.Unlock()
+	if s.Pairing.Get().Secret == nil {
+		return errNoFortress
+	}
+	if err := kitfortress.Rejoin(s.Pairing.FortressStore()); err != nil {
+		return err
+	}
+	s.closeGroupLocked()
+	s.openGroupLocked()
+	return nil
 }
 
 // fortressLAN is the service that announces this instance to the fortress on
@@ -641,6 +717,9 @@ func (s *Server) removeFortressMember(id string) error {
 // of the fortress uses. It never carries the phrase.
 type fortressView struct {
 	Joined bool `json:"joined"`
+	// SteppedOut says this instance holds a phrase and stepped out of the
+	// fortress, so its pairing goes on alone until it rejoins.
+	SteppedOut bool `json:"steppedOut"`
 	// Phrase says whether this instance keeps the phrase to show and change
 	// it, which it always does in a fortress.
 	Phrase        bool                     `json:"phrase"`
@@ -689,7 +768,7 @@ type fortressPermissionView struct {
 func (s *Server) fortressView() fortressView {
 	st := s.Pairing.Get()
 	v := fortressView{
-		Joined: st.Fortress, Phrase: st.Fortress,
+		Phrase: st.Fortress,
 		Device: st.Name, DefaultDevice: s.instanceName(pairing.State{}),
 		PasswordSet: s.SignIn != nil && !s.SignIn.Anyone(),
 		Members:     []fortressMemberView{}, Permissions: []fortressPermissionView{},
@@ -697,8 +776,10 @@ func (s *Server) fortressView() fortressView {
 	}
 	f := s.fortressNow()
 	if f == nil {
+		v.SteppedOut = st.Secret != nil && s.steppedOut()
 		return v
 	}
+	v.Joined = true
 	v.PhraseChanged = f.PhraseChanged()
 	v.Members = memberViews(f.Members())
 	own := string(pairing.Domain)
@@ -741,6 +822,8 @@ func (s *Server) fortressRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /api/fortress/permissions", s.switchFortressPermission)
 	mux.HandleFunc("DELETE /api/fortress/members/{id}", s.removeFortressRoute)
 	mux.HandleFunc("DELETE /api/fortress", s.leaveFortress)
+	mux.HandleFunc("POST /api/fortress/step-out", s.stepOutRoute)
+	mux.HandleFunc("POST /api/fortress/rejoin", s.rejoinRoute)
 	mux.HandleFunc("POST /api/fortress/open/{id}", s.openMember)
 	mux.HandleFunc("GET /api/fortress/members/{id}/status", s.memberStatus)
 }
@@ -890,13 +973,29 @@ func (s *Server) removeFortressRoute(w http.ResponseWriter, r *http.Request) {
 // pairing, which the fortress phrase holds as well. The members in reach drop
 // it at once, the others when they hear it from them.
 func (s *Server) leaveFortress(w http.ResponseWriter, _ *http.Request) {
-	if !s.Pairing.Get().Fortress {
+	if s.Pairing.Get().Secret == nil {
 		writeFortressError(w, errNoFortress)
 		return
 	}
 	s.tellLeaving()
 	if err := s.enterGroup(nil); err != nil {
 		writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, s.fortressView())
+}
+
+func (s *Server) stepOutRoute(w http.ResponseWriter, _ *http.Request) {
+	if err := s.stepOut(); err != nil {
+		writeFortressError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, s.fortressView())
+}
+
+func (s *Server) rejoinRoute(w http.ResponseWriter, _ *http.Request) {
+	if err := s.rejoin(); err != nil {
+		writeFortressError(w, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, s.fortressView())

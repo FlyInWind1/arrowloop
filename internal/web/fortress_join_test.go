@@ -115,7 +115,7 @@ func TestJoiningTheFortressTakesThePairedInstancesAlong(t *testing.T) {
 	words := newWords(t)
 	a.join(t, words)
 
-	eventually(t, "the paired instance to follow into the fortress", func() bool { return b.fortress(t).Joined })
+	eventually(t, "the paired instance to follow into the fortress", func() bool { return b.fortress(t).Phrase })
 	if got := b.shownPhrase(t); got != words {
 		t.Errorf("the instance that followed holds %q, want the fortress phrase", got)
 	}
@@ -157,11 +157,11 @@ func TestAnInstanceThatWasAwayFollowsOnceItIsBack(t *testing.T) {
 	pair(t, a, b)
 	b.server.StopPairing()
 	a.join(t, newWords(t))
-	if b.fortress(t).Joined {
+	if b.fortress(t).Phrase {
 		t.Fatal("an instance that was away joined the fortress")
 	}
 	b.server.StartPairing()
-	eventually(t, "the instance that was away to follow", func() bool { return b.fortress(t).Joined })
+	eventually(t, "the instance that was away to follow", func() bool { return b.fortress(t).Phrase })
 }
 
 func TestTheFortressPhraseIsShownAgainAndAChangeReachesTheOthers(t *testing.T) {
@@ -323,7 +323,7 @@ func TestAJoinAfterARemovalIsTurnedAwayAndLeavesNothingBehind(t *testing.T) {
 	if _, worded := refused["error"]; worded {
 		t.Errorf("the refusal brings words of its own, %s, where the page has GlimStone's", body)
 	}
-	if a.server.InFortress() || a.fortress(t).Joined {
+	if a.fortress(t).Phrase {
 		t.Error("the instance turned away is in the fortress")
 	}
 	if st := a.server.Pairing.Get(); st.Fortress || st.MoveFrom != nil {
@@ -345,7 +345,7 @@ func TestAPhonePairedBeforeTheFortressKeepsRunningJobs(t *testing.T) {
 	a, phone := newNode(t, url), newNodeAs(t, url, "phone")
 	_, phoneID := pair(t, a, phone)
 	a.join(t, newWords(t))
-	eventually(t, "the phone to follow into the fortress", func() bool { return phone.fortress(t).Joined })
+	eventually(t, "the phone to follow into the fortress", func() bool { return phone.fortress(t).Phrase })
 
 	eventually(t, "the phone's jobs on the overview", func() bool {
 		rows := a.instances(t)
@@ -376,7 +376,7 @@ func TestAnInstanceTakenOutWhileAwayIsNotHandedTheFortressPhrase(t *testing.T) {
 	b.server.StartPairing()
 	deadline := time.Now().Add(4 * time.Second)
 	for time.Now().Before(deadline) {
-		if b.fortress(t).Joined {
+		if b.fortress(t).Phrase {
 			t.Fatal("the instance taken out was handed the fortress phrase")
 		}
 		time.Sleep(25 * time.Millisecond)
@@ -529,7 +529,7 @@ func TestAnInstanceThatTookThePhraseAndWentAwayIsLeftOnTheOldOne(t *testing.T) {
 	pair(t, a, b)
 	name := b.connect(t).Name
 	a.join(t, newWords(t))
-	eventually(t, "the paired instance to take the phrase", b.server.InFortress)
+	eventually(t, "the paired instance to take the phrase", func() bool { return b.fortress(t).Phrase })
 	b.server.StopPairing()
 	if _, left := a.changePhrase(t); !slices.Contains(left, name) {
 		t.Errorf("the change left %v on the old phrase, want %s among them", left, name)
@@ -618,4 +618,14 @@ func TestTheOtherAppsSeeArrowLoopsLogoAndServerUnderAnyName(t *testing.T) {
 			return m.App.ID == "arrowloop" && m.Device == "Cellar" && m.Host == "Tower" && status.CheckIcon(m.App.Icon) == nil
 		})
 	})
+}
+
+func TestAPhraseHandedOverAfterStoppingOpensNoGroup(t *testing.T) {
+	a := newNode(t, testRelay(t))
+	a.join(t, newWords(t))
+	a.server.StopPairing()
+	a.server.ApplyGroup()
+	if a.server.InFortress() {
+		t.Error("a stopped instance opened its fortress again")
+	}
 }

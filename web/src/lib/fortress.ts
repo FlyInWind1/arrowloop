@@ -32,8 +32,11 @@ export type FortressPermission = { from: string; to: string; action: string; on:
 
 /** Where this instance stands in the fortress. It never carries the phrase. */
 export type FortressInfo = {
+  /** In the fortress. Every paired instance is, unless it stepped out. */
   joined: boolean
-  /** Whether this instance keeps the phrase to show and change it. */
+  /** Paired, but stepped out of the fortress until it rejoins. */
+  steppedOut: boolean
+  /** Whether this instance joined the fortress on its phrase and keeps it to show and change. */
   phrase: boolean
   device: string
   defaultDevice: string
@@ -48,6 +51,19 @@ export type FortressInfo = {
   removedHere: boolean
   /** A member said the fortress has a new phrase, which nobody in reach hands over, so the owner enters it. */
   phraseChanged: boolean
+}
+
+/**
+ * Where this instance stands, which picks the row the fortress card shows:
+ * outside, in by pairing with Leave fortress stepping out, stepped out with
+ * Rejoin, or in on words of its own, which Leave fortress leaves for good.
+ */
+export type FortressStanding = 'outside' | 'in' | 'steppedOut' | 'ownPhrase'
+
+export function fortressStanding(f: Pick<FortressInfo, 'joined' | 'steppedOut' | 'phrase'>): FortressStanding {
+  if (f.steppedOut) return 'steppedOut'
+  if (!f.joined) return 'outside'
+  return f.phrase ? 'ownPhrase' : 'in'
 }
 
 /** A member a phrase change did not reach. `app` is empty for one that never said which app it runs. */

@@ -722,6 +722,13 @@ phrase once it is back, and the old pairing stays open for it for 30 days.
 After that the old pairing closes, and the card names every instance that never
 came, so you can bring it in with the phrase or remove it.
 
+A paired ArrowLoop needs no join of its own: it is in the fortress of its
+pairing phrase from the start, and another app that holds the same phrase meets
+it there. The **Your fortress** row on the Fortress card says **In**, and
+**Leave fortress**, pressed again on **Really leave?**, steps out: the pairing
+goes on as before, the others stop listing this instance, and it keeps its
+place. **Rejoin** brings it back without the phrase, also after a restart.
+
 **Show the other apps of the fortress**, on the same card, shows a card for
 every other app with its instances, and the permissions. A permission is one
 thing another app may do here: see the jobs, start a job, see the targets for
@@ -739,8 +746,9 @@ tab belongs to the browser that opened it. Setting a password here closes it.
 code. **Change phrase** moves every app it can reach to new words, so a removed
 device stays out, and names the ones still on the old phrase. Those follow on
 their own once they are back, and only one that stays away for more than 30
-days needs the new words typed in. **Leave fortress**
-takes ArrowLoop out of the fortress and out of the pairing with it.
+days needs the new words typed in. On a fortress joined with its own words,
+**Leave fortress** takes ArrowLoop out of the fortress and out of the pairing
+with it.
 
 ## Info
 
