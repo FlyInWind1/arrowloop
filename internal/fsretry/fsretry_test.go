@@ -67,3 +67,22 @@ func TestARenameWaitsForAReaderToLetGo(t *testing.T) {
 		t.Errorf("%s holds %q, want the renamed file", to, got)
 	}
 }
+
+func TestAFileSomebodyReadsIsMovedOnceTheyLetGo(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("only Windows refuses to move a file another handle has open")
+	}
+	dir := t.TempDir()
+	from, to := filepath.Join(dir, "from"), filepath.Join(dir, "to")
+	if err := os.WriteFile(from, []byte("new"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	reader, err := os.Open(from)
+	if err != nil {
+		t.Fatal(err)
+	}
+	time.AfterFunc(150*time.Millisecond, func() { reader.Close() })
+	if err := Rename(from, to); err != nil {
+		t.Error(err)
+	}
+}

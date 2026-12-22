@@ -33,6 +33,7 @@ The full notes for each release are in
 
 - **Long words fit on the phone's cards.** In languages with long words, a button no longer squeezes the text beside it, a card title keeps its (i) inside, and the times of the automatic backups stay on one line. An instance card is as tall as what it holds. Thanks to @PONYATIN for the screenshots ([#403](https://github.com/junkerderprovinz/arrowloop/issues/403)).
 - **Remote control on older Android phones.** On a phone whose Android System WebView is older than version 99, the window showed bare text without any design. Older browsers get a stylesheet of their own that they can read. Update the instance you open in the window too, because the page comes from there. Thanks to @PONYATIN for the report and the screenshot ([#393](https://github.com/junkerderprovinz/arrowloop/issues/393)).
+- **Saving on Windows waits for a virus scanner.** If a scanner was still reading a file ArrowLoop had just written, saving your settings could fail with "The process cannot access the file". ArrowLoop tries again for up to three seconds.
 
 ## 3.4.0 - 2026-12-22
 
