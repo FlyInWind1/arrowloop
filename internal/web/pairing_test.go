@@ -214,6 +214,20 @@ func (n *node) connect(t *testing.T) connectView {
 	return v
 }
 
+// met is the id of the one other instance n met, waiting for approval or in
+// already, and empty until then.
+func (n *node) met(t *testing.T) string {
+	t.Helper()
+	v := n.connect(t)
+	if len(v.Pending) == 1 {
+		return v.Pending[0].ID
+	}
+	if len(v.Members) == 1 && v.Members[0].Approved {
+		return v.Members[0].ID
+	}
+	return ""
+}
+
 // eventually polls until cond holds; the frames it waits on cross a real
 // socket into goroutines the test has no handle on.
 func eventually(t *testing.T, what string, cond func() bool) {
@@ -255,13 +269,13 @@ func pair(t *testing.T, a, b *node) (string, string) {
 		t.Fatal("an instance in a group shows no fingerprint")
 	}
 
-	// Each waits for approval on the other once they met, whichever entered
-	// the words.
-	eventually(t, "both instances waiting for approval on the other", func() bool {
-		pendingA, pendingB := a.connect(t).Pending, b.connect(t).Pending
-		return len(pendingA) == 1 && len(pendingB) == 1
+	// The fortress may let them in on each other before the test gets to
+	// approve them, so an instance already in counts as met too.
+	var aID, bID string
+	eventually(t, "both instances meeting", func() bool {
+		aID, bID = b.met(t), a.met(t)
+		return aID != "" && bID != ""
 	})
-	aID, bID := b.connect(t).Pending[0].ID, a.connect(t).Pending[0].ID
 	for _, step := range []struct {
 		at *node
 		id string
@@ -370,7 +384,7 @@ func TestInstancesMeetWithoutTheirPairingTileOpen(t *testing.T) {
 	_ = json.Unmarshal(body, &made)
 	b.send(t, http.MethodPost, "/api/connect/join", `{"phrase":"`+made.Phrase+`"}`)
 	eventually(t, "each instance pinning the other", func() bool {
-		return len(a.connect(t).Pending) == 1 && len(b.connect(t).Pending) == 1
+		return a.met(t) != "" && b.met(t) != ""
 	})
 }
 
