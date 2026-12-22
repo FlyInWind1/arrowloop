@@ -131,7 +131,7 @@ func write(path string, from io.Reader, perm fs.FileMode) error {
 	return errors.Join(err, f.Close())
 }
 
-// writing keeps Replace and Rewrite of one file apart.
+// writing keeps Replace, Rewrite and Remove of one file apart.
 var writing sync.Map
 
 func hold(path string) (release func()) {
@@ -180,6 +180,16 @@ func Rewrite(path string) error {
 	defer func() { _ = f.Close() }()
 	// Windows does not replace a file that is still open.
 	return replace(path, f, info.Mode().Perm(), func(string) error { return f.Close() })
+}
+
+// Remove takes the file at path away. A missing one is fine.
+func Remove(path string) error {
+	defer hold(path)()
+	err := fsretry.Do(func() error { return os.Remove(path) })
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	return err
 }
 
 // formOf reports whether the file at path is sealed.

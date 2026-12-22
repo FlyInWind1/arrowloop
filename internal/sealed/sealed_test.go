@@ -3,9 +3,11 @@ package sealed
 import (
 	"bytes"
 	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/junkerderprovinz/arrowloop/internal/security"
 )
@@ -88,6 +90,36 @@ func TestAFileWrittenWhileItsFormChangesKeepsTheNewContent(t *testing.T) {
 	}
 	if got, err := ReadFile(path); err != nil || string(got) != "new" {
 		t.Errorf("read %q, %v", got, err)
+	}
+}
+
+func TestAFileRemovedWhileItsFormChangesStaysGone(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "backup-lock.json")
+	if err := os.WriteFile(path, make([]byte, 32<<20), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	use(t, bytes.Repeat([]byte{1}, 32), true)
+	rewritten := make(chan error, 1)
+	go func() { rewritten <- Rewrite(path) }()
+	for deadline := time.Now().Add(10 * time.Second); ; time.Sleep(time.Millisecond) {
+		if _, err := os.Stat(path + ".writing"); err == nil {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("the file is not being rewritten")
+		}
+	}
+	if err := Remove(path); err != nil {
+		t.Errorf("remove: %v", err)
+	}
+	if err := <-rewritten; err != nil {
+		t.Errorf("rewrite: %v", err)
+	}
+	if _, err := os.Stat(path); !errors.Is(err, fs.ErrNotExist) {
+		t.Errorf("the removed file is there again: %v", err)
+	}
+	if err := Remove(path); err != nil {
+		t.Errorf("remove a missing file: %v", err)
 	}
 }
 

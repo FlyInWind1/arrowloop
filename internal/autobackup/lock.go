@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"io/fs"
 	"maps"
-	"os"
 	"path/filepath"
 	"slices"
 	"sync"
@@ -187,7 +186,7 @@ func (l *Lock) older(f lockFile) (string, error) {
 
 func (l *Lock) write(f lockFile) error {
 	if len(f.Locks) == 0 {
-		if err := os.Remove(l.path); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		if err := sealed.Remove(l.path); err != nil {
 			return fmt.Errorf("unlock the backups: %w", err)
 		}
 		return nil
