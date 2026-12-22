@@ -901,18 +901,26 @@ func (d *DB) FailuresSince(ctx context.Context, job string, since time.Time) (in
 
 // LeftLastTime returns the paths the job's newest recorded run left for later.
 func (d *DB) LeftLastTime(ctx context.Context, job string) (map[string]bool, error) {
+	return d.LeftSince(ctx, job, time.Unix(0, math.MaxInt64))
+}
+
+// LeftSince returns the paths every run of the job has left for later, from
+// the one that was the newest at that time up to the newest there is.
+func (d *DB) LeftSince(ctx context.Context, job string, at time.Time) (map[string]bool, error) {
 	rows, err := d.sql.QueryContext(ctx,
-		`SELECT path FROM entries WHERE kind = 'skip' AND run =
-		   (SELECT id FROM runs WHERE job_id = ? ORDER BY started DESC LIMIT 1)`, job)
+		`WITH since AS (SELECT id FROM runs WHERE job_id = ? AND started >=
+		   (SELECT MAX(started) FROM runs WHERE job_id = ? AND started <= ?))
+		 SELECT path FROM entries WHERE kind = 'skip' AND run IN since
+		 GROUP BY path HAVING COUNT(DISTINCT run) = (SELECT COUNT(*) FROM since)`, job, job, at.UnixNano())
 	if err != nil {
-		return nil, fmt.Errorf("left last time for %q: %w", job, err)
+		return nil, fmt.Errorf("left for later by %q: %w", job, err)
 	}
 	defer rows.Close()
 	out := map[string]bool{}
 	for rows.Next() {
 		var p string
 		if err := rows.Scan(&p); err != nil {
-			return nil, fmt.Errorf("left last time for %q: %w", job, err)
+			return nil, fmt.Errorf("left for later by %q: %w", job, err)
 		}
 		out[p] = true
 	}

@@ -158,6 +158,10 @@ the file, `chmod u+r` on it lets the next run copy it. If the file should stay
 unreadable, switch on [`ignoreDenied`](configuration.md#files-without-permission)
 for the job, or exclude the file.
 
+A file that is still being written fails the run only when it has kept changing
+for an hour. If a program writes to it all the time, such as a log or a
+database, exclude the file.
+
 ## The job has not run for days
 
 `arrowloop jobs` shows when each one last **succeeded**. If that is old while

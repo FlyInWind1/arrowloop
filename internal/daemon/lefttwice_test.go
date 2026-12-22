@@ -69,11 +69,36 @@ func TestAFileLeftForLaterOnceDoesNotFailTheRun(t *testing.T) {
 	}
 }
 
-func TestAFileLeftForLaterTwiceInARowFailsTheSecondRun(t *testing.T) {
-	r := runnerWithASettlingFile(t)
-	if _, err := r.Run(context.Background(), "test"); err != nil {
-		t.Fatalf("first run: %v", err)
+// leftBefore records a run of the job that long ago, which left paths for
+// later.
+func leftBefore(t *testing.T, r *Runner, ago time.Duration, paths ...string) {
+	t.Helper()
+	j := r.config().Jobs[0]
+	var entries []history.Entry
+	for _, p := range paths {
+		entries = append(entries, history.Entry{Kind: "skip", Path: p})
 	}
+	at := time.Now().Add(-ago)
+	if err := r.hist.Record(context.Background(), history.Run{Job: j.Name, JobID: j.Key(), Started: at, Finished: at}, entries); err != nil {
+		t.Fatalf("record: %v", err)
+	}
+}
+
+func TestAFileStillBeingWrittenDoesNotFailTheRunsOfItsFirstHour(t *testing.T) {
+	r := runnerWithASettlingFile(t)
+	leftBefore(t, r, 50*time.Minute, "a.txt")
+	for run := 1; run <= 2; run++ {
+		rec, err := r.Run(context.Background(), "test")
+		if err != nil || rec.Failed() || rec.Skipped != 1 {
+			t.Fatalf("run %d: %+v with error %v, want the file left for later and no failure", run, rec, err)
+		}
+	}
+}
+
+func TestAFileStillBeingWrittenAfterAnHourFailsTheRun(t *testing.T) {
+	r := runnerWithASettlingFile(t)
+	leftBefore(t, r, 61*time.Minute, "a.txt")
+	leftBefore(t, r, 30*time.Minute, "a.txt")
 	rec, err := r.Run(context.Background(), "test")
 	if err == nil || !rec.Failed() {
 		t.Fatalf("run %+v with error %v, want it failed", rec, err)
@@ -83,11 +108,33 @@ func TestAFileLeftForLaterTwiceInARowFailsTheSecondRun(t *testing.T) {
 	}
 }
 
-func TestTheSecondRunNamesTheFileWithItsReasonsCode(t *testing.T) {
+func TestAFileThatSettledInBetweenStartsItsHourAnew(t *testing.T) {
 	r := runnerWithASettlingFile(t)
-	if _, err := r.Run(context.Background(), "test"); err != nil {
-		t.Fatalf("first run: %v", err)
+	leftBefore(t, r, 2*time.Hour, "a.txt")
+	leftBefore(t, r, 40*time.Minute)
+	leftBefore(t, r, 20*time.Minute, "a.txt")
+	rec, err := r.Run(context.Background(), "test")
+	if err != nil || rec.Failed() {
+		t.Fatalf("run %+v with error %v, want no failure", rec, err)
 	}
+}
+
+func TestAFileLeftForAnotherReasonFailsTheSecondRunRightAway(t *testing.T) {
+	r := runnerWithASettlingFile(t)
+	leftBefore(t, r, time.Minute, "big.iso", "a.txt")
+	skipped := []plan.Skip{
+		copyFailed("big.iso", "no space left on device"),
+		{Path: "a.txt", Reason: plan.Because("settling", "side", "left")},
+	}
+	_, twice := r.leftAgain(context.Background(), r.config().Jobs[0], skipped)
+	if twice == nil || len(twice.Files) != 1 || twice.Files[0].Path != "big.iso" {
+		t.Fatalf("the run names %+v, want big.iso alone", twice)
+	}
+}
+
+func TestTheFailedRunNamesTheFileWithItsReasonsCode(t *testing.T) {
+	r := runnerWithASettlingFile(t)
+	leftBefore(t, r, 2*time.Hour, "a.txt")
 	rec, _ := r.Run(context.Background(), "test")
 	if rec.Twice == nil || len(rec.Twice.Files) != 1 || rec.Twice.More != 0 {
 		t.Fatalf("the run names %+v, want the one file", rec.Twice)
@@ -122,15 +169,9 @@ func afterARunThatLeft(t *testing.T, ignoreDenied bool, paths ...string) (*Runne
 	}
 	t.Cleanup(func() { hist.Close() })
 	j := job.Job{ID: "j1", Name: "test", Left: filepath.Join(root, "left"), Right: filepath.Join(root, "right"), IgnoreDenied: ignoreDenied}
-	var entries []history.Entry
-	for _, p := range paths {
-		entries = append(entries, history.Entry{Kind: "skip", Path: p})
-	}
-	at := time.Now().Add(-time.Hour)
-	if err := hist.Record(context.Background(), history.Run{Job: j.Name, JobID: j.ID, Started: at, Finished: at}, entries); err != nil {
-		t.Fatalf("record: %v", err)
-	}
-	return New(&job.Config{Jobs: []job.Job{j}, ParallelJobs: 1}, hist, func(string, ...any) {}), j
+	r := New(&job.Config{Jobs: []job.Job{j}, ParallelJobs: 1}, hist, func(string, ...any) {})
+	leftBefore(t, r, time.Hour, paths...)
+	return r, j
 }
 
 func copyFailed(path, err string) plan.Skip {

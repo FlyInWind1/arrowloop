@@ -131,7 +131,8 @@ manager happened to start the process in.
 
 A file the run cannot copy is left for later, and the next run tries again. If
 the same file is left for later in two runs in a row, the second run is marked
-failed, since retrying did not help and somebody should look.
+failed, since retrying did not help and somebody should look. A file that is
+still being written gets an hour before that happens.
 
 Some files are meant to stay that way. A program saved with mode `---x--x--x`
 can be run by everyone and read by nobody, its owner included, so a job that

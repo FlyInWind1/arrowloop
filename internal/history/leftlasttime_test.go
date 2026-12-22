@@ -42,3 +42,38 @@ func TestLeftLastTimeIsEmptyForAJobThatNeverRan(t *testing.T) {
 		t.Fatalf("got %v, %v, want nothing", got, err)
 	}
 }
+
+func TestLeftSinceNamesOnlyWhatEveryRunFromThenOnLeftForLater(t *testing.T) {
+	db := openTemp(t)
+	ctx := context.Background()
+	now := time.Date(2027, 3, 1, 12, 0, 0, 0, time.UTC)
+	record := func(ago time.Duration, paths ...string) {
+		t.Helper()
+		var entries []history.Entry
+		for _, p := range paths {
+			entries = append(entries, history.Entry{Kind: "skip", Path: p})
+		}
+		at := now.Add(-ago)
+		if err := db.Record(ctx, history.Run{Job: "x", Started: at, Finished: at}, entries); err != nil {
+			t.Fatalf("record: %v", err)
+		}
+	}
+	record(3*time.Hour, "always.log", "early.txt")
+	record(2*time.Hour, "always.log", "gap.txt")
+	record(30*time.Minute, "always.log", "late.txt")
+	record(10*time.Minute, "always.log", "late.txt", "gap.txt")
+
+	for ago, want := range map[time.Duration]map[string]bool{
+		time.Hour:        {"always.log": true},
+		20 * time.Minute: {"always.log": true, "late.txt": true},
+		5 * time.Hour:    {},
+	} {
+		got, err := db.LeftSince(ctx, "x", now.Add(-ago))
+		if err != nil {
+			t.Fatalf("left since %s ago: %v", ago, err)
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("left since %s ago: got %v, want %v", ago, got, want)
+		}
+	}
+}

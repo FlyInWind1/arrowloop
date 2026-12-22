@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
@@ -15,7 +16,8 @@ import (
 // run had left for later too, or returns "" when there are none. Leaving a file
 // once is routine, since the next run tries again; leaving it twice means the
 // retry did not help and somebody has to look, unless the job was told to
-// ignore files it has no permission for. A symlink or another entry the engine
+// ignore files it has no permission for. A file that is still being written
+// gets longer, see withoutBusy. A symlink or another entry the engine
 // never carries is left alone by every run, so it stays in the list without
 // failing the job. The same few come back with their reasons as codes, for an
 // interface to word.
@@ -28,12 +30,10 @@ func (r *Runner) leftAgain(ctx context.Context, j job.Job, skipped []plan.Skip) 
 		r.log("%s: could not read what the last run left for later: %v", j.Name, err)
 		return "", nil
 	}
-	var again []plan.Skip
-	for _, s := range skipped {
-		if before[s.Path] && s.Reason.Code != "unsupported" && !(j.IgnoreDenied && denied(s.Reason)) {
-			again = append(again, s)
-		}
-	}
+	again := slices.DeleteFunc(slices.Clone(skipped), func(s plan.Skip) bool {
+		return !before[s.Path] || s.Reason.Code == "unsupported" || j.IgnoreDenied && denied(s.Reason)
+	})
+	again = r.withoutBusy(ctx, j, again)
 	if len(again) == 0 {
 		return "", nil
 	}
@@ -53,6 +53,37 @@ func (r *Runner) leftAgain(ctx context.Context, j job.Job, skipped []plan.Skip) 
 		fmt.Fprintf(&b, "; and %d more", twice.More)
 	}
 	return b.String(), twice
+}
+
+// busyLimit is how long a file may keep changing before leaving it for later
+// fails the run. A job that watches its folder runs again within a minute, so
+// a long copy or a recording would otherwise fail it.
+const busyLimit = time.Hour
+
+// withoutBusy drops the files that are left only because they are still being
+// written, unless every run of the last hour left them. A job that waits longer
+// than that for a file to settle has its own quiet period as the limit.
+func (r *Runner) withoutBusy(ctx context.Context, j job.Job, again []plan.Skip) []plan.Skip {
+	limit := busyLimit
+	busy := false
+	for _, s := range again {
+		if s.Reason.Code == "settling" {
+			busy = true
+			if quiet, err := time.ParseDuration(s.Reason.Vars["period"]); err == nil {
+				limit = max(limit, quiet)
+			}
+		}
+	}
+	if !busy {
+		return again
+	}
+	long, err := r.hist.LeftSince(context.WithoutCancel(ctx), j.Key(), time.Now().Add(-limit))
+	if err != nil {
+		r.log("%s: could not read how long files have been left for later: %v", j.Name, err)
+	}
+	return slices.DeleteFunc(again, func(s plan.Skip) bool {
+		return s.Reason.Code == "settling" && !long[s.Path]
+	})
 }
 
 // denied reports whether a step failed because the backend refused access to
