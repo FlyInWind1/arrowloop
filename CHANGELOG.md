@@ -10,6 +10,10 @@ The full notes for each release are in
 
 ## Unreleased
 
+## 🐛 Fixed
+
+- **Remote control on older Android phones.** On a phone whose Android System WebView is older than version 99, the window showed bare text without any design. Older browsers get a stylesheet of their own that they can read. Update the instance you open in the window too, because the page comes from there. Thanks to @PONYATIN for the report and the screenshot ([#393](https://github.com/junkerderprovinz/arrowloop/issues/393)).
+
 ## 3.4.0 - 2026-12-22
 
 ArrowLoop 3.4.0 opens another instance's whole interface in a window, compares the two versions of a conflict, lets you turn a planned change around in the preview, and pairs with twelve words. The Android app reaches 32-bit phones, and one relay of your own serves the whole group.
