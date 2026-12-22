@@ -66,6 +66,20 @@ const OVERVIEW: TranslationKey[] = ['nav.overview']
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    after: '3.4.0',
+    changes: [
+      {
+        id: 'copy-once',
+        at: ['/jobs/:name'],
+        via: 'edit-job',
+        go: '/jobs',
+        where: ['nav.jobs', 'new.where.jobPage'],
+        text: 'new.change.copyOnce',
+        names: { option: 'mode.once' },
+      },
+    ],
+  },
+  {
     after: '3.3.0',
     changes: [
       {

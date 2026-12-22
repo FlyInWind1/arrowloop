@@ -1039,6 +1039,36 @@ func sendFile(ctx context.Context, dst, src fs.Fs, dstPath, srcPath string, sent
 	return copyFile(ctx, dst, src, dstPath, srcPath)
 }
 
+// makeWay clears a copy's name on the destination of the file it held, and
+// returns what the copy will still replace. A failure to keep the old content
+// stops the copy, since the promise is that it is kept before the new content
+// lands.
+func makeWay(ctx context.Context, dst fs.Fs, act plan.Action, over *scan.Entry, runID string, opt plan.Options, t *tally) (*scan.Entry, error) {
+	done := progressOf(ctx)
+	aside := act.Aside && over != nil
+	if !done.clear.made(ctx, dst, act.DstPath) {
+		if _, err := asScanned(ctx, dst, act.Dst, act.DstPath, over, opt.ModWindow); err != nil {
+			return nil, err
+		}
+		done.clear.tried = true
+		if aside {
+			if err := trash.Move(ctx, dst, conflictName(over.Path, act.Dst, runID), over.Path); err != nil {
+				return nil, err
+			}
+		} else if err := keepVersion(ctx, dst, act.DstPath, runID); err != nil {
+			return nil, err
+		}
+	}
+	if !aside {
+		return over, nil
+	}
+	if !done.asideLogged {
+		done.asideLogged = true
+		t.logged(Entry{Kind: "move", Side: act.Dst.String(), Path: conflictName(over.Path, act.Dst, runID), Note: over.Path, Size: over.Size})
+	}
+	return nil, nil
+}
+
 func one(ctx context.Context, ends Ends, rec recorder, act plan.Action, runID string, opt plan.Options, t *tally) error {
 	switch act.Kind {
 	case plan.Copy:
@@ -1049,17 +1079,9 @@ func one(ctx context.Context, ends Ends, rec recorder, act plan.Action, runID st
 		}
 		done := progressOf(ctx)
 		if !done.landed {
-			if !done.clear.made(ctx, dst, act.DstPath) {
-				if _, err := asScanned(ctx, dst, act.Dst, act.DstPath, over, opt.ModWindow); err != nil {
-					return err
-				}
-				done.clear.tried = true
-				// A failure to keep the old version stops the copy, since the
-				// promise is that the old content is kept before the new
-				// content lands.
-				if err := keepVersion(ctx, dst, act.DstPath, runID); err != nil {
-					return err
-				}
+			over, err := makeWay(ctx, dst, act, over, runID, opt, t)
+			if err != nil {
+				return err
 			}
 			if err := retrying(ctx, func() error {
 				return sendFile(again(ctx, act), dst, src, act.DstPath, act.SrcPath, from, over)
@@ -1109,25 +1131,9 @@ func one(ctx context.Context, ends Ends, rec recorder, act plan.Action, runID st
 			return rec.settle(ctx, act.Path, left, right, true)
 		}
 		if !done.landed {
-			if !done.clear.made(ctx, dst, act.DstPath) {
-				if _, err := asScanned(ctx, dst, act.Dst, act.DstPath, over, opt.ModWindow); err != nil {
-					return err
-				}
-				done.clear.tried = true
-				if act.Aside && over != nil {
-					if err := trash.Move(ctx, dst, conflictName(over.Path, act.Dst, runID), over.Path); err != nil {
-						return err
-					}
-				} else if err := keepVersion(ctx, dst, act.DstPath, runID); err != nil {
-					return err
-				}
-			}
-			if act.Aside && over != nil && !done.asideLogged {
-				done.asideLogged = true
-				t.logged(Entry{Kind: "move", Side: act.Dst.String(), Path: conflictName(over.Path, act.Dst, runID), Note: over.Path, Size: over.Size})
-			}
-			if act.Aside {
-				over = nil
+			over, err := makeWay(ctx, dst, act, over, runID, opt, t)
+			if err != nil {
+				return err
 			}
 			if err := retrying(ctx, func() error {
 				return sendFile(ctx, dst, src, act.DstPath, act.SrcPath, sent, over)

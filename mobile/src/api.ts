@@ -226,7 +226,7 @@ export interface JobConfig {
   /** Shared lists whose patterns the job takes. */
   includeSets?: string[];
   direction?: string;
-  /** "sync", "mirror" or "move"; a two-way job only takes "sync". */
+  /** "sync", "once", "mirror" or "move"; a two-way job only takes "sync". */
   mode?: string;
   quietPeriod?: string;
   /** Keeps a file on the source of a one-way job until it is this many days old. */

@@ -534,6 +534,7 @@ export function JobEdit() {
                 onChange={(mode) => set({ mode }, true)}
                 options={[
                   { value: "sync", label: t("mode.sync"), hint: t("mode.syncHint") },
+                  { value: "once", label: t("mode.once"), hint: t("mode.onceHint") },
                   { value: "mirror", label: t("mode.mirror"), hint: t("mode.mirrorHint") },
                   { value: "move", label: t("mode.move"), hint: t("mode.moveHint") },
                 ]}

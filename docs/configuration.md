@@ -58,7 +58,7 @@ manager happened to start the process in.
 | `left`, `right` | required | A local path or any rclone remote. Which is which makes no difference to the engine. Both naming one place is refused, also through a symlink, an alias or two remotes set up for the same server, bucket or drive. A side on a target is written `id:folder`, where `id` is the target's section in `rclone.conf`. A new target gets a random id, and an id never changes, so renaming the target on **Targets** leaves every job's side as it is. |
 | `state` | required | Where this job remembers what the two sides agreed on. |
 | `direction` | both ways | `leftToRight` or `rightToLeft` makes one side the source and never writes to it. Anything else, including an empty field, is both ways. |
-| `mode` | `sync` | What a one-way job does beyond copying: `sync`, `mirror` or `move`. The last two need a one-way `direction`; see [Copy only, mirror or move](#copy-only-mirror-or-move). |
+| `mode` | `sync` | What a one-way job does beyond copying: `sync`, `once`, `mirror` or `move`. All but `sync` need a one-way `direction`; see [Copy only, copy once, mirror or move](#copy-only-mirror-or-move). |
 | `minAgeDays` | `0` | Keep a file on the source of a one-way job until it is this many days old. `0` sends every file. Needs a one-way `direction`; see [Waiting until a file is old enough](#waiting-until-a-file-is-old-enough). |
 | `schedule` | none | A cron expression. Left out or written as `""`, the job only runs when somebody asks. |
 | `watch` | `false` | Run when a local side changes. Needs a schedule as well; see below. |
@@ -196,15 +196,24 @@ move from one network into another. A line that drops for hours wants more
 tries and a longer pause, such as 30 tries up to 10 minutes apart, and a job
 that should give up quickly wants 2 or 3 tries.
 
-## Copy only, mirror or move
+## Copy only, copy once, mirror or move {#copy-only-mirror-or-move}
 
 `mode` says what a one-way job does beyond copying. The job form offers it as
-**Mode**, with **Copy only**, **Mirror** and **Move**.
+**Mode**, with **Copy only**, **Copy once**, **Mirror** and **Move**.
 
 `sync`, the default and **Copy only** in the interface, copies what the source
 has and removes nothing. A file only the destination has stays there, and a
 file deleted on the source keeps its copy on the destination while the record
-lets go of it.
+lets go of it. A file deleted or edited on the destination comes back from the
+source on the next run.
+
+`once` sends each file across a single time. After that the destination is
+yours: what you delete, move or edit there stays that way, and the destination
+may even be emptied between runs. A file goes again only after it changes on
+the source. If it was also edited on the destination, the new version takes the
+plain name and yours is kept beside it under a conflict name. That suits a
+folder you sort photos out of, and several jobs can fill the same one: put them
+in a [group](#groups) and run the group.
 
 `mirror` makes the destination an exact copy of the source. A file the source
 does not have is deleted there, whether the source deleted it or never had it,
@@ -222,10 +231,10 @@ sides changed a file, the source's version wins, and the destination's is kept
 beside it under a conflict name rather than overwritten. A deletion on the
 source is not carried over: the destination keeps its copy, as with `sync`.
 
-`mirror` and `move` both decide which side is right, so a job that runs both
-ways cannot use either and is refused when the file is read. So is any value
-other than these three, because two of them delete, and a misspelt one must not
-quietly run as a plain copy.
+`once`, `mirror` and `move` all need one side to be the source, so a job that
+runs both ways cannot use them and is refused when the file is read. So is any
+value other than these four, because two of them delete, and a misspelt one
+must not quietly run as a plain copy.
 
 ## Waiting until a file is old enough
 

@@ -118,7 +118,7 @@ func TestParseModeFallsBackToTheModeThatDeletesNothing(t *testing.T) {
 			t.Errorf("ParseMode(%q) = %v, want the mode that deletes nothing on its own", text, got)
 		}
 	}
-	if ParseMode("mirror") != ModeMirror || ParseMode("move") != ModeMove {
-		t.Error("the two spellings the interface writes are not recognised")
+	if ParseMode("mirror") != ModeMirror || ParseMode("move") != ModeMove || ParseMode("once") != ModeOnce {
+		t.Error("the spellings the interface writes are not recognised")
 	}
 }

@@ -24,7 +24,7 @@ export type Direction = 'both' | 'leftToRight' | 'rightToLeft'
  * What a one-way job does beyond copying: what happens to files that leave the
  * source. The engine refuses anything but `sync` on a two-way job.
  */
-export type Mode = 'sync' | 'mirror' | 'move'
+export type Mode = 'sync' | 'mirror' | 'move' | 'once'
 
 export type Job = {
   /** Stays with the job through a rename. An older engine sends none. */

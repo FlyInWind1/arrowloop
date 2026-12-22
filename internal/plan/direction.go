@@ -68,6 +68,9 @@ func (d Direction) source() Side {
 //   - A rename on the source is dropped; the copy the same plan proposes
 //     restores the source's naming.
 //   - A file the source does not have stays, unless the mode is ModeMirror.
+//   - In ModeOnce a file the source has not changed since it was sent is left
+//     to the destination, and its record stays, so it is not sent again. In a
+//     conflict the destination's version is set aside as in ModeMove.
 func enforce(ctx context.Context, p *Plan, dir Direction, mode Mode) {
 	if dir == Both {
 		return
@@ -87,7 +90,11 @@ func enforce(ctx context.Context, p *Plan, dir Direction, mode Mode) {
 				continue
 			}
 			if rebuilt, ok := restore(a, src, dst); ok {
-				kept = append(kept, rebuilt)
+				if mode == ModeOnce {
+					p.Unchanged++
+				} else {
+					kept = append(kept, rebuilt)
+				}
 				continue
 			}
 			// A file the source does not have.
@@ -103,6 +110,10 @@ func enforce(ctx context.Context, p *Plan, dir Direction, mode Mode) {
 				if mode == ModeMove {
 					rebuilt.Kind = Relocate
 					rebuilt.Aside = true
+				}
+				if mode == ModeOnce {
+					rebuilt.Aside = true
+					rebuilt.Reason = a.Reason
 				}
 				kept = append(kept, rebuilt)
 			}
@@ -121,7 +132,9 @@ func enforce(ctx context.Context, p *Plan, dir Direction, mode Mode) {
 				}
 				continue
 			}
-			if rebuilt, ok := restore(a, src, dst); ok {
+			if mode == ModeOnce {
+				p.Unchanged++
+			} else if rebuilt, ok := restore(a, src, dst); ok {
 				kept = append(kept, rebuilt)
 			}
 		case Move:

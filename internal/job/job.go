@@ -591,10 +591,10 @@ type Job struct {
 	Direction string `json:"direction,omitempty"`
 
 	// Mode is what a one-way job does beyond copying: "sync" (the default,
-	// which deletes nothing), "mirror" (the destination becomes an exact copy)
-	// or "move" (a file leaves the source once it has landed on the other
-	// side). It is separate from Direction because it answers a separate
-	// question.
+	// which deletes nothing), "mirror" (the destination becomes an exact copy),
+	// "move" (a file leaves the source once it has landed on the other side) or
+	// "once" (a file is sent once, whatever becomes of it on the other side).
+	// It is separate from Direction because it answers a separate question.
 	Mode string `json:"mode,omitempty"`
 
 	// MinAgeDays keeps a file on the source of a one-way job until it is this
@@ -840,15 +840,15 @@ func load(path string) (*Config, error) {
 		// Two of the modes delete, so an unknown spelling is refused rather
 		// than quietly run as a plain copy.
 		switch j.Mode {
-		case "", "sync", "mirror", "move":
+		case "", "sync", "mirror", "move", "once":
 		default:
-			return nil, fmt.Errorf("job %q says mode %q; it has to be sync, mirror or move", j.Name, j.Mode)
+			return nil, fmt.Errorf("job %q says mode %q; it has to be sync, mirror, move or once", j.Name, j.Mode)
 		}
-		// Mirror and move decide which side is right, so neither can run both
+		// Every other mode names one side the source, so none can run both
 		// ways, and guessing one direction would delete something.
 		if j.Mode != "" && j.Mode != "sync" && plan.ParseDirection(j.Direction) == plan.Both {
 			j.refused = fmt.Errorf(
-				"job %q is set to %s and runs both ways; %s needs a one-way direction, because it decides which side is right",
+				"job %q is set to %s and runs both ways; %s needs a one-way direction, because one side has to be the source",
 				j.Name, j.Mode, j.Mode)
 		}
 		if j.MinAgeDays < 0 || j.MinAgeDays > maxMinAgeDays {

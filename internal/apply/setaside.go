@@ -37,7 +37,7 @@ func settingAside(ctx context.Context, p *plan.Plan) map[plan.Side]bool {
 		case plan.Delete:
 			on[act.Dst] = on[act.Dst] || trash && there != nil
 		case plan.Copy:
-			on[act.Dst] = on[act.Dst] || versions && there != nil
+			on[act.Dst] = on[act.Dst] || versions && there != nil && !act.Aside
 		case plan.Relocate:
 			sent := act.RightNow
 			if act.Dst == plan.Right {

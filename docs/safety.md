@@ -68,7 +68,8 @@ ten.
 With **Guard against an empty side** on, a run is refused if a side lists no
 files at all while the record says it held some. A job set to [`mirror`](configuration.md#copy-only-mirror-or-move) is
 also refused when its source lists nothing and the destination holds files,
-with or without a record.
+with or without a record. A job set to `once` lets its destination be empty,
+since clearing that side out is what the mode is for.
 
 !!! danger "This is the classic total loss, and it is not a bug"
     A disk fails to mount. The side lists nothing. The engine reads that

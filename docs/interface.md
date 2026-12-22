@@ -400,8 +400,9 @@ A job's direction is an arrow, in the list and in the editor: both ways, left
 to right, or right to left. A one-way job rebuilds the changes that point the
 wrong way instead of dropping them, so it converges on the source rather than
 drifting; see [Configuring a job](configuration.md#per-job). What it does beyond
-copying is its **Mode**: **Copy only**, **Mirror** or **Move**, explained in
-[Copy only, mirror or move](configuration.md#copy-only-mirror-or-move).
+copying is its **Mode**: **Copy only**, **Copy once**, **Mirror** or **Move**,
+explained in
+[Copy only, copy once, mirror or move](configuration.md#copy-only-mirror-or-move).
 
 ## Conflicts
 

@@ -232,8 +232,8 @@ type Action struct {
 	// what an unattended run does unless the job lets the newer version win.
 	Resolve Resolution
 
-	// Aside applies only to a Relocate: the destination's version is moved to
-	// a conflict name before the copy lands, because it lives nowhere else.
+	// Aside applies to a Copy or a Relocate: the destination's version is moved
+	// to a conflict name before the copy lands, because it lives nowhere else.
 	Aside bool
 
 	// Arrived applies only to a Relocate: the destination already holds the
@@ -570,7 +570,7 @@ func Build(ctx context.Context, left, right *scan.Listing, prev map[string]state
 	}
 	// An emptied side somebody accepted deletes everything on the other one,
 	// which is what they were shown, so the brakes stay out of that run too.
-	emptied := emptySide(left, right, from, to, len(prev), mirror, opt.Direction)
+	emptied := emptySide(left, right, from, to, len(prev), opt)
 	if emptied != nil && !opt.Unbraked && !opt.AllowEmpty {
 		if !slices.Contains(opt.Approved, emptied.Mark()) {
 			return nil, emptied
@@ -784,17 +784,26 @@ func (p *Plan) Deletions() []string {
 }
 
 // emptySide reports a side that lists nothing where files are expected, or nil.
-func emptySide(left, right, from, to *scan.Listing, known int, mirror bool, dir Direction) *EmptySideError {
+// ModeOnce expects none on its destination, which may be cleared out between
+// runs.
+func emptySide(left, right, from, to *scan.Listing, known int, opt Options) *EmptySideError {
+	oneWay, src := opt.Direction != Both, opt.Direction.source()
 	if known > 0 {
-		if len(left.Files) == 0 {
-			return &EmptySideError{Side: Left, Known: known}
-		}
-		if len(right.Files) == 0 {
-			return &EmptySideError{Side: Right, Known: known}
+		for _, side := range []Side{Left, Right} {
+			listing := left
+			if side == Right {
+				listing = right
+			}
+			if oneWay && opt.Mode == ModeOnce && side != src {
+				continue
+			}
+			if len(listing.Files) == 0 {
+				return &EmptySideError{Side: side, Known: known}
+			}
 		}
 	}
-	if mirror && len(from.Files) == 0 && len(to.Files) > 0 {
-		return &EmptySideError{Side: dir.source(), Held: len(to.Files)}
+	if oneWay && opt.Mode == ModeMirror && len(from.Files) == 0 && len(to.Files) > 0 {
+		return &EmptySideError{Side: src, Held: len(to.Files)}
 	}
 	return nil
 }

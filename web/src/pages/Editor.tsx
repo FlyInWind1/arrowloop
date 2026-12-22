@@ -375,7 +375,7 @@ export function JobSides({
       direction={job.direction ?? 'both'}
       onLeft={(v) => patch({ left: v })}
       onRight={(v) => patch({ right: v })}
-      // Mirror, move and a minimum age need a source side. A two-way job
+      // Every other mode and a minimum age need a source side. A two-way job
       // says sync rather than nothing, or it would take a default mirror.
       onDirection={(v) =>
         patch(v === 'both' ? { direction: v, mode: 'sync', minAgeDays: undefined } : { direction: v, mode: job.mode ?? 'sync' })
@@ -537,20 +537,22 @@ export function JobForm({
           {/* The mode exists only once one side is the source, and a newer
               version can only win where both sides change. */}
           {direction !== 'both' && (
-            <SettingRow label={t('mode.label')}>
-              <span data-new="mode-hs" className="flex max-w-full">
-                <Selector<Mode>
-                  scale="small"
-                  low
-                  hug
-                  label={t('mode.label')}
-                  hueOffset={HUE_OFFSET.mode}
-                  value={job.mode ?? 'sync'}
-                  onChange={(v) => patch({ mode: v })}
-                  options={MODES.map((m) => ({ value: m, label: t(`mode.${m}`), hint: t(`mode.${m}Hint`) }))}
-                />
-              </span>
-            </SettingRow>
+            <div data-new="copy-once">
+              <SettingRow label={t('mode.label')}>
+                <span data-new="mode-hs" className="flex max-w-full">
+                  <Selector<Mode>
+                    scale="small"
+                    low
+                    hug
+                    label={t('mode.label')}
+                    hueOffset={HUE_OFFSET.mode}
+                    value={job.mode ?? 'sync'}
+                    onChange={(v) => patch({ mode: v })}
+                    options={MODES.map((m) => ({ value: m, label: t(`mode.${m}`), hint: t(`mode.${m}Hint`) }))}
+                  />
+                </span>
+              </SettingRow>
+            </div>
           )}
           {/* A file kept back on one side of a two-way job would look
               deleted there, so only a job with a source waits for a file
