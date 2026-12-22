@@ -13,8 +13,9 @@ const YOUNG_SELECTOR = /:has\(|:dir\(|:user-(?:in)?valid|:popover-open|:open|::d
 
 /**
  * Rewrites the built stylesheet for browsers without color-mix(), Chromium
- * before 111 among them, which Android's web view often is. They also lack
- * cascade layers, container queries, width ranges or the single transforms.
+ * before 111 among them, which Android's web view often is. The older of them
+ * lack cascade layers, container queries, width ranges and the single
+ * transforms as well.
  * Colours and widths come out close to the original, not equal to it.
  */
 export function olderCss(css: string): string {
