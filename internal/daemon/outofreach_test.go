@@ -52,6 +52,15 @@ func homeNAS() string {
 	return fmt.Sprintf(":sftp,host=nas.invalid,user=someone,pass=%s:", obscure.MustObscure("secret"))
 }
 
+// wakeLater is a wake-up after the clock has moved on. Windows can stamp several
+// quick runs with the same time, and a retry is due only after its wait.
+func wakeLater(r *Runner) Due {
+	for start := time.Now().UnixNano(); time.Now().UnixNano() < start+int64(time.Microsecond); {
+		time.Sleep(time.Microsecond)
+	}
+	return r.RunDue(context.Background())
+}
+
 // A phone away from home reaches the internet but not the NAS at home. The job
 // is still owed, and nobody has anything to fix.
 func TestAServerOutOfReachIsNoFailureOfTheWakeUp(t *testing.T) {
@@ -71,7 +80,7 @@ func TestAServerThatStaysOutOfReachGetsTheNoteAboutAJobThatKeepsFailing(t *testi
 	r := dueTo(t, homeNAS())
 	r.config().Retry.Wait = "1ns"
 	for range job.DefaultFailingAfter {
-		if due := r.RunDue(context.Background()); due.Held != 1 {
+		if due := wakeLater(r); due.Held != 1 {
 			t.Fatalf("wake-up %+v, want the run counted as held", due)
 		}
 	}
@@ -150,7 +159,7 @@ func TestAServerGoneLongerThanTheJobMayBeOverdueIsNamedOnce(t *testing.T) {
 	if since := time.Since(first.Gone[0].Since); since < 5*24*time.Hour-time.Minute || since > 5*24*time.Hour+time.Minute {
 		t.Errorf("gone since %s, want the last good run five days ago", first.Gone[0].Since)
 	}
-	if again := r.RunDue(context.Background()); len(again.Gone) != 0 || again.Held != 1 {
+	if again := wakeLater(r); len(again.Gone) != 0 || again.Held != 1 {
 		t.Errorf("next wake-up held %d, gone %+v, want it quiet once told", again.Held, again.Gone)
 	}
 }
