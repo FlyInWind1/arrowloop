@@ -10,12 +10,22 @@ The full notes for each release are in
 
 ## Unreleased
 
+## ✨ Added
+
+- **Copy once.** A one-way job can send each file across a single time. What you then delete, move or edit on the destination stays that way, and a file goes again only after it changes on the source. Thanks to @PankoPavel for the idea ([#402](https://github.com/junkerderprovinz/arrowloop/issues/402)).
+
 ## 🎨 Design
 
-- **The (i) in the phone app goes along with your look.** It is filled when the glyphs are filled and a ring when they are lines, and its outline follows the shape you picked.
+- **The (i) goes along with your look.** On the web and on the phone it is filled when the glyphs are filled and a ring when they are lines, and its outline follows the shape you picked.
+- **The More menu's buttons share one width.** Their glyphs and names line up, on the phone and in the narrow web view. Thanks to @danpeig for the idea ([#403](https://github.com/junkerderprovinz/arrowloop/issues/403)).
+
+## ⚡ Improved
+
+- **GlimStone 5.3.2** in the web interface and the phone app.
 
 ## 🐛 Fixed
 
+- **Long words fit on the phone's cards.** In languages with long words, a button no longer squeezes the text beside it, a card title keeps its (i) inside, and the times of the automatic backups stay on one line. An instance card is as tall as what it holds. Thanks to @PONYATIN for the screenshots ([#403](https://github.com/junkerderprovinz/arrowloop/issues/403)).
 - **Remote control on older Android phones.** On a phone whose Android System WebView is older than version 99, the window showed bare text without any design. Older browsers get a stylesheet of their own that they can read. Update the instance you open in the window too, because the page comes from there. Thanks to @PONYATIN for the report and the screenshot ([#393](https://github.com/junkerderprovinz/arrowloop/issues/393)).
 
 ## 3.4.0 - 2026-12-22
