@@ -1005,9 +1005,10 @@
     line-height: 1.25rem;
   }
 
-  /* The "(i)" trigger (packages/core/src/tooltip.ts's infoIcon()): a bare stroked glyph,
-     never a filled badge, since a fill would read as a control. Opacity carries
-     hover and focus. The radius shapes the focus ring around the round glyph. */
+  /* The "(i)" trigger (packages/core/src/tooltip.ts's infoIcon()): a neutral
+     glyph whose outline is this box, so it follows the shape engine. The filled
+     drawing covers the box with the letter cut out, and the line one leaves the
+     box a ring. Opacity carries hover and focus. */
   .glim-info-icon {
     display: inline-flex;
     align-items: center;
@@ -1015,7 +1016,9 @@
     width: var(--glyph-s);
     height: var(--glyph-s);
     flex-shrink: 0;
-    border-radius: var(--radius-pill);
+    box-sizing: border-box;
+    overflow: hidden;
+    border-radius: calc(var(--radius-control) / 2);
     color: var(--stone-text-muted);
     opacity: .8;
     cursor: help;
@@ -1023,7 +1026,11 @@
   .glim-info-icon svg {
     width: var(--glyph-s);
     height: var(--glyph-s);
+    flex-shrink: 0;
     display: block;
+  }
+  :root[data-glyphs="line"] .glim-info-icon {
+    border: 1.25px solid currentColor;
   }
   /* Beside a name the (i) centres on the x-height, where the eye reads the
      line, rather than on the line box. */
