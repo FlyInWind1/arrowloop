@@ -2054,6 +2054,7 @@ const zh: Translations = {
   'startLock.secret': '密码或恢复码',
   'startLock.open': '打开设置',
   'startLock.opening': '正在打开你的设置…',
+  'startLock.wrong': '这既不是密码，也不是恢复码。',
   'key.title': '加密',
   'key.hint': '设置密码后，ArrowLoop 会加密任务、目标、设置、历史和备份。别人即使拿到文件夹的副本也读不了。换到新设备时，ArrowLoop 只会要求输入一次密码或恢复码。',
   'key.on': '全部内容已加密',

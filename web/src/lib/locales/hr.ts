@@ -2054,6 +2054,7 @@ const hr: Translations = {
   'startLock.secret': 'Lozinka ili kôd za oporavak',
   'startLock.open': 'Otvori postavke',
   'startLock.opening': 'Tvoje se postavke otvaraju…',
+  'startLock.wrong': 'Ovo nije ni lozinka ni jedan od kodova za oporavak.',
   'key.title': 'Šifriranje',
   'key.hint': 'Dok je lozinka postavljena, ArrowLoop šifrira zadatke, odredišta, postavke, povijest i sigurnosne kopije. Nitko drugi ne može pročitati kopiju mape, a na novom računalu ArrowLoop jednom traži lozinku ili kôd za oporavak.',
   'key.on': 'Sve je šifrirano',

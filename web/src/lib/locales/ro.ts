@@ -2054,6 +2054,7 @@ const ro: Translations = {
   'startLock.secret': 'Parolă sau cod de recuperare',
   'startLock.open': 'Deschide setările',
   'startLock.opening': 'Se deschid setările tale…',
+  'startLock.wrong': 'Aceasta nu este nici parola, nici unul dintre codurile de recuperare.',
   'key.title': 'Criptare',
   'key.hint': 'Cât timp e setată o parolă, ArrowLoop criptează sarcinile, destinațiile, setările, istoricul și copiile de rezervă. Nimeni altcineva nu poate citi o copie a dosarului, iar pe un dispozitiv nou ArrowLoop cere o singură dată parola sau un cod de recuperare.',
   'key.on': 'Totul este criptat',

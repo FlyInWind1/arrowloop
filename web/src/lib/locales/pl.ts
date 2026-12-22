@@ -2054,6 +2054,7 @@ const pl: Translations = {
   'startLock.secret': 'Hasło lub kod odzyskiwania',
   'startLock.open': 'Otwórz ustawienia',
   'startLock.opening': 'Otwieranie twoich ustawień…',
+  'startLock.wrong': 'To nie jest ani hasło, ani żaden z kodów odzyskiwania.',
   'key.title': 'Szyfrowanie',
   'key.hint': 'Dopóki hasło jest ustawione, ArrowLoop szyfruje zadania, cele, ustawienia, historię i kopie zapasowe. Nikt inny nie odczyta kopii folderu, a na nowym urządzeniu ArrowLoop raz zapyta o hasło lub kod odzyskiwania.',
   'key.on': 'Wszystko jest zaszyfrowane',

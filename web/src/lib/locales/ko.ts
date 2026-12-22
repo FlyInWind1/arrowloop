@@ -2054,6 +2054,7 @@ const ko: Translations = {
   'startLock.secret': '비밀번호 또는 복구 코드',
   'startLock.open': '설정 열기',
   'startLock.opening': '설정을 여는 중…',
+  'startLock.wrong': '비밀번호도 복구 코드도 아닙니다.',
   'key.title': '암호화',
   'key.hint': '비밀번호가 설정되어 있는 동안 ArrowLoop이 작업, 대상, 설정, 기록, 백업을 암호화합니다. 누가 폴더를 복사해 가도 내용을 읽을 수 없고, 새 기기에서는 비밀번호나 복구 코드를 한 번만 묻습니다.',
   'key.on': '모두 암호화되어 있습니다',

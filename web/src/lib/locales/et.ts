@@ -2054,6 +2054,7 @@ const et: Translations = {
   'startLock.secret': 'Parool või taastekood',
   'startLock.open': 'Ava seaded',
   'startLock.opening': 'Sinu seadeid avatakse…',
+  'startLock.wrong': 'See pole parool ega ükski taastekoodidest.',
   'key.title': 'Krüptimine',
   'key.hint': 'Kuni parool on määratud, krüptib ArrowLoop tööd, sihtkohad, seaded, ajaloo ja varukoopiad. Keegi teine ei saa kausta koopiat lugeda ning uues masinas küsib ArrowLoop ühe korra parooli või taastekoodi.',
   'key.on': 'Kõik on krüptitud',

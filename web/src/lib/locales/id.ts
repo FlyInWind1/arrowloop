@@ -2054,6 +2054,7 @@ const id: Translations = {
   'startLock.secret': 'Kata sandi atau kode pemulihan',
   'startLock.open': 'Buka pengaturan',
   'startLock.opening': 'Membuka pengaturan Anda…',
+  'startLock.wrong': 'Ini bukan kata sandi dan bukan pula salah satu kode pemulihan.',
   'key.title': 'Enkripsi',
   'key.hint': 'Selama kata sandi terpasang, ArrowLoop mengenkripsi tugas, tujuan, pengaturan, riwayat, dan cadangannya. Tidak ada orang lain yang bisa membaca salinan foldernya, dan di mesin baru ArrowLoop cukup sekali meminta kata sandi atau kode pemulihan.',
   'key.on': 'Semuanya terenkripsi',

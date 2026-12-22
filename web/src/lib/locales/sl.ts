@@ -2054,6 +2054,7 @@ const sl: Translations = {
   'startLock.secret': 'Geslo ali obnovitvena koda',
   'startLock.open': 'Odpri nastavitve',
   'startLock.opening': 'Tvoje nastavitve se odpirajo…',
+  'startLock.wrong': 'To ni ne geslo ne ena od obnovitvenih kod.',
   'key.title': 'Šifriranje',
   'key.hint': 'Dokler je geslo nastavljeno, ArrowLoop šifrira opravila, cilje, nastavitve, zgodovino in varnostne kopije. Kopije mape ne more prebrati nihče drug, na novi napravi pa ArrowLoop enkrat vpraša za geslo ali obnovitveno kodo.',
   'key.on': 'Vse je šifrirano',

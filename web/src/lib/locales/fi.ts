@@ -2054,6 +2054,7 @@ const fi: Translations = {
   'startLock.secret': 'Salasana tai palautuskoodi',
   'startLock.open': 'Avaa asetukset',
   'startLock.opening': 'Asetuksiasi avataan…',
+  'startLock.wrong': 'Tämä ei ole salasana eikä mikään palautuskoodeista.',
   'key.title': 'Salaus',
   'key.hint': 'Kun salasana on asetettu, ArrowLoop salaa työt, kohteet, asetukset, historian ja varmuuskopiot. Kukaan muu ei voi lukea kansion kopiota, ja uudella koneella ArrowLoop kysyy kerran salasanaa tai palautuskoodia.',
   'key.on': 'Kaikki on salattu',

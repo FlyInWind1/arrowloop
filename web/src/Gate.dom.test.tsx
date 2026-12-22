@@ -112,12 +112,12 @@ describe('the gate', () => {
   })
 
   it.each([
-    ['targets', 'targetsPassword', 'Your targets are locked with a password. Type it once and ArrowLoop remembers it.'],
-    ['key', 'wrongPassword', "These settings are encrypted, and this machine can't open them yet. Enter the password once, or one of your recovery codes."],
-  ])('asks for what opens the %s until the engine has started', async (what, refusal, line) => {
+    ['targets', 'Your targets are locked with a password. Type it once and ArrowLoop remembers it.', 'That password is not right.'],
+    ['key', "These settings are encrypted, and this machine can't open them yet. Enter the password once, or one of your recovery codes.", 'This is neither the password nor one of the recovery codes.'],
+  ])('asks for what opens the %s until the engine has started', async (what, line, wrong) => {
     const waiting = { body: offer({ open: true, waitsFor: what }) }
     script['GET options'] = [waiting, waiting, { body: offer({ open: true }) }, { body: offer({ open: true }) }]
-    script['POST /api/start-secret'] = [{ status: 403, body: { code: refusal, error: 'wrong' } }, { body: {} }]
+    script['POST /api/start-secret'] = [{ status: 403, body: { code: 'startSecret', error: 'wrong' } }, { body: {} }]
     render(<Gate />)
     expect(await screen.findByText(line)).toBeTruthy()
 
@@ -126,7 +126,7 @@ describe('the gate', () => {
       fireEvent.submit(signInPage()!)
     }
     type('wrong')
-    expect(await screen.findByRole('alert')).toBeTruthy()
+    expect((await screen.findByRole('alert')).textContent).toBe(wrong)
     type('open sesame')
     expect(await screen.findByRole('heading', { name: 'Welcome to ArrowLoop' }, { timeout: 5000 })).toBeTruthy()
   })

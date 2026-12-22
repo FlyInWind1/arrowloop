@@ -2054,6 +2054,7 @@ const ja: Translations = {
   'startLock.secret': 'パスワードまたはリカバリーコード',
   'startLock.open': '設定を開く',
   'startLock.opening': '設定を開いています…',
+  'startLock.wrong': 'パスワードでもリカバリーコードでもありません。',
   'key.title': '暗号化',
   'key.hint': 'パスワードを設定している間、ArrowLoop はジョブ、接続先、設定、履歴、バックアップを暗号化します。フォルダーをコピーされても、ほかの人には中身を読めません。新しいデバイスでは、パスワードかリカバリーコードを一度だけ求めます。',
   'key.on': 'すべて暗号化されています',

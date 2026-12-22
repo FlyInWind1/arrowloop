@@ -2054,6 +2054,7 @@ const lv: Translations = {
   'startLock.secret': 'Parole vai atkopšanas kods',
   'startLock.open': 'Atvērt iestatījumus',
   'startLock.opening': 'Tavi iestatījumi tiek atvērti…',
+  'startLock.wrong': 'Tā nav ne parole, ne kāds no atkopšanas kodiem.',
   'key.title': 'Šifrēšana',
   'key.hint': 'Kamēr ir iestatīta parole, ArrowLoop šifrē uzdevumus, galamērķus, iestatījumus, vēsturi un dublējumus. Neviens cits nevar izlasīt mapes kopiju, un jaunā ierīcē ArrowLoop vienreiz pajautā paroli vai atkopšanas kodu.',
   'key.on': 'Viss ir šifrēts',

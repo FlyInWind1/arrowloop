@@ -3,15 +3,15 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { errorText } from "../../web/src/lib/errorText";
-import { api, type StartSecret } from "./api";
+import { api, type EngineError, type StartSecret } from "./api";
 import { Field } from "./fields";
 import { useT, type TranslationKey } from "./i18n";
 import { space } from "./theme";
 import { Body, Button, Heading, Screen, useSideRoom } from "./ui";
 
-const WORDS: Record<StartSecret, { waiting: TranslationKey; field: TranslationKey; open: TranslationKey; opening: TranslationKey }> = {
-  key: { waiting: "startLock.waiting", field: "startLock.secret", open: "startLock.open", opening: "startLock.opening" },
-  targets: { waiting: "targetsLock.waiting", field: "login.password", open: "targetsLock.open", opening: "targetsLock.opening" },
+const WORDS: Record<StartSecret, Record<"waiting" | "field" | "open" | "opening" | "wrong", TranslationKey>> = {
+  key: { waiting: "startLock.waiting", field: "startLock.secret", open: "startLock.open", opening: "startLock.opening", wrong: "startLock.wrong" },
+  targets: { waiting: "targetsLock.waiting", field: "login.password", open: "targetsLock.open", opening: "targetsLock.opening", wrong: "login.wrong" },
 };
 
 /** The screen of an engine that waits for a password before it starts, as the web's StartUnlock. */
@@ -32,7 +32,7 @@ export function StartLock({ what, onOpen }: { what: StartSecret; onOpen: () => v
       if (await passed(what)) onOpen();
       else setRefused(t("login.failed"));
     } catch (e) {
-      setRefused(errorText(t, e));
+      setRefused((e as EngineError).code === "startSecret" ? t(words.wrong) : errorText(t, e));
     } finally {
       setBusy(false);
     }

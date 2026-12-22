@@ -2054,6 +2054,7 @@ const it: Translations = {
   'startLock.secret': 'Password o codice di recupero',
   'startLock.open': 'Apri le impostazioni',
   'startLock.opening': 'Apertura delle tue impostazioni…',
+  'startLock.wrong': 'Non è né la password né uno dei codici di recupero.',
   'key.title': 'Cifratura',
   'key.hint': 'Finché è impostata una password, ArrowLoop cifra lavori, destinazioni, impostazioni, cronologia e backup. Nessun altro può leggere una copia della cartella, e su un nuovo computer ArrowLoop chiede una sola volta la password o un codice di recupero.',
   'key.on': 'Tutto è cifrato',

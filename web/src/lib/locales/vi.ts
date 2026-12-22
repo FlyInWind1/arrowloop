@@ -2054,6 +2054,7 @@ const vi: Translations = {
   'startLock.secret': 'Mật khẩu hoặc mã khôi phục',
   'startLock.open': 'Mở cài đặt',
   'startLock.opening': 'Đang mở cài đặt của bạn…',
+  'startLock.wrong': 'Đây không phải mật khẩu, cũng không phải một trong các mã khôi phục.',
   'key.title': 'Mã hóa',
   'key.hint': 'Khi đã đặt mật khẩu, ArrowLoop mã hóa công việc, đích, cài đặt, lịch sử và bản sao lưu. Không ai khác đọc được bản sao của thư mục, và trên máy mới ArrowLoop chỉ hỏi mật khẩu hoặc mã khôi phục một lần.',
   'key.on': 'Mọi thứ đã được mã hóa',

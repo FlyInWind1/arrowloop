@@ -2054,6 +2054,7 @@ const ms: Translations = {
   'startLock.secret': 'Kata laluan atau kod pemulihan',
   'startLock.open': 'Buka tetapan',
   'startLock.opening': 'Membuka tetapan anda…',
+  'startLock.wrong': 'Ini bukan kata laluan dan bukan juga salah satu kod pemulihan.',
   'key.title': 'Penyulitan',
   'key.hint': 'Selagi kata laluan ditetapkan, ArrowLoop menyulitkan tugas, destinasi, tetapan, sejarah dan sandaran. Orang lain tidak dapat membaca salinan folder itu, dan pada peranti baharu ArrowLoop meminta kata laluan atau kod pemulihan sekali sahaja.',
   'key.on': 'Semuanya disulitkan',

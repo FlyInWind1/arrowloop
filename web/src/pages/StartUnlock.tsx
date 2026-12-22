@@ -2,16 +2,16 @@ import { SignInCard } from '@glimstone/react/SignInCard'
 import { useEffect } from 'react'
 
 import { LOGO_GOLD, LogoMark } from '../components/LogoMark'
-import { api, type StartSecret } from '../lib/api'
+import { api, type ApiError, type StartSecret } from '../lib/api'
 import { errorText } from '../lib/errorText'
 import { useT, type TranslationKey } from '../lib/i18n'
 import { signIn } from '../lib/signIn'
 import { cardText } from '../lib/signInWords'
 import { followDevice, storedTheme } from '../lib/themeSetting'
 
-const WORDS: Record<StartSecret, { waiting: TranslationKey; open: TranslationKey; opening: TranslationKey }> = {
-  key: { waiting: 'startLock.waiting', open: 'startLock.open', opening: 'startLock.opening' },
-  targets: { waiting: 'targetsLock.waiting', open: 'targetsLock.open', opening: 'targetsLock.opening' },
+const WORDS: Record<StartSecret, Record<'waiting' | 'open' | 'opening' | 'wrong', TranslationKey>> = {
+  key: { waiting: 'startLock.waiting', open: 'startLock.open', opening: 'startLock.opening', wrong: 'startLock.wrong' },
+  targets: { waiting: 'targetsLock.waiting', open: 'targetsLock.open', opening: 'targetsLock.opening', wrong: 'login.wrong' },
 }
 
 /**
@@ -29,7 +29,7 @@ export function StartUnlock({ what, onOpen }: { what: StartSecret; onOpen: () =>
     try {
       await api.openStart(what, password)
     } catch (e) {
-      return { error: errorText(t, e) }
+      return { error: (e as ApiError).code === 'startSecret' ? t(words.wrong) : errorText(t, e) }
     }
     if (!(await passed(what))) return { error: t('login.failed') }
     onOpen()

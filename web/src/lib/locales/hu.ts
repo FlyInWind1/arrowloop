@@ -2054,6 +2054,7 @@ const hu: Translations = {
   'startLock.secret': 'Jelszó vagy helyreállítási kód',
   'startLock.open': 'Beállítások megnyitása',
   'startLock.opening': 'A beállításaid megnyitása…',
+  'startLock.wrong': 'Ez sem a jelszó, sem az egyik helyreállítási kód.',
   'key.title': 'Titkosítás',
   'key.hint': 'Amíg van beállított jelszó, az ArrowLoop titkosítja a feladatokat, a célokat, a beállításokat, az előzményeket és a mentéseket. A mappa másolatát senki más nem tudja elolvasni, egy új gépen pedig az ArrowLoop egyszer elkéri a jelszót vagy egy helyreállítási kódot.',
   'key.on': 'Minden titkosítva van',

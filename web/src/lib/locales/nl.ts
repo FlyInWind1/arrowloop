@@ -2054,6 +2054,7 @@ const nl: Translations = {
   'startLock.secret': 'Wachtwoord of herstelcode',
   'startLock.open': 'Instellingen openen',
   'startLock.opening': 'Je instellingen worden geopend…',
+  'startLock.wrong': 'Dit is niet het wachtwoord en ook niet een van de herstelcodes.',
   'key.title': 'Versleuteling',
   'key.hint': 'Zolang er een wachtwoord is ingesteld, versleutelt ArrowLoop je taken, doelen, instellingen, geschiedenis en back-ups. Niemand anders kan een kopie van de map lezen, en op een nieuw apparaat vraagt ArrowLoop één keer om het wachtwoord of een herstelcode.',
   'key.on': 'Alles is versleuteld',

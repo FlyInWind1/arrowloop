@@ -2054,6 +2054,7 @@ const pt: Translations = {
   'startLock.secret': 'Palavra-passe ou código de recuperação',
   'startLock.open': 'Abrir definições',
   'startLock.opening': 'A abrir as tuas definições…',
+  'startLock.wrong': 'Isto não é a palavra-passe nem um dos códigos de recuperação.',
   'key.title': 'Encriptação',
   'key.hint': 'Enquanto houver uma palavra-passe definida, o ArrowLoop encripta as tarefas, os destinos, as definições, o histórico e as cópias de segurança. Mais ninguém consegue ler uma cópia da pasta e, num dispositivo novo, o ArrowLoop pede uma única vez a palavra-passe ou um código de recuperação.',
   'key.on': 'Está tudo encriptado',

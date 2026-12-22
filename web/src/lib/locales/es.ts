@@ -2054,6 +2054,7 @@ const es: Translations = {
   'startLock.secret': 'Contraseña o código de recuperación',
   'startLock.open': 'Abrir ajustes',
   'startLock.opening': 'Abriendo tus ajustes…',
+  'startLock.wrong': 'Esto no es ni la contraseña ni uno de los códigos de recuperación.',
   'key.title': 'Cifrado',
   'key.hint': 'Mientras haya una contraseña, ArrowLoop cifra las tareas, los destinos, los ajustes, el historial y las copias de seguridad. Nadie más puede leer una copia de la carpeta, y en una máquina nueva ArrowLoop pide una sola vez la contraseña o un código de recuperación.',
   'key.on': 'Todo está cifrado',

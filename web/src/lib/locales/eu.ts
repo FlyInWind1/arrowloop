@@ -2054,6 +2054,7 @@ const eu: Translations = {
   'startLock.secret': 'Pasahitza edo berreskuratze-kodea',
   'startLock.open': 'Ireki ezarpenak',
   'startLock.opening': 'Zure ezarpenak irekitzen…',
+  'startLock.wrong': 'Hau ez da pasahitza, ezta berreskuratze-kodeetako bat ere.',
   'key.title': 'Zifratzea',
   'key.hint': 'Pasahitza ezarrita dagoen bitartean, ArrowLoop-ek lanak, helburuak, ezarpenak, historia eta babeskopiak zifratzen ditu. Beste inork ezin du karpetaren kopiarik irakurri, eta makina berri batean ArrowLoop-ek behin bakarrik eskatzen du pasahitza edo berreskuratze-kode bat.',
   'key.on': 'Dena zifratuta dago',

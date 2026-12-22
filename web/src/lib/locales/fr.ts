@@ -2054,6 +2054,7 @@ const fr: Translations = {
   'startLock.secret': 'Mot de passe ou code de récupération',
   'startLock.open': 'Ouvrir les réglages',
   'startLock.opening': 'Ouverture de vos réglages…',
+  'startLock.wrong': 'Ce n\'est ni le mot de passe ni l\'un des codes de récupération.',
   'key.title': 'Chiffrement',
   'key.hint': 'Tant qu\'un mot de passe est défini, ArrowLoop chiffre ses tâches, ses cibles, ses réglages, son historique et ses sauvegardes. Personne d\'autre ne peut lire une copie du dossier, et sur une nouvelle machine ArrowLoop demande une seule fois le mot de passe ou un code de récupération.',
   'key.on': 'Tout est chiffré',

@@ -2054,6 +2054,7 @@ const cs: Translations = {
   'startLock.secret': 'Heslo nebo záchranný kód',
   'startLock.open': 'Otevřít nastavení',
   'startLock.opening': 'Tvoje nastavení se otevírá…',
+  'startLock.wrong': 'Tohle není heslo ani žádný ze záchranných kódů.',
   'key.title': 'Šifrování',
   'key.hint': 'Dokud je nastavené heslo, ArrowLoop šifruje úlohy, cíle, nastavení, historii i zálohy. Kopii složky si nikdo jiný nepřečte a na novém zařízení se ArrowLoop jednou zeptá na heslo nebo záchranný kód.',
   'key.on': 'Všechno je zašifrované',

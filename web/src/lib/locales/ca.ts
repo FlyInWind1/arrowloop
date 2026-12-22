@@ -2054,6 +2054,7 @@ const ca: Translations = {
   'startLock.secret': 'Contrasenya o codi de recuperació',
   'startLock.open': 'Obre la configuració',
   'startLock.opening': 'S\'està obrint la teva configuració…',
+  'startLock.wrong': 'Això no és ni la contrasenya ni cap dels codis de recuperació.',
   'key.title': 'Xifratge',
   'key.hint': 'Mentre hi ha una contrasenya, ArrowLoop xifra les tasques, les destinacions, la configuració, l\'historial i les còpies de seguretat. Ningú més no pot llegir una còpia de la carpeta, i en una màquina nova ArrowLoop demana un sol cop la contrasenya o un codi de recuperació.',
   'key.on': 'Tot està xifrat',

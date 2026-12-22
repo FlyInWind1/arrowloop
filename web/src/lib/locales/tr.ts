@@ -2054,6 +2054,7 @@ const tr: Translations = {
   'startLock.secret': 'Parola ya da kurtarma kodu',
   'startLock.open': 'Ayarları aç',
   'startLock.opening': 'Ayarların açılıyor…',
+  'startLock.wrong': 'Bu ne parola ne de kurtarma kodlarından biri.',
   'key.title': 'Şifreleme',
   'key.hint': 'Bir parola olduğu sürece ArrowLoop işleri, hedefleri, ayarları, geçmişi ve yedekleri şifreler. Klasörün bir kopyasını senden başka kimse okuyamaz, yeni bir cihazda da ArrowLoop bir kez parolayı ya da bir kurtarma kodunu sorar.',
   'key.on': 'Her şey şifreli',

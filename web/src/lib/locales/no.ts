@@ -2054,6 +2054,7 @@ const no: Translations = {
   'startLock.secret': 'Passord eller gjenopprettingskode',
   'startLock.open': 'Åpne innstillingene',
   'startLock.opening': 'Åpner innstillingene dine…',
+  'startLock.wrong': 'Dette er verken passordet eller en av gjenopprettingskodene.',
   'key.title': 'Kryptering',
   'key.hint': 'Så lenge et passord er satt, krypterer ArrowLoop jobber, mål, innstillinger, historikk og sikkerhetskopier. Ingen andre kan lese en kopi av mappen, og på en ny enhet spør ArrowLoop én gang etter passordet eller en gjenopprettingskode.',
   'key.on': 'Alt er kryptert',

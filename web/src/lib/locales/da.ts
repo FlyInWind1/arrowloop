@@ -2054,6 +2054,7 @@ const da: Translations = {
   'startLock.secret': 'Adgangskode eller gendannelseskode',
   'startLock.open': 'Åbn indstillingerne',
   'startLock.opening': 'Dine indstillinger åbnes…',
+  'startLock.wrong': 'Det er hverken adgangskoden eller en af gendannelseskoderne.',
   'key.title': 'Kryptering',
   'key.hint': 'Så længe der er sat en adgangskode, krypterer ArrowLoop job, mål, indstillinger, historik og sikkerhedskopier. Ingen andre kan læse en kopi af mappen, og på en ny maskine spørger ArrowLoop én gang om adgangskoden eller en gendannelseskode.',
   'key.on': 'Alt er krypteret',

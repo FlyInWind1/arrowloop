@@ -2054,6 +2054,7 @@ const lt: Translations = {
   'startLock.secret': 'Slaptažodis arba atkūrimo kodas',
   'startLock.open': 'Atverti nustatymus',
   'startLock.opening': 'Tavo nustatymai atveriami…',
+  'startLock.wrong': 'Tai nei slaptažodis, nei vienas iš atkūrimo kodų.',
   'key.title': 'Šifravimas',
   'key.hint': 'Kol nustatytas slaptažodis, ArrowLoop šifruoja užduotis, paskirtis, nustatymus, istoriją ir atsargines kopijas. Niekas kitas negalės perskaityti aplanko kopijos, o naujame įrenginyje ArrowLoop vieną kartą paprašys slaptažodžio arba atkūrimo kodo.',
   'key.on': 'Viskas užšifruota',

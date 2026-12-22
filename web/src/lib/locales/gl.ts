@@ -2054,6 +2054,7 @@ const gl: Translations = {
   'startLock.secret': 'Contrasinal ou código de recuperación',
   'startLock.open': 'Abrir os axustes',
   'startLock.opening': 'Abrindo os teus axustes…',
+  'startLock.wrong': 'Isto non é nin o contrasinal nin un dos códigos de recuperación.',
   'key.title': 'Cifrado',
   'key.hint': 'Mentres haxa un contrasinal, ArrowLoop cifra as súas tarefas, destinos, axustes, historial e copias de seguranza. Ninguén máis pode ler unha copia do cartafol, e nunha máquina nova ArrowLoop pide unha soa vez o contrasinal ou un código de recuperación.',
   'key.on': 'Todo está cifrado',

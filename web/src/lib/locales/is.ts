@@ -2054,6 +2054,7 @@ const is: Translations = {
   'startLock.secret': 'Lykilorð eða endurheimtarkóði',
   'startLock.open': 'Opna stillingar',
   'startLock.opening': 'Opna stillingarnar þínar…',
+  'startLock.wrong': 'Þetta er hvorki lykilorðið né einn af endurheimtarkóðunum.',
   'key.title': 'Dulkóðun',
   'key.hint': 'Á meðan lykilorð er stillt dulkóðar ArrowLoop verkin, áfangastaðina, stillingarnar, söguna og afritin. Enginn annar getur lesið afrit af möppunni, og á nýrri vél biður ArrowLoop einu sinni um lykilorðið eða endurheimtarkóða.',
   'key.on': 'Allt er dulkóðað',
