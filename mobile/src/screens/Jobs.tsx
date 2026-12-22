@@ -935,16 +935,13 @@ function JobCard({
   // is the screen's one accent. A running job's button cancels the run; the
   // hold and the rest are in More at the card's top.
   const run = (
-    <>
-      <UnlockButton job={job} />
-      <Button
-        wide={false}
-        label={job.running ? t("jobs.cancelRun") : t("jobs.runNow")}
-        labelKey={job.running ? "jobs.cancelRun" : "jobs.runNow"}
-        busy={busy}
-        onPress={onAct}
-      />
-    </>
+    <Button
+      wide={false}
+      label={job.running ? t("jobs.cancelRun") : t("jobs.runNow")}
+      labelKey={job.running ? "jobs.cancelRun" : "jobs.runNow"}
+      busy={busy}
+      onPress={onAct}
+    />
   );
 
   return (
@@ -968,7 +965,10 @@ function JobCard({
           <View style={styles.state}>
             {status}
             {why}
-            <View style={styles.actions}>{run}</View>
+            <View style={styles.actions}>
+              <UnlockButton job={job} />
+              {run}
+            </View>
           </View>
         </View>
       ) : (
@@ -982,6 +982,7 @@ function JobCard({
             {run}
           </View>
           {why}
+          <UnlockButton job={job} wide />
           {found}
         </>
       )}
@@ -1418,7 +1419,7 @@ const styles = StyleSheet.create({
   quiet: { flexDirection: "row", alignItems: "center", gap: space.sm },
   dot: { width: 8, height: 8, borderRadius: 4 },
   // The action that goes ahead sits on the right.
-  actions: { flexDirection: "row", justifyContent: "flex-end", marginTop: space.xs },
+  actions: { flexDirection: "row", justifyContent: "flex-end", gap: space.sm, marginTop: space.xs },
   foot: { flexDirection: "row", alignItems: "center", gap: space.md },
   footText: { flex: 1, minWidth: 0, gap: space.xs },
   bar: { position: "absolute", left: 0, right: 0, bottom: 0, paddingTop: space.sm },

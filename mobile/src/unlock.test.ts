@@ -38,6 +38,12 @@ test("a job running again offers no unlock", () => {
 
 test("the cards and the rows of the job list offer the unlock through the bridge", () => {
   const jobs = readFileSync(join(SRC, "screens/Jobs.tsx"), "utf8");
-  assert.equal(jobs.match(/<UnlockButton job=\{job\}/g)?.length, 3);
+  assert.equal(jobs.match(/<UnlockButton job=\{job\}/g)?.length, 4);
   assert.match(readFileSync(join(SRC, "unlockButton.tsx"), "utf8"), /unlockFor\(job, engine\.unlock\)/);
+});
+
+test("on a phone the card's unlock stands under the reason, where it leaves the status its width", () => {
+  const jobs = readFileSync(join(SRC, "screens/Jobs.tsx"), "utf8");
+  assert.match(jobs, /\{why\}\s*<UnlockButton job=\{job\} wide \/>\s*\{found\}/);
+  assert.doesNotMatch(/<View style=\{styles\.foot\}>.*?\{why\}/s.exec(jobs)![0], /UnlockButton/);
 });

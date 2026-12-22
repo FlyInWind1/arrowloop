@@ -5,11 +5,21 @@ import { Button } from "./ui";
 import { unlockFor } from "./unlock";
 
 /**
- * Unlock beside Run now on a job whose last run met a locked shared folder.
- * The app that locks it asks for its password, and once the folder is open
- * the job starts again by itself, see UnlockActivity.kt.
+ * Unlock on a job whose last run met a locked shared folder. The app that
+ * locks it asks for its password, and once the folder is open the job starts
+ * again by itself, see UnlockActivity.kt.
  */
-export function UnlockButton({ job, glyphOnly, snug }: { job: Job; glyphOnly?: boolean; snug?: boolean }) {
+export function UnlockButton({
+  job,
+  glyphOnly,
+  snug,
+  wide = false,
+}: {
+  job: Job;
+  glyphOnly?: boolean;
+  snug?: boolean;
+  wide?: boolean;
+}) {
   const { t } = useT();
   const unlock = unlockFor(job, engine.unlock);
   if (!unlock) return null;
@@ -20,7 +30,7 @@ export function UnlockButton({ job, glyphOnly, snug }: { job: Job; glyphOnly?: b
       glyph="IconUnlock"
       glyphOnly={glyphOnly}
       snug={snug}
-      wide={false}
+      wide={wide}
       onPress={() => void unlock()}
     />
   );
