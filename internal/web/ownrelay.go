@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/junkerderprovinz/parleyport/kit/group"
@@ -135,7 +136,7 @@ func (s *Server) tellRelay(ctx context.Context, g *group.Group, word relayWord) 
 	}
 }
 
-// tellRelayLater runs tellRelay once at a time, for a member that came into
+// tellRelayLater runs tellRelay in the background, for a member that came into
 // reach. dialed is the relay the group was opened on: one still open on the
 // relay before a change says nothing of whether the new one answers.
 func (s *Server) tellRelayLater(dialed string) {
@@ -143,11 +144,7 @@ func (s *Server) tellRelayLater(dialed string) {
 	if !ok || word.RelayURL != dialed {
 		return
 	}
-	if !s.telling.CompareAndSwap(false, true) {
-		return
-	}
-	go func() {
-		defer s.telling.Store(false)
+	s.telling.ask(func() {
 		g := s.joined()
 		if g == nil || word.RelayURL != "" && !g.RelayConnected() {
 			return
@@ -155,6 +152,34 @@ func (s *Server) tellRelayLater(dialed string) {
 		ctx, cancel := context.WithTimeout(context.Background(), 2*relayTimeout)
 		defer cancel()
 		s.tellRelay(ctx, g, word)
+	})
+}
+
+// rounds runs one round at a time in the background. Of those asked for while
+// one is going, the last runs after it, since the one going may already be
+// past what they are about.
+type rounds struct {
+	mu    sync.Mutex
+	going bool
+	next  func()
+}
+
+func (r *rounds) ask(round func()) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.going {
+		r.next = round
+		return
+	}
+	r.going = true
+	go func() {
+		for round != nil {
+			round()
+			r.mu.Lock()
+			round, r.next = r.next, nil
+			r.going = round != nil
+			r.mu.Unlock()
+		}
 	}()
 }
 
