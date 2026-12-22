@@ -97,22 +97,32 @@ func newUpdater(settings *deskset.Store, logger *log.Logger, announce func(versi
 }
 
 // openUpdateLog appends to the log at path, since a windowed program on
-// Windows has no console to say why an update did not happen. A log grown past
-// 256 KiB starts over.
+// Windows has no console to say why an update did not happen.
 func openUpdateLog(path string) *log.Logger {
-	var w io.Writer = os.Stderr
-	if os.MkdirAll(filepath.Dir(path), 0o755) == nil {
-		flags := os.O_CREATE | os.O_WRONLY | os.O_APPEND
-		if info, err := os.Stat(path); err == nil && info.Size() > 256<<10 {
-			flags |= os.O_TRUNC
-		}
-		if f, err := os.OpenFile(path, flags, 0o644); err == nil {
-			// The file comes first: MultiWriter stops at the first error, and
-			// a windowed program's stderr may be no handle at all.
-			w = io.MultiWriter(f, os.Stderr)
-		}
+	return log.New(alsoStderr(openLogFile(path)), "", log.LstdFlags)
+}
+
+// openLogFile opens the log at path for appending, and empties one grown past
+// 256 KiB.
+func openLogFile(path string) (*os.File, error) {
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return nil, err
 	}
-	return log.New(w, "", log.LstdFlags)
+	flags := os.O_CREATE | os.O_WRONLY | os.O_APPEND
+	if info, err := os.Stat(path); err == nil && info.Size() > 256<<10 {
+		flags |= os.O_TRUNC
+	}
+	return os.OpenFile(path, flags, 0o644)
+}
+
+// alsoStderr writes to stderr and to f, unless opening f failed. The file
+// comes first: MultiWriter stops at the first error, and a windowed program's
+// stderr may be no handle at all.
+func alsoStderr(f *os.File, err error) io.Writer {
+	if err != nil {
+		return os.Stderr
+	}
+	return io.MultiWriter(f, os.Stderr)
 }
 
 // run removes what the last update left and then checks for updates until ctx
