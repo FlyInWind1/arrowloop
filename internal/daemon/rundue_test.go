@@ -160,6 +160,13 @@ func TestAChangeRunsTheWatchingJobsBeforeTheirTurn(t *testing.T) {
 // run once. It returns the two phone folders.
 func phoneFolders(t *testing.T) (r *daemon.Runner, camera, screens string) {
 	t.Helper()
+	return phoneFoldersQuietFor(t, "0s")
+}
+
+// phoneFoldersQuietFor is phoneFolders with jobs that leave a file younger
+// than quiet for later.
+func phoneFoldersQuietFor(t *testing.T, quiet string) (r *daemon.Runner, camera, screens string) {
+	t.Helper()
 	cfg, hist, _, _ := fixture(t, func(dir, left, right string) string {
 		camera, screens = filepath.Join(left, "DCIM"), filepath.Join(left, "Pictures")
 		for _, d := range []string{filepath.Join(camera, "Camera"), screens, filepath.Join(right, "camera"), filepath.Join(right, "screens")} {
@@ -168,12 +175,17 @@ func phoneFolders(t *testing.T) (r *daemon.Runner, camera, screens string) {
 			}
 		}
 		return fmt.Sprintf(`{"jobs":[
-			{"name":"camera","left":"%s","right":"%s","state":"%s","direction":"leftToRight","schedule":"0 * * * *","watch":true,"quietPeriod":"0s"},
-			{"name":"screens","left":"%s","right":"%s","state":"%s","direction":"leftToRight","schedule":"0 * * * *","watch":true,"quietPeriod":"0s"}]}`,
-			jsonPath(camera), jsonPath(filepath.Join(right, "camera")), jsonPath(filepath.Join(dir, "camera.db")),
-			jsonPath(screens), jsonPath(filepath.Join(right, "screens")), jsonPath(filepath.Join(dir, "screens.db")))
+			{"name":"camera","left":"%s","right":"%s","state":"%s","direction":"leftToRight","schedule":"0 * * * *","watch":true,"quietPeriod":"%s"},
+			{"name":"screens","left":"%s","right":"%s","state":"%s","direction":"leftToRight","schedule":"0 * * * *","watch":true,"quietPeriod":"%s"}]}`,
+			jsonPath(camera), jsonPath(filepath.Join(right, "camera")), jsonPath(filepath.Join(dir, "camera.db")), quiet,
+			jsonPath(screens), jsonPath(filepath.Join(right, "screens")), jsonPath(filepath.Join(dir, "screens.db")), quiet)
 	})
-	if err := os.WriteFile(filepath.Join(camera, "Camera", "IMG_1.jpg"), []byte("old photo"), 0o644); err != nil {
+	old := filepath.Join(camera, "Camera", "IMG_1.jpg")
+	if err := os.WriteFile(old, []byte("old photo"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	then := time.Now().Add(-2 * time.Hour)
+	if err := os.Chtimes(old, then, then); err != nil {
 		t.Fatal(err)
 	}
 	r = daemon.New(cfg, hist, nil)
@@ -343,5 +355,30 @@ func TestAPhotoMovedInWithAnOldTimeRunsItsJob(t *testing.T) {
 
 	if ran := ranJobs(due); len(ran) != 1 || ran[0] != "camera" {
 		t.Fatalf("an old photo moved into the camera folder ran %v, want camera", ran)
+	}
+}
+
+func TestAPhotoTheLastRunLeftForLaterRunsItsJobAgain(t *testing.T) {
+	r, camera, _ := phoneFoldersQuietFor(t, "1h")
+	photo := filepath.Join(camera, "Camera", "IMG_2.jpg")
+	if err := os.WriteFile(photo, []byte("a photo still being written"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	// The run the folder's watcher starts comes a few seconds after the
+	// photo, before Android's word of it.
+	then := time.Now().Add(-5 * time.Second)
+	for _, p := range []string{photo, filepath.Dir(photo)} {
+		if err := os.Chtimes(p, then, then); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if run, err := r.Run(context.Background(), "camera"); err != nil || run.Skipped != 1 {
+		t.Fatalf("the run right after the photo = %+v, %v, want it left for later", run, err)
+	}
+
+	due := r.RunChanged(context.Background(), daemon.Change{Paths: []string{photo}})
+
+	if ran := ranJobs(due); len(ran) != 1 || ran[0] != "camera" {
+		t.Fatalf("the photo the last run left for later ran %v, want camera", ran)
 	}
 }
