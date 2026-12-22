@@ -606,8 +606,8 @@ such as **What gets carried** to the card that carries it now.
 
 Pairing puts your ArrowLoop instances in one group, as BombVault and
 KnightLoader do: a server, the desktop app and the phone app alike. Once two
-instances approved each other, **Instances** on each one shows the jobs of the
-others, a card per instance with their last runs and their status, and **Run
+instances hold the same twelve words, **Instances** on each one shows the jobs of
+the others, a card per instance with their last runs and their status, and **Run
 now** or **Cancel the run** works on them from there. Instances stands on
 the Overview, and in the sidebar once it is switched on in the **Sidebar** card
 on **Look**.
@@ -652,20 +652,23 @@ key, and **Relay**.
    word that is not on the list is named with its place before anything is
    sent. On the phone the same screen is under Settings, Pairing; scan the QR
    code with the phone's camera and paste the words there.
-3. Each instance then lists the other under **Waiting for approval**, with the
-   start of its key. Compare it with the key the other instance shows as
-   **This instance's key**, and choose **Approve** on both. Your decision is
-   passed on to every other instance of the group.
+3. The instances find each other within a few seconds, and the
+   jobs of every instance show up under **Instances**.
+
+The twelve words are enough to get in, so keep them as safe as a password. An
+instance on an older version does not let the others in by itself. It lists them
+under **Waiting for approval** with the start of their key: compare it with
+**This instance's key** on the other one, and choose **Approve**.
 
 An instance the relay lists but that has not reached this one yet shows **Not
-reached yet** instead, and has no Approve button until its first call arrives.
+reached yet** until its first call arrives.
 That is most often a clock: the group drops every call whose time is more than
 two minutes away from its own, so set both devices to the right time.
 
 **Show phrase** shows the words again, and asks for the password where one is
 set. **Remove** takes an instance out of the group on every instance: its key
 stops working for good, and it forgets the words. Entering them there again
-makes it a new instance that waits for approval. **Leave group** does the same
+brings it back into the group. **Leave group** does the same
 from the instance itself. The name the others see is set under **Name in the
 group** on **This instance**, saved as you type, and it is the computer's name
 until you give one.
@@ -717,7 +720,7 @@ BombVault, KnightLoader and the others. **Join a fortress** on the **Fortress**
 card under Integrations, on the web or on the phone, joins ArrowLoop with that
 phrase, and from then on the fortress's phrase is also the phrase of the
 pairing. The instances ArrowLoop
-was paired with come along with their approvals. One that is away gets the
+was paired with come along. One that is away gets the
 phrase once it is back, and the old pairing stays open for it for 30 days.
 After that the old pairing closes, and the card names every instance that never
 came, so you can bring it in with the phrase or remove it.
@@ -941,7 +944,7 @@ over the relay. An instance that serves the relay
 opens `/relay/connect` and `/relay/bridge`, where it joins two members for a
 file, for it and nothing else: it lets in only the key of its
 own group, drops everybody on it when another route is picked or it leaves the
-group, and answers 404 there while it does not serve. It has to be approved here first,
+group, and answers 404 there while it does not serve. It has to be in the group first,
 and it never sees the settings, the targets, the trash or the twelve words.
 Without a password anybody who opens this interface can read the words, which
 the Pairing tile says.

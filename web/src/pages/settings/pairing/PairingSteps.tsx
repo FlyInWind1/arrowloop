@@ -18,7 +18,7 @@ export function emphasize(text: string, token: string, what: string): ReactNode 
 
 /**
  * Three numbered cards open the tile before any button does anything: make a
- * phrase on the first instance, enter it on every other, approve.
+ * phrase on the first instance, enter it on every other, see them all.
  */
 export function PairingSteps({ hues }: { hues: [number, number, number] }) {
   const { t } = useT()

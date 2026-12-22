@@ -1,6 +1,6 @@
 // The pictures of the Pairing tile, drawn as BombVault draws its own: one per
 // step card, in GlimStone's house style (components/art.tsx). A phrase is made
-// on the first instance, entered on the next, and the two approve each other.
+// on the first instance, entered on the next, and the two find each other.
 // Each comes together from its depths as it appears and ends on a small
 // payoff; the third keeps a sealed letter travelling between the instances.
 import type { CSSProperties } from 'react'
