@@ -7,22 +7,32 @@ internal interface Lock {
     fun release()
 }
 
+/** Whose work keeps the processor running: a wake-up's or an automation app's run, or what the screens started. */
+internal enum class Holder { RUN, SCREENS }
+
 /**
- * Keeps the processor running while a run of EngineService is under way. A
+ * Keeps the processor running while EngineService has work under way. A
  * foreground service keeps the app alive but lets the phone sleep once the
  * screen is off, and the engine's timeouts only count the time it is awake, so
  * a server given a minute to answer could keep a run going until morning.
  */
 internal class KeepAwake(private val lock: Lock) {
 
-    /** Holds the lock, once however often it is asked. */
-    fun hold() {
+    private val holders = mutableSetOf<Holder>()
+
+    /** Holds the lock for one of the two, once however often it is asked. */
+    fun hold(holder: Holder) {
+        holders.add(holder)
         if (!lock.isHeld) lock.acquire(MOST_MS)
     }
 
-    /** Lets the phone sleep again, unless Android already let go at the cap. */
-    fun drop() {
-        if (lock.isHeld) lock.release()
+    /**
+     * Lets the phone sleep again once the other holder is through too, unless
+     * Android already let go at the cap.
+     */
+    fun drop(holder: Holder) {
+        holders.remove(holder)
+        if (holders.isEmpty() && lock.isHeld) lock.release()
     }
 
     companion object {

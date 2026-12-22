@@ -64,7 +64,7 @@ class EngineService : Service() {
 
     private val main = Handler(Looper.getMainLooper())
 
-    /** Keeps the processor running while a run is under way, screen off or not. */
+    /** Keeps the processor running while a run is under way, screen off or not. Used on the main thread only. */
     private val awake by lazy { KeepAwake(partialWakeLock(this)) }
 
     override fun onBind(intent: Intent?): IBinder = Run()
@@ -140,7 +140,7 @@ class EngineService : Service() {
      */
     private fun begin(wake: Boolean, change: MediaChange? = null, then: () -> Unit = {}): Boolean {
         if (!running.compareAndSet(false, true)) return false
-        awake.hold()
+        awake.hold(Holder.RUN)
         go(wake, change, then)
         tick()
         return true
@@ -198,6 +198,7 @@ class EngineService : Service() {
      */
     private fun guard() {
         if (!guarding.compareAndSet(false, true)) return
+        awake.hold(Holder.SCREENS)
         Log.i(TAG, "keeping the run from the screens in the foreground")
         Thread {
             val pace = Pace()
@@ -207,7 +208,7 @@ class EngineService : Service() {
                 show(now, pace)
                 Thread.sleep(TICK_MS)
             }
-            unguard()
+            main.post { unguard() }
         }.start()
     }
 
@@ -229,6 +230,7 @@ class EngineService : Service() {
     /** Ends the guard, and the service with it unless a wake-up's run is under way. */
     private fun unguard() {
         if (guarding.getAndSet(false)) Log.i(TAG, "done keeping the run in the foreground")
+        awake.drop(Holder.SCREENS)
         if (running.get()) return
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
@@ -604,7 +606,7 @@ class EngineService : Service() {
     private fun size(bytes: String?): String = Formatter.formatShortFileSize(this, bytes?.toLongOrNull() ?: 0L)
 
     private fun finish() {
-        awake.drop()
+        awake.drop(Holder.RUN)
         release()
         // A run from the screens still needs the service's place in the
         // foreground; its guard stops the service when that run is over.
@@ -639,7 +641,7 @@ class EngineService : Service() {
 
     override fun onDestroy() {
         guarding.set(false)
-        awake.drop()
+        Holder.entries.forEach(awake::drop)
         release()
         super.onDestroy()
     }

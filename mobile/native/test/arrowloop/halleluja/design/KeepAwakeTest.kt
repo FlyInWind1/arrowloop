@@ -28,7 +28,7 @@ class KeepAwakeTest {
     @Test
     fun `a run keeps the phone awake for six hours at most`() {
         val lock = FakeLock()
-        KeepAwake(lock).hold()
+        KeepAwake(lock).hold(Holder.RUN)
         assertTrue(lock.isHeld)
         assertEquals(listOf(6L * 60 * 60 * 1000), lock.taken)
     }
@@ -37,17 +37,29 @@ class KeepAwakeTest {
     fun `holding twice and dropping once lets the phone sleep`() {
         val lock = FakeLock()
         val awake = KeepAwake(lock)
-        awake.hold()
-        awake.hold()
-        awake.drop()
+        awake.hold(Holder.RUN)
+        awake.hold(Holder.RUN)
+        awake.drop(Holder.RUN)
         assertFalse(lock.isHeld)
         assertEquals(1, lock.taken.size)
     }
 
     @Test
+    fun `the end of a wake-up leaves the phone awake for the run the screens started`() {
+        val lock = FakeLock()
+        val awake = KeepAwake(lock)
+        awake.hold(Holder.SCREENS)
+        awake.hold(Holder.RUN)
+        awake.drop(Holder.RUN)
+        assertTrue(lock.isHeld)
+        awake.drop(Holder.SCREENS)
+        assertFalse(lock.isHeld)
+    }
+
+    @Test
     fun `dropping a lock nobody holds does nothing`() {
         val lock = FakeLock()
-        KeepAwake(lock).drop()
+        KeepAwake(lock).drop(Holder.RUN)
         assertEquals(0, lock.released)
     }
 
@@ -55,9 +67,9 @@ class KeepAwakeTest {
     fun `a lock Android let go at the cap is not released again`() {
         val lock = FakeLock()
         val awake = KeepAwake(lock)
-        awake.hold()
+        awake.hold(Holder.RUN)
         lock.isHeld = false
-        awake.drop()
+        awake.drop(Holder.RUN)
         assertEquals(0, lock.released)
     }
 }
