@@ -1016,8 +1016,11 @@ export function Badge({
       <Text style={[styles.badgeText, { color: ink }]}>{label}</Text>
     </View>
   );
-  if (!inRow) return badge;
-  return <View style={[styles.badgeGround, { backgroundColor: p.surface, ...corners.pill }]}>{badge}</View>;
+  return (
+    <View style={styles.badgePlace}>
+      {inRow ? <View style={[styles.badgeGround, { backgroundColor: p.surface, ...corners.pill }]}>{badge}</View> : badge}
+    </View>
+  );
 }
 
 /**
@@ -2518,12 +2521,13 @@ const styles = StyleSheet.create({
   cardHeadMark: { width: 36, alignItems: "center" },
   // A long name yields to the badge and menu beside it.
   cardHeadTitle: { fontSize: text.title, fontWeight: "600", flexShrink: 1 },
-  // `center` keeps a badge from stretching without overriding the row's
-  // vertical centring.
-  badge: { paddingHorizontal: 7, paddingVertical: 2, alignSelf: "center", flexShrink: 0 },
+  // A row of its own, so a column sets the badge at its start and a taller row
+  // still has it in the middle.
+  badgePlace: { flexDirection: "row", alignItems: "center", flexShrink: 0 },
+  badge: { paddingHorizontal: 7, paddingVertical: 2, flexShrink: 0 },
   // GlimStone's 1.5rem row badge.
   badgeInRow: { height: 24, paddingHorizontal: 10, paddingVertical: 0, justifyContent: "center" },
-  badgeGround: { alignSelf: "center", flexShrink: 0 },
+  badgeGround: { flexShrink: 0 },
   badgeText: { fontSize: text.meta, fontWeight: "600", letterSpacing: 0.2 },
   // The fill is a share of the track's width, so the track has to take the
   // full width even in a column that packs its children to the start.
