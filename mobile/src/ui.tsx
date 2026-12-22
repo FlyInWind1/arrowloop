@@ -28,7 +28,7 @@ import {
   type TextProps,
   type ViewStyle,
 } from "react-native";
-import { Glyph, glyphNameForKey, GLYPH, ProviderMark } from "./glyphs";
+import { Glyph, glyphNameForKey, GLYPH, InfoMark, ProviderMark } from "./glyphs";
 import { hoverOver } from "../../web/src/lib/oklab";
 import {
   contrastOn,
@@ -1151,26 +1151,23 @@ export function Meter({ done, total, hue, slosh = false }: { done: number; total
 
 /**
  * An (i) that opens its explanation in a small dialog on tap, since a phone
- * has no hover and a tooltip inside a narrow tile would wrap badly.
+ * has no hover and a tooltip inside a narrow tile would wrap badly. `on` is the
+ * ink of a filled surface underneath, such as a notch in the accent.
  */
 export function InfoBubble({ tip, on }: { tip: string; on?: string }) {
-  const { corners, accentInk } = useTheme();
+  const { p } = useTheme();
   const [open, setOpen] = useState(false);
-  // `on` is the ink of the surface underneath, such as a notch filled with
-  // the accent; otherwise the (i) takes the accent.
-  const ink = on ?? accentInk;
   return (
     <>
       <Press
         onPress={() => setOpen(true)}
-        // TalkBack would otherwise read the bare "i".
         accessibilityRole="button"
         accessibilityLabel={tip}
         // Often sits on a pressable tile.
         hitSlop={8}
-        style={[styles.bubble, { backgroundColor: softOn(ink, on ? 0.22 : 0.15), ...corners.pill }]}
+        style={[styles.bubble, on ? null : styles.bubbleIdle]}
       >
-        <Text style={[styles.bubbleMark, { color: ink }]}>i</Text>
+        <InfoMark color={on ?? p.textMuted} />
       </Press>
       <Tip open={open} text={tip} onClose={() => setOpen(false)} />
     </>
@@ -2535,7 +2532,7 @@ const styles = StyleSheet.create({
   meterFill: { height: "100%" },
   sloshEnd: { position: "absolute", left: "100%", top: 0, bottom: 0, borderTopRightRadius: 999, borderBottomRightRadius: 999 },
   bubble: { width: 18, height: 18, alignItems: "center", justifyContent: "center" },
-  bubbleMark: { fontSize: text.meta, fontWeight: "700", lineHeight: text.meta + 3 },
+  bubbleIdle: { opacity: 0.8 },
   tipGround: {
     flex: 1,
     alignItems: "center",

@@ -1,4 +1,4 @@
-import Svg, { G, Path, Rect, SvgXml } from "react-native-svg";
+import Svg, { Circle, G, Path, Rect, SvgXml } from "react-native-svg";
 import {
   BRANDS,
   DONATE_GLYPHS,
@@ -117,6 +117,17 @@ function Drawn({
 /** The mark a button wears for its label key, through the shared rule table. */
 export function glyphNameForKey(key: string): string | undefined {
   return glyphNameFor(key);
+}
+
+/** GlimStone's (i), the one sign drawn as an outline. */
+export function InfoMark({ color }: { color: string }) {
+  return (
+    <Svg width={15} height={15} viewBox="0 0 16 16" fill="none">
+      <Circle cx={8} cy={8} r={7} stroke={color} strokeWidth={1.3} />
+      <Circle cx={8} cy={4.6} r={0.9} fill={color} />
+      <Path d="M8 7v4.4" stroke={color} strokeWidth={1.3} strokeLinecap="round" />
+    </Svg>
+  );
 }
 
 /**
