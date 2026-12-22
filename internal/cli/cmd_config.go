@@ -5,7 +5,6 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"io"
 	"os"
 	"os/signal"
 	"path/filepath"
@@ -71,7 +70,7 @@ func openHistory(ctx context.Context, cfg *job.Config, log func(format string, a
 
 // logOut is where the log goes: stdout, which a container's owner reads with
 // docker logs, and the ring the bug report reads.
-var logOut io.Writer = io.MultiWriter(os.Stdout, logring.Default)
+var logOut = logring.Default.Tee(os.Stdout)
 
 func logf(format string, args ...any) {
 	fmt.Fprintf(logOut, "%s  %s\n", time.Now().Format("15:04:05"), fmt.Sprintf(format, args...))

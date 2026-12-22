@@ -9,7 +9,6 @@ import (
 	"encoding/hex"
 	"flag"
 	"fmt"
-	"io"
 	"log"
 	"net/http"
 	"os"
@@ -96,7 +95,7 @@ func run() (err error) {
 	}
 	// The bug report carries the recent log, which the app shows nowhere
 	// else.
-	log.SetOutput(io.MultiWriter(log.Writer(), logring.Default))
+	log.SetOutput(logring.Default.Tee(log.Writer()))
 	failed := openFailures(filepath.Dir(configPath))
 	defer func() {
 		if err != nil {
