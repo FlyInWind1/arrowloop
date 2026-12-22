@@ -1,6 +1,8 @@
 package logring
 
 import (
+	"errors"
+	"log"
 	"strings"
 	"testing"
 )
@@ -44,5 +46,17 @@ func TestARingOfNoSizeTakesWritesAndKeepsNothing(t *testing.T) {
 	}
 	if got := r.String(); got != "" {
 		t.Errorf("the ring holds %q", got)
+	}
+}
+
+type noConsole struct{}
+
+func (noConsole) Write([]byte) (int, error) { return 0, errors.New("the handle is invalid") }
+
+func TestTheRingKeepsTheLogOfAProgramWithoutAConsole(t *testing.T) {
+	r := New(64)
+	log.New(r.Tee(noConsole{}), "", 0).Print("the server did not answer")
+	if got := r.String(); got != "the server did not answer\n" {
+		t.Fatalf("the ring holds %q, want the line", got)
 	}
 }

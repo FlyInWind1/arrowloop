@@ -5,7 +5,10 @@
 // The ring holds what this process wrote. After a restart it starts empty.
 package logring
 
-import "sync"
+import (
+	"io"
+	"sync"
+)
 
 // Ring keeps the last bytes written to it. Use New to make one.
 type Ring struct {
@@ -46,6 +49,12 @@ func (r *Ring) Write(p []byte) (int, error) {
 		r.full = true
 	}
 	return n, nil
+}
+
+// Tee writes to the ring and to w. The ring comes first: MultiWriter stops at
+// the first error, and a windowed program on Windows has no stderr to write to.
+func (r *Ring) Tee(w io.Writer) io.Writer {
+	return io.MultiWriter(r, w)
 }
 
 // String is what the ring holds, oldest first.
