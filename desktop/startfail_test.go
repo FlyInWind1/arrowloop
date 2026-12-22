@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"log"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -103,5 +104,22 @@ func TestAFailureNamesItsLog(t *testing.T) {
 	got := read(t, filepath.Join(dir, "shown.txt"))
 	if !strings.Contains(got, "the configuration cannot be read") || !strings.Contains(got, filepath.Join(dir, failureLog)) {
 		t.Errorf("shown = %q, want the reason and the log's path", got)
+	}
+}
+
+func TestAWebView2ErrorInTheLogIsShown(t *testing.T) {
+	dir := t.TempDir()
+	log.New(failuresIn(t, dir), "", log.LstdFlags).Print("[WebView2 Error] error calling Webview2Loader: no webview2 found\n")
+	got := read(t, filepath.Join(dir, "shown.txt"))
+	if !strings.Contains(got, "no webview2 found") || !strings.Contains(got, webView2Page) {
+		t.Errorf("shown = %q, want the reason and %s", got, webView2Page)
+	}
+}
+
+func TestAnOrdinaryLogLineIsNotShown(t *testing.T) {
+	dir := t.TempDir()
+	log.New(failuresIn(t, dir), "", log.LstdFlags).Print("no job has a schedule, so nothing will run on its own")
+	if _, err := os.Stat(filepath.Join(dir, "shown.txt")); !os.IsNotExist(err) {
+		t.Errorf("an ordinary line was shown: %v", err)
 	}
 }

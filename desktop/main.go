@@ -9,6 +9,7 @@ import (
 	"encoding/hex"
 	"flag"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"os"
@@ -102,6 +103,7 @@ func run() (err error) {
 			failed.end(err)
 		}
 	}()
+	log.SetOutput(io.MultiWriter(failed, log.Writer()))
 
 	// Wails turns WebKit's DMA-BUF renderer off on NVIDIA itself, but cannot
 	// see the driver from inside a Flatpak.
