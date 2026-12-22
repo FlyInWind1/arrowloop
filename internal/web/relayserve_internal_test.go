@@ -3,6 +3,7 @@ package web
 import (
 	"bytes"
 	"testing"
+	"time"
 
 	kitfortress "github.com/junkerderprovinz/parleyport/kit/fortress"
 
@@ -61,5 +62,29 @@ func TestTheServedRelayOfAPairingAdmitsThePairingAlone(t *testing.T) {
 	}
 	if admit(kitfortress.Domain.GroupKey(secret)) {
 		t.Error("the served relay of an instance in no fortress admits a fortress")
+	}
+}
+
+func TestARoundAskedForDuringAnotherRunsAfterIt(t *testing.T) {
+	var r rounds
+	began, end, ran := make(chan struct{}), make(chan struct{}), make(chan string, 3)
+	r.ask(func() {
+		close(began)
+		<-end
+		ran <- "first"
+	})
+	<-began
+	r.ask(func() { ran <- "second" })
+	r.ask(func() { ran <- "third" })
+	close(end)
+	for _, want := range []string{"first", "third"} {
+		select {
+		case got := <-ran:
+			if got != want {
+				t.Fatalf("%s ran, want %s", got, want)
+			}
+		case <-time.After(10 * time.Second):
+			t.Fatalf("the %s round never ran", want)
+		}
 	}
 }
