@@ -44,13 +44,13 @@ test("the picture palette mixes the colours as GlimStone's .glim-art rule does",
     art,
     /--art-accent-shade: light-dark\(color-mix\(in oklab, var\(--accent\), oklab\(from var\(--accent-ink\) calc\(l \* 0\.8\) a b\)\), color-mix\(in oklab, var\(--art-accent\) 76%, black\)\);/,
   );
-  assert.match(art, /--art-stone: var\(--stone-surface3\);/);
+  assert.match(art, /--art-stone: light-dark\(color-mix\(in oklab, var\(--stone-surface3\) 72%, var\(--stone-text\)\), var\(--stone-surface3\)\);/);
   assert.match(
     art,
     /--art-stone-shade: light-dark\(color-mix\(in oklab, var\(--art-stone\) 55%, var\(--art-deep\)\), color-mix\(in oklab, var\(--art-stone\) 75%, var\(--art-deep\)\)\);/,
   );
   assert.match(rule("[data-oled] .glim-art"), /--art-stone-shade: color-mix\(in oklab, var\(--art-stone\) 55%, var\(--art-deep\)\);/);
-  assert.match(art, /--art-deep: var\(--stone-ground\);/);
+  assert.match(art, /--art-deep: light-dark\(color-mix\(in oklab, var\(--stone-ground\) 88%, var\(--stone-text\)\), var\(--stone-ground\)\);/);
   assert.match(art, /--art-detail: var\(--stone-text-muted\);/);
   assert.match(art, /--art-cut: var\(--stone-text\);/);
   assert.match(art, /--art-ok-shade: color-mix\(in oklab, var\(--status-ok-solid\) 78%, black\);/);
@@ -62,7 +62,10 @@ test("the picture palette mixes the colours as GlimStone's .glim-art rule does",
   assert.equal(light.accent, THEME.accent);
   assert.equal(light["accent-shade"], mixOklab(THEME.accent, 0.5, deepenOklab("#6B4E00", 0.8)));
   assert.equal(p["stone-shade"], mixOklab(THEME.surface3, 0.75, THEME.background));
-  assert.equal(light["stone-shade"], mixOklab(THEME.surface3, 0.55, THEME.background));
+  assert.equal(p.stone, THEME.surface3);
+  assert.equal(light.stone, mixOklab(THEME.surface3, 0.72, THEME.text));
+  assert.equal(light.deep, mixOklab(THEME.background, 0.88, THEME.text));
+  assert.equal(light["stone-shade"], mixOklab(light.stone, 0.55, light.deep));
   assert.equal(artPalette({ ...THEME, oled: true })["stone-shade"], mixOklab(THEME.surface3, 0.55, THEME.background));
   assert.equal(p.deep, THEME.background);
   assert.equal(p.detail, THEME.textMuted);

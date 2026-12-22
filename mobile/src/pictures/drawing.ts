@@ -46,9 +46,10 @@ export function deepenOklab(c: string, factor: number): string {
  * theme's colours. Its accent rule is a light-dark() pair: on the light scheme
  * the accent stands pure and its shade sinks toward a deepened ink, since
  * black turns a yellow olive, and on the dark scheme the accent leans toward
- * its ink and the shade mixes toward black. The stone's shade keeps more stone
- * on the dark scheme, or it fades into a window's surface, while OLED's black
- * ground pulls it under the window at the light share.
+ * its ink and the shade mixes toward black. The light scheme's stone and
+ * ground take in some of the text, or both fade into a card. The stone's shade
+ * keeps more stone on the dark scheme, or it fades into a window's surface,
+ * while OLED's black ground pulls it under the window at the light share.
  */
 export function artPalette(c: {
   scheme: "light" | "dark";
@@ -63,13 +64,15 @@ export function artPalette(c: {
 }): ArtPalette {
   const light = c.scheme === "light";
   const accent = light ? c.accent : mixOklab(c.accent, 0.5, c.accentInk);
+  const stone = light ? mixOklab(c.surface3, 0.72, c.text) : c.surface3;
+  const deep = light ? mixOklab(c.background, 0.88, c.text) : c.background;
   const ok = c.okSolid;
   return {
     accent,
     "accent-shade": light ? mixOklab(c.accent, 0.5, deepenOklab(c.accentInk, 0.8)) : mixOklab(accent, 0.76, "#000000"),
-    stone: c.surface3,
-    "stone-shade": mixOklab(c.surface3, light || c.oled ? 0.55 : 0.75, c.background),
-    deep: c.background,
+    stone,
+    "stone-shade": mixOklab(stone, light || c.oled ? 0.55 : 0.75, deep),
+    deep,
     detail: c.textMuted,
     cut: c.text,
     ok,
