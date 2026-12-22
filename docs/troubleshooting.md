@@ -177,6 +177,17 @@ Read the container log. The startup banner and a green "IS READY" line are
 printed just before it starts listening, so a log without them died during
 startup, and the last line before the end is the reason.
 
+## ArrowLoop does not start because rclone's configuration is locked
+
+If you gave `rclone.conf` a password with `rclone config`, ArrowLoop needs that
+password to read your targets. Put it in the environment variable
+`RCLONE_CONFIG_PASS` and start ArrowLoop again. Without it, ArrowLoop closes and
+names the file: the desktop application on Windows in a message, the container
+and the single binary in their log.
+
+On Windows, set the variable under **Edit environment variables for your
+account**. In the container, add it as a variable next to the others.
+
 ## The interface is empty
 
 Confirm the API answers:

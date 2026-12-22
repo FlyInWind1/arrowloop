@@ -22,6 +22,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/hold"
 	"github.com/junkerderprovinz/arrowloop/internal/pairing"
 	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
+	"github.com/junkerderprovinz/arrowloop/internal/remotes"
 	"github.com/junkerderprovinz/arrowloop/internal/security"
 	"github.com/junkerderprovinz/arrowloop/internal/systemlog"
 	"github.com/junkerderprovinz/arrowloop/internal/vpnconn"
@@ -54,6 +55,9 @@ func (o Options) cmdWeb(ctx context.Context, args []string) error {
 	// that would write to the Root target is refused from the start.
 	if err := o.Remotes(*configPath); err != nil {
 		return fmt.Errorf("decide where the storage targets live: %w", err)
+	}
+	if err := remotes.Readable(); err != nil {
+		return err
 	}
 	linkTargets(filepath.Dir(*configPath))
 	linkAppDocs(filepath.Dir(*configPath))

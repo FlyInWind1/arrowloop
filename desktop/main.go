@@ -42,6 +42,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/logring"
 	"github.com/junkerderprovinz/arrowloop/internal/pairing"
 	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
+	"github.com/junkerderprovinz/arrowloop/internal/remotes"
 	"github.com/junkerderprovinz/arrowloop/internal/security"
 	"github.com/junkerderprovinz/arrowloop/internal/systemlog"
 	"github.com/junkerderprovinz/arrowloop/internal/vpnconn"
@@ -176,6 +177,9 @@ func run() (err error) {
 		return err
 	}
 	configfile.Install()
+	if err := remotes.Readable(); err != nil {
+		return err
+	}
 
 	if err := writeStarterConfig(configPath); err != nil {
 		return err

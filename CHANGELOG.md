@@ -20,6 +20,10 @@ The full notes for each release are in
 - **A bug report in one ZIP.** The Bug report button saves a single ZIP with the versions, the settings without passwords or keys, the recent runs and the log. Nothing is sent, you attach it to an issue yourself.
 - **Your own relay for the whole group.** Enter your ParleyPort's address on one instance, and every other instance switches to it on its own.
 
+## 🎨 Design
+
+- **Pictures that stand out on the light theme.** Their grey parts are darker, so they no longer fade into the card behind them.
+
 ## ⚡ Improved
 
 - **Pairing is all the fortress needs.** A paired instance belongs to the fortress from the start, without entering the phrase a second time. It can step out and come back without pairing again.
@@ -31,7 +35,7 @@ The full notes for each release are in
 - **A file that is still being written gets an hour.** A job that runs often failed on its second run when a long copy or a recording was still going on. Such a file now fails the run only when it has kept changing for an hour. Every other reason still counts from the second run.
 - **A server that does not answer.** A run on the phone could wait for hours when the server was out of reach. It ends after the connection timeout, with the screen off too, and the other jobs on that server wait for the next turn. Thanks to @kdqic3 for the report ([#262](https://github.com/junkerderprovinz/arrowloop/issues/262)).
 - **The window of another instance on the phone.** It stayed grey in some browsers and on phones that had just reconnected. It opens there, and older browsers show their colours again. Thanks to @PONYATIN for the report ([#393](https://github.com/junkerderprovinz/arrowloop/issues/393)).
-- **A start that fails on Windows says why.** The app closed without a word when Windows had no working WebView2. It shows a message with the reason and a link to Microsoft's download, and keeps the reason in `errors.log`. Thanks to @TingleCowboy for the report ([#401](https://github.com/junkerderprovinz/arrowloop/issues/401)).
+- **A start that fails on Windows says why.** The app closed without a word when the rclone configuration was locked with a password, or when Windows had no working WebView2. It shows a message with the reason and what to do, and keeps the reason in `errors.log`. A locked configuration opens with its password in `RCLONE_CONFIG_PASS`. Thanks to @TingleCowboy for the report ([#401](https://github.com/junkerderprovinz/arrowloop/issues/401)).
 
 ## 3.3.9 - 2026-12-20
 
