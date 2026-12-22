@@ -75,8 +75,8 @@ const (
 	FolderLocked         = "folderLocked"
 )
 
-// The sentences the engine composes itself, in internal/daemon, internal/apply,
-// internal/precheck, internal/peerfs, internal/appdocs and the trash listing of
+// The sentences the engine composes itself, in internal/daemon, internal/engine,
+// internal/apply, internal/precheck, internal/peerfs, internal/appdocs and the trash listing of
 // internal/web.
 // Their tests build them from there, so a change to one of them fails a test
 // instead of turning its failures back into English. Each may follow a job's
@@ -98,6 +98,11 @@ var (
 	// After SFTP's quote rather than a colon, since the sentence reaches the
 	// engine as the status of the shared folders' server.
 	locked = regexp.MustCompile(`the shared folder (.+?) is locked in the app that shares it`)
+	// The remote's name without the hash rclone adds for settings of its own,
+	// and the folder on it.
+	absent = regexp.MustCompile(`(?:^|: )this job has nothing to work with: ([^:{]*)(?:\{[^}]*\})?:(.*) does not exist; `)
+	// another starts the second folder when both sides are missing.
+	another = regexp.MustCompile(` and [^:/\\]*:`)
 )
 
 // refused is the provider's own code for a renewal it refused, as rclone's
@@ -262,6 +267,9 @@ func of(text string, err error) *Failure {
 	if m := locked.FindStringSubmatch(text); m != nil {
 		return &Failure{Code: FolderLocked, Params: map[string]string{"folder": m[1]}}
 	}
+	if m := absent.FindStringSubmatch(text); m != nil {
+		return &Failure{Code: NotFound, Params: absentPath(m[1], m[2])}
+	}
 	// Ahead of the rules, since the backend's reason after it is a refusal.
 	if m := binned.FindStringSubmatch(text); m != nil {
 		return &Failure{Code: TrashRefused, Params: map[string]string{"side": m[1]}}
@@ -301,6 +309,18 @@ func of(text string, err error) *Failure {
 		return &Failure{Code: r.code, Params: params}
 	}
 	return nil
+}
+
+// absentPath names the folder a job has nothing to work with for. Two of them,
+// or a remote set up on the fly, whose name is its settings, go unnamed.
+func absentPath(remote, folder string) map[string]string {
+	if remote == "" || another.MatchString(folder) {
+		return nil
+	}
+	if remote == "local" {
+		return map[string]string{"path": strings.TrimPrefix(folder, "//?/")}
+	}
+	return map[string]string{"path": remote + ":" + folder}
 }
 
 // missingPath is the path the system's error names as not being there.

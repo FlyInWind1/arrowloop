@@ -13,6 +13,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/apply"
 	"github.com/junkerderprovinz/arrowloop/internal/certpin"
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
+	"github.com/junkerderprovinz/arrowloop/internal/engine"
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
 	"github.com/junkerderprovinz/arrowloop/internal/hook"
 	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
@@ -101,6 +102,30 @@ func TestTheEnginesOwnSentencesCarryTheirFigures(t *testing.T) {
 		got := failure.Of(c.text)
 		if got == nil || !reflect.DeepEqual(*got, c.want) {
 			t.Errorf("Of(%q) = %+v, want %+v", c.text, got, c.want)
+		}
+	}
+}
+
+func TestAJobWhoseFoldersAreMissingNamesTheOneThatIs(t *testing.T) {
+	cases := []struct {
+		missing []string
+		path    string
+	}{
+		{[]string{"local:/storage/emulated/0/Rock and Roll"}, "/storage/emulated/0/Rock and Roll"},
+		{[]string{"local://?/D:/Photos"}, "D:/Photos"},
+		{[]string{"local{b1xYz}:/mnt/photos"}, "/mnt/photos"},
+		{[]string{"nas{Ab-1_}:Photos"}, "nas:Photos"},
+		{[]string{":arrowloop-peer{x1}:docs"}, ""},
+		{[]string{"local:/mnt/photos", "nas:Photos"}, ""},
+	}
+	for _, c := range cases {
+		text := (&engine.NothingToSyncError{Missing: c.missing}).Error()
+		want := &failure.Failure{Code: failure.NotFound}
+		if c.path != "" {
+			want.Params = map[string]string{"path": c.path}
+		}
+		if got := failure.Of(text); !reflect.DeepEqual(got, want) {
+			t.Errorf("Of(%q) = %+v, want %+v", text, got, want)
 		}
 	}
 }
