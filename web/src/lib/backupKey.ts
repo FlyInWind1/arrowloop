@@ -1,18 +1,12 @@
 /**
- * Whether a backup carries the install's key or the targets locked with a
- * password, which the restore then asks for. Older backups and other
- * programs' files carry neither.
+ * Whether a backup is locked with a password, which the restore then asks for.
+ * Backups up to 3.4 lock only the install's key and the targets.
  */
 export function backupLocked(text: string): boolean {
   try {
     const backup = JSON.parse(text)
-    return typeof backup?.appKey?.age === 'string' || typeof backup?.targets?.age === 'string'
+    return [backup?.arrowloopBackup, backup?.appKey, backup?.targets].some((part) => typeof part?.age === 'string')
   } catch {
     return false
   }
-}
-
-/** The backup password's button, which replaces a password already set rather than adding one. */
-export function passwordButton(locked: boolean): 'autoBackup.passwordSave' | 'autoBackup.passwordReplace' {
-  return locked ? 'autoBackup.passwordReplace' : 'autoBackup.passwordSave'
 }

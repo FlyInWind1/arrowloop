@@ -170,6 +170,8 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
   ],
   security: [
     { title: 'login.password', hint: 'password.hint', rows: [] },
+    { title: 'signInSwitch.title', rows: [{ key: 'signInSwitch.label', hint: 'signInSwitch.hint' }] },
+    { title: 'key.title', hint: 'key.hint', rows: [{ key: 'signin.tile.twoFactor.codes', hint: 'key.codesHint' }] },
     { title: 'twoFactor.title', hint: 'twoFactor.hint', rows: [] },
     { title: 'passkey.title', hint: 'passkey.hint', rows: [] },
     { title: 'readToken.title', rows: [{ key: 'readToken.add' }] },

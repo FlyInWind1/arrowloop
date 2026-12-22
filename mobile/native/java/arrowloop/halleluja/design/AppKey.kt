@@ -16,19 +16,19 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 /**
- * Keeps the engine's key sealed with a key that never leaves the Android
- * Keystore, so a copy of the app's files opens nothing the key seals: the
- * pairing, the sign-in and the VPN logins. The engine runs in a process of its
- * own and cannot reach the Keystore, so it gets the key at every start.
+ * Keeps the secret that opens the engine's key.json sealed with a key that
+ * never leaves the Android Keystore, so a copy of the app's files opens
+ * nothing without the password. The engine runs in a process of its own and
+ * cannot reach the Keystore, so it gets the secret at every start.
  */
 object AppKey {
 
-    /** security.KeyEnv, which the engine reads before any key file. */
-    private const val ENV = "ARROWLOOP_APP_KEY"
+    /** security.DeviceKeyEnv. */
+    private const val ENV = "ARROWLOOP_DEVICE_KEY"
 
     /**
-     * The variable that hands the engine its key, or nothing when the
-     * Keystore cannot be used and the key stays in the engine's own file.
+     * The variable that hands the engine its secret, or nothing when the
+     * Keystore cannot be used and the engine keeps its key by itself.
      */
     fun environment(context: Context, log: (String) -> Unit): Map<String, String> {
         val key = try {
@@ -63,6 +63,9 @@ internal class SealingKeyGone(message: String) : GeneralSecurityException(messag
  * aside it would let them go out unlocked.
  */
 private val KEYED = listOf("security.json", "signin.json", "pairing.json", "group.json", "vpn.json")
+
+/** security.KeyFileName, the engine's own key sealed to the one kept here and to the password. */
+private const val ENGINE_KEY = "key.json"
 
 /** Where a lost key's stores go, beside the engine's files. */
 private const val LOST = "lost-key"
@@ -102,6 +105,9 @@ internal fun appKey(sealedFile: File, keyFile: File, sealer: KeySealer, log: (St
             if (inFile is KeyFile.Holds) {
                 sealedFile.delete()
                 log("the Android Keystore lost the sealed key, so the key in app.key is sealed in its place")
+            } else if (opensOtherwise(File(keyFile.parentFile, ENGINE_KEY))) {
+                sealedFile.delete()
+                log("the Android Keystore lost the key, so the engine asks once for the password")
             } else {
                 startOver(sealedFile, keyFile)
                 inFile = KeyFile.Missing
@@ -137,6 +143,17 @@ internal fun appKey(sealedFile: File, keyFile: File, sealer: KeySealer, log: (St
 }
 
 /**
+ * Whether the engine opens its key without the Keystore: with the password it
+ * is sealed to as well, or because it lies there in clear. The engine leaves
+ * out the fields it has nothing for.
+ */
+private fun opensOtherwise(engineKey: File): Boolean {
+    if (!engineKey.exists()) return false
+    val text = engineKey.readText()
+    return "\"passwords\":" in text || "\"key\":" in text
+}
+
+/**
  * Moves what the lost key sealed out of the engine's way, so it starts as a
  * new install, and leaves a marker saying the key is gone. A file that cannot
  * be moved is removed, since the engine would refuse to start beside it.
@@ -144,7 +161,7 @@ internal fun appKey(sealedFile: File, keyFile: File, sealer: KeySealer, log: (St
 private fun startOver(sealedFile: File, keyFile: File) {
     val home = keyFile.parentFile
     val aside = File(home, LOST).apply { mkdirs() }
-    for (file in listOf(sealedFile, keyFile) + KEYED.map { File(home, it) }) {
+    for (file in listOf(sealedFile, keyFile) + (KEYED + ENGINE_KEY).map { File(home, it) }) {
         if (file.exists() && !file.renameTo(File(aside, file.name))) file.delete()
     }
     File(aside, UNREAD).createNewFile()

@@ -558,8 +558,8 @@ row on **Look** brings back the original one.
 - **General**: the settings backup, with Export and Import side by side and
   in its (i) what they cover and that Import also takes a FolderSync backup
   or export or a luckyBackup profile ([Configuration](configuration.md#moving-over-from-foldersync-or-luckybackup)).
-  Export asks for an optional password that locks the install's key in the
-  file ([Configuration](configuration.md#backup-and-restore)).
+  While a password is set, the file is encrypted with it
+  ([Configuration](configuration.md#backup-and-restore)).
   Then the workload (bandwidth limit, jobs at once and the run log file), and
   **History**: how many days a run is kept, **Keep forever**, and **Delete**,
   which removes the older runs at once while the last run of every job stays.
@@ -587,11 +587,12 @@ row on **Look** brings back the original one.
   [Through a VPN](configuration.md#through-a-vpn). A tunnel is off whenever no
   job on it runs, which is how it should be. Where ArrowLoop pairs, the
   **Fortress** card follows; see [The fortress](#the-fortress).
-- **Security**: password, the password check on changes, two-factor
+- **Security**: password, the switch that turns the sign-in off, encryption
+  with the recovery codes, the password check on changes, two-factor
   authentication, passkeys, sessions, API tokens and sign-in services such as
   Pocket ID. Until a password is set, two-factor, passkeys and sessions show
-  their buttons greyed out and say why. The desktop app has no such tile,
-  since nobody else reaches its window.
+  their buttons greyed out and say why. The desktop and phone apps have no
+  sign-in, so the tile holds only the password and the encryption there.
 - **Pairing**: the twelve words that pair this instance with your others, who
   is in the group, and the relay; see [Pairing](#pairing).
 - **Apps**: the other ways to run ArrowLoop, each with its version, and the

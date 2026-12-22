@@ -89,6 +89,7 @@ func TestAnArrowLoopBackupIsRecognised(t *testing.T) {
 		`{"jobs":[]}`,
 		`{"Jobs":[{"name":"a"}],"bwlimit":"off"}`,
 		`{"kind":"arrowloop-settings","version":1,"settings":{},"config":{"jobs":[]}}`,
+		`{"arrowloopBackup":{"salts":["YQ=="],"mark":"bQ==","age":"YWdl"}}`,
 	} {
 		p, err := importer.Read([]byte(doc))
 		if err != nil || p.Source != importer.ArrowLoop {

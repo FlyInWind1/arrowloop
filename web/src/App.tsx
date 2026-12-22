@@ -17,7 +17,7 @@ import { Jobs } from './pages/Jobs'
 import { Overview } from './pages/Overview'
 import { Instances } from './pages/Instances'
 import { Targets } from './pages/Targets'
-import { TargetsUnlock } from './pages/TargetsUnlock'
+import { StartUnlock } from './pages/StartUnlock'
 import { Trash } from './pages/Trash'
 import { Welcome } from './pages/Welcome'
 import { Settings } from './pages/settings/Settings'
@@ -36,6 +36,7 @@ import {
   type Remote,
   type Volume,
   type WindowSettings,
+  type StartSecret,
 } from './lib/api'
 import type { FindingListing } from './lib/anomalies'
 import { mergeConflicts } from './lib/conflicts'
@@ -55,7 +56,7 @@ import { CONTROL_AXES, getLabelMode, labelModeChanged, setLabelMode, type Contro
 import { errorText } from './lib/errorText'
 import { useT } from './lib/i18n'
 import type { TranslationKey } from './lib/i18n.data'
-import { arrivalCode, dropArrival, reauthClient, signIn, takeNote, type SignInNote } from './lib/signIn'
+import { arrivalCode, dropArrival, NO_SIGN_IN, reauthClient, signIn, takeNote, type SignInNote } from './lib/signIn'
 import { reauthText } from './lib/signInWords'
 import { getMotion, setMotion, type MotionIntensity } from './lib/motion'
 import type { NavCounts } from './lib/navModel'
@@ -80,6 +81,7 @@ export function Gate() {
   const { t } = useT()
   const [offer, setOffer] = useState<StartOffer | null>(null)
   const [state, setState] = useState<'asking' | 'in' | 'out'>('asking')
+  const [canLeave, setCanLeave] = useState(false)
   const [note, setNote] = useState<SignInNote | null>(takeNote)
 
   const ask = useCallback(() => {
@@ -90,6 +92,9 @@ export function Gate() {
         if (!r.ok) return setState('in')
         setOffer(r.value)
         setState(r.value.open || r.value.signedIn ? 'in' : 'out')
+        // With the sign-in turned off the kit counts everyone as signed in.
+        if (r.value.open || !r.value.signedIn) setCanLeave(false)
+        else void signIn.me().then((me) => setCanLeave(!me.ok || me.value.via !== NO_SIGN_IN))
       },
       () => setState('in'),
     )
@@ -110,7 +115,7 @@ export function Gate() {
   )
 
   if (state === 'asking') return null
-  if (offer?.targetsLocked) return <TargetsUnlock onOpen={ask} />
+  if (offer?.waitsFor) return <StartUnlock key={offer.waitsFor} what={offer.waitsFor} onOpen={ask} />
   if (state === 'out' && offer) {
     const signedIn = () => {
       dropArrival()
@@ -124,14 +129,14 @@ export function Gate() {
     <Activity />
   ) : (
     <ToastProvider>
-      <App signOut={offer !== null && !offer.open} />
+      <App signOut={canLeave} />
       <SignInReauthWindow api={reauthClient} text={reauthText(t)} />
     </ToastProvider>
   )
 }
 
-/** An engine whose targets wait for their password says so in its offer. */
-type StartOffer = SignInOffer & { targetsLocked?: true }
+/** An engine that cannot start yet says in its offer what it waits for. */
+type StartOffer = SignInOffer & { waitsFor?: StartSecret }
 
 const NOTES: Record<SignInNote, TranslationKey> = {
   bye: 'signin.bye',
@@ -241,7 +246,7 @@ export function App({ signOut = false }: { signOut?: boolean }) {
       .then((can) => {
         setVersion(can.version || 'dev')
         setRunning(can.version || 'dev')
-        setCanSecure(can.security === true)
+        setCanSecure(can.security === true || can.ownPassword === true)
         setCanPair(can.pairing === true)
         setHasVpn(can.vpn === true)
         if (can.window) void api.window().then(setWindow)

@@ -1,13 +1,13 @@
 import { useNavigation } from "@react-navigation/native";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
-import { api, events, type RunEvent } from "./api";
+import { api, events, type RunEvent, type StartSecret } from "./api";
 import { engine } from "./engine";
 import type { T } from "./i18n";
 import { whileInFront, type Front } from "./inFront";
 import { follow } from "./readAgain";
 
-export type EngineState = "starting" | "ready" | "trouble";
+export type EngineState = "starting" | "ready" | "trouble" | "locked";
 
 /**
  * How long to wait for the engine to answer after starting it. A deadline
@@ -36,6 +36,15 @@ function readable(text: string): string {
 export function useEngine(t: T) {
   const [state, setState] = useState<EngineState>("starting");
   const [log, setLog] = useState("");
+  const [waitsFor, setWaitsFor] = useState<StartSecret>("key");
+
+  // An engine whose settings nobody opened yet answers too, and asks for the
+  // password in place of its screens.
+  const answered = useCallback(async () => {
+    const what = await api.waitsFor();
+    if (what) setWaitsFor(what);
+    setState(what ? "locked" : "ready");
+  }, []);
 
   // Keeps asking after the deadline, so a busy engine clears the trouble
   // screen on its own once it answers.
@@ -46,7 +55,7 @@ export function useEngine(t: T) {
         await new Promise((r) => setTimeout(r, 3000));
         if (stopped) return;
         if (await api.alive()) {
-          setState("ready");
+          await answered();
           return;
         }
       }
@@ -55,7 +64,7 @@ export function useEngine(t: T) {
     return () => {
       stopped = true;
     };
-  }, []);
+  }, [answered]);
 
   const wait = useCallback(async (keepScreens = false) => {
     if (!keepScreens) setState("starting");
@@ -64,7 +73,7 @@ export function useEngine(t: T) {
     while (Date.now() < until) {
       asked += 1;
       if (await api.alive()) {
-        setState("ready");
+        await answered();
         return;
       }
       await new Promise((r) => setTimeout(r, 400));
@@ -76,7 +85,7 @@ export function useEngine(t: T) {
     setLog((alive ? t("phone.engineBusy") : t("phone.engineGone")) + "\n\n" + readable(text));
     setState("trouble");
     if (alive) keepKnocking();
-  }, [keepKnocking, t]);
+  }, [answered, keepKnocking, t]);
 
   // Starting an engine that runs already does nothing, so the button on the
   // trouble screen can call this too.
@@ -111,7 +120,7 @@ export function useEngine(t: T) {
     return () => sub.remove();
   }, [state, wait]);
 
-  return { state, log, retry: start };
+  return { state, log, waitsFor, answered, retry: start };
 }
 
 /** The events after which a list of jobs can show something else. */

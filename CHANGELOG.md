@@ -12,6 +12,10 @@ The full notes for each release are in
 
 ## ✨ Added
 
+- **One password protects everything.** While a password is set, ArrowLoop encrypts its jobs, targets, settings, history and backups, so nobody can read a copy of its folder. Your own machine still opens it without asking, and scheduled jobs run after a restart as usual. The desktop and phone apps have a password for this too. The separate password for backups is gone, and older backups still open with theirs.
+- **Recovery codes for your settings.** The Encryption card creates five codes. If you lose the password, each of them opens a copy of your settings on another machine once.
+- **A switch for the sign-in.** Turn off "Require sign-in" and everyone on your network opens ArrowLoop without a password, while everything it keeps stays encrypted.
+- **`arrowloop unseal`** prints an encrypted file readable, the configuration for example.
 - **Copy once.** A one-way job can send each file across a single time. What you then delete, move or edit on the destination stays that way, and a file goes again only after it changes on the source. Thanks to @PankoPavel for the idea ([#402](https://github.com/junkerderprovinz/arrowloop/issues/402)).
 - **A locked rclone configuration opens with one question.** If your `rclone.conf` has a password of its own, ArrowLoop asks for it once and keeps it sealed, on the desktop and in the web interface. You no longer need to set `RCLONE_CONFIG_PASS`. Thanks to @TingleCowboy for the idea ([#401](https://github.com/junkerderprovinz/arrowloop/issues/401)).
 
@@ -22,6 +26,7 @@ The full notes for each release are in
 
 ## ⚡ Improved
 
+- **You no longer need `ARROWLOOP_APP_KEY`.** ArrowLoop takes the key over at the first start and keeps it itself, so you can remove the variable. If you already use a password, sign in with it once after the update to encrypt everything.
 - **GlimStone 5.3.2** in the web interface and the phone app.
 
 ## 🐛 Fixed

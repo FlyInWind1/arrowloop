@@ -5,7 +5,7 @@
 
 import Constants from "expo-constants";
 import type { RelayUsage } from "@glimstone/core/relayCard";
-import type { BackupKey, BackupTargets } from "./backupFile";
+import type { AppKey } from "../../web/src/lib/appKey";
 import { engine } from "./engine";
 import type { FlipRun } from "./planFlip";
 import type { EngineSettings } from "./settings";
@@ -66,6 +66,9 @@ export interface Job {
   includesNothing?: boolean;
 }
 
+/** What an engine can wait for: the password of its settings, or that of a locked rclone file. */
+export type StartSecret = "key" | "targets";
+
 /** The automatic backups as the engine lists them (internal/daemon/backups.go). */
 export interface AutoBackups {
   on: boolean;
@@ -73,9 +76,8 @@ export interface AutoBackups {
   /** Newest first. */
   files: { name: string; bytes: number; made: string }[];
   /** How the last try in this run of the engine went, null before the first. */
-  /** targetsLeftOut says why the file written holds the jobs without the targets. */
-  last: { at: string; file?: string; unchanged?: boolean; error?: string; targetsLeftOut?: string } | null;
-  /** A password locks the targets in each backup. The password never comes back. */
+  last: { at: string; file?: string; unchanged?: boolean; error?: string } | null;
+  /** Whether a password locks each backup. */
   locked: boolean;
 }
 
@@ -793,17 +795,25 @@ export const api = {
   /** Puts a whole saved configuration back, with the password its key is locked with. */
   restoreConfig: (doc: string, password: string) =>
     call<{ jobs: number }>("/api/config/restore", { method: "POST", body: JSON.stringify({ doc, password }) }),
-  /** The install's key and the targets for a backup, locked with the password, or neither when it is empty. */
-  backupKey: (password: string) =>
-    call<{ appKey?: BackupKey; targets?: BackupTargets }>("/api/key/backup", {
-      method: "POST",
-      body: JSON.stringify({ password }),
-    }),
+  /** The setup as an automatic backup holds it, locked while a password is set. */
+  backup: () => call<unknown>("/api/key/backup", { method: "POST" }).then((doc) => JSON.stringify(doc, null, 2)),
+  /** How the install's key is kept. */
+  key: () => call<AppKey>("/api/key"),
+  /** Sets or changes the app's password, or removes it when next is empty. */
+  setAppPassword: (current: string, next: string) =>
+    call<AppKey>("/api/key/password", { method: "PUT", body: JSON.stringify({ current, password: next }) }),
+  /** Makes new recovery codes in place of the ones before. */
+  newKeyCodes: () => call<{ codes: string[] }>("/api/key/codes", { method: "POST" }),
+  /** The password the engine waits for before it starts, or null once it runs. */
+  waitsFor: () =>
+    call<{ waitsFor?: StartSecret }>("/api/signin/v1/options").then(
+      (got) => got.waitsFor ?? null,
+      () => null,
+    ),
+  openStart: (what: StartSecret, secret: string) =>
+    call<unknown>("/api/start-secret", { method: "POST", body: JSON.stringify({ for: what, secret }) }),
   /** Where the automatic backups go, which are there and how the last one went. */
   autoBackups: () => call<AutoBackups>("/api/config/backups"),
-  /** Locks the targets in the next automatic backups with password, or unlocks them when it is empty. */
-  setBackupPassword: (password: string) =>
-    call<AutoBackups>("/api/config/backup-password", { method: "PUT", body: JSON.stringify({ password }) }),
   /** What a FolderSync backup or export or a luckyBackup profile would add, or which kind of file it is. Saves nothing. */
   checkImport: (file: ImportFile) =>
     call<ImportPlan>("/api/import/check", { method: "POST", body: importBody(file) }),

@@ -11,6 +11,7 @@ vi.mock('../lib/api', async (actual) => ({
   ...(await actual<typeof import('../lib/api')>()),
   api: {
     capabilities: () => Promise.resolve({ window: false, security: true, passwordFromEnv: fromEnv, version: 'test' }),
+    key: () => Promise.reject(new Error('no key here')),
   },
 }))
 

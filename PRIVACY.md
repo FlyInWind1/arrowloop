@@ -40,15 +40,21 @@ Android's cloud backup. Uninstalling the app removes all of it.
   instance's own key, both encrypted, and the instances approved in the group
   with when they were last seen.
 - This install's key, which encrypts the VPN logins and the pairing and goes
-  into the password's hash. The Android app keeps it sealed with a key the
-  Android Keystore never hands out, and the desktop app keeps it in Credential
-  Manager on Windows, the Keychain on macOS or the Secret Service on Linux.
-  Where no key store is at hand, and in the container, it is the file `app.key`
-  beside the configuration, unless `ARROWLOOP_APP_KEY` sets it.
+  into the password's hash. It is in `key.json` beside the configuration. In
+  the Android app only a key from the Android Keystore opens it, and in the
+  desktop app one from Credential Manager on Windows, the Keychain on macOS or
+  the Secret Service on Linux. A container seals it to identifiers of the
+  machine it runs on, which it reads for this alone and never writes down or
+  sends anywhere. Your password and your recovery codes open it too. Where
+  there is nothing to seal it to, the key stays readable in the file.
 
-A settings backup you export yourself is written to the Downloads folder. It
-holds your jobs and settings, but neither the targets' access details nor the
-password.
+While a password is set, your jobs, targets, settings and history are encrypted
+on your device as well.
+
+A settings backup you export yourself is written to the Downloads folder. While
+a password is set, it holds your jobs, settings and targets and is encrypted.
+Without one it holds your jobs and settings in plain text and leaves the
+targets' access details out. The password is never in it.
 
 ## What leaves your device
 

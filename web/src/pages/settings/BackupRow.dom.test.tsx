@@ -2,8 +2,7 @@
 // One Import button takes our own backup and the files of FolderSync and
 // luckyBackup. The cases worth guarding: the other programs' files show what
 // they add before anything is saved, our own backup still asks before it
-// replaces everything, and the password that locks the key in it is asked
-// for on the way out and on the way back.
+// replaces everything, and a locked one asks for its password on the way back.
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -17,7 +16,7 @@ vi.mock('../../lib/api', async (original) => ({
     checkImport: (file: unknown) => checkImport(file),
     applyImport: (file: unknown) => applyImport(file),
     restoreConfig: (doc: string, password: string) => restoreConfig(doc, password),
-    backup: (password: string) => backup(password),
+    backup: () => backup(),
   },
 }))
 
@@ -125,7 +124,6 @@ describe('the one Import button', () => {
     expect(within(dialog).getByText(`${question}?`)).toBeTruthy()
     expect(within(dialog).getByText(detail!)).toBeTruthy()
     expect(applyImport).not.toHaveBeenCalled()
-    // Its key is in the clear, or it has none, so there is no password to ask.
     expect(within(dialog).queryByLabelText(en['backup.password'])).toBeNull()
   })
 
@@ -163,7 +161,7 @@ describe('the one Import button', () => {
   })
 })
 
-const ownLocked = { name: 'arrowloop-2026-12-05.json', text: '{"appKey": {"age": "YWdl"}, "jobs": []}' }
+const ownLocked = { name: 'arrowloop-2026-12-05.json', text: '{"arrowloopBackup": {"salts": ["YQ=="], "mark": "bQ==", "age": "YWdl"}}' }
 
 async function confirmImport() {
   const dialog = await screen.findByRole('dialog')
@@ -202,66 +200,15 @@ describe('a backup locked with a password', () => {
 })
 
 describe('the export', () => {
-  async function openExport() {
+  it('downloads the file right away, without a window', async () => {
+    backup.mockResolvedValue('{"jobs":[]}')
     render(<BackupRow />)
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: new RegExp(en['backup.export']) }))
     })
-    return screen.findByRole('dialog')
-  }
-
-  async function confirmExport(dialog: HTMLElement) {
-    await act(async () => {
-      fireEvent.click(within(dialog).getByRole('button', { name: new RegExp(`^${en['backup.export']}$`) }))
-    })
-  }
-
-  it('asks its question and says under the password fields what goes into the file', async () => {
-    const dialog = await openExport()
-    expect(dialog.querySelector('.glim-modal-question')?.textContent).toBe(en['backup.exportAsk'])
-    expect(dialog.querySelector('.glim-modal-text')).toBeNull()
-    const info = within(dialog).getByText(en['backup.secrets'])
-    const field = within(dialog).getByLabelText(en['backup.passwordRepeat'])
-    expect(field.compareDocumentPosition(info) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  })
-
-  it('downloads the backup without a password when both fields stay empty', async () => {
-    backup.mockResolvedValue('{"jobs":[]}')
-    const dialog = await openExport()
-    await confirmExport(dialog)
     await waitFor(() => expect(downloaded).toHaveBeenCalled())
-    expect(backup).toHaveBeenCalledWith('')
     expect(downloaded.mock.calls[0][0]).toMatch(/^arrowloop-\d{4}-\d{2}-\d{2}\.json$/)
     expect(downloaded.mock.calls[0][1]).toBe('{"jobs":[]}')
-  })
-
-  it('locks the key with the password once it is typed the same twice', async () => {
-    backup.mockResolvedValue('{}')
-    const dialog = await openExport()
-    fireEvent.change(within(dialog).getByLabelText(en['backup.password']), { target: { value: 'open sesame' } })
-    fireEvent.change(within(dialog).getByLabelText(en['backup.passwordRepeat']), { target: { value: 'open sesame' } })
-    await confirmExport(dialog)
-    await waitFor(() => expect(backup).toHaveBeenCalledWith('open sesame'))
-  })
-
-  it('downloads right away, without the window, when a backup password is set', async () => {
-    backup.mockResolvedValue('{"jobs":[]}')
-    render(<BackupRow locked />)
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: new RegExp(en['backup.export']) }))
-    })
-    await waitFor(() => expect(downloaded).toHaveBeenCalled())
-    expect(backup).toHaveBeenCalledWith('')
     expect(screen.queryByRole('dialog')).toBeNull()
-  })
-
-  it('keeps the window open while the two passwords differ', async () => {
-    const dialog = await openExport()
-    fireEvent.change(within(dialog).getByLabelText(en['backup.password']), { target: { value: 'open sesame' } })
-    fireEvent.change(within(dialog).getByLabelText(en['backup.passwordRepeat']), { target: { value: 'open sesam' } })
-    await confirmExport(dialog)
-    expect(await screen.findByText(en['backup.passwordMismatch'])).toBeTruthy()
-    expect(screen.getByRole('dialog')).toBeTruthy()
-    expect(backup).not.toHaveBeenCalled()
   })
 })

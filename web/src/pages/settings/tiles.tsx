@@ -61,9 +61,8 @@ export function groupTiles(tiles: Tile[]): { group: TileGroup; tiles: Tile[] }[]
 }
 
 /**
- * The tiles this build offers. Security is left out where the interface cannot
- * keep a password of its own, the desktop window, Pairing and Instances where
- * the engine cannot be paired and Integrations where it has no built-in VPN;
+ * The tiles this build offers. Security is left out where there is no password
+ * to set, Pairing and Instances where the engine cannot be paired and Integrations where it has no built-in VPN;
  * each is null while nobody has asked yet, which keeps the tile so its address
  * does not bounce.
  */

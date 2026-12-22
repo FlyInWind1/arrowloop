@@ -797,10 +797,9 @@ through the tunnel too, since they read the same sides.
 A job whose side cannot go through the VPN is refused at the start of every
 run with the side it is about. Nothing is sent.
 
-The VPNs and their logins are kept in `vpn.json` beside the configuration, each login sealed with
-the install's key from `ARROWLOOP_APP_KEY` or `app.key` (see
-[A password for the interface](installing.md#a-password-for-the-interface)),
-or in the desktop and Android apps from the system's key store,
+The VPNs and their logins are kept in `vpn.json` beside the configuration, each login encrypted with
+the install's key (see
+[What the password encrypts](installing.md#what-the-password-encrypts)),
 and they never come back to the interface. The file is not part of `arrowloop.json`, so a settings backup does
 not carry a VPN login.
 
@@ -1044,29 +1043,22 @@ Downloads unless another folder is typed or chosen with **Choose a folder**, and
 **Choose a file to import** opens Android's own file picker, which also reaches
 the files in a cloud app.
 
-The file carries the install's key, the one that seals the sign-in, the pairing
-and the VPN logins (see
-[A password for the interface](installing.md#a-password-for-the-interface)),
-and the targets with their passwords and keys as `rclone.conf` keeps them.
-**Export settings** asks for a password first, twice, and you can leave both
-fields empty. With a password the key and the targets are locked in the file
-with [age](https://age-encryption.org), and without one they stand there as
-they are, so keep such a file where only you reach it. rclone obscures some
-passwords, which hides them from a glance and nothing more. The export wants a sign-in from the
-last ten minutes, as showing the pairing phrase does, and the phone asks for
-its lock where it has one. Importing a file with a password asks for it, and a
-wrong one changes nothing. A file from a version before the key came along
-imports as before.
+While a [password](installing.md#a-password-for-the-interface) is set, the whole
+file is encrypted with [age](https://age-encryption.org) and holds the targets
+with their passwords and keys too. Importing it asks for the password that was
+set when the file was made, and a wrong one changes nothing. Changing the
+password later does not change files you already have.
 
-The key from the file does not replace the running engine's own, which the
-sign-in, the pairing and the VPN logins are sealed with. It waits beside the
-configuration in `app.key.restored`, and the next start takes it over if nothing
-there was made with the key in use yet: on a fresh install the old install's
-key comes back, and a pairing, a VPN login or a sign-in copied over from it
-afterwards opens again. The desktop and Android apps move it into the system's
-key store. Otherwise the file stays as it is, with the old key in it for
-whoever needs it. While `ARROWLOOP_APP_KEY` sets the key, the restored one is
-not written to disk at all.
+Without a password the file holds the jobs and settings in plain text and
+leaves the targets out, since `rclone.conf` obscures some of their passwords
+and encrypts none. The notification secrets are in it, so keep such a file
+where only you reach it.
+
+A file from an older version imports as before, with the password it was made
+with if it has one. Such a file also carries the key of the old install. ArrowLoop puts it
+into `app.key.restored`, and the next start takes it over if nothing here was
+made with the key in use yet, so a pairing, a VPN login or a sign-in copied over
+from the old install opens again. Otherwise the file stays for whoever needs it.
 
 The targets from the file go back into `rclone.conf` right away. Each one
 replaces a target of the same name whole, and a target the file does not name
@@ -1107,32 +1099,22 @@ export you save in the same folder stays. A folder the engine cannot write to is
 refused when you enter it, and a backup that fails later is shown on the card
 and tried again an hour after.
 
-Each copy is the file byte for byte with the targets from `rclone.conf` added,
-so it carries the notification secrets and the targets' passwords as an export
-without a password does, and is written readable by the account running
-ArrowLoop alone. On a phone, a folder in Download or Documents can be read by
-other apps with access to all files. The install's key stays out: the copies sit
-beside the configuration, and in the desktop and Android apps the key is kept in
-the system's key store so that a copy of the folder opens nothing. The password
-of the interface is not part of it either. **Latest backup**
-shows when the newest one was made. To put a copy back, choose it with **Import
-settings**, which asks first like any import. The phone app has the same card under **Settings**.
-On the phone the copies stay inside the app unless you choose a folder in
-Download or Documents, which needs access to all files.
+With a password set, each copy is encrypted like the file **Export settings**
+saves and holds the targets too. ArrowLoop keeps only what it needs to lock the
+copies, so it can't open them itself: to put one back, choose it with **Import
+settings** and enter the password that was set when it was made. When you set
+your first password, ArrowLoop encrypts the copies already in the folder as
+well.
 
-**Backup password** locks the targets in every copy made from then on, with
-[age](https://age-encryption.org) in the same way **Export settings** locks
-them, so a copy can only be restored with that password. Importing such a copy
-asks for it, as it does for an export, and a wrong one changes nothing. Leave it
-empty and the copies stay as described above. The engine keeps the password in
-`backup-lock.json` beside the configuration, sealed with the install's key, and
-never hands it back to the interface, which only shows that one is set. It is
-not part of `arrowloop.json`, so no copy carries it and an import leaves it as
-it is. **Remove password** clears it. Copies made before stay as they were
-written, and a changed password applies to the next copy. The rest of the file,
-the notification secrets among it, stays readable in a copy as it does in an
-export. If the key changes and the saved password does not open with it, the
-copies go without the targets until the password is set again.
+Without a password a copy is the file byte for byte and leaves the targets out.
+It carries the notification secrets and is written readable by the account
+running ArrowLoop alone. On a phone, a folder in Download or Documents can be
+read by other apps with access to all files.
+
+The password itself, the sign-in and the install's key are in no copy.
+**Latest backup** shows when the newest one was made. The phone app has the same
+card under **Settings**. On the phone the copies stay inside the app unless you
+choose a folder in Download or Documents, which needs access to all files.
 
 ### Moving over from FolderSync or luckyBackup
 

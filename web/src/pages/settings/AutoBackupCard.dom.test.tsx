@@ -8,7 +8,6 @@ const latest = { name: 'arrowloop-auto-20261107-120000.json', bytes: 120, made: 
 let state: AutoBackups
 let settings: Settings
 const saveSettings = vi.fn((s: Settings) => Promise.resolve({ ...settings, ...s }))
-const setBackupPassword = vi.fn((password: string) => Promise.resolve({ ...state, locked: password !== '' }))
 const browse = vi.fn((path?: string) =>
   Promise.resolve(
     path === '/data'
@@ -23,7 +22,6 @@ vi.mock('../../lib/api', async (actual) => ({
     settings: () => Promise.resolve(settings),
     saveSettings: (s: Settings) => saveSettings(s),
     autoBackups: () => Promise.resolve(state),
-    setBackupPassword: (password: string) => setBackupPassword(password),
     browse: (path?: string) => browse(path),
   },
 }))
@@ -35,7 +33,6 @@ beforeEach(() => {
   settings = {}
   state = { on: true, folder: '/config/backups', files: [latest], last: null, locked: false }
   saveSettings.mockClear()
-  setBackupPassword.mockClear()
   browse.mockClear()
 })
 afterEach(cleanup)
@@ -131,69 +128,18 @@ describe('the automatic backups card', () => {
     expect(await screen.findByText(/the disk is full/)).toBeTruthy()
   })
 
-  it('tells when the last backup was saved without the targets', async () => {
-    state = { ...state, last: { at: latest.made, file: latest.name, targetsLeftOut: 'the password does not open' } }
+  it('says where to set a password while the targets stay out', async () => {
     render(<AutoBackupCard hueIndex={0} />)
-    expect(await screen.findByText('The last backup was saved without your targets: the password does not open.')).toBeTruthy()
+    expect(await screen.findByText('Not encrypted')).toBeTruthy()
+    const line = document.querySelector('.glim-backup-guard-line')
+    expect(line?.textContent).toBe('Set a password under Security, and your targets go into the backups too.')
   })
 
-  it('sets a backup password and then offers only its removal', async () => {
-    render(<AutoBackupCard hueIndex={0} />)
-    const field = (await screen.findByLabelText('Backup password')) as HTMLInputElement
-    expect(screen.queryByRole('button', { name: 'Remove password' })).toBeNull()
-    fireEvent.change(field, { target: { value: 'open sesame' } })
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Set password' }))
-    })
-    expect(setBackupPassword).toHaveBeenCalledWith('open sesame')
-    expect(saveSettings).not.toHaveBeenCalled()
-    expect(await screen.findByRole('button', { name: 'Remove password' })).toBeTruthy()
-    expect(screen.queryByLabelText('Backup password')).toBeNull()
-    expect(screen.getByText('Protected by a password')).toBeTruthy()
-  })
-
-  it('says what a password adds while none is set', async () => {
-    render(<AutoBackupCard hueIndex={0} />)
-    expect(await screen.findByText('No password')).toBeTruthy()
-    expect(screen.getByText('Set a password to back up sign-ins.')).toBeTruthy()
-  })
-
-  it('says the sign-ins go in encrypted once a password is set', async () => {
+  it('says the backups are locked with the password of the app', async () => {
     state = { ...state, locked: true }
     render(<AutoBackupCard hueIndex={0} />)
-    expect(await screen.findByText("Your targets' sign-ins go in encrypted.")).toBeTruthy()
-  })
-
-  it('removes the backup password on a second click', async () => {
-    state = { ...state, locked: true }
-    render(<AutoBackupCard hueIndex={0} />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Remove password' }))
-    expect(setBackupPassword).not.toHaveBeenCalled()
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: /Really remove\?/ }))
-    })
-    expect(setBackupPassword).toHaveBeenCalledWith('')
-    expect(await screen.findByLabelText('Backup password')).toBeTruthy()
-  })
-
-  it('keeps the field and its button on one row', async () => {
-    render(<AutoBackupCard hueIndex={0} />)
-    const field = await screen.findByLabelText('Backup password')
-    const row = field.closest('.glim-backup-password')!
-    expect(row).toBeTruthy()
-    expect(within(row as HTMLElement).getByRole('button', { name: 'Set password' })).toBeTruthy()
-  })
-
-  it('keeps the reason a password was turned down under the field', async () => {
-    setBackupPassword.mockImplementationOnce(() => Promise.reject(new Error('the engine is busy')))
-    render(<AutoBackupCard hueIndex={0} />)
-    const field = (await screen.findByLabelText('Backup password')) as HTMLInputElement
-    fireEvent.change(field, { target: { value: 'open sesame' } })
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Set password' }))
-    })
-    expect(await screen.findByText('the engine is busy')).toBeTruthy()
-    expect(field.value).toBe('open sesame')
+    expect(await screen.findByText('Encrypted with your password')).toBeTruthy()
+    expect(document.querySelector('input[type="password"]')).toBeNull()
   })
 
   it('leaves the folder as it is when the folder picker is closed', async () => {
@@ -207,12 +153,6 @@ describe('the automatic backups card', () => {
     })
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     expect(saveSettings).not.toHaveBeenCalled()
-  })
-
-  it('saves no empty password', async () => {
-    render(<AutoBackupCard hueIndex={0} />)
-    await screen.findByLabelText('Backup password')
-    expect((screen.getByRole('button', { name: 'Set password' }) as HTMLButtonElement).disabled).toBe(true)
   })
 
   it('says under the field why the engine turned a folder down', async () => {

@@ -52,9 +52,26 @@ func (o Options) cmdHashPassword(args []string) error {
 	return nil
 }
 
-// readPassword asks twice without echo at a terminal, since a typo nobody saw
-// would lock its author out, and otherwise takes the first line of the input.
+// readPassword asks twice at a terminal, since a typo nobody saw would lock its
+// author out.
 func readPassword(in *os.File, prompt io.Writer) (string, error) {
+	first, err := readSecret(in, prompt, "Password: ")
+	if err != nil || !term.IsTerminal(int(in.Fd())) {
+		return first, err
+	}
+	second, err := readSecret(in, prompt, "Again: ")
+	if err != nil {
+		return "", err
+	}
+	if first != second {
+		return "", errors.New("the two passwords differ")
+	}
+	return first, nil
+}
+
+// readSecret asks without echo at a terminal, and otherwise takes the first
+// line of the input.
+func readSecret(in *os.File, prompt io.Writer, label string) (string, error) {
 	fd := int(in.Fd())
 	if !term.IsTerminal(fd) {
 		line, err := bufio.NewReader(in).ReadString('\n')
@@ -63,23 +80,8 @@ func readPassword(in *os.File, prompt io.Writer) (string, error) {
 		}
 		return strings.TrimRight(line, "\r\n"), nil
 	}
-
-	ask := func(label string) (string, error) {
-		fmt.Fprint(prompt, label)
-		b, err := term.ReadPassword(fd)
-		fmt.Fprintln(prompt)
-		return string(b), err
-	}
-	first, err := ask("Password: ")
-	if err != nil {
-		return "", err
-	}
-	second, err := ask("Again: ")
-	if err != nil {
-		return "", err
-	}
-	if first != second {
-		return "", errors.New("the two passwords differ")
-	}
-	return first, nil
+	fmt.Fprint(prompt, label)
+	b, err := term.ReadPassword(fd)
+	fmt.Fprintln(prompt)
+	return string(b), err
 }

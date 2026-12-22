@@ -85,14 +85,16 @@ describe('the list of changes', () => {
   })
 
   // From 2.2.0 on, every feature a release adds under Added in its notes gets
-  // a change of its own, on a page or in the list alone.
+  // a change of its own, on a page or in the list alone. The password of the
+  // settings backup, from 3.2.0, gave way to the one that encrypts everything.
+  const REPLACED: Record<string, number> = { '3.2.0': 1 }
   it('gives every feature a release adds a change of its own', () => {
     const short: string[] = []
     for (const version of NOTED) {
       if (compareReleases(version, '2.2.0') < 0) continue
       const notes = readFileSync(join(NOTES, `v${version}.md`), 'utf8')
       const added = /^## .*Added\s*\n([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(notes)?.[1] ?? ''
-      const features = added.split('\n').filter((line) => line.startsWith('- ')).length
+      const features = added.split('\n').filter((line) => line.startsWith('- ')).length - (REPLACED[version] ?? 0)
       const changes = CHANGES.filter((c) => broughtBy(c, NOTED) === version).length
       if (changes < features) short.push(`${version}: ${features} added, ${changes} listed`)
     }

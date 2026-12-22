@@ -3,8 +3,6 @@ import { StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { backupCredentialsRow, backupSlots, nextBackup, type BackupSlot } from "@glimstone/core/autoBackupCard";
 import { componentText } from "@glimstone/core/componentTexts";
 
-import { passwordButton } from "../../web/src/lib/backupKey";
-import { errorText } from "../../web/src/lib/errorText";
 import { api, type AutoBackups } from "./api";
 import { dayClock } from "./clock";
 import { Field, NumberField, TimeField } from "./fields";
@@ -24,7 +22,7 @@ interface AutoBackup {
   at?: string;
   keep?: number;
   folder?: string;
-  /** Whether the sign-ins of the targets go in once a backup password is set. */
+  /** Whether the sign-ins of the targets go in while a password locks the backups. */
   credentials?: boolean;
 }
 
@@ -39,10 +37,6 @@ export function AutoBackupSection({ hue }: { hue: number }) {
   // can write there and a half-typed path would be refused on the way.
   const [folder, setFolder] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
-  // The backup password being typed. The one saved never comes back from the engine.
-  const [password, setPassword] = useState("");
-  const [locking, setLocking] = useState(false);
-  const [lockError, setLockError] = useState("");
 
   const auto = (settings?.autoBackup ?? {}) as AutoBackup;
   const on = !auto.off;
@@ -55,19 +49,6 @@ export function AutoBackupSection({ hue }: { hue: number }) {
 
   const latest = state?.files[0];
 
-  const lock = (next: string) => {
-    setLocking(true);
-    setLockError("");
-    api
-      .setBackupPassword(next)
-      .then((s) => {
-        setState(s);
-        setPassword("");
-      })
-      .catch((e: unknown) => setLockError(errorText(t, e)))
-      .finally(() => setLocking(false));
-  };
-
   if (!settings) return null;
 
   const shared = componentText(lang);
@@ -76,8 +57,10 @@ export function AutoBackupSection({ hue }: { hue: number }) {
   const kept = Math.min(state?.files.length ?? 0, keep);
   const next = nextBackup(latest ? new Date(latest.made) : null, auto.everyDays ?? 1, auto.at ?? "03:00", new Date());
   const locked = !!state?.locked;
-  const carry = backupCredentialsRow(auto.credentials ?? true, { locked, passwordCall: true, sealed: false }, {
+  const withoutPassword = t("autoBackup.openLine", { page: t("settings.security") });
+  const carry = backupCredentialsRow(auto.credentials ?? true, { locked: false, passwordCall: false, sealed: locked }, {
     ...words,
+    credentialsUnlocked: withoutPassword,
     passwordField: shared.passwordField,
     timePicker: shared.timePicker,
     confirmButton: shared.confirmButton,
@@ -101,7 +84,6 @@ export function AutoBackupSection({ hue }: { hue: number }) {
         </OnWell.Provider>
       </View>
       {state?.last?.error ? <Body>{t("autoBackup.failed", { error: state.last.error })}</Body> : null}
-      {state?.last?.targetsLeftOut ? <Body>{t("autoBackup.noTargets", { error: state.last.targetsLeftOut })}</Body> : null}
 
       {on && (
         <>
@@ -160,8 +142,9 @@ export function AutoBackupSection({ hue }: { hue: number }) {
         <OnWell.Provider value>
           <View style={styles.lockHead}>
             <Glyph name={locked ? "IconLock" : "IconUnlock"} color={accentInk} size={22} />
-            <Text style={[styles.lockTitle, { color: p.text }]}>{locked ? t("autoBackup.passwordKept") : t("autoBackup.open")}</Text>
+            <Text style={[styles.lockTitle, { color: p.text }]}>{t(locked ? "autoBackup.sealedTitle" : "key.off")}</Text>
           </View>
+          <Body>{locked ? t("autoBackup.sealedLine") : withoutPassword}</Body>
           <Toggle
             label={words.credentials}
             hint={t("autoBackup.credentialsHint")}
@@ -170,32 +153,6 @@ export function AutoBackupSection({ hue }: { hue: number }) {
             disabled={!!carry.refused}
             onChange={(credentials) => set({ credentials })}
           />
-          <Field
-            label={t("autoBackup.password")}
-            hint={t("autoBackup.passwordHint")}
-            secret
-            value={password}
-            onChange={setPassword}
-            placeholder={locked ? t("autoBackup.passwordKept") : undefined}
-            error={lockError || undefined}
-          />
-          <View style={styles.buttons}>
-            <Button
-              label={t(passwordButton(locked))}
-              labelKey={passwordButton(locked)}
-              busy={locking}
-              disabled={!password || locking}
-              onPress={() => lock(password)}
-            />
-            {locked ? (
-              <Button
-                label={t("autoBackup.passwordRemove")}
-                labelKey="autoBackup.passwordRemove"
-                disabled={locking}
-                onPress={() => lock("")}
-              />
-            ) : null}
-          </View>
         </OnWell.Provider>
       </View>
       {error ? <Body>{error}</Body> : null}
@@ -234,6 +191,5 @@ const styles = StyleSheet.create({
   slots: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: 4, maxWidth: 220 },
   slot: { width: 8, height: 20, borderRadius: 3 },
   lockHead: { flexDirection: "row", alignItems: "center", gap: space.sm },
-  lockTitle: { fontSize: text.section, fontWeight: "600" },
-  buttons: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
+  lockTitle: { flexShrink: 1, fontSize: text.section, fontWeight: "600" },
 });

@@ -13,9 +13,9 @@ import {
 } from "react-native";
 import Constants from "expo-constants";
 import { api, EngineError } from "../api";
-import { ownBackup, ownBackupFile, startExport } from "../backupFile";
 import { AutoBackupSection } from "../autoBackup";
 import { HistorySection } from "../historySection";
+import { SecuritySections } from "../security";
 import { SystemLogSection } from "../systemLogSection";
 import { diagnosticsName } from "../diagnostics";
 import type { Exit } from "../exits";
@@ -172,10 +172,9 @@ export function Settings() {
   const [backupFolder, setBackupFolder] = useState(false);
   const [backupBusy, setBackupBusy] = useState(false);
   const [backupSaid, setBackupSaid] = useState("");
-  /** The password sheet: to lock the key of an export, or with restore, to open the key of a backup being put back. */
-  const [lock, setLock] = useState<{ restore?: (password: string) => Promise<unknown> } | null>(null);
+  /** The text of a locked backup that waits for its password. */
+  const [lock, setLock] = useState<string | null>(null);
   const [password, setPassword] = useState("");
-  const [again, setAgain] = useState("");
   const [lockSaid, setLockSaid] = useState("");
   const confirm = useConfirmWindow();
   // Counters, so each export, import or copy that lands swells its button again.
@@ -223,37 +222,24 @@ export function Settings() {
   const tiles = settingsTiles({ pairable, vpn: vpnOffered });
   const groups = settingsGroups(tiles);
 
-  const openLock = (next: { restore?: (password: string) => Promise<unknown> }, said = "") => {
+  const openLock = (backup: string, said = "") => {
     setPassword("");
-    setAgain("");
     setLockSaid(said);
-    setLock(next);
-  };
-
-  const settleLock = () => {
-    if (!lock) return;
-    if (!lock.restore && password !== again) {
-      setLockSaid(t("backup.passwordMismatch"));
-      return;
-    }
-    setLock(null);
-    if (lock.restore) void restore(lock.restore, password);
-    else void exportSettings(password);
+    setLock(backup);
   };
 
   /**
-   * Backs up the engine's settings and the jobs, with the install's key and
-   * the targets when a password locks them, behind the phone's own lock where
-   * there is one. The appearance and the lock belong to this install and stay out.
+   * Backs up the engine's settings and the jobs, behind the phone's own lock
+   * where there is one. The appearance and that lock belong to this install
+   * and stay out.
    */
-  const exportSettings = async (password: string) => {
+  const exportSettings = async () => {
     const locked = await engine.hasDeviceLock().catch(() => false);
     if (locked && !(await engine.confirmDeviceLock(t("settings.export"), t("backup.secrets")).catch(() => false))) return;
     setBackupBusy(true);
     setBackupSaid("");
     try {
-      const [config, current, key] = await Promise.all([api.config(), api.readSettings(), api.backupKey(password)]);
-      const where = await engine.exportSettings(ownBackupFile(current, config, key.appKey, key.targets), backupFile);
+      const where = await engine.exportSettings(await api.backup(), backupFile);
       setBackupFile(where);
       setBackupSaid(t("settings.exported", { path: where }));
       setExported((n) => n + 1);
@@ -278,28 +264,19 @@ export function Settings() {
       const file = await read();
       if (!file) return;
       const { name, text } = file;
-      // A backup whose key is locked asks for the password once the replace is confirmed.
-      const askReplace = (put: (password: string) => Promise<unknown>) =>
+      const plan = await api.checkImport(file);
+      const sections = importSections(plan, t)
+        .map((s) => `${s.heading}\n${s.lines.map((line) => `• ${line}`).join("\n")}`)
+        .join("\n\n");
+      if (plan.source === "ArrowLoop") {
         confirm.ask({
           title: t("backup.import"),
           message: t("backup.confirm", { file: name }),
           confirmLabel: t("backup.import"),
           confirmLabelKey: "backup.import",
           verb: "overwrite",
-          onConfirm: () => (backupLocked(text) ? openLock({ restore: put }) : void restore(put, "")),
+          onConfirm: () => (backupLocked(text) ? openLock(text) : void restore(text, "")),
         });
-      if (ownBackup(text)) {
-        // The engine opens the key and the targets before it replaces anything, so a wrong password changes nothing.
-        askReplace((password) => api.restoreConfig(text, password));
-        return;
-      }
-      const plan = await api.checkImport(file);
-      const sections = importSections(plan, t)
-        .map((s) => `${s.heading}\n${s.lines.map((line) => `• ${line}`).join("\n")}`)
-        .join("\n\n");
-      if (plan.source === "ArrowLoop") {
-        // The engine's whole file, as an automatic backup keeps it.
-        askReplace((password) => api.restoreConfig(text, password));
       } else if (plan.jobs.length === 0 && plan.targets.length === 0) {
         setBackupSaid([t("import.nothing"), sections].filter(Boolean).join("\n\n"));
       } else {
@@ -332,19 +309,19 @@ export function Settings() {
     }
   };
 
-  const restore = async (put: (password: string) => Promise<unknown>, password: string) => {
+  const restore = async (backup: string, password: string) => {
     setBackupBusy(true);
     setBackupSaid("");
     try {
-      await put(password);
+      await api.restoreConfig(backup, password);
       setBackupSaid(t("settings.imported"));
       setImported((n) => n + 1);
       await refresh();
     } catch (e) {
       // Nothing was replaced, so the sheet comes back for another try.
       const code = e instanceof EngineError ? e.code : undefined;
-      if (code === "backup-password") openLock({ restore: put }, t("backup.wrongPassword"));
-      else if (code === "backup-locked") openLock({ restore: put });
+      if (code === "backup-password") openLock(backup, t("backup.wrongPassword"));
+      else if (code === "backup-locked") openLock(backup);
       else setBackupSaid((e as Error).message);
     } finally {
       setBackupBusy(false);
@@ -513,6 +490,9 @@ export function Settings() {
 
       {/* An older engine has no built-in VPN, and then no such card. */}
       <OnTile section="integrations">{vpnOffered ? <IntegrationsSection hue={8} /> : null}</OnTile>
+      <OnTile section="security">
+        <SecuritySections key={imported} hue={10} />
+      </OnTile>
       <OnTile section="fortress">{pairable ? <FortressSection hue={9} /> : null}</OnTile>
 
       {/* Each switch reads Android's state; a tap opens the request dialog or
@@ -1095,13 +1075,7 @@ export function Settings() {
               labelKey="settings.export"
               busy={backupBusy}
               confirm={exported}
-              onPress={() =>
-                void startExport(
-                  () => api.autoBackups().then((s) => s.locked),
-                  () => openLock({}),
-                  exportSettings,
-                )
-              }
+              onPress={() => void exportSettings()}
             />
             <Button
               label={t("settings.import")}
@@ -1120,8 +1094,8 @@ export function Settings() {
             onPress={() => void confirmImport(engine.pickBackup)}
           />
           {backupSaid ? <Body>{backupSaid}</Body> : null}
-          <Sheet open={lock !== null} title={lock?.restore ? t("backup.import") : t("settings.export")} centred onClose={() => setLock(null)}>
-            {lock?.restore ? <Body>{t("backup.locked")}</Body> : null}
+          <Sheet open={lock !== null} title={t("backup.import")} centred onClose={() => setLock(null)}>
+            <Body>{t("backup.locked")}</Body>
             <Field
               label={t("backup.password")}
               value={password}
@@ -1130,25 +1104,16 @@ export function Settings() {
                 setPassword(next);
                 setLockSaid("");
               }}
-              error={lock?.restore ? lockSaid || undefined : undefined}
+              error={lockSaid || undefined}
             />
-            {lock && !lock.restore ? (
-              <Field
-                label={t("backup.passwordRepeat")}
-                value={again}
-                secret
-                onChange={(next) => {
-                  setAgain(next);
-                  setLockSaid("");
-                }}
-                error={lockSaid || undefined}
-              />
-            ) : null}
-            {lock && !lock.restore ? <Body>{t("backup.secrets")}</Body> : null}
             <Button
-              label={lock?.restore ? t("backup.import") : t("settings.export")}
-              labelKey={lock?.restore ? "backup.import" : "settings.export"}
-              onPress={settleLock}
+              label={t("backup.import")}
+              labelKey="backup.import"
+              onPress={() => {
+                if (lock === null) return;
+                setLock(null);
+                void restore(lock, password);
+              }}
             />
           </Sheet>
         </Section>

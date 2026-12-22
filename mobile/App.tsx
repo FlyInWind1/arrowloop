@@ -80,6 +80,7 @@ import { radiusFor, space, text, TOUCH } from "./src/theme";
 import { Glyph } from "./src/glyphs";
 import { Badge, Body, Button, Heading, Press, Screen, usePress, useSideRoom, useTheme } from "./src/ui";
 import { engine } from "./src/engine";
+import { StartLock } from "./src/startLock";
 import { useEngine } from "./src/useEngine";
 import { useWaiting, WaitingProvider } from "./src/waiting";
 
@@ -116,7 +117,7 @@ export default function App() {
 function Shell() {
   const { p, scheme, accent, labels } = useTheme();
   const { t, settled, load } = useT();
-  const { state, log, retry } = useEngine(t);
+  const { state, log, waitsFor, answered, retry } = useEngine(t);
 
   useEffect(() => {
     if (state === "ready" && !settled) void load().catch(() => {});
@@ -236,6 +237,8 @@ function Shell() {
   }, [state]);
 
   if (locked) return <Locked refused={refused} onUnlock={unlock} />;
+
+  if (state === "locked") return <StartLock key={waitsFor} what={waitsFor} onOpen={() => void answered()} />;
 
   if (state !== "ready" || !settled) return <Waiting state={state} log={log} onRetry={retry} />;
 

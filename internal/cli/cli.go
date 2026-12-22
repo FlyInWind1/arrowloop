@@ -37,6 +37,7 @@ const usage = `arrowloop synchronises two folders in both directions.
   arrowloop history  -config <file> [-job <name>]             what the runs did
   arrowloop service  [-config <file>] [-os <goos>]            the service file for this system
   arrowloop hash-password                                     the value for ARROWLOOP_PASSWORD_HASH
+  arrowloop unseal   [-config <file>] [<file>]                print an encrypted file readable
   arrowloop serve-data [-read-only] [-adopt] [-exit-on-eof]   serve Android/data to the phone app's engine
   arrowloop version                                           which build this is
 
@@ -98,6 +99,7 @@ var commands = map[string]command{
 	"service":       func(o Options, _ context.Context, args []string) error { return o.cmdService(args) },
 	"healthcheck":   func(_ Options, ctx context.Context, args []string) error { return cmdHealth(ctx, args) },
 	"hash-password": func(o Options, _ context.Context, args []string) error { return o.cmdHashPassword(args) },
+	"unseal":        func(o Options, _ context.Context, args []string) error { return o.cmdUnseal(args) },
 	"serve-data":    func(_ Options, _ context.Context, args []string) error { return cmdServeData(args) },
 	"version":       printVersion,
 	"-version":      printVersion,

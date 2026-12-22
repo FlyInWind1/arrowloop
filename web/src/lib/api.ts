@@ -5,6 +5,7 @@
 import type { RelayUsage } from '@glimstone/core/relayCard'
 
 import type { FindingListing, JobLearning } from './anomalies'
+import type { AppKey } from './appKey'
 import type { RunAtStart } from './atStart'
 import type { RefusedCertificate } from './certificate'
 import type { Comparison } from './compare'
@@ -526,7 +527,7 @@ export type Settings = {
     keep?: number
     /** Empty means the backups folder beside the configuration file. */
     folder?: string
-    /** Whether the sign-ins of the targets go in once a backup password is set. */
+    /** Whether the sign-ins of the targets go in while a password locks the backups. */
     credentials?: boolean
   }
   /** Shared lists, by name. A job includes or excludes each by name. */
@@ -718,11 +719,13 @@ export interface AutoBackups {
   /** Newest first. */
   files: { name: string; bytes: number; made: string }[]
   /** How the last try in this run of the engine went, null before the first. */
-  /** targetsLeftOut says why the file written holds the jobs without the targets. */
-  last: { at: string; file?: string; unchanged?: boolean; error?: string; targetsLeftOut?: string } | null
-  /** A password locks the targets in each backup. The password never comes back. */
+  last: { at: string; file?: string; unchanged?: boolean; error?: string } | null
+  /** The next backup opens only with the app's password. */
   locked: boolean
 }
+
+/** What an engine can wait for before it starts: the install's key or the targets (internal/web/startgate.go). */
+export type StartSecret = 'key' | 'targets'
 
 export class ApiError extends Error {
   status: number
@@ -1083,16 +1086,11 @@ export const api = {
   settings: () => request<Settings>('/api/settings'),
 
   /**
-   * The configuration file as text, so a backup keeps keys this build does
-   * not know, with the install's key and the targets locked in it with the
-   * password, or without either when that is empty.
+   * The setup as text: locked with the app's password, or without the targets
+   * while there is none.
    */
-  backup: async (password: string): Promise<string> => {
-    const res = await fetch(at('/api/key/backup'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password }),
-    })
+  backup: async (): Promise<string> => {
+    const res = await fetch(at('/api/key/backup'), { method: 'POST' })
     if (!res.ok) throw await refusal(res)
     return res.text()
   },
@@ -1100,16 +1098,21 @@ export const api = {
   /** Where the automatic backups go, which are there and how the last one went. */
   autoBackups: () => request<AutoBackups>('/api/config/backups'),
 
-  /** Locks the targets in the next automatic backups with password, or unlocks them when it is empty. */
-  setBackupPassword: (password: string) =>
-    request<AutoBackups>('/api/config/backup-password', { method: 'PUT', body: JSON.stringify({ password }) }),
+  /** How the install's key is kept. */
+  key: () => request<AppKey>('/api/key'),
 
-  /** Types the password an engine waits for before it starts. */
-  openTargets: (password: string) =>
-    request<unknown>('/api/targets-password', { method: 'POST', body: JSON.stringify({ password }) }),
+  /** Sets the password of an app without a sign-in, or removes it when next is empty. */
+  setAppPassword: (current: string, next: string) =>
+    request<AppKey>('/api/key/password', { method: 'PUT', body: JSON.stringify({ current, password: next }) }),
+
+  /** Makes new recovery codes in place of the ones before. */
+  newKeyCodes: () => request<{ codes: string[] }>('/api/key/codes', { method: 'POST' }),
+
+  /** Types what an engine waits for before it starts. */
+  openStart: (what: StartSecret, secret: string) => post<unknown>('/api/start-secret', { for: what, secret }),
 
   /**
-   * Put a backup back, with the password its key is locked with. Validated by
+   * Put a backup back, with the password that was in force when it was made. Validated by
    * the same rules a hand-written file is.
    */
   restoreConfig: (doc: string, password: string) => post<{ jobs: number }>('/api/config/restore', { doc, password }),
@@ -1268,7 +1271,7 @@ export const api = {
 
   /** What this build can do. Every build answers, so asking never fails. */
   capabilities: () =>
-    request<{ window: boolean; security?: boolean; passwordFromEnv?: boolean; pairing?: boolean; vpn?: boolean; version: string }>('/api/capabilities'),
+    request<{ window: boolean; security?: boolean; passwordFromEnv?: boolean; ownPassword?: boolean; pairing?: boolean; vpn?: boolean; version: string }>('/api/capabilities'),
 
   /**
    * The versions this build is made of, for the Info tile. `newRelease` is the

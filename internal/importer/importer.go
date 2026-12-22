@@ -102,7 +102,7 @@ func isArrowLoop(doc map[string]json.RawMessage) bool {
 			return true
 		}
 	}
-	return string(doc["kind"]) == `"arrowloop-settings"`
+	return doc["arrowloopBackup"] != nil || string(doc["kind"]) == `"arrowloop-settings"`
 }
 
 // utf16 spells s the way Qt's QDataStream writes a QString.

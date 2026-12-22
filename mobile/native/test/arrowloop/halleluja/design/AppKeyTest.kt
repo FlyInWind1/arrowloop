@@ -179,6 +179,30 @@ class AppKeyTest {
     }
 
     @Test
+    fun `a lost key leaves everything in place while the password still opens it`() {
+        sealed.writeBytes(ByteArray(60) { 3 })
+        val engineKey = File(folder.root, "key.json").apply { writeText("{\"version\":1,\"machine\":{},\"passwords\":{\"app\":{}}}") }
+        keyed.forEach { File(folder.root, it).writeText("{}") }
+        val sealer = ForgetfulSealer()
+        val key = load(sealer)
+        assertNotNull(key)
+        assertArrayEquals(key, sealer.open(sealed.readBytes()))
+        assertTrue(engineKey.exists())
+        for (name in keyed) assertTrue(name, File(folder.root, name).exists())
+        assertFalse(keyLost(folder.root))
+    }
+
+    @Test
+    fun `a lost key takes the engine's own key with it when nothing else opens that`() {
+        sealed.writeBytes(ByteArray(60) { 3 })
+        File(folder.root, "key.json").writeText("{\"version\":1,\"machine\":{}}")
+        assertNotNull(load(ForgetfulSealer()))
+        assertFalse(File(folder.root, "key.json").exists())
+        assertTrue(File(File(folder.root, "lost-key"), "key.json").exists())
+        assertTrue(keyLost(folder.root))
+    }
+
+    @Test
     fun `a lost key is told once`() {
         assertFalse(keyLost(folder.root))
         sealed.writeBytes(ByteArray(60) { 3 })

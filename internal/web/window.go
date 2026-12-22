@@ -29,6 +29,8 @@ func (s *Server) capabilities(w http.ResponseWriter, r *http.Request) {
 		// Whether ARROWLOOP_PASSWORD_HASH sets the password, which the
 		// interface then neither changes nor resets.
 		"passwordFromEnv": s.SignIn != nil && os.Getenv(PasswordHashEnv) != "",
+		// Whether the app has a password without a sign-in.
+		"ownPassword": s.Box != nil && s.ownPassword(),
 		// Whether this instance can be paired with others.
 		"pairing": s.Pairing != nil,
 		// Whether jobs can go through the built-in VPN.

@@ -1,7 +1,7 @@
 import { settingsNavOrder, settingsNavReordered } from "@glimstone/core/settingsNav";
 import type { TranslationKey } from "./i18n";
 
-export type TileId = "general" | "look" | "sync" | "targets" | "instances" | "integrations" | "pairing" | "apps" | "info";
+export type TileId = "general" | "look" | "sync" | "targets" | "instances" | "integrations" | "security" | "pairing" | "apps" | "info";
 
 /**
  * A page of the settings as the web divides them. A page that is a screen of
@@ -22,15 +22,16 @@ const TILES: SettingsTile[] = [
   { id: "targets", label: "nav.targets", glyph: "IconTabStorage", screen: "TargetList" },
   { id: "instances", label: "nav.instances", glyph: "IconServer", screen: "Instances" },
   { id: "integrations", label: "settings.integrations", glyph: "IconPlug" },
+  { id: "security", label: "settings.security", glyph: "IconTabSecurity" },
   { id: "pairing", label: "settings.pairing", glyph: "IconLink", screen: "Pairing" },
   { id: "apps", label: "settings.apps", glyph: "IconTabApp" },
   { id: "info", label: "settings.info", glyph: "IconInfo" },
 ];
 
 /**
- * The settings pages in the web's order. The web's Safety and Security have
- * no phone counterpart: the phone's lock sits with the phone's other
- * permissions under General, and the key's backup beside the settings' own.
+ * The settings pages in the web's order. The web's Safety has no
+ * phone counterpart, and the phone's own lock sits with its other permissions
+ * under General.
  * Instances comes with pairing, and Integrations holds the VPNs and the
  * fortress, which comes with it too.
  */
@@ -58,7 +59,7 @@ export interface SettingsGroup {
 const GROUPS: { title: TranslationKey; ids: TileId[] }[] = [
   { title: "settings.group.app", ids: ["general", "look"] },
   { title: "settings.group.sync", ids: ["sync", "targets", "instances", "integrations"] },
-  { title: "settings.group.access", ids: ["pairing", "apps"] },
+  { title: "settings.group.access", ids: ["security", "pairing", "apps"] },
   { title: "settings.group.about", ids: ["info"] },
 ];
 
@@ -89,6 +90,7 @@ export type SectionId =
   | "language"
   | "integrations"
   | "fortress"
+  | "security"
   | "thisPhone"
   | "root"
   | "appearance"
@@ -115,6 +117,7 @@ export const SECTION_TILE: Record<SectionId, TileId> = {
   language: "look",
   integrations: "integrations",
   fortress: "integrations",
+  security: "security",
   thisPhone: "general",
   root: "general",
   appearance: "look",

@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from 'react'
 
 import { FolderPicker } from '../../components/FolderPicker'
 import { api, type AutoBackups, type Settings } from '../../lib/api'
-import { errorText } from '../../lib/errorText'
 import { useT } from '../../lib/i18n'
 import { BackupRow } from './BackupRow'
 import { Reading, useEngineSettings } from './engineSettings'
@@ -46,8 +45,10 @@ export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
   // ArrowLoop's own words, which say what its copies hold and which the
   // phone and the settings search share.
   const text = useMemo((): AutoBackupCardText => {
-    const words = componentText(lang)
+    const words = componentText(lang).autoBackupCard
+    const withoutPassword = t('autoBackup.openLine', { page: t('settings.security') })
     return {
+      ...words,
       title: t('autoBackup.title'),
       hint: t('autoBackup.hint'),
       on: t('autoBackup.on'),
@@ -72,25 +73,12 @@ export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
       atShort: t('autoBackup.atShort'),
       keepShort: t('autoBackup.keepShort'),
       folderShort: t('autoBackup.folderShort'),
-      password: t('autoBackup.password'),
-      passwordSave: t('autoBackup.passwordSet'),
-      passwordRemove: t('autoBackup.passwordRemove'),
-      guarded: t('autoBackup.sealedTitle'),
-      carried: t('autoBackup.signInsCarried'),
-      leftOut: t('autoBackup.signInsLeftOut'),
-      open: t('autoBackup.openTitle'),
-      openHint: t('autoBackup.openLine'),
-      passwordField: { ...words.passwordField, show: t('secret.show'), hide: t('secret.hide') },
-      timePicker: words.timePicker,
-      sealed: words.autoBackupCard.sealed,
-      sealedHint: words.autoBackupCard.sealedHint,
-      unlocked: words.autoBackupCard.unlocked,
-      unlockedHint: words.autoBackupCard.unlockedHint,
-      credentials: words.autoBackupCard.credentials,
+      sealed: t('autoBackup.sealedTitle'),
+      sealedHint: t('autoBackup.sealedLine'),
+      unlocked: t('key.off'),
+      unlockedHint: withoutPassword,
       credentialsShort: t('autoBackup.signIns'),
-      credentialsWaiting: words.autoBackupCard.credentialsWaiting,
-      credentialsUnlocked: words.autoBackupCard.credentialsUnlocked,
-      confirmButton: words.confirmButton,
+      credentialsUnlocked: withoutPassword,
     }
   }, [t, lang])
 
@@ -98,10 +86,7 @@ export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
 
   const auto = draft.autoBackup ?? {}
   const latest = state?.files[0]
-  const failures = [
-    state?.last?.error && t('autoBackup.failed', { error: state.last.error }),
-    state?.last?.targetsLeftOut && t('autoBackup.noTargets', { error: state.last.targetsLeftOut }),
-  ].filter((line): line is string => !!line)
+  const failures = state?.last?.error ? [t('autoBackup.failed', { error: state.last.error })] : []
 
   return (
     <div data-new="auto-backup">
@@ -113,12 +98,7 @@ export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
           if (!folderUnsaved) setFolderError(null)
           patch({ autoBackup: changed(auto, next) }, folderUnsaved ? setFolderError : undefined)
         }}
-        locked={!!state?.locked}
-        onPassword={(password) =>
-          api.setBackupPassword(password).then(setState, (e: Error) => {
-            throw new Error(errorText(t, e))
-          })
-        }
+        sealed={state?.locked !== false}
         credentials={auto.credentials ?? true}
         onCredentials={(on) => patch({ autoBackup: { ...auto, credentials: on } })}
         latest={latest ? new Date(latest.made) : null}
@@ -131,11 +111,10 @@ export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
         folderError={folderError ?? undefined}
         failures={failures}
         hueIndex={hueIndex}
-        labelKeys={{ save: 'autoBackup.passwordSave', remove: 'autoBackup.passwordRemove' }}
       >
         {/* One item, so an import's refusal stands under the buttons. */}
         <div>
-          <BackupRow locked={!!state?.locked} bare />
+          <BackupRow bare />
         </div>
       </GlimAutoBackupCard>
       <FolderPicker

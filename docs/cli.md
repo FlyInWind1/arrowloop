@@ -9,6 +9,7 @@ arrowloop daemon   -config <file>                           run every scheduled 
 arrowloop jobs     -config <file>                           what is configured, and when each last worked
 arrowloop history  -config <file> [-job <name>]             what the runs did
 arrowloop service  [-config <file>] [-os <goos>]            the service file for this system
+arrowloop unseal   [-config <file>] [<file>]                print an encrypted file readable
 arrowloop version                                           which build this is
 ```
 
@@ -245,8 +246,7 @@ interface, it takes a password of any length.
 
 The hash is made under the key of the install whose configuration `-config`
 names, so run it where that install runs; in the container that is
-`-config /config/arrowloop.json`. Without a configuration there it refuses,
-unless `ARROWLOOP_APP_KEY` names the key.
+`-config /config/arrowloop.json`. Without a configuration there it refuses.
 
 At a terminal it asks for the password twice without echoing it; piped, it
 takes the first line.
@@ -258,6 +258,26 @@ printf '%s\n' "$PASSWORD" | arrowloop hash-password -config /config/arrowloop.js
 
 The password never goes on the command line, where it would end up in a shell
 history and in the process list.
+
+## unseal
+
+Prints a file that ArrowLoop keeps encrypted while a password is set, as it
+reads without the encryption. Without a file name that is the configuration.
+The file on disk stays encrypted.
+
+```bash
+arrowloop unseal -config /config/arrowloop.json > arrowloop-plain.json
+arrowloop unseal -config /config/arrowloop.json /config/vpn.json
+```
+
+On a machine that does not open the folder by itself, it asks for the password
+or a recovery code, or takes it from the first line piped in. A recovery code is
+used up by that.
+
+To edit the configuration by hand, print it into a new file and change that, then
+stop ArrowLoop and put it in place of the encrypted one. ArrowLoop reads both
+forms and encrypts the file again at the next start. The databases have no text
+to print. `arrowloop history` shows what the runs did.
 
 ## version
 

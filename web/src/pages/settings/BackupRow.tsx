@@ -17,13 +17,12 @@ import { SettingsRow } from './rows'
 
 /**
  * Exports the whole setup, every job and setting, to a file and imports it
- * back, as the last line of the backups card. The file carries the install's
- * key and the targets only locked with a password, which is the backup
- * password without asking when locked says one is set. The same Import takes
- * a FolderSync backup or export or a luckyBackup profile and adds their jobs
- * beside the ones already here.
+ * back, as the last line of the backups card. A file made while a password is
+ * set is locked with it, and importing it asks for that password. The same
+ * Import takes a FolderSync backup or export or a luckyBackup profile and adds
+ * their jobs beside the ones already here.
  */
-export function BackupRow({ locked = false, bare = false }: { locked?: boolean; bare?: boolean }) {
+export function BackupRow({ bare = false }: { bare?: boolean }) {
   const { t } = useT()
   const [restoring, setRestoring] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -31,10 +30,7 @@ export function BackupRow({ locked = false, bare = false }: { locked?: boolean; 
   const [leftOut, setLeftOut] = useState<ImportSection[]>([])
   /** Our own backup, waiting for confirmation and, when its key is locked, the password. */
   const [picked, setPicked] = useState<{ file: PickedFile; locked: boolean } | null>(null)
-  /** The export window, which asks for the password that brings the secrets along. */
-  const [exporting, setExporting] = useState(false)
   const [password, setPassword] = useState('')
-  const [again, setAgain] = useState('')
   /** Why the password in the open window cannot stand. */
   const [refusal, setRefusal] = useState<string | null>(null)
   /** Another program's file and what it adds, waiting for confirmation. */
@@ -54,7 +50,6 @@ export function BackupRow({ locked = false, bare = false }: { locked?: boolean; 
 
   function ask(next: { file: PickedFile; locked: boolean } | null, why: string | null = null) {
     setPassword('')
-    setAgain('')
     setRefusal(why)
     setPicked(next)
   }
@@ -74,18 +69,8 @@ export function BackupRow({ locked = false, bare = false }: { locked?: boolean; 
       .finally(() => setRestoring(false))
   }
 
-  function exportFile() {
-    if (password !== again) {
-      setRefusal(t('backup.passwordMismatch'))
-      return
-    }
-    setExporting(false)
-    ask(null)
-    save(password)
-  }
-
-  function save(key: string) {
-    withPassword(() => api.backup(key))
+  function save() {
+    withPassword(() => api.backup())
       .then((doc) => {
         const day = new Date().toISOString().slice(0, 10)
         download(`arrowloop-${day}.json`, doc, 'application/json')
@@ -129,22 +114,7 @@ export function BackupRow({ locked = false, bare = false }: { locked?: boolean; 
   // and neither of these is what Settings exists for.
   const buttons = (
     <div data-new="import-others" data-testid="backup-buttons" className="flex flex-wrap items-center justify-end gap-3">
-      <span data-new="backup-password">
-        <Button
-          label={t('backup.export')}
-          labelKey="backup.export"
-          glyph={<IconExport />}
-          ref={exportButton}
-          onClick={() => {
-            if (locked) {
-              save('')
-              return
-            }
-            ask(null)
-            setExporting(true)
-          }}
-        />
-      </span>
+      <Button label={t('backup.export')} labelKey="backup.export" glyph={<IconExport />} ref={exportButton} onClick={save} />
       <Button
         label={t('backup.import')}
         labelKey="backup.import"
@@ -174,39 +144,6 @@ export function BackupRow({ locked = false, bare = false }: { locked?: boolean; 
           <p className="text-statusFail">{error}</p>
           <Sections sections={leftOut} />
         </div>
-      )}
-
-      {exporting && (
-        <ConfirmWindow
-          title={t('backup.export')}
-          message={t('backup.exportAsk')}
-          confirmLabel={t('backup.export')}
-          confirmLabelKey="backup.export"
-          confirmGlyph={<IconExport />}
-          cancelLabel={t('confirm.cancel')}
-          extra={
-            <div className="flex flex-col gap-3">
-              <FieldRow label={t('backup.password')} width="w-full">
-                <PasswordField value={password} autoComplete="new-password" text={eye} onChange={(e) => setPassword(e.target.value)} />
-              </FieldRow>
-              <FieldRow label={t('backup.passwordRepeat')} width="w-full">
-                <PasswordField
-                  value={again}
-                  autoComplete="new-password"
-                  text={eye}
-                  error={refusal ?? undefined}
-                  onChange={(e) => {
-                    setAgain(e.target.value)
-                    setRefusal(null)
-                  }}
-                />
-              </FieldRow>
-              <p className="text-subline text-stone-textMuted">{t('backup.secrets')}</p>
-            </div>
-          }
-          onCancel={() => setExporting(false)}
-          onConfirm={exportFile}
-        />
       )}
 
       {picked && (

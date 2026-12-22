@@ -69,6 +69,20 @@ export const RELEASES: Release[] = [
     after: '3.4.0',
     changes: [
       {
+        id: 'one-password',
+        at: ['/settings/security'],
+        where: ['nav.settings', 'settings.security'],
+        text: 'new.change.onePassword',
+        names: { title: 'key.title' },
+      },
+      {
+        id: 'sign-in-switch',
+        at: ['/settings/security'],
+        where: ['nav.settings', 'settings.security'],
+        text: 'new.change.signInSwitch',
+        names: { label: 'signInSwitch.label' },
+      },
+      {
         id: 'copy-once',
         at: ['/jobs/:name'],
         via: 'edit-job',
@@ -191,13 +205,6 @@ export const RELEASES: Release[] = [
         names: { option: 'edit.checkAfterRun', anomalies: 'nav.anomalies' },
       },
       {
-        id: 'auto-backup-password',
-        at: ['/settings/general'],
-        where: ['nav.settings', 'settings.general'],
-        text: 'new.change.autoBackupPassword',
-        names: { title: 'autoBackup.title', password: 'autoBackup.password' },
-      },
-      {
         id: 'preview-progress',
         at: ['/jobs/:name'],
         go: '/jobs',
@@ -259,13 +266,6 @@ export const RELEASES: Release[] = [
         where: ['nav.targets'],
         text: 'new.change.pairedDevice',
         names: { peer: 'provider.peer' },
-      },
-      {
-        id: 'backup-password',
-        at: ['/settings/general'],
-        where: ['nav.settings', 'settings.general'],
-        text: 'new.change.backupPassword',
-        names: { export: 'backup.export' },
       },
       {
         id: 'job-chain',

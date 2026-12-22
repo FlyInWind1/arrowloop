@@ -9,6 +9,9 @@ import { basePath } from './base'
 
 export const signIn = createSignInApi({ root: basePath() })
 
+/** What `via` says of a visitor while a password is set and the sign-in is turned off. GlimStone's type does not list it. */
+export const NO_SIGN_IN: string = 'noSignIn'
+
 /**
  * The kit's client asks for the password only before its own changes.
  * Showing or changing a phrase wants a fresh sign-in too, so one question

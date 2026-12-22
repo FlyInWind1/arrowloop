@@ -40,7 +40,9 @@ backup, empty the trash for good. That is fine on a network where you trust
 everybody who can get to the port, and the interface says so on the
 **Security** tile.
 
-A password puts every page but the sign-in behind it. Set one under
+A password puts every page but the sign-in behind it, and it encrypts what
+ArrowLoop keeps (see [What the password encrypts](#what-the-password-encrypts)).
+Set one under
 **Settings**, **Security**, or from outside with `ARROWLOOP_PASSWORD_HASH`
 (see [The environment variable](#the-environment-variable)). Any length is
 accepted, and below twelve characters the form suggests a longer one. A
@@ -57,6 +59,11 @@ out a notification token, password or secret address.
 
 The **Security** tile holds the rest of the sign-in, one card each:
 
+- **Sign-in**: with **Require sign-in** off, everyone on your network opens
+  ArrowLoop without a password, while everything it keeps stays encrypted. You
+  still need the password to open a backup or to move to another machine. The
+  cards for the password, passkeys and services come back with the sign-in.
+- **Encryption**: whether everything is encrypted, and your recovery codes.
 - **Two-factor authentication**: six digits from an authenticator app on top
   of the password. Setting it up shows ten recovery codes once, and each of
   them signs in a single time in place of a code.
@@ -81,27 +88,43 @@ The **Security** tile holds the rest of the sign-in, one card each:
   showing the pairing phrase, want a sign-in from the last ten minutes. With
   the check on, ArrowLoop asks for your password instead of signing you out.
 
-All of it is kept in `/config/signin.json`, readable by its owner only and
-sealed with the install's key, and never in `arrowloop.json`. That file is
-downloaded whole as a settings backup and replaced whole by a restore, so a
-hash in it would leave with every backup and restoring an old one would switch
-the password off. On the first start of this version, ArrowLoop takes over
+The sign-in is kept in `/config/signin.json`, readable by its owner only and
+encrypted with the install's key, and never in `arrowloop.json`. A settings
+backup therefore leaves it out, and restoring an old one changes nothing about
+who can sign in. On the first start of this version, ArrowLoop takes over
 what older versions kept in `/config/security.json`: the password, two-factor
 authentication with its recovery codes, the passkeys and the read tokens,
 which become API tokens that read the status and log. Nobody has to sign in
 again for it, apart from the sign-in a restart always cost before.
 
-The key comes from `ARROWLOOP_APP_KEY`, 64 hexadecimal characters such as
-`openssl rand -hex 32` prints, or without it from `/config/app.key`, drawn on
-the first start. The sign-in, the pairing and the VPN logins are sealed with
-[age](https://age-encryption.org) to a post-quantum hybrid key made from it,
-so the key alone is enough to open them again. Files an older version sealed
-are sealed this way at the next start. A copy of all of `/config` carries
-`app.key` too, so setting the variable keeps the key out of it. Keep the key:
-under another one `signin.json` does not open, and the container refuses to
-start until the old key is back or the file is deleted. Every settings backup
-you export carries it as well, locked with a password if you give one; see
-[Backup and restore](configuration.md#backup-and-restore).
+#### What the password encrypts
+
+While a password is set, ArrowLoop encrypts its jobs, targets, settings,
+history and file lists in `/config`, and its backups. Whoever copies the
+folder can read none of it. The text files in `/config/lists` stay as you
+wrote them, since you edit them yourself.
+
+ArrowLoop opens the files by itself on the machine it runs on, so scheduled
+jobs start after a restart without anyone signing in. For that, the install's
+key lies in `/config/key.json`, sealed to your password, to your recovery codes
+and to the machine: to the identifier of its mainboard, or to those of its
+disks where the mainboard has none. If the container can read neither, the key
+stays readable in the file and the **Encryption** card says so.
+
+On another machine, ArrowLoop asks once for the password or a recovery code
+before it starts. The **Encryption** card creates five recovery codes and shows
+them once, to copy or to save as a file. Each works a single time, and creating
+new ones replaces the old.
+
+After an update from an older version nothing is encrypted until you have
+signed in with your password once, because ArrowLoop does not know it before
+that. The same goes for a password set with `ARROWLOOP_PASSWORD_HASH`. The key
+of the older version, from `ARROWLOOP_APP_KEY` or `/config/app.key`, moves into
+`key.json` at the first start. The variable has no effect after that, so you
+can remove it.
+
+To read or edit an encrypted file yourself, print it with
+[`arrowloop unseal`](cli.md#unseal).
 
 #### A forgotten password
 
@@ -271,18 +294,19 @@ app open at all, let cron, Task Scheduler or a systemd timer start
 `ArrowLoop run-due` now and then, which runs whatever is due and exits; see
 [from the desktop app](cli.md#from-the-desktop-app).
 
-The install's key, which seals the pairing, the VPN logins and the password,
-lives in the system's key store rather than beside the configuration: in
-Credential Manager on Windows, the Keychain on macOS and the Secret Service
-(GNOME Keyring, KWallet) on Linux. A copy of the configuration folder therefore
-opens none of them. An `app.key` from an earlier version moves into
-the key store at the next start, and the file goes once the key reads back
-unchanged. Where no key store answers, such as on a Linux desktop without one,
-the key stays in `app.key` and the log says so. `ARROWLOOP_APP_KEY` wins over
-both. Moved to another computer or user account, the folder finds no key: if
-it holds a pairing, a VPN login or a password, ArrowLoop refuses to start and
-names the file, and deleting it lets ArrowLoop start so you can set that up
-again.
+The window has no sign-in, but you can set a password for it under
+**Settings**, **Security**. While it is set, ArrowLoop encrypts everything it
+keeps, as [described above](#what-the-password-encrypts), and asks for the
+password only when you change it, open a backup or move to another machine.
+
+The install's key lies in `key.json` beside the configuration, and what opens it
+is in the system's key store: Credential Manager on Windows, the Keychain on
+macOS and the Secret Service (GNOME Keyring, KWallet) on Linux. An older
+version's key is taken over at the next start. Where no key store answers, such
+as on a Linux desktop without one, the key stays readable in the file and the
+log says so. If you move the folder to another computer or user account,
+ArrowLoop asks once for the password or a recovery code. Without a password it
+can't open the folder there, so set one before you move.
 
 ### As a Flatpak
 

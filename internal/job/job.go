@@ -280,7 +280,7 @@ type AutoBackup struct {
 	Folder string `json:"folder,omitempty"`
 
 	// Credentials says whether the sign-ins of the targets go into backups
-	// and exports, sealed with the backup password. Nil means true, so a
+	// and exports, sealed with the password. Nil means true, so a
 	// file from before the setting keeps them where a password was set.
 	Credentials *bool `json:"credentials,omitempty"`
 }
@@ -344,7 +344,7 @@ func parseClock(s string) (time.Time, error) {
 }
 
 // KeepsCredentials reports whether the sign-ins of the targets go into
-// backups and exports. They still need a backup password to go in.
+// backups and exports. They still need a password to go in.
 func (b AutoBackup) KeepsCredentials() bool { return b.Credentials == nil || *b.Credentials }
 
 // KeepCount is Keep with the default for anything below one, since keeping
