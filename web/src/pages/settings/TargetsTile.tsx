@@ -27,7 +27,6 @@ export function TargetsTile({ page, shares }: { page: ReactNode; shares: boolean
       <Card title={t('targets.pageCard')} hueIndex={0}>
         <ToggleRow
           label={t('settings.showInSidebar')}
-          hint={t('settings.showInSidebarHint')}
           checked={pinned}
           onChange={(on) => setNavPin('targets', on)}
         />

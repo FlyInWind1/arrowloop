@@ -72,7 +72,7 @@ export function PeerPick({
 
   return (
     <>
-      <FieldRow label={optionLabel('member', t, PEER)} hint={t('targets.peer.deviceHint')}>
+      <FieldRow label={optionLabel('member', t, PEER)}>
         <span className="block w-full">
           <Choice
             value={member}

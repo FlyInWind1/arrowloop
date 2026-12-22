@@ -80,7 +80,6 @@ export function PeerField({
     <View style={styles.group}>
       <ChoiceRow
         label={optionLabel("member", t, PEER)}
-        hint={t("targets.peer.deviceHint")}
         value={member}
         onChange={(next) => onChange({ member: next, share: "" })}
         options={[{ value: "", label: t("targets.peer.pickDevice") }, ...deviceOptions]}
@@ -214,7 +213,7 @@ function ShareForm({
   return (
     <SubCard title={isNew ? t("shares.add") : shareName(share)}>
       <Field label={t("edit.name")} hint={t("shares.nameHint")} value={name} onChange={setName} />
-      <Field label={t("shares.folder")} hint={t("shares.folderHint")} value={path} onChange={setPath} />
+      <Field label={t("shares.folder")} value={path} onChange={setPath} />
       <Button
         label={t("pick.title")}
         labelKey="pick.title"
@@ -230,7 +229,7 @@ function ShareForm({
         }}
         onClose={() => setPicking(false)}
       />
-      <Row label={t("shares.access")} hint={t("shares.accessHint")} />
+      <Row label={t("shares.access")} />
       <Choice
         value={write ? "write" : "read"}
         onChange={(next) => setWrite(next === "write")}

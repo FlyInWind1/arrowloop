@@ -291,7 +291,7 @@ export function TargetEdit() {
       </View>
       {about ? <Caption>{about}</Caption> : null}
 
-      <Section title={t("targets.remoteName")} hint={t("targets.remoteNameHint")}>
+      <Section title={t("targets.remoteName")}>
         <Field
           label={t("targets.remoteName")}
           value={name}

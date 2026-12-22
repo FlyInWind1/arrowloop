@@ -145,7 +145,6 @@ export function SyncSettings() {
       <Section title={t("settings.retry")} hint={t("retry.hint")} hue={3}>
         <NumberField
           label={t("retry.attempts")}
-          hint={t("retry.attemptsHint")}
           value={retry.attempts === undefined ? "3" : String(retry.attempts)}
           onChange={(v) => saveRetry({ attempts: clamp(v, 0, 10) ?? 0 })}
         />

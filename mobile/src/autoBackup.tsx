@@ -89,19 +89,16 @@ export function AutoBackupSection({ hue }: { hue: number }) {
         <>
           <NumberField
             label={t("autoBackup.everyDays")}
-            hint={t("autoBackup.everyDaysHint")}
             value={String(auto.everyDays ?? 1)}
             onChange={(v) => set({ everyDays: Number(v) || undefined })}
           />
           <TimeField
             label={t("autoBackup.at")}
-            hint={t("autoBackup.atHint")}
             value={auto.at ?? "03:00"}
             onChange={(at) => set({ at })}
           />
           <NumberField
             label={t("autoBackup.keep")}
-            hint={t("autoBackup.keepHint")}
             value={String(keep)}
             onChange={(v) => set({ keep: Number(v) || undefined })}
           />

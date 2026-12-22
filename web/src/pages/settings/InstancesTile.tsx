@@ -22,7 +22,6 @@ export function InstancesTile({ page }: { page: ReactNode }) {
       <Card title={t('targets.pageCard')} hueIndex={0}>
         <ToggleRow
           label={t('settings.showInSidebar')}
-          hint={t('settings.showInSidebarHint')}
           checked={pinned}
           onChange={(on) => setNavPin('instances', on)}
         />

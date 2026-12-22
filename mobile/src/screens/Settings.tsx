@@ -708,7 +708,7 @@ export function Settings() {
             options={TONE_STRENGTHS.map((s) => ({ value: s, label: t(TONE_KEY[s]), glyph: TONE_GLYPH[s] }))}
           />
 
-          <AxisLabel hint={t("look.cornersHint")}>{t("look.corners")}</AxisLabel>
+          <AxisLabel>{t("look.corners")}</AxisLabel>
           <Choice<Shape>
             hue={2}
             value={look.shape}
@@ -740,7 +740,7 @@ export function Settings() {
             ]}
           />
 
-          <AxisLabel hint={t("look.glyphsHint")}>{t("look.glyphs")}</AxisLabel>
+          <AxisLabel>{t("look.glyphs")}</AxisLabel>
           <Choice<GlyphStyle>
             hue={5}
             value={look.glyphs}
@@ -771,7 +771,7 @@ export function Settings() {
 
           {/* Three modes, without the web's pointer-based `reactive`. The bottom
               bar has its own setting, since it fits five words across the width. */}
-          <AxisLabel hint={t("look.labelsHint")}>{t("look.labels")}</AxisLabel>
+          <AxisLabel>{t("look.labels")}</AxisLabel>
           <Choice<LabelMode>
             hue={3}
             byContent
@@ -802,7 +802,7 @@ export function Settings() {
           {/* The list by instance only says more than the other two once a
               second instance answers, so it waits for one. Until then a
               stored choice of it shows as the layout's view it falls back to. */}
-          <AxisLabel hint={t("look.jobViewHint")}>{t("look.jobView")}</AxisLabel>
+          <AxisLabel>{t("look.jobView")}</AxisLabel>
           <Choice<JobView>
             hue={5}
             value={shownJobView(look.pickedJobView, look.layout, byInstance)}
@@ -946,7 +946,6 @@ export function Settings() {
               <View style={styles.axisRow}>
                 <View style={styles.axisName}>
                   <Body>{t("look.palette")}</Body>
-                  <InfoBubble tip={t("look.paletteHint")} />
                 </View>
                 <View style={styles.swatches}>
                   {palette.map((hex, i) => (
@@ -1136,7 +1135,7 @@ export function Settings() {
           server first, then the desktop app. Every download is the newest
           release, and each card names it. */}
       <OnTile section="server">
-        <Section title={t("apps.serverTitle")} hint={t("apps.serverHint")} hue={6}>
+        <Section title={t("apps.serverTitle")} hue={6}>
           <ReadmeRow>
             <ReadmeButton
               label={t("apps.unraid")}
@@ -1183,7 +1182,7 @@ export function Settings() {
 
       {/* A row per system keeps each ARM build beside its own. */}
       <OnTile section="desktop">
-        <Section title={t("apps.desktopTitle")} hint={t("apps.desktopHint")} hue={7}>
+        <Section title={t("apps.desktopTitle")} hue={7}>
           <View style={styles.readmeRows}>
             <ReadmeRow>
               <ReadmeButton

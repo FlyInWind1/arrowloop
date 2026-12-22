@@ -15,6 +15,6 @@ test("the ground tone's strength stands under Design and OLED, its colours under
   };
   const strength = at('label={t("look.toneStrength")}');
   assert.ok(at('label={t("look.oled")}') < strength);
-  assert.ok(strength < at('<AxisLabel hint={t("look.cornersHint")}>'));
+  assert.ok(strength < at('<AxisLabel>{t("look.corners")}'));
   assert.ok(at('<Body>{t("look.accent")}</Body>') < at('<Body>{t("look.tone")}</Body>'));
 });

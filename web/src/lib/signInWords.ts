@@ -262,7 +262,7 @@ export function tileText(t: Translate, lang: string): SignInTileText {
     },
     sessions: {
       title: t('signin.tile.sessions.title'),
-      hint: t('signin.tile.sessions.hint'),
+      hint: '',
       current: t('signin.tile.sessions.current'),
       end: t('login.logout'),
       endOthers: t('signin.tile.sessions.endOthers'),

@@ -413,7 +413,7 @@ export function JobEdit() {
             error={reason("name")}
           />
         </View>
-        <AxisLabel hint={t("edit.groupHint")}>{t("edit.group")}</AxisLabel>
+        <AxisLabel>{t("edit.group")}</AxisLabel>
         <Dropdown
           wide
           label={t("edit.group")}
@@ -425,7 +425,7 @@ export function JobEdit() {
           ]}
           onChange={(group) => (group === NEW_GROUP ? setMaking({ id: newGroupId(), name: "" }) : set({ group: group || undefined }, true))}
         />
-        <AxisLabel hint={t("edit.colorHint")}>{t("edit.color")}</AxisLabel>
+        <AxisLabel>{t("edit.color")}</AxisLabel>
         {/* Written after a pause, since the picker hands over every colour it passes. */}
         <HueRow value={job.color} onChange={(color) => set({ color })} />
         <View ref={scheduleRef} collapsable={false} style={styles.stack}>

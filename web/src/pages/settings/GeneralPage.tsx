@@ -91,7 +91,7 @@ function WorkloadCard({ hueIndex }: { hueIndex: number }) {
 
   return (
     <Card title={t('settings.workload')} hueIndex={hueIndex}>
-      <SettingsRow label={t('engine.bwlimit')} hint={t('engine.bwlimitHint')}>
+      <SettingsRow label={t('engine.bwlimit')}>
         <RateField
           value={'kb' in rate ? rate.kb : 0}
           onChange={(kb) => patch({ bwlimit: formatRate(kb) })}
@@ -101,7 +101,7 @@ function WorkloadCard({ hueIndex }: { hueIndex: number }) {
           aria-label={t('engine.bwlimit')}
         />
       </SettingsRow>
-      <SettingsRow label={t('engine.parallel')} hint={t('engine.parallelHint')}>
+      <SettingsRow label={t('engine.parallel')}>
         <NumberField
           value={typeof draft.parallelJobs === 'number' ? draft.parallelJobs : 1}
           min={1}

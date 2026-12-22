@@ -49,7 +49,6 @@ import { discoTap } from '../../lib/disco'
 import { inDesktopWindow, isActivityView, setInterfaceZoom, useInterfaceZoom, ZOOM_STEPS } from '../../lib/desk'
 import { Button } from '../../lib/glimstone/Button'
 import { Card } from '../../lib/glimstone/Card'
-import { InfoBubble } from '../../lib/glimstone/InfoBubble'
 import { GLYPH_STYLES, type GlyphStyle } from '../../lib/glyphStyle'
 import { useT } from '../../lib/i18n'
 import { useJobView, type JobView } from '../../lib/jobView'
@@ -284,7 +283,7 @@ export function LookPage({
           />
         </SettingsRow>
 
-        <SettingsRow label={t('look.corners')} hint={t('look.cornersHint')}>
+        <SettingsRow label={t('look.corners')}>
           <Selector<Shape>
             scale="small"
             low
@@ -326,7 +325,7 @@ export function LookPage({
           </span>
         </SettingsRow>
 
-        <SettingsRow label={t('look.glyphs')} hint={t('look.glyphsHint')}>
+        <SettingsRow label={t('look.glyphs')}>
           <Selector<GlyphStyle>
             scale="small"
             low
@@ -386,7 +385,7 @@ export function LookPage({
         </SettingsRow>
 
         <div data-new="jobs-view">
-          <SettingsRow label={t('look.jobView')} hint={t('look.jobViewHint')}>
+          <SettingsRow label={t('look.jobView')}>
             <Selector<JobView>
               scale="small"
               low
@@ -413,7 +412,7 @@ export function LookPage({
         </SettingsRow>
       </Card>
 
-      <Card title={t('look.labels')} hueIndex={1} hint={t('look.labelsHint')}>
+      <Card title={t('look.labels')} hueIndex={1}>
         <div data-new="label-glyphs" className="flex flex-col gap-4">
           {CONTROL_AXES.map((axis) => (
             <SettingsRow key={axis} label={t(axisKey[axis])}>
@@ -436,7 +435,7 @@ export function LookPage({
       {/* Every page that can leave the sidebar, in the sidebar's order, as
           KnightLoader gathers them. Targets and Instances keep the same switch
           on their own tiles, as in BombVault. */}
-      <Card title={t('look.labelsSidebar')} hint={t('look.sidebarHint')} hueIndex={2}>
+      <Card title={t('look.labelsSidebar')} hueIndex={2}>
         <div data-new="sidebar-pins" className="flex flex-col gap-4">
           <ToggleRow
             label={t('nav.overview')}
@@ -538,7 +537,6 @@ export function LookPage({
             <div className="flex flex-wrap items-center gap-3">
               <span className="flex items-center gap-1.5 text-body text-stone-text">
                 {t('look.palette')}
-                <InfoBubble tip={t('look.paletteHint')} />
               </span>
               <div className="ms-auto flex flex-wrap items-center gap-2">
                 <PaletteSwatches palette={rainbow.palette} onChange={(palette) => onRainbow({ ...rainbow, palette })} />

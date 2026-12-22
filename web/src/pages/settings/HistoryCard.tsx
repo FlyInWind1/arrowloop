@@ -45,7 +45,6 @@ export function HistoryCard({ hueIndex }: { hueIndex: number }) {
     <Card title={t('nav.history')} hueIndex={hueIndex}>
       <ToggleRow
         label={t('history.keepForever')}
-        hint={t('history.keepForeverHint')}
         checked={forever}
         onChange={(on) => {
           if (on) before.current = days
@@ -55,7 +54,7 @@ export function HistoryCard({ hueIndex }: { hueIndex: number }) {
       {/* Absent rather than dimmed while every run is kept, as the other switches do it. */}
       {!forever && (
         <>
-          <SettingsRow label={t('history.keepFor')} hint={t('history.keepHint')}>
+          <SettingsRow label={t('history.keepFor')}>
             <NumberField
               value={days}
               min={0}
@@ -68,7 +67,7 @@ export function HistoryCard({ hueIndex }: { hueIndex: number }) {
               }}
             />
           </SettingsRow>
-          <SettingsRow label={t('history.deleteOld')} hint={t('history.deleteOldHint', { days })}>
+          <SettingsRow label={t('history.deleteOld')}>
             <span className="flex flex-col items-end gap-1">
               <Button
                 label={t('history.deleteOldButton')}

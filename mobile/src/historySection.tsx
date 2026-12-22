@@ -44,7 +44,6 @@ export function HistorySection({ hue }: { hue: number }) {
     <Section title={t("nav.history")} hue={hue}>
       <Toggle
         label={t("history.keepForever")}
-        hint={t("history.keepForeverHint")}
         value={forever}
         onChange={(on) => {
           if (on) before.current = days;
@@ -56,7 +55,6 @@ export function HistorySection({ hue }: { hue: number }) {
         <>
           <NumberField
             label={t("history.keepFor")}
-            hint={t("history.keepHint")}
             unit={t("schedule.unit.day")}
             value={String(days)}
             onChange={(typed) => {
@@ -64,7 +62,7 @@ export function HistorySection({ hue }: { hue: number }) {
               if (Number.isFinite(next)) void update({ historyKeep: keepSetting(Math.min(Math.max(next, 0), 36500)) });
             }}
           />
-          <Row label={t("history.deleteOld")} hint={t("history.deleteOldHint", { days })} />
+          <Row label={t("history.deleteOld")} />
           <Button
             label={t("history.deleteOldButton")}
             labelKey="history.deleteOldButton"

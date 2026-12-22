@@ -165,7 +165,7 @@ function QrWindow({
 function DesktopCard({ version }: { version: string }) {
   const { t } = useT()
   return (
-    <Card title={t('apps.desktopTitle')} hint={t('apps.desktopHint')} hueIndex={0}>
+    <Card title={t('apps.desktopTitle')} hueIndex={0}>
       <ReleaseVersion version={version} />
       <div className="glim-readme-btn-rows">
         <span data-new="download-buttons" className="inline-flex">
@@ -235,7 +235,7 @@ function ServerCard({ version }: { version: string }) {
   const [copied, setCopied] = useState(false)
   const zip = sourceZip(version)
   return (
-    <Card title={t('apps.serverTitle')} hint={t('apps.serverHint')} hueIndex={0}>
+    <Card title={t('apps.serverTitle')} hueIndex={0}>
       <ReleaseVersion version={version} />
       <div className="glim-readme-btn-rows">
         <ReadmeButton

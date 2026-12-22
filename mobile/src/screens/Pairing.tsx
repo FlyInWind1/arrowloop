@@ -1074,7 +1074,7 @@ function GroupCard({ group, stage, onRefresh }: { group: ConnectInfo; stage: Pai
   const badge = stage !== "unpaired" && stage !== "paired" ? STAGE_BADGE[stage] : null;
 
   return (
-    <Section title={t("nav.instances")} hint={t("pairing.groupHint")} hue={4}>
+    <Section title={t("nav.instances")} hue={4}>
       {group.awaiting ? (
         <View accessibilityRole="alert" style={[styles.note, { backgroundColor: softOn(p.warnInk), ...corners.control }]}>
           <Text style={[styles.noteText, { color: p.text }]}>{t("pairing.awaiting")}</Text>

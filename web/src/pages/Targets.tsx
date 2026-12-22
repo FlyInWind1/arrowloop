@@ -796,7 +796,7 @@ function useRemoteForm({
       )}
       {/* No backend type on screen: the picker already chose it in terms of
           products. */}
-      <FieldRow label={t('targets.remoteName')} hint={t('targets.remoteNameHint')}>
+      <FieldRow label={t('targets.remoteName')}>
         <Text
           value={name}
           onChange={(next) => {
@@ -1312,7 +1312,7 @@ function DriveForm({ letters, onDone }: { letters: boolean; onDone: (saved: bool
               options={candidates.map((c) => ({ value: c.mount, label: c.name ? `${c.mount} · ${c.name}` : c.mount }))}
             />
           </FieldRow>
-          <FieldRow label={t('targets.driveLabel')} hint={t('targets.driveLabelHint')}>
+          <FieldRow label={t('targets.driveLabel')}>
             <Text
               value={label}
               onChange={(next) => {

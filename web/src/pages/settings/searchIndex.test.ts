@@ -52,8 +52,8 @@ describe('the settings search', () => {
   })
 
   it('finds a setting by a word that only its explanation holds', () => {
-    const hits = search(buildItems(t, settingsTiles(true)), 'ceiling')
-    expect(hits[0]).toMatchObject({ inHint: true, item: { name: 'Bandwidth limit', tile: 'general' } })
+    const hits = search(buildItems(t, settingsTiles(true)), 'relative name')
+    expect(hits[0]).toMatchObject({ inHint: true, item: { name: 'Run log file', tile: 'general' } })
   })
 
   it('finds the VPN under Integrations', () => {

@@ -224,7 +224,7 @@ function ShareForm({
         <FieldRow label={t('edit.name')} hint={t('shares.nameHint')}>
           <Text value={name} onChange={setName} label={t('edit.name')} />
         </FieldRow>
-        <FieldRow label={t('shares.folder')} hint={t('shares.folderHint')} width="w-[31rem]">
+        <FieldRow label={t('shares.folder')} width="w-[31rem]">
           <span className="flex w-full flex-wrap items-center gap-2 [&>input]:min-w-[12rem] [&>input]:flex-1">
             <Text value={path} onChange={setPath} label={t('shares.folder')} mono />
             <Button label={t('pick.title')} labelKey="pick.title" glyph={<IconFolder />} onClick={() => setPicking(true)} />
@@ -239,7 +239,7 @@ function ShareForm({
             }}
           />
         </FieldRow>
-        <FieldRow label={t('shares.access')} hint={t('shares.accessHint')}>
+        <FieldRow label={t('shares.access')}>
           <span className="block w-full">
             <Choice
               value={write ? 'write' : 'read'}

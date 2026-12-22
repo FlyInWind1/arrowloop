@@ -272,7 +272,7 @@ function ChannelRow({
             />
             {on && (
               <>
-                <FieldRow label={t('notify.name')} hint={t('notify.nameHint')}>
+                <FieldRow label={t('notify.name')}>
                   <Text value={c.name ?? ''} onChange={(name) => set({ name })} placeholder={label} label={t('notify.name')} />
                 </FieldRow>
                 {!check && (

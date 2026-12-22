@@ -72,7 +72,7 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh }: {
   const badge = stage !== 'unpaired' && stage !== 'paired' ? STAGE_BADGE[stage] : null
 
   return (
-    <Card title={t('nav.instances')} hint={t('pairing.groupHint')} hueIndex={hueIndex}>
+    <Card title={t('nav.instances')} hueIndex={hueIndex}>
       <div className="flex min-w-0 flex-col gap-4" data-stage={stage}>
         {group.awaiting && (
           <div role="status">

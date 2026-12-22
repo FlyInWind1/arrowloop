@@ -446,7 +446,7 @@ export function JobForm({
         <FieldRow label={t('edit.name')} width="w-72 max-sm:grow">
           <Text value={job.name ?? ''} onChange={(v) => patch({ name: v })} label={t('edit.name')} />
         </FieldRow>
-        <SettingRow label={t('edit.group')} hint={t('edit.groupHint')}>
+        <SettingRow label={t('edit.group')}>
           <span className="grid w-72 max-w-full">
             <Choice
               value={job.group ?? ''}
@@ -460,7 +460,7 @@ export function JobForm({
             />
           </span>
         </SettingRow>
-        <SettingRow label={t('edit.color')} hint={t('edit.colorHint')}>
+        <SettingRow label={t('edit.color')}>
           <HueChoice value={job.color} onChange={(color) => patch({ color })} label={t('edit.color')} text={hues} />
         </SettingRow>
         <SettingRow label={t('edit.when')}>
@@ -642,7 +642,7 @@ export function JobForm({
         </Fold>
 
         <Fold label={t('settings.transfer')} shut={added}>
-          <SettingRow label={t('engine.transfers')} hint={t('engine.transfersHint')}>
+          <SettingRow label={t('engine.transfers')}>
             <NumberField value={job.transfers ?? 4} min={1} max={64} label={t('engine.transfers')} onChange={(v) => patch({ transfers: v })} />
           </SettingRow>
           <div data-new="reconnect-tries">

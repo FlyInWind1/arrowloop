@@ -19,7 +19,7 @@ export interface SearchCard {
   body?: TranslationKey[]
 }
 
-const SIDEBAR_ROW: SearchRow = { key: 'settings.showInSidebar', hint: 'settings.showInSidebarHint' }
+const SIDEBAR_ROW: SearchRow = { key: 'settings.showInSidebar' }
 
 export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
   general: [
@@ -37,9 +37,9 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
       hint: 'autoBackup.hint',
       rows: [
         { key: 'autoBackup.on' },
-        { key: 'autoBackup.everyDays', hint: 'autoBackup.everyDaysHint' },
-        { key: 'autoBackup.at', hint: 'autoBackup.atHint' },
-        { key: 'autoBackup.keep', hint: 'autoBackup.keepHint' },
+        { key: 'autoBackup.everyDays' },
+        { key: 'autoBackup.at' },
+        { key: 'autoBackup.keep' },
         { key: 'autoBackup.folder', hint: 'autoBackup.folderHint' },
         { key: 'autoBackup.latest' },
         { key: 'backup.title', hint: 'backup.hint' },
@@ -49,17 +49,17 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
     {
       title: 'settings.workload',
       rows: [
-        { key: 'engine.bwlimit', hint: 'engine.bwlimitHint' },
-        { key: 'engine.parallel', hint: 'engine.parallelHint' },
+        { key: 'engine.bwlimit' },
+        { key: 'engine.parallel' },
         { key: 'engine.history', hint: 'engine.historyHint' },
       ],
     },
     {
       title: 'nav.history',
       rows: [
-        { key: 'history.keepForever', hint: 'history.keepForeverHint' },
-        { key: 'history.keepFor', hint: 'history.keepHint' },
-        { key: 'history.deleteOld', hint: 'history.deleteOldHint' },
+        { key: 'history.keepForever' },
+        { key: 'history.keepFor' },
+        { key: 'history.deleteOld' },
       ],
     },
     { title: 'systemLog.title', hint: 'systemLog.hint', rows: [] },
@@ -71,16 +71,15 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
         { key: 'look.language' },
         { key: 'look.zoom', hint: 'look.zoomHint' },
         { key: 'look.design' },
-        { key: 'look.corners', hint: 'look.cornersHint' },
+        { key: 'look.corners' },
         { key: 'look.layout', hint: 'look.layoutHint' },
         { key: 'look.motion', hint: 'look.motionHint' },
-        { key: 'look.jobView', hint: 'look.jobViewHint' },
+        { key: 'look.jobView' },
         { key: 'look.tileOrder', hint: 'look.tileOrderHint' },
       ],
     },
     {
       title: 'look.labels',
-      hint: 'look.labelsHint',
       rows: [
         { key: 'look.labelsButtons' },
         { key: 'look.labelsSidebar' },
@@ -89,7 +88,6 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
     },
     {
       title: 'look.labelsSidebar',
-      hint: 'look.sidebarHint',
       rows: [
         { key: 'nav.overview', hint: 'look.overviewHint' },
         { key: 'nav.targets', hint: 'look.pinTileHint' },
@@ -103,7 +101,7 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
         { key: 'look.rainbowOn', hint: 'look.rainbowHint' },
         { key: 'look.rainbowReactive', hint: 'look.reactiveHint' },
         { key: 'look.rainbowRotate', hint: 'look.rotateHint' },
-        { key: 'look.palette', hint: 'look.paletteHint' },
+        { key: 'look.palette' },
       ],
     },
   ],
@@ -117,7 +115,7 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
       title: 'workload.retries',
       hint: 'retry.hint',
       rows: [
-        { key: 'retry.attempts', hint: 'retry.attemptsHint' },
+        { key: 'retry.attempts' },
         { key: 'retry.wait', hint: 'retry.waitHint' },
       ],
     },
@@ -157,7 +155,7 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
   ],
   targets: [
     { title: 'targets.pageCard', rows: [SIDEBAR_ROW, { key: 'nav.targets' }, { key: 'targets.drives' }] },
-    { title: 'shares.title', hint: 'shares.hint', rows: [{ key: 'shares.add' }], body: ['shares.accessHint'] },
+    { title: 'shares.title', hint: 'shares.hint', rows: [{ key: 'shares.add' }] },
   ],
   instances: [{ title: 'targets.pageCard', rows: [SIDEBAR_ROW, { key: 'instances.title' }] }],
   integrations: [
@@ -179,14 +177,14 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
   pairing: [
     { title: 'pairing.howTitle', rows: [], body: ['pairing.step1Body', 'pairing.step3Body'] },
     { title: 'pairing.phraseTitle', hint: 'pairing.phraseHint', rows: [{ key: 'pairing.create' }, { key: 'pairing.enter' }, { key: 'pairing.show' }] },
-    { title: 'nav.instances', hint: 'pairing.groupHint', rows: [{ key: 'pairing.pendingTitle', hint: 'pairing.pendingTip' }] },
+    { title: 'nav.instances', rows: [{ key: 'pairing.pendingTitle', hint: 'pairing.pendingTip' }] },
     { title: 'pairing.thisInstance', rows: [{ key: 'pairing.nameLabel', hint: 'pairing.nameHint' }] },
     { title: 'relay.title', rows: [{ key: 'relay.project' }, { key: 'relay.own' }, { key: 'relay.instance' }, { key: 'relay.address' }], body: ['relay.routesLead'] },
     { title: 'fortress.title', rows: [], body: ['fortress.outBody', 'fortress.phraseWhere', 'fortress.changePhraseAbout'] },
   ],
   apps: [
-    { title: 'apps.serverTitle', hint: 'apps.serverHint', rows: [] },
-    { title: 'apps.desktopTitle', hint: 'apps.desktopHint', rows: [] },
+    { title: 'apps.serverTitle', rows: [] },
+    { title: 'apps.desktopTitle', rows: [] },
     { title: 'apps.phoneTitle', hint: 'apps.phoneHint', rows: [] },
   ],
   info: [
