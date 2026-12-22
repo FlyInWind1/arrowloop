@@ -357,14 +357,15 @@ func foldedPath(p string) string {
 
 // changedSinceSuccess asks changed whether something was written to after the
 // job's last good run began. The start rather than the end, so a change
-// during that run is not taken as one it saw. A job that never succeeded, or
-// whose history cannot be read, counts as changed.
+// during that run is not taken as one it saw. A job that never succeeded,
+// whose history cannot be read, or whose last good run left files for later
+// counts as changed, since a file left for later was not taken.
 func (r *Runner) changedSinceSuccess(ctx context.Context, key string, changed func(since time.Time) bool) bool {
 	if r.hist == nil {
 		return true
 	}
 	runs, err := r.hist.Recent(ctx, key, history.ShowSucceeded, 1)
-	if err != nil || len(runs) == 0 {
+	if err != nil || len(runs) == 0 || runs[0].Skipped > 0 {
 		return true
 	}
 	return changed(runs[0].Started.Add(-coarseTimes))
