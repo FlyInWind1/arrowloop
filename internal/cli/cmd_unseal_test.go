@@ -25,7 +25,7 @@ func sealedInstall(t *testing.T, body string) (o Options, out *bytes.Buffer) {
 	if err := box.SetPassword("owner", "open sesame"); err != nil {
 		t.Fatal(err)
 	}
-	sealed.Use(box.Key(), true)
+	box.Wait()
 	if err := sealed.WriteFile(o.Config, []byte(body), 0o600); err != nil {
 		t.Fatal(err)
 	}
