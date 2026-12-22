@@ -12,6 +12,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/rclone/rclone/fs/config"
+	"github.com/rclone/rclone/fs/config/configfile"
+
 	"github.com/junkerderprovinz/arrowloop/internal/job"
 	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
 )
@@ -126,5 +129,102 @@ func TestAPairedDeviceJobRunAtStartFindsTheWebInterfaceHoldingTheGroup(t *testin
 			t.Fatal("the job set to run at start did not run")
 		}
 		time.Sleep(50 * time.Millisecond)
+	}
+}
+
+// lockedRclone puts a locked rclone configuration in force, its password
+// forgotten as after a restart.
+func lockedRclone(t *testing.T, password string) {
+	t.Helper()
+	t.Setenv("RCLONE_CONFIG_PASS", "")
+	was := config.GetConfigPath()
+	conf := filepath.Join(t.TempDir(), "rclone.conf")
+	if err := config.SetConfigPassword(password); err != nil {
+		t.Fatal(err)
+	}
+	file, err := os.Create(conf)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := config.Encrypt(strings.NewReader("[nas]\ntype = webdav\nurl = https://nas.lan\n"), file); err != nil {
+		t.Fatal(err)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatal(err)
+	}
+	config.ClearConfigPassword()
+	if err := config.SetConfigPath(conf); err != nil {
+		t.Fatal(err)
+	}
+	configfile.Install()
+	t.Cleanup(func() {
+		config.ClearConfigPassword()
+		_ = config.SetConfigPath(was)
+		configfile.Install()
+	})
+}
+
+func TestTheEngineStartsOnceSomebodyTypesThePasswordOfTheTargets(t *testing.T) {
+	o, _ := setup(t, map[string]any{"name": "docs"})
+	lockedRclone(t, "open sesame")
+	t.Cleanup(func() { peerfs.Use(nil) })
+
+	if _, err := o.load(context.Background(), o.Config); err == nil {
+		t.Error("a command runs on targets it cannot read")
+	}
+
+	probe, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	addr := probe.Addr().String()
+	probe.Close()
+
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	go func() { done <- o.cmdWeb(ctx, []string{"-addr", addr, "-no-schedule"}) }()
+	defer func() {
+		cancel()
+		if err := <-done; err != nil {
+			t.Errorf("web: %v", err)
+		}
+	}()
+
+	answers := func(want int) {
+		t.Helper()
+		got := 0
+		for deadline := time.Now().Add(30 * time.Second); time.Now().Before(deadline); time.Sleep(20 * time.Millisecond) {
+			resp, err := http.Get("http://" + addr + "/api/jobs")
+			if err != nil {
+				continue
+			}
+			resp.Body.Close()
+			if got = resp.StatusCode; got == want {
+				return
+			}
+		}
+		t.Fatalf("the jobs answer %d, want %d", got, want)
+	}
+	send := func(contentType string) int {
+		t.Helper()
+		resp, err := http.Post("http://"+addr+"/api/targets-password", contentType, strings.NewReader(`{"password":"open sesame"}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		return resp.StatusCode
+	}
+	answers(http.StatusLocked)
+	if status := send("text/plain"); status != http.StatusUnsupportedMediaType {
+		t.Errorf("a form of another site = %d", status)
+	}
+	if status := send("application/json"); status != http.StatusOK {
+		t.Fatalf("the password = %d", status)
+	}
+	answers(http.StatusOK)
+
+	config.ClearConfigPassword()
+	if _, err := o.load(context.Background(), o.Config); err != nil {
+		t.Errorf("a command after the password was typed once: %v", err)
 	}
 }

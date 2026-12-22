@@ -1,6 +1,8 @@
 package remotes
 
 import (
+	"bytes"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -35,23 +37,97 @@ func lockedConf(t *testing.T, password string) string {
 	return path
 }
 
-func TestALockedConfigurationWithoutItsPasswordIsRefusedWithAReason(t *testing.T) {
+// passwordIn keeps the targets' password in dir, sealed with a key of its own.
+func passwordIn(dir string, key byte) Password {
+	return PasswordBeside(filepath.Join(dir, "arrowloop.json"), bytes.Repeat([]byte{key}, 32))
+}
+
+// restart forgets the password in force, as the next start does.
+func restart() { config.ClearConfigPassword() }
+
+func TestALockedConfigurationWaitsForItsPasswordOnce(t *testing.T) {
+	lockedConf(t, "open sesame")
+	t.Setenv("RCLONE_CONFIG_PASS", "")
+	p := passwordIn(t.TempDir(), 1)
+	if !p.Waiting() {
+		t.Fatal("a locked configuration does not wait for its password")
+	}
+	for _, wrong := range []string{"open barley", " "} {
+		if err := p.Open(wrong); !errors.Is(err, ErrWrongPassword) {
+			t.Errorf("the password %q = %v, want ErrWrongPassword", wrong, err)
+		}
+	}
+	if !p.Waiting() {
+		t.Fatal("a wrong password ended the wait")
+	}
+	if err := p.Open("open sesame"); err != nil {
+		t.Fatal(err)
+	}
+	if backend, _ := config.LoadedData().GetValue("mine", "type"); backend != "webdav" {
+		t.Errorf("the target reads as %q, want webdav", backend)
+	}
+	kept, err := os.ReadFile(p.Path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(kept), "sesame") {
+		t.Error("the password is kept in the clear")
+	}
+
+	restart()
+	if p.Waiting() {
+		t.Error("the next start asks for the password again")
+	}
+	if err := Readable(); err != nil {
+		t.Error(err)
+	}
+}
+
+func TestAKeptPasswordThatOpensNothingIsAskedForAgain(t *testing.T) {
 	path := lockedConf(t, "open sesame")
 	t.Setenv("RCLONE_CONFIG_PASS", "")
-	err := Readable()
-	if err == nil {
-		t.Fatal("a locked configuration was taken without its password")
+	dir := t.TempDir()
+	if err := passwordIn(dir, 1).Open("open sesame"); err != nil {
+		t.Fatal(err)
 	}
-	for _, want := range []string{path, "password", "RCLONE_CONFIG_PASS"} {
-		if !strings.Contains(err.Error(), want) {
-			t.Errorf("the reason %q does not name %s", err, want)
-		}
+	restart()
+	if !passwordIn(dir, 2).Waiting() {
+		t.Error("a password sealed with another key opened the targets")
+	}
+
+	changed, err := os.ReadFile(lockedConf(t, "open barley"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, changed, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := config.SetConfigPath(path); err != nil {
+		t.Fatal(err)
+	}
+	if !passwordIn(dir, 1).Waiting() {
+		t.Error("a password changed in rclone is not asked for")
+	}
+}
+
+func TestAPasswordThatCannotBeKeptLeavesTheTargetsClosed(t *testing.T) {
+	lockedConf(t, "open sesame")
+	t.Setenv("RCLONE_CONFIG_PASS", "")
+	p := passwordIn(filepath.Join(t.TempDir(), "missing"), 1)
+	if err := p.Open("open sesame"); err == nil || errors.Is(err, ErrWrongPassword) {
+		t.Fatalf("a password that could not be kept = %v", err)
+	}
+	if !p.Waiting() {
+		t.Error("the targets are open")
 	}
 }
 
 func TestALockedConfigurationOpensWithThePasswordInTheEnvironment(t *testing.T) {
 	lockedConf(t, "open sesame")
 	t.Setenv("RCLONE_CONFIG_PASS", "open sesame")
+	if passwordIn(t.TempDir(), 1).Waiting() {
+		t.Error("waiting for a password the environment gives")
+	}
 	if err := Readable(); err != nil {
 		t.Fatal(err)
 	}
@@ -78,6 +154,9 @@ func TestAPlainOrMissingConfigurationIsReadable(t *testing.T) {
 	for _, path := range []string{plain, filepath.Join(dir, "missing.conf")} {
 		if err := config.SetConfigPath(path); err != nil {
 			t.Fatal(err)
+		}
+		if passwordIn(dir, 1).Waiting() {
+			t.Errorf("%s waits for a password", path)
 		}
 		if err := Readable(); err != nil {
 			t.Errorf("%s: %v", path, err)

@@ -152,3 +152,7 @@ func TestTheIconSpinsOnlyWhileAJobRuns(t *testing.T) {
 		t.Error("the icon kept turning after the last job finished")
 	}
 }
+
+func TestForceSyncDoesNothingWhileTheTargetsAreLocked(t *testing.T) {
+	syncAll(t.Context(), nil)
+}

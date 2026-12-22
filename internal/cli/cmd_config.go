@@ -18,6 +18,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/history"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
 	"github.com/junkerderprovinz/arrowloop/internal/logring"
+	"github.com/junkerderprovinz/arrowloop/internal/remotes"
 	"github.com/junkerderprovinz/arrowloop/internal/service"
 )
 
@@ -29,6 +30,15 @@ func (o Options) load(ctx context.Context, path string) (*job.Config, error) {
 	// internal/remotes/where.go).
 	if err := o.Remotes(path); err != nil {
 		return nil, fmt.Errorf("decide where the storage targets live: %w", err)
+	}
+	if remotes.Locked() {
+		key, err := o.key(path)
+		if err != nil {
+			return nil, err
+		}
+		if remotes.PasswordBeside(path, key).Waiting() {
+			return nil, errors.New("the rclone configuration is locked with a password: type it once in the interface, or set RCLONE_CONFIG_PASS")
+		}
 	}
 
 	cfg, err := job.Load(path)

@@ -15,6 +15,7 @@ export function errorText(t: Translate, e: unknown): string {
   if (code === 'backup-locked') return t('backup.locked')
   if (code === 'backup-password') return t('backup.wrongPassword')
   if (code === 'backup-missing') return t('backup.missing', userInfo)
+  if (code === 'targetsPassword') return t('login.wrong')
   if (code === 'group-side-outside') return t('job.sideOutside', values)
   if (code === 'group-side-share') return t('job.sideShare', values)
   if (code === 'group-side-private') return t('job.sidePrivate', values)

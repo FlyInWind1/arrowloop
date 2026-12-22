@@ -56,6 +56,48 @@ func (o Options) cmdWeb(ctx context.Context, args []string) error {
 	if err := o.Remotes(*configPath); err != nil {
 		return fmt.Errorf("decide where the storage targets live: %w", err)
 	}
+	// Read before anything listens, so a damaged file stops the start instead
+	// of serving an install whose password has gone missing.
+	key, err := o.key(*configPath)
+	if err != nil {
+		return err
+	}
+
+	ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	ui, err := webui.Files()
+	if err != nil {
+		return fmt.Errorf("read the built interface: %w", err)
+	}
+	targets := remotes.PasswordBeside(*configPath, key)
+	gate := web.NewTargetsGate(targets, ui, webui.Placeholder)
+	httpServer := newHTTPServer((&web.Server{}).Guard(gate))
+	defer httpServer.Close()
+	errs := make(chan error, 1)
+	serve := func(listener net.Listener) {
+		if err := httpServer.Serve(listener); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			errs <- err
+		}
+	}
+	// Nothing below can start on targets it cannot read, so the interface
+	// comes up first and asks for their password.
+	var listener net.Listener
+	asked := targets.Waiting()
+	if asked {
+		if listener, err = net.Listen("tcp", *addr); err != nil {
+			return fmt.Errorf("listen on %s: %w", *addr, err)
+		}
+		go serve(listener)
+		logf("the rclone configuration is locked with a password. Type it once at http://%s, or set RCLONE_CONFIG_PASS", listener.Addr())
+		select {
+		case <-gate.Opened():
+		case err := <-errs:
+			return err
+		case <-ctx.Done():
+			return nil
+		}
+	}
 	if err := remotes.Readable(); err != nil {
 		return err
 	}
@@ -66,12 +108,6 @@ func (o Options) cmdWeb(ctx context.Context, args []string) error {
 		return err
 	}
 	cfg = cfg.StateByID(logf)
-	// Read before anything listens, so a damaged file stops the start instead
-	// of serving an install whose password has gone missing.
-	key, err := o.key(*configPath)
-	if err != nil {
-		return err
-	}
 	proxies, bad := web.TrustedProxies()
 	for _, entry := range bad {
 		logf("%s: %q is neither an address nor a range, so it is ignored", web.TrustedProxiesEnv, entry)
@@ -99,16 +135,9 @@ func (o Options) cmdWeb(ctx context.Context, args []string) error {
 	defer system.Close()
 	system.CatchRclone()
 
-	ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
-	defer stop()
-
 	runner := daemon.New(cfg, hist, logf)
 	runner.SetSystemLog(system)
 
-	ui, err := webui.Files()
-	if err != nil {
-		return fmt.Errorf("read the built interface: %w", err)
-	}
 	// Receives the phone's reports about battery and metered connections. The
 	// container never gets one, which costs nothing.
 	held := hold.New()
@@ -163,9 +192,10 @@ func (o Options) cmdWeb(ctx context.Context, args []string) error {
 		Deployment:  deployed,
 	}
 
-	listener, err := net.Listen("tcp", *addr)
-	if err != nil {
-		return fmt.Errorf("listen on %s: %w", *addr, err)
+	if !asked {
+		if listener, err = net.Listen("tcp", *addr); err != nil {
+			return fmt.Errorf("listen on %s: %w", *addr, err)
+		}
 	}
 	// A server on the network takes the group's calls at its interface. The
 	// phone's interface answers only the app, so the others of its group get
@@ -179,14 +209,10 @@ func (o Options) cmdWeb(ctx context.Context, args []string) error {
 	}
 	boot.Banner()
 
-	httpServer := newHTTPServer(server.Guard(server.Handler()))
-
-	errs := make(chan error, 1)
-	go func() {
-		if err := httpServer.Serve(listener); err != nil && !errors.Is(err, http.ErrServerClosed) {
-			errs <- err
-		}
-	}()
+	gate.Through(server.Handler())
+	if !asked {
+		go serve(listener)
+	}
 
 	// A job set to run at start goes off as soon as the scheduler does, and a
 	// Paired device on one side needs the group by then.

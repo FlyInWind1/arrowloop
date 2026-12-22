@@ -177,6 +177,19 @@ func run() (err error) {
 		return err
 	}
 	configfile.Install()
+	key, err := security.LoadKeyFrom(configPath, systemKeyStore{folder: filepath.Dir(configPath)}, log.Printf)
+	if err != nil {
+		return err
+	}
+	ui, err := webui.Files()
+	if err != nil {
+		return err
+	}
+	if targets := remotes.PasswordBeside(configPath, key); targets.Waiting() {
+		gate := web.NewTargetsGate(targets, ui, webui.Placeholder)
+		api = gate
+		return sh.askForTargets(gate.Opened())
+	}
 	if err := remotes.Readable(); err != nil {
 		return err
 	}
@@ -189,11 +202,6 @@ func run() (err error) {
 		return err
 	}
 	cfg = cfg.StateByID(log.Printf)
-	// Checks a password that ARROWLOOP_PASSWORD_HASH sets for this window.
-	key, err := security.LoadKeyFrom(configPath, systemKeyStore{folder: filepath.Dir(configPath)}, log.Printf)
-	if err != nil {
-		return err
-	}
 	if err := engine.StartAccounting(ctx, cfg.BwLimit); err != nil {
 		return err
 	}
@@ -220,10 +228,6 @@ func run() (err error) {
 	}
 	sh.runner = runner
 
-	ui, err := webui.Files()
-	if err != nil {
-		return err
-	}
 	paired, err := pairing.Open(filepath.Dir(configPath), key)
 	if err != nil {
 		return err

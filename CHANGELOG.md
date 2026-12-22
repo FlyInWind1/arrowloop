@@ -13,6 +13,7 @@ The full notes for each release are in
 ## ✨ Added
 
 - **Copy once.** A one-way job can send each file across a single time. What you then delete, move or edit on the destination stays that way, and a file goes again only after it changes on the source. Thanks to @PankoPavel for the idea ([#402](https://github.com/junkerderprovinz/arrowloop/issues/402)).
+- **A locked rclone configuration opens with one question.** If your `rclone.conf` has a password of its own, ArrowLoop asks for it once and keeps it sealed, on the desktop and in the web interface. You no longer need to set `RCLONE_CONFIG_PASS`. Thanks to @TingleCowboy for the idea ([#401](https://github.com/junkerderprovinz/arrowloop/issues/401)).
 
 ## 🎨 Design
 

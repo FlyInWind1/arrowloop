@@ -28,6 +28,7 @@ vi.mock('./lib/api', async (actual) => ({
     instances: () => Promise.resolve([]),
     autoBackups: () => Promise.resolve({ on: false, folder: '', files: [], last: null }),
     systemLog: () => Promise.resolve([]),
+    openTargets: (password: string) => real.api.openTargets(password),
     watch: (_: (ev: RunEvent) => void) => () => undefined,
   },
 }))
@@ -108,6 +109,23 @@ describe('the gate', () => {
 
     await waitFor(() => expect(screen.getAllByText('Sign out').length).toBeGreaterThan(0))
     expect(signInPage()).toBeNull()
+  })
+
+  it('asks for the password of the targets until the engine has started', async () => {
+    const waiting = { body: offer({ open: true, targetsLocked: true }) }
+    script['GET options'] = [waiting, waiting, { body: offer({ open: true }) }, { body: offer({ open: true }) }]
+    script['POST /api/targets-password'] = [{ status: 403, body: { code: 'targetsPassword', error: 'wrong' } }, { body: {} }]
+    render(<Gate />)
+    expect(await screen.findByText('Your targets are locked with a password. Type it once and ArrowLoop remembers it.')).toBeTruthy()
+
+    const type = (value: string) => {
+      fireEvent.change(document.querySelector('#targets-password')!, { target: { value } })
+      fireEvent.submit(signInPage()!)
+    }
+    type('wrong')
+    expect((await screen.findByRole('alert')).textContent).toBe('That password is not right.')
+    type('open sesame')
+    expect(await screen.findByRole('heading', { name: 'Welcome to ArrowLoop' }, { timeout: 5000 })).toBeTruthy()
   })
 
   it('asks a closed app for the password alone, with Sign in and Forgot password?', async () => {

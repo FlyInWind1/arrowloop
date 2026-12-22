@@ -39,9 +39,10 @@ const settleAfter = time.Minute
 // that mostly waits for the next schedule. The windows are made, closed and
 // read on the main thread alone.
 type shell struct {
-	ctx    context.Context
-	app    *application.App
-	store  *deskset.Store
+	ctx   context.Context
+	app   *application.App
+	store *deskset.Store
+	// runner is nil while the targets wait for their password.
 	runner *daemon.Runner
 	live   *TrayLive
 	lang   string
@@ -435,7 +436,7 @@ func (s *shell) follow() {
 	s.live.show(set.Paused, words)
 
 	// A run already going is automatic work too, and pausing means it stops.
-	if justPaused {
+	if justPaused && s.runner != nil {
 		for name := range s.runner.Running() {
 			s.runner.Cancel(name)
 		}
@@ -490,9 +491,33 @@ func (s *shell) toggleActivity(tray *application.SystemTray) {
 	s.activity.Show().Focus()
 }
 
+// askForTargets runs the program for the password of the locked targets alone,
+// and starts it anew once opened is closed. The engine reads its targets while
+// it starts, so it needs a start with the password already in place.
+func (s *shell) askForTargets(opened <-chan struct{}) error {
+	if s.main == nil {
+		s.main = s.openMain()
+	}
+	go func() {
+		select {
+		case <-opened:
+			s.restart()
+		case <-s.app.Context().Done():
+		}
+	}()
+	s.app.OnShutdown(s.ended)
+	if err := s.app.Run(); err != nil || !s.restarting.Load() {
+		return err
+	}
+	return startAgain()
+}
+
 // syncAll starts every job that can run, as if each had been started by hand,
 // so no condition and no pause holds it.
 func syncAll(ctx context.Context, runner *daemon.Runner) {
+	if runner == nil {
+		return
+	}
 	for _, j := range startable(runner.Config().Jobs, runner.Running()) {
 		go func() {
 			if _, err := runner.Run(ctx, j.Key()); err != nil {

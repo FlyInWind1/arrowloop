@@ -17,6 +17,7 @@ import { Jobs } from './pages/Jobs'
 import { Overview } from './pages/Overview'
 import { Instances } from './pages/Instances'
 import { Targets } from './pages/Targets'
+import { TargetsUnlock } from './pages/TargetsUnlock'
 import { Trash } from './pages/Trash'
 import { Welcome } from './pages/Welcome'
 import { Settings } from './pages/settings/Settings'
@@ -77,7 +78,7 @@ import { startWhatsNew, useWhatsNew } from './lib/whatsNewStore'
  */
 export function Gate() {
   const { t } = useT()
-  const [offer, setOffer] = useState<SignInOffer | null>(null)
+  const [offer, setOffer] = useState<StartOffer | null>(null)
   const [state, setState] = useState<'asking' | 'in' | 'out'>('asking')
   const [note, setNote] = useState<SignInNote | null>(takeNote)
 
@@ -109,6 +110,7 @@ export function Gate() {
   )
 
   if (state === 'asking') return null
+  if (offer?.targetsLocked) return <TargetsUnlock onOpen={ask} />
   if (state === 'out' && offer) {
     const signedIn = () => {
       dropArrival()
@@ -127,6 +129,9 @@ export function Gate() {
     </ToastProvider>
   )
 }
+
+/** An engine whose targets wait for their password says so in its offer. */
+type StartOffer = SignInOffer & { targetsLocked?: true }
 
 const NOTES: Record<SignInNote, TranslationKey> = {
   bye: 'signin.bye',

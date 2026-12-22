@@ -1104,6 +1104,10 @@ export const api = {
   setBackupPassword: (password: string) =>
     request<AutoBackups>('/api/config/backup-password', { method: 'PUT', body: JSON.stringify({ password }) }),
 
+  /** Types the password an engine waits for before it starts. */
+  openTargets: (password: string) =>
+    request<unknown>('/api/targets-password', { method: 'POST', body: JSON.stringify({ password }) }),
+
   /**
    * Put a backup back, with the password its key is locked with. Validated by
    * the same rules a hand-written file is.
