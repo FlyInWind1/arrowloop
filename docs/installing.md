@@ -478,6 +478,10 @@ and Linux does the same, and an AppImage replaces its own file. A folder it cann
 account cannot change, stays as it is. Its log is `update.log` beside the
 configuration file.
 
+When ArrowLoop has to close because of an error, it writes the reason to
+`errors.log` beside the configuration file, which is in `%AppData%\ArrowLoop` on
+Windows. There it also shows the reason in a message.
+
 #### Why the task runs as SYSTEM
 
 Program Files belongs to the administrators. A program that replaces itself

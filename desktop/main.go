@@ -63,7 +63,7 @@ func main() {
 	}
 }
 
-func run() error {
+func run() (err error) {
 	custom := flag.String("config", "", "the configuration file to use instead of the one in the user's configuration directory")
 	scheduled := flag.Bool("update", false, "update the copy installed for all users and exit, as the installer's scheduled task does")
 	now := flag.Bool("now", false, "with --update, update even while Update automatically is off, as Update now does")
@@ -92,6 +92,12 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	failed := openFailures(filepath.Dir(configPath))
+	defer func() {
+		if err != nil {
+			failed.end(err)
+		}
+	}()
 
 	// Wails turns WebKit's DMA-BUF renderer off on NVIDIA itself, but cannot
 	// see the driver from inside a Flatpak.
@@ -109,9 +115,10 @@ func run() error {
 		icon = windowIcon(appIcon)
 	}
 	opts := application.Options{
-		Name:        "ArrowLoop",
-		Description: "Two-way file synchronisation that shows you the plan before it moves anything.",
-		Icon:        icon,
+		Name:         "ArrowLoop",
+		Description:  "Two-way file synchronisation that shows you the plan before it moves anything.",
+		Icon:         icon,
+		ErrorHandler: failed.wails,
 		// A second launch brings the first window back. Two copies would share
 		// one WebView2 profile and run the same schedules over the same state
 		// database.
