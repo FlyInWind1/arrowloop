@@ -313,6 +313,8 @@ func TestAWindowFollowsTheRunsOfTheInstanceItShows(t *testing.T) {
 		select {
 		case frame := <-frames:
 			if strings.Contains(frame, "photos") {
+				// The folders are cleaned up only once the run is done with them.
+				waitForRun(t, b.harness, 1)
 				return
 			}
 		case <-deadline:

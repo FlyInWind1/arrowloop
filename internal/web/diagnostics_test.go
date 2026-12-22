@@ -254,12 +254,15 @@ func spinUntil(stop <-chan struct{}) int {
 func TestTheBugReportCarriesWhatTheProcessSpendsItsTimeOn(t *testing.T) {
 	stop := make(chan struct{})
 	go spinUntil(stop)
+	defer close(stop)
 	h := newHarness(t)
-	got := byName(bundleFrom(t, h.srv))
-	close(stop)
-	if !strings.Contains(got["cpu-top.txt"], "spinUntil") {
-		t.Errorf("cpu-top.txt does not name the busy function:\n%s", got["cpu-top.txt"])
-	}
+	var got map[string]string
+	// On a loaded machine the process may get no time at all while it is
+	// profiled.
+	eventually(t, "cpu-top.txt naming the busy function", func() bool {
+		got = byName(bundleFrom(t, h.srv))
+		return strings.Contains(got["cpu-top.txt"], "spinUntil")
+	})
 	for name, want := range map[string]string{
 		"cpu-top.txt":    "flat",
 		"goroutines.txt": "goroutine profile: total",

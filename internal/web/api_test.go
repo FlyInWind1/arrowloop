@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -332,14 +333,16 @@ func TestAFailedPreviewNamesItsFailure(t *testing.T) {
 	}
 }
 
-// waitForRun blocks until the history holds the expected number of runs, so the
-// tests do not race the goroutine the run request starts.
+// waitForRun blocks until the history holds the expected number of finished
+// runs, so the tests do not race the goroutine the run request starts.
 func waitForRun(t *testing.T, h *harness, want int) {
 	t.Helper()
 	deadline := time.Now().Add(10 * time.Second)
 	for time.Now().Before(deadline) {
 		var runs []history.Run
 		h.get(t, "/api/history", &runs)
+		// The history lists a run that is still going as well.
+		runs = slices.DeleteFunc(runs, func(r history.Run) bool { return r.Running })
 		if len(runs) >= want {
 			return
 		}
