@@ -62,3 +62,13 @@ func (f *failures) end(err error) {
 	}
 	f.show(text)
 }
+
+// Write takes the lines of the standard log. A window that gets no WebView2
+// forgets the ErrorHandler before it ends the process, and gives the reason
+// only there.
+func (f *failures) Write(p []byte) (int, error) {
+	if _, reason, found := strings.Cut(string(p), "[WebView2 Error] "); found {
+		f.end(errors.New("WebView2: " + strings.TrimSpace(reason)))
+	}
+	return len(p), nil
+}
