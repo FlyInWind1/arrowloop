@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"testing/fstest"
 	"time"
@@ -41,6 +42,26 @@ type harness struct {
 	// history and runner let a test stand a second server on the same engine.
 	history *history.DB
 	runner  *daemon.Runner
+
+	log *engineLog
+}
+
+// engineLog keeps what the engine said, for a test that waited in vain.
+type engineLog struct {
+	mu    sync.Mutex
+	lines []string
+}
+
+func (l *engineLog) add(format string, args ...any) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.lines = append(l.lines, time.Now().Format("15:04:05.000 ")+fmt.Sprintf(format, args...))
+}
+
+func (l *engineLog) String() string {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return strings.Join(l.lines, "\n")
 }
 
 func newHarness(t *testing.T) *harness {
@@ -75,11 +96,12 @@ func engineFor(t *testing.T, config string) *harness {
 	}
 	t.Cleanup(func() { hist.Close() })
 
-	runner := daemon.New(cfg, hist, nil)
+	log := &engineLog{}
+	runner := daemon.New(cfg, hist, log.add)
 	s := &web.Server{History: hist, Runner: runner}
 	srv := httptest.NewServer(s.Handler())
 	t.Cleanup(srv.Close)
-	return &harness{srv: srv, left: left, right: right, dir: dir, configPath: cfgPath, history: hist, runner: runner}
+	return &harness{srv: srv, left: left, right: right, dir: dir, configPath: cfgPath, history: hist, runner: runner, log: log}
 }
 
 func (h *harness) get(t *testing.T, path string, into any) {
@@ -338,17 +360,18 @@ func TestAFailedPreviewNamesItsFailure(t *testing.T) {
 func waitForRun(t *testing.T, h *harness, want int) {
 	t.Helper()
 	deadline := time.Now().Add(10 * time.Second)
+	var all []history.Run
 	for time.Now().Before(deadline) {
-		var runs []history.Run
-		h.get(t, "/api/history", &runs)
+		all = nil
+		h.get(t, "/api/history", &all)
 		// The history lists a run that is still going as well.
-		runs = slices.DeleteFunc(runs, func(r history.Run) bool { return r.Running })
+		runs := slices.DeleteFunc(slices.Clone(all), func(r history.Run) bool { return r.Running })
 		if len(runs) >= want {
 			return
 		}
 		time.Sleep(20 * time.Millisecond)
 	}
-	t.Fatalf("no run was recorded within ten seconds")
+	t.Fatalf("no run was recorded within ten seconds, the history lists %+v and the engine said:\n%s", all, h.log)
 }
 
 func (h *harness) put(t *testing.T, path, body string) (*http.Response, string) {
