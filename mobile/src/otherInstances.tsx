@@ -15,7 +15,7 @@ import type { MoreStack, Nav } from "./nav";
 import { kindName, seenAt } from "./pairing";
 import { runButtonOff } from "./runButton";
 import { space, text } from "./theme";
-import { Badge, Body, Button, Caption, Disclosure, Empty, EvenHeights, InfoBubble, InstanceCard, Sheet, SubCard, useTheme } from "./ui";
+import { Badge, Body, Button, Caption, Disclosure, Empty, InfoBubble, InstanceCard, Sheet, SubCard, useTheme } from "./ui";
 
 const MARK = require("../assets/icon.png");
 
@@ -84,7 +84,7 @@ export function OtherInstances({
   const offset = lead ? 1 : 0;
   const open = instances.find((other) => other.id === opened);
   return (
-    <EvenHeights>
+    <>
       {lead}
       {instances.map((other, i) => {
         const kind = kindName(t, other.deployment);
@@ -109,7 +109,6 @@ export function OtherInstances({
             onOpen={() => void openInstance(other)}
             text={text}
             hue={firstHue + offset + i}
-            uneven={jobs.length > 0 && unfolded.has(other.id)}
           >
             {jobs.length > 0 ? (
               <Disclosure label={t("nav.jobs")} open={unfolded.has(other.id)} onToggle={() => toggle(other.id)}>
@@ -122,7 +121,7 @@ export function OtherInstances({
         );
       })}
       {open ? <InstanceWindow instance={open} refused={refused} onChanged={load} onClose={() => setOpened("")} /> : null}
-    </EvenHeights>
+    </>
   );
 }
 

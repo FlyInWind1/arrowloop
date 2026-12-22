@@ -1420,8 +1420,10 @@ const styles = StyleSheet.create({
   dot: { width: 8, height: 8, borderRadius: 4 },
   // The action that goes ahead sits on the right.
   actions: { flexDirection: "row", justifyContent: "flex-end", gap: space.sm, marginTop: space.xs },
-  foot: { flexDirection: "row", alignItems: "center", gap: space.md },
-  footText: { flex: 1, minWidth: 0, gap: space.xs },
+  // Below this width the words would break one per line, so the button goes
+  // under them.
+  foot: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", columnGap: space.md, rowGap: space.sm },
+  footText: { flexGrow: 1, flexShrink: 1, flexBasis: 120, minWidth: 0, gap: space.xs },
   bar: { position: "absolute", left: 0, right: 0, bottom: 0, paddingTop: space.sm },
   barRow: { flexDirection: "row", gap: space.sm },
   barRowWide: { alignSelf: "flex-end", width: 480 },

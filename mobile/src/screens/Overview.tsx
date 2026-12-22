@@ -504,7 +504,7 @@ function Account({
   // Each lies on the card as a group of its own, without a ground.
   return (
     <View style={styles.group}>
-      <CardHead mark={remote.mark} title={remote.label || remote.name}>
+      <CardHead wrap mark={remote.mark} title={remote.label || remote.name}>
         <View style={styles.badgeSlot}>
           <ReachBadge reach={reach} />
         </View>

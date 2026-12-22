@@ -1,0 +1,34 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const SRC = dirname(fileURLToPath(import.meta.url));
+const read = (...path: string[]) => readFileSync(join(SRC, ...path), "utf8");
+const ui = read("ui.tsx");
+const jobs = read("screens", "Jobs.tsx");
+const overview = read("screens", "Overview.tsx");
+const backup = read("autoBackup.tsx");
+
+test("a long card title gives way to the (i) beside it", () => {
+  assert.match(ui, /\n {2}notchText: \{[^}]*flexShrink: 1/);
+  assert.match(ui, /maxWidth: "90%"/);
+});
+
+test("a card's button takes a line of its own before it squeezes the words beside it", () => {
+  assert.match(jobs, /\n {2}foot: \{[^}]*flexWrap: "wrap"[^}]*justifyContent: "flex-end"/);
+  assert.match(jobs, /\n {2}footText: \{ flexGrow: 1, flexShrink: 1, flexBasis: 120, minWidth: 0/);
+  assert.match(ui, /\n {2}instanceNote: \{ flexGrow: 1, flexShrink: 1, flexBasis: 112, minWidth: 0 \}/);
+});
+
+test("a target's state goes under its name when the two do not fit on one line", () => {
+  assert.match(overview, /<CardHead wrap mark=/);
+  assert.match(ui, /\n {2}cardHeadWrap: \{ flexWrap: "wrap" \}/);
+  assert.match(ui, /\n {2}cardHeadNamed: \{ flexGrow: 1, flexBasis: 120 \}/);
+});
+
+test("the backup's times keep the whole line on a phone", () => {
+  assert.match(backup, /style=\{\[styles\.status, wide \? null : styles\.statusTall\]\}/);
+  assert.match(backup, /\n {2}statusTall: \{ flexDirection: "column", alignItems: "stretch" \}/);
+});

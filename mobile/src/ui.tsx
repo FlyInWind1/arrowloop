@@ -689,23 +689,26 @@ export function Title({ children }: { children: ReactNode }) {
 export function CardHead({
   mark,
   title,
+  wrap = false,
   children,
 }: {
   /** The provider's logo, where the target names one. */
   mark?: string;
   title: string;
+  /** Puts what follows the name on a line of its own when both do not fit. */
+  wrap?: boolean;
   /** Badges, a menu, anything that belongs on the same line. */
   children?: ReactNode;
 }) {
   const { p, scheme } = useTheme();
   return (
-    <View style={styles.cardHead}>
+    <View style={[styles.cardHead, wrap ? styles.cardHeadWrap : null]}>
       {mark ? (
         <View style={styles.cardHeadMark}>
           <ProviderMark name={mark} width={32} height={32} color={p.textSub} scheme={scheme} />
         </View>
       ) : null}
-      <Text style={[styles.cardHeadTitle, { color: p.text }]} numberOfLines={1}>
+      <Text style={[styles.cardHeadTitle, wrap ? styles.cardHeadNamed : null, { color: p.text }]} numberOfLines={1}>
         {title}
       </Text>
       {children}
@@ -859,19 +862,6 @@ export function SubCard({
   );
 }
 
-const EvenCards = createContext<{ tallest: number; measured: (height: number) => void } | null>(null);
-
-/**
- * Gives every instance card inside the height of the tallest, as the web's
- * grid of them does with rows of one height.
- */
-export function EvenHeights({ children }: { children: ReactNode }) {
-  const [tallest, setTallest] = useState(0);
-  const measured = useCallback((height: number) => setTallest((was) => Math.max(was, height)), []);
-  const even = useMemo(() => ({ tallest, measured }), [tallest, measured]);
-  return <EvenCards.Provider value={even}>{children}</EvenCards.Provider>;
-}
-
 /**
  * GlimStone's instance card, drawn here since its React package does not run
  * on the phone. The name heads it, so it has no notch, and its `hue` reaches
@@ -891,7 +881,6 @@ export function InstanceCard({
   hue,
   children,
   actions,
-  uneven = false,
 }: {
   /** The app's logo, on every card of the app. */
   logo?: ReactNode;
@@ -915,14 +904,10 @@ export function InstanceCard({
   children?: ReactNode;
   /** Buttons of the card's own, where it has no Open. */
   actions?: ReactNode;
-  /** Takes the height of what it holds and leaves the other cards at theirs. */
-  uneven?: boolean;
 }) {
   const { p, corners, accent, hueAt, edge, flat } = useTheme();
   const fill = (hue !== undefined ? hueAt(hue) : undefined) ?? accent;
   const arrival = useArrival();
-  const row = useContext(EvenCards);
-  const even = uneven ? null : row;
   const shown = facts?.filter(Boolean) ?? [];
   const brow = instanceEyebrow(eyebrow, system);
   const acts =
@@ -935,13 +920,10 @@ export function InstanceCard({
     ) : null;
   return (
     <Animated.View style={[styles.cardRoom, styles.instanceRoom, arrival]}>
-      <View
-        onLayout={even ? (e) => even.measured(e.nativeEvent.layout.height) : undefined}
-        style={[styles.instance, corners.card, flat ? null : [{ backgroundColor: p.surface }, edge], even ? { minHeight: even.tallest } : null]}
-      >
+      <View style={[styles.instance, corners.card, flat ? null : [{ backgroundColor: p.surface }, edge]]}>
         <InCard.Provider value>
           <CardFill.Provider value={fill}>
-            <View style={[styles.instanceTop, children ? null : styles.instanceTopAlone]}>
+            <View style={styles.instanceTop}>
               {logo ? <View style={styles.instanceMark}>{logo}</View> : null}
               <View style={styles.instanceMain}>
                 <View style={styles.instanceName}>
@@ -2424,7 +2406,7 @@ const styles = StyleSheet.create({
     left: space.lg,
     // No `right`, which would stretch the badge across the card; the cap keeps
     // a long title on it.
-    maxWidth: "86%",
+    maxWidth: "90%",
     minHeight: 22,
     paddingHorizontal: space.md,
     paddingVertical: 2,
@@ -2442,7 +2424,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   notchLift: NOTCH_LIFT,
-  notchText: { fontSize: text.meta, fontWeight: "500", textTransform: "uppercase", letterSpacing: 1.2 },
+  notchText: { fontSize: text.meta, fontWeight: "500", textTransform: "uppercase", letterSpacing: 1.2, flexShrink: 1 },
   // Letter spacing follows the last character and would push a lone digit off centre.
   notchNumber: { letterSpacing: 0, fontVariant: ["tabular-nums"] },
   // The title badge stands after the number badge, a small gap apart.
@@ -2497,11 +2479,8 @@ const styles = StyleSheet.create({
   // not stretch it across the whole column.
   instanceRoom: { maxWidth: 512 },
   instanceTop: { flexDirection: "row", alignItems: "flex-start", gap: space.lg },
-  // A card drawn taller than its content grows below its body, so only the
-  // foot moves down.
-  instanceTopAlone: { flex: 1 },
   instanceMark: { width: 56, height: 56 },
-  instanceMain: { flex: 1, minWidth: 0, alignSelf: "stretch", gap: space.xs },
+  instanceMain: { flex: 1, minWidth: 0, gap: space.xs },
   // The badges go under the name when the two do not fit one line, so the
   // name is never cut short.
   instanceName: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", columnGap: space.md, rowGap: space.xs },
@@ -2510,14 +2489,17 @@ const styles = StyleSheet.create({
   eyebrow: { fontSize: text.meta, fontWeight: "500", textTransform: "uppercase", letterSpacing: 1.2 },
   instanceFigures: { flexDirection: "row", flexWrap: "wrap", columnGap: space.xl, rowGap: space.sm, marginTop: space.xs },
   figureValue: { fontSize: text.body, fontWeight: "600", fontVariant: ["tabular-nums", "lining-nums"] },
-  // At the foot of a card drawn taller than its content.
-  instanceActs: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", gap: space.sm, marginTop: "auto" },
-  instanceNote: { flex: 1, minWidth: 0 },
+  instanceActs: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", gap: space.sm },
+  // Below this width the words would break one per line, so the button goes
+  // under them.
+  instanceNote: { flexGrow: 1, flexShrink: 1, flexBasis: 112, minWidth: 0 },
 
   cardHead: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  cardHeadWrap: { flexWrap: "wrap" },
   cardHeadMark: { width: 36, alignItems: "center" },
   // A long name yields to the badge and menu beside it.
   cardHeadTitle: { fontSize: text.title, fontWeight: "600", flexShrink: 1 },
+  cardHeadNamed: { flexGrow: 1, flexBasis: 120 },
   // A row of its own, so a column sets the badge at its start and a taller row
   // still has it in the middle.
   badgePlace: { flexDirection: "row", alignItems: "center", flexShrink: 0 },

@@ -9,6 +9,7 @@ import { api, type AutoBackups } from "./api";
 import { dayClock } from "./clock";
 import { Field, NumberField, TimeField } from "./fields";
 import { FolderPicker } from "./FolderPicker";
+import { useFrame } from "./frame";
 import { Glyph } from "./glyphs";
 import { useT } from "./i18n";
 import { useEngineSettings } from "./settings";
@@ -31,6 +32,7 @@ interface AutoBackup {
 export function AutoBackupSection({ hue }: { hue: number }) {
   const { t, lang } = useT();
   const { p, corners, accent, accentInk } = useTheme();
+  const { wide } = useFrame();
   const { settings, update, error } = useEngineSettings(true);
   const [state, setState] = useState<AutoBackups | null>(null);
   // The folder is saved when the field is left, since the engine checks it
@@ -86,12 +88,12 @@ export function AutoBackupSection({ hue }: { hue: number }) {
       <View style={[styles.band, { backgroundColor: p.surface2, ...corners.control }]}>
         <OnWell.Provider value>
           <Toggle label={t("autoBackup.on")} value={on} onChange={(next) => set({ off: !next })} />
-          <View style={styles.status}>
+          <View style={[styles.status, wide ? null : styles.statusTall]}>
             <View style={styles.when}>
               <Pair label={t("autoBackup.latest")} value={latest ? dayClock(latest.made, lang, t) : t("autoBackup.none")} />
               {on ? <Pair label={t("autoBackup.nextAt")} value={dayClock(next.toISOString(), lang, t)} /> : null}
             </View>
-            <View style={styles.kept}>
+            <View style={[styles.kept, wide ? null : styles.keptAcross]}>
               <Slots stored={kept} keep={keep} on={on} />
               <Caption>{t("autoBackup.kept", { count: kept, keep })}</Caption>
             </View>
@@ -224,8 +226,11 @@ function Slots({ stored, keep, on }: { stored: number; keep: number; on: boolean
 const styles = StyleSheet.create({
   band: { gap: space.md, padding: space.lg },
   status: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: space.md },
+  // Beside the slots a phone leaves the times too little room.
+  statusTall: { flexDirection: "column", alignItems: "stretch" },
   when: { flexGrow: 1, gap: space.xs },
   kept: { alignItems: "flex-end", gap: space.xs },
+  keptAcross: { flexDirection: "row-reverse", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between" },
   slots: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: 4, maxWidth: 220 },
   slot: { width: 8, height: 20, borderRadius: 3 },
   lockHead: { flexDirection: "row", alignItems: "center", gap: space.sm },

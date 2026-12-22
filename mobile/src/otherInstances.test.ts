@@ -57,12 +57,6 @@ test("an instance without jobs, or that does not answer, has nothing to unfold",
   assert.match(cards, /\{jobs\.length > 0 \? \(/);
 });
 
-test("an unfolded card grows by itself and leaves the others at their height", () => {
-  assert.match(cards, /uneven=\{jobs\.length > 0 && unfolded\.has\(other\.id\)\}/);
-  const card = ui.slice(ui.indexOf("export function InstanceCard("));
-  assert.match(card, /const row = useContext\(EvenCards\);\s*const even = uneven \? null : row;/);
-});
-
 test("the latest runs of an instance stand in the window Open opens, not on its card", () => {
   assert.doesNotMatch(cards, /<LatestRuns\b/);
   const window_ = source.slice(source.indexOf("function InstanceWindow("));
@@ -89,18 +83,15 @@ test("an instance whose window does not open shows its jobs with the reason", ()
   assert.match(window_, /const note = refused \|\| instanceNote\(instance, t, lang\);/);
 });
 
-test("every instance card on the page is as tall as the tallest", () => {
-  assert.match(cards, /<EvenHeights>/);
+test("an instance card is as tall as what it holds", () => {
+  assert.doesNotMatch(source, /EvenHeights|uneven/);
   const card = ui.slice(ui.indexOf("export function InstanceCard("));
-  assert.match(card, /minHeight: even\.tallest/);
-  assert.match(card, /onLayout=\{even \? \(e\) => even\.measured\(e\.nativeEvent\.layout\.height\) : undefined\}/);
-  assert.match(ui, /instanceActs: \{[^}]*marginTop: "auto"/);
+  assert.doesNotMatch(card, /minHeight: even|onLayout=\{even/);
 });
 
 test("the foot of a card without rows stands under its figures, beside the logo, as on the web", () => {
   const card = ui.slice(ui.indexOf("export function InstanceCard("), ui.indexOf("export function Mono("));
   assert.match(card, /\{children \? null : acts\}\s*<\/View>\s*<\/View>\s*\{children\}\s*\{children \? acts : null\}/);
-  assert.match(ui, /instanceTopAlone: \{ flex: 1 \}/);
 });
 
 test("an instance card is never wider than GlimStone's 32rem", () => {
