@@ -694,8 +694,9 @@ the relay the project runs at `parleyport.halleluja.design`, free of charge.
 server's app store or with Docker. Entered on one instance, it goes to every
 instance of the group, which names the instance it came from, and the relay
 chosen last wins. An address this instance cannot reach stays with it, so a
-typing mistake moves nobody else. When that instance goes back to ParleyPort,
-so do the others.
+typing mistake moves nobody else. After one, go back to ParleyPort first and
+enter the right address then, so that instances outside your network hear of it
+too. When that instance goes back to ParleyPort, so do the others.
 The phone shows the relay the instances chose and only keeps its own proxy.
 **This instance** makes this instance the
 relay of your group. Pick it on the instance that is reachable from outside,
