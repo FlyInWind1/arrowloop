@@ -86,7 +86,7 @@ func (s *Server) openFortressLocked(st pairing.State, id member.Identity, mode g
 			OnChange: func() {
 				s.noteMemberSeen(gen)
 				s.groupChanged()
-				s.tellRelayLater()
+				s.tellRelayLater(relayURL)
 			},
 		},
 		Serve: s.groupHandler(),

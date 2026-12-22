@@ -656,9 +656,9 @@ key, and **Relay**.
    jobs of every instance show up under **Instances**.
 
 The twelve words are enough to get in, so keep them as safe as a password. An
-instance on an older version does not let the others in by itself. It lists them
-under **Waiting for approval** with the start of their key: compare it with
-**This instance's key** on the other one, and choose **Approve**.
+instance on an older version still needs your approval on both sides. Each lists
+the other under **Waiting for approval** with the start of its key: compare it
+with **This instance's key** on the other one, and choose **Approve**.
 
 An instance the relay lists but that has not reached this one yet shows **Not
 reached yet** until its first call arrives.
@@ -693,7 +693,9 @@ the relay the project runs at `parleyport.halleluja.design`, free of charge.
 **Self-hosted** takes the address of a ParleyPort you run yourself, from your
 server's app store or with Docker. Entered on one instance, it goes to every
 instance of the group, which names the instance it came from, and the relay
-chosen last wins. When that instance goes back to ParleyPort, so do the others.
+chosen last wins. An address this instance cannot reach stays with it, so a
+typing mistake moves nobody else. When that instance goes back to ParleyPort,
+so do the others.
 The phone shows the relay the instances chose and only keeps its own proxy.
 **This instance** makes this instance the
 relay of your group. Pick it on the instance that is reachable from outside,

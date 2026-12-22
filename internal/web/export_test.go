@@ -22,6 +22,13 @@ func ShortenMoveWait(t testing.TB, d time.Duration) {
 	t.Cleanup(func() { moveWait = was })
 }
 
+// ShortenOwnRelayWait has a save give up on an own relay after d.
+func ShortenOwnRelayWait(t testing.TB, d time.Duration) {
+	was := ownRelayWait
+	ownRelayWait = d
+	t.Cleanup(func() { ownRelayWait = was })
+}
+
 // SettleJoinsWithin has a join through the relay conclude after d that
 // nobody is there to turn it away. The test's relay lists the members at
 // once, where a real one gets a second and a half.

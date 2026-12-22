@@ -958,7 +958,10 @@ func (s *Server) writeRelay(w http.ResponseWriter, r *http.Request) {
 		s.toldRelay = nil
 		s.toldMu.Unlock()
 		ctx, cancel := context.WithTimeout(r.Context(), 2*relayTimeout)
-		s.tellRelay(ctx, g)
+		st := s.Pairing.Get()
+		if word, ok := relayToTell(st); ok && s.relayAnswers(ctx, st) {
+			s.tellRelay(ctx, g, word)
+		}
 		cancel()
 	}
 	s.applyGroup()

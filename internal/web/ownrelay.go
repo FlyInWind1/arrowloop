@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
@@ -51,14 +52,65 @@ func relayToTell(st pairing.State) (relayWord, bool) {
 	return w, true
 }
 
-// tellRelay passes this instance's relay on to the approved instances in
-// reach that have not heard it yet. A member that answers keeps its word in
-// s.toldRelay, so one in reach later hears it then.
-func (s *Server) tellRelay(ctx context.Context, g *group.Group) {
-	word, ok := relayToTell(s.Pairing.Get())
-	if !ok {
-		return
+// ownRelayWait bounds how long a save waits for the own relay it names.
+var ownRelayWait = 10 * time.Second
+
+// relayAnswers reports whether the relay st names takes this instance in. A
+// member reached over the relay alone could not be called back from an address
+// nobody answers on, so the group hears of an own relay only after this.
+func (s *Server) relayAnswers(ctx context.Context, st pairing.State) bool {
+	if st.Mode() != pairing.ModeOwn {
+		return true
 	}
+	id, ok := s.identity()
+	target := relayTarget(st)
+	if !ok || target == "" {
+		return false
+	}
+	var proxy *url.URL
+	if raw := relayProxyOf(st); raw != "" {
+		var err error
+		if proxy, err = url.Parse(raw); err != nil {
+			return false
+		}
+	}
+	turned := make(chan struct{}, 1)
+	c, err := relay.NewClient(relay.ClientOptions{
+		URL:      target,
+		Key:      pairing.Domain.GroupKey(st.Secret),
+		FrameKey: pairing.Domain.FrameKey(st.Secret),
+		Signing:  pairing.Domain.Signing(),
+		Self:     relay.Announce{Name: s.instanceName(st), Deployment: s.Deployment},
+		Identity: &id,
+		Proxy:    proxy,
+		OnChange: func() {
+			select {
+			case turned <- struct{}{}:
+			default:
+			}
+		},
+	})
+	if err != nil {
+		return false
+	}
+	c.Start()
+	defer func() { _ = c.Close() }()
+	ctx, cancel := context.WithTimeout(ctx, ownRelayWait)
+	defer cancel()
+	for !c.Connected() {
+		select {
+		case <-turned:
+		case <-ctx.Done():
+			return false
+		}
+	}
+	return true
+}
+
+// tellRelay passes word on to the approved instances in reach that have not
+// heard it yet. A member that answers keeps it in s.toldRelay, so one in reach
+// later hears it then.
+func (s *Server) tellRelay(ctx context.Context, g *group.Group, word relayWord) {
 	body, err := json.Marshal(word)
 	if err != nil {
 		return
@@ -84,20 +136,25 @@ func (s *Server) tellRelay(ctx context.Context, g *group.Group) {
 }
 
 // tellRelayLater runs tellRelay once at a time, for a member that came into
-// reach.
-func (s *Server) tellRelayLater() {
+// reach. dialed is the relay the group was opened on: one still open on the
+// relay before a change says nothing of whether the new one answers.
+func (s *Server) tellRelayLater(dialed string) {
+	word, ok := relayToTell(s.Pairing.Get())
+	if !ok || word.RelayURL != dialed {
+		return
+	}
 	if !s.telling.CompareAndSwap(false, true) {
 		return
 	}
 	go func() {
 		defer s.telling.Store(false)
 		g := s.joined()
-		if g == nil {
+		if g == nil || word.RelayURL != "" && !g.RelayConnected() {
 			return
 		}
 		ctx, cancel := context.WithTimeout(context.Background(), 2*relayTimeout)
 		defer cancel()
-		s.tellRelay(ctx, g)
+		s.tellRelay(ctx, g, word)
 	}()
 }
 

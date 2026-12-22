@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -14,6 +15,7 @@ import (
 	"github.com/junkerderprovinz/parleyport/kit/relay"
 
 	"github.com/junkerderprovinz/arrowloop/internal/pairing"
+	"github.com/junkerderprovinz/arrowloop/internal/web"
 )
 
 type relayState struct {
@@ -284,6 +286,36 @@ func TestAnOwnRelayEnteredOnOneInstanceGoesToTheWholeGroup(t *testing.T) {
 	if v := b.relay(t); v.From != "" {
 		t.Errorf("the instance it was entered on by hand = %+v, want it to come from nobody", v)
 	}
+}
+
+func TestAnOwnRelayGoesToTheGroupOnlyOnceItAnswers(t *testing.T) {
+	web.ShortenOwnRelayWait(t, time.Second)
+	network := onOneNetwork(t)
+	r, own := testRelay(t), testRelay(t)
+	a := nodeWith(t, setup{relay: r, lan: network()}, newHarness(t))
+	b := nodeWith(t, setup{relay: r, lan: network()}, newHarness(t))
+	_, bID := pair(t, a, b)
+	eventually(t, "the other instance in reach", func() bool {
+		rows := a.instances(t)
+		return len(rows) == 1 && rows[0].ID == bID && rows[0].State == "ok"
+	})
+	silent := httptest.NewServer(http.NotFoundHandler())
+	t.Cleanup(silent.Close)
+
+	a.saveRelay(t, `{"mode":"own","relayUrl":"`+silent.URL+`"}`)
+	eventually(t, "the other instance in reach over the network", func() bool {
+		rows := a.instances(t)
+		return len(rows) == 1 && rows[0].ID == bID && rows[0].State == "ok"
+	})
+	if v := b.relay(t); v.RelayURL != r {
+		t.Fatalf("the other instance = %+v, want it to stay where it was", v)
+	}
+
+	a.saveRelay(t, `{"relayUrl":"`+own+`"}`)
+	eventually(t, "the other instance on the corrected relay", func() bool {
+		v := b.relay(t)
+		return v.RelayURL == own && v.Connected
+	})
 }
 
 func TestAnInstanceThatWasAwayHearsTheRelayTheGroupMovedTo(t *testing.T) {
