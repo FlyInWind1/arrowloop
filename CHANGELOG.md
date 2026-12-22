@@ -10,6 +10,10 @@ The full notes for each release are in
 
 ## Unreleased
 
+## 🎨 Design
+
+- **The (i) in the phone app goes along with your look.** It is filled when the glyphs are filled and a ring when they are lines, and its outline follows the shape you picked.
+
 ## 🐛 Fixed
 
 - **Remote control on older Android phones.** On a phone whose Android System WebView is older than version 99, the window showed bare text without any design. Older browsers get a stylesheet of their own that they can read. Update the instance you open in the window too, because the page comes from there. Thanks to @PONYATIN for the report and the screenshot ([#393](https://github.com/junkerderprovinz/arrowloop/issues/393)).

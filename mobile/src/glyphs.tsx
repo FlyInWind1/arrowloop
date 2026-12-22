@@ -9,8 +9,9 @@ import {
 } from "../../web/src/lib/glyphs.data";
 import { COFFEE_BUTTON_SVG, MANUAL_SVG } from "../../web/src/lib/appMarks";
 import { glyphNameFor } from "../../web/src/lib/glyphName";
+import { INFO_GRID, infoOutline } from "./infoOutline";
 import { useAppearance } from "./settings";
-import { BRAND } from "./theme";
+import { BRAND, radiusFor } from "./theme";
 import { markXml, vpnMark } from "./vpn";
 
 // The web app's icon set and brand marks, drawn from the generated
@@ -119,13 +120,27 @@ export function glyphNameForKey(key: string): string | undefined {
   return glyphNameFor(key);
 }
 
-/** GlimStone's (i), the one sign drawn as an outline. */
+const INFO_SIZE = 15;
+const INFO_LETTER = "M8 3.5a1 1 0 1 0 0 2a1 1 0 1 0 0-2ZM7.2 7.6a.8.8 0 0 1 1.6 0v3.4a.8.8 0 0 1-1.6 0Z";
+
+/** GlimStone's (i): solid with the letter cut out, or a ring in the line style, in the corner of the shape setting. */
 export function InfoMark({ color }: { color: string }) {
+  const { glyphs, shape } = useAppearance();
+  const unit = INFO_GRID / INFO_SIZE;
+  const corner = (radiusFor(shape).control / 2) * unit;
+  const leaf = shape === "leaf";
+  const ring = 1.25 * unit;
   return (
-    <Svg width={15} height={15} viewBox="0 0 16 16" fill="none">
-      <Circle cx={8} cy={8} r={7} stroke={color} strokeWidth={1.3} />
-      <Circle cx={8} cy={4.6} r={0.9} fill={color} />
-      <Path d="M8 7v4.4" stroke={color} strokeWidth={1.3} strokeLinecap="round" />
+    <Svg width={INFO_SIZE} height={INFO_SIZE} viewBox={`0 0 ${INFO_GRID} ${INFO_GRID}`} fill="none">
+      {glyphs === "line" ? (
+        <>
+          <Path d={infoOutline(corner, { inset: ring / 2, leaf })} stroke={color} strokeWidth={ring} />
+          <Circle cx={8} cy={4.6} r={0.9} fill={color} />
+          <Path d="M8 7v4.4" stroke={color} strokeWidth={1.3} strokeLinecap="round" />
+        </>
+      ) : (
+        <Path d={infoOutline(corner, { leaf }) + INFO_LETTER} fill={color} fillRule="evenodd" />
+      )}
     </Svg>
   );
 }
