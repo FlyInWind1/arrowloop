@@ -347,10 +347,8 @@ github.com/jtolio/noiseconn v0.0.0-20231127013910-f6d9ecbf1de7 h1:JcltaO1HXM5S2K
 github.com/jtolio/noiseconn v0.0.0-20231127013910-f6d9ecbf1de7/go.mod h1:MEkhEPFwP3yudWO0lj6vfYpLIB+3eIcuIW+e0AZzUQk=
 github.com/junkerderprovinz/ironwood v0.0.0-20261205173028-d719156ed138 h1:yah/TliPNy6UvNd+IkNFwMJV/l/ybEPDeZjtgqMbEFo=
 github.com/junkerderprovinz/ironwood v0.0.0-20261205173028-d719156ed138/go.mod h1:JN7NP9adl/mqiyZVyDZlPgoDEv/97Fl0GchQSwxt4GM=
-github.com/junkerderprovinz/parleyport v1.5.9-0.20261222180712-88f629e1ac6c h1:Vrx2J4IcUZ7vABCOAciHro+f7itiT7UZOyLYf3N7788=
-github.com/junkerderprovinz/parleyport v1.5.9-0.20261222180712-88f629e1ac6c/go.mod h1:95We6jdXvueRyCZB+mxzNDZSSww3MWmUfXITlE53AVo=
-github.com/junkerderprovinz/parleyport v1.5.9-0.20261222182054-dc4f82896253 h1:b+4HTGt0QPeqLh4/jqj3KBFmN/dTI/s+4VCx5EkHJtE=
-github.com/junkerderprovinz/parleyport v1.5.9-0.20261222182054-dc4f82896253/go.mod h1:95We6jdXvueRyCZB+mxzNDZSSww3MWmUfXITlE53AVo=
+github.com/junkerderprovinz/parleyport v1.5.9 h1:penrbzy3SASlC1E8W6WVVPSuOar6/lQhs2ThBbzGXwA=
+github.com/junkerderprovinz/parleyport v1.5.9/go.mod h1:95We6jdXvueRyCZB+mxzNDZSSww3MWmUfXITlE53AVo=
 github.com/junkerderprovinz/rclone v1.76.1-0.20261211132738-a4e278d6ee8d h1:xAzG+hzKV8WzsDtmxurfQY1oTFmoYWW2LNxdoM/yNnE=
 github.com/junkerderprovinz/rclone v1.76.1-0.20261211132738-a4e278d6ee8d/go.mod h1:GbtP+qvCYwfEvv+qAfLGqbsy3+rZpeFN6QHScEByfHc=
 github.com/junkerderprovinz/yggdrasil-go v0.5.16-0.20261205173846-3dd8905ccb0d h1:GpR/Csx+lmxi/zxiUH5aNWI1KGxumN4N2nBoNrvqvmM=
