@@ -16,6 +16,7 @@ import { setGlyphResolver } from './lib/glimstone/glyphs'
 import { glyphFor } from './lib/glyphFor'
 import { applyStoredLanguage, I18nProvider } from './lib/i18n'
 import { applyStoredMotion } from './lib/motion'
+import { takeOlderStyles } from './lib/olderStyles'
 import { watchSystemAccent } from './lib/systemAccent'
 import { paintTheme, storedTheme } from './lib/themeSetting'
 import '@fontsource-variable/ibm-plex-sans'
@@ -28,6 +29,7 @@ import './index.css'
 // the internet.
 import 'flag-icons/css/flag-icons.min.css'
 
+takeOlderStyles()
 // Applied before React renders, so the page never paints in the default colours
 // first and a right-to-left page never arrives the wrong way round.
 applyCachedAppearance()
