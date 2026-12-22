@@ -39,7 +39,7 @@ var ageKeys sync.Map
 // Seal encrypts plain with age to a post-quantum hybrid key made from the
 // install's.
 func Seal(key []byte, plain string) (string, error) {
-	box, err := sealAge(key, []byte(plain))
+	box, err := SealBytes(key, []byte(plain))
 	if err != nil {
 		return "", err
 	}
@@ -55,7 +55,7 @@ func Unseal(key []byte, value string) (string, error) {
 	)
 	switch {
 	case strings.HasPrefix(value, agePrefix):
-		plain, err = openBase64(key, strings.TrimPrefix(value, agePrefix), openAge)
+		plain, err = openBase64(key, strings.TrimPrefix(value, agePrefix), UnsealBytes)
 	case strings.HasPrefix(value, sealedPrefix):
 		plain, err = openBase64(key, strings.TrimPrefix(value, sealedPrefix), openGCM)
 	default:
@@ -70,6 +70,12 @@ func Outdated(value string) bool {
 	return value != "" && !strings.HasPrefix(value, agePrefix)
 }
 
+// SealedPrefixLen is how much of a file IsSealed has to see.
+const SealedPrefixLen = len(ageHeader)
+
+// IsSealed reports whether data starts as what SealBytes writes.
+func IsSealed(data []byte) bool { return bytes.HasPrefix(data, []byte(ageHeader)) }
+
 func openBase64(key []byte, encoded string, open func(key, box []byte) ([]byte, error)) ([]byte, error) {
 	box, err := base64.RawStdEncoding.DecodeString(encoded)
 	if err != nil {
@@ -78,13 +84,10 @@ func openBase64(key []byte, encoded string, open func(key, box []byte) ([]byte, 
 	return open(key, box)
 }
 
-func sealAge(key, plain []byte) ([]byte, error) {
-	id, err := ageKey(key)
-	if err != nil {
-		return nil, err
-	}
+// SealBytes encrypts plain as Seal does, in age's binary form.
+func SealBytes(key, plain []byte) ([]byte, error) {
 	var box bytes.Buffer
-	w, err := age.Encrypt(&box, id.Recipient())
+	w, err := SealTo(key, &box)
 	if err != nil {
 		return nil, err
 	}
@@ -97,16 +100,36 @@ func sealAge(key, plain []byte) ([]byte, error) {
 	return box.Bytes(), nil
 }
 
-func openAge(key, box []byte) ([]byte, error) {
+// SealTo returns a writer that writes to w what SealBytes would, complete once
+// it is closed. Closing it leaves w open.
+func SealTo(key []byte, w io.Writer) (io.WriteCloser, error) {
 	id, err := ageKey(key)
 	if err != nil {
 		return nil, err
 	}
-	r, err := age.Decrypt(bytes.NewReader(box), id)
+	return age.Encrypt(w, id.Recipient())
+}
+
+// UnsealBytes opens what SealBytes wrote.
+func UnsealBytes(key, box []byte) ([]byte, error) {
+	r, err := UnsealFrom(key, bytes.NewReader(box))
+	if err != nil {
+		return nil, err
+	}
+	plain, err := io.ReadAll(r)
 	if err != nil {
 		return nil, ErrWrongKey
 	}
-	plain, err := io.ReadAll(r)
+	return plain, nil
+}
+
+// UnsealFrom reads what SealTo wrote to r.
+func UnsealFrom(key []byte, r io.Reader) (io.Reader, error) {
+	id, err := ageKey(key)
+	if err != nil {
+		return nil, err
+	}
+	plain, err := age.Decrypt(r, id)
 	if err != nil {
 		return nil, ErrWrongKey
 	}

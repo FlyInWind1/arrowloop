@@ -15,7 +15,7 @@ import (
 func oldLayout(t *testing.T, path string, at time.Time) {
 	t.Helper()
 	ctx := context.Background()
-	raw, err := sql.Open("sqlite", path)
+	raw, err := sql.Open("sqlite3", "file:"+filepath.ToSlash(path))
 	if err != nil {
 		t.Fatal(err)
 	}

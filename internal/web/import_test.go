@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	_ "modernc.org/sqlite"
+	_ "github.com/ncruces/go-sqlite3/driver"
 
 	"github.com/junkerderprovinz/arrowloop/internal/autobackup"
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
@@ -265,7 +265,7 @@ func zippedBody(t *testing.T, files map[string][]byte) string {
 func TestAFolderSyncDatabaseBackupArrivesAsBase64(t *testing.T) {
 	h := newHarness(t)
 	path := filepath.Join(t.TempDir(), "foldersync.db")
-	db, err := sql.Open("sqlite", path)
+	db, err := sql.Open("sqlite3", "file:"+filepath.ToSlash(path))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -165,37 +165,3 @@ func backupOf(t *testing.T, sections map[string]map[string]string) []byte {
 	}
 	return doc
 }
-
-func TestSameBackupLooksPastTheLock(t *testing.T) {
-	useConfigFile(t, "[nas]\ntype = sftp\nhost = nas.lan\npass = OBSCURED\n")
-	doc := []byte("{\n  \"jobs\": []\n}\n")
-	backup, err := AddToBackup(doc, "open sesame")
-	if err != nil {
-		t.Fatal(err)
-	}
-	plain, err := AddToBackup(doc, "")
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if !SameBackup(backup, doc, "open sesame") {
-		t.Error("a locked backup of the same setup differs")
-	}
-	for name, same := range map[string]bool{
-		"another password":  SameBackup(backup, doc, "another"),
-		"no password":       SameBackup(backup, doc, ""),
-		"another file":      SameBackup(backup, []byte(`{"jobs":[],"bwlimit":"1M"}`), "open sesame"),
-		"a backup in clear": SameBackup(plain, doc, "open sesame"),
-	} {
-		if same {
-			t.Errorf("%s reads as the same backup", name)
-		}
-	}
-
-	if err := PutSections(map[string]map[string]string{"nas": {"type": "sftp", "host": "other.lan"}}); err != nil {
-		t.Fatal(err)
-	}
-	if SameBackup(backup, doc, "open sesame") {
-		t.Error("a changed target reads as the same backup")
-	}
-}

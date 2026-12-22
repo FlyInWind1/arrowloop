@@ -491,16 +491,15 @@ func (s *shell) toggleActivity(tray *application.SystemTray) {
 	s.activity.Show().Focus()
 }
 
-// askForTargets runs the program for the password of the locked targets alone,
-// and starts it anew once opened is closed. The engine reads its targets while
-// it starts, so it needs a start with the password already in place.
-func (s *shell) askForTargets(opened <-chan struct{}) error {
+// askFirst runs the program for a password alone that the engine cannot start
+// without, and starts it anew once given is closed.
+func (s *shell) askFirst(given <-chan struct{}) error {
 	if s.main == nil {
 		s.main = s.openMain()
 	}
 	go func() {
 		select {
-		case <-opened:
+		case <-given:
 			s.restart()
 		case <-s.app.Context().Done():
 		}

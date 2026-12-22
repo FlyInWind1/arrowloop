@@ -23,10 +23,10 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/autobackup"
 	"github.com/junkerderprovinz/arrowloop/internal/engine"
 	"github.com/junkerderprovinz/arrowloop/internal/filter"
-	"github.com/junkerderprovinz/arrowloop/internal/fsretry"
 	"github.com/junkerderprovinz/arrowloop/internal/jobid"
 	"github.com/junkerderprovinz/arrowloop/internal/notify"
 	"github.com/junkerderprovinz/arrowloop/internal/plan"
+	"github.com/junkerderprovinz/arrowloop/internal/sealed"
 	"github.com/junkerderprovinz/arrowloop/internal/shares"
 )
 
@@ -768,7 +768,7 @@ func Load(path string) (*Config, error) {
 }
 
 func load(path string) (*Config, error) {
-	data, err := os.ReadFile(path)
+	data, err := sealed.ReadFile(path)
 	if err != nil {
 		return nil, fmt.Errorf("read config: %w", err)
 	}
@@ -1467,29 +1467,25 @@ func (c *Config) write(base *Config, edit func(map[string]any)) (*Config, error)
 	}
 	next = append(next, '\n')
 
-	tmp := c.path + ".checking"
-	if err := os.WriteFile(tmp, next, 0o644); err != nil {
-		return nil, fmt.Errorf("write %s: %w", tmp, err)
-	}
-	defer os.Remove(tmp)
-
-	checked, err := load(tmp)
+	err = sealed.Replace(c.path, next, 0o644, func(tmp string) error {
+		checked, err := load(tmp)
+		if err != nil {
+			return err
+		}
+		// A job refused for the same reason before the edit does not block it,
+		// since the edit may be about something else entirely.
+		for _, j := range checked.Jobs {
+			if j.refused == nil {
+				continue
+			}
+			if was, ok := base.Find(j.Name); !ok || was.refused == nil || was.refused.Error() != j.refused.Error() {
+				return j.refused
+			}
+		}
+		return nil
+	})
 	if err != nil {
 		return nil, err
-	}
-	// A job refused for the same reason before the edit does not block it,
-	// since the edit may be about something else entirely.
-	for _, j := range checked.Jobs {
-		if j.refused == nil {
-			continue
-		}
-		if was, ok := base.Find(j.Name); !ok || was.refused == nil || was.refused.Error() != j.refused.Error() {
-			return nil, j.refused
-		}
-	}
-
-	if err := fsretry.Rename(tmp, c.path); err != nil {
-		return nil, fmt.Errorf("replace %s: %w", c.path, err)
 	}
 	saved, err := Load(c.path)
 	if err != nil {
@@ -1503,7 +1499,7 @@ func (c *Config) write(base *Config, edit func(map[string]any)) (*Config, error)
 // hand while the engine runs, and commands are set nowhere else. A file that
 // no longer loads is somebody's unfinished edit and is not saved over.
 func (c *Config) onDisk() (*Config, error) {
-	data, err := os.ReadFile(c.path)
+	data, err := sealed.ReadFile(c.path)
 	if err != nil {
 		return nil, fmt.Errorf("read config: %w", err)
 	}

@@ -35,6 +35,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/history"
 	"github.com/junkerderprovinz/arrowloop/internal/hold"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
+	"github.com/junkerderprovinz/arrowloop/internal/lockbox"
 	"github.com/junkerderprovinz/arrowloop/internal/notify"
 	"github.com/junkerderprovinz/arrowloop/internal/pairing"
 	"github.com/junkerderprovinz/arrowloop/internal/plan"
@@ -98,9 +99,11 @@ type Server struct {
 	// nobody else can reach it.
 	SignIn *signin.Auth
 
-	// Key is the install's key from security.LoadKey. A server without one
-	// draws a key for its own lifetime.
+	// Key is the install's key, from Box. A server without one draws a key for
+	// its own lifetime.
 	Key []byte
+	// Box is what opens Key. Nil leaves its routes out.
+	Box *lockbox.Box
 
 	// Log reports what a status code cannot, such as a setting that saved but
 	// could not be applied to the running process. Nil means silence.
@@ -340,6 +343,11 @@ func (s *Server) routes() *http.ServeMux {
 	mux.HandleFunc("PUT /api/lists/{name}", s.writeList)
 	mux.HandleFunc("POST /api/notify/test", s.testNotify)
 	mux.HandleFunc("POST /api/key/backup", s.downloadBackup)
+	if s.Box != nil {
+		mux.HandleFunc("GET /api/key", s.readKey)
+		mux.HandleFunc("PUT /api/key/password", s.writeAppPassword)
+		mux.HandleFunc("POST /api/key/codes", s.newRecoveryCodes)
+	}
 	if s.VPN != nil {
 		s.vpnRoutes(mux)
 	}
@@ -348,7 +356,6 @@ func (s *Server) routes() *http.ServeMux {
 	mux.HandleFunc("POST /api/config/restore", s.restoreBackup)
 	mux.HandleFunc("GET /api/config/backups", s.listBackups)
 	mux.HandleFunc("GET /api/config/backups/{name}", s.readBackup)
-	mux.HandleFunc("PUT /api/config/backup-password", s.writeBackupPassword)
 	mux.HandleFunc("POST /api/import/check", s.checkImport)
 	mux.HandleFunc("POST /api/import", s.applyImport)
 	mux.HandleFunc("DELETE /api/jobs/{name}/state", s.forgetJobState)
@@ -1145,12 +1152,8 @@ func (s *Server) listBackups(w http.ResponseWriter, r *http.Request) {
 }
 
 // readBackup hands back one automatic backup byte for byte, as readRawConfig
-// does the file, for the import to put back. It carries the targets as an
-// export does, so it wants a sign-in from moments ago, as downloadBackup does.
+// does the file, for the import to put back.
 func (s *Server) readBackup(w http.ResponseWriter, r *http.Request) {
-	if !s.signedInMoments(w, r) {
-		return
-	}
 	doc, err := autobackup.Read(s.Runner.Config().BackupDir(), r.PathValue("name"))
 	if err != nil {
 		writeError(w, http.StatusNotFound, fmt.Errorf("there is no automatic backup called %s", r.PathValue("name")))
@@ -1160,24 +1163,6 @@ func (s *Server) readBackup(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(doc)
-}
-
-// writeBackupPassword sets the password the automatic backups lock their
-// targets with, or clears it when it is empty, and answers as listBackups
-// does. The password goes no further than the engine.
-func (s *Server) writeBackupPassword(w http.ResponseWriter, r *http.Request) {
-	var body struct {
-		Password string `json:"password"`
-	}
-	if err := json.NewDecoder(io.LimitReader(r.Body, 64<<10)).Decode(&body); err != nil {
-		writeError(w, http.StatusBadRequest, fmt.Errorf("send the password as {\"password\": \"...\"}: %w", err))
-		return
-	}
-	if err := s.Runner.LockBackups(body.Password); err != nil {
-		writeError(w, http.StatusInternalServerError, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, s.Runner.Backups())
 }
 
 // checkBackupFolder refuses a backup folder the engine cannot write to, so the

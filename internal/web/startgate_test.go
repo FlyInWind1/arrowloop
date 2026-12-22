@@ -32,9 +32,9 @@ func lockedTargets(t *testing.T, password string) remotes.Password {
 	return remotes.PasswordBeside(filepath.Join(t.TempDir(), "arrowloop.json"), testKey)
 }
 
-func targetsGate(t *testing.T, password remotes.Password) (*web.TargetsGate, *httptest.Server) {
+func startGate(t *testing.T) (*web.StartGate, *httptest.Server) {
 	t.Helper()
-	gate := web.NewTargetsGate(password, fstest.MapFS{
+	gate := web.NewStartGate(fstest.MapFS{
 		"index.html": &fstest.MapFile{Data: []byte("<html>the arrowloop interface</html>")},
 	}, nil)
 	srv := httptest.NewServer(gate)
@@ -42,9 +42,13 @@ func targetsGate(t *testing.T, password remotes.Password) (*web.TargetsGate, *ht
 	return gate, srv
 }
 
-func isOpen(gate *web.TargetsGate) bool {
+func targetsSecret(p remotes.Password) web.StartSecret {
+	return web.StartSecret{For: "targets", Open: p.Open, Wrong: remotes.ErrWrongPassword}
+}
+
+func isClosed(given <-chan struct{}) bool {
 	select {
-	case <-gate.Opened():
+	case <-given:
 		return true
 	default:
 		return false
@@ -52,42 +56,44 @@ func isOpen(gate *web.TargetsGate) bool {
 }
 
 func TestTheInterfaceAsksForThePasswordWhileTheTargetsAreLocked(t *testing.T) {
-	gate, srv := targetsGate(t, lockedTargets(t, "open sesame"))
-	if status, body := sendKey(t, sameSite(), srv, http.MethodGet, web.HealthPath, ""); status != http.StatusOK || !strings.Contains(body, `"targetsLocked":true`) {
+	gate, srv := startGate(t)
+	given := gate.Ask(targetsSecret(lockedTargets(t, "open sesame")))
+	if status, body := sendKey(t, sameSite(), srv, http.MethodGet, web.HealthPath, ""); status != http.StatusOK || !strings.Contains(body, `"waitsFor":"targets"`) {
 		t.Errorf("the start page is told %d %s", status, body)
 	}
 	if status, body := sendKey(t, sameSite(), srv, http.MethodGet, "/", ""); status != http.StatusOK || !strings.Contains(body, "the arrowloop interface") {
 		t.Errorf("the page = %d %s", status, body)
 	}
-	if status, body := sendKey(t, sameSite(), srv, http.MethodGet, "/api/jobs", ""); status != http.StatusLocked || !strings.Contains(body, `"targetsLocked"`) {
+	if status, body := sendKey(t, sameSite(), srv, http.MethodGet, "/api/jobs", ""); status != http.StatusLocked || !strings.Contains(body, `"startLocked"`) {
 		t.Errorf("the jobs = %d %s", status, body)
 	}
-	if isOpen(gate) {
+	if isClosed(given) {
 		t.Error("the targets count as open without a password")
 	}
 }
 
 func TestTheRightPasswordOpensTheGate(t *testing.T) {
 	password := lockedTargets(t, "open sesame")
-	gate, srv := targetsGate(t, password)
+	gate, srv := startGate(t)
+	given := gate.Ask(targetsSecret(password))
 	started := time.Now()
-	if status, body := sendKey(t, sameSite(), srv, http.MethodPost, "/api/targets-password", `{"password":"wrong"}`); status != http.StatusForbidden || !strings.Contains(body, `"targetsPassword"`) {
+	if status, body := sendKey(t, sameSite(), srv, http.MethodPost, "/api/start-secret", `{"for":"targets","secret":"wrong"}`); status != http.StatusForbidden || !strings.Contains(body, `"startSecret"`) {
 		t.Fatalf("a wrong password = %d %s", status, body)
 	}
 	if took := time.Since(started); took < 500*time.Millisecond {
 		t.Errorf("a wrong password is answered after %v, fast enough to try many", took)
 	}
-	if isOpen(gate) {
+	if isClosed(given) {
 		t.Fatal("a wrong password opened the targets")
 	}
-	if status, body := sendKey(t, sameSite(), srv, http.MethodPost, "/api/targets-password", `{"password":"open sesame"}`); status != http.StatusOK {
+	if status, body := sendKey(t, sameSite(), srv, http.MethodPost, "/api/start-secret", `{"for":"targets","secret":"open sesame"}`); status != http.StatusOK {
 		t.Fatalf("the password = %d %s", status, body)
 	}
-	if !isOpen(gate) {
+	if !isClosed(given) {
 		t.Fatal("the right password left the targets closed")
 	}
 	// A second window sends its own answer while the engine still starts.
-	if status, body := sendKey(t, sameSite(), srv, http.MethodPost, "/api/targets-password", `{"password":"wrong"}`); status != http.StatusOK {
+	if status, body := sendKey(t, sameSite(), srv, http.MethodPost, "/api/start-secret", `{"for":"targets","secret":"wrong"}`); status != http.StatusOK {
 		t.Errorf("a password after the right one = %d %s", status, body)
 	}
 	if host, _ := config.FileGetValue("nas", "host"); host != "nas.lan" {
@@ -100,11 +106,32 @@ func TestTheRightPasswordOpensTheGate(t *testing.T) {
 }
 
 func TestTheGateGivesWayToTheEngine(t *testing.T) {
-	gate, srv := targetsGate(t, remotes.Password{})
+	gate, srv := startGate(t)
 	gate.Through(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusTeapot) }))
 	for _, path := range []string{"/", "/api/jobs", web.HealthPath} {
 		if status, _ := sendKey(t, sameSite(), srv, http.MethodGet, path, ""); status != http.StatusTeapot {
 			t.Errorf("%s = %d after the engine started", path, status)
 		}
+	}
+}
+
+func TestTheAnswerToTheLastQuestionIsNoAnswerToTheNext(t *testing.T) {
+	gate, srv := startGate(t)
+	var tried []string
+	secret := func(name string) web.StartSecret {
+		return web.StartSecret{For: name, Wrong: remotes.ErrWrongPassword, Open: func(s string) error {
+			tried = append(tried, name+" "+s)
+			return nil
+		}}
+	}
+	key := gate.Ask(secret("key"))
+	sendKey(t, sameSite(), srv, http.MethodPost, "/api/start-secret", `{"for":"key","secret":"first"}`)
+	if !isClosed(key) {
+		t.Fatal("the key's password did not pass")
+	}
+	targets := gate.Ask(secret("targets"))
+	sendKey(t, sameSite(), srv, http.MethodPost, "/api/start-secret", `{"for":"key","secret":"first"}`)
+	if isClosed(targets) || len(tried) != 1 {
+		t.Errorf("tried %q, the targets open %v", tried, isClosed(targets))
 	}
 }

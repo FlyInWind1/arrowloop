@@ -190,7 +190,7 @@ func TestAMoveThatCannotBeSavedLeavesTheJobOnItsOldFile(t *testing.T) {
 	}
 	// save writes the new file beside the old one first, and a folder in its
 	// way stops it.
-	if err := os.Mkdir(path+".checking", 0o755); err != nil {
+	if err := os.Mkdir(path+".writing", 0o755); err != nil {
 		t.Fatal(err)
 	}
 	var said []string

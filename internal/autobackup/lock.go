@@ -1,103 +1,203 @@
 package autobackup
 
 import (
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"sync"
 
-	"github.com/junkerderprovinz/arrowloop/internal/fsretry"
+	"github.com/junkerderprovinz/arrowloop/internal/sealed"
 	"github.com/junkerderprovinz/arrowloop/internal/security"
 )
 
-// LockFile is the file beside the configuration that keeps the password the
-// automatic backups are locked with. It stays out of arrowloop.json, which
-// every backup copies and every restore replaces.
+// LockFile is the file beside the configuration that keeps what backups are
+// locked with. It stays out of arrowloop.json, which every backup copies and
+// every restore replaces.
 const LockFile = "backup-lock.json"
 
-// lockFile is what LockFile holds. Password is sealed with the install's key.
+// ownPassword stands for an account in the locks of an install that has the
+// backup password of an older version and no password of its own yet.
+const ownPassword = "backup"
+
 type lockFile struct {
-	Password string `json:"password"`
+	// Locks holds the lock of every account with a password.
+	Locks map[string]security.BackupLock `json:"locks,omitempty"`
+	// Password is the backup password of an older version, sealed with the
+	// install's key. It opens the backups made with it until they are locked
+	// again.
+	Password string `json:"password,omitempty"`
 }
 
-// Lock is the password the automatic backups are locked with. It is read from
-// LockFile on every use, so a backup always takes the one saved last.
+// Lock locks backups to the passwords the app itself has. It keeps none of
+// them, so the app can lock a backup and not open it.
 type Lock struct {
 	path string
 	key  []byte
 	mu   sync.Mutex
 }
 
-// OpenLock is the lock kept in dir, sealed with key.
+// OpenLock is the lock kept in dir, for the install with key.
 func OpenLock(dir string, key []byte) *Lock {
 	return &Lock{path: filepath.Join(dir, LockFile), key: key}
 }
 
-// On reports whether a password is set, whether or not it opens.
+// On reports whether backups are locked. A lock that cannot be read counts, or
+// the next backup would go out in clear.
 func (l *Lock) On() bool {
-	sealed, err := l.read()
-	return err != nil || sealed != ""
-}
-
-// Password opens the password, which is empty when none is set.
-func (l *Lock) Password() (string, error) {
-	sealed, err := l.read()
-	if err != nil || sealed == "" {
-		return "", err
-	}
-	plain, err := security.Unseal(l.key, sealed)
-	if err != nil {
-		return "", fmt.Errorf("the backup password in %s does not open: %w", l.path, err)
-	}
-	return plain, nil
-}
-
-// Set seals password into the file. An empty one removes the file and with it
-// the lock.
-func (l *Lock) Set(password string) error {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	if password == "" {
-		if err := os.Remove(l.path); err != nil && !errors.Is(err, fs.ErrNotExist) {
-			return fmt.Errorf("remove the backup password: %w", err)
-		}
-		return nil
-	}
-	sealed, err := security.Seal(l.key, password)
+	f, err := l.read()
+	return err != nil || len(f.Locks) > 0
+}
+
+// Set locks the next backups to password as well, in place of the last one of
+// account and of a backup password from an older version, which it returns.
+func (l *Lock) Set(account, password string) (older string, err error) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	f, err := l.read()
 	if err != nil {
-		return fmt.Errorf("seal the backup password: %w", err)
+		return "", err
 	}
-	body, err := json.MarshalIndent(lockFile{Password: sealed}, "", "  ")
+	older, err = l.older(f)
+	if err != nil {
+		return "", err
+	}
+	if have, ok := f.Locks[account]; ok && have.Fits(password) {
+		return "", nil
+	}
+	lock, err := security.NewBackupLock(password)
+	if err != nil {
+		return "", err
+	}
+	f.Locks = maps.Clone(f.Locks)
+	if f.Locks == nil {
+		f.Locks = map[string]security.BackupLock{}
+	}
+	delete(f.Locks, ownPassword)
+	f.Locks[account], f.Password = lock, ""
+	return older, l.write(f)
+}
+
+// Remove takes away the lock of an account whose password is gone.
+func (l *Lock) Remove(account string) error {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	f, err := l.read()
 	if err != nil {
 		return err
 	}
-	tmp := l.path + ".tmp"
-	if err := os.WriteFile(tmp, append(body, '\n'), 0o600); err != nil {
-		return fmt.Errorf("write the backup password: %w", err)
+	if _, ok := f.Locks[account]; !ok {
+		return nil
 	}
-	if err := fsretry.Rename(tmp, l.path); err != nil {
-		os.Remove(tmp)
-		return fmt.Errorf("write the backup password: %w", err)
-	}
-	return nil
+	f.Locks = maps.Clone(f.Locks)
+	delete(f.Locks, account)
+	return l.write(f)
 }
 
-func (l *Lock) read() (string, error) {
+// Fits reports whether password is the last one Set for account, as any is
+// while there is none.
+func (l *Lock) Fits(account, password string) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	body, err := os.ReadFile(l.path)
+	f, err := l.read()
+	have, ok := f.Locks[account]
+	return err == nil && (!ok || have.Fits(password))
+}
+
+// Lock locks doc, and returns it as it is while backups are not locked.
+func (l *Lock) Lock(doc []byte) ([]byte, error) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	f, err := l.read()
+	if err != nil || len(f.Locks) == 0 {
+		return doc, err
+	}
+	return security.LockBackup(doc, slices.Collect(maps.Values(f.Locks)), l.mark(doc, f))
+}
+
+// Same reports whether file is doc as Lock would lock it.
+func (l *Lock) Same(file, doc []byte) bool {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	f, err := l.read()
+	if err != nil {
+		return false
+	}
+	mark, ok := security.BackupMark(file)
+	return ok && len(f.Locks) > 0 && hmac.Equal([]byte(mark), []byte(l.mark(doc, f)))
+}
+
+// mark differs with the content and the passwords, and tells neither to anyone
+// without the install's key.
+func (l *Lock) mark(doc []byte, f lockFile) string {
+	mac := hmac.New(sha256.New, l.key)
+	mac.Write([]byte("arrowloop:backup"))
+	for _, account := range slices.Sorted(maps.Keys(f.Locks)) {
+		mac.Write([]byte(f.Locks[account].Recipient))
+	}
+	mac.Write(doc)
+	return hex.EncodeToString(mac.Sum(nil))
+}
+
+// read brings the file of an older version up to date on the way. The caller
+// holds the lock.
+func (l *Lock) read() (lockFile, error) {
+	var f lockFile
+	body, err := sealed.ReadFile(l.path)
 	if errors.Is(err, fs.ErrNotExist) {
-		return "", nil
+		return f, nil
 	}
 	if err != nil {
-		return "", fmt.Errorf("read %s: %w", l.path, err)
+		return f, fmt.Errorf("read %s: %w", l.path, err)
 	}
-	var f lockFile
 	if err := json.Unmarshal(body, &f); err != nil {
-		return "", fmt.Errorf("%s is damaged: %w", l.path, err)
+		return f, fmt.Errorf("%s is damaged: %w", l.path, err)
 	}
-	return f.Password, nil
+	if f.Password == "" || len(f.Locks) > 0 {
+		return f, nil
+	}
+	password, err := l.older(f)
+	if err != nil {
+		return f, err
+	}
+	lock, err := security.NewBackupLock(password)
+	if err != nil {
+		return f, err
+	}
+	f.Locks = map[string]security.BackupLock{ownPassword: lock}
+	return f, l.write(f)
+}
+
+func (l *Lock) older(f lockFile) (string, error) {
+	password, err := security.Unseal(l.key, f.Password)
+	if err != nil {
+		return "", fmt.Errorf("the backup password in %s does not open: %w", l.path, err)
+	}
+	return password, nil
+}
+
+func (l *Lock) write(f lockFile) error {
+	if len(f.Locks) == 0 {
+		if err := os.Remove(l.path); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return fmt.Errorf("unlock the backups: %w", err)
+		}
+		return nil
+	}
+	body, err := json.MarshalIndent(f, "", "  ")
+	if err != nil {
+		return err
+	}
+	if err := sealed.Replace(l.path, append(body, '\n'), 0o600, nil); err != nil {
+		return fmt.Errorf("write %s: %w", l.path, err)
+	}
+	return nil
 }

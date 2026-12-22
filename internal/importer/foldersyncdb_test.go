@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	_ "modernc.org/sqlite"
+	_ "github.com/ncruces/go-sqlite3/driver"
 
 	"github.com/junkerderprovinz/arrowloop/internal/importer"
 )
@@ -78,7 +78,7 @@ var folderSyncRows = []string{
 func folderSyncDatabase(t *testing.T, statements ...string) []byte {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "foldersync.db")
-	db, err := sql.Open("sqlite", path)
+	db, err := sql.Open("sqlite3", "file:"+filepath.ToSlash(path))
 	if err != nil {
 		t.Fatal(err)
 	}

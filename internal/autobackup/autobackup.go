@@ -1,6 +1,6 @@
 // Package autobackup keeps dated copies of the configuration file in a folder,
-// the newest few of them. Each copy is the file byte for byte, the same thing
-// the settings export downloads, so the settings import puts it back.
+// the newest few of them. Each copy is the same thing the settings export
+// downloads, so the settings import puts it back.
 package autobackup
 
 import (
@@ -156,18 +156,50 @@ func Save(dir string, doc []byte, now time.Time, keep int) (File, bool, error) {
 	}
 
 	name := Name(now)
-	final := filepath.Join(dir, name)
-	tmp := filepath.Join(dir, "."+name+tempSuffix)
-	if err := writeSynced(tmp, doc); err != nil {
-		os.Remove(tmp)
-		return File{}, false, fmt.Errorf("write the backup %s: %w", final, err)
-	}
-	if err := fsretry.Rename(tmp, final); err != nil {
-		os.Remove(tmp)
-		return File{}, false, fmt.Errorf("write the backup %s: %w", final, err)
+	if err := write(dir, name, doc); err != nil {
+		return File{}, false, err
 	}
 	made, _ := ParseName(name)
 	return File{Name: name, Bytes: int64(len(doc)), Made: made}, true, prune(dir, keep, name)
+}
+
+// Rewrite replaces each backup in dir with what change makes of it. One that
+// cannot be replaced does not keep the others from it.
+func Rewrite(dir string, change func(doc []byte) ([]byte, error)) error {
+	files, err := List(dir)
+	if err != nil || len(files) == 0 {
+		return err
+	}
+	errs := []error{removeTemps(dir)}
+	for _, f := range files {
+		old, err := Read(dir, f.Name)
+		if errors.Is(err, fs.ErrNotExist) {
+			continue
+		}
+		var doc []byte
+		if err == nil {
+			doc, err = change(old)
+		}
+		if err == nil && !bytes.Equal(doc, old) {
+			err = write(dir, f.Name, doc)
+		}
+		errs = append(errs, err)
+	}
+	return errors.Join(errs...)
+}
+
+func write(dir, name string, doc []byte) error {
+	final := filepath.Join(dir, name)
+	tmp := filepath.Join(dir, "."+name+tempSuffix)
+	err := writeSynced(tmp, doc)
+	if err == nil {
+		err = fsretry.Rename(tmp, final)
+	}
+	if err != nil {
+		os.Remove(tmp)
+		return fmt.Errorf("write the backup %s: %w", final, err)
+	}
+	return nil
 }
 
 func writeSynced(path string, doc []byte) error {

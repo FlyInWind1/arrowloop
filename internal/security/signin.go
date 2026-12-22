@@ -55,6 +55,10 @@ type SignIn struct {
 	// CodeLog gets the reset code, set apart from the other lines.
 	CodeLog io.Writer
 	Now     func() time.Time
+	// Password hears every password that is set or signed in with, and Removed
+	// that an account has none any more.
+	Password func(account, password string) error
+	Removed  func(account string) error
 }
 
 // OpenSignIn opens the sign-in on signin.json. On its first start it takes
@@ -113,9 +117,30 @@ func OpenSignIn(o SignIn) (*signin.Auth, error) {
 			},
 			Drop: func(context.Context, string, signin.Ending) error { return old.Drop() },
 		},
+		Hooks:  o.hooks(logf),
 		Logger: slog.New(&logHandler{logf: logf, codes: o.CodeLog}),
 		Now:    o.Now,
 	})
+}
+
+func (o SignIn) hooks(logf func(string, ...any)) signin.Hooks {
+	var h signin.Hooks
+	if o.Password != nil {
+		h.Password = func(_ context.Context, account, password string) {
+			if err := o.Password(account, password); err != nil {
+				logf("the password of %s does not lock everything yet, signing in tries again: %v", account, err)
+			}
+		}
+	}
+	if o.Removed != nil {
+		h.Ended = func(_ context.Context, account string, what signin.Ending) error {
+			if what != signin.EndOpened && what != signin.EndRemoved {
+				return nil
+			}
+			return o.Removed(account)
+		}
+	}
+	return h
 }
 
 // fileSeal seals signin.json as a whole with age, around the values the kit
@@ -132,16 +157,16 @@ const ageHeader = "age-encryption.org/v1\n"
 
 // Seal puts the domain in front of plain, since age has no associated data.
 func (f *fileSeal) Seal(domain string, plain []byte) ([]byte, error) {
-	return sealAge(f.key, append([]byte(domain+"\x00"), plain...))
+	return SealBytes(f.key, append([]byte(domain+"\x00"), plain...))
 }
 
 func (f *fileSeal) Open(domain string, sealed []byte) ([]byte, error) {
-	if !bytes.HasPrefix(sealed, []byte(ageHeader)) {
+	if !IsSealed(sealed) {
 		plain, err := f.Sealer.Open(domain, sealed)
 		f.older = err == nil
 		return plain, err
 	}
-	plain, err := openAge(f.key, sealed)
+	plain, err := UnsealBytes(f.key, sealed)
 	if err != nil {
 		return nil, err
 	}

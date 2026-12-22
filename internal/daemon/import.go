@@ -14,6 +14,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/dbfile"
 	"github.com/junkerderprovinz/arrowloop/internal/fsretry"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
+	"github.com/junkerderprovinz/arrowloop/internal/sealed"
 )
 
 // ErrBadBackup and ErrBusy are why Import turns a backup away.
@@ -194,7 +195,7 @@ func keepReserve(ctx context.Context, cfg *job.Config) error {
 	}
 	defer liveStages.remove(stage)
 	tmp := filepath.Join(stage, reserveName)
-	f, err := os.Create(tmp)
+	f, err := sealed.Create(tmp, 0o600)
 	if err != nil {
 		return fmt.Errorf("keep what the import replaces: %w", err)
 	}

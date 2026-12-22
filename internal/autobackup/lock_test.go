@@ -2,10 +2,10 @@ package autobackup
 
 import (
 	"bytes"
+	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
-	"runtime"
-	"strings"
 	"testing"
 
 	"github.com/junkerderprovinz/arrowloop/internal/security"
@@ -13,92 +13,112 @@ import (
 
 var lockKey = bytes.Repeat([]byte{7}, 32)
 
-func TestABackupPasswordIsKeptSealed(t *testing.T) {
+var doc = []byte(`{"jobs":[]}`)
+
+func set(t *testing.T, l *Lock, account, password string) (older string) {
+	t.Helper()
+	older, err := l.Set(account, password)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return older
+}
+
+// opens reports which of passwords open a backup l locks next.
+func opens(t *testing.T, l *Lock, passwords ...string) []string {
+	t.Helper()
+	file, err := l.Lock(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out []string
+	for _, password := range passwords {
+		got, err := security.OpenBackup(file, password)
+		if err == nil && bytes.Equal(got, doc) {
+			out = append(out, password)
+		} else if !errors.Is(err, security.ErrBackupPassword) {
+			t.Errorf("%q opens it as %q, %v", password, got, err)
+		}
+	}
+	return out
+}
+
+func TestBackupsAreLockedToThePasswordsInForce(t *testing.T) {
 	dir := t.TempDir()
 	l := OpenLock(dir, lockKey)
 	if l.On() {
-		t.Fatal("a new install locks its backups")
+		t.Error("a new install locks its backups")
 	}
-	if err := l.Set("open sesame"); err != nil {
-		t.Fatal(err)
+	if got, err := l.Lock(doc); err != nil || !bytes.Equal(got, doc) {
+		t.Errorf("without a password a backup is %q, %v", got, err)
 	}
-
-	raw, err := os.ReadFile(filepath.Join(dir, LockFile))
-	if err != nil {
-		t.Fatal(err)
+	set(t, l, "owner", "first")
+	set(t, l, "owner", "second")
+	set(t, l, "anna", "mine")
+	l = OpenLock(dir, lockKey)
+	if got := opens(t, l, "first", "second", "mine"); !l.On() || len(got) != 2 || got[0] != "second" || got[1] != "mine" {
+		t.Errorf("a backup opens with %q", got)
 	}
-	if strings.Contains(string(raw), "open sesame") {
-		t.Errorf("the password is kept in clear: %s", raw)
-	}
-	if runtime.GOOS != "windows" {
-		if info, _ := os.Stat(filepath.Join(dir, LockFile)); info.Mode().Perm() != 0o600 {
-			t.Errorf("the file is readable as %v", info.Mode().Perm())
+	for _, account := range []string{"owner", "anna", "anna"} {
+		if err := l.Remove(account); err != nil {
+			t.Fatal(err)
 		}
 	}
-
-	again := OpenLock(dir, lockKey)
-	got, err := again.Password()
-	if !again.On() || err != nil || got != "open sesame" {
-		t.Errorf("the password reads back as %q, %v", got, err)
+	if _, err := os.Stat(filepath.Join(dir, LockFile)); l.On() || !os.IsNotExist(err) {
+		t.Errorf("without any password: on %v, file %v", l.On(), err)
 	}
 }
 
-func TestAnEmptyPasswordUnlocksTheBackups(t *testing.T) {
-	dir := t.TempDir()
-	l := OpenLock(dir, lockKey)
-	if err := l.Set("open sesame"); err != nil {
+func TestALockedBackupIsRecognisedWhileNothingChanged(t *testing.T) {
+	l := OpenLock(t.TempDir(), lockKey)
+	set(t, l, "owner", "first")
+	file, err := l.Lock(doc)
+	if err != nil {
 		t.Fatal(err)
 	}
-	if err := l.Set(""); err != nil {
-		t.Fatal(err)
+	if !l.Same(file, doc) {
+		t.Error("the same setup reads as another")
 	}
-	if got, err := l.Password(); l.On() || got != "" || err != nil {
-		t.Errorf("after clearing it reads %q, %v", got, err)
+	if l.Same(file, []byte(`{"jobs":[],"bwlimit":"1M"}`)) || l.Same(doc, doc) {
+		t.Error("another setup or a backup in clear reads as the same")
 	}
-	if _, err := os.Stat(filepath.Join(dir, LockFile)); !os.IsNotExist(err) {
-		t.Errorf("the file stays after clearing: %v", err)
+	set(t, l, "owner", "first")
+	if !l.Same(file, doc) {
+		t.Error("signing in with the same password makes another backup")
 	}
-	if err := l.Set(""); err != nil {
-		t.Errorf("clearing twice: %v", err)
+	set(t, l, "owner", "second")
+	if l.Same(file, doc) {
+		t.Error("a backup of the last password reads as one of this")
 	}
 }
 
-func TestABackupPasswordDoesNotOpenUnderAnotherKey(t *testing.T) {
+func TestTheBackupPasswordOfAnOlderVersionStaysUntilThereIsAnother(t *testing.T) {
 	dir := t.TempDir()
-	if err := OpenLock(dir, lockKey).Set("open sesame"); err != nil {
+	sealed, err := security.Seal(lockKey, "open sesame")
+	if err != nil {
 		t.Fatal(err)
 	}
-	other := OpenLock(dir, bytes.Repeat([]byte{8}, 32))
-	if got, err := other.Password(); err == nil || got != "" {
-		t.Errorf("another key opened it as %q", got)
+	body, _ := json.Marshal(map[string]string{"password": sealed})
+	if err := os.WriteFile(filepath.Join(dir, LockFile), body, 0o600); err != nil {
+		t.Fatal(err)
 	}
-	if !other.On() {
+	if other := OpenLock(dir, bytes.Repeat([]byte{8}, 32)); !other.On() {
 		t.Error("a password that does not open reads as none")
-	}
-}
-
-// A restored backup's key waits for a start that can take it, and the backup
-// password sealed with the key in use is one reason to wait.
-func TestARestoredKeyLeavesTheBackupPasswordOpen(t *testing.T) {
-	t.Setenv(security.KeyEnv, "")
-	dir := t.TempDir()
-	config := filepath.Join(dir, "arrowloop.json")
-	key, err := security.LoadKey(config)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := OpenLock(dir, key).Set("open sesame"); err != nil {
-		t.Fatal(err)
-	}
-	if err := security.StageKey(dir, bytes.Repeat([]byte{9}, 32)); err != nil {
-		t.Fatal(err)
+	} else if _, err := other.Lock(doc); err == nil {
+		t.Error("a password that does not open leaves the backup in clear")
 	}
 
-	next, err := security.LoadKey(config)
-	if err != nil {
-		t.Fatal(err)
+	l := OpenLock(dir, lockKey)
+	if got := opens(t, l, "open sesame"); !l.On() || len(got) != 1 {
+		t.Errorf("on %v, a backup opens with %q", l.On(), got)
 	}
-	if got, err := OpenLock(dir, next).Password(); got != "open sesame" {
-		t.Errorf("after the next start the password reads %q, %v", got, err)
+	if older := set(t, l, "owner", "mine"); older != "open sesame" {
+		t.Errorf("the older password comes back as %q", older)
+	}
+	if got := opens(t, l, "open sesame", "mine"); len(got) != 1 || got[0] != "mine" {
+		t.Errorf("a backup opens with %q", got)
+	}
+	if older := set(t, l, "owner", "another"); older != "" {
+		t.Errorf("the older password comes back again as %q", older)
 	}
 }

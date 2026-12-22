@@ -106,10 +106,10 @@ func refuseUnguarded(w http.ResponseWriter) {
 // closedToWindow reports whether a request of another instance's window goes
 // through a closed door. Beside the sign-in and the doors closed to a page the
 // fortress opened, a window changes nothing about the group, the fortress or
-// the relay but the names, acts on no third instance, replaces or restores
-// none of the settings, updates or restarts nothing, and shows nothing that
-// wants a sign-in from moments ago, also where there is no password: the
-// window counts as a sign-in from long ago.
+// the relay but the names, nor about the key, acts on no third instance,
+// replaces or restores none of the settings, updates or restarts nothing, and
+// shows nothing that wants a sign-in from moments ago, also where there is no
+// password: the window counts as a sign-in from long ago.
 func closedToWindow(method, rawPath string) bool {
 	p := path.Clean("/" + rawPath)
 	under := func(prefix string) bool { return p == prefix || strings.HasPrefix(p, prefix+"/") }
@@ -119,7 +119,7 @@ func closedToWindow(method, rawPath string) bool {
 		return true
 	case p == "/api/connect" || p == "/api/fortress/device":
 		return change && method != http.MethodPut
-	case under("/api/connect") || under("/api/fortress") || under("/api/relay"):
+	case under("/api/connect") || under("/api/key") || under("/api/fortress") || under("/api/relay"):
 		return change
 	case strings.HasPrefix(p, "/api/instances/") || strings.HasPrefix(p, "/api/config/backups/"):
 		return true

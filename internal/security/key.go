@@ -1,6 +1,7 @@
 package security
 
 import (
+	"bytes"
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
@@ -14,22 +15,29 @@ import (
 	"github.com/gofrs/flock"
 
 	"github.com/junkerderprovinz/arrowloop/internal/fsretry"
+	"github.com/junkerderprovinz/parleyport/kit/sealedkey"
 )
 
-// KeyEnv names the environment variable an install's key can arrive through,
-// as 64 hexadecimal characters. The key peppers the password hash, seals the
-// second factor's secret and keys what is derived from both, so a copy of
-// security.json alone opens nothing.
-const KeyEnv = "ARROWLOOP_APP_KEY"
-
-// KeyFileName is the file beside the configuration that holds the key when
-// KeyEnv is not set. A copy of the whole configuration folder carries both,
-// which is why setting KeyEnv outside it is the stronger choice.
-const KeyFileName = "app.key"
+// KeyFileName is the file beside the configuration that keeps the install's
+// key, sealed to the machine and to the passwords and recovery codes that open
+// it. The key peppers the password hash, seals the second factor's secret and
+// everything else in the folder that is sealed.
+const KeyFileName = "key.json"
 
 // RestoredKeyFileName holds the key of a restored backup until a start takes
 // it over.
 const RestoredKeyFileName = "app.key.restored"
+
+// KeyEnv and plainKeyFileName are where older installs have their key, as 64
+// hexadecimal characters. The first start takes it over into KeyFileName.
+const (
+	KeyEnv           = "ARROWLOOP_APP_KEY"
+	plainKeyFileName = "app.key"
+)
+
+// DeviceKeyEnv hands the phone's engine the secret the Android Keystore keeps
+// for it, which the engine cannot reach itself.
+const DeviceKeyEnv = "ARROWLOOP_DEVICE_KEY"
 
 // passwordHashEnv is web.PasswordHashEnv, which this package cannot import.
 const passwordHashEnv = "ARROWLOOP_PASSWORD_HASH"
@@ -43,56 +51,118 @@ var keyedFiles = []string{FileName, SignInFileName, "pairing.json", "group.json"
 // which is what a first start that died while writing it left behind.
 var errUnfinished = errors.New("the key file was never finished")
 
-// LoadKey returns the key from KeyEnv, or from the file beside the given
-// configuration file, drawing and writing one on first use.
-func LoadKey(configPath string) ([]byte, error) {
-	if key, set, err := envKey(); set {
-		return key, err
-	}
-
+// OpenKey opens the install's key beside the configuration at configPath, and
+// makes it or takes an older install's over on first use. store keeps a secret
+// outside the folder that opens the key by itself, and nil leaves that to the
+// machine's identifiers. The box comes back locked in a folder that was moved
+// to another machine, for a password or a recovery code to open.
+func OpenKey(configPath string, store KeyStore, logf func(format string, args ...any)) (*sealedkey.Box, error) {
 	dir := filepath.Dir(configPath)
 	path := filepath.Join(dir, KeyFileName)
-	if _, err := os.Stat(filepath.Join(dir, RestoredKeyFileName)); err == nil {
-		unlock, err := lockKey(path)
-		if err != nil {
-			return nil, err
-		}
-		err = takeRestored(dir, func(key []byte) error { return writeKey(path, key) })
-		unlock()
-		if err != nil {
-			return nil, err
-		}
-	}
-	key, err := readKey(path)
-	if !needsKey(err) {
-		return key, err
-	}
 	unlock, err := lockKey(path)
 	if err != nil {
 		return nil, err
 	}
 	defer unlock()
 
-	// Another start may have written the key while this one waited.
-	key, err = readKey(path)
+	if raw := strings.TrimSpace(os.Getenv(DeviceKeyEnv)); raw != "" {
+		key, err := parseKey(raw)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", DeviceKeyEnv, err)
+		}
+		store = deviceKey(key)
+	}
+
+	o := sealedkey.Options{Path: path}
+	restored, err := restoredKey(dir)
+	if err != nil {
+		return nil, err
+	}
+	if restored != nil {
+		if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return nil, err
+		}
+		o.Adopt = restored
+	}
+	_, err = os.Stat(path)
+	fresh := errors.Is(err, fs.ErrNotExist)
+	if fresh && o.Adopt == nil {
+		if o.Adopt, err = keySoFar(dir, store); err != nil {
+			return nil, err
+		}
+	}
+	if store != nil {
+		secret, err := storeSecret(store, path, fresh, o.Adopt)
+		if err != nil {
+			logf("the key in %s is not sealed to the key store, which cannot be used: %v", path, err)
+		} else {
+			o.Sole = true
+			o.Machine = func() []string { return []string{hex.EncodeToString(secret)} }
+			if fresh && o.Adopt == nil {
+				o.Adopt = secret
+			}
+		}
+	}
+
+	box, err := sealedkey.Open(o)
+	if err != nil {
+		return nil, err
+	}
+	if st := box.State(); st.Locked && !st.Recoverable {
+		return nil, fmt.Errorf("%s opens only with the key store of the system it was made on: let ArrowLoop reach the key store again", path)
+	}
+	if key, err := box.Key(); err == nil {
+		dropPlainKey(filepath.Join(dir, plainKeyFileName), key, logf)
+	}
+	if restored != nil {
+		return box, os.Remove(filepath.Join(dir, RestoredKeyFileName))
+	}
+	return box, nil
+}
+
+// keySoFar is the key of an install from before KeyFileName, or nil for a new
+// one. It fails where something here was made with a key that is gone.
+func keySoFar(dir string, store KeyStore) ([]byte, error) {
+	if raw := strings.TrimSpace(os.Getenv(KeyEnv)); raw != "" {
+		key, err := parseKey(raw)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", KeyEnv, err)
+		}
+		return key, nil
+	}
+	if store != nil {
+		if key, err := store.Get(); err == nil {
+			return key, nil
+		}
+	}
+	key, err := readKey(filepath.Join(dir, plainKeyFileName))
 	if !needsKey(err) {
 		return key, err
 	}
-	if errors.Is(err, errUnfinished) {
-		if used := keyInUse(dir); used != "" {
-			return nil, fmt.Errorf("%s holds no complete key, but %s was made with the one it should hold: put the key back or set %s to it", path, used, KeyEnv)
-		}
+	if used := keyInUse(dir); used != "" {
+		return nil, fmt.Errorf("the key is gone, but %s was made with it: put %s back into %s", used, KeyFileName, dir)
 	}
-	return drawKeyFile(path)
+	return nil, nil
+}
+
+// dropPlainKey removes the key file of an older install once KeyFileName holds
+// its key. A file with another key in it is left for whoever put it there.
+func dropPlainKey(path string, key []byte, logf func(string, ...any)) {
+	plain, err := readKey(path)
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+	case errors.Is(err, errUnfinished) || err == nil && bytes.Equal(plain, key):
+		if err := os.Remove(path); err != nil {
+			logf("the key is in %s, but %s could not be removed: %v", KeyFileName, path, err)
+		}
+	default:
+		logf("%s does not hold the key in use, so the file is left as it is", path)
+	}
 }
 
 // StageKey keeps the key a restored backup brought beside the configuration
-// in dir, for the next start to take over. While the key comes from KeyEnv
-// it is left out, since that key stays off the disk for a reason.
+// in dir, for the next start to take over.
 func StageKey(dir string, key []byte) error {
-	if os.Getenv(KeyEnv) != "" {
-		return nil
-	}
 	unlock, err := lockKey(filepath.Join(dir, KeyFileName))
 	if err != nil {
 		return err
@@ -101,37 +171,38 @@ func StageKey(dir string, key []byte) error {
 	return writeKey(filepath.Join(dir, RestoredKeyFileName), key)
 }
 
-// takeRestored hands the staged key to put as long as nothing here was made
-// with the key in use, which would no longer open. Otherwise the staged key
-// stays for whoever knows which key those files need. The caller holds the
-// key's lock.
-func takeRestored(dir string, put func(key []byte) error) error {
-	staged := filepath.Join(dir, RestoredKeyFileName)
-	key, err := readKey(staged)
-	switch {
-	case errors.Is(err, fs.ErrNotExist):
-		return nil
-	case err != nil:
-		return err
-	case keyInUse(dir) != "":
-		return nil
+// restoredKey is the staged key as long as nothing here was made with the key
+// in use, which would no longer open. Otherwise the staged key stays for
+// whoever knows which key those files need.
+func restoredKey(dir string) ([]byte, error) {
+	key, err := readKey(filepath.Join(dir, RestoredKeyFileName))
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
 	}
-	if err := put(key); err != nil {
-		return err
+	if err != nil {
+		return nil, err
 	}
-	return os.Remove(staged)
+	if keyInUse(dir) != "" {
+		return nil, nil
+	}
+	st, err := peekKey(filepath.Join(dir, KeyFileName))
+	if err != nil || st.Recoverable {
+		return nil, err
+	}
+	return key, nil
 }
 
-func envKey() (key []byte, set bool, err error) {
-	raw := strings.TrimSpace(os.Getenv(KeyEnv))
-	if raw == "" {
-		return nil, false, nil
+// peekKey is the state of the key at path as a machine sees it that cannot
+// open it. A missing file is the zero state.
+func peekKey(path string) (sealedkey.State, error) {
+	if _, err := os.Stat(path); errors.Is(err, fs.ErrNotExist) {
+		return sealedkey.State{}, nil
 	}
-	key, err = parseKey(raw)
+	box, err := sealedkey.Open(sealedkey.Options{Path: path, Machine: func() []string { return nil }})
 	if err != nil {
-		return nil, true, fmt.Errorf("%s: %w", KeyEnv, err)
+		return sealedkey.State{}, err
 	}
-	return key, true, nil
+	return box.State(), nil
 }
 
 // lockKey keeps every other start away from the key until unlock is called.
@@ -151,17 +222,6 @@ func drawKey() ([]byte, error) {
 	key := make([]byte, 32)
 	if _, err := rand.Read(key); err != nil {
 		return nil, fmt.Errorf("draw a key: %w", err)
-	}
-	return key, nil
-}
-
-func drawKeyFile(path string) ([]byte, error) {
-	key, err := drawKey()
-	if err != nil {
-		return nil, err
-	}
-	if err := writeKey(path, key); err != nil {
-		return nil, fmt.Errorf("write %s: %w", path, err)
 	}
 	return key, nil
 }

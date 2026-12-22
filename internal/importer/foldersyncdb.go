@@ -12,7 +12,8 @@ import (
 	"strconv"
 	"strings"
 
-	_ "modernc.org/sqlite" // pure-Go driver, no cgo, so cross-compiling stays trivial
+	"github.com/ncruces/go-sqlite3/driver"
+	"github.com/ncruces/go-sqlite3/ext/serdes"
 )
 
 var (
@@ -43,7 +44,7 @@ func readFolderSyncDatabase(data []byte) (fsFile, error) {
 			return fsFile{}, err
 		}
 	}
-	db, err := sql.Open("sqlite", ":memory:")
+	db, err := driver.Open(":memory:")
 	if err != nil {
 		return fsFile{}, err
 	}
@@ -64,11 +65,7 @@ func readFolderSyncDatabase(data []byte) (fsFile, error) {
 		image[18], image[19] = 1, 1
 	}
 	err = conn.Raw(func(driverConn any) error {
-		d, ok := driverConn.(interface{ Deserialize([]byte) error })
-		if !ok {
-			return errors.New("the SQLite driver cannot load a database from memory")
-		}
-		return d.Deserialize(image)
+		return serdes.Deserialize(driverConn.(driver.Conn).Raw(), "main", image)
 	})
 	if err != nil {
 		return fsFile{}, fmt.Errorf("read the FolderSync database: %w", err)

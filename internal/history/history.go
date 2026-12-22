@@ -11,11 +11,11 @@ import (
 	"strings"
 	"time"
 
-	_ "modernc.org/sqlite" // pure-Go driver, no cgo, so cross-compiling stays trivial
-
 	"github.com/junkerderprovinz/arrowloop/internal/dbfile"
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
 	"github.com/junkerderprovinz/arrowloop/internal/jobid"
+	"github.com/junkerderprovinz/arrowloop/internal/sealed"
+	"github.com/junkerderprovinz/parleyport/kit/sealeddb"
 )
 
 // Run is one execution of one job.
@@ -188,7 +188,7 @@ func storedTwice(t *failure.Twice) string {
 
 // DB is the run log.
 type DB struct {
-	sql *sql.DB
+	sql *sealeddb.DB
 	live
 	beat
 }
@@ -339,11 +339,11 @@ func Open(ctx context.Context, path string) (*DB, error) {
 	if err := dbfile.EnsureDir(path); err != nil {
 		return nil, err
 	}
-	handle, err := sql.Open("sqlite", path+"?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_txlock=immediate")
+	handle, err := sealed.Database(ctx, path)
 	if err != nil {
 		return nil, fmt.Errorf("open history: %w", err)
 	}
-	if err := dbfile.Stamp(ctx, handle, path, version); err != nil {
+	if err := dbfile.Stamp(ctx, handle.DB, path, version); err != nil {
 		handle.Close()
 		return nil, err
 	}
@@ -356,7 +356,7 @@ func Open(ctx context.Context, path string) (*DB, error) {
 		// already run. A real failure shows up on the next read.
 		_, _ = handle.ExecContext(ctx, m)
 	}
-	if err := adopt(ctx, handle); err != nil {
+	if err := adopt(ctx, handle.DB); err != nil {
 		handle.Close()
 		return nil, err
 	}
@@ -367,6 +367,9 @@ func Open(ctx context.Context, path string) (*DB, error) {
 	go d.keepBeat()
 	return d, nil
 }
+
+// Reseal brings the log into the form the app's files have, while it is open.
+func (d *DB) Reseal(ctx context.Context) error { return d.sql.Reseal(ctx, !sealed.On()) }
 
 // adopt files the runs recorded before jobs had ids under the id a job of
 // that name is given, jobid.Legacy. The job keeps that id through every

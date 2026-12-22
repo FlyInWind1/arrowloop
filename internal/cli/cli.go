@@ -21,6 +21,7 @@ import (
 	"github.com/rclone/rclone/lib/atexit"
 
 	"github.com/junkerderprovinz/arrowloop/internal/boot"
+	"github.com/junkerderprovinz/arrowloop/internal/lockbox"
 	"github.com/junkerderprovinz/arrowloop/internal/remotes"
 	"github.com/junkerderprovinz/arrowloop/internal/security"
 )
@@ -50,9 +51,9 @@ type Options struct {
 	// Remotes points rclone at the storage targets that go with the
 	// configuration file at path.
 	Remotes func(path string) error
-	// Key returns the install's key for the configuration file at path. Nil
-	// reads it as security.LoadKey does, from the environment or a key file.
-	Key func(path string) ([]byte, error)
+	// KeyStore keeps a secret outside the folder of the configuration file at
+	// path that opens the install's key. Nil leaves that to the machine.
+	KeyStore func(path string) security.KeyStore
 
 	Stdout, Stderr io.Writer
 }
@@ -63,11 +64,25 @@ func Engine() Options {
 	return Options{Config: "arrowloop.json", Remotes: remotes.Use, Stdout: os.Stdout, Stderr: os.Stderr}
 }
 
-func (o Options) key(configPath string) ([]byte, error) {
-	if o.Key == nil {
-		return security.LoadKey(configPath)
+func (o Options) openBox(configPath string) (*lockbox.Box, error) {
+	var store security.KeyStore
+	if o.KeyStore != nil {
+		store = o.KeyStore(configPath)
 	}
-	return o.Key(configPath)
+	return lockbox.Open(configPath, store, o.progress)
+}
+
+// box opens the key beside an existing configuration for a command that has
+// nobody to ask for a password.
+func (o Options) box(configPath string) (*lockbox.Box, error) {
+	if _, err := os.Stat(configPath); err != nil {
+		return nil, fmt.Errorf("read the configuration: %w", err)
+	}
+	box, err := o.openBox(configPath)
+	if err == nil && box.Locked() {
+		return nil, errors.New("this configuration comes from another machine: open the ArrowLoop interface once and type its password or a recovery code")
+	}
+	return box, err
 }
 
 type command func(o Options, ctx context.Context, args []string) error

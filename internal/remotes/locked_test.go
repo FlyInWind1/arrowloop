@@ -163,3 +163,66 @@ func TestAPlainOrMissingConfigurationIsReadable(t *testing.T) {
 		}
 	}
 }
+
+func TestTheTargetsAreLockedWithTheInstallsKey(t *testing.T) {
+	t.Setenv("RCLONE_CONFIG", "")
+	t.Setenv("RCLONE_CONFIG_PASS", "")
+	t.Cleanup(keepConfigPath(t))
+	t.Cleanup(restart)
+	dir := t.TempDir()
+	path, beside := filepath.Join(dir, "rclone.conf"), filepath.Join(dir, "arrowloop.json")
+	key := bytes.Repeat([]byte{1}, 32)
+	if err := os.WriteFile(path, []byte("[mine]\ntype = webdav\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := config.SetConfigPath(path); err != nil {
+		t.Fatal(err)
+	}
+	read := func() string {
+		body, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(body)
+	}
+
+	if err := Seal(beside, key, true); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(read(), "webdav") {
+		t.Fatalf("the targets are readable:\n%s", read())
+	}
+	restart()
+	if passwordIn(dir, 1).Waiting() {
+		t.Fatal("the next start asks for a password nobody set")
+	}
+	if backend, _ := config.LoadedData().GetValue("mine", "type"); backend != "webdav" {
+		t.Errorf("the target reads as %q, want webdav", backend)
+	}
+	if err := Seal(beside, key, false); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(read(), "webdav") {
+		t.Errorf("the targets stayed locked:\n%s", read())
+	}
+}
+
+func TestAPasswordSetInRcloneIsLeftAlone(t *testing.T) {
+	t.Setenv("RCLONE_CONFIG", "")
+	t.Setenv("RCLONE_CONFIG_PASS", "")
+	path := lockedConf(t, "open sesame")
+	beside := filepath.Join(filepath.Dir(path), "arrowloop.json")
+	p := PasswordBeside(beside, bytes.Repeat([]byte{1}, 32))
+	if err := p.Open("open sesame"); err != nil {
+		t.Fatal(err)
+	}
+	before, _ := os.ReadFile(path)
+	for _, on := range []bool{true, false} {
+		if err := Seal(beside, p.Key, on); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if after, _ := os.ReadFile(path); !bytes.Equal(before, after) {
+		t.Error("the file with a password of its own was written")
+	}
+}

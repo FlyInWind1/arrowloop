@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/junkerderprovinz/arrowloop/internal/fsretry"
+	"github.com/junkerderprovinz/arrowloop/internal/sealed"
 )
 
 // The register remembers every volume ever seen, so a drive that is not
@@ -157,7 +157,7 @@ func readRegistry() []Known {
 	if registryPath == "" {
 		return nil
 	}
-	body, err := os.ReadFile(registryPath)
+	body, err := sealed.ReadFile(registryPath)
 	if err != nil {
 		return nil
 	}
@@ -181,11 +181,5 @@ func writeRegistry(all []Known) {
 	if err := os.MkdirAll(filepath.Dir(registryPath), 0o755); err != nil {
 		return
 	}
-	tmp := registryPath + ".writing"
-	if err := os.WriteFile(tmp, append(body, '\n'), 0o644); err != nil {
-		return
-	}
-	if err := fsretry.Rename(tmp, registryPath); err != nil {
-		os.Remove(tmp)
-	}
+	_ = sealed.Replace(registryPath, append(body, '\n'), 0o644, nil)
 }

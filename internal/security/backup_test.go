@@ -6,8 +6,6 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
@@ -123,92 +121,6 @@ func sameConfig(t *testing.T, got []byte, want string) {
 	gb, _ := json.Marshal(b)
 	if !bytes.Equal(ga, gb) {
 		t.Errorf("the configuration came back as\n%s\nrather than\n%s", got, want)
-	}
-}
-
-func TestARestoredKeyIsTakenOverWhenNothingNeedsTheOldOne(t *testing.T) {
-	t.Setenv(KeyEnv, "")
-	t.Setenv(passwordHashEnv, "")
-	dir := t.TempDir()
-	config := filepath.Join(dir, "arrowloop.json")
-	if err := os.WriteFile(filepath.Join(dir, KeyFileName), keyFile(keyA), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if err := StageKey(dir, keyB); err != nil {
-		t.Fatal(err)
-	}
-	key, err := LoadKey(config)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !bytes.Equal(key, keyB) {
-		t.Errorf("the start kept %x", key)
-	}
-	if _, err := os.Stat(filepath.Join(dir, RestoredKeyFileName)); !os.IsNotExist(err) {
-		t.Errorf("the restored key stays beside the key file: %v", err)
-	}
-	again, err := LoadKey(config)
-	if err != nil || !bytes.Equal(again, keyB) {
-		t.Errorf("the next start got %x, %v", again, err)
-	}
-}
-
-func TestARestoredKeyWaitsWhileFilesNeedTheKeyInUse(t *testing.T) {
-	t.Setenv(KeyEnv, "")
-	t.Setenv(passwordHashEnv, "")
-	dir := t.TempDir()
-	config := filepath.Join(dir, "arrowloop.json")
-	if err := os.WriteFile(filepath.Join(dir, KeyFileName), keyFile(keyA), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(dir, "pairing.json"), []byte("{}"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if err := StageKey(dir, keyB); err != nil {
-		t.Fatal(err)
-	}
-	key, err := LoadKey(config)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !bytes.Equal(key, keyA) {
-		t.Errorf("the start took %x and locked out the pairing", key)
-	}
-	if kept, err := readKey(filepath.Join(dir, RestoredKeyFileName)); err != nil || !bytes.Equal(kept, keyB) {
-		t.Errorf("the restored key is gone: %x, %v", kept, err)
-	}
-}
-
-func TestARestoredKeyGoesIntoTheKeyStore(t *testing.T) {
-	t.Setenv(KeyEnv, "")
-	t.Setenv(passwordHashEnv, "")
-	dir := t.TempDir()
-	store := &fakeKeyStore{key: keyA}
-	if err := StageKey(dir, keyB); err != nil {
-		t.Fatal(err)
-	}
-	key, err := LoadKeyFrom(filepath.Join(dir, "arrowloop.json"), store, t.Logf)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !bytes.Equal(key, keyB) || !bytes.Equal(store.key, keyB) {
-		t.Errorf("the start used %x and the store holds %x", key, store.key)
-	}
-	for _, name := range []string{RestoredKeyFileName, KeyFileName} {
-		if _, err := os.Stat(filepath.Join(dir, name)); !os.IsNotExist(err) {
-			t.Errorf("%s stays on disk: %v", name, err)
-		}
-	}
-}
-
-func TestNoKeyIsStagedWhileTheKeyComesFromTheEnvironment(t *testing.T) {
-	t.Setenv(KeyEnv, strings.Repeat("ab", 32))
-	dir := t.TempDir()
-	if err := StageKey(dir, keyB); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := os.Stat(filepath.Join(dir, RestoredKeyFileName)); !os.IsNotExist(err) {
-		t.Errorf("the key was written to disk beside a key from the environment: %v", err)
 	}
 }
 

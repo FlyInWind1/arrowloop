@@ -18,19 +18,19 @@ func TestAnsweredRunsAreLeftOutOfTheUsualOnes(t *testing.T) {
 		t.Fatalf("open: %v", err)
 	}
 	db.Close()
-	raw, err := sql.Open("sqlite", path)
+	raw, err := sql.Open("sqlite3", "file:"+filepath.ToSlash(path))
 	if err != nil {
 		t.Fatalf("open raw: %v", err)
 	}
 	old := time.Date(2026, 3, 1, 9, 0, 0, 0, time.Local)
-	for _, q := range []string{
-		`ALTER TABLE runs DROP COLUMN answered`,
+	if _, err := raw.ExecContext(ctx, `ALTER TABLE runs DROP COLUMN answered`); err != nil {
+		t.Fatalf("drop the column: %v", err)
+	}
+	if _, err := raw.ExecContext(ctx,
 		`INSERT INTO runs (job, job_id, started, finished, copied, moved, trashed, conflicts, dirs_made, dirs_removed, unchanged, skipped, err)
 		 VALUES ('test', 'test', ?, ?, 3, 0, 0, 0, 0, 0, 0, 0, '')`,
-	} {
-		if _, err := raw.ExecContext(ctx, q, old.UnixNano(), old.Add(time.Minute).UnixNano()); err != nil {
-			t.Fatalf("%s: %v", q, err)
-		}
+		old.UnixNano(), old.Add(time.Minute).UnixNano()); err != nil {
+		t.Fatalf("insert the old run: %v", err)
 	}
 	raw.Close()
 

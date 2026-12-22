@@ -17,6 +17,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/engine"
 	"github.com/junkerderprovinz/arrowloop/internal/history"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
+	"github.com/junkerderprovinz/arrowloop/internal/lockbox"
 	"github.com/junkerderprovinz/arrowloop/internal/logring"
 	"github.com/junkerderprovinz/arrowloop/internal/remotes"
 	"github.com/junkerderprovinz/arrowloop/internal/service"
@@ -24,21 +25,15 @@ import (
 
 // load reads the configuration and starts the process-wide accounting, which
 // the bandwidth limit needs.
-func (o Options) load(ctx context.Context, path string) (*job.Config, error) {
+func (o Options) load(ctx context.Context, box *lockbox.Box, path string) (*job.Config, error) {
 	// Storage targets live beside the configuration rather than at rclone's
 	// default, which inside a container is not on a mounted volume (see
 	// internal/remotes/where.go).
 	if err := o.Remotes(path); err != nil {
 		return nil, fmt.Errorf("decide where the storage targets live: %w", err)
 	}
-	if remotes.Locked() {
-		key, err := o.key(path)
-		if err != nil {
-			return nil, err
-		}
-		if remotes.PasswordBeside(path, key).Waiting() {
-			return nil, errors.New("the rclone configuration is locked with a password: type it once in the interface, or set RCLONE_CONFIG_PASS")
-		}
+	if remotes.PasswordBeside(path, box.Key()).Waiting() {
+		return nil, errors.New("the rclone configuration is locked with a password: type it once in the interface, or set RCLONE_CONFIG_PASS")
 	}
 
 	cfg, err := job.Load(path)
@@ -112,7 +107,11 @@ func (o Options) cmdRun(ctx context.Context, args []string) error {
 	}
 	quieten(ctx, *verbose)
 
-	cfg, err := o.load(ctx, *configPath)
+	box, err := o.box(*configPath)
+	if err != nil {
+		return err
+	}
+	cfg, err := o.load(ctx, box, *configPath)
 	if err != nil {
 		return err
 	}
@@ -125,7 +124,8 @@ func (o Options) cmdRun(ctx context.Context, args []string) error {
 	ctx, stop := stopOnSignal(ctx)
 	defer stop()
 	runner := daemon.New(cfg, hist, o.progress)
-	closeVPN, err := o.withSealed(runner, *configPath, o.progress)
+	box.Lend(runner)
+	closeVPN, err := withVPN(runner, box, *configPath, o.progress)
 	if err != nil {
 		return err
 	}
@@ -152,7 +152,11 @@ func (o Options) cmdDaemon(ctx context.Context, args []string) error {
 	}
 	quieten(ctx, *verbose)
 
-	cfg, err := o.load(ctx, *configPath)
+	box, err := o.box(*configPath)
+	if err != nil {
+		return err
+	}
+	cfg, err := o.load(ctx, box, *configPath)
 	if err != nil {
 		return err
 	}
@@ -173,7 +177,9 @@ func (o Options) cmdDaemon(ctx context.Context, args []string) error {
 			runner.SetHistoryKeep(*keepFlag)
 		}
 	})
-	closeVPN, err := o.withSealed(runner, *configPath, logf)
+	box.Serve(runner)
+	defer box.Wait()
+	closeVPN, err := withVPN(runner, box, *configPath, logf)
 	if err != nil {
 		return err
 	}
@@ -199,6 +205,9 @@ func (o Options) cmdJobs(ctx context.Context, args []string) error {
 	fset := flag.NewFlagSet("jobs", flag.ExitOnError)
 	configPath := fset.String("config", o.Config, "the configuration file")
 	if err := fset.Parse(args); err != nil {
+		return err
+	}
+	if _, err := o.box(*configPath); err != nil {
 		return err
 	}
 	cfg, err := job.Load(*configPath)
@@ -237,6 +246,9 @@ func (o Options) cmdHistory(ctx context.Context, args []string) error {
 	which := fset.String("job", "", "only this job, by its name or its id")
 	limit := fset.Int("limit", 20, "how many runs to show")
 	if err := fset.Parse(args); err != nil {
+		return err
+	}
+	if _, err := o.box(*configPath); err != nil {
 		return err
 	}
 	cfg, err := job.Load(*configPath)

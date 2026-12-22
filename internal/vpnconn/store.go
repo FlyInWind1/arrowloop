@@ -5,13 +5,12 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"os"
 	"path/filepath"
 	"slices"
 	"strconv"
 	"sync"
 
-	"github.com/junkerderprovinz/arrowloop/internal/fsretry"
+	"github.com/junkerderprovinz/arrowloop/internal/sealed"
 	"github.com/junkerderprovinz/arrowloop/internal/security"
 )
 
@@ -62,7 +61,7 @@ type store struct {
 // login. Logins an older build sealed are sealed again right away.
 func openStore(dir string, key []byte, place func(Login) string) (*store, error) {
 	s := &store{path: filepath.Join(dir, FileName), key: key}
-	b, err := os.ReadFile(s.path)
+	b, err := sealed.ReadFile(s.path)
 	switch {
 	case errors.Is(err, fs.ErrNotExist):
 		return s, nil
@@ -250,12 +249,7 @@ func (s *store) update(edit func(*kept)) error {
 	if err != nil {
 		return err
 	}
-	tmp := s.path + ".tmp"
-	if err := os.WriteFile(tmp, b, 0o600); err != nil {
-		return err
-	}
-	if err := fsretry.Rename(tmp, s.path); err != nil {
-		os.Remove(tmp)
+	if err := sealed.Replace(s.path, b, 0o600, nil); err != nil {
 		return err
 	}
 	s.data = next

@@ -80,7 +80,7 @@ func TestAChannelWhoseSecretStayedOnTheOldPhoneComesBackSwitchedOff(t *testing.T
 func TestThePhonesOwnBackupBringsItsTargetsBack(t *testing.T) {
 	h := keyServer(t, "", testKey)
 	savedNAS(t)
-	_, out := sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/key/backup", `{"password":"open sesame"}`)
+	out := h.olderBackup(t, "open sesame")
 	var key struct{ AppKey, Targets json.RawMessage }
 	if err := json.Unmarshal([]byte(out), &key); err != nil {
 		t.Fatal(err)

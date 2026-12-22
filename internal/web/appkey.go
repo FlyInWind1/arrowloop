@@ -10,9 +10,11 @@ import (
 	"strings"
 
 	"github.com/junkerderprovinz/arrowloop/internal/job"
+	"github.com/junkerderprovinz/arrowloop/internal/lockbox"
 	"github.com/junkerderprovinz/arrowloop/internal/notify"
 	"github.com/junkerderprovinz/arrowloop/internal/remotes"
 	"github.com/junkerderprovinz/arrowloop/internal/security"
+	"github.com/junkerderprovinz/parleyport/kit/sealedkey"
 )
 
 // The codes a backup with a password is refused with, so the interface can
@@ -22,43 +24,82 @@ const (
 	backupPassword = "backup-password"
 )
 
-// downloadBackup hands out the configuration with the install's key and the
-// targets locked in it with the password given, or else with the backup
-// password where the credentials go along, and without either otherwise,
-// since the file leaves the machine. Whoever holds the key opens the pairing, the VPN logins and
-// the password, so it wants a sign-in from moments ago, as the phrase does.
-func (s *Server) downloadBackup(w http.ResponseWriter, r *http.Request) {
+// readKey tells how the install's key is kept.
+func (s *Server) readKey(w http.ResponseWriter, _ *http.Request) {
+	s.answerKey(w)
+}
+
+func (s *Server) answerKey(w http.ResponseWriter) {
+	st := s.Box.State()
+	writeJSON(w, http.StatusOK, map[string]any{
+		// Sealed says a password encrypts the settings, the history and the
+		// backups.
+		"sealed": st.Recoverable,
+		// Readable says the key lies in its file in clear, as it does where
+		// the machine has nothing to seal it to.
+		"readable": st.Readable,
+		"codes":    st.Codes,
+		// OwnPassword says the password is set here and not in the sign-in.
+		"ownPassword": s.ownPassword(),
+	})
+}
+
+// ownPassword reports whether this app has no sign-in to take a password from:
+// the desktop window and the phone.
+func (s *Server) ownPassword() bool { return s.SignIn == nil || s.Deployment == "phone" }
+
+// writeAppPassword sets, changes or removes the password of an app without a
+// sign-in.
+func (s *Server) writeAppPassword(w http.ResponseWriter, r *http.Request) {
 	var body struct {
+		Current  string `json:"current"`
 		Password string `json:"password"`
 	}
-	if err := json.NewDecoder(io.LimitReader(r.Body, 64<<10)).Decode(&body); err != nil {
-		writeError(w, http.StatusBadRequest, fmt.Errorf("send the password as {\"password\": \"...\"}: %w", err))
+	if !readBody(w, r, &body) {
 		return
 	}
+	if !s.ownPassword() {
+		writeError(w, http.StatusConflict, errors.New("the password is the one of the sign-in, so it is changed there"))
+		return
+	}
+	err := s.Box.ChangeAppPassword(body.Current, body.Password)
+	if errors.Is(err, lockbox.ErrWrongPassword) {
+		writeJSON(w, http.StatusForbidden, map[string]string{"code": "wrongPassword", "error": err.Error()})
+		return
+	}
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	s.answerKey(w)
+}
+
+// newRecoveryCodes answers with new codes in place of the ones before. Each
+// opens a copy of the settings once, like the password.
+func (s *Server) newRecoveryCodes(w http.ResponseWriter, r *http.Request) {
 	if !s.signedInMoments(w, r) {
 		return
 	}
-	password := body.Password
-	if password == "" && s.Runner.Config().AutoBackup.KeepsCredentials() {
-		var err error
-		if password, err = s.Runner.BackupPassword(); err != nil {
-			writeError(w, http.StatusInternalServerError, err)
-			return
-		}
+	codes, err := s.Box.NewCodes()
+	if errors.Is(err, sealedkey.ErrNoPassword) {
+		writeJSON(w, http.StatusConflict, map[string]string{"code": "noPassword", "error": "set a password first: the codes stand in for it"})
+		return
 	}
-	doc := s.Runner.Config().Raw()
-	if password != "" {
-		var err error
-		if doc, err = remotes.AddToBackup(doc, password); err != nil {
-			writeError(w, http.StatusInternalServerError, err)
-			return
-		}
-		if s.Key != nil {
-			if doc, err = security.AddBackupKey(doc, s.Key, password); err != nil {
-				writeError(w, http.StatusInternalServerError, err)
-				return
-			}
-		}
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	writeJSON(w, http.StatusOK, map[string]any{"codes": codes})
+}
+
+// downloadBackup hands out the setup as the automatic backups keep it: locked
+// with the password, or without the targets where there is none.
+func (s *Server) downloadBackup(w http.ResponseWriter, _ *http.Request) {
+	doc, err := s.Runner.BackupFile()
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, err)
+		return
 	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
@@ -66,8 +107,8 @@ func (s *Server) downloadBackup(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write(doc)
 }
 
-// restoreBackup puts a downloaded backup back, opening the key it carries
-// with the password.
+// restoreBackup puts a downloaded backup back, opening it with the password
+// that was in force when it was made.
 func (s *Server) restoreBackup(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Doc      string `json:"doc"`
@@ -80,11 +121,16 @@ func (s *Server) restoreBackup(w http.ResponseWriter, r *http.Request) {
 	s.restore(w, []byte(body.Doc), body.Password)
 }
 
-// restore opens the backup's key and targets before anything is replaced, so
+// restore opens the backup before anything is replaced, so
 // a wrong password leaves the setup as it was.
 func (s *Server) restore(w http.ResponseWriter, doc []byte, password string) {
 	s.saving.Lock()
 	defer s.saving.Unlock()
+	doc, err := security.OpenBackup(doc, password)
+	if err != nil {
+		refuseBackup(w, err)
+		return
+	}
 	doc, off, err := fromPhone(doc, s.Runner.Config())
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err)
@@ -160,6 +206,8 @@ func fromPhone(doc []byte, stored *job.Config) (out []byte, off []string, err er
 }
 
 // openBackup splits a backup into the configuration, the key and the targets.
+// Only backups of older versions have a key, and a password on it and on the
+// targets alone.
 func openBackup(doc []byte, password string) ([]byte, []byte, map[string]map[string]string, error) {
 	doc, key, err := security.TakeBackupKey(doc, password)
 	if err != nil {

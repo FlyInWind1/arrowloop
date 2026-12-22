@@ -157,7 +157,7 @@ func New(cfg *job.Config, hist *history.DB, log func(string, ...any)) *Runner {
 	// Volumes are remembered beside the configuration, so a drive that is not
 	// plugged in can still be named by its label. The registry is per process,
 	// and so is the runner.
-	volume.SetRegistry(filepath.Join(filepath.Dir(cfg.Path()), "volumes.json"))
+	volume.SetRegistry(filepath.Join(filepath.Dir(cfg.Path()), volumesFile))
 
 	// A shadow copy a killed run left behind holds space on its volume until
 	// somebody removes it, and nothing has started a run here yet.
@@ -173,7 +173,7 @@ func New(cfg *job.Config, hist *history.DB, log func(string, ...any)) *Runner {
 	// findings, so they live as long as the runner.
 	kept := ""
 	if cfg.Path() != "" {
-		kept = filepath.Join(filepath.Dir(cfg.Path()), "anomalies.json")
+		kept = filepath.Join(filepath.Dir(cfg.Path()), anomaliesFile)
 	}
 	found, err := anomaly.Open(kept)
 	if err != nil {

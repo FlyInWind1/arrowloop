@@ -91,7 +91,7 @@ func TestAnEntryFromBeforeReasonCodesKeepsItsNote(t *testing.T) {
 	ctx := context.Background()
 	path := filepath.Join(t.TempDir(), "runs.db")
 	oldLayout(t, path, time.Now().Add(-time.Hour))
-	raw, err := sql.Open("sqlite", path)
+	raw, err := sql.Open("sqlite3", "file:"+filepath.ToSlash(path))
 	if err != nil {
 		t.Fatal(err)
 	}

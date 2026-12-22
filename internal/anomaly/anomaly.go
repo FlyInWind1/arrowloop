@@ -20,8 +20,8 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
-	"github.com/junkerderprovinz/arrowloop/internal/fsretry"
 	"github.com/junkerderprovinz/arrowloop/internal/jobid"
+	"github.com/junkerderprovinz/arrowloop/internal/sealed"
 )
 
 // Kind is what was found.
@@ -155,7 +155,7 @@ func Open(path string) (*Store, error) {
 	if path == "" {
 		return s, nil
 	}
-	data, err := os.ReadFile(path)
+	data, err := sealed.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {
 		return s, nil
 	}
@@ -416,11 +416,5 @@ func (s *Store) save() {
 	if err != nil {
 		return
 	}
-	tmp := s.path + ".writing"
-	if err := os.WriteFile(tmp, data, 0o600); err != nil {
-		return
-	}
-	if err := fsretry.Rename(tmp, s.path); err != nil {
-		os.Remove(tmp)
-	}
+	_ = sealed.Replace(s.path, data, 0o600, nil)
 }

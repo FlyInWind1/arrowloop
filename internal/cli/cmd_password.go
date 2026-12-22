@@ -29,12 +29,10 @@ func (o Options) cmdHashPassword(args []string) error {
 	}
 	// A key drawn beside a configuration that does not exist would make a hash
 	// no install accepts.
-	if os.Getenv(security.KeyEnv) == "" {
-		if _, err := os.Stat(*configPath); err != nil {
-			return fmt.Errorf("no configuration at %s, so this would hash under the wrong key: pass -config with the configuration of the install the password is for, /config/arrowloop.json in the container", *configPath)
-		}
+	if _, err := os.Stat(*configPath); err != nil {
+		return fmt.Errorf("no configuration at %s, so this would hash under the wrong key: pass -config with the configuration of the install the password is for, /config/arrowloop.json in the container", *configPath)
 	}
-	key, err := o.key(*configPath)
+	box, err := o.box(*configPath)
 	if err != nil {
 		return err
 	}
@@ -46,7 +44,7 @@ func (o Options) cmdHashPassword(args []string) error {
 	if strings.TrimSpace(plain) == "" {
 		return errors.New("an empty password is the same as no password, which is what leaving the hash unset already does")
 	}
-	hash, err := security.HashPassword(key, plain)
+	hash, err := security.HashPassword(box.Key(), plain)
 	if err != nil {
 		return err
 	}

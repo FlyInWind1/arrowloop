@@ -1,10 +1,10 @@
 //go:build linux && (amd64 || arm)
 
-package dbfile
+package sealed
 
 import (
+	"bytes"
 	"context"
-	"database/sql"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -19,10 +19,10 @@ import (
 // the test binary, which dies with SIGSYS on a forbidden call as the engine
 // does on Android.
 func TestSQLiteWorksUnderAndroidsSyscallFilter(t *testing.T) {
-	dir := os.Getenv("DBFILE_TEST_FILTERED")
+	dir := os.Getenv("SEALED_TEST_FILTERED")
 	if dir == "" {
 		cmd := exec.Command(os.Args[0], "-test.run=^"+t.Name()+"$", "-test.count=1")
-		cmd.Env = append(os.Environ(), "DBFILE_TEST_FILTERED="+t.TempDir())
+		cmd.Env = append(os.Environ(), "SEALED_TEST_FILTERED="+t.TempDir())
 		if out, err := cmd.CombinedOutput(); err != nil {
 			t.Fatalf("SQLite under Android's filter: %v\n%s", err, out)
 		}
@@ -31,22 +31,22 @@ func TestSQLiteWorksUnderAndroidsSyscallFilter(t *testing.T) {
 
 	forbid(t, androidForbids)
 	ctx := context.Background()
-	path := filepath.Join(dir, "state", "check.db")
-	if err := EnsureDir(path); err != nil {
-		t.Fatal(err)
-	}
-	// The engine's own settings, so WAL and its shared-memory file are in play.
-	db, err := sql.Open("sqlite", path+"?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_txlock=immediate")
+	path := filepath.Join(dir, "check.db")
+	key := bytes.Repeat([]byte{1}, 32)
+	Use(key, false)
+	db, err := Database(ctx, path)
 	if err != nil {
-		t.Fatal(err)
-	}
-	defer db.Close()
-	if err := Stamp(ctx, db, path, 1); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := db.ExecContext(ctx, `CREATE TABLE files (path TEXT PRIMARY KEY); INSERT INTO files VALUES ('a.txt')`); err != nil {
 		t.Fatal(err)
 	}
+	db.Close()
+	Use(key, true)
+	if db, err = Database(ctx, path); err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
 	var got string
 	if err := db.QueryRowContext(ctx, `SELECT path FROM files`).Scan(&got); err != nil || got != "a.txt" {
 		t.Fatalf("read back %q (%v)", got, err)

@@ -3,11 +3,16 @@ package remotes
 import (
 	"bytes"
 	"context"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
+	iofs "io/fs"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 
 	"github.com/rclone/rclone/fs"
 	"github.com/rclone/rclone/fs/config"
@@ -19,8 +24,9 @@ import (
 // ErrWrongPassword is returned for a password that does not open the targets.
 var ErrWrongPassword = errors.New("the password does not open the targets")
 
-// Password opens an rclone configuration that is locked with a password, and
-// keeps the password for the next start.
+// Password opens an rclone configuration that is locked with a password. It
+// keeps one the user set in rclone for the next start, and needs none for a
+// file Seal locked.
 type Password struct {
 	// Path is the file the password is kept in, sealed with Key.
 	Path string
@@ -45,8 +51,12 @@ func (p Password) Waiting() bool {
 	if !Locked() {
 		return false
 	}
-	kept, err := p.kept()
-	return err != nil || unlock(kept) != nil
+	if kept, err := p.kept(); err == nil && unlock(kept) == nil {
+		return false
+	}
+	err := unlock(ownPassword(p.Key))
+	ours.Store(err == nil)
+	return err != nil
 }
 
 // Open unlocks the targets and keeps the password.
@@ -71,6 +81,48 @@ func (p Password) kept() (string, error) {
 		return "", err
 	}
 	return security.Unseal(p.Key, string(sealed))
+}
+
+// ownPassword locks rclone's configuration where nobody set a password for it.
+func ownPassword(key []byte) string {
+	mac := hmac.New(sha256.New, key)
+	mac.Write([]byte("arrowloop:rclone.conf"))
+	return hex.EncodeToString(mac.Sum(nil))
+}
+
+// ours is set while the password in force is ownPassword.
+var ours atomic.Bool
+
+// Seal locks rclone's configuration with a password made from key, or opens it
+// again when on is false. It leaves alone a file that has a password already,
+// and one that is not beside the configuration at configPath, since rclone
+// itself uses that one too.
+func Seal(configPath string, key []byte, on bool) error {
+	beside, err := filepath.Abs(filepath.Join(filepath.Dir(configPath), "rclone.conf"))
+	if err != nil {
+		return err
+	}
+	if config.GetConfigPath() != beside || os.Getenv("RCLONE_CONFIG") != "" || os.Getenv("RCLONE_CONFIG_PASS") != "" {
+		return nil
+	}
+	data := config.LoadedData()
+	switch {
+	case on && !confLocked():
+		if !config.IsEncrypted() {
+			if err := config.SetConfigPassword(ownPassword(key)); err != nil {
+				return err
+			}
+			ours.Store(true)
+		}
+	case !on && ours.Swap(false):
+		config.ClearConfigPassword()
+	default:
+		return nil
+	}
+	if _, err := os.Stat(beside); errors.Is(err, iofs.ErrNotExist) {
+		return nil
+	}
+	return saveConfig(data)
 }
 
 func unlock(password string) error {

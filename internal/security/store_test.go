@@ -4,11 +4,12 @@ import (
 	"bytes"
 	"encoding/hex"
 	"errors"
-	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/junkerderprovinz/parleyport/kit/sealedkey"
 )
 
 // fakeKeyStore is a KeyStore in memory that can be told to fail the way a real one
@@ -61,221 +62,158 @@ func keyFile(key []byte) []byte {
 	return []byte(hex.EncodeToString(key) + "\n")
 }
 
-// holds says what the store or the key file should hold after a start.
-type holds int
+// folder is a configuration folder whose key comes from nowhere but its own
+// files and store.
+type folder struct {
+	*testing.T
+	dir string
+}
 
-const (
-	nothing holds = iota
-	theKeyInUse
-	whatItHeld
-)
+func newFolder(t *testing.T) folder {
+	for _, name := range []string{KeyEnv, DeviceKeyEnv, passwordHashEnv} {
+		t.Setenv(name, "")
+	}
+	return folder{T: t, dir: t.TempDir()}
+}
 
-func TestTheKeyStore(t *testing.T) {
+func (i folder) write(name string, body []byte) {
+	i.Helper()
+	if err := os.WriteFile(filepath.Join(i.dir, name), body, 0o600); err != nil {
+		i.Fatal(err)
+	}
+}
+
+func (i folder) has(name string) bool {
+	_, err := os.Stat(filepath.Join(i.dir, name))
+	return !errors.Is(err, fs.ErrNotExist)
+}
+
+func (i folder) open(store KeyStore) *sealedkey.Box {
+	i.Helper()
+	box, err := OpenKey(filepath.Join(i.dir, "arrowloop.json"), store, i.Logf)
+	if err != nil {
+		i.Fatal(err)
+	}
+	return box
+}
+
+func (i folder) key(store KeyStore) []byte {
+	i.Helper()
+	key, err := i.open(store).Key()
+	if err != nil {
+		i.Fatal(err)
+	}
+	return key
+}
+
+func TestTheKeyStoreOpensTheKey(t *testing.T) {
 	refused := errors.New("refused")
 	for _, tc := range []struct {
-		name    string
-		file    []byte
-		store   fakeKeyStore
-		want    []byte
-		inStore holds
-		inFile  holds
-		logs    int
+		name  string
+		file  []byte
+		store fakeKeyStore
+		want  []byte
+		// readable is whether the key lies unsealed in its file.
+		readable bool
+		keeps    bool
 	}{
-		{
-			name:    "a new install draws its key straight into the store",
-			inStore: theKeyInUse,
-		},
-		{
-			name:    "a key file moves into the store and is removed",
-			file:    keyFile(keyA),
-			want:    keyA,
-			inStore: theKeyInUse,
-			logs:    1,
-		},
-		{
-			name:    "a key in the store is used",
-			store:   fakeKeyStore{key: keyA},
-			want:    keyA,
-			inStore: theKeyInUse,
-		},
-		{
-			name:    "a key file the store already holds is removed",
-			file:    keyFile(keyA),
-			store:   fakeKeyStore{key: keyA},
-			want:    keyA,
-			inStore: theKeyInUse,
-		},
-		{
-			name:    "the store's key wins over another in the file, which is left alone",
-			file:    keyFile(keyB),
-			store:   fakeKeyStore{key: keyA},
-			want:    keyA,
-			inStore: theKeyInUse,
-			inFile:  whatItHeld,
-			logs:    1,
-		},
-		{
-			name:    "a key file left unfinished gives way to a new key in the store",
-			file:    []byte("3f9a"),
-			inStore: theKeyInUse,
-		},
-		{
-			name:   "a store that refuses the key leaves it in the file",
-			file:   keyFile(keyA),
-			store:  fakeKeyStore{setErr: refused},
-			want:   keyA,
-			inFile: whatItHeld,
-			logs:   1,
-		},
-		{
-			name:   "a store that refuses a new key leaves it in a new file",
-			store:  fakeKeyStore{setErr: refused},
-			inFile: theKeyInUse,
-			logs:   1,
-		},
-		{
-			name:   "a store that gives back another key is emptied and the file kept",
-			file:   keyFile(keyA),
-			store:  fakeKeyStore{garble: true},
-			want:   keyA,
-			inFile: whatItHeld,
-			logs:   1,
-		},
-		{
-			name:   "a store that cannot be reached leaves the key in the file",
-			file:   keyFile(keyA),
-			store:  fakeKeyStore{getErr: refused},
-			want:   keyA,
-			inFile: whatItHeld,
-			logs:   1,
-		},
-		{
-			name:   "a new install draws its key into the file while the store cannot be reached",
-			store:  fakeKeyStore{getErr: refused},
-			inFile: theKeyInUse,
-			logs:   1,
-		},
+		{name: "a new install"},
+		{name: "a key file", file: keyFile(keyA), want: keyA},
+		{name: "a key in the store", store: fakeKeyStore{key: keyA}, want: keyA},
+		{name: "a key file the store holds as well", file: keyFile(keyA), store: fakeKeyStore{key: keyA}, want: keyA},
+		{name: "another key in the file than in the store", file: keyFile(keyB), store: fakeKeyStore{key: keyA}, want: keyA, keeps: true},
+		{name: "a key file left unfinished", file: []byte("3f9a")},
+		{name: "a store that refuses the key", file: keyFile(keyA), store: fakeKeyStore{setErr: refused}, want: keyA, readable: true},
+		{name: "a store that gives back another key", file: keyFile(keyA), store: fakeKeyStore{garble: true}, want: keyA, readable: true},
+		{name: "a store that cannot be reached", file: keyFile(keyA), store: fakeKeyStore{getErr: refused}, want: keyA, readable: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			t.Setenv(KeyEnv, "")
-			t.Setenv(passwordHashEnv, "")
-			dir := t.TempDir()
-			path := filepath.Join(dir, KeyFileName)
+			i := newFolder(t)
 			if tc.file != nil {
-				if err := os.WriteFile(path, tc.file, 0o600); err != nil {
-					t.Fatal(err)
-				}
+				i.write(plainKeyFileName, tc.file)
 			}
 			store := tc.store
-			var logged []string
-			logf := func(format string, args ...any) { logged = append(logged, fmt.Sprintf(format, args...)) }
-
-			key, err := LoadKeyFrom(filepath.Join(dir, "arrowloop.json"), &store, logf)
+			box := i.open(&store)
+			key, err := box.Key()
 			if err != nil {
 				t.Fatal(err)
 			}
-			if len(key) != 32 || tc.want != nil && !bytes.Equal(key, tc.want) {
-				t.Fatalf("got key %x, want %x", key, tc.want)
+			if tc.want != nil && !bytes.Equal(key, tc.want) {
+				t.Errorf("got key %x, want %x", key, tc.want)
 			}
-
-			switch tc.inStore {
-			case nothing:
-				if store.key != nil {
-					t.Errorf("the store holds %x", store.key)
-				}
-			case theKeyInUse:
-				if !bytes.Equal(store.key, key) {
-					t.Errorf("the store holds %x, not the key in use", store.key)
-				}
+			if box.State().Readable != tc.readable {
+				t.Errorf("state = %+v", box.State())
 			}
-
-			body, err := os.ReadFile(path)
-			switch tc.inFile {
-			case nothing:
-				if !errors.Is(err, fs.ErrNotExist) {
-					t.Errorf("the key file is still there: %q, %v", body, err)
-				}
-			case theKeyInUse:
-				if !bytes.Equal(body, keyFile(key)) {
-					t.Errorf("the key file holds %q, not the key in use", body)
-				}
-			case whatItHeld:
-				if !bytes.Equal(body, tc.file) {
-					t.Errorf("the key file holds %q, want %q", body, tc.file)
-				}
+			if i.has(plainKeyFileName) != tc.keeps {
+				t.Errorf("the old key file is there: %v", !tc.keeps)
 			}
-
-			if len(logged) != tc.logs {
-				t.Errorf("logged %d lines, want %d: %q", len(logged), tc.logs, logged)
+			if !bytes.Equal(i.key(&store), key) {
+				t.Error("the next start gets another key")
 			}
 		})
 	}
 }
 
-func TestAStartThatDiesWhileMovingTheKeyLeavesItForTheNext(t *testing.T) {
-	t.Setenv(KeyEnv, "")
-	dir := t.TempDir()
-	config := filepath.Join(dir, "arrowloop.json")
-	path := filepath.Join(dir, KeyFileName)
-	if err := os.WriteFile(path, keyFile(keyA), 0o600); err != nil {
-		t.Fatal(err)
-	}
+func TestAStartThatDiesAfterStoringTheKeyLeavesItForTheNext(t *testing.T) {
+	i := newFolder(t)
+	i.write(plainKeyFileName, keyFile(keyA))
 	store := &fakeKeyStore{dieAfterSet: true}
 	func() {
 		defer func() { _ = recover() }()
-		_, _ = LoadKeyFrom(config, store, t.Logf)
+		i.open(store)
 		t.Fatal("the start did not die")
 	}()
-	if body, err := os.ReadFile(path); err != nil || !bytes.Equal(body, keyFile(keyA)) {
-		t.Fatalf("the key file did not survive: %q, %v", body, err)
-	}
-
 	store.dieAfterSet = false
-	key, err := LoadKeyFrom(config, store, t.Logf)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !bytes.Equal(key, keyA) {
-		t.Errorf("the next start got %x, want %x", key, keyA)
-	}
-	if _, err := os.Stat(path); !errors.Is(err, fs.ErrNotExist) {
-		t.Errorf("the key file was not removed once the store held the key: %v", err)
+	if !bytes.Equal(i.key(store), keyA) {
+		t.Error("the next start got another key")
 	}
 }
 
-func TestNoKeyIsDrawnWhenSomethingDependsOnOneThatIsGone(t *testing.T) {
+func TestAKeyWhoseStoreForgotItIsNotReplaced(t *testing.T) {
+	i := newFolder(t)
+	i.open(&fakeKeyStore{})
 	for name, store := range map[string]*fakeKeyStore{
-		"the store is empty":          {},
-		"the store cannot be reached": {getErr: errors.New("no secret service")},
+		"empty":       {},
+		"unreachable": {getErr: errors.New("no secret service")},
 	} {
-		t.Run(name, func(t *testing.T) {
-			t.Setenv(KeyEnv, "")
-			t.Setenv(passwordHashEnv, "")
-			dir := t.TempDir()
-			if err := os.WriteFile(filepath.Join(dir, "pairing.json"), []byte("{}\n"), 0o600); err != nil {
-				t.Fatal(err)
-			}
-			if _, err := LoadKeyFrom(filepath.Join(dir, "arrowloop.json"), store, t.Logf); err == nil {
-				t.Error("a new key was drawn although pairing.json was made with the one that is gone")
-			}
-			if store.key != nil {
-				t.Errorf("the store holds %x", store.key)
-			}
-			if _, err := os.Stat(filepath.Join(dir, KeyFileName)); !errors.Is(err, fs.ErrNotExist) {
-				t.Errorf("a key file was written: %v", err)
-			}
-		})
+		if _, err := OpenKey(filepath.Join(i.dir, "arrowloop.json"), store, t.Logf); err == nil {
+			t.Errorf("%s: the start went on without the key", name)
+		}
+		if store.key != nil {
+			t.Errorf("%s: the store holds %x", name, store.key)
+		}
 	}
 }
 
-func TestTheKeyFromTheEnvironmentLeavesTheStoreAlone(t *testing.T) {
-	t.Setenv(KeyEnv, hex.EncodeToString(keyB))
-	store := &fakeKeyStore{key: keyA}
-	key, err := LoadKeyFrom(filepath.Join(t.TempDir(), "arrowloop.json"), store, t.Logf)
-	if err != nil {
+func TestAPasswordOpensAFolderMovedToAnotherComputer(t *testing.T) {
+	i := newFolder(t)
+	box := i.open(&fakeKeyStore{})
+	key, _ := box.Key()
+	if err := box.SetPassword("", "open sesame"); err != nil {
 		t.Fatal(err)
 	}
-	if !bytes.Equal(key, keyB) || !bytes.Equal(store.key, keyA) {
-		t.Errorf("got %x with the store holding %x", key, store.key)
+	other := &fakeKeyStore{}
+	moved := i.open(other)
+	if !moved.State().Locked {
+		t.Fatal("another computer opens the key by itself")
+	}
+	if err := moved.Unlock("open sesame"); err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(i.key(other), key) {
+		t.Error("the next start gets another key")
+	}
+}
+
+func TestThePhoneHandsOverItsSecret(t *testing.T) {
+	i := newFolder(t)
+	t.Setenv(DeviceKeyEnv, hex.EncodeToString(keyA))
+	box := i.open(nil)
+	if key, _ := box.Key(); !bytes.Equal(key, keyA) || box.State().Readable {
+		t.Errorf("key %x, state %+v", key, box.State())
+	}
+	t.Setenv(DeviceKeyEnv, hex.EncodeToString(keyB))
+	if _, err := OpenKey(filepath.Join(i.dir, "arrowloop.json"), nil, t.Logf); err == nil {
+		t.Error("another phone's secret opens the key")
 	}
 }

@@ -1,6 +1,6 @@
 //go:build linux && amd64
 
-package dbfile
+package sealed
 
 import "golang.org/x/sys/unix"
 

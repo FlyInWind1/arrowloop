@@ -152,7 +152,7 @@ func Open(configPath string, key []byte) (*Store, error) {
 	}
 	outdated := Outdated(st.TOTP.Secret)
 	if st.TOTP.Secret, err = Unseal(key, st.TOTP.Secret); err != nil {
-		return nil, fmt.Errorf("the second factor in %s does not open: %w. Set %s to the key it was written with, or delete the file to start without a password, a second factor or passkeys", s.path, err, KeyEnv)
+		return nil, fmt.Errorf("the second factor in %s does not open: %w. Put the %s it was written with back, or delete the file to start without a password, a second factor or passkeys", s.path, err, KeyFileName)
 	}
 	s.now = st
 	if outdated {

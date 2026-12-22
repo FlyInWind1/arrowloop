@@ -31,7 +31,7 @@ type diagTools struct {
 func (s *Server) toolsDiagnostics() diagTools {
 	v := currentVersions()
 	v.Installer = s.Installer
-	return diagTools{versions: v, SQLite: moduleVersion("modernc.org/sqlite")}
+	return diagTools{versions: v, SQLite: moduleVersion("github.com/ncruces/go-sqlite3")}
 }
 
 // diagState is state.json: how the parts that run on their own stand.

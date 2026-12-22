@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"encoding/json"
 	"net"
@@ -9,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -17,6 +19,8 @@ import (
 
 	"github.com/junkerderprovinz/arrowloop/internal/job"
 	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
+	"github.com/junkerderprovinz/arrowloop/internal/sealed"
+	"github.com/junkerderprovinz/arrowloop/internal/security"
 )
 
 // The phone app keeps /api/events open for as long as a screen is showing, and
@@ -164,15 +168,49 @@ func lockedRclone(t *testing.T, password string) {
 	})
 }
 
+// loadAlone reads the configuration as a command does that asks nobody.
+func loadAlone(o Options) (*job.Config, error) {
+	box, err := o.box(o.Config)
+	if err != nil {
+		return nil, err
+	}
+	return o.load(context.Background(), box, o.Config)
+}
+
 func TestTheEngineStartsOnceSomebodyTypesThePasswordOfTheTargets(t *testing.T) {
 	o, _ := setup(t, map[string]any{"name": "docs"})
 	lockedRclone(t, "open sesame")
 	t.Cleanup(func() { peerfs.Use(nil) })
 
-	if _, err := o.load(context.Background(), o.Config); err == nil {
+	if _, err := loadAlone(o); err == nil {
 		t.Error("a command runs on targets it cannot read")
 	}
 
+	web := startWeb(t, o)
+	web.answers(http.StatusLocked)
+	if status := web.send(http.MethodPost, "text/plain", "/api/start-secret", `{"for":"targets","secret":"open sesame"}`); status != http.StatusUnsupportedMediaType {
+		t.Errorf("a form of another site = %d", status)
+	}
+	if status := web.send(http.MethodPost, "application/json", "/api/start-secret", `{"for":"targets","secret":"open sesame"}`); status != http.StatusOK {
+		t.Fatalf("the password = %d", status)
+	}
+	web.answers(http.StatusOK)
+
+	config.ClearConfigPassword()
+	if _, err := loadAlone(o); err != nil {
+		t.Errorf("a command after the password was typed once: %v", err)
+	}
+}
+
+// webAt is `arrowloop web` running for the length of a test.
+type webAt struct {
+	t    *testing.T
+	addr string
+	stop func()
+}
+
+func startWeb(t *testing.T, o Options) webAt {
+	t.Helper()
 	probe, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
@@ -183,48 +221,89 @@ func TestTheEngineStartsOnceSomebodyTypesThePasswordOfTheTargets(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan error, 1)
 	go func() { done <- o.cmdWeb(ctx, []string{"-addr", addr, "-no-schedule"}) }()
-	defer func() {
+	stop := sync.OnceFunc(func() {
 		cancel()
 		if err := <-done; err != nil {
 			t.Errorf("web: %v", err)
 		}
-	}()
+	})
+	t.Cleanup(stop)
+	return webAt{t, addr, stop}
+}
 
-	answers := func(want int) {
-		t.Helper()
-		got := 0
-		for deadline := time.Now().Add(30 * time.Second); time.Now().Before(deadline); time.Sleep(20 * time.Millisecond) {
-			resp, err := http.Get("http://" + addr + "/api/jobs")
-			if err != nil {
-				continue
-			}
-			resp.Body.Close()
-			if got = resp.StatusCode; got == want {
-				return
-			}
-		}
-		t.Fatalf("the jobs answer %d, want %d", got, want)
-	}
-	send := func(contentType string) int {
-		t.Helper()
-		resp, err := http.Post("http://"+addr+"/api/targets-password", contentType, strings.NewReader(`{"password":"open sesame"}`))
+// answers waits until the jobs answer with status.
+func (w webAt) answers(status int) {
+	w.t.Helper()
+	got := 0
+	for deadline := time.Now().Add(30 * time.Second); time.Now().Before(deadline); time.Sleep(20 * time.Millisecond) {
+		resp, err := http.Get("http://" + w.addr + "/api/jobs")
 		if err != nil {
-			t.Fatal(err)
+			continue
 		}
 		resp.Body.Close()
-		return resp.StatusCode
+		if got = resp.StatusCode; got == status {
+			return
+		}
 	}
-	answers(http.StatusLocked)
-	if status := send("text/plain"); status != http.StatusUnsupportedMediaType {
-		t.Errorf("a form of another site = %d", status)
+	w.t.Fatalf("the jobs answer %d, want %d", got, status)
+}
+
+func (w webAt) send(method, contentType, path, body string) int {
+	w.t.Helper()
+	req, err := http.NewRequest(method, "http://"+w.addr+path, strings.NewReader(body))
+	if err != nil {
+		w.t.Fatal(err)
 	}
-	if status := send("application/json"); status != http.StatusOK {
+	req.Header.Set("Content-Type", contentType)
+	req.Header.Set("Sec-Fetch-Site", "same-origin")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		w.t.Fatal(err)
+	}
+	_ = resp.Body.Close()
+	return resp.StatusCode
+}
+
+// machine is a program whose system key store holds a secret of its own.
+type machine byte
+
+func (m machine) Get() ([]byte, error) { return bytes.Repeat([]byte{byte(m)}, 32), nil }
+func (machine) Set([]byte) error       { return nil }
+func (machine) Delete() error          { return nil }
+
+func on(m machine) func(string) security.KeyStore {
+	return func(string) security.KeyStore { return m }
+}
+
+func TestAConfigurationFromAnotherMachineAsksForItsPassword(t *testing.T) {
+	o, out := setup(t, map[string]any{"name": "docs"})
+	t.Cleanup(func() {
+		peerfs.Use(nil)
+		sealed.Use(nil, false)
+	})
+	o.KeyStore = on(1)
+	first := startWeb(t, o)
+	first.answers(http.StatusOK)
+	if status := first.send(http.MethodPut, "application/json", "/api/signin/v1/me/password", `{"next":"open sesame"}`); status != http.StatusOK {
+		t.Fatalf("setting the password = %d", status)
+	}
+	first.stop()
+	if raw, err := os.ReadFile(o.Config); err != nil || bytes.Contains(raw, []byte("docs")) {
+		t.Fatalf("the configuration is readable with a password: %s, %v", raw, err)
+	}
+
+	o.KeyStore = on(2)
+	if _, err := loadAlone(o); err == nil || !strings.Contains(err.Error(), "another machine") {
+		t.Errorf("a command on the moved configuration = %v", err)
+	}
+	moved := startWeb(t, o)
+	moved.answers(http.StatusLocked)
+	if status := moved.send(http.MethodPost, "application/json", "/api/start-secret", `{"for":"key","secret":"open sesame"}`); status != http.StatusOK {
 		t.Fatalf("the password = %d", status)
 	}
-	answers(http.StatusOK)
-
-	config.ClearConfigPassword()
-	if _, err := o.load(context.Background(), o.Config); err != nil {
-		t.Errorf("a command after the password was typed once: %v", err)
+	moved.answers(http.StatusUnauthorized)
+	moved.stop()
+	if code := Main([]string{"jobs"}, o); code != 0 || !strings.Contains(out.String(), "docs") {
+		t.Errorf("jobs after the password was typed once: exit %d, %s", code, out)
 	}
 }

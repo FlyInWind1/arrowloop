@@ -15,11 +15,11 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/junkerderprovinz/arrowloop/internal/autobackup"
 	"github.com/junkerderprovinz/arrowloop/internal/boot"
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
 	"github.com/junkerderprovinz/arrowloop/internal/direct"
 	"github.com/junkerderprovinz/arrowloop/internal/hold"
+	"github.com/junkerderprovinz/arrowloop/internal/lockbox"
 	"github.com/junkerderprovinz/arrowloop/internal/pairing"
 	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
 	"github.com/junkerderprovinz/arrowloop/internal/remotes"
@@ -28,6 +28,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/vpnconn"
 	"github.com/junkerderprovinz/arrowloop/internal/web"
 	webui "github.com/junkerderprovinz/arrowloop/web"
+	"github.com/junkerderprovinz/parleyport/kit/sealedkey"
 )
 
 // cmdWeb serves the interface and, unless told otherwise, runs the schedules
@@ -58,7 +59,7 @@ func (o Options) cmdWeb(ctx context.Context, args []string) error {
 	}
 	// Read before anything listens, so a damaged file stops the start instead
 	// of serving an install whose password has gone missing.
-	key, err := o.key(*configPath)
+	box, err := o.openBox(*configPath)
 	if err != nil {
 		return err
 	}
@@ -70,8 +71,7 @@ func (o Options) cmdWeb(ctx context.Context, args []string) error {
 	if err != nil {
 		return fmt.Errorf("read the built interface: %w", err)
 	}
-	targets := remotes.PasswordBeside(*configPath, key)
-	gate := web.NewTargetsGate(targets, ui, webui.Placeholder)
+	gate := web.NewStartGate(ui, webui.Placeholder)
 	httpServer := newHTTPServer((&web.Server{}).Guard(gate))
 	defer httpServer.Close()
 	errs := make(chan error, 1)
@@ -80,30 +80,42 @@ func (o Options) cmdWeb(ctx context.Context, args []string) error {
 			errs <- err
 		}
 	}
-	// Nothing below can start on targets it cannot read, so the interface
-	// comes up first and asks for their password.
+	// Nothing below can start on files it cannot read, so the interface comes
+	// up first and asks for what opens them.
 	var listener net.Listener
-	asked := targets.Waiting()
-	if asked {
-		if listener, err = net.Listen("tcp", *addr); err != nil {
-			return fmt.Errorf("listen on %s: %w", *addr, err)
+	ask := func(secret web.StartSecret, why string) error {
+		given := gate.Ask(secret)
+		if listener == nil {
+			if listener, err = net.Listen("tcp", *addr); err != nil {
+				return fmt.Errorf("listen on %s: %w", *addr, err)
+			}
+			go serve(listener)
 		}
-		go serve(listener)
-		logf("the rclone configuration is locked with a password. Type it once at http://%s, or set RCLONE_CONFIG_PASS", listener.Addr())
+		logf(why, listener.Addr())
 		select {
-		case <-gate.Opened():
+		case <-given:
+			return nil
 		case err := <-errs:
 			return err
 		case <-ctx.Done():
-			return nil
+			return ctx.Err()
 		}
 	}
+	err = openFiles(box, *configPath, ask)
+	if ctx.Err() != nil {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	key := box.Key()
+	asked := listener != nil
 	if err := remotes.Readable(); err != nil {
 		return err
 	}
 	linkTargets(filepath.Dir(*configPath))
 	linkAppDocs(filepath.Dir(*configPath))
-	cfg, err := o.load(ctx, *configPath)
+	cfg, err := o.load(ctx, box, *configPath)
 	if err != nil {
 		return err
 	}
@@ -120,6 +132,8 @@ func (o Options) cmdWeb(ctx context.Context, args []string) error {
 		Proxies:      proxies,
 		Logf:         logf,
 		CodeLog:      os.Stdout,
+		Password:     box.SetPassword,
+		Removed:      box.RemovePassword,
 	})
 	if err != nil {
 		return err
@@ -175,7 +189,8 @@ func (o Options) cmdWeb(ctx context.Context, args []string) error {
 	defer tunnel.Close()
 	runner.SetVPN(tunnel)
 	runner.SetWifi(held.Wifi)
-	runner.SetBackupLock(autobackup.OpenLock(filepath.Dir(*configPath), key))
+	box.Serve(runner)
+	defer box.Wait()
 
 	server := &web.Server{
 		History:     hist,
@@ -185,6 +200,7 @@ func (o Options) cmdWeb(ctx context.Context, args []string) error {
 		Hold:        held,
 		SignIn:      signIn,
 		Key:         key,
+		Box:         box,
 		Log:         logf,
 		SystemLog:   system,
 		Pairing:     paired,
@@ -248,6 +264,23 @@ func (o Options) cmdWeb(ctx context.Context, args []string) error {
 	shutdown, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	return httpServer.Shutdown(shutdown)
+}
+
+// openFiles asks for what the engine needs before it can read its files: the
+// password of an install that was moved, and of a locked rclone configuration.
+func openFiles(box *lockbox.Box, configPath string, ask func(secret web.StartSecret, why string) error) error {
+	if box.Locked() {
+		if err := ask(web.StartSecret{For: "key", Open: box.Unlock, Wrong: sealedkey.ErrWrong},
+			"this configuration comes from another machine. Type its password or a recovery code once at http://%s"); err != nil {
+			return err
+		}
+	}
+	targets := remotes.PasswordBeside(configPath, box.Key())
+	if !targets.Waiting() {
+		return nil
+	}
+	return ask(web.StartSecret{For: "targets", Open: targets.Open, Wrong: remotes.ErrWrongPassword},
+		"the rclone configuration is locked with a password. Type it once at http://%s, or set RCLONE_CONFIG_PASS")
 }
 
 func newHTTPServer(handler http.Handler) *http.Server {

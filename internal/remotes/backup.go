@@ -1,11 +1,8 @@
 package remotes
 
 import (
-	"bytes"
 	"encoding/json"
-	"errors"
 	"fmt"
-	"maps"
 
 	"github.com/rclone/rclone/fs/config"
 	"github.com/rclone/rclone/fs/fspath"
@@ -108,35 +105,4 @@ func TakeFromBackup(doc []byte, password string) ([]byte, map[string]map[string]
 		}
 	}
 	return doc, sections, nil
-}
-
-// SameBackup reports whether backup holds doc and the targets in force,
-// locked with password as AddToBackup would lock them. age draws a fresh salt
-// for every lock, so two backups of one setup never match byte for byte.
-func SameBackup(backup, doc []byte, password string) bool {
-	sections := Sections()
-	_, _, err := security.TakeBackupTargets(backup, "")
-	if errors.Is(err, security.ErrBackupLocked) != (password != "" && len(sections) > 0) {
-		return false
-	}
-	config, targets, err := TakeFromBackup(backup, password)
-	if err != nil || !maps.EqualFunc(targets, sections, maps.Equal) {
-		return false
-	}
-	want, err := canonical(doc)
-	if err != nil {
-		return false
-	}
-	got, err := canonical(config)
-	return err == nil && bytes.Equal(got, want)
-}
-
-// canonical writes a JSON object with its members sorted and without spaces,
-// as TakeFromBackup hands the configuration back.
-func canonical(doc []byte) ([]byte, error) {
-	var members map[string]json.RawMessage
-	if err := json.Unmarshal(doc, &members); err != nil {
-		return nil, err
-	}
-	return json.Marshal(members)
 }

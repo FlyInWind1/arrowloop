@@ -146,25 +146,26 @@ func TestRunDueTakesAVPNJobToItsTunnel(t *testing.T) {
 	}
 }
 
-// The desktop app keeps its key in the system's key store, so a key file
-// drawn beside its configuration would open nothing the app sealed.
-func TestRunDueTakesTheKeyFromTheProgram(t *testing.T) {
-	t.Setenv(security.KeyEnv, "")
-	o, _ := setup(t, map[string]any{"name": "photos", "schedule": "0 3 * * *"})
-	var asked []string
-	o.Key = func(path string) ([]byte, error) {
-		asked = append(asked, path)
-		return make([]byte, 32), nil
-	}
+type askedStore struct{ asked *int }
 
+func (s askedStore) Get() ([]byte, error) { *s.asked++; return make([]byte, 32), nil }
+func (askedStore) Set([]byte) error       { return nil }
+func (askedStore) Delete() error          { return nil }
+
+func TestRunDueOpensTheKeyWithTheProgramsKeyStore(t *testing.T) {
+	o, _ := setup(t, map[string]any{"name": "photos", "schedule": "0 3 * * *"})
+	asked := 0
+	o.KeyStore = func(path string) security.KeyStore {
+		if path != o.Config {
+			t.Errorf("asked for the key store of %s", path)
+		}
+		return askedStore{&asked}
+	}
 	if code := Main([]string{"run-due"}, o); code != 0 {
 		t.Fatalf("exit %d, want 0; stderr: %s", code, o.Stderr)
 	}
-	if len(asked) != 1 || asked[0] != o.Config {
-		t.Errorf("the key was asked for %q, want once for %s", asked, o.Config)
-	}
-	if _, err := os.Stat(filepath.Join(filepath.Dir(o.Config), security.KeyFileName)); err == nil {
-		t.Errorf("run-due drew a key file of its own")
+	if asked == 0 {
+		t.Error("the key store was not asked")
 	}
 }
 

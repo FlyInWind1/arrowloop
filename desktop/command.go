@@ -29,16 +29,17 @@ func command(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "error:", err)
 		return 1
 	}
-	logf := func(format string, a ...any) { fmt.Fprintf(stderr, format+"\n", a...) }
 	return cli.Main(args, cli.Options{
-		Config:  path,
-		Remotes: useRcloneConfig,
-		Key: func(configPath string) ([]byte, error) {
-			return security.LoadKeyFrom(configPath, systemKeyStore{folder: filepath.Dir(configPath)}, logf)
-		},
-		Stdout: stdout,
-		Stderr: stderr,
+		Config:   path,
+		Remotes:  useRcloneConfig,
+		KeyStore: keyStoreFor,
+		Stdout:   stdout,
+		Stderr:   stderr,
 	})
+}
+
+func keyStoreFor(configPath string) security.KeyStore {
+	return systemKeyStore{folder: filepath.Dir(configPath)}
 }
 
 // useRcloneConfig points rclone at the configuration rcloneConfig names for

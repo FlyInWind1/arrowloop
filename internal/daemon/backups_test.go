@@ -280,14 +280,14 @@ func TestAFailedBackupIsToldAndTriedAgainLater(t *testing.T) {
 func TestAnAutomaticBackupWithoutAPasswordLeavesTheTargetsOut(t *testing.T) {
 	withNAS(t)
 	r, _ := configured(t, `{"jobs":[]}`)
-	locked(t, r, "")
+	r.SetBackupLock(autobackup.OpenLock(r.Config().Dir(), backupKey))
 	r.backUpIfDue(time.Now())
 
 	got := newest(t, r)
 	if bytes.Contains(got, []byte("nas.lan")) || bytes.Contains(got, []byte(`"targets"`)) {
 		t.Errorf("a backup without a password carries the targets:\n%s", got)
 	}
-	if last := r.Backups().Last; last == nil || last.TargetsLeftOut != "" {
+	if last := r.Backups().Last; last == nil || last.Error != "" {
 		t.Errorf("the run reads %+v", last)
 	}
 }
@@ -301,15 +301,32 @@ func withNAS(t *testing.T) {
 	t.Cleanup(func() { _ = remotes.Delete("nas") })
 }
 
-// locked gives r a backup password kept in the configuration's folder.
-func locked(t *testing.T, r *Runner, password string) *autobackup.Lock {
+var backupKey = bytes.Repeat([]byte{7}, 32)
+
+// locked gives r an account whose password its backups are locked with.
+func locked(t *testing.T, r *Runner, password string) {
 	t.Helper()
-	l := autobackup.OpenLock(r.Config().Dir(), bytes.Repeat([]byte{7}, 32))
-	if err := l.Set(password); err != nil {
+	r.SetBackupLock(autobackup.OpenLock(r.Config().Dir(), backupKey))
+	if err := r.LockBackups("owner", password); err != nil {
 		t.Fatal(err)
 	}
-	r.SetBackupLock(l)
-	return l
+}
+
+// opened is the configuration and the targets in a locked backup.
+func opened(t *testing.T, doc []byte, password string) ([]byte, map[string]map[string]string) {
+	t.Helper()
+	if _, err := security.OpenBackup(doc, ""); !errors.Is(err, security.ErrBackupLocked) {
+		t.Fatalf("without a password the backup opens with %v", err)
+	}
+	doc, err := security.OpenBackup(doc, password)
+	if err != nil {
+		t.Fatalf("%q does not open the backup: %v", password, err)
+	}
+	config, targets, err := remotes.TakeFromBackup(doc, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return config, targets
 }
 
 func newest(t *testing.T, r *Runner) []byte {
@@ -327,20 +344,17 @@ func newest(t *testing.T, r *Runner) []byte {
 
 func TestALockedBackupOpensOnlyWithItsPassword(t *testing.T) {
 	withNAS(t)
-	r, _ := configured(t, `{"jobs":[]}`)
+	r, _ := configured(t, `{"jobs":[],"bwlimit":"1M"}`)
 	locked(t, r, "open sesame")
 	r.backUpIfDue(time.Now())
 
 	got := newest(t, r)
-	if bytes.Contains(got, []byte("nas.lan")) {
-		t.Errorf("a locked backup shows its targets:\n%s", got)
+	if bytes.Contains(got, []byte("nas.lan")) || bytes.Contains(got, []byte("bwlimit")) {
+		t.Errorf("a locked backup shows what it holds:\n%s", got)
 	}
-	if _, _, err := remotes.TakeFromBackup(got, ""); !errors.Is(err, security.ErrBackupLocked) {
-		t.Errorf("without the password the backup opens with %v", err)
-	}
-	_, targets, err := remotes.TakeFromBackup(got, "open sesame")
-	if err != nil || targets["nas"]["host"] != "nas.lan" {
-		t.Errorf("with the password the backup holds %v, %v", targets, err)
+	config, targets := opened(t, got, "open sesame")
+	if targets["nas"]["host"] != "nas.lan" || !bytes.Contains(config, []byte("bwlimit")) {
+		t.Errorf("with the password the backup holds %s and %v", config, targets)
 	}
 	if !r.Backups().Locked {
 		t.Error("the state says the backups have no password")
@@ -353,8 +367,8 @@ func TestABackupWithoutCredentialsLeavesTheTargetsOutDespiteThePassword(t *testi
 	locked(t, r, "open sesame")
 	r.backUpIfDue(time.Now())
 
-	if got := newest(t, r); bytes.Contains(got, []byte(`"targets"`)) {
-		t.Errorf("a backup without credentials carries the targets:\n%s", got)
+	if _, targets := opened(t, newest(t, r), "open sesame"); targets != nil {
+		t.Errorf("a backup without credentials carries the targets: %v", targets)
 	}
 }
 
@@ -375,73 +389,87 @@ func TestAnUnchangedSetupMakesNoSecondLockedBackup(t *testing.T) {
 func TestAChangedPasswordLocksTheNextBackupWithIt(t *testing.T) {
 	withNAS(t)
 	r, _ := configured(t, `{"jobs":[]}`)
+	locked(t, r, "open sesame")
 	r.backUpIfDue(in(t, 11, 7, 3, 0))
-	l := locked(t, r, "open sesame")
-	r.backUpIfDue(in(t, 11, 8, 3, 0))
-	if _, _, err := remotes.TakeFromBackup(newest(t, r), "open sesame"); err != nil || len(backups(t, r)) != 2 {
-		t.Fatalf("after setting a password the newest backup opens with %v", err)
+	if err := r.LockBackups("owner", "another"); err != nil {
+		t.Fatal(err)
 	}
+	opened(t, newest(t, r), "open sesame")
+	r.backUpIfDue(in(t, 11, 8, 3, 0))
+	opened(t, newest(t, r), "another")
 
-	if err := l.Set("another"); err != nil {
+	if err := r.UnlockBackups("owner"); err != nil {
 		t.Fatal(err)
 	}
 	r.backUpIfDue(in(t, 11, 9, 3, 0))
-	if _, _, err := remotes.TakeFromBackup(newest(t, r), "another"); err != nil {
-		t.Errorf("after a change the newest backup opens with %v", err)
-	}
-
-	if err := l.Set(""); err != nil {
-		t.Fatal(err)
-	}
-	r.backUpIfDue(in(t, 11, 10, 3, 0))
-	if _, _, err := remotes.TakeFromBackup(newest(t, r), ""); err != nil {
-		t.Errorf("after clearing the password the newest backup opens with %v", err)
-	}
-	if r.Backups().Locked {
-		t.Error("the state says the backups still have a password")
+	if got := newest(t, r); !bytes.Equal(got, r.Config().Raw()) || r.Backups().Locked {
+		t.Errorf("without a password the newest backup is %s, locked %v", got, r.Backups().Locked)
 	}
 }
 
-// A password sealed under a replaced key does not open, and must not let the
-// targets into a backup unlocked.
-func TestABackupPasswordThatDoesNotOpenKeepsTheTargetsOut(t *testing.T) {
-	withNAS(t)
-	r, h := configured(t, `{"jobs":[]}`)
-	if err := autobackup.OpenLock(r.Config().Dir(), bytes.Repeat([]byte{8}, 32)).Set("open sesame"); err != nil {
-		t.Fatal(err)
-	}
-	r.SetBackupLock(autobackup.OpenLock(r.Config().Dir(), bytes.Repeat([]byte{7}, 32)))
-	r.backUpIfDue(time.Now())
-
-	got := newest(t, r)
-	if !bytes.Equal(got, r.Config().Raw()) {
-		t.Errorf("the backup holds more than the file:\n%s", got)
-	}
-	if !h.said("does not open") {
-		t.Errorf("nothing said why the targets stayed out: %v", h.lines)
-	}
-	if last := r.Backups().Last; last == nil || last.File == "" || !strings.Contains(last.TargetsLeftOut, "does not open") {
-		t.Errorf("the settings do not tell that the backup holds no targets: %+v", last)
-	}
-}
-
-// A backup that was not written holds nothing, targets or not.
-func TestABackupThatWasNotWrittenDoesNotTellOfItsTargets(t *testing.T) {
+func TestAPasswordLocksTheBackupsAlreadyThere(t *testing.T) {
 	withNAS(t)
 	r, _ := configured(t, `{"jobs":[]}`)
-	if err := autobackup.OpenLock(r.Config().Dir(), bytes.Repeat([]byte{8}, 32)).Set("open sesame"); err != nil {
+	older, err := remotes.AddToBackup(r.Config().Raw(), "older")
+	if err != nil {
 		t.Fatal(err)
 	}
-	r.SetBackupLock(autobackup.OpenLock(r.Config().Dir(), bytes.Repeat([]byte{7}, 32)))
-	blocker := filepath.Join(r.Config().Dir(), "not-a-folder")
-	if err := os.WriteFile(blocker, []byte("x"), 0o600); err != nil {
+	other, err := remotes.AddToBackup(r.Config().Raw(), "unknown")
+	if err != nil {
 		t.Fatal(err)
 	}
-	edit(t, r, map[string]any{"autoBackup": map[string]any{"folder": filepath.Join(blocker, "backups")}})
+	dir := r.Config().BackupDir()
+	for day, doc := range [][]byte{r.Config().Raw(), older, other} {
+		if _, _, err := autobackup.Save(dir, doc, in(t, 11, 7+day, 3, 0), 10); err != nil {
+			t.Fatal(err)
+		}
+	}
+	sealed, err := security.Seal(backupKey, "older")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(r.Config().Dir(), autobackup.LockFile), []byte(`{"password":"`+sealed+`"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
 
+	locked(t, r, "open sesame")
+	files := backups(t, r)
+	if len(files) != 3 {
+		t.Fatalf("%d backups are left of three", len(files))
+	}
+	read := func(i int) []byte {
+		doc, err := autobackup.Read(dir, files[i].Name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return doc
+	}
+	opened(t, read(2), "open sesame")
+	if _, targets := opened(t, read(1), "open sesame"); targets["nas"]["host"] != "nas.lan" {
+		t.Errorf("the backup with the older password lost its targets: %v", targets)
+	}
+	if !bytes.Equal(read(0), other) {
+		t.Error("a backup whose password nobody knows was changed")
+	}
+}
+
+// What the backups are locked with is unreadable under another key, and must
+// not let a backup out in clear.
+func TestABackupThatCannotBeLockedIsNotWritten(t *testing.T) {
+	r, h := configured(t, `{"jobs":[]}`)
+	if err := os.WriteFile(filepath.Join(r.Config().Dir(), autobackup.LockFile), []byte("{"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	r.SetBackupLock(autobackup.OpenLock(r.Config().Dir(), backupKey))
 	r.backUpIfDue(time.Now())
-	last := r.Backups().Last
-	if last == nil || last.Error == "" || last.TargetsLeftOut != "" {
-		t.Errorf("the settings show %+v", last)
+
+	if n := len(backups(t, r)); n != 0 {
+		t.Errorf("%d backups were written", n)
+	}
+	if last := r.Backups().Last; last == nil || !strings.Contains(last.Error, "damaged") || !h.said("damaged") {
+		t.Errorf("the run reads %+v, the log %v", last, h.lines)
+	}
+	if doc, err := r.BackupFile(); err == nil {
+		t.Errorf("the export hands out %s", doc)
 	}
 }

@@ -115,49 +115,21 @@ func TestABackupFolderThatCannotBeWrittenIsRefused(t *testing.T) {
 	}
 }
 
-func TestABackupPasswordIsSetButNeverHandedOut(t *testing.T) {
-	h := newHarness(t)
+// lockBackups gives the engine an account whose password locks its backups.
+func lockBackups(t *testing.T, h *harness, password string) {
+	t.Helper()
 	h.runner.SetBackupLock(autobackup.OpenLock(h.dir, testKey))
-	if resp := put(t, h, "/api/config/backup-password", `{"password":"open sesame"}`); resp.StatusCode != http.StatusOK {
-		t.Fatalf("setting the password answered %s", resp.Status)
-	}
-
-	var got daemon.Backups
-	h.get(t, "/api/config/backups", &got)
-	if !got.Locked {
-		t.Error("the state says the backups have no password")
-	}
-	for _, path := range []string{"/api/config/backups", "/api/settings", "/api/config", "/api/config/raw"} {
-		resp, err := h.srv.Client().Get(h.srv.URL + path)
-		if err != nil {
-			t.Fatal(err)
-		}
-		body, _ := io.ReadAll(resp.Body)
-		resp.Body.Close()
-		if bytes.Contains(body, []byte("open sesame")) {
-			t.Errorf("%s hands out the password: %s", path, body)
-		}
-	}
-	if raw, _ := os.ReadFile(h.configPath); bytes.Contains(raw, []byte("password")) {
-		t.Errorf("the configuration file holds the password: %s", raw)
-	}
-
-	if resp := put(t, h, "/api/config/backup-password", `{"password":""}`); resp.StatusCode != http.StatusOK {
-		t.Fatalf("clearing the password answered %s", resp.Status)
-	}
-	h.get(t, "/api/config/backups", &got)
-	if got.Locked {
-		t.Error("the state still says the backups have a password")
+	if err := h.runner.LockBackups("owner", password); err != nil {
+		t.Fatal(err)
 	}
 }
 
 // An automatic backup goes back through the same restore as an export, which
-// asks for the password the targets are locked with.
+// asks for the password it is locked with.
 func TestALockedAutomaticBackupAsksForItsPassword(t *testing.T) {
 	h := newHarness(t)
 	savedNAS(t)
-	h.runner.SetBackupLock(autobackup.OpenLock(h.dir, testKey))
-	put(t, h, "/api/config/backup-password", `{"password":"open sesame"}`)
+	lockBackups(t, h, "open sesame")
 	if err := h.runner.BackUp(time.Now()); err != nil {
 		t.Fatal(err)
 	}

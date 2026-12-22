@@ -12,9 +12,9 @@ import (
 	"fmt"
 	"time"
 
-	_ "modernc.org/sqlite" // pure-Go driver, no cgo, so cross-compiling stays trivial
-
 	"github.com/junkerderprovinz/arrowloop/internal/dbfile"
+	"github.com/junkerderprovinz/arrowloop/internal/sealed"
+	"github.com/junkerderprovinz/parleyport/kit/sealeddb"
 )
 
 // Entry is one file as it stood on both sides the last time they agreed.
@@ -40,7 +40,7 @@ type Entry struct {
 
 // DB is the state store for a single sync job.
 type DB struct {
-	sql *sql.DB
+	sql *sealeddb.DB
 }
 
 const schema = `
@@ -95,10 +95,7 @@ func Open(ctx context.Context, path string) (*DB, error) {
 	if err := dbfile.EnsureDir(path); err != nil {
 		return nil, err
 	}
-	// _txlock=immediate makes a write transaction take the write lock up front
-	// instead of upgrading mid-transaction, which is where SQLITE_BUSY comes
-	// from when two runs of the same job overlap.
-	handle, err := sql.Open("sqlite", path+"?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_txlock=immediate")
+	handle, err := sealed.Database(ctx, path)
 	if err != nil {
 		return nil, fmt.Errorf("open state db: %w", err)
 	}
@@ -108,7 +105,7 @@ func Open(ctx context.Context, path string) (*DB, error) {
 	// are tiny, so one connection costs nothing.
 	handle.SetMaxOpenConns(1)
 
-	if err := dbfile.Stamp(ctx, handle, path, version); err != nil {
+	if err := dbfile.Stamp(ctx, handle.DB, path, version); err != nil {
 		handle.Close()
 		return nil, err
 	}

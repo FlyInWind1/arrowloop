@@ -21,7 +21,7 @@ import (
 	"github.com/junkerderprovinz/parleyport/kit/keys"
 	"github.com/junkerderprovinz/parleyport/kit/relay"
 
-	"github.com/junkerderprovinz/arrowloop/internal/fsretry"
+	"github.com/junkerderprovinz/arrowloop/internal/sealed"
 	"github.com/junkerderprovinz/arrowloop/internal/security"
 )
 
@@ -193,7 +193,7 @@ type Store struct {
 // an older build sealed is sealed again right away.
 func Open(dir string, key []byte) (*Store, error) {
 	s := &Store{path: filepath.Join(dir, FileName), key: key}
-	body, err := os.ReadFile(s.path)
+	body, err := sealed.ReadFile(s.path)
 	switch {
 	case errors.Is(err, os.ErrNotExist):
 	case err != nil:
@@ -280,8 +280,8 @@ func (s *Store) openHex(sealed string) ([]byte, error) {
 }
 
 func (s *Store) unopened(err error) error {
-	return fmt.Errorf("%s does not open: %w. Set %s to the key it was written with, or delete the file to leave the group and pair again",
-		s.path, err, security.KeyEnv)
+	return fmt.Errorf("%s does not open: %w. Put the %s it was written with back, or delete the file to leave the group and pair again",
+		s.path, err, security.KeyFileName)
 }
 
 // Get returns a copy of the current state.
@@ -484,13 +484,8 @@ func (s *Store) write(st State, b blobs) error {
 	if err := os.MkdirAll(filepath.Dir(s.path), 0o755); err != nil {
 		return fmt.Errorf("prepare %s: %w", filepath.Dir(s.path), err)
 	}
-	tmp := s.path + ".writing"
-	if err := os.WriteFile(tmp, append(body, '\n'), 0o600); err != nil {
-		return fmt.Errorf("write %s: %w", tmp, err)
-	}
-	if err := fsretry.Rename(tmp, s.path); err != nil {
-		os.Remove(tmp)
-		return fmt.Errorf("replace %s: %w", s.path, err)
+	if err := sealed.Replace(s.path, append(body, '\n'), 0o600, nil); err != nil {
+		return fmt.Errorf("write %s: %w", s.path, err)
 	}
 	return nil
 }

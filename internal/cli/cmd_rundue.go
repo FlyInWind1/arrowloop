@@ -41,7 +41,11 @@ func (o Options) runDue(ctx context.Context, args []string) error {
 	}
 	quieten(ctx, *verbose)
 
-	cfg, err := o.load(ctx, *configPath)
+	box, err := o.box(*configPath)
+	if err != nil {
+		return err
+	}
+	cfg, err := o.load(ctx, box, *configPath)
 	if err != nil {
 		return err
 	}
@@ -52,7 +56,8 @@ func (o Options) runDue(ctx context.Context, args []string) error {
 	defer hist.Close()
 
 	runner := daemon.New(cfg, hist, o.progress)
-	closeVPN, err := o.withSealed(runner, *configPath, o.progress)
+	box.Lend(runner)
+	closeVPN, err := withVPN(runner, box, *configPath, o.progress)
 	if err != nil {
 		return err
 	}

@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"encoding/hex"
 	"encoding/json"
-	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -15,8 +14,9 @@ import (
 
 	"github.com/junkerderprovinz/parleyport/kit/signin"
 
-	"github.com/junkerderprovinz/arrowloop/internal/autobackup"
+	"github.com/junkerderprovinz/arrowloop/internal/lockbox"
 	"github.com/junkerderprovinz/arrowloop/internal/remotes"
+	"github.com/junkerderprovinz/arrowloop/internal/sealed"
 	"github.com/junkerderprovinz/arrowloop/internal/security"
 	"github.com/junkerderprovinz/arrowloop/internal/web"
 )
@@ -100,16 +100,16 @@ func (h keyHarness) staged(t *testing.T) []byte {
 	return key
 }
 
-// The file leaves the machine, so without a password nothing in it opens the
-// pairing, the VPN or a target.
-func TestADownloadedBackupWithoutAPasswordLeavesTheKeyAndTheTargetsOut(t *testing.T) {
+// The file leaves the machine, so without a password nothing in it opens a
+// target.
+func TestADownloadedBackupWithoutAPasswordLeavesTheTargetsOut(t *testing.T) {
 	h := keyServer(t, "", testKey)
 	savedNAS(t)
-	status, body := sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/key/backup", `{"password":""}`)
+	status, body := sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/key/backup", "")
 	if status != http.StatusOK {
 		t.Fatalf("the backup = %d %s", status, body)
 	}
-	if strings.Contains(body, `"appKey"`) || strings.Contains(body, `"targets"`) || strings.Contains(body, "nas.lan") {
+	if strings.Contains(body, `"targets"`) || strings.Contains(body, "nas.lan") {
 		t.Errorf("the backup without a password carries secrets:\n%s", body)
 	}
 	var doc struct{ Jobs []json.RawMessage }
@@ -118,116 +118,142 @@ func TestADownloadedBackupWithoutAPasswordLeavesTheKeyAndTheTargetsOut(t *testin
 	}
 }
 
-// withBackupPassword gives the engine a stored backup password.
-func withBackupPassword(t *testing.T, h keyHarness, password string) {
-	t.Helper()
-	h.runner.SetBackupLock(autobackup.OpenLock(h.dir, testKey))
-	if err := h.runner.LockBackups(password); err != nil {
-		t.Fatal(err)
-	}
-}
-
-func TestAnExportWithoutAPasswordSealsTheSecretsWithTheBackupPassword(t *testing.T) {
+func TestADownloadedBackupOpensWithThePasswordOfTheApp(t *testing.T) {
 	h := keyServer(t, "", testKey)
 	savedNAS(t)
-	withBackupPassword(t, h, "stored")
-	status, body := sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/key/backup", `{"password":""}`)
-	if status != http.StatusOK || strings.Contains(body, "nas.lan") || strings.Contains(body, hex.EncodeToString(testKey)) {
+	lockBackups(t, h.harness, "open sesame")
+	status, body := sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/key/backup", "")
+	if status != http.StatusOK || strings.Contains(body, "nas.lan") || strings.Contains(body, "photos") {
 		t.Fatalf("the backup = %d %s", status, body)
 	}
-	if strings.Contains(body, "stored") {
-		t.Errorf("the backup shows the stored password:\n%s", body)
+	if err := remotes.Delete("nas"); err != nil {
+		t.Fatal(err)
 	}
-	rest, key, err := security.TakeBackupKey([]byte(body), "stored")
-	if err != nil || !bytes.Equal(key, testKey) {
-		t.Fatalf("the stored password opens the key as %x, %v", key, err)
+	status, answer := sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/config/restore", asJSON(t, map[string]string{"doc": body, "password": "wrong"}))
+	if status != http.StatusBadRequest || !strings.Contains(answer, "backup-password") {
+		t.Errorf("a wrong password = %d %s", status, answer)
 	}
-	if _, targets, err := remotes.TakeFromBackup(rest, "stored"); err != nil || targets["nas"]["host"] != "nas.lan" {
-		t.Errorf("the stored password opens the targets as %v, %v", targets, err)
+	status, answer = sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/config/restore", asJSON(t, map[string]string{"doc": body, "password": "open sesame"}))
+	if status != http.StatusOK || remotes.Sections()["nas"]["host"] != "nas.lan" {
+		t.Errorf("the restore = %d %s with the targets %v", status, answer, remotes.Sections())
 	}
 }
 
-func TestAnExportWithoutCredentialsLeavesTheSecretsOutDespiteTheBackupPassword(t *testing.T) {
+func TestADownloadedBackupWithoutCredentialsHasNoTargets(t *testing.T) {
 	h := keyServer(t, "", testKey)
 	savedNAS(t)
-	withBackupPassword(t, h, "stored")
+	lockBackups(t, h.harness, "open sesame")
 	if resp := put(t, h.harness, "/api/settings", `{"autoBackup":{"credentials":false}}`); resp.StatusCode != http.StatusOK {
 		t.Fatalf("switching credentials off = %d", resp.StatusCode)
 	}
-	status, body := sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/key/backup", `{"password":""}`)
-	if status != http.StatusOK || strings.Contains(body, `"appKey"`) || strings.Contains(body, `"targets"`) {
-		t.Errorf("the backup = %d %s", status, body)
-	}
-	status, body = sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/key/backup", `{"password":"typed"}`)
-	if _, key, err := security.TakeBackupKey([]byte(body), "typed"); status != http.StatusOK || !bytes.Equal(key, testKey) {
-		t.Errorf("a typed password seals the key as %x, %v", key, err)
+	_, body := sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/key/backup", "")
+	doc, err := security.OpenBackup([]byte(body), "open sesame")
+	if err != nil || bytes.Contains(doc, []byte("nas.lan")) {
+		t.Errorf("the backup holds %s, %v", doc, err)
 	}
 }
 
-func TestATypedExportPasswordWinsOverTheBackupPassword(t *testing.T) {
-	h := keyServer(t, "", testKey)
-	savedNAS(t)
-	withBackupPassword(t, h, "stored")
-	_, body := sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/key/backup", `{"password":"typed"}`)
-	if _, _, err := security.TakeBackupKey([]byte(body), "stored"); !errors.Is(err, security.ErrBackupPassword) {
-		t.Errorf("the stored password opens the key: %v", err)
-	}
-	if _, key, err := security.TakeBackupKey([]byte(body), "typed"); err != nil || !bytes.Equal(key, testKey) {
-		t.Errorf("the typed password opens the key as %x, %v", key, err)
-	}
-}
-
-func TestADownloadedBackupWithAPasswordHidesTheKey(t *testing.T) {
-	h := keyServer(t, "", testKey)
-	status, body := sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/key/backup", `{"password":"open sesame"}`)
-	if status != http.StatusOK || strings.Contains(body, hex.EncodeToString(testKey)) {
-		t.Fatalf("the backup = %d %s", status, body)
-	}
-	_, key, err := security.TakeBackupKey([]byte(body), "open sesame")
-	if err != nil || !bytes.Equal(key, testKey) {
-		t.Errorf("the password opens %x, %v", key, err)
-	}
-}
-
-func TestTheBackupIsDownloadedOnlyByAFreshSignIn(t *testing.T) {
+func TestTheBackupIsDownloadedOnlyAfterSigningIn(t *testing.T) {
 	h := keyServer(t, keyPassword, testKey)
 	c := sameSite()
-	if status, body := sendKey(t, c, h.srv, http.MethodPost, "/api/key/backup", "{}"); status != http.StatusUnauthorized {
+	if status, body := sendKey(t, c, h.srv, http.MethodPost, "/api/key/backup", ""); status != http.StatusUnauthorized {
 		t.Fatalf("the backup before signing in = %d %s", status, body)
 	}
 	if status, body := sendKey(t, c, h.srv, http.MethodPost, signin.APIPrefix+"login", `{"password":"`+keyPassword+`"}`); status != http.StatusOK {
 		t.Fatalf("sign in = %d %s", status, body)
 	}
-	if status, body := sendKey(t, c, h.srv, http.MethodPost, "/api/key/backup", `{"password":"pw"}`); status != http.StatusOK || !strings.Contains(body, `"appKey"`) {
+	if status, body := sendKey(t, c, h.srv, http.MethodPost, "/api/key/backup", ""); status != http.StatusOK {
 		t.Fatalf("the backup after signing in = %d %s", status, body)
 	}
 }
 
-// A token is never a sign-in from moments ago, however much it may open.
-func TestAnAPITokenNeverDownloadsTheKey(t *testing.T) {
-	h := keyServer(t, keyPassword, testKey)
-	c := sameSite()
-	sendKey(t, c, h.srv, http.MethodPost, signin.APIPrefix+"login", `{"password":"`+keyPassword+`"}`)
-	status, body := sendKey(t, c, h.srv, http.MethodPost, signin.APIPrefix+"me/tokens", `{"name":"everything","scopes":["all"]}`)
-	if status != http.StatusOK {
-		t.Fatalf("making a token = %d %s", status, body)
-	}
-	var token struct{ Value string }
-	_ = json.Unmarshal([]byte(body), &token)
-
-	status, body = sendKey(t, &http.Client{}, h.srv, http.MethodPost, "/api/key/backup", "{}", "Authorization", "Bearer "+token.Value)
-	if status != http.StatusForbidden || !strings.Contains(body, "signInAgain") || strings.Contains(body, hex.EncodeToString(testKey)) {
-		t.Errorf("the backup with a token for everything = %d %s", status, body)
-	}
-}
-
-func TestTheTokenForOtherProgramsNeverDownloadsTheKey(t *testing.T) {
+func TestTheTokenForOtherProgramsNeverDownloadsTheBackup(t *testing.T) {
 	t.Setenv(web.APITokenEnv, "a-long-random-token-for-a-file-manager")
 	h := keyServer(t, "", testKey)
 	status, body := sendKey(t, &http.Client{}, h.srv, http.MethodPost, "/api/key/backup", "{}", "X-ArrowLoop-Token", "a-long-random-token-for-a-file-manager")
-	if status != http.StatusUnauthorized || strings.Contains(body, hex.EncodeToString(testKey)) {
+	if status != http.StatusUnauthorized {
 		t.Errorf("the backup with the API token = %d %s", status, body)
 	}
+}
+
+// boxServer stands a server on a key of its own up, with a sign-in or without
+// one as in the desktop window.
+func boxServer(t *testing.T, withSignIn bool) (keyHarness, *lockbox.Box) {
+	t.Helper()
+	t.Setenv(web.PasswordHashEnv, "")
+	t.Setenv(security.KeyEnv, "")
+	h := newHarness(t)
+	box, err := lockbox.Open(h.configPath, nil, t.Logf)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		box.Wait()
+		sealed.Use(nil, false)
+	})
+	box.Serve(h.runner)
+	s := &web.Server{History: h.history, Runner: h.runner, Key: box.Key(), Box: box}
+	if withSignIn {
+		s.SignIn, err = security.OpenSignIn(security.SignIn{
+			ConfigPath: h.configPath, Key: box.Key(), Password: box.SetPassword, Removed: box.RemovePassword,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = s.SignIn.Close() })
+	}
+	return keyHarness{h, newServer(t, s)}, box
+}
+
+func TestThePasswordOfTheSignInSealsTheSettings(t *testing.T) {
+	h, box := boxServer(t, true)
+	c := sameSite()
+	if status, body := sendKey(t, c, h.srv, http.MethodPost, "/api/key/codes", ""); status != http.StatusConflict || !strings.Contains(body, "noPassword") {
+		t.Errorf("recovery codes without a password = %d %s", status, body)
+	}
+	if status, body := sendKey(t, c, h.srv, http.MethodPut, "/api/key/password", `{"password":"open sesame"}`); status != http.StatusConflict {
+		t.Errorf("a password beside the sign-in = %d %s", status, body)
+	}
+	if status, body := sendKey(t, c, h.srv, http.MethodPut, signin.APIPrefix+"me/password", `{"next":"`+keyPassword+`"}`); status != http.StatusOK {
+		t.Fatalf("setting the password = %d %s", status, body)
+	}
+	box.Wait()
+	if raw, _ := os.ReadFile(h.configPath); bytes.Contains(raw, []byte("photos")) {
+		t.Errorf("the configuration stayed readable:\n%s", raw)
+	}
+	if !h.runner.Backups().Locked {
+		t.Error("the backups are not locked")
+	}
+	status, body := sendKey(t, c, h.srv, http.MethodPost, "/api/key/codes", "")
+	var made struct{ Codes []string }
+	if err := json.Unmarshal([]byte(body), &made); err != nil || status != http.StatusOK || len(made.Codes) != 5 {
+		t.Errorf("the recovery codes = %d %s", status, body)
+	}
+	if _, body := sendKey(t, c, h.srv, http.MethodGet, "/api/key", ""); !strings.Contains(body, `"sealed":true`) || !strings.Contains(body, `"codes":5`) || !strings.Contains(body, `"ownPassword":false`) {
+		t.Errorf("the state reads %s", body)
+	}
+	if status, body := sendKey(t, c, h.srv, http.MethodDelete, signin.APIPrefix+"me/password", `{"current":"`+keyPassword+`"}`); status != http.StatusOK {
+		t.Fatalf("removing the password = %d %s", status, body)
+	}
+	box.Wait()
+	if raw, _ := os.ReadFile(h.configPath); !bytes.Contains(raw, []byte("photos")) {
+		t.Error("the configuration stayed sealed without a password")
+	}
+}
+
+func TestAnAppWithoutASignInHasAPasswordOfItsOwn(t *testing.T) {
+	h, box := boxServer(t, false)
+	c := sameSite()
+	if status, body := sendKey(t, c, h.srv, http.MethodPut, "/api/key/password", `{"password":"open sesame"}`); status != http.StatusOK || !strings.Contains(body, `"sealed":true`) || !strings.Contains(body, `"ownPassword":true`) {
+		t.Fatalf("setting the password = %d %s", status, body)
+	}
+	if status, body := sendKey(t, c, h.srv, http.MethodPut, "/api/key/password", `{"current":"wrong","password":""}`); status != http.StatusForbidden || !strings.Contains(body, "wrongPassword") {
+		t.Errorf("removing it with a wrong one = %d %s", status, body)
+	}
+	if status, body := sendKey(t, c, h.srv, http.MethodPut, "/api/key/password", `{"current":"open sesame","password":""}`); status != http.StatusOK || !strings.Contains(body, `"sealed":false`) {
+		t.Errorf("removing it = %d %s", status, body)
+	}
+	box.Wait()
 }
 
 func TestARestoreAsksForTheBackupsPassword(t *testing.T) {

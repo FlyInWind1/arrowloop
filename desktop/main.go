@@ -30,7 +30,6 @@ import (
 	"github.com/rclone/rclone/fs/config/configfile"
 
 	"github.com/junkerderprovinz/arrowloop/desktop/accent"
-	"github.com/junkerderprovinz/arrowloop/internal/autobackup"
 	"github.com/junkerderprovinz/arrowloop/internal/autostart"
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
 	"github.com/junkerderprovinz/arrowloop/internal/deskset"
@@ -39,15 +38,16 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/flatpak"
 	"github.com/junkerderprovinz/arrowloop/internal/history"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
+	"github.com/junkerderprovinz/arrowloop/internal/lockbox"
 	"github.com/junkerderprovinz/arrowloop/internal/logring"
 	"github.com/junkerderprovinz/arrowloop/internal/pairing"
 	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
 	"github.com/junkerderprovinz/arrowloop/internal/remotes"
-	"github.com/junkerderprovinz/arrowloop/internal/security"
 	"github.com/junkerderprovinz/arrowloop/internal/systemlog"
 	"github.com/junkerderprovinz/arrowloop/internal/vpnconn"
 	"github.com/junkerderprovinz/arrowloop/internal/web"
 	webui "github.com/junkerderprovinz/arrowloop/web"
+	"github.com/junkerderprovinz/parleyport/kit/sealedkey"
 )
 
 // The tray icon is the file the executable and the installer use, so all three
@@ -177,7 +177,7 @@ func run() (err error) {
 		return err
 	}
 	configfile.Install()
-	key, err := security.LoadKeyFrom(configPath, systemKeyStore{folder: filepath.Dir(configPath)}, log.Printf)
+	box, err := lockbox.Open(configPath, keyStoreFor(configPath), log.Printf)
 	if err != nil {
 		return err
 	}
@@ -185,10 +185,15 @@ func run() (err error) {
 	if err != nil {
 		return err
 	}
-	if targets := remotes.PasswordBeside(configPath, key); targets.Waiting() {
-		gate := web.NewTargetsGate(targets, ui, webui.Placeholder)
+	gate := web.NewStartGate(ui, webui.Placeholder)
+	if box.Locked() {
 		api = gate
-		return sh.askForTargets(gate.Opened())
+		return sh.askFirst(gate.Ask(web.StartSecret{For: "key", Open: box.Unlock, Wrong: sealedkey.ErrWrong}))
+	}
+	key := box.Key()
+	if targets := remotes.PasswordBeside(configPath, key); targets.Waiting() {
+		api = gate
+		return sh.askFirst(gate.Ask(web.StartSecret{For: "targets", Open: targets.Open, Wrong: remotes.ErrWrongPassword}))
 	}
 	if err := remotes.Readable(); err != nil {
 		return err
@@ -238,7 +243,8 @@ func run() (err error) {
 	}
 	defer tunnel.Close()
 	runner.SetVPN(tunnel)
-	runner.SetBackupLock(autobackup.OpenLock(filepath.Dir(configPath), key))
+	box.Serve(runner)
+	defer box.Wait()
 
 	// A newer release is downloaded in the background and starts next time;
 	// see updates.go. The installed copy leaves that to the installer's
@@ -272,6 +278,7 @@ func run() (err error) {
 		OpenWindow:   func() { go sh.showMain() },
 		SystemAccent: accent.Read,
 		Key:          key,
+		Box:          box,
 		Log:          desktopLog,
 		SystemLog:    system,
 		Pairing:      paired,

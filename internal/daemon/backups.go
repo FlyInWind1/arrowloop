@@ -1,7 +1,6 @@
 package daemon
 
 import (
-	"errors"
 	"path/filepath"
 	"sync"
 	"time"
@@ -9,6 +8,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/autobackup"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
 	"github.com/junkerderprovinz/arrowloop/internal/remotes"
+	"github.com/junkerderprovinz/arrowloop/internal/security"
 )
 
 // backupRetry is how long the schedule waits after a failed backup. Trying on
@@ -23,8 +23,6 @@ type BackupRun struct {
 	// Unchanged says the file matched the newest backup, so none was needed.
 	Unchanged bool   `json:"unchanged,omitempty"`
 	Error     string `json:"error,omitempty"`
-	// TargetsLeftOut says why the backup written holds the file alone.
-	TargetsLeftOut string `json:"targetsLeftOut,omitempty"`
 }
 
 // Backups is what the settings show about the automatic backups.
@@ -35,8 +33,7 @@ type Backups struct {
 	Files []autobackup.File `json:"files"`
 	// Last is nil until this process has made or tried one.
 	Last *BackupRun `json:"last"`
-	// Locked says a password locks the targets in each backup. The password
-	// itself never leaves the engine.
+	// Locked says the next backup opens only with a password.
 	Locked bool `json:"locked"`
 }
 
@@ -48,27 +45,61 @@ type backupState struct {
 	checked time.Time
 	retryAt time.Time
 	last    *BackupRun
-	// lock is nil where nothing keeps a password, as for a single run from
-	// the command line.
+	// lock is nil until SetBackupLock.
 	lock *autobackup.Lock
 }
 
-// SetBackupLock gives the runner the password its backups are locked with.
+// SetBackupLock gives the runner what its backups are locked with.
 func (r *Runner) SetBackupLock(l *autobackup.Lock) {
 	r.backups.mu.Lock()
 	r.backups.lock = l
 	r.backups.mu.Unlock()
 }
 
-// LockBackups sets the password the next backups are locked with, or clears
-// it when password is empty.
-func (r *Runner) LockBackups(password string) error {
+// LockBackups locks the next backups to the password of account as well, and
+// those already in the folder that anyone can read.
+func (r *Runner) LockBackups(account, password string) error {
 	r.backups.mu.Lock()
 	defer r.backups.mu.Unlock()
-	if r.backups.lock == nil {
-		return errors.New("this engine keeps no backup password")
+	older, err := r.backups.lock.Set(account, password)
+	if err != nil {
+		return err
 	}
-	return r.backups.lock.Set(password)
+	return r.lockKeptBackups(older)
+}
+
+// UnlockBackups leaves the password of account out of the next backups. Those
+// locked with it stay as they are.
+func (r *Runner) UnlockBackups(account string) error {
+	r.backups.mu.Lock()
+	defer r.backups.mu.Unlock()
+	return r.backups.lock.Remove(account)
+}
+
+// lockKeptBackups locks the backups in the folder that are not locked as a
+// whole. Those of an older version with only their targets locked open with
+// older, and stay as they are when it does not fit. The caller holds the
+// state's lock.
+func (r *Runner) lockKeptBackups(older string) error {
+	lock := r.backups.lock
+	if lock == nil || !lock.On() {
+		return nil
+	}
+	return autobackup.Rewrite(r.config().BackupDir(), func(doc []byte) ([]byte, error) {
+		if _, ok := security.BackupMark(doc); ok {
+			return doc, nil
+		}
+		config, targets, err := security.TakeBackupTargets(doc, older)
+		if err != nil {
+			return doc, nil
+		}
+		if targets != nil {
+			if doc, err = security.AddBackupTargets(config, targets, ""); err != nil {
+				return nil, err
+			}
+		}
+		return lock.Lock(doc)
+	})
 }
 
 // backUpIfDue makes an automatic backup when the schedule says one is due.
@@ -110,20 +141,22 @@ func (r *Runner) backUp(cfg *job.Config, now time.Time) error {
 	b := &r.backups
 	dir := cfg.BackupDir()
 	run := BackupRun{At: now}
-	doc, leftOut := r.backupDoc(cfg, dir)
-	if leftOut != nil {
-		r.log("the automatic backup goes without the targets: %v", leftOut)
+	var newest []byte
+	if files, err := autobackup.List(dir); err == nil && len(files) > 0 {
+		newest, _ = autobackup.Read(dir, files[0].Name)
 	}
-	f, wrote, err := autobackup.Save(dir, doc, now, cfg.AutoBackup.KeepCount())
+	doc, err := r.backupFile(cfg, newest)
+	var f autobackup.File
+	var wrote bool
+	if err == nil {
+		f, wrote, err = autobackup.Save(dir, doc, now, cfg.AutoBackup.KeepCount())
+	}
 	b.last = &run
 	if err != nil && !wrote {
 		run.Error = err.Error()
 		b.retryAt = now.Add(backupRetry)
 		r.log("the automatic backup failed and is tried again in an hour: %v", err)
 		return err
-	}
-	if leftOut != nil {
-		run.TargetsLeftOut = leftOut.Error()
 	}
 	b.retryAt = time.Time{}
 	switch {
@@ -141,40 +174,33 @@ func (r *Runner) backUp(cfg *job.Config, now time.Time) error {
 	return nil
 }
 
-// backupDoc is the configuration, with the targets locked in it when a
-// backup password is set and the credentials go along, and the configuration
-// alone with the error when the password does not open. A locked setup that has not changed since the
-// newest backup comes back as that backup, which Save then finds unchanged.
-func (r *Runner) backupDoc(cfg *job.Config, dir string) ([]byte, error) {
-	if !cfg.AutoBackup.KeepsCredentials() {
-		return cfg.Raw(), nil
-	}
-	password, err := r.backupPassword()
-	if err != nil || password == "" {
-		return cfg.Raw(), err
-	}
-	if files, err := autobackup.List(dir); err == nil && len(files) > 0 {
-		newest, err := autobackup.Read(dir, files[0].Name)
-		if err == nil && remotes.SameBackup(newest, cfg.Raw(), password) {
-			return newest, nil
-		}
-	}
-	return remotes.AddToBackup(cfg.Raw(), password)
-}
-
-// BackupPassword opens the stored backup password, which is empty when none
-// is set.
-func (r *Runner) BackupPassword() (string, error) {
+// BackupFile is the configuration as it may leave the machine: locked, with
+// the targets in it where the credentials go along, or without them in clear
+// while there is no password.
+func (r *Runner) BackupFile() ([]byte, error) {
 	r.backups.mu.Lock()
 	defer r.backups.mu.Unlock()
-	return r.backupPassword()
+	return r.backupFile(r.config(), nil)
 }
 
-func (r *Runner) backupPassword() (string, error) {
-	if r.backups.lock == nil {
-		return "", nil
+// backupFile returns newest when that is a locked backup of the same setup,
+// which Save then finds unchanged. The caller holds the state's lock.
+func (r *Runner) backupFile(cfg *job.Config, newest []byte) ([]byte, error) {
+	lock := r.backups.lock
+	doc := cfg.Raw()
+	if lock == nil || !lock.On() {
+		return doc, nil
 	}
-	return r.backups.lock.Password()
+	if cfg.AutoBackup.KeepsCredentials() {
+		var err error
+		if doc, err = remotes.AddToBackup(doc, ""); err != nil {
+			return nil, err
+		}
+	}
+	if lock.Same(newest, doc) {
+		return newest, nil
+	}
+	return lock.Lock(doc)
 }
 
 // Backups lists the automatic backups and how the last one went.
