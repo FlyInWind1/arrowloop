@@ -66,6 +66,40 @@ const OVERVIEW: TranslationKey[] = ['nav.overview']
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    after: '3.3.9',
+    changes: [
+      {
+        id: 'conflict-compare',
+        at: ['/conflicts'],
+        where: ['nav.conflicts'],
+        text: 'new.change.conflictCompare',
+        names: { compare: 'compare.open' },
+      },
+      { id: 'running-files', where: JOBS, text: 'new.change.runFiles' },
+      { id: 'locked-folder', where: JOBS, text: 'new.change.lockedFolder', names: { unlock: 'jobs.unlock' } },
+      {
+        id: 'report-zip',
+        at: ['/settings/info'],
+        where: ['nav.settings', 'settings.info'],
+        text: 'new.change.reportZip',
+        names: { report: 'info.bugReport' },
+      },
+      {
+        id: 'group-relay',
+        at: ['/settings/pairing'],
+        where: ['nav.settings', 'settings.pairing'],
+        text: 'new.change.groupRelay',
+      },
+      {
+        id: 'fortress-default',
+        at: ['/settings/pairing'],
+        where: ['nav.settings', 'settings.pairing'],
+        text: 'new.change.fortressDefault',
+      },
+      { id: 'instance-jobs', at: ['/instances'], where: INSTANCES, text: 'new.change.instanceJobs' },
+    ],
+  },
+  {
     after: '3.3.8',
     changes: [
       { id: 'confirm-deletes', where: JOBS, text: 'new.change.confirmDeletes', names: { option: 'job.confirmDeletes' } },

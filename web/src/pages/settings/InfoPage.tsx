@@ -243,12 +243,14 @@ export function InfoPage({
             />
           )}
           {/* The file goes with an issue on GitHub, so it lights up beside it. */}
-          <ReadmeButton
-            brand="github"
-            parts={[{ name: t('info.bugReport'), sub: t('info.download'), onClick: bugReport }]}
-            mark={<IconDiagnostics />}
-            markClass="glim-github-mark"
-          />
+          <span data-new="report-zip" className="inline-flex">
+            <ReadmeButton
+              brand="github"
+              parts={[{ name: t('info.bugReport'), sub: t('info.download'), onClick: bugReport }]}
+              mark={<IconDiagnostics />}
+              markClass="glim-github-mark"
+            />
+          </span>
         </div>
       </Card>
 

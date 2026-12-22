@@ -90,9 +90,11 @@ export function OtherInstances({ firstHue, empty = null, lead }: { firstHue: num
               hueIndex={firstHue + offset + i}
             >
               {jobs.length > 0 && (
-                <Collapsible label={t('nav.jobs')} open={unfolded.has(other.id)} onOpenChange={() => toggle(other.id)}>
-                  <JobRows instance={other} jobs={jobs} onChanged={load} />
-                </Collapsible>
+                <div data-new="instance-jobs">
+                  <Collapsible label={t('nav.jobs')} open={unfolded.has(other.id)} onOpenChange={() => toggle(other.id)}>
+                    <JobRows instance={other} jobs={jobs} onChanged={load} />
+                  </Collapsible>
+                </div>
               )}
             </InstanceCard>
           )

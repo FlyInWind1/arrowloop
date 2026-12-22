@@ -112,19 +112,23 @@ export function PairingPage() {
           ) : (
             <PhraseCard group={group} stage={stage} hueIndex={3} onCreatedHere={setCreatedHere} onGroup={takeGroup} onRefresh={load} />
           )}
-          <GroupCard group={group} stage={stage} joinedAgo={joinedAgo} hueIndex={4} onRefresh={load} />
+          <div data-new="fortress-default">
+            <GroupCard group={group} stage={stage} joinedAgo={joinedAgo} hueIndex={4} onRefresh={load} />
+          </div>
           <InstanceCard group={group} hueIndex={5} inFortress={inFortress} onGroup={takeGroup} onRefresh={load} />
           {relay && (
-            <RelayCard
-              group={group}
-              relay={relay}
-              hueIndex={6}
-              onRelay={(r) => {
-                setRelay(r)
-                load()
-              }}
-              onRefresh={load}
-            />
+            <div data-new="group-relay">
+              <RelayCard
+                group={group}
+                relay={relay}
+                hueIndex={6}
+                onRelay={(r) => {
+                  setRelay(r)
+                  load()
+                }}
+                onRefresh={load}
+              />
+            </div>
           )}
           {fortress && (
             <div data-new="fortress-pairing">

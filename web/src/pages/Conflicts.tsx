@@ -308,7 +308,9 @@ function ConflictCard({
               <span className="shrink-0 text-subline text-stone-textMuted">
                 {c.job} · {t('conflict.metAt')} <Since when={c.at} />
               </span>
-              <Button label={t('compare.open')} labelKey="compare.open" glyph={<IconPreview />} onClick={() => setComparing(true)} />
+              <span data-new="conflict-compare" className="flex">
+                <Button label={t('compare.open')} labelKey="compare.open" glyph={<IconPreview />} onClick={() => setComparing(true)} />
+              </span>
             </div>
             <p className="text-body text-stone-textSub">{t(WHY[c.why ?? ''] ?? 'conflict.why.unknown')}</p>
           </div>
