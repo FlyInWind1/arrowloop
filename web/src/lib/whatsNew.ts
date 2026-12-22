@@ -66,7 +66,7 @@ const OVERVIEW: TranslationKey[] = ['nav.overview']
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
-    after: '3.3.9',
+    after: '3.3.0',
     changes: [
       {
         id: 'conflict-compare',
@@ -97,43 +97,18 @@ export const RELEASES: Release[] = [
         text: 'new.change.fortressDefault',
       },
       { id: 'instance-jobs', at: ['/instances'], where: INSTANCES, text: 'new.change.instanceJobs' },
-    ],
-  },
-  {
-    after: '3.3.8',
-    changes: [
       { id: 'confirm-deletes', where: JOBS, text: 'new.change.confirmDeletes', names: { option: 'job.confirmDeletes' } },
       { id: 'optional-brakes', where: JOBS, text: 'new.change.optionalBrakes' },
-    ],
-  },
-  {
-    after: '3.3.7',
-    changes: [
       { id: 'remote-control', where: INSTANCES, text: 'new.change.remoteControl' },
       { id: 'instance-route', where: INSTANCES, text: 'new.change.instanceRoute' },
       { id: 'relay-proxy', text: 'new.change.relayProxy' },
       { id: 'backup-sign-ins', where: SETTINGS, text: 'new.change.backupSignIns' },
       { id: 'speed-limit', where: JOBS, text: 'new.change.speedLimit' },
       { id: 'run-history', where: OVERVIEW, text: 'new.change.runHistory' },
-    ],
-  },
-  {
-    after: '3.3.6',
-    changes: [
       { id: 'preview-table', where: JOBS, text: 'new.change.previewTable' },
       { id: 'job-list-compact', where: JOBS, text: 'new.change.jobListCompact' },
-    ],
-  },
-  {
-    after: '3.3.5',
-    changes: [
       { id: 'house-pictures', text: 'new.change.housePictures' },
       { id: 'job-way-glide', where: JOBS, text: 'new.change.jobWayGlide' },
-    ],
-  },
-  {
-    after: '3.3.4',
-    changes: [
       {
         id: 'served-relay',
         at: ['/settings/pairing'],
@@ -157,19 +132,10 @@ export const RELEASES: Release[] = [
       },
       { id: 'preview-flip', where: JOBS, text: 'new.change.previewFlip' },
       { id: 'run-log-times', text: 'new.change.runLogTimes' },
+      { id: 'next-run-left', text: 'new.change.nextRunLeft' },
+      { id: 'live-bwlimit', text: 'new.change.liveBwLimit' },
+      { id: 'armv7-apk', text: 'new.change.armv7' },
     ],
-  },
-  {
-    after: '3.3.3',
-    changes: [{ id: 'next-run-left', text: 'new.change.nextRunLeft' }],
-  },
-  {
-    after: '3.3.2',
-    changes: [{ id: 'live-bwlimit', text: 'new.change.liveBwLimit' }],
-  },
-  {
-    after: '3.3.0',
-    changes: [{ id: 'armv7-apk', text: 'new.change.armv7' }],
   },
   {
     after: '3.2.0',

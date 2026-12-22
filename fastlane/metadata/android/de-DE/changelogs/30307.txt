@@ -1,1 +1,0 @@
-Die Vorschau ist eine Tabelle, die du nach Pfeil und Änderung liest, mit Konflikten zuerst und Löschungen in Rot, und ihre Knöpfe bleiben oben, während die Zeilen scrollen. Die Auftragsliste ist kompakter: Filter und Sortieren stehen neben dem Titel und der Startknopf jedes Auftrags neben seinem Zeitplan.

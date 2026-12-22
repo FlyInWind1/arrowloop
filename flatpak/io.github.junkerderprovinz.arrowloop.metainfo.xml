@@ -79,65 +79,11 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
-    <release version="3.3.10" date="2026-12-22">
+    <release version="3.4.0" date="2026-12-22">
       <description>
-        <p>A conflict shows its two versions side by side, texts line by line and pictures as pictures. The log of a running job lists the files being copied, and the Bug report button saves a single ZIP. Enter your own relay on one instance and the whole group switches to it, and every paired instance belongs to the fortress from the start. Another instance's jobs unfold on its card.</p>
+        <p>Any instance in your group opens its whole interface in a window, and twelve words are enough to pair. A conflict shows its two versions side by side, rows in the preview can be turned around, and a job can leave every deletion until you tick it. The log of a running job lists the files being copied, and the Bug report button saves a single ZIP. One relay of your own, or one of your instances, can serve the whole group. The desktop window can be zoomed, and on XFCE and similar desktops Start with the system works and the icon shows in the taskbar.</p>
       </description>
-      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.3.10</url>
-    </release>
-    <release version="3.3.9" date="2026-12-20">
-      <description>
-        <p>A job can leave every deletion until you tick it in the preview, and its safety brakes are optional. Google targets renew their sign-in again, and the folders an instance shares are on the Targets page in the sidebar. On Windows, a file another program holds open is listed as postponed when there is no shadow copy of it.</p>
-      </description>
-      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.3.9</url>
-    </release>
-    <release version="3.3.8" date="2026-12-19">
-      <description>
-        <p>Another instance in your group opens its whole interface in a window, and every paired device shows whether files go direct, over Yggdrasil or through the relay. A job's window is split into sections that open on their own, backups can leave the sign-ins out, and on XFCE and similar desktops Start with the system works.</p>
-      </description>
-      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.3.8</url>
-    </release>
-    <release version="3.3.7" date="2026-12-15">
-      <description>
-        <p>On a phone the preview is a table you read by arrow and by change, with conflicts first under a warning sign and deletions in red. Its buttons stay above the rows while they scroll, in the web interface too. The job list on a phone is more compact, with Filter and Sort beside the title and each job's Run now beside its schedule.</p>
-      </description>
-      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.3.7</url>
-    </release>
-    <release version="3.3.6" date="2026-12-15">
-      <description>
-        <p>Every empty card shows a picture of what is missing, in the Android app too, and the welcome page and the pairing steps have new pictures in the same style. A running job's arrow glides toward the side its files go to, and in a job's window the direction grows out of the switch toward each side. The learning rings of the anomalies sit on a disc, and nothing turns or glides at Off. The storage, channel and VPN pickers open without a search field, and a picked product's logo and name stand above its form. When another of your instances is the group's relay, the relay card names it and leaves out ParleyPort's daily limit.</p>
-      </description>
-      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.3.6</url>
-    </release>
-    <release version="3.3.5" date="2026-12-15">
-      <description>
-        <p>One of your instances can be the relay for its group, and the others switch to it by themselves. Files go straight between your instances, and the relay carries them only when no direct link comes about. The preview gives every planned change a column per side, and the arrow between them turns a row around. Every line of a run's log shows when it happened, and the log can be saved as a text file. On Windows the desktop app copies files another program holds open, through a shadow copy of the volume. The progress bar shows right away when the app opens while a run is under way, even during one large file. When a provider will not renew a target's sign-in, its own reason shows under the message, and a message service that does not answer no longer stretches a run. The free relay is called ParleyPort, the desktop window can be zoomed with Ctrl+Plus, Ctrl+Minus and Ctrl+0 or under Look, and TrueNAS lists ArrowLoop in its community app catalog.</p>
-      </description>
-      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.3.5</url>
-    </release>
-    <release version="3.3.4" date="2026-12-12">
-      <description>
-        <p>Job cards show the next run and the time left until it, in the Android app too. A file whose upload to a paired device broke off is sent again in the same run, and a paired device busy with other uploads gets a few seconds before the next try. A job whose run was cut short when ArrowLoop closed, as when Android ends a phone's wake-up, runs again at the next wake-up instead of waiting for its next turn. ArrowLoop's icon shows in the taskbar on X11 desktops such as XFCE.</p>
-      </description>
-      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.3.4</url>
-    </release>
-    <release version="3.3.3" date="2026-12-11">
-      <description>
-        <p>The run log says why a run was stopped, and another program can change the bandwidth limit while ArrowLoop runs. Testing an OAuth target catches a client the provider will not renew with, FTP targets can follow the server's PASV reply, and rclone 1.76.1 brings its security fixes.</p>
-      </description>
-      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.3.3</url>
-    </release>
-    <release version="3.3.2" date="2026-12-11">
-      <description>
-        <p>Desktop updates work when GitHub's API limit is used up, and the Android app starts on 32-bit phones with Android 10.</p>
-      </description>
-      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.3.2</url>
-    </release>
-    <release version="3.3.1" date="2026-12-11">
-      <description>
-        <p>The Android app reaches older phones with a 32-bit ARM processor.</p>
-      </description>
-      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.3.1</url>
+      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.4.0</url>
     </release>
     <release version="3.3.0" date="2026-12-10">
       <description>

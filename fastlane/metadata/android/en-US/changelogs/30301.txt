@@ -1,1 +1,0 @@
-The app installs on older phones with a 32-bit ARM processor.

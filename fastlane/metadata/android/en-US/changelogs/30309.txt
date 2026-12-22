@@ -1,1 +1,0 @@
-On Android 11 and older, the sync keeps running when you open Settings or Instances. A job can leave every deletion until you tick it in the preview, the safety brakes are optional, and Google targets renew their sign-in again.

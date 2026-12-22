@@ -1,1 +1,0 @@
-The app starts on 32-bit phones with Android 10.

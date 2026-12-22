@@ -1,1 +1,0 @@
-Die App lässt sich auch auf älteren Handys mit 32-Bit-ARM-Prozessor installieren.

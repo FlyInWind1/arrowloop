@@ -10,88 +10,78 @@ The full notes for each release are in
 
 ## Unreleased
 
-## 3.3.10 - 2026-12-22
+## 3.4.0 - 2026-12-22
+
+ArrowLoop 3.4.0 opens another instance's whole interface in a window, compares the two versions of a conflict, lets you turn a planned change around in the preview, and pairs with twelve words. The Android app reaches 32-bit phones, and one relay of your own serves the whole group.
 
 ## ✨ Added
 
+- **Remote control.** Any instance in your group opens its whole interface in a window, on the web and on the phone, in older browsers and on a phone that has just reconnected too. Only approved members get through, their sign-in and fortress pages stay closed, and the page runs sandboxed behind a key of its own. Thanks to @PONYATIN for the report ([#393](https://github.com/junkerderprovinz/arrowloop/issues/393)).
 - **Compare a conflict's two versions.** A conflict has a Compare button that shows both versions side by side: texts line by line, pictures as pictures, and size and time for everything else. It works on the web and on the phone. Thanks to @unabomberlive for the idea ([#399](https://github.com/junkerderprovinz/arrowloop/issues/399)).
+- **A row in the preview can be turned around.** The arrow between the two sides turns a change the other way, so a new file goes to its side's trash, an edit gets the other version back, a deleted file comes back and a rename is undone. Two buttons let one side win on every included row, on the desktop and in the phone app.
+- **Confirm deletions first.** With this switch in a job's Safety brakes, a run carries over everything else and leaves every deletion for you. The preview lists them without a tick, on the phone too, and only the ones you tick are deleted. Thanks to @userw2891 for the idea ([#383](https://github.com/junkerderprovinz/arrowloop/issues/383)).
 - **The current file in a running job's log.** The log lists the files being copied at the top, with how much of each has arrived. Thanks to @NearestWater262 for the idea ([#398](https://github.com/junkerderprovinz/arrowloop/issues/398)).
+- **The run log shows when each line happened.** Every line carries its time, and every other line is shaded. Copy and Save as a text file take the whole log, which starts with the run's totals and puts each line under its heading. The phone can save it as a text file as well as share it. Thanks to @NearestWater262 for the ideas ([#371](https://github.com/junkerderprovinz/arrowloop/issues/371)).
 - **Unlock a locked vault from the job.** When an app such as Cryptomator keeps a shared folder locked on Android, the job says so and has an Unlock button. Once the folder is open, the jobs it held up run again. Thanks to @xmails for the report ([#390](https://github.com/junkerderprovinz/arrowloop/issues/390)).
+- **An APK for 32-bit ARM phones.** Phones with an armeabi-v7a processor, from Android 10 on too, install `arrowloop-android-armv7.apk` from the release page, and Google Play offers the app to them as well. Thanks to @userw2891 for asking and testing ([#365](https://github.com/junkerderprovinz/arrowloop/issues/365)).
+- **Job cards say when the next run comes and how long until then.** The Android app's job card names the job's schedule and its next run, as the desktop card does, and both add the time left, such as "in 36 min", "in 2.5 h" or "in 2.7 d". Thanks to @NearestWater262 for the idea ([#369](https://github.com/junkerderprovinz/arrowloop/issues/369)).
+- **Run history at a glance.** The overview charts the last thirty days, each job shows its last ten runs as a strip, and the history is listed by day.
+- **Your own relay for the whole group.** Enter your ParleyPort's address on one instance, and every other instance switches to it on its own. A self-hosted relay can go through a SOCKS5 proxy, and the relay card says whether a data limit applies.
+- **One of your instances can be the relay.** Pick This instance on the relay card of an instance the others can reach from outside, opened at the address they reach it at. The others switch to it by themselves, and their relay card names the instance the group goes through. Thanks to @NearestWater262 for the report ([#374](https://github.com/junkerderprovinz/arrowloop/issues/374)).
+- **See how each paired device is reached.** Every instance row says whether files go direct, over Yggdrasil or through the relay, and which system and release that instance runs. Thanks to @PONYATIN for the report from Android 11 ([#392](https://github.com/junkerderprovinz/arrowloop/issues/392)).
+- **The Windows desktop app copies files another program holds open.** Windows asks once whether ArrowLoop may have administrator rights, and a small helper then reads the file from a shadow copy of the volume. After a no, or when Windows has no shadow copy, the file is listed as postponed with the reason. **Copy open files without asking** under Settings, General, sets up a scheduled task that skips the question. Only the copy installed for all users offers it.
+- **The desktop window can be zoomed.** Ctrl+Plus, Ctrl+Minus and Ctrl+0, or Ctrl and the mouse wheel, make the interface larger or smaller, and Look has the same setting. The size stays after a restart. Thanks to @PONYATIN for the report ([#368](https://github.com/junkerderprovinz/arrowloop/issues/368)).
+- **Keep the sign-ins out of backups.** A new setting leaves the stored sign-ins out of backups and exports. Without a backup password, the key and the targets stay out as well, and the hints next to the fields say so.
+- **Speed limits.** A job reads, writes and steps rclone's speed limit in whole KB/s, shown as MB/s above 950.
+- **Another program can change the bandwidth limit while ArrowLoop runs.** `POST /api/bwlimit` sets the limit of the running engine without saving it. It takes one limit or an upload:download pair and answers with the limit in force. The change lasts until ArrowLoop restarts or the saved limit changes. Thanks to @holle75 for the idea and the patch ([#367](https://github.com/junkerderprovinz/arrowloop/issues/367)).
 - **A bug report in one ZIP.** The Bug report button saves a single ZIP with the versions, the settings without passwords or keys, the recent runs and the log. Nothing is sent, you attach it to an issue yourself.
-- **Your own relay for the whole group.** Enter your ParleyPort's address on one instance, and every other instance switches to it on its own.
 
 ## 🎨 Design
 
-- **Pictures that stand out on the light theme.** Their grey parts are darker, so they no longer fade into the card behind them.
+- **The preview shows what happens on each side.** Every planned change gets a column per side that says what the run will do there. A conflict sits on a tinted ground together with its answer, the newer side is tinted and what differs is marked. The buttons that let one side win and Run now stay above the rows while they scroll. Thanks to @userw2891 for the comparison with Unison ([#376](https://github.com/junkerderprovinz/arrowloop/issues/376)).
+- **The preview on a phone is a table.** Each row starts with its arrow, then the change (new, changed, renamed, deleted or a conflict), then the file and its folder, with time and size on a quieter line. Conflicts come first with a warning sign, and a deletion stands out in red.
+- **The job window in sections.** Name, group and colour sit together at the top, what the job syncs comes first, and the advanced settings are split into sections that open on their own. In the shared lists dialog the new list is on top and every list has its own box and Delete. Thanks to @userw2891 for the plan ([#383](https://github.com/junkerderprovinz/arrowloop/issues/383)).
+- **New pictures.** Every empty card shows a picture of what is missing, and the welcome page and the pairing steps are drawn in the same style. On the light theme their grey parts are dark enough to stand out from the card behind them.
+- **A running job's arrow glides toward its target.** There is one arrow each way for a job that syncs both ways. In a job's window the direction grows out of the switch toward the side where files arrive. At Off, and wherever the system asks for less motion, everything stands still.
+- **The job list on a phone is more compact.** Filter and Sort sit beside the title, and each job's Run now stands beside its schedule and last run. The bottom bar shows each place as a centred glyph, and screen readers still read its name.
+- **Targets as connection rows.** New targets are added from tiles, each target shows the space left, and your shared folders are on the Targets page in the sidebar too. Thanks to @NearestWater262 ([#391](https://github.com/junkerderprovinz/arrowloop/issues/391)).
+- **Pickers and forms.** The storage, channel and VPN pickers open without a search field, and the logo and name of what you picked stand above its form. The chosen folder in the folder window is a path you can tap back along, with a search. Number fields carry their unit inside the box.
+- **Asking twice for what cannot be undone.** A window that deletes, removes, empties or overwrites asks once more on its own button. The first press turns it red while a bar runs down, and the second one goes ahead. Removing a VPN asks first as well.
+- **Automatic backups** are laid out as a schedule card with a status band and a protection band.
 
 ## ⚡ Improved
 
-- **Pairing is all the fortress needs.** A paired instance belongs to the fortress from the start, without entering the phrase a second time. It can step out and come back without pairing again.
 - **Twelve words are enough to pair.** An instance that enters them is in the group a few seconds later, with nothing to approve. One on an older version still waits for your approval.
+- **Pairing is all the fortress needs.** A paired instance belongs to the fortress from the start, without entering the phrase a second time. It can step out and come back without pairing again.
 - **Another instance's jobs on its card.** The card under Instances unfolds into the job list, where you can start a job without opening the other instance's window.
+- **The relay card says when the relay carries your files.** Your instances send files straight to each other, and the relay carries them only when no direct link comes about. The No relay choice is gone, since a group needs a relay to find its members on other networks. The free relay goes by its name, ParleyPort.
+- **The safety brakes are optional.** New jobs start without them. Any percentage above 0 switches a brake on, and the guard against an empty side has its own switch. Existing jobs keep the brakes they have.
+- **A stopped run says what stopped it.** The run log gives the reason: stopped by hand, the job was paused or removed, or ArrowLoop closed before the run was done. On a phone, that last one includes Android ending the app's time in the background. Thanks to @kdqic3 for the suggestion ([#366](https://github.com/junkerderprovinz/arrowloop/issues/366)).
+- **FTP targets can use the address in the server's PASV reply.** Some servers send the data connection to a different host than the one you connected to. A new option in an FTP target's advanced settings follows the reply. It is off by default, since a hostile server could use it to point the connection at another machine on your network.
+- **The container reads the standard `UMASK` variable.** TrueNAS and other platforms give every app a `UMASK`, and ArrowLoop uses it. `ARROWLOOP_UMASK` wins when both are set. Without either, the image keeps 000, so files on an Unraid share stay writable for their owner.
+- **Restoring and exporting.** ArrowLoop restores a backup sealed with an scrypt work factor of up to 18, as BombVault and KnightLoader do. An export without a typed password is sealed with the backup password.
+- **TrueNAS lists ArrowLoop in its community app catalog.** The README, the install guide and the server buttons in the web interface and the Android app point there.
+- **F-Droid builds match.** The APK is built in F-Droid's paths with its version stamp, so F-Droid's own rebuild matches the published APK byte for byte.
+- **GlimStone 5.3.1** in the web interface and the phone app.
+- **Fresh building blocks.** rclone 1.76.1 fixes 13 security advisories, among them symlinks that could lead a local target outside its folder and saved values that could break the config file. The container's system packages are upgraded while the image is built, and semver 6.3.2 and 7.8.6 close [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6) in the phone app.
 
 ## 🐛 Fixed
 
 - **Only the jobs that are meant to run.** A new photo on the phone started every job that watches for changes. Now only the jobs whose folder holds the file run, and a photo that was still being written is picked up shortly after. Thanks to @kdqic3 for the report ([#400](https://github.com/junkerderprovinz/arrowloop/issues/400)).
 - **A file that is still being written gets an hour.** A job that runs often failed on its second run when a long copy or a recording was still going on. Such a file now fails the run only when it has kept changing for an hour. Every other reason still counts from the second run.
 - **A server that does not answer.** A run on the phone could wait for hours when the server was out of reach. It ends after the connection timeout, with the screen off too, and the other jobs on that server wait for the next turn. Thanks to @kdqic3 for the report ([#262](https://github.com/junkerderprovinz/arrowloop/issues/262)).
-- **The window of another instance on the phone.** It stayed grey in some browsers and on phones that had just reconnected. It opens there, and older browsers show their colours again. Thanks to @PONYATIN for the report ([#393](https://github.com/junkerderprovinz/arrowloop/issues/393)).
-- **A missing folder is named in your language.** A new job pointed at a folder that does not exist failed with an English message in every language. It says which folder is missing.
-- **A start that fails on Windows says why.** The app closed without a word when the rclone configuration was locked with a password, or when Windows had no working WebView2. It shows a message with the reason and what to do, and keeps the reason in `errors.log`. A locked configuration opens with its password in `RCLONE_CONFIG_PASS`. Thanks to @TingleCowboy for the report ([#401](https://github.com/junkerderprovinz/arrowloop/issues/401)).
-
-## 3.3.9 - 2026-12-20
-
-## ✨ Added
-
-- **Confirm deletions first.** With this new switch in a job's Safety brakes, a run carries over everything else and leaves every deletion for you. The preview lists them without a tick, on the phone too, and only the ones you tick are deleted. Thanks to @userw2891 for the idea ([#383](https://github.com/junkerderprovinz/arrowloop/issues/383)).
-
-## ⚡ Improved
-
-- **The safety brakes are optional.** New jobs start without them. Any percentage above 0 switches a brake on, and the guard against an empty side has its own switch. Existing jobs keep the brakes they have.
-
-## 🐛 Fixed
-
-- **Sync on Android 11 and older.** Opening Settings or Instances in 3.3.8 stopped the sync engine, and the app could no longer connect to it. The engine keeps running there again. Thanks to @PONYATIN for the report ([#392](https://github.com/junkerderprovinz/arrowloop/issues/392)).
-- **Google targets renew their sign-in.** With "Sign in with client credentials" switched on, a Google target worked for an hour and then failed with unsupported_grant_type, because Google doesn't offer that kind of sign-in. The switch is gone for Google, and a target saved with it renews its token again. Thanks to @zabrowarnyrafal for the report ([#362](https://github.com/junkerderprovinz/arrowloop/issues/362)).
-- **Shared folders on the Targets page in the sidebar.** With Targets pinned to the sidebar, its page lists the folders this instance shares next to the drives, as it does in Settings. Thanks to @NearestWater262 for checking ([#391](https://github.com/junkerderprovinz/arrowloop/issues/391)).
-- **Open files on Windows.** When another program held a file open and Windows had no shadow copy of it, the run left the file out without saying so. The file is listed as postponed, with the reason, and waits until the other program closes it.
-
-## 3.3.8 - 2026-12-19
-
-ArrowLoop 3.3.8 opens another instance's whole interface from the Instances page and shows for each paired device whether files go direct, over Yggdrasil or through the relay. A job's window is split into sections that open on their own, backups can leave the sign-ins out, and there are fixes for Android, Linux and Windows.
-
-## ✨ Added
-
-- **Remote control.** Any instance in your group opens its whole interface in a window, in the web interface and on the phone. Only approved members get through, their sign-in and fortress pages stay closed, and the page runs sandboxed behind a key of its own.
-- **See how each paired device is reached.** Every instance row says whether files go direct, over Yggdrasil or through the relay, and which system and release that instance runs ([#374](https://github.com/junkerderprovinz/arrowloop/issues/374)).
-- **A SOCKS5 proxy for your own relay.** The relay card takes a SOCKS5 proxy for a self-hosted relay. It also says whether a data limit applies, and why the project's relay has a daily one.
-- **Keep the sign-ins out of backups.** A new setting leaves the stored sign-ins out of backups and exports. Without a backup password, the key and the targets stay out as well, and the hints next to the fields say so.
-- **Speed limits.** A job reads, writes and steps rclone's speed limit in whole KB/s, shown as MB/s above 950.
-- **Run history at a glance.** The overview charts the last thirty days, each job shows its last ten runs as a strip, and the history is listed by day.
-
-## 🎨 Design
-
-- **The job window in sections.** Name, group and colour sit together at the top, what the job syncs comes first, and the advanced settings are split into sections that open on their own. In the shared lists dialog the new list is on top and every list has its own box and Delete. Thanks to @userw2891 for the plan ([#383](https://github.com/junkerderprovinz/arrowloop/issues/383)).
-- **Clearer conflicts in the preview.** Each side of a preview row says what the run will do there. A conflict sits on a tinted ground together with its answer, the newer side is tinted and what differs is marked. Thanks again to @userw2891 ([#376](https://github.com/junkerderprovinz/arrowloop/issues/376)).
-- **Instances and pairing.** The Instances page starts with this instance, shows every other one as a compact card whose jobs open in a window, and shows a centred picture while it is empty. The phrase and the fortress switch sit on their own cards.
-- **Targets as connection rows.** New targets are added from tiles, each target shows the space left, and your shared folders are on the Targets page in the sidebar too. Thanks to @NearestWater262 ([#391](https://github.com/junkerderprovinz/arrowloop/issues/391)).
-- **Automatic backups** are laid out as a schedule card with a status band and a protection band, and number fields carry their unit inside the box.
-- **Folder window.** The chosen folder is a path you can tap back along, with a search.
-- **Asking twice for what cannot be undone.** A window that deletes, removes, empties or overwrites asks once more on its own button. The first press turns it red while a bar runs down, and the second one goes ahead. Removing a VPN asks first as well.
-- **Glyphs only in the bottom bar.** On the phone and in the narrow web view the bar shows each place as a centred glyph, and screen readers still read its name. The setting for the bar's labels is gone.
-
-## ⚡ Improved
-
-- **GlimStone 5.2.3** in the web interface and the phone app.
-- **F-Droid builds match.** The APK is built in F-Droid's paths with its version stamp, so F-Droid's own rebuild matches the published APK byte for byte.
-- **Restoring and exporting.** ArrowLoop restores a backup sealed with an scrypt work factor of up to 18, as BombVault and KnightLoader do. An export without a typed password is sealed with the backup password.
-- **Security fix in the phone app's dependencies.** semver 6.3.2 and 7.8.6 fix a regular expression that a crafted version string could slow down ([GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6)).
-
-## 🐛 Fixed
-
+- **A run cut short by ArrowLoop closing keeps the job owed.** When Android ended a phone's wake-up, or ArrowLoop closed just after a run began, the stopped run counted as the job's turn, and a daily job waited until the next day. Such a job runs again at the next wake-up. A run stopped by hand or by pausing the job still waits for its next turn. Thanks to @kdqic3 for the screenshot that showed it ([#366](https://github.com/junkerderprovinz/arrowloop/issues/366)).
+- **A broken or refused upload to a paired device is sent again in the same run.** When the stream broke off, the file waited for the next run. It is sent again right away, up to ten times. A device that is busy with two other uploads gets a few seconds between tries, for up to about a minute. Thanks to @NearestWater262 for the screenshot and the report ([#370](https://github.com/junkerderprovinz/arrowloop/issues/370), [#372](https://github.com/junkerderprovinz/arrowloop/issues/372)).
+- **The progress bar is back as soon as the app opens during a run.** A screen opened while a run was under way heard the transfer speed at once but the file count only when the next file was done, so with one large file the job card showed only the speed. The app and the web page ask the engine where each run stands as soon as they open. Thanks to @NearestWater262 for the report ([#375](https://github.com/junkerderprovinz/arrowloop/issues/375)).
 - **Writing into a Cryptomator vault on Android.** Cryptomator reports the old size of a file until its upload lands, so every write into a vault looked like a transfer that lost its bytes. ArrowLoop keeps the size it wrote until the provider catches up. Thanks to @xmails for the detailed report ([#390](https://github.com/junkerderprovinz/arrowloop/issues/390)).
-- **Menus near the bottom of a phone screen** open above the navigation bar and scroll when they are taller than the room, so the colour list in the group filter is visible again. Thanks to @NearestWater262 ([#389](https://github.com/junkerderprovinz/arrowloop/issues/389)).
+- **A start that fails on Windows says why.** The app closed without a word when the rclone configuration was locked with a password, or when Windows had no working WebView2. It shows a message with the reason and what to do, and keeps the reason in `errors.log`. A locked configuration opens with its password in `RCLONE_CONFIG_PASS`. Thanks to @TingleCowboy for the report ([#401](https://github.com/junkerderprovinz/arrowloop/issues/401)).
+- **Sign-ins that cannot be renewed show up in the test.** A client ID and secret that don't belong to the token kept working until the token's hour ran out. The test asks the provider for a fresh token, so such a pair fails right away with the provider's own reason, such as `invalid_client` or `invalid_grant`. The switch "Sign in with client credentials" is gone for Google, which doesn't offer that kind of sign-in. Thanks to @zabrowarnyrafal for staying with it ([#362](https://github.com/junkerderprovinz/arrowloop/issues/362)).
+- **Desktop updates.** The update check reads the newest version from the release page when GitHub's API limit is used up, which can happen on a shared network. After a failed check, for example because the computer was still offline, the next try comes within the hour.
+- **A missing folder is named in your language.** A new job pointed at a folder that does not exist failed with an English message in every language. It says which folder is missing.
+- **A message service that does not answer no longer stretches a run.** The run waited until its note had gone out. The note goes out once the run is recorded.
+- **ArrowLoop's icon shows in the taskbar on X11 desktops such as XFCE.** GTK drops a window icon larger than 511 by 511 pixels on X11, so the panel showed a blank placeholder. On Linux the windows carry the mark at 256 pixels. Thanks to @NearestWater262 for the report ([#373](https://github.com/junkerderprovinz/arrowloop/issues/373)).
 - **Start with the system on XFCE and similar desktops.** Where the desktop has no Background portal, the Flatpak writes the autostart entry itself. Thanks to @NearestWater262 ([#388](https://github.com/junkerderprovinz/arrowloop/issues/388)).
+- **Menus near the bottom of a phone screen** open above the navigation bar and scroll when they are taller than the room, so the colour list in the group filter is visible again. Thanks to @NearestWater262 ([#389](https://github.com/junkerderprovinz/arrowloop/issues/389)).
 - **The Play Store version** no longer asks to be installed from the Play Store. Thanks to @valerie-garoux ([#384](https://github.com/junkerderprovinz/arrowloop/issues/384)).
 - **Windows holding a file.** Saving the settings and the other files ArrowLoop replaces retry while a virus scanner on a network share holds the file for a moment.
 - **Windows firewall.** If the firewall prompt was cancelled once, the desktop app stayed blocked. An install now removes the block rules for exactly the installed program, and the app takes calls and announcements from the local network.
@@ -99,120 +89,6 @@ ArrowLoop 3.3.8 opens another instance's whole interface from the Instances page
 ## 🌐 Translations
 
 - The wording for runs, history, backups and targets is translated into every language, and the phone app has a string table of its own.
-
-## 3.3.7 - 2026-12-15
-
-ArrowLoop 3.3.7 makes the preview and the job list on a phone quicker to read. The preview is a table you scan by arrow and by change, its buttons stay at the top while the rows scroll, and the job list is more compact.
-
-## 🎨 Design
-
-- **The preview on a phone is a table.** Each row starts with its arrow, then the change (new, changed, renamed, deleted or a conflict), then the file and its folder, with time and size on a quieter line. Conflicts come first with a warning sign, a deletion stands out in red, and a tap on the arrow still turns it. The group heading and the card above the rows are gone. Thanks to @userw2891 for the idea and the comparison with Unison ([#376](https://github.com/junkerderprovinz/arrowloop/issues/376)).
-- **The preview's buttons stay at the top.** Both buttons that let one side win for every row and Run now stay above the rows while they scroll, on the phone and in the web interface.
-- **The job list on a phone is more compact.** Filter and Sort sit beside the title, which is a little larger with its logo, and each job's Run now stands beside its schedule and last run. The first page of every tab carries the same larger title.
-
-## 3.3.6 - 2026-12-15
-
-ArrowLoop 3.3.6 draws its pictures in GlimStone's house style, in the web interface, the desktop app and the Android app. Every empty card shows a picture of what is missing, the welcome page and the pairing steps have new pictures, a running job's arrow glides toward its target and the direction in a job's window grows out of the switch. The small pickers open without a search field, and the relay card names your own instance when the group goes through it.
-
-## 🎨 Design
-
-- **The storage, channel and VPN pickers open without a search field.** Each holds a handful of tiles that fit on one screen, so the first tile takes the focus as the window opens.
-- **A picked product's logo and name stand above its form.** After you pick a storage provider or a VPN, its logo and name sit in one line above the fields, and the window for editing a saved target shows them too.
-- **The buttons of an empty card stand in the middle on a phone.** On a narrow screen they sit under the centred title, and from tablet width on they stay in the card's corner.
-- **In the Android app the ground tone's strength sits under Design and OLED.** The tone colours stay under the accent, as in the web interface.
-
-## ⚡ Improved
-
-- **Every empty card shows a picture of what is missing.** Targets, drives, jobs, history, the run log, instances, anomalies, conflicts, the preview, the trash, lists, notifications, shared folders and VPNs each have their own picture where a small symbol stood, and the Android app shows the same pictures in its empty cards. A card whose way out is adding something carries a yellow plus.
-- **The welcome page and the pairing steps have new pictures.** Each of their three steps is drawn in the same style, and the step marks on the welcome page are round.
-- **A running job's arrow glides toward its target.** In the job list the arrow slides toward the side the files go to, with one arrow each way for a job that syncs both ways. At Off, and wherever the system asks for less motion, it stands still.
-- **The direction in a job's window grows out of the switch.** A flat arrow joins the switch to each side and ends in a head where files arrive, and it grows again whenever the direction changes.
-- **The learning rings on the Anomalies page sit on a disc.** The job mark that turns while a job runs stands still at Off, as it does wherever the system asks for less motion.
-- **The container image carries the newest security fixes.** Its system packages are upgraded while the image is built, so fixes published after the base image came out are in.
-
-## 🐛 Fixed
-
-- **The relay card names its routes and the instance your group goes through.** In the Android app the two routes showed only their symbols, and each now has its name beside it. When another of your instances is the group's relay, the card said the traffic went through ParleyPort and showed its 2 GB daily limit. It now names that instance and leaves out the limit and the daily count, on the phone and on the web. Thanks to @NearestWater262 for the report ([#374](https://github.com/junkerderprovinz/arrowloop/issues/374)).
-
-## 3.3.5 - 2026-12-15
-
-ArrowLoop 3.3.5 lets one of your instances be the relay for its group, shows in the preview what happens on each side and lets a row be turned around, and copies files another program holds open on Windows. The run log shows when each line happened, a run's progress shows as soon as the app opens during it, a refused sign-in renewal says why, the free relay goes by its name, the desktop window can be zoomed and TrueNAS lists ArrowLoop in its app catalog.
-
-## ✨ Added
-
-- **One of your instances can be the relay.** Pick This instance on the relay card of an instance the others can reach from outside, opened at the address they reach it at. The other instances, the phone and the desktop app among them, switch to it by themselves and go back to their own relay when you pick another route.
-- **The desktop window can be zoomed.** Ctrl+Plus, Ctrl+Minus and Ctrl+0, or Ctrl and the mouse wheel, make the interface larger or smaller, and Look has the same setting. The size stays after a restart. Thanks to @PONYATIN for the report ([#368](https://github.com/junkerderprovinz/arrowloop/issues/368)).
-- **The Windows desktop app copies files another program holds open.** When a run first meets such a file, Windows asks once whether ArrowLoop may have administrator rights. A small helper with those rights then takes a shadow copy of the volume, and the app reads the file from it. A no leaves those files for the next run, with that as the reason, and the run does not ask again. **Copy open files without asking** under Settings, General, sets up a scheduled task that starts the helper without the question, and switching it on or off asks Windows once. Only the copy installed for all users offers the switch.
-- **A row in the preview can be turned around.** The arrow between the two sides turns a change the other way, so a new file goes to its side's trash, an edit gets the other version back, a deleted file comes back and a rename is undone. Two buttons let one side win on every included row, on the desktop and in the phone app.
-- **The run log shows when each line happened.** Every line carries its time, and every other line is shaded so a line with an empty middle is still easy to follow. Copy and Save as a text file take the whole log, which starts with the run's totals and puts each line under its heading. The phone can save it as a text file as well as share it. Thanks to @NearestWater262 for the ideas ([#371](https://github.com/junkerderprovinz/arrowloop/issues/371)).
-
-## ⚡ Improved
-
-- **The relay card says when the relay carries your files.** Your instances find each other through the relay and send files straight to each other, and the relay carries files only when no direct link comes about. The No relay choice is gone, since a group needs a relay to find its members on other networks. An instance that had it set uses ParleyPort.
-- **The free relay goes by its name.** The relay choice that used to read "Project relay" says ParleyPort in every language, on the web page and in the phone app, since that is the relay the project runs for every group.
-- **The preview shows what happens on each side.** Every planned change gets a column per side, headed by the side's name, with what happened there (new, changed, deleted or renamed) and an arrow for the way the file goes. A conflict gets a card of its own with both versions and a keep button under each, and its three answers sit in one row below them. The phone folds the columns into one line under the path. Thanks to @userw2891 for the comparison with Unison ([#376](https://github.com/junkerderprovinz/arrowloop/issues/376)).
-- **TrueNAS lists ArrowLoop in its community app catalog.** The README, the install guide and the server buttons in the web interface and the Android app point there instead of the YAML.
-- **GlimStone 5.2.0 in the web interface and on the phone.** The relay card is built around its picture, with the setup, the encryption and what to check in one window, and the TrueNAS button carries TrueNAS's own mark.
-
-## 🐛 Fixed
-
-- **The progress bar is back as soon as the app opens during a run.** A screen opened while a run was under way, such as the Android app reopened while its service kept copying, heard the transfer speed at once but the file count only when the next file was done. With one large file that was the end of the run, so the job card showed only the speed. The app and the web page ask the engine where each run stands as soon as they open. Thanks to @NearestWater262 for the report ([#375](https://github.com/junkerderprovinz/arrowloop/issues/375)).
-- **A refused sign-in renewal says why.** When the Test button or a run finds that the provider will not renew a target's sign-in, the provider's own reason stands under the sentence: `invalid_client` for a client ID or secret it does not know, `unauthorized_client` for a token made with another client, `invalid_grant` for a sign-in that was withdrawn. Thanks to @zabrowarnyrafal for the careful testing ([#362](https://github.com/junkerderprovinz/arrowloop/issues/362)).
-- **A message service that does not answer no longer stretches a run.** When the check after a run still found files that differ, the run waited until its note had gone out, so a service that did not answer kept the run going and added seconds to its time. The note goes out once the run is recorded.
-
-## 3.3.4 - 2026-12-12
-
-ArrowLoop 3.3.4 shows on every job card when the job runs next and how long until then, sends a file to a paired device again when its upload broke off or the device was busy, and keeps a job owed when ArrowLoop closes during its run, as when Android ends a phone's wake-up. Its icon also shows in the taskbar on XFCE.
-
-## ✨ Added
-
-- **Job cards say when the next run comes and how long until then.** The Android app's job card names the job's schedule and its next run, as the desktop card does, and both add the time left, such as "in 36 min", "in 2.5 h" or "in 2.7 d". Thanks to @NearestWater262 for the idea ([#369](https://github.com/junkerderprovinz/arrowloop/issues/369)).
-
-## 🐛 Fixed
-
-- **A file whose upload to a paired device broke off is sent again in the same run.** When the stream to a paired device broke off on the way, the device kept nothing and the file waited under Left alone for the next run. ArrowLoop sends such a file again right away, up to ten times. Thanks to @NearestWater262 for the screenshot ([#370](https://github.com/junkerderprovinz/arrowloop/issues/370)).
-- **A paired device that is busy with other uploads gets a moment before a file is sent again.** A paired device takes two uploads at a time and turns away a third. ArrowLoop sent the third again at once, so a large file still on its way made it fail within seconds, with a message that asked for another try and said the next run would make it. ArrowLoop waits a few seconds between tries, for up to about a minute, and only a device that stays busy all that time leaves the file for the next run. Thanks to @NearestWater262 for the report ([#372](https://github.com/junkerderprovinz/arrowloop/issues/372)).
-- **ArrowLoop's icon shows in the taskbar on X11 desktops such as XFCE.** GTK quietly drops a window icon larger than 511 by 511 pixels on X11, and ArrowLoop handed its windows the full 1024-pixel mark, so XFCE's panel showed a blank placeholder. On Linux the windows carry the mark at 256 pixels. Thanks to @NearestWater262 for the report ([#373](https://github.com/junkerderprovinz/arrowloop/issues/373)).
-- **A run cut short by ArrowLoop closing keeps the job owed.** When Android ended a phone's wake-up, or ArrowLoop closed just after a run began, the stopped run counted as the job's turn, and a daily job waited until the next day. Such a job runs again at the next wake-up. A run stopped by hand or by pausing the job still waits for its next turn. Thanks to @kdqic3 for the screenshot that showed it ([#366](https://github.com/junkerderprovinz/arrowloop/issues/366)).
-
-## 3.3.3 - 2026-12-11
-
-ArrowLoop 3.3.3 says in the run log why a run was stopped, lets another program change the bandwidth limit while it runs, and moves to rclone 1.76.1 for its security fixes.
-
-## ✨ Added
-
-- **Another program can change the bandwidth limit while ArrowLoop runs.** `POST /api/bwlimit` sets the limit of the running engine without saving it, so a tool that shapes traffic can raise or lower it as often as it needs. It takes one limit or an upload:download pair and answers with the limit in force. The change lasts until ArrowLoop restarts or the saved limit changes. Thanks to @holle75 for the idea and the patch ([#367](https://github.com/junkerderprovinz/arrowloop/issues/367)).
-
-## ⚡ Improved
-
-- **A stopped run says what stopped it.** The run log only said that a run stopped before it finished. It now gives the reason: stopped by hand, the job was paused or removed, or ArrowLoop closed before the run was done. On a phone, that last one includes Android ending the app's time in the background. Thanks to @kdqic3 for the suggestion ([#366](https://github.com/junkerderprovinz/arrowloop/issues/366)).
-- **FTP targets can use the address in the server's PASV reply.** Some servers send the data connection to a different host than the one you connected to. A new option in an FTP target's advanced settings follows the reply. It is off by default, since a hostile server could use it to point the connection at another machine on your network.
-- **The container reads the standard `UMASK` variable.** TrueNAS and other platforms give every app a `UMASK`, and ArrowLoop uses it. `ARROWLOOP_UMASK` wins when both are set. Without either, the image keeps 000, so files on an Unraid share stay writable for their owner.
-- **A job's preview on the phone says where each change happens.** Every change shows which side it comes from and where it goes, as the desktop preview already does, and a move that stays in its folder is listed as a rename on the phone and the desktop. Thanks to @userw2891 for the suggestion ([#365](https://github.com/junkerderprovinz/arrowloop/issues/365)).
-- **GlimStone 5.1.2 in the web interface.** Two quick wheel notches on a time field move it two steps. The second one used to count from the same time as the first.
-- **Fresh building blocks.** rclone 1.76.1 and Go 1.27.5. rclone 1.76.1 fixes 13 security advisories, among them symlinks that could lead a local target outside its folder and saved values that could break the config file.
-
-## 🐛 Fixed
-
-- **Testing an OAuth target catches a client the provider won't renew with.** A client ID and secret that don't belong to the token kept working until the token's hour ran out, so the test passed and the first run after that failed. The test now asks the provider for a fresh token, so such a pair fails right away, and a pair that works keeps the new token. Thanks to @zabrowarnyrafal for staying with it ([#362](https://github.com/junkerderprovinz/arrowloop/issues/362)).
-- **The desktop app checks for updates again within the hour after a failed check.** When the daily check failed, for example because the computer was still offline after starting, the next try waited a whole day.
-
-## 3.3.2 - 2026-12-11
-
-ArrowLoop 3.3.2 gets the Android app running on 32-bit phones with Android 10 and lets the desktop app update when GitHub's API limit is used up.
-
-## 🐛 Fixed
-
-- **The engine starts on 32-bit phones with Android 10.** Android 10 blocks two system calls for 32-bit apps that the engine's database library makes, and it stops the app instead of reporting an error, so the engine quit right after starting. The database now uses calls every Android version allows. Thanks to @userw2891 for the report and the photo of the error ([#365](https://github.com/junkerderprovinz/arrowloop/issues/365)).
-- **Desktop updates work when GitHub's API limit is used up.** GitHub answers 60 anonymous API requests an hour per address, which a shared network can use up. The update check then reads the newest version from the release page instead.
-
-## 3.3.1 - 2026-12-11
-
-ArrowLoop 3.3.1 brings the Android app to older phones with a 32-bit ARM processor.
-
-## ✨ Added
-
-- **An APK for 32-bit ARM phones.** Phones with an armeabi-v7a processor install `arrowloop-android-armv7.apk` from the release page, and Google Play offers the app to them as well. Thanks to @userw2891 for asking ([#365](https://github.com/junkerderprovinz/arrowloop/issues/365)).
 
 ## 3.3.0 - 2026-12-10
 
