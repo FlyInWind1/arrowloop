@@ -1,5 +1,5 @@
 import { Select } from '@glimstone/react/Select'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { entries } from '../lib/lines'
@@ -168,14 +168,18 @@ export function NumberField({
   min,
   max,
   label,
+  unit,
 }: {
   value: number
   onChange: (next: number) => void
   min?: number
   max?: number
   label?: string
+  /** What the number counts, inside the field. */
+  unit?: string
 }) {
   const box = useRef<HTMLInputElement>(null)
+  const unitId = useId()
   useEffect(() => {
     if (!box.current) return
     return attachNumberSteppers(box.current)
@@ -192,14 +196,20 @@ export function NumberField({
         min={min}
         max={max}
         aria-label={label}
+        aria-describedby={unit && unitId}
         onChange={(e) => {
           const next = parseInt(e.target.value, 10)
           // An empty box is a value being typed; passing NaN up would write a
           // schedule of "@every NaNh".
           if (Number.isFinite(next)) onChange(next)
         }}
-        className={`glim-num-input glim-num-field glim-num w-24 ${CONTROL_H}`}
+        className={`glim-num-input glim-num-field glim-num ${CONTROL_H}`}
       />
+      {unit && (
+        <span id={unitId} className="glim-num-unit">
+          {unit}
+        </span>
+      )}
     </span>
   )
 }

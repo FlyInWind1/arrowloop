@@ -583,7 +583,7 @@ describe('the minimum age in the job editor', () => {
     const dialog = await editor({ direction: 'leftToRight', minAgeDays: 45 })
     const ages = within(dialog).getByRole('tablist', { name: en['edit.minAge'] })
     expect(within(ages).getByRole('tab', { name: en['edit.minAge.custom'] }).getAttribute('aria-selected')).toBe('true')
-    fireEvent.change(within(dialog).getByRole('spinbutton', { name: en['edit.minAgeUnit'] }), { target: { value: '90' } })
+    fireEvent.change(within(dialog).getByRole('spinbutton', { name: en['edit.minAge'], description: en['edit.minAgeUnit'] }), { target: { value: '90' } })
     expect((await written())?.minAgeDays).toBe(90)
   })
 

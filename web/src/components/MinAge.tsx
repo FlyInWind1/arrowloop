@@ -35,16 +35,14 @@ export function MinAge({ value, onChange }: { value?: number; onChange: (days: n
         options={options}
       />
       {choice === 'custom' && (
-        <span className="flex items-center gap-2">
-          <NumberField
-            value={value ?? FIRST_CUSTOM}
-            min={1}
-            max={MAX_MIN_AGE}
-            onChange={(days) => onChange(days > 0 ? days : undefined)}
-            label={t('edit.minAgeUnit')}
-          />
-          <span className="text-body text-stone-textSub">{t('edit.minAgeUnit')}</span>
-        </span>
+        <NumberField
+          value={value ?? FIRST_CUSTOM}
+          min={1}
+          max={MAX_MIN_AGE}
+          onChange={(days) => onChange(days > 0 ? days : undefined)}
+          label={t('edit.minAge')}
+          unit={t('edit.minAgeUnit')}
+        />
       )}
     </span>
   )

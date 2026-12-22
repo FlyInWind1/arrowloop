@@ -100,7 +100,6 @@ export const en = {
   'autoBackup.nextTomorrow': 'next tomorrow at {at}',
   'autoBackup.nextOn': 'next on {day} at {at}',
   'autoBackup.kept': '{count} of {keep} kept',
-  'autoBackup.everyDaysShort': 'Every … days',
   'autoBackup.atShort': 'At',
   'autoBackup.keepShort': 'Keep',
   'autoBackup.folderShort': 'Folder',
@@ -720,7 +719,7 @@ export const en = {
   'trash.restored': '{path} is back where it was.',
   'trash.unknownAge': 'age unknown',
   'trash.more': '{total} in the trash, showing {shown}.',
-  'trash.days': 'Older than, in days',
+  'trash.days': 'Older than',
   'trash.prune': 'Delete old entries',
   'trash.pruned': '{entries} removed from the trash.',
   'trash.hint':
@@ -3172,7 +3171,6 @@ export const de: Translations = {
   'autoBackup.nextTomorrow': 'nächste morgen um {at}',
   'autoBackup.nextOn': 'nächste am {day} um {at}',
   'autoBackup.kept': '{count} von {keep} aufbewahrt',
-  'autoBackup.everyDaysShort': 'Alle … Tage',
   'autoBackup.atShort': 'Um',
   'autoBackup.keepShort': 'Behalten',
   'autoBackup.folderShort': 'Ordner',
@@ -3787,7 +3785,7 @@ export const de: Translations = {
   'trash.restored': '{path} liegt wieder da, wo es war.',
   'trash.unknownAge': 'Alter unbekannt',
   'trash.more': '{total} im Papierkorb, angezeigt werden {shown}.',
-  'trash.days': 'Älter als, in Tagen',
+  'trash.days': 'Älter als',
   'trash.prune': 'Alte Einträge löschen',
   'trash.pruned': '{entries} aus dem Papierkorb entfernt.',
   'trash.hint':

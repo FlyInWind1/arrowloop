@@ -69,7 +69,6 @@ export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
       nextTomorrow: t('autoBackup.nextTomorrow'),
       nextOn: t('autoBackup.nextOn'),
       kept: t('autoBackup.kept'),
-      everyDaysShort: t('autoBackup.everyDaysShort'),
       atShort: t('autoBackup.atShort'),
       keepShort: t('autoBackup.keepShort'),
       folderShort: t('autoBackup.folderShort'),

@@ -281,7 +281,7 @@ export function Trash({
           extra={
             pending.kind === 'prune' ? (
               <Field label={t('trash.days')}>
-                <NumberField value={days} min={1} max={3650} label={t('trash.days')} onChange={setDays} />
+                <NumberField value={days} min={1} max={3650} label={t('trash.days')} unit={t('schedule.unit.day')} onChange={setDays} />
               </Field>
             ) : undefined
           }

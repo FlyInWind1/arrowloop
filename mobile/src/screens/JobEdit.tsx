@@ -66,7 +66,6 @@ import { wakesLater } from "../wakeFloor";
 import { phoneFolder } from "../../../web/src/lib/side.data";
 import { overNetwork } from "../../../web/src/lib/localTarget";
 import { vpnChoiceNote, type VpnState } from "../../../web/src/lib/vpn";
-import { capitalized } from "../../../web/src/lib/capitalized";
 import type { JobGroup } from "../../../web/src/lib/jobGroups";
 import {
   MAX_MIN_AGE,
@@ -1164,7 +1163,7 @@ function MinAgeField({
   /** `now` for a choice, as every choice on this screen writes at once. A typed number waits. */
   onChange: (days: number | undefined, now: boolean) => void;
 }) {
-  const { t, lang } = useT();
+  const { t } = useT();
   const [custom, setCustom] = useState(() => minAgeChoice(value, false) === "custom");
   const choice = minAgeChoice(value, custom);
   return (
@@ -1189,7 +1188,8 @@ function MinAgeField({
       />
       {choice === "custom" ? (
         <NumberField
-          label={capitalized(t("edit.minAgeUnit"), lang)}
+          label={t("edit.minAge.custom")}
+          unit={t("edit.minAgeUnit")}
           value={String(value ?? "")}
           onChange={(typed) => {
             const days = Math.min(MAX_MIN_AGE, Number(typed.replace(/[^\d]/g, "")));
