@@ -605,6 +605,7 @@ const he: Translations = {
   'edit.links': 'שמירת קישורים סימבוליים',
   'edit.quietPeriod': 'פרק זמן שקט',
   'edit.quietUnit': 'יחידה',
+  'edit.quiet.ms': 'אלפיות שנייה',
   'edit.quiet.s': 'שניות',
   'edit.quiet.m': 'דקות',
   'edit.quiet.h': 'שעות',

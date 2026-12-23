@@ -25,6 +25,7 @@ import { useHost, type SharedLists } from '../lib/host'
 import { takesNothing } from '../lib/sharedLists'
 import { overNetwork } from '../lib/localTarget'
 import { tunnelName, vpnChoiceNote, type VpnState } from '../lib/vpn'
+import { MOD_WINDOW, TOLERANCE_UNITS } from '../lib/duration'
 import { useT } from '../lib/i18n'
 import type { JobGroup } from '../lib/jobGroups'
 import { HueChoice } from '@glimstone/react/HueChoice'
@@ -527,9 +528,13 @@ export function JobForm({
             />
           </SettingRow>
           <SettingRow label={t('engine.modWindow')} hint={t('engine.modWindowHint')}>
-            <div className="w-32">
-              <Text value={job.modWindow ?? ''} onChange={(v) => patch({ modWindow: v })} placeholder="1s" label={t('engine.modWindow')} mono />
-            </div>
+            <DurationField
+              value={job.modWindow || MOD_WINDOW}
+              onChange={(v) => patch({ modWindow: v || '0s' })}
+              label={t('engine.modWindow')}
+              unitLabel={`${t('engine.modWindow')}: ${t('edit.quietUnit')}`}
+              units={TOLERANCE_UNITS}
+            />
           </SettingRow>
         </Fold>
 

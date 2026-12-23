@@ -605,6 +605,7 @@ const ja: Translations = {
   'edit.links': 'シンボリックリンクを保つ',
   'edit.quietPeriod': '静止時間',
   'edit.quietUnit': '単位',
+  'edit.quiet.ms': 'ミリ秒',
   'edit.quiet.s': '秒',
   'edit.quiet.m': '分',
   'edit.quiet.h': '時間',

@@ -120,7 +120,7 @@ test("what is synced holds a box for the inclusions and one for the exclusions, 
 });
 
 test("files and folders holds empty folders, permissions, links, denied files and the timestamp tolerance", () => {
-  holds("edit.foldFiles", ['label={t("edit.emptyDirs")}', 'label={t("edit.metadata")}', 'label={t("edit.links")}', 'label={t("edit.ignoreDenied")}', "<ModWindowField"]);
+  holds("edit.foldFiles", ['label={t("edit.emptyDirs")}', 'label={t("edit.metadata")}', 'label={t("edit.links")}', 'label={t("edit.ignoreDenied")}', 'label={t("engine.modWindow")}']);
   assert.equal(form.split('label={t("edit.emptyDirs")}').length, 2);
 });
 

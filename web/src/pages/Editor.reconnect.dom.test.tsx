@@ -23,7 +23,7 @@ describe('how long a run waits for a lost connection', () => {
     form(phone)
     expect(tries().value).toBe('6')
     expect(pause().value).toBe('1')
-    expect(screen.getByRole('combobox', { name: /Longest pause between tries/ }).textContent).toContain('Minutes')
+    expect(screen.getByRole('combobox', { name: /Longest pause between tries/ }).textContent).toContain('minutes')
   })
 
   it('shows what the job says', () => {

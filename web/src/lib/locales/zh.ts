@@ -605,6 +605,7 @@ const zh: Translations = {
   'edit.links': '保留符号链接',
   'edit.quietPeriod': '静默时间',
   'edit.quietUnit': '单位',
+  'edit.quiet.ms': '毫秒',
   'edit.quiet.s': '秒',
   'edit.quiet.m': '分钟',
   'edit.quiet.h': '小时',

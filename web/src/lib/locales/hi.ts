@@ -605,6 +605,7 @@ const hi: Translations = {
   'edit.links': 'सिंबॉलिक लिंक बनाए रखें',
   'edit.quietPeriod': 'शांत अवधि',
   'edit.quietUnit': 'इकाई',
+  'edit.quiet.ms': 'मिलीसेकंड',
   'edit.quiet.s': 'सेकंड',
   'edit.quiet.m': 'मिनट',
   'edit.quiet.h': 'घंटे',

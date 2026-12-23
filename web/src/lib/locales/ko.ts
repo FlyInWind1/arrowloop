@@ -605,6 +605,7 @@ const ko: Translations = {
   'edit.links': '심볼릭 링크 유지',
   'edit.quietPeriod': '안정 시간',
   'edit.quietUnit': '단위',
+  'edit.quiet.ms': '밀리초',
   'edit.quiet.s': '초',
   'edit.quiet.m': '분',
   'edit.quiet.h': '시간',

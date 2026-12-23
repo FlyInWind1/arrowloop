@@ -32,7 +32,7 @@ describe('a duration with its unit inside the field', () => {
   it('keeps the unit while the number is typed anew', () => {
     render(<Field start="5m" />)
     type('')
-    expect(unit()).toContain('Minutes')
+    expect(unit()).toContain('minutes')
     type('10')
     expect(written).toHaveBeenLastCalledWith('10m')
   })
@@ -40,7 +40,7 @@ describe('a duration with its unit inside the field', () => {
   it('keeps the unit where an empty value stands for a duration of its own', () => {
     render(<Field start="5h" empty="1m" />)
     type('')
-    expect(unit()).toContain('Hours')
+    expect(unit()).toContain('hours')
     type('2')
     expect(written).toHaveBeenLastCalledWith('2h')
   })
@@ -48,8 +48,8 @@ describe('a duration with its unit inside the field', () => {
   it('takes the unit before the number', async () => {
     render(<Field start="" />)
     fireEvent.click(screen.getByRole('combobox', { name: /Unit/ }))
-    fireEvent.click(await screen.findByRole('option', { name: 'Minutes', hidden: true }))
-    await waitFor(() => expect(unit()).toContain('Minutes'))
+    fireEvent.click(await screen.findByRole('option', { name: 'minutes', hidden: true }))
+    await waitFor(() => expect(unit()).toContain('minutes'))
     type('5')
     expect(written).toHaveBeenLastCalledWith('5m')
   })
@@ -60,6 +60,6 @@ describe('a duration with its unit inside the field', () => {
     type('')
     fireEvent.blur(amount())
     expect(amount().value).toBe('1')
-    expect(unit()).toContain('Minutes')
+    expect(unit()).toContain('minutes')
   })
 })

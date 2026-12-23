@@ -605,6 +605,7 @@ const th: Translations = {
   'edit.links': 'คงลิงก์สัญลักษณ์ไว้',
   'edit.quietPeriod': 'ช่วงสงบ',
   'edit.quietUnit': 'หน่วย',
+  'edit.quiet.ms': 'มิลลิวินาที',
   'edit.quiet.s': 'วินาที',
   'edit.quiet.m': 'นาที',
   'edit.quiet.h': 'ชั่วโมง',

@@ -25,7 +25,7 @@ The full notes for each release are in
 - **The (i) goes along with your look.** On the web and on the phone it is filled when the glyphs are filled and a ring when they are lines, and its outline follows the shape you picked.
 - **Fewer info signs.** About thirty settings on the web and the phone had an (i) that only repeated their name. It is gone there.
 - **Icons keep your accent colour clean on the light theme.** They used to turn darker there, which made gold look olive.
-- **The unit is part of the field.** For a quiet period, a pause or an interval you type the number and pick seconds, minutes or hours right beside it, in the same field.
+- **The unit is part of the field.** For a quiet period, a pause, an interval or the timestamp tolerance you type the number and pick its unit right beside it, in the same field.
 
 ## ⚡ Improved
 
@@ -37,6 +37,7 @@ The full notes for each release are in
 - **Long words fit on the phone's cards.** In languages with long words, a button no longer squeezes the text beside it, a card title keeps its (i) inside, and the times of the automatic backups stay on one line. An instance card is as tall as what it holds. Thanks to @PONYATIN for the screenshots ([#403](https://github.com/junkerderprovinz/arrowloop/issues/403)).
 - **Remote control on older Android phones.** On a phone whose Android System WebView is older than version 99, the window showed bare text without any design. Older browsers get a stylesheet of their own that they can read. Update the instance you open in the window too, because the page comes from there. Thanks to @PONYATIN for the report and the screenshot ([#393](https://github.com/junkerderprovinz/arrowloop/issues/393)).
 - **Saving on Windows waits for a virus scanner.** If a scanner was still reading a file ArrowLoop had just written, saving your settings could fail with "The process cannot access the file". ArrowLoop tries again for up to three seconds.
+- **A timestamp tolerance of zero means exact.** If you cleared the tolerance in the web interface, the job still allowed two seconds.
 - **An instance that was away finds the new relay.** When you moved your group to another relay and an instance came back in the middle of that, it could stay on the old one. It gets the new address too.
 
 ## 3.4.0 - 2026-12-22

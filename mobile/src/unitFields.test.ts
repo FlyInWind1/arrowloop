@@ -12,8 +12,8 @@ const backup = read("autoBackup.tsx");
 
 const field = (label: string) => new RegExp(`<(\\w+)\\s+label=\\{t\\("${label}"\\)\\}[\\s\\S]*?/>`).exec(editor);
 
-test("the quiet period, the settle time and the longest pause pick their unit inside the field", () => {
-  for (const label of ["edit.quietPeriod", "schedule.settle", "edit.reconnectPause"]) assert.equal(field(label)?.[1], "DurationField", label);
+test("every duration of a job picks its unit inside the field", () => {
+  for (const label of ["edit.quietPeriod", "schedule.settle", "edit.reconnectPause", "engine.modWindow"]) assert.equal(field(label)?.[1], "DurationField", label);
   assert.match(editor, /<UnitField<DurationUnit>/);
 });
 
@@ -27,6 +27,13 @@ test("how often a job runs is one field with its unit, held within the web's lim
 test("an emptied quiet period is written as none, and the unit in view stays for the next number", () => {
   assert.match(field("edit.quietPeriod")![0], /durationWritten\(quietPeriod\)/);
   assert.match(editor, /setKept\(next === 0 \? counted : null\)/);
+});
+
+test("the timestamp tolerance counts in milliseconds too, and an emptied one is written as none", () => {
+  const tolerance = field("engine.modWindow")?.[0] ?? "";
+  assert.match(tolerance, /units=\{TOLERANCE_UNITS\}/);
+  assert.match(tolerance, /value=\{job\.modWindow \|\| MOD_WINDOW\}/);
+  assert.match(tolerance, /durationWritten\(modWindow\)/);
 });
 
 test("picking another unit keeps the number and drops what was half typed", () => {

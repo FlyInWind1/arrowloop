@@ -605,6 +605,7 @@ const fa: Translations = {
   'edit.links': 'نگه داشتن پیوندهای نمادین',
   'edit.quietPeriod': 'دورهٔ آرامش',
   'edit.quietUnit': 'واحد',
+  'edit.quiet.ms': 'میلی‌ثانیه',
   'edit.quiet.s': 'ثانیه',
   'edit.quiet.m': 'دقیقه',
   'edit.quiet.h': 'ساعت',

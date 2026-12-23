@@ -20,7 +20,6 @@ import { DEVICE, sideMark } from "../sideRow";
 import { remoteOf, sideName, sidePair } from "../sides";
 import { isAccount } from "../space";
 import { animateNext, useMotion } from "../motion";
-import { DURATION_UNITS, readDuration, writeDuration, type DurationUnit } from "../duration";
 import { durationWritten, foldOf, foldsAt, spotOf, type Fold, type Spot } from "../jobSpot";
 import { nameFromSides, startingJob } from "../jobName";
 import { rootWritten } from "../rootTarget";
@@ -75,6 +74,14 @@ import {
   minAgeDays,
   type MinAgeChoice,
 } from "../../../web/src/lib/minAge.data";
+import {
+  DURATION_UNITS,
+  MOD_WINDOW,
+  readDuration,
+  TOLERANCE_UNITS,
+  writeDuration,
+  type DurationUnit,
+} from "../../../web/src/lib/duration";
 import { RECONNECT_PAUSE, RECONNECT_TRIES, reconnectTries } from "../../../web/src/lib/reconnect.data";
 import { targetLabel } from "../../../web/src/lib/targetLabels";
 import { nameAndKind, providerName } from "../../../web/src/lib/optionHint";
@@ -501,9 +508,12 @@ export function JobEdit() {
             onChange={(ignoreDenied) => set({ ignoreDenied }, true)}
           />
           <View ref={modWindowRef} collapsable={false}>
-            <ModWindowField
-              value={job.modWindow ?? ""}
-              onChange={(modWindow) => set({ modWindow })}
+            <DurationField
+              label={t("engine.modWindow")}
+              hint={t("engine.modWindowHint")}
+              value={job.modWindow || MOD_WINDOW}
+              onChange={(modWindow) => set({ modWindow: durationWritten(modWindow) })}
+              units={TOLERANCE_UNITS}
               error={reason("modWindow")}
             />
           </View>
@@ -1098,38 +1108,6 @@ const MARK_H = 25;
 const MARK = 28;
 
 /**
- * How far two modification times may differ, as the engine spells it. The
- * value can be a fraction of a second, which no unit field holds. The text is
- * kept as typed, since what is written for an empty field differs from it (see
- * durationWritten).
- */
-function ModWindowField({ value, onChange, error }: { value: string; onChange: (next: string) => void; error?: string }) {
-  const { t } = useT();
-  const [typed, setTyped] = useState(value);
-  const seen = useRef(value);
-  useEffect(() => {
-    if (seen.current !== value) {
-      seen.current = value;
-      setTyped(value);
-    }
-  }, [value]);
-  return (
-    <Field
-      label={t("engine.modWindow")}
-      hint={t("engine.modWindowHint")}
-      value={typed}
-      onChange={(next) => {
-        setTyped(next);
-        seen.current = durationWritten(next);
-        onChange(seen.current);
-      }}
-      placeholder="1s"
-      error={error}
-    />
-  );
-}
-
-/**
  * A duration such as the quiet period, as a number and the unit it counts in.
  * It hands out the engine's spelling, and an empty text for none.
  */
@@ -1138,16 +1116,18 @@ function DurationField({
   hint,
   value,
   onChange,
+  units = DURATION_UNITS,
   error,
 }: {
   label: string;
   hint: string;
   value: string;
   onChange: (next: string) => void;
+  units?: readonly DurationUnit[];
   error?: string;
 }) {
   const { t } = useT();
-  const { amount, unit: stored } = readDuration(value);
+  const { amount, unit: stored } = readDuration(value, units);
   // No duration is written without a unit, so the one in view is kept for the
   // next number until the field is left.
   const [kept, setKept] = useState<DurationUnit | null>(null);
@@ -1164,7 +1144,7 @@ function DurationField({
       onChange={(next) => write(next, unit)}
       unit={unit}
       onUnitChange={(next) => write(amount, next)}
-      units={DURATION_UNITS.map((u) => ({ value: u, label: t(`edit.quiet.${u}`) }))}
+      units={units.map((u) => ({ value: u, label: t(`edit.quiet.${u}`) }))}
       onBlur={() => setKept(null)}
       error={error}
     />

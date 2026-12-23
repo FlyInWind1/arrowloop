@@ -605,6 +605,7 @@ const ar: Translations = {
   'edit.links': 'الاحتفاظ بالروابط الرمزية',
   'edit.quietPeriod': 'فترة السكون',
   'edit.quietUnit': 'الوحدة',
+  'edit.quiet.ms': 'مللي ثانية',
   'edit.quiet.s': 'ثوانٍ',
   'edit.quiet.m': 'دقائق',
   'edit.quiet.h': 'ساعات',
