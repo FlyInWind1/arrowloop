@@ -54,6 +54,7 @@
         }
       ],
       "./plugins/withEngine.js",
+      "./plugins/withNativeBuildCheck.js",
       "@react-native-community/datetimepicker"
     ],
     "experiments": {
