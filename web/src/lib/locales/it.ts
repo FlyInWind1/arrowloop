@@ -2986,6 +2986,21 @@ const it: Translations = {
   'shares.removeTitle': 'Smettere di condividere {name}?',
   'shares.removeStakes': 'Le destinazioni su altri dispositivi che usano questa cartella smettono di funzionare. Nella cartella non viene eliminato nulla.',
   'shares.stop': 'Smetti di condividere',
+  'hosts.unknown': 'ArrowLoop non conosce ancora il nome {host}.',
+  'hosts.why': 'Qui nessuno deve accedere, quindi ArrowLoop chiede una volta prima di aprirsi con un nome nuovo. Altrimenti un altro sito web potrebbe entrare con il proprio nome.',
+  'hosts.how': 'Apri ArrowLoop dal suo indirizzo IP e consenti {host} lì, nella panoramica.',
+  'hosts.command': 'Lo raggiungi solo tramite un proxy? Allora esegui questo comando dove gira ArrowLoop.',
+  'hosts.still': '{host} non è ancora consentito.',
+  'hosts.notice': 'Qualcuno ha aperto ArrowLoop con il nome {host}. Consentilo solo se il nome è tuo.',
+  'hosts.allow': 'Consenti',
+  'hosts.allowed': 'ArrowLoop ora si apre anche con {host}.',
+  'hosts.title': 'Nomi consentiti',
+  'hosts.hint': 'Finché nessuno deve accedere, ArrowLoop si apre dal suo indirizzo IP, con i nomi della tua rete di casa e con i nomi di questo elenco.',
+  'hosts.name': 'Nome host',
+  'hosts.removeTitle': 'Rimuovere {host}?',
+  'hosts.removeStakes': 'Finché nessuno deve accedere, ArrowLoop resta chiuso con questo nome finché non lo consenti di nuovo.',
+  'hosts.noName': 'Questo non è un nome host. Un esempio: files.example.com',
+  'hosts.worksAnyway': 'ArrowLoop si apre comunque con questo nome.',
 }
 
 export default it

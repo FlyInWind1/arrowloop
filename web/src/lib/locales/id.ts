@@ -2986,6 +2986,21 @@ const id: Translations = {
   'shares.removeTitle': 'Berhenti membagikan {name}?',
   'shares.removeStakes': 'Tujuan di perangkat lain yang memakai folder ini akan berhenti berfungsi. Tidak ada isi folder yang dihapus.',
   'shares.stop': 'Berhenti membagikan',
+  'hosts.unknown': 'ArrowLoop belum mengenal nama {host}.',
+  'hosts.why': 'Di sini tidak ada yang perlu masuk, jadi ArrowLoop bertanya sekali sebelum terbuka dengan nama baru. Kalau tidak, situs web lain bisa masuk dengan namanya sendiri.',
+  'hosts.how': 'Buka ArrowLoop lewat alamat IP-nya, lalu izinkan {host} di sana pada ikhtisar.',
+  'hosts.command': 'Hanya bisa dijangkau lewat proksi? Jalankan perintah ini di tempat ArrowLoop berjalan.',
+  'hosts.still': '{host} belum diizinkan.',
+  'hosts.notice': 'Seseorang membuka ArrowLoop dengan nama {host}. Izinkan hanya kalau nama itu milik Anda.',
+  'hosts.allow': 'Izinkan',
+  'hosts.allowed': 'ArrowLoop sekarang juga terbuka dengan {host}.',
+  'hosts.title': 'Nama yang diizinkan',
+  'hosts.hint': 'Selama tidak ada yang perlu masuk, ArrowLoop terbuka lewat alamat IP-nya, nama dari jaringan rumah Anda, dan nama dalam daftar ini.',
+  'hosts.name': 'Nama host',
+  'hosts.removeTitle': 'Buang {host}?',
+  'hosts.removeStakes': 'Selama tidak ada yang perlu masuk, ArrowLoop tetap tertutup dengan nama ini sampai Anda mengizinkannya lagi.',
+  'hosts.noName': 'Itu bukan nama host. Contohnya seperti ini: files.example.com',
+  'hosts.worksAnyway': 'ArrowLoop tetap terbuka dengan nama ini.',
 }
 
 export default id

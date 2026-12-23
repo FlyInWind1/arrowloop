@@ -2986,6 +2986,21 @@ const hu: Translations = {
   'shares.removeTitle': 'Leállítod a(z) {name} megosztását?',
   'shares.removeStakes': 'A más eszközökön lévő célok, amelyek ezt a mappát használják, nem működnek tovább. A mappából semmi sem törlődik.',
   'shares.stop': 'Megosztás leállítása',
+  'hosts.unknown': 'Az ArrowLoop még nem ismeri a(z) {host} nevet.',
+  'hosts.why': 'Itt senkinek sem kell belépnie, ezért az ArrowLoop egyszer rákérdez, mielőtt új néven megnyílik. Különben egy idegen webhely a saját nevén bejuthatna.',
+  'hosts.how': 'Nyisd meg az ArrowLoopot az IP-címén, és ott az áttekintésben engedélyezd ezt a nevet: {host}',
+  'hosts.command': 'Csak proxyn keresztül éred el? Akkor futtasd ezt a parancsot ott, ahol az ArrowLoop fut.',
+  'hosts.still': 'A(z) {host} név még nincs engedélyezve.',
+  'hosts.notice': 'Valaki a(z) {host} néven nyitotta meg az ArrowLoopot. Csak akkor engedélyezd, ha a név a tiéd.',
+  'hosts.allow': 'Engedélyezés',
+  'hosts.allowed': 'Az ArrowLoop mostantól a(z) {host} néven is megnyílik.',
+  'hosts.title': 'Engedélyezett nevek',
+  'hosts.hint': 'Amíg senkinek sem kell belépnie, az ArrowLoop az IP-címén, az otthoni hálózatod nevein és az itt felsorolt neveken nyílik meg.',
+  'hosts.name': 'Gazdagépnév',
+  'hosts.removeTitle': 'Eltávolítod ezt: {host}?',
+  'hosts.removeStakes': 'Amíg senkinek sem kell belépnie, az ArrowLoop ezen a néven zárva marad, amíg újra nem engedélyezed.',
+  'hosts.noName': 'Ez nem gazdagépnév. Egy példa: files.example.com',
+  'hosts.worksAnyway': 'Az ArrowLoop ezen a néven amúgy is megnyílik.',
 }
 
 export default hu

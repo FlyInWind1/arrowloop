@@ -2986,6 +2986,21 @@ const th: Translations = {
   'shares.removeTitle': 'เลิกแชร์ {name} ไหม',
   'shares.removeStakes': 'ปลายทางบนอุปกรณ์อื่นที่ใช้โฟลเดอร์นี้จะใช้งานไม่ได้อีก ไม่มีสิ่งใดในโฟลเดอร์ถูกลบ',
   'shares.stop': 'เลิกแชร์',
+  'hosts.unknown': 'ArrowLoop ยังไม่รู้จักชื่อ {host}',
+  'hosts.why': 'ที่นี่ไม่มีใครต้องเข้าสู่ระบบ ArrowLoop จึงถามหนึ่งครั้งก่อนจะเปิดด้วยชื่อใหม่ ไม่อย่างนั้นเว็บไซต์อื่นอาจเข้ามาด้วยชื่อของตัวเองได้',
+  'hosts.how': 'เปิด ArrowLoop ด้วยที่อยู่ IP แล้วอนุญาต {host} ในหน้าภาพรวมที่นั่น',
+  'hosts.command': 'เข้าถึงได้ผ่านพร็อกซีเท่านั้นใช่ไหม ให้รันคำสั่งนี้ในที่ที่ ArrowLoop ทำงานอยู่',
+  'hosts.still': 'ยังไม่ได้อนุญาต {host}',
+  'hosts.notice': 'มีคนเปิด ArrowLoop ด้วยชื่อ {host} อนุญาตเฉพาะเมื่อชื่อนี้เป็นของคุณ',
+  'hosts.allow': 'อนุญาต',
+  'hosts.allowed': 'ตอนนี้ ArrowLoop เปิดด้วย {host} ได้แล้ว',
+  'hosts.title': 'ชื่อที่อนุญาต',
+  'hosts.hint': 'ตราบใดที่ไม่มีใครต้องเข้าสู่ระบบ ArrowLoop จะเปิดด้วยที่อยู่ IP ชื่อในเครือข่ายที่บ้านของคุณ และชื่อในรายการนี้',
+  'hosts.name': 'ชื่อโฮสต์',
+  'hosts.removeTitle': 'เอา {host} ออกไหม',
+  'hosts.removeStakes': 'ตราบใดที่ไม่มีใครต้องเข้าสู่ระบบ ArrowLoop จะไม่เปิดด้วยชื่อนี้จนกว่าคุณจะอนุญาตอีกครั้ง',
+  'hosts.noName': 'นี่ไม่ใช่ชื่อโฮสต์ ตัวอย่างเช่น files.example.com',
+  'hosts.worksAnyway': 'ArrowLoop เปิดด้วยชื่อนี้ได้อยู่แล้ว',
 }
 
 export default th

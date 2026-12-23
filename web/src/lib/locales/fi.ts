@@ -2986,6 +2986,21 @@ const fi: Translations = {
   'shares.removeTitle': 'Lopetetaanko kohteen {name} jakaminen?',
   'shares.removeStakes': 'Muiden laitteiden kohteet, jotka käyttävät tätä kansiota, lakkaavat toimimasta. Kansiosta ei poisteta mitään.',
   'shares.stop': 'Lopeta jakaminen',
+  'hosts.unknown': 'ArrowLoop ei vielä tunne nimeä {host}.',
+  'hosts.why': 'Täällä kenenkään ei tarvitse kirjautua, joten ArrowLoop kysyy kerran ennen kuin se avautuu uudella nimellä. Muuten vieras sivusto voisi päästä sisään omalla nimellään.',
+  'hosts.how': 'Avaa ArrowLoop sen IP-osoitteesta ja salli {host} siellä yleiskatsauksessa.',
+  'hosts.command': 'Pääsetkö siihen vain välityspalvelimen kautta? Suorita silloin tämä komento siellä, missä ArrowLoop on käynnissä.',
+  'hosts.still': '{host} ei ole vielä sallittu.',
+  'hosts.notice': 'Joku avasi ArrowLoopin nimellä {host}. Salli se vain, jos nimi on sinun.',
+  'hosts.allow': 'Salli',
+  'hosts.allowed': 'ArrowLoop avautuu nyt myös nimellä {host}.',
+  'hosts.title': 'Sallitut nimet',
+  'hosts.hint': 'Kun kenenkään ei tarvitse kirjautua, ArrowLoop avautuu IP-osoitteestaan, kotiverkkosi nimillä ja tämän luettelon nimillä.',
+  'hosts.name': 'Isäntänimi',
+  'hosts.removeTitle': 'Poistetaanko {host}?',
+  'hosts.removeStakes': 'Kun kenenkään ei tarvitse kirjautua, ArrowLoop pysyy tällä nimellä suljettuna, kunnes sallit sen uudelleen.',
+  'hosts.noName': 'Tuo ei ole isäntänimi. Tässä esimerkki: files.example.com',
+  'hosts.worksAnyway': 'ArrowLoop avautuu tällä nimellä joka tapauksessa.',
 }
 
 export default fi

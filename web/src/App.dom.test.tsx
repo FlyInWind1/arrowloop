@@ -30,6 +30,7 @@ const settings = vi.fn(() => Promise.resolve({}))
 vi.mock('./lib/api', async (actual) => ({
   ...(await actual<typeof import('./lib/api')>()),
   api: {
+    hosts: () => Promise.resolve({ asks: false, allowed: [], waiting: [] }),
     jobs: () => jobs(),
     working: () => Promise.resolve([]),
     history: () => history(),

@@ -14,6 +14,7 @@ const instances = vi.fn(() => Promise.resolve([] as OtherInstance[]))
 
 vi.mock('../lib/api', () => ({
   api: {
+    hosts: () => Promise.resolve({ asks: false, allowed: [], waiting: [] }),
     config: () => config(),
     settings: () => Promise.resolve({}),
     volumes: () => Promise.resolve({ volumes: [] }),

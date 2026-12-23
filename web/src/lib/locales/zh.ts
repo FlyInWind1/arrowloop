@@ -2986,6 +2986,21 @@ const zh: Translations = {
   'shares.removeTitle': '停止共享 {name}？',
   'shares.removeStakes': '其他设备上使用这个文件夹的目标将无法再工作。文件夹里的内容不会被删除。',
   'shares.stop': '停止共享',
+  'hosts.unknown': 'ArrowLoop 还不认识 {host} 这个名称。',
+  'hosts.why': '这里无需登录，所以 ArrowLoop 在以新名称打开之前会问一次。否则别的网站可能会用它自己的名称进来。',
+  'hosts.how': '用 IP 地址打开 ArrowLoop，然后在那里的概览中允许 {host}。',
+  'hosts.command': '只能通过代理访问？那就在运行 ArrowLoop 的地方执行这条命令。',
+  'hosts.still': '{host} 尚未获得允许。',
+  'hosts.notice': '有人用 {host} 这个名称打开了 ArrowLoop。只有当这个名称属于你时才允许。',
+  'hosts.allow': '允许',
+  'hosts.allowed': 'ArrowLoop 现在也能用 {host} 打开了。',
+  'hosts.title': '允许的名称',
+  'hosts.hint': '在无需登录时，ArrowLoop 可以用它的 IP 地址、你家庭网络中的名称以及此列表中的名称打开。',
+  'hosts.name': '主机名',
+  'hosts.removeTitle': '移除 {host}？',
+  'hosts.removeStakes': '在无需登录时，ArrowLoop 不会以这个名称打开，直到你再次允许。',
+  'hosts.noName': '这不是主机名。示例：files.example.com',
+  'hosts.worksAnyway': 'ArrowLoop 本来就能用这个名称打开。',
 }
 
 export default zh

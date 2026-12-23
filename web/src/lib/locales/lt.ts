@@ -2986,6 +2986,21 @@ const lt: Translations = {
   'shares.removeTitle': 'Nebebendrinti {name}?',
   'shares.removeStakes': 'Kitų įrenginių paskirtys, kurios naudoja šį aplanką, nustos veikti. Aplanke niekas neištrinama.',
   'shares.stop': 'Nebebendrinti',
+  'hosts.unknown': 'ArrowLoop dar nežino vardo {host}.',
+  'hosts.why': 'Čia niekam nereikia prisijungti, todėl ArrowLoop vieną kartą paklausia, prieš atsidarydama nauju vardu. Kitaip svetima svetainė galėtų patekti savo pačios vardu.',
+  'hosts.how': 'Atidaryk ArrowLoop jos IP adresu ir ten apžvalgoje leisk {host}.',
+  'hosts.command': 'Pasieki ją tik per tarpinį serverį? Tada paleisk šią komandą ten, kur veikia ArrowLoop.',
+  'hosts.still': '{host} dar neleidžiamas.',
+  'hosts.notice': 'Kažkas atidarė ArrowLoop vardu {host}. Leisk jį tik tada, jei vardas tavo.',
+  'hosts.allow': 'Leisti',
+  'hosts.allowed': 'ArrowLoop dabar atsidaro ir vardu {host}.',
+  'hosts.title': 'Leidžiami vardai',
+  'hosts.hint': 'Kol niekam nereikia prisijungti, ArrowLoop atsidaro savo IP adresu, tavo namų tinklo vardais ir šiame sąraše esančiais vardais.',
+  'hosts.name': 'Serverio vardas',
+  'hosts.removeTitle': 'Pašalinti {host}?',
+  'hosts.removeStakes': 'Kol niekam nereikia prisijungti, ArrowLoop šiuo vardu lieka uždaryta, kol vėl jį leisi.',
+  'hosts.noName': 'Tai nėra serverio vardas. Pavyzdys: files.example.com',
+  'hosts.worksAnyway': 'ArrowLoop šiuo vardu atsidaro ir taip.',
 }
 
 export default lt

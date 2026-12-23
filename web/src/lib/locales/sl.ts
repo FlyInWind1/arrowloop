@@ -2986,6 +2986,21 @@ const sl: Translations = {
   'shares.removeTitle': 'Prenehaš deliti {name}?',
   'shares.removeStakes': 'Cilji na drugih napravah, ki uporabljajo to mapo, ne bodo več delovali. Iz mape se nič ne izbriše.',
   'shares.stop': 'Prenehaj deliti',
+  'hosts.unknown': 'ArrowLoop še ne pozna imena {host}.',
+  'hosts.why': 'Tukaj se nikomur ni treba prijaviti, zato ArrowLoop enkrat vpraša, preden se odpre pod novim imenom. Sicer bi lahko tuje spletno mesto vstopilo pod svojim imenom.',
+  'hosts.how': 'Odpri ArrowLoop prek njegovega naslova IP in tam v pregledu dovoli {host}.',
+  'hosts.command': 'Do njega prideš samo prek posredniškega strežnika? Potem zaženi ta ukaz tam, kjer teče ArrowLoop.',
+  'hosts.still': '{host} še ni dovoljen.',
+  'hosts.notice': 'Nekdo je odprl ArrowLoop pod imenom {host}. Dovoli ga samo, če je ime tvoje.',
+  'hosts.allow': 'Dovoli',
+  'hosts.allowed': 'ArrowLoop se zdaj odpre tudi pod imenom {host}.',
+  'hosts.title': 'Dovoljena imena',
+  'hosts.hint': 'Dokler se nikomur ni treba prijaviti, se ArrowLoop odpre prek svojega naslova IP, pod imeni iz tvojega domačega omrežja in pod imeni s tega seznama.',
+  'hosts.name': 'Ime gostitelja',
+  'hosts.removeTitle': 'Želiš odstraniti {host}?',
+  'hosts.removeStakes': 'Dokler se nikomur ni treba prijaviti, ostane ArrowLoop pod tem imenom zaprt, dokler ga znova ne dovoliš.',
+  'hosts.noName': 'To ni ime gostitelja. Primer: files.example.com',
+  'hosts.worksAnyway': 'ArrowLoop se pod tem imenom odpre tako ali tako.',
 }
 
 export default sl

@@ -19,6 +19,7 @@ import { Instances } from './pages/Instances'
 import { Targets } from './pages/Targets'
 import { StartUnlock } from './pages/StartUnlock'
 import { Trash } from './pages/Trash'
+import { UnknownHost } from './pages/UnknownHost'
 import { Welcome } from './pages/Welcome'
 import { Settings } from './pages/settings/Settings'
 import { SharedFoldersHere } from './pages/settings/SharesCard'
@@ -27,7 +28,9 @@ import { settingsTiles } from './pages/settings/tiles'
 import { WhatsNewHost } from './pages/settings/WhatsNew'
 import {
   api,
+  whenNameRefused,
   whenSignedOut,
+  type ApiError,
   type ConflictListing,
   type Job,
   type Run,
@@ -83,6 +86,28 @@ export function Gate() {
   const [state, setState] = useState<'asking' | 'in' | 'out'>('asking')
   const [canLeave, setCanLeave] = useState(false)
   const [note, setNote] = useState<SignInNote | null>(takeNote)
+  // The host name of the page while the engine waits for somebody to allow it.
+  const [unknownHost, setUnknownHost] = useState<string | null>(null)
+
+  // The sign-in answers under any host name, so another call has to tell
+  // whether the engine opens under this one.
+  const enter = useCallback(
+    () =>
+      api
+        .capabilities()
+        .then(
+          () => true,
+          (e: ApiError) => e.code !== 'unknownHost',
+        )
+        .then((open) => {
+          if (open) {
+            setUnknownHost(null)
+            setState('in')
+          }
+          return open
+        }),
+    [],
+  )
 
   const ask = useCallback(() => {
     signIn.options().then(
@@ -91,16 +116,19 @@ export function Gate() {
         // banner for it.
         if (!r.ok) return setState('in')
         setOffer(r.value)
-        setState(r.value.open || r.value.signedIn ? 'in' : 'out')
+        if ((r.value as StartOffer).waitsFor) setState('in')
+        else if (r.value.open || r.value.signedIn) void enter()
+        else setState('out')
         // With the sign-in turned off the kit counts everyone as signed in.
         if (r.value.open || !r.value.signedIn) setCanLeave(false)
         else void signIn.me().then((me) => setCanLeave(!me.ok || me.value.via !== NO_SIGN_IN))
       },
       () => setState('in'),
     )
-  }, [])
+  }, [enter])
 
   useEffect(ask, [ask])
+  useEffect(() => whenNameRefused(setUnknownHost), [])
   // A first password or the last one removed on the Security tile opens or
   // closes the app, and with it the way to sign out.
   useEffect(() => signIn.subscribe(ask), [ask])
@@ -114,6 +142,7 @@ export function Gate() {
     [ask],
   )
 
+  if (unknownHost !== null) return <UnknownHost host={unknownHost} onAgain={enter} />
   if (state === 'asking') return null
   if (offer?.waitsFor) return <StartUnlock key={offer.waitsFor} what={offer.waitsFor} onOpen={ask} />
   if (state === 'out' && offer) {

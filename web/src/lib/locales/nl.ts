@@ -2986,6 +2986,21 @@ const nl: Translations = {
   'shares.removeTitle': '{name} niet meer delen?',
   'shares.removeStakes': 'Doelen op andere apparaten die deze map gebruiken, werken dan niet meer. Er wordt niets in de map verwijderd.',
   'shares.stop': 'Niet meer delen',
+  'hosts.unknown': 'ArrowLoop kent de naam {host} nog niet.',
+  'hosts.why': 'Hier hoeft niemand in te loggen, dus vraagt ArrowLoop het één keer na voordat het onder een nieuwe naam opent. Anders zou een andere website onder zijn eigen naam binnen kunnen komen.',
+  'hosts.how': 'Open ArrowLoop via het IP-adres en sta {host} daar toe in het overzicht.',
+  'hosts.command': 'Kun je er alleen via een proxy bij? Voer dan deze opdracht uit waar ArrowLoop draait.',
+  'hosts.still': '{host} is nog niet toegestaan.',
+  'hosts.notice': 'Iemand heeft ArrowLoop geopend onder de naam {host}. Sta die alleen toe als de naam van jou is.',
+  'hosts.allow': 'Toestaan',
+  'hosts.allowed': 'ArrowLoop opent nu ook onder {host}.',
+  'hosts.title': 'Toegestane namen',
+  'hosts.hint': 'Zolang niemand hoeft in te loggen, opent ArrowLoop via het IP-adres, onder namen uit je thuisnetwerk en onder de namen in deze lijst.',
+  'hosts.name': 'Hostnaam',
+  'hosts.removeTitle': '{host} weghalen?',
+  'hosts.removeStakes': 'Zolang niemand hoeft in te loggen, blijft ArrowLoop onder deze naam dicht tot je hem weer toestaat.',
+  'hosts.noName': 'Dat is geen hostnaam. Een voorbeeld: files.example.com',
+  'hosts.worksAnyway': 'ArrowLoop opent sowieso onder deze naam.',
 }
 
 export default nl

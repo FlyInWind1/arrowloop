@@ -71,7 +71,7 @@ const RULES: Rule[] = [
   [/^pairing\.paste$/i, 'IconImport'],
   [/^pairing\.join$/i, 'IconLink'],
   [/^pairing\.leave$/i, 'IconSignOut'],
-  [/^pairing\.approve$/i, 'IconConfirm'],
+  [/^(pairing\.approve|hosts\.allow)$/i, 'IconConfirm'],
   [/^pairing\.refuse$/i, 'IconClose'],
   [/^pairing\.remove$/i, 'IconKeyRevoke'],
   [/^pairing\.enter$/i, 'IconPencil'],

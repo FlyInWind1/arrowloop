@@ -2986,6 +2986,21 @@ const ar: Translations = {
   'shares.removeTitle': 'إيقاف مشاركة {name}؟',
   'shares.removeStakes': 'ستتوقف عن العمل الوجهات التي تستخدم هذا المجلد على الأجهزة الأخرى. لن يُحذف شيء من المجلد.',
   'shares.stop': 'إيقاف المشاركة',
+  'hosts.unknown': 'لا يعرف ArrowLoop الاسم {host} بعد.',
+  'hosts.why': 'لا يحتاج أحد هنا إلى تسجيل الدخول، لذلك يسأل ArrowLoop مرة واحدة قبل أن يُفتح باسم جديد. وإلا أمكن لموقع آخر أن يدخل باسمه هو.',
+  'hosts.how': 'افتح ArrowLoop عبر عنوان IP الخاص به واسمح بالاسم {host} هناك في النظرة العامة.',
+  'hosts.command': 'لا تصل إليه إلا عبر وكيل؟ شغّل هذا الأمر حيث يعمل ArrowLoop.',
+  'hosts.still': 'لم يُسمح بالاسم {host} بعد.',
+  'hosts.notice': 'فتح أحدهم ArrowLoop بالاسم {host}. اسمح به فقط إذا كان الاسم لك.',
+  'hosts.allow': 'سماح',
+  'hosts.allowed': 'يُفتح ArrowLoop الآن بالاسم {host}.',
+  'hosts.title': 'الأسماء المسموح بها',
+  'hosts.hint': 'ما دام تسجيل الدخول غير مطلوب، يُفتح ArrowLoop عبر عنوان IP الخاص به وبأسماء شبكتك المنزلية وبالأسماء المدرجة هنا.',
+  'hosts.name': 'اسم المضيف',
+  'hosts.removeTitle': 'إزالة {host}؟',
+  'hosts.removeStakes': 'ما دام تسجيل الدخول غير مطلوب، يبقى ArrowLoop مغلقًا بهذا الاسم إلى أن تسمح به من جديد.',
+  'hosts.noName': 'هذا ليس اسم مضيف. مثال على اسم صحيح: files.example.com',
+  'hosts.worksAnyway': 'يُفتح ArrowLoop بهذا الاسم على أي حال.',
 }
 
 export default ar

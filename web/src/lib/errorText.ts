@@ -22,5 +22,7 @@ export function errorText(t: Translate, e: unknown): string {
   if (code === 'group-commands') return t('job.commandsFixed', values)
   if (code === 'shadow-declined') return t('window.shadowDeclined')
   if (code === 'autostart-unavailable') return t('window.autostartUnavailable')
+  if (code === 'hostNoName') return t('hosts.noName')
+  if (code === 'hostWorksAnyway') return t('hosts.worksAnyway')
   return (e as Error).message
 }

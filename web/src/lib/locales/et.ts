@@ -2986,6 +2986,21 @@ const et: Translations = {
   'shares.removeTitle': 'Kas lõpetada kausta {name} jagamine?',
   'shares.removeStakes': 'Teiste seadmete sihtkohad, mis seda kausta kasutavad, lakkavad töötamast. Kaustast ei kustutata midagi.',
   'shares.stop': 'Lõpeta jagamine',
+  'hosts.unknown': 'ArrowLoop ei tunne veel nime {host}.',
+  'hosts.why': 'Siin ei pea keegi sisse logima, seepärast küsib ArrowLoop enne uue nime all avanemist ühe korra. Muidu pääseks võõras veebisait oma nime all sisse.',
+  'hosts.how': 'Ava ArrowLoop selle IP-aadressilt ja luba {host} seal ülevaates.',
+  'hosts.command': 'Kas pääsed ligi ainult puhverserveri kaudu? Siis käivita see käsk seal, kus ArrowLoop töötab.',
+  'hosts.still': '{host} pole veel lubatud.',
+  'hosts.notice': 'Keegi avas ArrowLoopi nime {host} all. Luba see ainult siis, kui nimi on sinu oma.',
+  'hosts.allow': 'Luba',
+  'hosts.allowed': 'ArrowLoop avaneb nüüd ka nime {host} all.',
+  'hosts.title': 'Lubatud nimed',
+  'hosts.hint': 'Kuni keegi ei pea sisse logima, avaneb ArrowLoop oma IP-aadressilt, sinu koduvõrgu nimede all ja selle loendi nimede all.',
+  'hosts.name': 'Hostinimi',
+  'hosts.removeTitle': 'Kas eemaldada {host}?',
+  'hosts.removeStakes': 'Kuni keegi ei pea sisse logima, jääb ArrowLoop selle nime all suletuks, kuni sa selle uuesti lubad.',
+  'hosts.noName': 'See pole hostinimi. Üks näide: files.example.com',
+  'hosts.worksAnyway': 'ArrowLoop avaneb selle nime all niikuinii.',
 }
 
 export default et

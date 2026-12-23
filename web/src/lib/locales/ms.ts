@@ -2986,6 +2986,21 @@ const ms: Translations = {
   'shares.removeTitle': 'Berhenti berkongsi {name}?',
   'shares.removeStakes': 'Destinasi pada peranti lain yang menggunakan folder ini akan berhenti berfungsi. Tiada apa-apa dalam folder dipadam.',
   'shares.stop': 'Berhenti berkongsi',
+  'hosts.unknown': 'ArrowLoop belum mengenali nama {host}.',
+  'hosts.why': 'Di sini tiada sesiapa perlu log masuk, jadi ArrowLoop bertanya sekali sebelum terbuka dengan nama baharu. Jika tidak, laman web lain boleh masuk dengan namanya sendiri.',
+  'hosts.how': 'Buka ArrowLoop melalui alamat IP-nya dan benarkan {host} di sana pada gambaran keseluruhan.',
+  'hosts.command': 'Hanya boleh sampai melalui proksi? Jalankan perintah ini di tempat ArrowLoop berjalan.',
+  'hosts.still': '{host} belum dibenarkan.',
+  'hosts.notice': 'Seseorang membuka ArrowLoop dengan nama {host}. Benarkan hanya jika nama itu milik anda.',
+  'hosts.allow': 'Benarkan',
+  'hosts.allowed': 'ArrowLoop kini turut terbuka dengan {host}.',
+  'hosts.title': 'Nama yang dibenarkan',
+  'hosts.hint': 'Selagi tiada sesiapa perlu log masuk, ArrowLoop terbuka melalui alamat IP-nya, nama daripada rangkaian rumah anda dan nama dalam senarai ini.',
+  'hosts.name': 'Nama hos',
+  'hosts.removeTitle': 'Buang {host}?',
+  'hosts.removeStakes': 'Selagi tiada sesiapa perlu log masuk, ArrowLoop kekal tertutup dengan nama ini sehingga anda membenarkannya semula.',
+  'hosts.noName': 'Itu bukan nama hos. Contohnya: files.example.com',
+  'hosts.worksAnyway': 'ArrowLoop memang terbuka dengan nama ini.',
 }
 
 export default ms

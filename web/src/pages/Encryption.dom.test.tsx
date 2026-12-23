@@ -13,6 +13,7 @@ const downloaded = vi.fn()
 vi.mock('../lib/api', async (actual) => ({
   ...(await actual<typeof import('../lib/api')>()),
   api: {
+    hosts: () => Promise.resolve({ asks: false, allowed: [], waiting: [] }),
     capabilities: () => Promise.resolve({ window: ownPassword, security: !ownPassword, ownPassword, version: 'test' }),
     key: () => Promise.resolve(key),
     setAppPassword: (current: string, next: string) => setAppPassword(current, next),

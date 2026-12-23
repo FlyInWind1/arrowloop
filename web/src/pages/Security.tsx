@@ -10,6 +10,7 @@ import { NO_SIGN_IN, arrivalCode, dropArrival, signIn } from '../lib/signIn'
 import { tileText } from '../lib/signInWords'
 import { useToast } from '../lib/toast'
 import { AppPassword, Encryption, useAppKey } from './Encryption'
+import { HostsCard } from './HostsCard'
 
 // One account with one role, so the accounts card stays out.
 const CARDS: SignInTileCard[] = ['askPassword', 'twoFactor', 'passkeys', 'sessions', 'tokens']
@@ -106,12 +107,14 @@ export function Security() {
       hueStart={hueStart}
     />
   )
+  const cards: SignInTileCard[] = hasServices ? [...CARDS, 'services'] : CARDS
   const signInSwitch = (hueIndex: number) => <div data-new="sign-in-switch">{tile(['signIn'], hueIndex)}</div>
   if (signedOff) {
     return (
       <div className="glim-signin-tile text-body">
         {signInSwitch(0)}
         {encryption(1)}
+        <HostsCard hueIndex={2} />
       </div>
     )
   }
@@ -127,7 +130,8 @@ export function Security() {
         {!open && signInSwitch(1)}
         {encryption(2)}
         {/* With one account nobody needs a sign-in service, but one that is set up can only be turned off here. */}
-        {tile(hasServices ? [...CARDS, 'services'] : CARDS, 3)}
+        {tile(cards, 3)}
+        <HostsCard hueIndex={3 + cards.length} />
       </div>
     </div>
   )

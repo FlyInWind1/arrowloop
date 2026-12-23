@@ -2986,6 +2986,21 @@ const no: Translations = {
   'shares.removeTitle': 'Slutte å dele {name}?',
   'shares.removeStakes': 'Mål på andre enheter som bruker denne mappen, slutter å virke. Ingenting i mappen blir slettet.',
   'shares.stop': 'Slutt å dele',
+  'hosts.unknown': 'ArrowLoop kjenner ikke navnet {host} ennå.',
+  'hosts.why': 'Her trenger ingen å logge inn, så ArrowLoop spør én gang før det åpner under et nytt navn. Ellers kunne et fremmed nettsted komme inn under sitt eget navn.',
+  'hosts.how': 'Åpne ArrowLoop på IP-adressen og tillat {host} der i oversikten.',
+  'hosts.command': 'Når du det bare gjennom en proxy? Kjør da denne kommandoen der ArrowLoop kjører.',
+  'hosts.still': '{host} er ikke tillatt ennå.',
+  'hosts.notice': 'Noen har åpnet ArrowLoop under navnet {host}. Tillat det bare hvis navnet er ditt.',
+  'hosts.allow': 'Tillat',
+  'hosts.allowed': 'ArrowLoop åpner nå også under {host}.',
+  'hosts.title': 'Tillatte navn',
+  'hosts.hint': 'Så lenge ingen trenger å logge inn, åpner ArrowLoop på IP-adressen, under navn fra hjemmenettverket ditt og under navnene på denne listen.',
+  'hosts.name': 'Vertsnavn',
+  'hosts.removeTitle': 'Fjerne {host}?',
+  'hosts.removeStakes': 'Så lenge ingen trenger å logge inn, forblir ArrowLoop lukket under dette navnet til du tillater det igjen.',
+  'hosts.noName': 'Det er ikke et vertsnavn. Slik ser et ut: files.example.com',
+  'hosts.worksAnyway': 'ArrowLoop åpner uansett under dette navnet.',
 }
 
 export default no

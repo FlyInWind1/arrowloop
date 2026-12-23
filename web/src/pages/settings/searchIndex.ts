@@ -173,6 +173,7 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
     { title: 'twoFactor.title', hint: 'twoFactor.hint', rows: [] },
     { title: 'passkey.title', hint: 'passkey.hint', rows: [] },
     { title: 'readToken.title', rows: [{ key: 'readToken.add' }] },
+    { title: 'hosts.title', hint: 'hosts.hint', rows: [{ key: 'hosts.name' }] },
   ],
   pairing: [
     { title: 'pairing.howTitle', rows: [], body: ['pairing.step1Body', 'pairing.step3Body'] },

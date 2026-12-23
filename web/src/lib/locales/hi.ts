@@ -2986,6 +2986,21 @@ const hi: Translations = {
   'shares.removeTitle': '{name} को साझा करना बंद करें?',
   'shares.removeStakes': 'दूसरे डिवाइसों पर इस फ़ोल्डर का इस्तेमाल करने वाले गंतव्य काम करना बंद कर देंगे। फ़ोल्डर में से कुछ भी नहीं मिटाया जाता।',
   'shares.stop': 'साझा करना बंद करें',
+  'hosts.unknown': 'ArrowLoop अभी {host} नाम को नहीं जानता।',
+  'hosts.why': 'यहाँ किसी को लॉग इन नहीं करना पड़ता, इसलिए ArrowLoop किसी नए नाम से खुलने से पहले एक बार पूछता है। वरना कोई दूसरी वेबसाइट अपने नाम से अंदर आ सकती है।',
+  'hosts.how': 'ArrowLoop को उसके IP पते से खोलें और वहाँ अवलोकन में {host} को अनुमति दें।',
+  'hosts.command': 'आप उस तक सिर्फ़ प्रॉक्सी से पहुँचते हैं? तो यह कमांड वहाँ चलाएँ जहाँ ArrowLoop चल रहा है।',
+  'hosts.still': '{host} को अभी अनुमति नहीं मिली है।',
+  'hosts.notice': 'किसी ने ArrowLoop को {host} नाम से खोला। अनुमति तभी दें जब यह नाम आपका हो।',
+  'hosts.allow': 'अनुमति दें',
+  'hosts.allowed': 'ArrowLoop अब {host} से भी खुलता है।',
+  'hosts.title': 'अनुमति वाले नाम',
+  'hosts.hint': 'जब तक किसी को लॉग इन नहीं करना पड़ता, ArrowLoop अपने IP पते से, आपके घरेलू नेटवर्क के नामों से और इस सूची के नामों से खुलता है।',
+  'hosts.name': 'होस्ट नाम',
+  'hosts.removeTitle': '{host} को हटाएँ?',
+  'hosts.removeStakes': 'जब तक किसी को लॉग इन नहीं करना पड़ता, ArrowLoop इस नाम से तब तक बंद रहता है जब तक आप इसे फिर से अनुमति नहीं देते।',
+  'hosts.noName': 'यह होस्ट नाम नहीं है। एक उदाहरण: files.example.com',
+  'hosts.worksAnyway': 'ArrowLoop इस नाम से वैसे भी खुलता है।',
 }
 
 export default hi

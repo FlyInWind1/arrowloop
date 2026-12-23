@@ -5,6 +5,7 @@ import { IconAction } from '../components/IconAction'
 import { IconAdd, IconPlay, IconStop } from '../components/glyphs'
 import { useConfigErrors } from '../components/JobEditor'
 import { useJobMenu } from '../components/JobMenu'
+import { HostNotices } from '../components/HostNotices'
 import { JobStatusLine } from '../components/JobStatusLine'
 import { Menu, type MenuEntry } from '../components/Menu'
 import { OtherInstances } from '../components/OtherInstances'
@@ -107,6 +108,7 @@ export function Overview({
 
   return (
     <Stack>
+      <HostNotices />
       {head.headline !== 'empty' && (
         <Summary
           headline={head.headline}

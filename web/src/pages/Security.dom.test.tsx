@@ -7,9 +7,11 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 let fromEnv = false
+let names = { asks: false, allowed: [] as string[], waiting: [] as string[] }
 vi.mock('../lib/api', async (actual) => ({
   ...(await actual<typeof import('../lib/api')>()),
   api: {
+    hosts: () => Promise.resolve(names),
     capabilities: () => Promise.resolve({ window: false, security: true, passwordFromEnv: fromEnv, version: 'test' }),
     key: () => Promise.reject(new Error('no key here')),
   },
@@ -41,6 +43,7 @@ const ANSWERS: Record<string, unknown> = {
 
 beforeEach(() => {
   fromEnv = false
+  names = { asks: false, allowed: [], waiting: [] }
   ANSWERS.me = SIGNED_IN
   ANSWERS['methods/oidc'] = { services: [] }
   vi.stubGlobal('fetch', async (url: string) => {
@@ -109,6 +112,13 @@ describe('the Security tile', () => {
       expect(card(name)!.querySelector(`.glim-empty-art svg [id^="${art}-"]`)).not.toBeNull()
       expect(card(name)!.querySelector('.glim-empty-glyph')).toBeNull()
     }
+  })
+
+  it.each(['open', 'noSignIn'])('lists the allowed names while anyone comes in as %s', async (via) => {
+    ANSWERS.me = { role: 'admin', via, owner: true, password: via === 'noSignIn', twoFactor: false, recoveryLeft: 0, fresh: true }
+    names = { asks: true, allowed: ['files.example.com'], waiting: [] }
+    show()
+    expect(await screen.findByText('files.example.com')).toBeTruthy()
   })
 
   it("offers a new token the two scopes in ArrowLoop's own words", async () => {

@@ -2986,6 +2986,21 @@ const he: Translations = {
   'shares.removeTitle': 'להפסיק לשתף את {name}?',
   'shares.removeStakes': 'יעדים במכשירים אחרים שמשתמשים בתיקייה הזו יפסיקו לעבוד. שום דבר בתיקייה לא נמחק.',
   'shares.stop': 'הפסק לשתף',
+  'hosts.unknown': 'ArrowLoop עוד לא מכיר את השם {host}.',
+  'hosts.why': 'כאן אף אחד לא צריך להתחבר, ולכן ArrowLoop שואל פעם אחת לפני שהוא נפתח בשם חדש. אחרת אתר זר היה יכול להיכנס בשם משלו.',
+  'hosts.how': 'פתח את ArrowLoop דרך כתובת ה-IP שלו ואשר שם את {host} בסקירה.',
+  'hosts.command': 'אתה מגיע אליו רק דרך פרוקסי? אז הרץ את הפקודה הזאת במקום שבו ArrowLoop פועל.',
+  'hosts.still': '{host} עוד לא מאושר.',
+  'hosts.notice': 'מישהו פתח את ArrowLoop בשם {host}. אשר אותו רק אם השם שלך.',
+  'hosts.allow': 'לאשר',
+  'hosts.allowed': 'ArrowLoop נפתח עכשיו גם בשם {host}.',
+  'hosts.title': 'שמות מאושרים',
+  'hosts.hint': 'כל עוד אף אחד לא צריך להתחבר, ArrowLoop נפתח דרך כתובת ה-IP שלו, בשמות מהרשת הביתית שלך ובשמות שברשימה הזאת.',
+  'hosts.name': 'שם מארח',
+  'hosts.removeTitle': 'להסיר את {host}?',
+  'hosts.removeStakes': 'כל עוד אף אחד לא צריך להתחבר, ArrowLoop נשאר סגור בשם הזה עד שתאשר אותו שוב.',
+  'hosts.noName': 'זה לא שם מארח. הנה דוגמה: files.example.com',
+  'hosts.worksAnyway': 'ArrowLoop נפתח בשם הזה בכל מקרה.',
 }
 
 export default he

@@ -2986,6 +2986,21 @@ const is: Translations = {
   'shares.removeTitle': 'Hætta að samnýta {name}?',
   'shares.removeStakes': 'Áfangastaðir á öðrum tækjum sem nota þessa möppu hætta að virka. Engu í möppunni er eytt.',
   'shares.stop': 'Hætta að samnýta',
+  'hosts.unknown': 'ArrowLoop þekkir ekki nafnið {host} enn.',
+  'hosts.why': 'Hér þarf enginn að skrá sig inn, svo ArrowLoop spyr einu sinni áður en það opnast undir nýju nafni. Annars gæti annar vefur komist inn undir sínu eigin nafni.',
+  'hosts.how': 'Opnaðu ArrowLoop á IP-tölu þess og leyfðu {host} þar í yfirlitinu.',
+  'hosts.command': 'Nærðu aðeins til þess gegnum proxy? Keyrðu þá þessa skipun þar sem ArrowLoop keyrir.',
+  'hosts.still': '{host} er ekki leyft enn.',
+  'hosts.notice': 'Einhver opnaði ArrowLoop undir nafninu {host}. Leyfðu það aðeins ef þú átt nafnið.',
+  'hosts.allow': 'Leyfa',
+  'hosts.allowed': 'ArrowLoop opnast nú líka undir {host}.',
+  'hosts.title': 'Leyfð nöfn',
+  'hosts.hint': 'Á meðan enginn þarf að skrá sig inn opnast ArrowLoop á IP-tölu sinni, undir nöfnum af heimanetinu þínu og nöfnunum á þessum lista.',
+  'hosts.name': 'Hýsilnafn',
+  'hosts.removeTitle': 'Fjarlægja {host}?',
+  'hosts.removeStakes': 'Á meðan enginn þarf að skrá sig inn helst ArrowLoop lokað undir þessu nafni þar til þú leyfir það aftur.',
+  'hosts.noName': 'Þetta er ekki hýsilnafn. Svona lítur eitt út: files.example.com',
+  'hosts.worksAnyway': 'ArrowLoop opnast hvort sem er undir þessu nafni.',
 }
 
 export default is

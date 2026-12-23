@@ -2986,6 +2986,21 @@ const gl: Translations = {
   'shares.removeTitle': 'Deixar de compartir {name}?',
   'shares.removeStakes': 'Os destinos noutros dispositivos que usan este cartafol deixarán de funcionar. Non se borra nada do cartafol.',
   'shares.stop': 'Deixar de compartir',
+  'hosts.unknown': 'ArrowLoop aínda non coñece o nome {host}.',
+  'hosts.why': 'Aquí ninguén ten que iniciar sesión, así que ArrowLoop pregunta unha vez antes de abrirse cun nome novo. Se non, outro sitio web podería entrar co seu propio nome.',
+  'hosts.how': 'Abre ArrowLoop polo seu enderezo IP e permite {host} alí, na vista xeral.',
+  'hosts.command': 'Só chegas a el a través dun proxy? Executa esta orde onde funciona ArrowLoop.',
+  'hosts.still': '{host} aínda non está permitido.',
+  'hosts.notice': 'Alguén abriu ArrowLoop co nome {host}. Permíteo só se o nome é teu.',
+  'hosts.allow': 'Permitir',
+  'hosts.allowed': 'ArrowLoop agora tamén se abre con {host}.',
+  'hosts.title': 'Nomes permitidos',
+  'hosts.hint': 'Mentres ninguén teña que iniciar sesión, ArrowLoop ábrese polo seu enderezo IP, con nomes da túa rede doméstica e cos nomes desta lista.',
+  'hosts.name': 'Nome de host',
+  'hosts.removeTitle': 'Quitar {host}?',
+  'hosts.removeStakes': 'Mentres ninguén teña que iniciar sesión, ArrowLoop queda pechado con este nome ata que o permitas de novo.',
+  'hosts.noName': 'Iso non é un nome de host. Un exemplo: files.example.com',
+  'hosts.worksAnyway': 'ArrowLoop ábrese con este nome de todos os xeitos.',
 }
 
 export default gl

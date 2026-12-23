@@ -2986,6 +2986,21 @@ const ko: Translations = {
   'shares.removeTitle': '{name} 공유를 중지할까요?',
   'shares.removeStakes': '이 폴더를 쓰는 다른 기기의 대상은 더 이상 작동하지 않습니다. 폴더 안의 내용은 삭제되지 않습니다.',
   'shares.stop': '공유 중지',
+  'hosts.unknown': 'ArrowLoop이 아직 {host} 이름을 모릅니다.',
+  'hosts.why': '여기서는 아무도 로그인할 필요가 없어서, ArrowLoop은 새 이름으로 열리기 전에 한 번 물어봅니다. 그러지 않으면 다른 웹사이트가 자기 이름으로 들어올 수 있습니다.',
+  'hosts.how': 'ArrowLoop을 IP 주소로 열고 그곳의 개요에서 {host} 이름을 허용하세요.',
+  'hosts.command': '프록시로만 접속할 수 있나요? 그렇다면 ArrowLoop이 실행되는 곳에서 이 명령을 실행하세요.',
+  'hosts.still': '{host} 이름은 아직 허용되지 않았습니다.',
+  'hosts.notice': '누군가 {host} 이름으로 ArrowLoop을 열었습니다. 본인의 이름일 때만 허용하세요.',
+  'hosts.allow': '허용',
+  'hosts.allowed': '이제 {host} 이름으로도 ArrowLoop이 열립니다.',
+  'hosts.title': '허용한 이름',
+  'hosts.hint': '로그인이 필요 없는 동안 ArrowLoop은 IP 주소, 홈 네트워크의 이름, 여기 있는 이름으로 열립니다.',
+  'hosts.name': '호스트 이름',
+  'hosts.removeTitle': '{host} 이름을 제거할까요?',
+  'hosts.removeStakes': '로그인이 필요 없는 동안에는 다시 허용할 때까지 ArrowLoop이 이 이름으로 열리지 않습니다.',
+  'hosts.noName': '호스트 이름이 아닙니다. 예: files.example.com',
+  'hosts.worksAnyway': 'ArrowLoop은 이 이름으로 어차피 열립니다.',
 }
 
 export default ko

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { api, ApiError, whenSignedOut } from './api'
+import { api, ApiError, whenNameRefused, whenSignedOut } from './api'
 
 function answer(status: number, body: unknown) {
   return Promise.resolve(new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } }))
@@ -55,6 +55,19 @@ describe('an ended session', () => {
     await vi.waitFor(() => expect(out).toHaveBeenCalledTimes(1))
     close()
     stop()
+  })
+})
+
+describe('a host name nobody allowed', () => {
+  it('is reported with the name, and leaves the session alone', async () => {
+    vi.stubGlobal('fetch', () => answer(403, { code: 'unknownHost', host: 'files.example.com', error: 'nobody allowed files.example.com here yet' }))
+    const out = vi.fn()
+    const refused = vi.fn()
+    const stops = [whenSignedOut(out), whenNameRefused(refused)]
+    await expect(api.jobs()).rejects.toThrow('nobody allowed')
+    stops.forEach((stop) => stop())
+    expect(refused).toHaveBeenCalledWith('files.example.com')
+    expect(out).not.toHaveBeenCalled()
   })
 })
 

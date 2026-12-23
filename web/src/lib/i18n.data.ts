@@ -3029,6 +3029,21 @@ export const en = {
   'shares.removeTitle': 'Stop sharing {name}?',
   'shares.removeStakes': 'Targets on other devices that use this folder stop working. Nothing in the folder is deleted.',
   'shares.stop': 'Stop sharing',
+  'hosts.unknown': 'ArrowLoop doesn\'t know the name {host} yet.',
+  'hosts.why': 'Nobody has to sign in here, so ArrowLoop asks once before it opens under a new name. Otherwise another website could get in under a name of its own.',
+  'hosts.how': 'Open ArrowLoop at its IP address and allow {host} on the overview there.',
+  'hosts.command': 'Only reachable through a proxy? Then run this command where ArrowLoop runs.',
+  'hosts.still': '{host} isn\'t allowed yet.',
+  'hosts.notice': 'Somebody opened ArrowLoop under the name {host}. Allow it only if the name is yours.',
+  'hosts.allow': 'Allow',
+  'hosts.allowed': 'ArrowLoop now opens under {host}.',
+  'hosts.title': 'Allowed names',
+  'hosts.hint': 'While nobody has to sign in, ArrowLoop opens under its IP address, names from your home network and the names listed here.',
+  'hosts.name': 'Host name',
+  'hosts.removeTitle': 'Remove {host}?',
+  'hosts.removeStakes': 'While nobody has to sign in, ArrowLoop then stays closed under this name until you allow it again.',
+  'hosts.noName': 'That isn\'t a host name. One looks like files.example.com.',
+  'hosts.worksAnyway': 'ArrowLoop opens under this name anyway.',
 } as const
 
 export type TranslationKey = keyof typeof en
@@ -6046,6 +6061,21 @@ export const de: Translations = {
   'shares.removeTitle': '{name} nicht mehr freigeben?',
   'shares.removeStakes': 'Ziele auf anderen Geräten, die diesen Ordner nutzen, funktionieren dann nicht mehr. Im Ordner wird nichts gelöscht.',
   'shares.stop': 'Nicht mehr freigeben',
+  'hosts.unknown': 'ArrowLoop kennt den Namen {host} noch nicht.',
+  'hosts.why': 'Hier muss sich niemand anmelden, deshalb fragt ArrowLoop einmal nach, bevor es sich unter einem neuen Namen öffnet. Sonst käme eine fremde Website unter ihrem eigenen Namen herein.',
+  'hosts.how': 'Öffne ArrowLoop über seine IP-Adresse und erlaube {host} dort in der Übersicht.',
+  'hosts.command': 'Du kommst nur über einen Proxy ran? Dann führ diesen Befehl dort aus, wo ArrowLoop läuft.',
+  'hosts.still': '{host} ist noch nicht erlaubt.',
+  'hosts.notice': 'Jemand hat ArrowLoop unter dem Namen {host} geöffnet. Erlaube ihn nur, wenn der Name dir gehört.',
+  'hosts.allow': 'Erlauben',
+  'hosts.allowed': 'ArrowLoop öffnet sich jetzt auch unter {host}.',
+  'hosts.title': 'Erlaubte Namen',
+  'hosts.hint': 'Solange sich niemand anmelden muss, öffnet sich ArrowLoop unter seiner IP-Adresse, unter Namen aus deinem Heimnetz und unter den Namen, die hier stehen.',
+  'hosts.name': 'Hostname',
+  'hosts.removeTitle': '{host} entfernen?',
+  'hosts.removeStakes': 'Solange sich niemand anmelden muss, bleibt ArrowLoop unter diesem Namen dann zu, bis du ihn wieder erlaubst.',
+  'hosts.noName': 'Das ist kein Hostname. So sieht einer aus: files.example.com',
+  'hosts.worksAnyway': 'Unter diesem Namen öffnet sich ArrowLoop sowieso.',
 }
 
 export interface Language {

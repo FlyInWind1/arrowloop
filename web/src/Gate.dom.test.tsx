@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Job, Run, RunEvent, TrashSide } from './lib/api'
 
 const jobs = vi.fn(() => Promise.resolve([] as Job[]))
+const capabilities = vi.fn(() => Promise.resolve({ window: false, security: true, version: 'test' }))
 
 vi.mock('./lib/api', async (actual) => ({
   ...(await actual<typeof import('./lib/api')>()),
@@ -16,7 +17,8 @@ vi.mock('./lib/api', async (actual) => ({
     working: () => Promise.resolve([]),
     history: () => Promise.resolve([] as Run[]),
     volumes: () => Promise.resolve({ volumes: [] }),
-    capabilities: () => Promise.resolve({ window: false, security: true, version: 'test' }),
+    capabilities: () => capabilities(),
+    hosts: () => Promise.resolve({ asks: true, allowed: [], waiting: [] }),
     conflicts: () => Promise.resolve({ conflicts: [], unread: [] }),
     anomalies: () => Promise.resolve({ open: [], closed: [] }),
     learning: () => Promise.resolve([]),
@@ -68,6 +70,8 @@ beforeEach(() => {
   sessionStorage.clear()
   jobs.mockReset()
   jobs.mockImplementation(() => Promise.resolve([]))
+  capabilities.mockReset()
+  capabilities.mockImplementation(() => Promise.resolve({ window: false, security: true, version: 'test' }))
   sent.length = 0
   script = {}
   vi.stubGlobal('fetch', async (url: string, init: RequestInit = {}) => {
@@ -195,5 +199,68 @@ describe('the gate', () => {
 
     expect((await screen.findByRole('status')).textContent).toBe('Your session ran out. Please sign in again.')
     expect(signInPage()).not.toBeNull()
+  })
+
+  describe('under a host name nobody allowed', () => {
+    let allowed = false
+    beforeEach(() => {
+      allowed = false
+      const kit = globalThis.fetch
+      vi.stubGlobal('fetch', (url: string, init?: RequestInit) =>
+        url.includes('/api/signin/')
+          ? kit(url, init)
+          : Promise.resolve(
+              allowed
+                ? new Response(JSON.stringify({ window: false, version: 'test' }))
+                : new Response(JSON.stringify({ code: 'unknownHost', host: 'files.example.com', error: 'no' }), { status: 403 }),
+            ),
+      )
+      script['GET options'] = { body: offer({ open: true }) }
+      capabilities.mockImplementation(() => real.api.capabilities() as ReturnType<typeof capabilities>)
+    })
+
+    it('names the host and says how to let it in, and mounts no app', async () => {
+      render(<Gate />)
+      expect(await screen.findByText("ArrowLoop doesn't know the name files.example.com yet.")).toBeTruthy()
+      expect(screen.getByText('Open ArrowLoop at its IP address and allow files.example.com on the overview there.')).toBeTruthy()
+      expect(screen.getByDisplayValue('arrowloop allow-host files.example.com')).toBeTruthy()
+      expect(jobs).not.toHaveBeenCalled()
+      expect(document.querySelector('#login-password')).toBeNull()
+      expect(document.activeElement).toBe(document.body)
+    })
+
+    it('says so when trying again changes nothing, and opens once the name is allowed', async () => {
+      render(<Gate />)
+      const again = await screen.findByRole('button', { name: 'Try again' })
+      fireEvent.click(again)
+      expect(await screen.findByText("files.example.com isn't allowed yet.")).toBeTruthy()
+      allowed = true
+      fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+      expect(await screen.findByRole('heading', { name: 'Welcome to ArrowLoop' })).toBeTruthy()
+    })
+
+    it('goes on by itself once the name is allowed', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true })
+      try {
+        render(<Gate />)
+        await screen.findByRole('button', { name: 'Try again' })
+        allowed = true
+        await act(() => vi.advanceTimersByTimeAsync(6000))
+        expect(await screen.findByRole('heading', { name: 'Welcome to ArrowLoop' })).toBeTruthy()
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    it('takes over an open app whose name was removed', async () => {
+      allowed = true
+      render(<Gate />)
+      expect(await screen.findByRole('heading', { name: 'Welcome to ArrowLoop' })).toBeTruthy()
+      allowed = false
+      await act(async () => {
+        await real.api.jobs().catch(() => undefined)
+      })
+      expect(await screen.findByText("ArrowLoop doesn't know the name files.example.com yet.")).toBeTruthy()
+    })
   })
 })

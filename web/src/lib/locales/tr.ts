@@ -2986,6 +2986,21 @@ const tr: Translations = {
   'shares.removeTitle': '{name} paylaşımı durdurulsun mu?',
   'shares.removeStakes': 'Bu klasörü kullanan diğer cihazlardaki hedefler çalışmayı bırakır. Klasördeki hiçbir şey silinmez.',
   'shares.stop': 'Paylaşımı durdur',
+  'hosts.unknown': 'ArrowLoop {host} adını henüz tanımıyor.',
+  'hosts.why': 'Burada kimsenin giriş yapması gerekmiyor, bu yüzden ArrowLoop yeni bir adla açılmadan önce bir kez sorar. Yoksa başka bir web sitesi kendi adıyla içeri girebilirdi.',
+  'hosts.how': 'ArrowLoop\'u IP adresinden aç ve orada, genel bakışta {host} adına izin ver.',
+  'hosts.command': 'Ona yalnızca bir vekil sunucu üzerinden mi ulaşıyorsun? O zaman bu komutu ArrowLoop\'un çalıştığı yerde çalıştır.',
+  'hosts.still': '{host} adına henüz izin verilmedi.',
+  'hosts.notice': 'Biri ArrowLoop\'u {host} adıyla açtı. Yalnızca bu ad seninse izin ver.',
+  'hosts.allow': 'İzin ver',
+  'hosts.allowed': 'ArrowLoop artık {host} adıyla da açılıyor.',
+  'hosts.title': 'İzin verilen adlar',
+  'hosts.hint': 'Kimsenin giriş yapması gerekmediği sürece ArrowLoop IP adresinden, ev ağındaki adlarla ve bu listedeki adlarla açılır.',
+  'hosts.name': 'Ana makine adı',
+  'hosts.removeTitle': '{host} kaldırılsın mı?',
+  'hosts.removeStakes': 'Kimsenin giriş yapması gerekmediği sürece ArrowLoop, sen yeniden izin verene kadar bu adla kapalı kalır.',
+  'hosts.noName': 'Bu bir ana makine adı değil. Bir örnek: files.example.com',
+  'hosts.worksAnyway': 'ArrowLoop bu adla zaten açılıyor.',
 }
 
 export default tr

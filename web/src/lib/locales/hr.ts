@@ -2986,6 +2986,21 @@ const hr: Translations = {
   'shares.removeTitle': 'Prestati dijeliti {name}?',
   'shares.removeStakes': 'Odredišta na drugim uređajima koja koriste ovu mapu prestat će raditi. Iz mape se ništa ne briše.',
   'shares.stop': 'Prestani dijeliti',
+  'hosts.unknown': 'ArrowLoop još ne poznaje ime {host}.',
+  'hosts.why': 'Ovdje se nitko ne mora prijaviti, pa ArrowLoop jednom pita prije nego što se otvori pod novim imenom. Inače bi tuđa web stranica mogla ući pod vlastitim imenom.',
+  'hosts.how': 'Otvori ArrowLoop preko njegove IP adrese i ondje u pregledu dopusti {host}.',
+  'hosts.command': 'Do njega dolaziš samo preko proxyja? Onda pokreni ovu naredbu ondje gdje ArrowLoop radi.',
+  'hosts.still': '{host} još nije dopušten.',
+  'hosts.notice': 'Netko je otvorio ArrowLoop pod imenom {host}. Dopusti ga samo ako je ime tvoje.',
+  'hosts.allow': 'Dopusti',
+  'hosts.allowed': 'ArrowLoop se sada otvara i pod imenom {host}.',
+  'hosts.title': 'Dopuštena imena',
+  'hosts.hint': 'Dok se nitko ne mora prijaviti, ArrowLoop se otvara preko svoje IP adrese, pod imenima iz tvoje kućne mreže i pod imenima s ovog popisa.',
+  'hosts.name': 'Ime hosta',
+  'hosts.removeTitle': 'Ukloniti {host}?',
+  'hosts.removeStakes': 'Dok se nitko ne mora prijaviti, ArrowLoop pod ovim imenom ostaje zatvoren dok ga ponovno ne dopustiš.',
+  'hosts.noName': 'To nije ime hosta. Evo primjera: files.example.com',
+  'hosts.worksAnyway': 'ArrowLoop se pod ovim imenom ionako otvara.',
 }
 
 export default hr

@@ -2986,6 +2986,21 @@ const fa: Translations = {
   'shares.removeTitle': 'اشتراک {name} متوقف شود؟',
   'shares.removeStakes': 'مقصدهایی در دستگاه‌های دیگر که از این پوشه استفاده می‌کنند دیگر کار نمی‌کنند. چیزی از پوشه حذف نمی‌شود.',
   'shares.stop': 'توقف اشتراک‌گذاری',
+  'hosts.unknown': 'ArrowLoop هنوز نام {host} را نمی‌شناسد.',
+  'hosts.why': 'اینجا لازم نیست کسی وارد شود، برای همین ArrowLoop پیش از باز شدن با یک نام تازه یک بار می‌پرسد. وگرنه وب‌سایت دیگری می‌توانست با نام خودش وارد شود.',
+  'hosts.how': 'ArrowLoop را با نشانی IP آن باز کن و آنجا در نمای کلی به {host} اجازه بده.',
+  'hosts.command': 'فقط از راه پراکسی به آن می‌رسی؟ پس این دستور را همان جایی اجرا کن که ArrowLoop کار می‌کند.',
+  'hosts.still': '{host} هنوز مجاز نیست.',
+  'hosts.notice': 'کسی ArrowLoop را با نام {host} باز کرده است. فقط اگر این نام مال خودت است به آن اجازه بده.',
+  'hosts.allow': 'اجازه بده',
+  'hosts.allowed': 'ArrowLoop حالا با نام {host} هم باز می‌شود.',
+  'hosts.title': 'نام‌های مجاز',
+  'hosts.hint': 'تا وقتی لازم نیست کسی وارد شود، ArrowLoop با نشانی IP خودش، با نام‌های شبکهٔ خانگی‌ات و با نام‌های این فهرست باز می‌شود.',
+  'hosts.name': 'نام میزبان',
+  'hosts.removeTitle': '{host} برداشته شود؟',
+  'hosts.removeStakes': 'تا وقتی لازم نیست کسی وارد شود، ArrowLoop با این نام بسته می‌ماند تا دوباره به آن اجازه بدهی.',
+  'hosts.noName': 'این نام میزبان نیست. یک نمونه: files.example.com',
+  'hosts.worksAnyway': 'ArrowLoop با این نام در هر حال باز می‌شود.',
 }
 
 export default fa

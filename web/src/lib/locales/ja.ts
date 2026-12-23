@@ -2986,6 +2986,21 @@ const ja: Translations = {
   'shares.removeTitle': '{name} の共有を停止しますか？',
   'shares.removeStakes': 'このフォルダーを使っているほかのデバイスの接続先は動作しなくなります。フォルダー内のものは削除されません。',
   'shares.stop': '共有を停止',
+  'hosts.unknown': 'ArrowLoop は {host} という名前をまだ知りません。',
+  'hosts.why': 'ここでは誰もログインする必要がないため、ArrowLoop は新しい名前で開く前に一度だけ確認します。そうしないと、ほかの Web サイトが自分の名前で入り込めてしまいます。',
+  'hosts.how': 'ArrowLoop を IP アドレスで開き、そこの概要で {host} を許可してください。',
+  'hosts.command': 'プロキシ経由でしか開けませんか？その場合は、ArrowLoop が動いている場所でこのコマンドを実行してください。',
+  'hosts.still': '{host} はまだ許可されていません。',
+  'hosts.notice': '誰かが {host} という名前で ArrowLoop を開きました。自分の名前の場合だけ許可してください。',
+  'hosts.allow': '許可',
+  'hosts.allowed': 'ArrowLoop は {host} でも開けるようになりました。',
+  'hosts.title': '許可した名前',
+  'hosts.hint': 'ログインが不要な間、ArrowLoop は IP アドレス、ホームネットワーク内の名前、このリストの名前で開きます。',
+  'hosts.name': 'ホスト名',
+  'hosts.removeTitle': '{host} を削除しますか？',
+  'hosts.removeStakes': 'ログインが不要な間は、もう一度許可するまで、ArrowLoop はこの名前では開きません。',
+  'hosts.noName': 'これはホスト名ではありません。例: files.example.com',
+  'hosts.worksAnyway': 'ArrowLoop はこの名前でもともと開きます。',
 }
 
 export default ja

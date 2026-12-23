@@ -2986,6 +2986,21 @@ const vi: Translations = {
   'shares.removeTitle': 'Ngừng chia sẻ {name}?',
   'shares.removeStakes': 'Các đích trên thiết bị khác dùng thư mục này sẽ ngừng hoạt động. Không có gì trong thư mục bị xóa.',
   'shares.stop': 'Ngừng chia sẻ',
+  'hosts.unknown': 'ArrowLoop chưa biết tên {host}.',
+  'hosts.why': 'Ở đây không ai phải đăng nhập, nên ArrowLoop hỏi một lần trước khi mở bằng một tên mới. Nếu không, một trang web khác có thể vào bằng tên của chính nó.',
+  'hosts.how': 'Mở ArrowLoop bằng địa chỉ IP rồi cho phép {host} ở đó, trong phần tổng quan.',
+  'hosts.command': 'Bạn chỉ vào được qua proxy? Vậy hãy chạy lệnh này ở nơi ArrowLoop đang chạy.',
+  'hosts.still': '{host} chưa được cho phép.',
+  'hosts.notice': 'Có người đã mở ArrowLoop bằng tên {host}. Chỉ cho phép nếu tên đó là của bạn.',
+  'hosts.allow': 'Cho phép',
+  'hosts.allowed': 'Giờ ArrowLoop cũng mở được bằng {host}.',
+  'hosts.title': 'Tên được cho phép',
+  'hosts.hint': 'Khi không ai phải đăng nhập, ArrowLoop mở bằng địa chỉ IP của nó, bằng các tên trong mạng nhà bạn và bằng các tên trong danh sách này.',
+  'hosts.name': 'Tên máy chủ',
+  'hosts.removeTitle': 'Bỏ {host}?',
+  'hosts.removeStakes': 'Khi không ai phải đăng nhập, ArrowLoop sẽ không mở bằng tên này cho đến khi bạn cho phép lại.',
+  'hosts.noName': 'Đó không phải là tên máy chủ. Ví dụ: files.example.com',
+  'hosts.worksAnyway': 'Dù sao ArrowLoop vẫn mở bằng tên này.',
 }
 
 export default vi

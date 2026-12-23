@@ -2986,6 +2986,21 @@ const lv: Translations = {
   'shares.removeTitle': 'Pārtraukt mapes {name} koplietošanu?',
   'shares.removeStakes': 'Citu ierīču galamērķi, kas izmanto šo mapi, pārstās darboties. Mapē nekas netiek dzēsts.',
   'shares.stop': 'Pārtraukt koplietošanu',
+  'hosts.unknown': 'ArrowLoop vēl nepazīst nosaukumu {host}.',
+  'hosts.why': 'Šeit nevienam nav jāpiesakās, tāpēc ArrowLoop vienreiz pajautā, pirms atveras ar jaunu nosaukumu. Citādi sveša vietne varētu iekļūt ar savu nosaukumu.',
+  'hosts.how': 'Atver ArrowLoop ar tā IP adresi un tur pārskatā atļauj {host}.',
+  'hosts.command': 'Vari tam piekļūt tikai caur starpniekserveri? Tad palaid šo komandu tur, kur darbojas ArrowLoop.',
+  'hosts.still': '{host} vēl nav atļauts.',
+  'hosts.notice': 'Kāds atvēra ArrowLoop ar nosaukumu {host}. Atļauj to tikai tad, ja nosaukums ir tavs.',
+  'hosts.allow': 'Atļaut',
+  'hosts.allowed': 'ArrowLoop tagad atveras arī ar {host}.',
+  'hosts.title': 'Atļautie nosaukumi',
+  'hosts.hint': 'Kamēr nevienam nav jāpiesakās, ArrowLoop atveras ar savu IP adresi, ar tava mājas tīkla nosaukumiem un ar šajā sarakstā esošajiem nosaukumiem.',
+  'hosts.name': 'Resursdatora nosaukums',
+  'hosts.removeTitle': 'Vai noņemt {host}?',
+  'hosts.removeStakes': 'Kamēr nevienam nav jāpiesakās, ArrowLoop ar šo nosaukumu paliek aizvērts, līdz tu to atkal atļausi.',
+  'hosts.noName': 'Tas nav resursdatora nosaukums. Piemērs: files.example.com',
+  'hosts.worksAnyway': 'ArrowLoop ar šo nosaukumu atveras tāpat.',
 }
 
 export default lv

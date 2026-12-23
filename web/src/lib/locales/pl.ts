@@ -2986,6 +2986,21 @@ const pl: Translations = {
   'shares.removeTitle': 'Przestać udostępniać {name}?',
   'shares.removeStakes': 'Cele na innych urządzeniach, które używają tego folderu, przestaną działać. Nic w folderze nie zostanie usunięte.',
   'shares.stop': 'Przestań udostępniać',
+  'hosts.unknown': 'ArrowLoop nie zna jeszcze nazwy {host}.',
+  'hosts.why': 'Tutaj nikt nie musi się logować, więc ArrowLoop pyta raz, zanim otworzy się pod nową nazwą. Inaczej obca strona mogłaby wejść pod własną nazwą.',
+  'hosts.how': 'Otwórz ArrowLoop przez jego adres IP i tam w przeglądzie zezwól na {host}.',
+  'hosts.command': 'Docierasz do niego tylko przez serwer proxy? Uruchom to polecenie tam, gdzie działa ArrowLoop.',
+  'hosts.still': 'Nazwa {host} nie jest jeszcze dozwolona.',
+  'hosts.notice': 'Ktoś otworzył ArrowLoop pod nazwą {host}. Zezwól na nią tylko wtedy, gdy należy do ciebie.',
+  'hosts.allow': 'Zezwól',
+  'hosts.allowed': 'ArrowLoop otwiera się teraz także pod nazwą {host}.',
+  'hosts.title': 'Dozwolone nazwy',
+  'hosts.hint': 'Dopóki nikt nie musi się logować, ArrowLoop otwiera się przez swój adres IP, pod nazwami z twojej sieci domowej i pod nazwami z tej listy.',
+  'hosts.name': 'Nazwa hosta',
+  'hosts.removeTitle': 'Usunąć {host}?',
+  'hosts.removeStakes': 'Dopóki nikt nie musi się logować, ArrowLoop pozostanie pod tą nazwą zamknięty, aż znów na nią zezwolisz.',
+  'hosts.noName': 'To nie jest nazwa hosta. Oto przykład: files.example.com',
+  'hosts.worksAnyway': 'ArrowLoop i tak otwiera się pod tą nazwą.',
 }
 
 export default pl

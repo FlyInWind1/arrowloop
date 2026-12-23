@@ -2986,6 +2986,21 @@ const sk: Translations = {
   'shares.removeTitle': 'Prestať zdieľať {name}?',
   'shares.removeStakes': 'Ciele na iných zariadeniach, ktoré tento priečinok používajú, prestanú fungovať. V priečinku sa nič nezmaže.',
   'shares.stop': 'Prestať zdieľať',
+  'hosts.unknown': 'ArrowLoop názov {host} ešte nepozná.',
+  'hosts.why': 'Tu sa nikto nemusí prihlasovať, preto sa ArrowLoop raz opýta, kým sa otvorí pod novým názvom. Inak by sa cudzia stránka mohla dostať dnu pod vlastným názvom.',
+  'hosts.how': 'Otvor ArrowLoop cez jeho IP adresu a povoľ tam {host} v prehľade.',
+  'hosts.command': 'Dostaneš sa k nemu iba cez proxy? Spusti tento príkaz tam, kde ArrowLoop beží.',
+  'hosts.still': '{host} ešte nie je povolený.',
+  'hosts.notice': 'Niekto otvoril ArrowLoop pod názvom {host}. Povoľ ho iba vtedy, keď názov patrí tebe.',
+  'hosts.allow': 'Povoliť',
+  'hosts.allowed': 'ArrowLoop sa teraz otvorí aj pod {host}.',
+  'hosts.title': 'Povolené názvy',
+  'hosts.hint': 'Kým sa nikto nemusí prihlasovať, ArrowLoop sa otvorí cez svoju IP adresu, pod názvami z tvojej domácej siete a pod názvami v tomto zozname.',
+  'hosts.name': 'Názov hostiteľa',
+  'hosts.removeTitle': 'Odobrať {host}?',
+  'hosts.removeStakes': 'Kým sa nikto nemusí prihlasovať, ArrowLoop zostane pod týmto názvom zatvorený, až kým ho znova nepovolíš.',
+  'hosts.noName': 'Toto nie je názov hostiteľa. Takto nejaký vyzerá: files.example.com',
+  'hosts.worksAnyway': 'Pod týmto názvom sa ArrowLoop otvorí aj tak.',
 }
 
 export default sk

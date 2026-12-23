@@ -2986,6 +2986,21 @@ const ca: Translations = {
   'shares.removeTitle': 'Vols deixar de compartir {name}?',
   'shares.removeStakes': 'Les destinacions d\'altres dispositius que fan servir aquesta carpeta deixaran de funcionar. No s\'esborra res de la carpeta.',
   'shares.stop': 'Deixa de compartir',
+  'hosts.unknown': 'L\'ArrowLoop encara no coneix el nom {host}.',
+  'hosts.why': 'Aquí ningú ha d\'iniciar sessió, així que l\'ArrowLoop pregunta una vegada abans d\'obrir-se amb un nom nou. Si no, un altre lloc web podria entrar amb el seu propi nom.',
+  'hosts.how': 'Obre l\'ArrowLoop per la seva adreça IP i permet {host} allà, a la vista general.',
+  'hosts.command': 'Només hi arribes per un servidor intermediari? Executa aquesta ordre allà on funciona l\'ArrowLoop.',
+  'hosts.still': '{host} encara no està permès.',
+  'hosts.notice': 'Algú ha obert l\'ArrowLoop amb el nom {host}. Permet-lo només si el nom és teu.',
+  'hosts.allow': 'Permet',
+  'hosts.allowed': 'L\'ArrowLoop ara també s\'obre amb {host}.',
+  'hosts.title': 'Noms permesos',
+  'hosts.hint': 'Mentre ningú hagi d\'iniciar sessió, l\'ArrowLoop s\'obre per la seva adreça IP, amb noms de la teva xarxa domèstica i amb els noms d\'aquesta llista.',
+  'hosts.name': 'Nom d\'amfitrió',
+  'hosts.removeTitle': 'Vols treure {host}?',
+  'hosts.removeStakes': 'Mentre ningú hagi d\'iniciar sessió, l\'ArrowLoop queda tancat amb aquest nom fins que el tornis a permetre.',
+  'hosts.noName': 'Això no és un nom d\'amfitrió. Un exemple: files.example.com',
+  'hosts.worksAnyway': 'L\'ArrowLoop ja s\'obre amb aquest nom igualment.',
 }
 
 export default ca

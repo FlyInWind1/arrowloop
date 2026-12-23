@@ -2986,6 +2986,21 @@ const eu: Translations = {
   'shares.removeTitle': '{name} partekatzeari utzi?',
   'shares.removeStakes': 'Karpeta hau erabiltzen duten beste gailuetako helburuek funtzionatzeari utziko diote. Karpetan ez da ezer ezabatzen.',
   'shares.stop': 'Utzi partekatzeari',
+  'hosts.unknown': 'ArrowLoop-ek oraindik ez du {host} izena ezagutzen.',
+  'hosts.why': 'Hemen inork ez du saioa hasi behar, beraz ArrowLoop-ek behin galdetzen du izen berri batekin ireki aurretik. Bestela, beste webgune bat bere izenarekin sar liteke.',
+  'hosts.how': 'Ireki ArrowLoop bere IP helbidetik eta baimendu {host} han, ikuspegi orokorrean.',
+  'hosts.command': 'Proxy baten bidez bakarrik iristen zara? Orduan exekutatu komando hau ArrowLoop dabilen lekuan.',
+  'hosts.still': '{host} oraindik ez dago baimenduta.',
+  'hosts.notice': 'Norbaitek ArrowLoop {host} izenarekin ireki du. Baimendu izena zurea bada bakarrik.',
+  'hosts.allow': 'Baimendu',
+  'hosts.allowed': 'ArrowLoop orain {host} izenarekin ere irekitzen da.',
+  'hosts.title': 'Baimendutako izenak',
+  'hosts.hint': 'Inork saioa hasi behar ez duen bitartean, ArrowLoop bere IP helbidetik, zure etxeko sareko izenekin eta zerrenda honetako izenekin irekitzen da.',
+  'hosts.name': 'Ostalari-izena',
+  'hosts.removeTitle': '{host} kendu?',
+  'hosts.removeStakes': 'Inork saioa hasi behar ez duen bitartean, ArrowLoop itxita geratzen da izen honekin, berriro baimendu arte.',
+  'hosts.noName': 'Hori ez da ostalari-izen bat. Adibide bat: files.example.com',
+  'hosts.worksAnyway': 'ArrowLoop izen honekin irekitzen da nolanahi ere.',
 }
 
 export default eu

@@ -2986,6 +2986,21 @@ const ro: Translations = {
   'shares.removeTitle': 'Oprești partajarea pentru {name}?',
   'shares.removeStakes': 'Destinațiile de pe alte dispozitive care folosesc acest dosar nu vor mai funcționa. Nimic din dosar nu se șterge.',
   'shares.stop': 'Oprește partajarea',
+  'hosts.unknown': 'ArrowLoop nu cunoaște încă numele {host}.',
+  'hosts.why': 'Aici nimeni nu trebuie să se autentifice, așa că ArrowLoop întreabă o dată înainte să se deschidă sub un nume nou. Altfel, un alt site ar putea intra sub propriul nume.',
+  'hosts.how': 'Deschide ArrowLoop prin adresa lui IP și permite {host} acolo, în prezentarea generală.',
+  'hosts.command': 'Ajungi la el doar printr-un proxy? Atunci rulează această comandă acolo unde rulează ArrowLoop.',
+  'hosts.still': '{host} nu este încă permis.',
+  'hosts.notice': 'Cineva a deschis ArrowLoop sub numele {host}. Permite-l doar dacă numele este al tău.',
+  'hosts.allow': 'Permite',
+  'hosts.allowed': 'ArrowLoop se deschide acum și sub {host}.',
+  'hosts.title': 'Nume permise',
+  'hosts.hint': 'Cât timp nimeni nu trebuie să se autentifice, ArrowLoop se deschide prin adresa lui IP, sub nume din rețeaua ta de acasă și sub numele din această listă.',
+  'hosts.name': 'Nume de gazdă',
+  'hosts.removeTitle': 'Elimini {host}?',
+  'hosts.removeStakes': 'Cât timp nimeni nu trebuie să se autentifice, ArrowLoop rămâne închis sub acest nume până îl permiți din nou.',
+  'hosts.noName': 'Acesta nu este un nume de gazdă. Un exemplu: files.example.com',
+  'hosts.worksAnyway': 'ArrowLoop se deschide oricum sub acest nume.',
 }
 
 export default ro

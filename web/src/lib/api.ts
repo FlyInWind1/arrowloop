@@ -724,6 +724,15 @@ export interface AutoBackups {
   locked: boolean
 }
 
+/** The host names an engine opens under (internal/web/hosts.go). */
+export interface HostNames {
+  /** Whether a name nobody allowed is refused at the moment. */
+  asks: boolean
+  allowed: string[]
+  /** The names refused lately, the newest first. */
+  waiting: string[]
+}
+
 /** What an engine can wait for before it starts: the install's key or the targets (internal/web/startgate.go). */
 export type StartSecret = 'key' | 'targets'
 
@@ -735,6 +744,8 @@ export class ApiError extends Error {
   values?: Record<string, string>
   /** The kind of failure the engine named in its message (internal/failure). */
   failure?: Failure
+  /** With `unknownHost`: the name the page was opened under. */
+  host?: string
   /** With `signInAgain`: the password may stand in for a new sign-in. */
   askPassword?: boolean
   constructor(message: string, status: number, code?: string, values?: Record<string, string>, failure?: Failure) {
@@ -770,6 +781,20 @@ export function endSession(why: SignedOutWhy) {
   signedOut.forEach((fn) => fn(why))
 }
 
+const nameRefused = new Set<(host: string) => void>()
+
+/**
+ * Calls `fn` with the host name whenever the engine refuses this browser
+ * because nobody allowed the name it opened the page under. Returns the
+ * function that stops the calls.
+ */
+export function whenNameRefused(fn: (host: string) => void): () => void {
+  nameRefused.add(fn)
+  return () => {
+    nameRefused.delete(fn)
+  }
+}
+
 // Only the guard's own refusal ends the session. The sign-in answers a wrong
 // password or code with a code of its own.
 const endsSession = (e: ApiError) => e.status === 401 && e.code === 'signInFirst'
@@ -791,6 +816,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 async function refusal(res: Response): Promise<ApiError> {
   const e = await failure(res)
   if (endsSession(e)) endSession('ended')
+  if (e.code === 'unknownHost') nameRefused.forEach((fn) => fn(e.host ?? window.location.hostname))
   return e
 }
 
@@ -804,7 +830,10 @@ async function failure(res: Response): Promise<ApiError> {
     // A change that wants a fresh sign-in answers as the kit's own routes do,
     // with the code where the message would be.
     if (body?.error === 'signInAgain') return Object.assign(new ApiError(body.error, res.status, body.error), { askPassword: body.askPassword === true })
-    if (body?.error || body?.code) return new ApiError(body.error ?? res.statusText, res.status, body.code, body.values, body.failure ?? undefined)
+    if (body?.error || body?.code) {
+      const e = new ApiError(body.error ?? res.statusText, res.status, body.code, body.values, body.failure ?? undefined)
+      return body.host ? Object.assign(e, { host: String(body.host) }) : e
+    }
   } catch {
     // The body was not the JSON error shape; the status line has to do.
   }
@@ -1327,6 +1356,12 @@ export const api = {
    * mapped drive. Only Windows reports any.
    */
   shares: () => request<{ shares: Share[] }>('/api/shares'),
+
+  /** The host names somebody allowed and the ones refused lately. Each change answers with both. */
+  hosts: () => request<HostNames>('/api/hosts'),
+  allowHost: (host: string) => request<HostNames>('/api/hosts', { method: 'POST', body: JSON.stringify({ host }) }),
+  dismissHost: (host: string) => request<HostNames>('/api/hosts/dismiss', { method: 'POST', body: JSON.stringify({ host }) }),
+  dropHost: (host: string) => request<HostNames>(`/api/hosts/${encodeURIComponent(host)}`, { method: 'DELETE' }),
 
   /** Makes one folder inside `parent`. The server refuses a name that is a path. */
   makeDir: (parent: string, name: string) =>
