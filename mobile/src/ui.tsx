@@ -28,6 +28,7 @@ import {
   type TextProps,
   type ViewStyle,
 } from "react-native";
+import { FieldGroup } from "./fieldGroup";
 import { Glyph, glyphNameForKey, GLYPH, InfoMark, ProviderMark } from "./glyphs";
 import { hoverOver } from "../../web/src/lib/oklab";
 import {
@@ -397,7 +398,9 @@ export function Card({
   const press = usePress();
   const body = (
     <View style={[styles.card, corners.card, flat ? null : [{ backgroundColor: p.surface }, edge], style]}>
-      <InCard.Provider value>{children}</InCard.Provider>
+      <InCard.Provider value>
+        <FieldGroup>{children}</FieldGroup>
+      </InCard.Provider>
     </View>
   );
   const room = row ? null : styles.cardRoom;
@@ -493,7 +496,9 @@ export function Section({
     <Animated.View style={[styles.notchWrap, arrival]}>
       <View style={[styles.notchCard, corners.card, flat ? null : [{ backgroundColor: p.surface }, edge]]}>
         <InCard.Provider value>
-          <CardFill.Provider value={fill}>{children}</CardFill.Provider>
+          <CardFill.Provider value={fill}>
+            <FieldGroup>{children}</FieldGroup>
+          </CardFill.Provider>
         </InCard.Provider>
       </View>
       {step !== undefined ? (

@@ -4,8 +4,9 @@ import { StyleSheet, Text, TextInput, View } from "react-native";
 import { unitAmount, type UnitChoice } from "@glimstone/core/unitField";
 
 import { entries } from "../../web/src/lib/lines";
-import { Dropdown } from "./choiceRow";
+import { DropGauge, Dropdown } from "./choiceRow";
 import { timeOfDay } from "./clock";
+import { FieldRow } from "./fieldRow";
 import { Glyph } from "./glyphs";
 import { useT } from "./i18n";
 import { radiusFor, space, startAlign, text, TOUCH } from "./theme";
@@ -25,6 +26,7 @@ export function Field({
   short,
   unit,
   unitPicker,
+  unitGauge,
   hidePlaceholderOnFocus,
   maxLength,
   rests,
@@ -51,6 +53,8 @@ export function Field({
   unit?: string;
   /** The control that picks what the number counts, in the unit's place. */
   unitPicker?: ReactNode;
+  /** The picker at the width its longest unit needs. */
+  unitGauge?: ReactNode;
   maxLength?: number;
   /** Why the setting has no effect right now, said under the field, which takes no input then. */
   rests?: string;
@@ -64,71 +68,89 @@ export function Field({
   const [focused, setFocused] = useState(false);
   const fill = useFieldFill(focused);
   const counted = Boolean(unit || unitPicker);
+  const box = (
+    <View
+      style={[
+        styles.row,
+        counted ? [styles.withUnit, { backgroundColor: fill, ...corners.control }] : null,
+        unitPicker ? styles.withPicker : null,
+        rests ? styles.resting : null,
+      ]}
+    >
+      <TextInput
+        value={value}
+        editable={!rests}
+        onChangeText={onChange}
+        onFocus={() => setFocused(true)}
+        onBlur={() => {
+          setFocused(false);
+          onBlur?.();
+        }}
+        // The Enter key ends the entry as leaving the field does.
+        onSubmitEditing={onBlur}
+        placeholder={hidePlaceholderOnFocus && focused ? undefined : placeholder}
+        placeholderTextColor={p.textSub}
+        secureTextEntry={hidden}
+        maxLength={maxLength}
+        multiline={multiline}
+        keyboardType={keyboard === "numeric" ? "number-pad" : "default"}
+        // Paths, patterns and cron expressions are not prose, and
+        // autocorrect or capitalisation would break them.
+        autoCapitalize="none"
+        autoCorrect={false}
+        spellCheck={false}
+        style={[
+          styles.input,
+          {
+            color: p.text,
+            minHeight: multiline ? TOUCH * 2 : TOUCH,
+            textAlign: startAlign(),
+            textAlignVertical: multiline ? "top" : "center",
+          },
+          counted ? styles.beforeUnit : { backgroundColor: fill, ...corners.control },
+        ]}
+      />
+      {unit ? <Text style={[styles.unit, { color: p.textSub }]}>{unit}</Text> : null}
+      {unitPicker}
+      {secret ? (
+        <Press
+          onPress={() => setHidden((h) => !h)}
+          android_ripple={{ color: p.hover }}
+          style={[styles.eye, { backgroundColor: p.surface3, ...corners.pill }]}
+        >
+          <Glyph name={hidden ? "IconEye" : "IconEyeOff"} color={p.text} size={18} />
+        </Press>
+      ) : null}
+    </View>
+  );
   return (
     <View style={styles.field}>
-      <View style={short ? styles.beside : styles.field}>
-        <View style={[styles.labelRow, short ? styles.besideLabel : null]}>
-          <Text style={[short ? styles.besideName : styles.label, { color: p.text, flexShrink: 1 }]}>{label}</Text>
-          {hint ? <InfoBubble tip={hint} /> : null}
-          {end ? <View style={styles.labelEnd}>{end}</View> : null}
-        </View>
-        {note ? <Text style={[styles.reason, { color: p.textSub }]}>{note}</Text> : null}
-        <View
-          style={[
-            styles.row,
-            short ? (counted ? styles.unitBox : styles.shortBox) : null,
-            counted ? [styles.withUnit, { backgroundColor: fill, ...corners.control }] : null,
-            unitPicker ? styles.withPicker : null,
-            rests ? styles.resting : null,
-          ]}
+      {short ? (
+        <FieldRow
+          label={label}
+          hint={hint}
+          end={end}
+          gauge={
+            <View style={[styles.gauge, unitGauge ? styles.withPicker : null]}>
+              <Text style={styles.unit}>{"0".repeat(Math.max(3, value.length))}</Text>
+              {unit ? <Text style={styles.unit}>{unit}</Text> : null}
+              {unitGauge}
+            </View>
+          }
         >
-          <TextInput
-            value={value}
-            editable={!rests}
-            onChangeText={onChange}
-            onFocus={() => setFocused(true)}
-            onBlur={() => {
-              setFocused(false);
-              onBlur?.();
-            }}
-            // The Enter key ends the entry as leaving the field does.
-            onSubmitEditing={onBlur}
-            placeholder={hidePlaceholderOnFocus && focused ? undefined : placeholder}
-            placeholderTextColor={p.textSub}
-            secureTextEntry={hidden}
-            maxLength={maxLength}
-            multiline={multiline}
-            keyboardType={keyboard === "numeric" ? "number-pad" : "default"}
-            // Paths, patterns and cron expressions are not prose, and
-            // autocorrect or capitalisation would break them.
-            autoCapitalize="none"
-            autoCorrect={false}
-            spellCheck={false}
-            style={[
-              styles.input,
-              {
-                color: p.text,
-                minHeight: multiline ? TOUCH * 2 : TOUCH,
-                textAlign: startAlign(),
-                textAlignVertical: multiline ? "top" : "center",
-              },
-              counted ? styles.beforeUnit : { backgroundColor: fill, ...corners.control },
-              unitPicker ? styles.beforePicker : null,
-            ]}
-          />
-          {unit ? <Text style={[styles.unit, { color: p.textSub }]}>{unit}</Text> : null}
-          {unitPicker}
-          {secret ? (
-            <Press
-              onPress={() => setHidden((h) => !h)}
-              android_ripple={{ color: p.hover }}
-              style={[styles.eye, { backgroundColor: p.surface3, ...corners.pill }]}
-            >
-              <Glyph name={hidden ? "IconEye" : "IconEyeOff"} color={p.text} size={18} />
-            </Press>
-          ) : null}
+          {box}
+        </FieldRow>
+      ) : (
+        <View style={styles.field}>
+          <View style={styles.labelRow}>
+            <Text style={[styles.label, { color: p.text, flexShrink: 1 }]}>{label}</Text>
+            {hint ? <InfoBubble tip={hint} /> : null}
+            {end ? <View style={styles.labelEnd}>{end}</View> : null}
+          </View>
+          {note ? <Text style={[styles.reason, { color: p.textSub }]}>{note}</Text> : null}
+          {box}
         </View>
-      </View>
+      )}
       {error ? <Refusal text={error} /> : null}
       {rests ? <Text style={[styles.reason, { color: p.textSub }]}>{rests}</Text> : null}
     </View>
@@ -335,6 +357,7 @@ export function UnitField<U extends string>({
           }}
         />
       }
+      unitGauge={<DropGauge inset options={units} />}
       value={typed ?? String(value)}
       onChange={(next) => {
         setTyped(next);
@@ -373,16 +396,16 @@ export function TimeField({
   const { hour, minute } = readTime(value);
 
   return (
-    <View style={styles.beside}>
-      <View style={[styles.labelRow, styles.besideLabel]}>
-        <Text style={[styles.besideName, { color: p.text, flexShrink: 1 }]}>{label}</Text>
-        {hint ? <InfoBubble tip={hint} /> : null}
-      </View>
+    <FieldRow
+      label={label}
+      hint={hint}
+      // The hour and minute whose digits ask for the most room.
+      gauge={<Text style={[styles.timeBox, styles.timeText]}>{timeOfDay(22, 58, lang)}</Text>}
+    >
       <Press
         onPress={() => setOpen(true)}
         android_ripple={{ color: p.hover }}
         style={[
-          styles.input,
           styles.timeBox,
           { backgroundColor: fill, ...corners.control, minHeight: TOUCH },
         ]}
@@ -404,7 +427,7 @@ export function TimeField({
           }}
         />
       ) : null}
-    </View>
+    </FieldRow>
   );
 }
 
@@ -433,8 +456,6 @@ const styles = StyleSheet.create({
   labelEnd: { marginStart: "auto" },
   row: { flexDirection: "row", gap: space.sm, alignItems: "stretch" },
   label: { fontSize: text.body, fontWeight: "600" },
-  // Beside its box the name is a row's, which the web sets in the body weight.
-  besideName: { fontSize: text.body },
   error: { fontSize: text.subline, lineHeight: 18 },
   input: {
     flex: 1,
@@ -444,22 +465,9 @@ const styles = StyleSheet.create({
   },
   eye: { width: TOUCH, alignItems: "center", justifyContent: "center" },
   saved: { flexDirection: "row", alignItems: "center", gap: space.sm },
-  timeBox: { flexGrow: 0, flexBasis: 136, justifyContent: "center" },
-  // Where the name is too long for one line beside the box, the box moves
-  // under it and keeps the row's end.
-  beside: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    justifyContent: "flex-end",
-    columnGap: space.md,
-    rowGap: space.xs,
-  },
-  besideLabel: { flexGrow: 1, flexShrink: 1, flexBasis: 180 },
-  // Wide enough for a unit such as "Minuten" after three digits, and the same
-  // without one, so the boxes of a card line up.
-  shortBox: { width: 136 },
-  unitBox: { minWidth: 136 },
+  timeBox: { paddingHorizontal: space.md, justifyContent: "center" },
+  // The gap holds the room before the unit and the caret.
+  gauge: { flexDirection: "row", gap: space.xs + 2, paddingHorizontal: space.md },
   resting: { opacity: 0.45 },
   reason: { fontSize: text.subline, lineHeight: 18 },
   withUnit: { alignItems: "center", gap: 0, paddingEnd: space.md },
@@ -467,7 +475,6 @@ const styles = StyleSheet.create({
   unit: { fontSize: text.body },
   // The picker brings its own room at the end.
   withPicker: { paddingEnd: 0 },
-  beforePicker: { flexGrow: 1, flexShrink: 0, flexBasis: 72 },
   timeText: { fontSize: text.body, alignSelf: "flex-start" },
 });
 

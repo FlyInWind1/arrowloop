@@ -146,3 +146,24 @@ export function floatingInset(frame: { wide: boolean; width: number; fill?: bool
   const end = frame.wide ? pageRoom(frame, GUTTER, true) : GUTTER;
   return { end, bottom: GUTTER };
 }
+
+/** The least room between a field's name and the box beside it. */
+export const FIELD_GAP = 12;
+
+/** What a short field needs on one line, and the room its row has. */
+export interface FieldSize {
+  room: number;
+  name: number;
+  box: number;
+}
+
+/**
+ * Where the short fields of one card stand. Their boxes share the width of the
+ * widest, beside the names. Once a single name has no room for that on its
+ * line, all of them go below their names and take the whole row.
+ */
+export function fieldPlace(fields: FieldSize[]): { width: number; below: boolean } {
+  const shown = fields.filter((f) => f.room > 0);
+  const width = Math.max(0, ...shown.map((f) => f.box));
+  return { width, below: shown.some((f) => f.name + FIELD_GAP + width > f.room) };
+}

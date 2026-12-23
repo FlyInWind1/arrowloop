@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import {
   Modal,
   Pressable,
@@ -13,6 +13,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 
+import { FieldRow, needOf, Ruler, widthOf } from "./fieldRow";
 import { Glyph, GLYPH } from "./glyphs";
 import { menuPlace, menuRoom } from "./layout";
 import { segmentFace } from "./segmentFace";
@@ -58,54 +59,52 @@ export function ChoiceRow<T extends string>({
   full?: boolean;
 }) {
   const { labels } = useTheme();
-  const [room, setRoom] = useState(0);
-  const [name, setName] = useState(0);
-  const [widths, setWidths] = useState<Record<string, number>>({});
+  const row = useRef<View>(null);
+  const line = useRef<View>(null);
+  const segments = useRef<View>(null);
+  const [{ room, name, widest }, setSizes] = useState({ room: 0, name: 0, widest: 0 });
+  const measure = () => {
+    const next = { room: widthOf(row.current), name: needOf(line.current), widest: needOf(segments.current) };
+    if (next.room !== room || next.name !== name || next.widest !== widest) setSizes(next);
+  };
+  useLayoutEffect(measure);
 
   // Choice shares its width evenly, so the widest segment sets every one.
-  const measured = options.every((o) => widths[o.value] !== undefined);
-  const widest = Math.max(0, ...options.map((o) => widths[o.value] ?? 0));
+  const measured = room > 0;
   const strip = options.length * widest + (options.length - 1) * WELL_GAP + 2 * WELL_PAD;
-  const fits = room > 0 && name > 0 && measured && name + space.md + strip <= room;
-  const perRow = room > 0 && measured ? perRowFor(options.length, room - 2 * WELL_PAD, widest, WELL_GAP) : options.length;
+  const fits = measured && name + space.md + strip <= room;
+  const perRow = measured ? perRowFor(options.length, room - 2 * WELL_PAD, widest, WELL_GAP) : options.length;
   // Even shares on one row only once the labels are known to fit them; until
   // then the segments wrap around their labels.
-  const shared = room > 0 && measured && perRow === options.length;
+  const shared = measured && perRow === options.length;
   const wrapped = perRow * widest + (perRow - 1) * WELL_GAP + 2 * WELL_PAD;
 
   return (
-    <View onLayout={(e) => setRoom(e.nativeEvent.layout.width)}>
-      {/* Laid out at natural width far wider than the screen, so nothing in it
-          wraps or shrinks before it is measured. */}
-      <View style={styles.ruler} pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-        <View style={styles.rulerLine} onLayout={(e) => setName(e.nativeEvent.layout.width)}>
+    <View ref={row} onLayout={measure}>
+      <Ruler>
+        <View ref={line} style={styles.rulerLine}>
           <Text style={styles.name} numberOfLines={1}>
             {label}
           </Text>
           {hint ? <View style={styles.bubble} /> : null}
         </View>
-        {options.map((o) => {
-          const face = segmentFace(o, labels);
-          return (
-            <View
-              key={o.value}
-              style={styles.rulerSegment}
-              onLayout={(e) => {
-                const width = e.nativeEvent.layout.width;
-                setWidths((was) => (was[o.value] === width ? was : { ...was, [o.value]: width }));
-              }}
-            >
-              {face.glyph ? <View style={styles.glyph} /> : null}
-              {face.word ? (
-                <Text style={styles.segmentText} numberOfLines={1}>
-                  {o.label}
-                </Text>
-              ) : null}
-              {o.hint ? <View style={styles.bubble} /> : null}
-            </View>
-          );
-        })}
-      </View>
+        <View ref={segments}>
+          {options.map((o) => {
+            const face = segmentFace(o, labels);
+            return (
+              <View key={o.value} style={styles.rulerSegment}>
+                {face.glyph ? <View style={styles.glyph} /> : null}
+                {face.word ? (
+                  <Text style={styles.segmentText} numberOfLines={1}>
+                    {o.label}
+                  </Text>
+                ) : null}
+                {o.hint ? <View style={styles.bubble} /> : null}
+              </View>
+            );
+          })}
+        </View>
+      </Ruler>
       {full || (bar && !fits) ? (
         <View style={styles.bar}>
           <AxisLabel hint={hint}>{label}</AxisLabel>
@@ -116,21 +115,19 @@ export function ChoiceRow<T extends string>({
             options={options}
             disabled={disabled}
             perRow={shared ? undefined : perRow}
-            style={full || shared ? { alignSelf: "stretch" } : measured && room > 0 ? { width: Math.min(wrapped, room), alignSelf: "flex-start" } : null}
+            style={full || shared ? { alignSelf: "stretch" } : measured ? { width: Math.min(wrapped, room), alignSelf: "flex-start" } : null}
           />
         </View>
-      ) : (
+      ) : fits ? (
         <Row
           label={label}
           hint={hint}
-          control={
-            fits ? (
-              <Choice hue={hue} value={value} onChange={onChange} options={options} disabled={disabled} style={{ width: strip }} />
-            ) : (
-              <Dropdown label={label} hue={hue} value={value} onChange={onChange} options={options} disabled={disabled} />
-            )
-          }
+          control={<Choice hue={hue} value={value} onChange={onChange} options={options} disabled={disabled} style={{ width: strip }} />}
         />
+      ) : (
+        <FieldRow label={label} hint={hint} gauge={<DropGauge options={options} />}>
+          <Dropdown wide label={label} hue={hue} value={value} onChange={onChange} options={options} disabled={disabled} />
+        </FieldRow>
       )}
     </View>
   );
@@ -141,7 +138,7 @@ export function ChoiceRow<T extends string>({
  * Modal, as the card menu is, because nothing else floats above a scrolling
  * page in React Native. A `wide` one stands under its name across the card,
  * for options too long to share a row with it. An `inset` one sits inside a
- * field: it takes the field's ground and stays as wide as its longest option.
+ * field and takes the field's ground.
  */
 export function Dropdown<T extends string>({
   label,
@@ -199,18 +196,9 @@ export function Dropdown<T extends string>({
           accessibilityLabel={`${label}: ${current?.label ?? ""}`}
           style={inset ? styles.inset : null}
         >
-          <View style={[styles.value, inset ? styles.atEnd : null]}>
-            <Text style={[styles.buttonText, { color: p.text }]} numberOfLines={1}>
-              {current?.label ?? ""}
-            </Text>
-            {inset
-              ? options.map((o) => (
-                  <Text key={o.value} style={[styles.buttonText, styles.widthOnly]} numberOfLines={1}>
-                    {o.label}
-                  </Text>
-                ))
-              : null}
-          </View>
+          <Text style={[styles.value, { color: p.text }]} numberOfLines={1}>
+            {current?.label ?? ""}
+          </Text>
         </DropButton>
       </View>
       <Modal visible={at !== null} transparent animationType="fade" onRequestClose={() => setAt(null)}>
@@ -264,6 +252,22 @@ export function Dropdown<T extends string>({
   );
 }
 
+/** A closed dropdown as wide as its longest option needs, for a field's ruler. */
+export function DropGauge({ options, inset = false }: { options: { value: string; label: string }[]; inset?: boolean }) {
+  return (
+    <View style={[styles.button, inset ? styles.inset : null]}>
+      <View>
+        {options.map((o) => (
+          <Text key={o.value} style={styles.buttonText} numberOfLines={1}>
+            {o.label}
+          </Text>
+        ))}
+      </View>
+      <View style={styles.arrow} />
+    </View>
+  );
+}
+
 /**
  * A closed dropdown: the value on the control fill with a chevron at its end,
  * so it reads as something to press. The language row opens a page rather
@@ -304,7 +308,6 @@ export function DropButton({
 }
 
 const styles = StyleSheet.create({
-  ruler: { position: "absolute", left: 0, top: 0, width: 4000, opacity: 0, alignItems: "flex-start" },
   rulerLine: { flexDirection: "row", alignItems: "center", gap: space.sm },
   rulerSegment: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: SEGMENT_PAD },
   name: { fontSize: text.body },
@@ -319,16 +322,15 @@ const styles = StyleSheet.create({
   button: {
     flexDirection: "row",
     alignItems: "center",
-    gap: space.sm,
+    justifyContent: "space-between",
+    gap: space.xs,
     minHeight: TOUCH - space.sm,
     paddingHorizontal: space.md,
   },
-  value: { flexShrink: 1 },
-  atEnd: { alignItems: "flex-end" },
+  value: { flexShrink: 1, fontSize: text.body },
   buttonText: { fontSize: text.body },
-  inset: { backgroundColor: "transparent" },
-  // Holds the button to the width of its longest option without being seen.
-  widthOnly: { height: 0, opacity: 0 },
+  inset: { backgroundColor: "transparent", paddingStart: 0 },
+  arrow: { width: 10 },
   dimmed: { opacity: 0.4 },
 
   ground: { flex: 1 },

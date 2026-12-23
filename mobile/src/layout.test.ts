@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  fieldPlace,
   COLUMN,
   EXPANDED,
   GUTTER,
@@ -226,4 +227,27 @@ test("a floating action beside the side bar stands where the job list's buttons 
 test("a floating action on a very wide screen keeps to the list's edge", () => {
   const frame = { wide: true, width: 1800 };
   assert.equal(floatingInset(frame).end, (1800 - WIDE_COLUMN) / 2);
+});
+
+test("the short fields of a card share the width of the widest one, beside their names", () => {
+  const fields = [
+    { room: 348, name: 60, box: 96 },
+    { room: 348, name: 154, box: 158 },
+  ];
+  assert.deepEqual(fieldPlace(fields), { width: 158, below: false });
+});
+
+test("one field without room beside its name takes the whole card's fields below their names", () => {
+  const fits = { room: 326, name: 154, box: 158 };
+  assert.equal(fieldPlace([fits]).below, false);
+  assert.equal(fieldPlace([fits, { room: 326, name: 240, box: 80 }]).below, true);
+});
+
+test("a name counts as fitting only on one line and with its gap to the box", () => {
+  assert.equal(fieldPlace([{ room: 212, name: 100, box: 100 }]).below, false);
+  assert.equal(fieldPlace([{ room: 211, name: 100, box: 100 }]).below, true);
+});
+
+test("a field in a closed part of the card, which has no width, moves none of the others", () => {
+  assert.deepEqual(fieldPlace([{ room: 0, name: 0, box: 0 }, { room: 348, name: 60, box: 96 }]), { width: 96, below: false });
 });

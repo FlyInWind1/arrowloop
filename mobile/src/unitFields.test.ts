@@ -47,10 +47,12 @@ test("the backup interval counts in days inside its field", () => {
   assert.match(interval, /unit=\{engine\.dayWord\(auto\.everyDays \?\? 1, lang\)/);
 });
 
-test("a time box is as wide as the short boxes beside it, whatever room its row has", () => {
-  const style = fields.match(/^ {2}timeBox: \{(.*)\},$/m)?.[1] ?? "";
-  assert.match(style, /flexGrow: 0/);
-  assert.match(style, /flexBasis: 136/);
+test("every short field of a card gives its size to the card before the first paint", () => {
+  const row = read("fieldRow.tsx");
+  assert.match(row, /useLayoutEffect\(measure\)/);
+  assert.match(row, /style=\{below \? null : \{ width \}\}/);
+  assert.equal(fields.match(/<FieldRow\b/g)?.length, 2);
+  assert.equal(read("ui.tsx").match(/<FieldGroup>\{children\}/g)?.length, 2);
 });
 
 test("a value starts at the start of its field and a unit stands at the end, in every reading direction", () => {
@@ -60,9 +62,9 @@ test("a value starts at the start of its field and a unit stands at the end, in 
 });
 
 test("a picked unit stands at the end of its field, beside the arrow", () => {
-  const choices = read("choiceRow.tsx");
-  assert.match(choices, /\[styles\.value, inset \? styles\.atEnd : null\]/);
-  assert.match(choices, /^ {2}atEnd: \{ alignItems: "flex-end" \},$/m);
+  assert.match(fields, /^ {2}withUnit: \{ alignItems: "center", gap: 0/m);
+  assert.match(fields, /^ {2}input: \{\s+flex: 1,/m);
+  assert.match(read("choiceRow.tsx"), /^ {2}inset: \{ backgroundColor: "transparent", paddingStart: 0 \},$/m);
 });
 
 test("every text field starts its value at the start edge", () => {
