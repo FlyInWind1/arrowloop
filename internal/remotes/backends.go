@@ -239,7 +239,7 @@ func Backends() []Backend {
 			NeedsToken: tokenBackends[info.Name], TrustsCertificate: slices.Contains(pinnable, info.Name),
 		}
 		for _, o := range info.Options {
-			if jobOptions[info.Name][o.Name] || setupState[info.Name][o.Name] {
+			if jobOptions[info.Name][o.Name] || setupState[info.Name][o.Name] || isCommand(o.Name) {
 				continue
 			}
 			if o.Name == config.ConfigClientCredentials && slices.Contains(googleBackends, info.Name) {

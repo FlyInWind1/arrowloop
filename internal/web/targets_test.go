@@ -460,3 +460,28 @@ func TestACheckRefusedOverTheCertificateShowsTheCertificate(t *testing.T) {
 		t.Errorf("failure = %+v, want %s", got.Failure, failure.CertificateUntrusted)
 	}
 }
+
+// The interface shows a job's commands without letting anybody set them, and
+// a target's options hold to the same rule.
+func TestATargetFromTheInterfaceCannotSetACommand(t *testing.T) {
+	h := newHarness(t)
+	withRcloneConfig(t)
+
+	settings := `{"host":"127.0.0.1","user":"x","ssh":"arrowloop-no-such-program"}`
+	resp := h.post(t, "/api/remotes-check", `{"type":"sftp","settings":`+settings+`}`)
+	defer resp.Body.Close()
+	var got struct {
+		OK     bool   `json:"ok"`
+		Reason string `json:"reason"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&got); err != nil {
+		t.Fatal(err)
+	}
+	if got.OK || !strings.Contains(got.Reason, remotes.ErrCommand.Error()) {
+		t.Errorf("the test of the form answered %+v", got)
+	}
+	resp, said := h.put(t, "/api/remotes/box?new=1", `{"type":"sftp","settings":`+settings+`}`)
+	if resp.StatusCode != http.StatusBadRequest || !strings.Contains(said, remotes.ErrCommand.Error()) {
+		t.Errorf("the save answered %s %s", resp.Status, said)
+	}
+}

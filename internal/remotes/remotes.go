@@ -177,6 +177,9 @@ func Save(name, backend string, settings map[string]string) error {
 	if _, err := rclonefs.Find(backend); err != nil {
 		return fmt.Errorf("this build does not include the %q backend: %w", backend, err)
 	}
+	if err := checkCommands(name, settings); err != nil {
+		return err
+	}
 
 	line, reflag := settings[FlagsKey]
 	flags, err := parseFlags(line)

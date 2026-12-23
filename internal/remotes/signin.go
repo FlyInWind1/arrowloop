@@ -29,6 +29,9 @@ func Try(ctx context.Context, name, backend string, form map[string]string) (Tri
 	if _, err := parseFlags(form[FlagsKey]); err != nil {
 		return Tried{}, err
 	}
+	if err := checkCommands(name, form); err != nil {
+		return Tried{}, err
+	}
 	// Save receives the form, flag line and all, after the same setup, which
 	// it remembers, so the two name the form alike.
 	set, question, err := Setup(ctx, backend, form)

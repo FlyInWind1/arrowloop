@@ -3,6 +3,7 @@ package remotes
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 
 	"github.com/rclone/rclone/fs/config"
 	"github.com/rclone/rclone/fs/fspath"
@@ -48,12 +49,17 @@ func Sections() map[string]map[string]string {
 
 // PutSections writes the targets TakeFromBackup opened. Each replaces a
 // target of the same name whole, so a key the backup lacks does not linger,
-// and a target the backup does not name stays as it is.
+// and a target the backup does not name stays as it is. A command the target
+// does not have here already is left out.
 func PutSections(sections map[string]map[string]string) error {
 	data := config.LoadedData()
 	for name, section := range sections {
+		kept := maps.Clone(section)
+		maps.DeleteFunc(kept, func(key, value string) bool {
+			return checkCommands(name, map[string]string{key: value}) != nil
+		})
 		data.DeleteSection(name)
-		for key, value := range section {
+		for key, value := range kept {
 			data.SetValue(name, key, value)
 		}
 	}

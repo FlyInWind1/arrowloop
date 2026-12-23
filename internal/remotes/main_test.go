@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
+	"strings"
 	"testing"
 
 	"github.com/rclone/rclone/fs/config"
@@ -16,6 +18,12 @@ import (
 var testRcloneConf string
 
 func TestMain(m *testing.M) {
+	if marker := os.Getenv(markerEnv); marker != "" && !isTestRun() {
+		if err := os.WriteFile(marker, nil, 0o600); err != nil {
+			os.Exit(1)
+		}
+		os.Exit(0)
+	}
 	dir, err := os.MkdirTemp("", "arrowloop-remotes-test")
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -42,4 +50,10 @@ func useRcloneConfig(path string) error {
 	}
 	configfile.Install()
 	return nil
+}
+
+// isTestRun reports whether go test started this binary rather than a test
+// that uses it as a command.
+func isTestRun() bool {
+	return slices.ContainsFunc(os.Args[1:], func(a string) bool { return strings.HasPrefix(a, "-test.") })
 }
