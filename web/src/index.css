@@ -81,6 +81,22 @@ body {
   box-shadow: var(--elevation-bare, none);
 }
 
+/* An instance card's strip carries the accent, or the card's own rainbow
+   colour, and the logo stands on it in black or white. */
+.glim-instance-mark {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+/* A unit picked from a dropdown brings its own arrow, so the field's two
+   would crowd it. The arrow keys and the wheel still step the value. */
+.glim-unit-field {
+  --unit-field-arrows: 0px;
+}
+.glim-unit-field > .glim-num-steppers {
+  display: none;
+}
+
 /* The link in a job's window (JobWay.tsx): a flat arrow body from the
    direction switch to each side, ending in a head where files arrive, so the
    direction reads without any motion. The row is left to right in every

@@ -1,6 +1,6 @@
 import { INSTANCE_CARD_TEXT, instanceEyebrow, type InstanceCardText } from "@glimstone/core/instanceCard";
 import { NavigationContext, NavigationRouteContext } from "@react-navigation/native";
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode, type RefObject } from "react";
 import {
   ActivityIndicator,
   Animated,
@@ -876,7 +876,7 @@ export function SubCard({
  * the sub-cards it holds.
  */
 export function InstanceCard({
-  logo,
+  logo: Logo,
   name,
   eyebrow,
   system,
@@ -890,8 +890,8 @@ export function InstanceCard({
   children,
   actions,
 }: {
-  /** The app's logo, on every card of the app. */
-  logo?: ReactNode;
+  /** The app's logo in the one colour that reads on the strip, on every card of the app. */
+  logo?: ComponentType<{ color: string }>;
   name: string;
   /** The kind of instance, such as "Container". */
   eyebrow?: string;
@@ -931,8 +931,12 @@ export function InstanceCard({
       <View style={[styles.instance, corners.card, flat ? null : [{ backgroundColor: p.surface }, edge]]}>
         <InCard.Provider value>
           <CardFill.Provider value={fill}>
-            <View style={styles.instanceTop}>
-              {logo ? <View style={styles.instanceMark}>{logo}</View> : null}
+            {Logo ? (
+              <View style={[styles.instanceStrip, { backgroundColor: fill }]}>
+                <Logo color={contrastOn(fill)} />
+              </View>
+            ) : null}
+            <View style={styles.instanceBody}>
               <View style={styles.instanceMain}>
                 <View style={styles.instanceName}>
                   <Text style={[styles.title, styles.instanceTitle, { color: p.text }]} accessibilityRole="header">
@@ -952,11 +956,10 @@ export function InstanceCard({
                     ))}
                   </View>
                 ) : null}
-                {children ? null : acts}
               </View>
+              {children}
+              {acts}
             </View>
-            {children}
-            {children ? acts : null}
           </CardFill.Provider>
         </InCard.Provider>
       </View>
@@ -2486,13 +2489,13 @@ const styles = StyleSheet.create({
   axisRow: { flexDirection: "row", alignItems: "center", gap: space.sm },
   mono: { fontFamily: "monospace", fontSize: text.meta },
 
-  instance: { padding: space.lg, gap: space.md, overflow: "hidden" },
+  instance: { flexDirection: "row", overflow: "hidden" },
   // GlimStone's widest instance card, 32rem, so a tablet held sideways does
   // not stretch it across the whole column.
   instanceRoom: { maxWidth: 512 },
-  instanceTop: { flexDirection: "row", alignItems: "flex-start", gap: space.lg },
-  instanceMark: { width: 56, height: 56 },
-  instanceMain: { flex: 1, minWidth: 0, gap: space.xs },
+  instanceStrip: { width: 72, alignItems: "center", justifyContent: "center", paddingVertical: space.lg },
+  instanceBody: { flex: 1, minWidth: 0, padding: space.lg, gap: space.md },
+  instanceMain: { gap: space.xs },
   // The badges go under the name when the two do not fit one line, so the
   // name is never cut short.
   instanceName: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", columnGap: space.md, rowGap: space.xs },

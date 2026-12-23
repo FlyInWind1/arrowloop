@@ -1,9 +1,11 @@
 import { componentText } from "@glimstone/core/componentTexts";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useCallback, useState, type ReactNode } from "react";
-import { Image, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import Svg, { G, Path } from "react-native-svg";
 import { capitalized } from "../../web/src/lib/capitalized";
 import { jobStatus, latestRuns } from "../../web/src/lib/jobList";
+import { LOGO_BOX, LOGO_SHAPES } from "../../web/src/lib/logoShapes";
 import { lastAndNext } from "../../web/src/lib/overviewHead";
 import { api, EngineError, failed, type Job, type OtherInstance, type Run } from "./api";
 import { clock } from "./clock";
@@ -16,8 +18,6 @@ import { kindName, seenAt } from "./pairing";
 import { runButtonOff } from "./runButton";
 import { space, text } from "./theme";
 import { Badge, Body, Button, Caption, Disclosure, Empty, InfoBubble, InstanceCard, Sheet, SubCard, useTheme } from "./ui";
-
-const MARK = require("../assets/icon.png");
 
 // How often the overview asks the other instances again. Their runs reach the
 // phone only by asking.
@@ -92,7 +92,7 @@ export function OtherInstances({
         return (
           <InstanceCard
             key={other.id}
-            logo={<ArrowLoopMark />}
+            logo={ArrowLoopMark}
             name={other.name || kind}
             // An unnamed instance already goes by its kind.
             eyebrow={other.name ? kind : undefined}
@@ -191,7 +191,7 @@ export function ThisInstance({ hue }: { hue: number }) {
   const kind = kindName(t, self?.deployment ?? "");
   return (
     <InstanceCard
-      logo={<ArrowLoopMark />}
+      logo={ArrowLoopMark}
       name={self?.name || kind || t("pairing.thisInstance")}
       // An unnamed instance already goes by its kind.
       eyebrow={self?.name ? kind : undefined}
@@ -207,8 +207,17 @@ export function ThisInstance({ hue }: { hue: number }) {
   );
 }
 
-function ArrowLoopMark() {
-  return <Image source={MARK} style={styles.mark} accessibilityIgnoresInvertColors />;
+/** The app's own mark in one colour. The thin stroke closes the seams between shapes that touch. */
+function ArrowLoopMark({ color }: { color: string }) {
+  return (
+    <Svg width={40} height={40} viewBox={LOGO_BOX}>
+      <G fill={color} stroke={color} strokeWidth={1.5}>
+        {LOGO_SHAPES.map((d) => (
+          <Path key={d} d={d} />
+        ))}
+      </G>
+    </Svg>
+  );
 }
 
 /** When the next of these jobs runs, as the Overview says it, or nothing while none is scheduled. */
@@ -400,7 +409,6 @@ function LatestRuns({ runs }: { runs: Run[] }) {
 }
 
 const styles = StyleSheet.create({
-  mark: { width: "100%", height: "100%" },
   job:{ gap: space.xs, paddingVertical: space.xs },
   row: { flexDirection: "row", alignItems: "center", gap: space.md },
   text: { flex: 1, minWidth: 0, gap: space.xs, alignItems: "flex-start" },

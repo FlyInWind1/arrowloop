@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } 
 import { Dialog } from './Dialog'
 import { IconAction } from './IconAction'
 import { JobStatusLine } from './JobStatusLine'
-import { LOGO_GOLD, LogoMark } from './LogoMark'
+import { LogoMono } from './LogoMono'
 import { Menu, type MenuItem } from './Menu'
 import { RecentRun } from './RecentRun'
 import { Empty } from './Shell'
@@ -71,7 +71,7 @@ export function OtherInstances({ firstHue, empty = null, lead }: { firstHue: num
           return (
             <InstanceCard
               key={other.id}
-              logo={<ArrowLoopMark />}
+              logo={<LogoMono className="h-full w-full" />}
               name={other.name || kind}
               // An unnamed instance already goes by its kind.
               eyebrow={other.name ? kind : undefined}
@@ -138,7 +138,7 @@ export function ThisInstance({ hueIndex }: { hueIndex: number }) {
   const kind = kindName(t, self?.deployment ?? '')
   return (
     <InstanceCard
-      logo={<ArrowLoopMark />}
+      logo={<LogoMono className="h-full w-full" />}
       name={self?.name || kind || t('pairing.thisInstance')}
       // An unnamed instance already goes by its kind.
       eyebrow={self?.name ? kind : undefined}
@@ -152,10 +152,6 @@ export function ThisInstance({ hueIndex }: { hueIndex: number }) {
       hueIndex={hueIndex}
     />
   )
-}
-
-function ArrowLoopMark() {
-  return <LogoMark className="h-full w-full" style={{ color: LOGO_GOLD }} />
 }
 
 /** When the next of these jobs runs, as the Overview says it, or nothing while none is scheduled. */

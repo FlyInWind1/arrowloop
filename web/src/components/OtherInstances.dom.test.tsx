@@ -330,6 +330,15 @@ describe('every instance on its card', () => {
     expect(second.querySelector('.glim-eyebrow')?.textContent).toBe('Desktop app')
   })
 
+  it('draws the logo in one colour, which the strip under it decides', async () => {
+    instances.mockResolvedValue([cellar])
+    render(<OtherInstances firstHue={1} />)
+    await screen.findByText('Cellar')
+    const mark = cards()[0].querySelector<SVGElement>('.glim-instance-mark svg')!
+    expect(mark.getAttribute('style')).toBeNull()
+    expect([...mark.querySelectorAll('[fill]'), mark].map((el) => el.getAttribute('fill'))).toEqual(['currentColor'])
+  })
+
   it('names the kind of an instance and the system it runs on', async () => {
     instances.mockResolvedValue([{ ...cellar, system: 'Unraid' }, { id: 'a'.repeat(40), name: 'Laptop', deployment: 'desktop', state: 'ok', jobs: [] }])
     render(<OtherInstances firstHue={1} />)

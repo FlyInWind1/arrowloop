@@ -19,9 +19,7 @@ test("every instance stands on the instance card with the ArrowLoop mark, its ki
   assert.doesNotMatch(cards, /<Section\b/);
   assert.doesNotMatch(cards, /kind=\{/);
   assert.doesNotMatch(source, /instanceKindOf/);
-  assert.match(cards, /logo=\{<ArrowLoopMark \/>\}/);
-  assert.match(source, /<Image source=\{MARK\}/);
-  assert.match(source, /const MARK = require\("\.\.\/assets\/icon\.png"\)/);
+  assert.match(cards, /logo=\{ArrowLoopMark\}/);
   // An unnamed instance already goes by its kind.
   assert.match(cards, /eyebrow=\{other\.name \? kind : undefined\}\s*system=\{other\.system\}/);
   assert.doesNotMatch(source, /join\(" · "\)/);
@@ -89,9 +87,17 @@ test("an instance card is as tall as what it holds", () => {
   assert.doesNotMatch(card, /minHeight: even|onLayout=\{even/);
 });
 
+test("the logo stands in one colour on a strip of the accent as tall as its card", () => {
+  const card = ui.slice(ui.indexOf("export function InstanceCard("), ui.indexOf("export function Mono("));
+  assert.match(card, /style=\{\[styles\.instanceStrip, \{ backgroundColor: fill \}\]\}>\s*<Logo color=\{contrastOn\(fill\)\} \/>/);
+  assert.match(ui, /\n {2}instance: \{ flexDirection: "row", overflow: "hidden" \}/);
+  assert.match(source, /<G fill=\{color\} stroke=\{color\}/);
+  assert.doesNotMatch(source, /icon\.png/);
+});
+
 test("the foot of a card without rows stands under its figures, beside the logo, as on the web", () => {
   const card = ui.slice(ui.indexOf("export function InstanceCard("), ui.indexOf("export function Mono("));
-  assert.match(card, /\{children \? null : acts\}\s*<\/View>\s*<\/View>\s*\{children\}\s*\{children \? acts : null\}/);
+  assert.match(card, /\{children\}\s*\{acts\}\s*<\/View>/);
 });
 
 test("an instance card is never wider than GlimStone's 32rem", () => {
@@ -135,7 +141,7 @@ test("the engine's answers carry the system and the version each instance runs",
 test("this instance stands first on the instances page, with the ArrowLoop mark, its name, kind, system, version and jobs", () => {
   assert.match(page, /lead=\{<ThisInstance hue=\{0\} \/>\}/);
   assert.match(self, /<InstanceCard\b/);
-  assert.match(self, /logo=\{<ArrowLoopMark \/>\}/);
+  assert.match(self, /logo=\{ArrowLoopMark\}/);
   assert.match(self, /name=\{self\?\.name \|\| kind \|\| t\("pairing\.thisInstance"\)\}/);
   assert.match(self, /eyebrow=\{self\?\.name \? kind : undefined\}\s*system=\{self\?\.system\}/);
   assert.match(self, /facts=\{\[self\?\.version\]\}/);

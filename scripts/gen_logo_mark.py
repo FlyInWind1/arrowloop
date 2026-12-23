@@ -17,6 +17,7 @@ from pathlib import Path
 
 SRC = Path("web/public/favicon.svg")
 OUT = Path("web/src/components/LogoMark.tsx")
+SHAPES = Path("web/src/lib/logoShapes.ts")
 
 # Mixed in oklab, since an srgb mix towards black turns a yellow muddy long
 # before it turns dark.
@@ -37,12 +38,17 @@ box = re.search(r'viewBox="([^"]+)"', src)
 if not box:
     sys.exit("no viewBox in " + str(SRC))
 
-ring_lines, arrow_lines, order = [], [], []
+ring_lines, arrow_lines, order, outlines = [], [], [], []
 for m in re.finditer(r'<(path|polygon)\s+class="(cls-\d+)"\s+(d|points)="([^"]+)"\s*/?>', src):
     tag, cls, attr, data = m.groups()
     colour = classes.get(cls)
     if colour is None:
         sys.exit(f"shape uses {cls}, which the style block does not define")
+    if tag == "path":
+        outlines.append(data)
+    else:
+        n = data.split()
+        outlines.append("M" + "L".join(f"{x},{y}" for x, y in zip(n[::2], n[1::2])) + "Z")
     if colour in RING:
         ring_lines.append(f'        <{tag} fill="{RING[colour]}" {attr}="{data}" />')
         order.append("ring")
@@ -137,3 +143,18 @@ export function LogoMark({{
 
 io.open(OUT, "w", encoding="utf-8", newline="\n").write(body)
 print(f"{OUT}: {len(ring_lines)} ring shapes, {len(arrow_lines)} arrow shapes, {shapes} total, {len(body)} bytes")
+
+shapes_body = f'''/**
+ * The outlines of the app's own mark, for drawing it in one colour.
+ *
+ * Written by scripts/gen_logo_mark.py from web/public/favicon.svg. Change the
+ * drawing and run the script again.
+ */
+export const LOGO_BOX = '{box.group(1)}'
+
+export const LOGO_SHAPES = [
+{chr(10).join(f"  '{d}'," for d in outlines)}
+]
+'''
+io.open(SHAPES, "w", encoding="utf-8", newline="\n").write(shapes_body)
+print(f"{SHAPES}: {len(outlines)} outlines")
