@@ -117,7 +117,7 @@ export default function App() {
 function Shell() {
   const { p, scheme, accent, labels } = useTheme();
   const { t, settled, load } = useT();
-  const { state, log, waitsFor, answered, retry } = useEngine(t);
+  const { state, reason, log, waitsFor, answered, retry } = useEngine();
 
   useEffect(() => {
     if (state === "ready" && !settled) void load().catch(() => {});
@@ -241,7 +241,7 @@ function Shell() {
 
   if (state === "locked") return <StartLock key={waitsFor} what={waitsFor} onOpen={() => void answered()} />;
 
-  if (state !== "ready" || !settled) return <Waiting state={state} log={log} onRetry={retry} />;
+  if (state !== "ready" || !settled) return <Waiting state={state} log={reason ? `${t(reason)}\n\n${log}` : log} onRetry={retry} />;
 
   return (
     <WaitingProvider>

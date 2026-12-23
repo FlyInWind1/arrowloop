@@ -32,9 +32,9 @@ const BUBBLE = 18;
  * A choice beside its name. The segments stand at the row's end where they
  * fit there; otherwise the row holds a dropdown, since a strip under its name
  * would break the card's edge of controls (GlimStone rule 35). A `bar` keeps
- * its segments in sight instead: under its name, as wide as they need, in
+ * its segments in sight instead: under its name and across the card, or in
  * even rows where one row is too narrow. A `full` bar always stands under its
- * name and spans the card.
+ * name.
  */
 export function ChoiceRow<T extends string>({
   label,
@@ -116,7 +116,7 @@ export function ChoiceRow<T extends string>({
             options={options}
             disabled={disabled}
             perRow={shared ? undefined : perRow}
-            style={full ? { alignSelf: "stretch" } : measured && room > 0 ? { width: Math.min(wrapped, room), alignSelf: "flex-start" } : null}
+            style={full || shared ? { alignSelf: "stretch" } : measured && room > 0 ? { width: Math.min(wrapped, room), alignSelf: "flex-start" } : null}
           />
         </View>
       ) : (

@@ -2065,7 +2065,7 @@ const el: Translations = {
   'settings.searchFormer': 'Παλιότερο όνομα, τώρα στο {tile}',
   'settings.searchCount': 'Αποτελέσματα: {count}',
   'look.appearance': 'Εμφάνιση',
-  'look.design': 'Σχεδίαση',
+  'look.design': 'Θέμα',
   'look.zoom': 'Μέγεθος διεπαφής',
   'look.zoomHint': 'Μεγαλώνει ή μικραίνει ό,τι υπάρχει στο παράθυρο. Το ίδιο κάνουν τα Ctrl+Plus, Ctrl+Minus και Ctrl+0, όπως και ο τροχός του ποντικιού όσο κρατάς πατημένο το Ctrl.',
   'look.system': 'Σύστημα',
