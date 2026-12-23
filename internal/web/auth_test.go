@@ -48,6 +48,7 @@ func guarded(t *testing.T, password string) (*Server, *httptest.Server) {
 	mux.HandleFunc("GET /api/jobs", ok)
 	mux.HandleFunc("POST /api/jobs", ok)
 	mux.HandleFunc("GET /api/config/raw", ok)
+	mux.HandleFunc("GET /api/lists/{name}", ok)
 	mux.Handle("/", spa{fs: s.UI, assets: &assets{}})
 	srv := httptest.NewServer(s.SignIn.Guard(s.Protect(mux)))
 	t.Cleanup(srv.Close)
@@ -105,6 +106,18 @@ func TestWithoutAPasswordEverythingIsOpen(t *testing.T) {
 	v := newVisitor(t, srv)
 	if code, _ := v.send("GET", "/api/jobs", nil); code != http.StatusOK {
 		t.Fatalf("an install without a password answered %d", code)
+	}
+}
+
+// The mux takes an escaped slash for a part of a name, so such a path leads to
+// a route although it reads as one outside /api/ once it is unescaped.
+func TestAnEscapedPathDoesNotSkipTheSignIn(t *testing.T) {
+	_, srv := guarded(t, guardedPassword)
+	v := newVisitor(t, srv)
+	for _, path := range []string{"/api/lists/x%2F..%2F..%2F..%2Fy", "/api/lists/x%2F..%2F..%2F..%2F..%2Fapi%2Ffortress%2Fv1%2Fstatus", "/%61pi/jobs"} {
+		if code, out := v.send("GET", path, nil); code != http.StatusUnauthorized {
+			t.Errorf("%s answered %d %v before anyone signed in", path, code, out)
+		}
 	}
 }
 

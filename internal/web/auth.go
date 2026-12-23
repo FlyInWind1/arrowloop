@@ -87,7 +87,9 @@ func (s *Server) Protect(next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
-		if s.SignIn == nil || !needsSession(r.URL.Path) {
+		// The mux goes by the escaped path, in which an escaped slash does not
+		// lead out of /api/.
+		if s.SignIn == nil || !needsSession(r.URL.Path) && !needsSession(r.URL.EscapedPath()) {
 			next.ServeHTTP(w, r)
 			return
 		}
