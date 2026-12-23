@@ -199,7 +199,7 @@ export function Dropdown<T extends string>({
           accessibilityLabel={`${label}: ${current?.label ?? ""}`}
           style={inset ? styles.inset : null}
         >
-          <View style={styles.value}>
+          <View style={[styles.value, inset ? styles.atEnd : null]}>
             <Text style={[styles.buttonText, { color: p.text }]} numberOfLines={1}>
               {current?.label ?? ""}
             </Text>
@@ -324,6 +324,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
   },
   value: { flexShrink: 1 },
+  atEnd: { alignItems: "flex-end" },
   buttonText: { fontSize: text.body },
   inset: { backgroundColor: "transparent" },
   // Holds the button to the width of its longest option without being seen.

@@ -59,6 +59,12 @@ test("a value starts at the start of its field and a unit stands at the end, in 
   assert.match(fields, /^ {2}timeText: \{.*alignSelf: "flex-start"/m);
 });
 
+test("a picked unit stands at the end of its field, beside the arrow", () => {
+  const choices = read("choiceRow.tsx");
+  assert.match(choices, /\[styles\.value, inset \? styles\.atEnd : null\]/);
+  assert.match(choices, /^ {2}atEnd: \{ alignItems: "flex-end" \},$/m);
+});
+
 test("every text field starts its value at the start edge", () => {
   const files = readdirSync(SRC, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".tsx"));
   for (const file of files) {
