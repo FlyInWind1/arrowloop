@@ -12,16 +12,15 @@ import { Apps } from '../Apps'
 import { Security } from '../Security'
 import { GeneralPage } from './GeneralPage'
 import { InfoPage } from './InfoPage'
-import { InstancesTile } from './InstancesTile'
 import { IntegrationsPage } from './IntegrationsPage'
 import { LookPage, type LookProps } from './LookPage'
 import { NotificationsPage } from './NotificationsPage'
 import { PairingPage } from './PairingPage'
 import { SafetyPage } from './SafetyPage'
 import { jumpTarget, markHit, onJump, SettingsSearch, takeJump } from './SettingsSearch'
+import { SharedFoldersHere } from './SharedFolders'
 import { SyncPage } from './SyncPage'
 import { GROUP_TITLE, groupTiles, rememberedTile, rememberTile, setTileOrder, useTileOrder, type Tile } from './tiles'
-import { TargetsTile } from './TargetsTile'
 
 export interface SettingsProps {
   /** The page that is open, or null for the list of pages. */
@@ -35,6 +34,8 @@ export interface SettingsProps {
   targets: ReactNode
   /** The Instances page, which its tile draws whole. */
   instances: ReactNode
+  /** Stands before the list of pages in a narrow window. */
+  head?: ReactNode
 }
 
 /** How long a search result waits for its tile's cards, which may still be reading the settings. */
@@ -58,7 +59,7 @@ const LIST_AND_PAGE = 576
  * GlimStone keeps between the list and the page.
  */
 export function Settings(props: SettingsProps) {
-  const { tile, tiles } = props
+  const { tile, tiles, head } = props
   const { t, lang } = useT()
   const content = useRef<HTMLDivElement>(null)
   const [layout] = useLayout()
@@ -132,6 +133,8 @@ export function Settings(props: SettingsProps) {
       data-settings-content
       className="-mt-[var(--page-gutter)] flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto pt-[var(--page-gutter)] sm:-mb-[var(--page-gutter)] sm:ps-[calc(var(--space-12)-var(--page-gutter))] sm:pe-6 md:pe-8"
     >
+      {/* The width LIST_AND_PAGE stands for, where the list is there beside a page too. */}
+      {head && <div className={`pb-6 ${tile === null ? '' : 'hidden min-[600px]:block'}`}>{head}</div>}
       <SettingsNav
         data-new="settings-tiles"
         groups={groups}
@@ -172,9 +175,9 @@ function TilePage({ tile, tiles, look, version, window, onWindow, targets, insta
     case 'notifications':
       return <NotificationsPage />
     case 'targets':
-      return <TargetsTile page={targets} shares={tiles.some((x) => x.id === 'pairing')} />
+      return tiles.some((x) => x.id === 'pairing') ? <SharedFoldersHere hueIndex={1}>{targets}</SharedFoldersHere> : targets
     case 'instances':
-      return <InstancesTile page={instances} />
+      return instances
     case 'integrations':
       return <IntegrationsPage />
     case 'security':

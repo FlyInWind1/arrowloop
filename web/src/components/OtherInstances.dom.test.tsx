@@ -76,6 +76,24 @@ describe('the other instances', () => {
     expect(await screen.findByText('nobody here')).toBeTruthy()
   })
 
+  it('stands every instance in one card whose badge names them and explains Open', async () => {
+    instances.mockResolvedValue([cellar, { ...cellar, id: 'd'.repeat(40), name: 'Attic' }])
+    render(<OtherInstances firstHue={1} />)
+    await screen.findByText('Attic')
+    const section = document.querySelector<HTMLElement>('[data-glim="Card"][data-glim-title="Other instances"]')!
+    expect(cards().every((c) => section.contains(c))).toBe(true)
+    expect(section.querySelectorAll('.glim-panel-heading .glim-info-icon')).toHaveLength(1)
+    expect(section.querySelector('[data-glim="InstanceCard"] .glim-info-icon')).toBeNull()
+  })
+
+  it('names the card after all instances where this one leads them', async () => {
+    instances.mockResolvedValue([cellar])
+    render(<OtherInstances firstHue={0} lead={<p>this one</p>} />)
+    await screen.findByText('Cellar')
+    const section = document.querySelector<HTMLElement>('[data-glim="Card"][data-glim-title="Instances"]')!
+    expect(section.contains(screen.getByText('this one'))).toBe(true)
+  })
+
   it('keeps the jobs of an instance folded on its card and its last runs behind Open', async () => {
     instances.mockResolvedValue([cellar])
     render(<OtherInstances firstHue={1} />)

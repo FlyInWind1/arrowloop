@@ -32,12 +32,9 @@ export function SyncPage() {
           onChange={(v) => patch({ pauseAutomatic: v || undefined })}
           hint={t('automatic.pauseHint')}
         />
-      </Card>
-
-      {/* Engine-wide rather than per job: patience after a failure depends on
-          the machine, not on a folder pair. */}
-      <Card title={t('workload.retries')} hint={t('retry.hint')} hueIndex={cardHue()}>
-        <SettingsRow label={t('retry.attempts')}>
+        {/* Engine-wide rather than per job: patience after a failure depends on
+            the machine, not on a folder pair. */}
+        <SettingsRow label={t('retry.attempts')} hint={t('retry.hint')}>
           <NumberField
             value={retry.attempts ?? 3}
             min={0}

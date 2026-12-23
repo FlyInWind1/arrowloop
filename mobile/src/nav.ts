@@ -39,10 +39,10 @@ export type HistoryStack = {
   RunList: { mode?: "findings" } | undefined;
 };
 
-/** The settings and the pages they open, which live behind More. */
+/** The settings and the pages they open. */
 export type SettingsStack = {
   /** The settings navigation on a phone, the navigation beside its page on a wide window. */
-  SettingsHome: undefined;
+  SettingsHome: { from?: BarPlace["tab"] } | undefined;
   /** One page of the settings, opened from the navigation on a phone. */
   SettingsPage: { tile: TileId };
   Language: undefined;
@@ -54,7 +54,7 @@ export type SettingsStack = {
 /** A kind of storage the Targets screen offers to add. */
 export type AddGroup = "cloud" | "storage" | "protocol";
 
-/** The places behind More. The one picked last is the tab's first screen. */
+/** The places off the bar, which share one tab. The one picked last is its first screen. */
 export type MoreStack = SettingsStack & {
   TrashAll: undefined;
   TargetList: undefined;
@@ -78,18 +78,14 @@ export interface BarPlace {
   glyph: string;
 }
 
-/** A place behind More, by the first screen it opens on. */
+/** A place off the bar, by the first screen it opens on. */
 export interface MorePlace {
   screen: "TrashAll" | "TargetList" | "Instances" | "Anomalies" | "SettingsHome";
   label: TranslationKey;
   glyph: string;
 }
 
-/**
- * The phone's navigation in one table: four places on the bar and the rest
- * behind More, so the bar and More cannot disagree about either. While the
- * overview is switched off, Settings moves from behind More to its place.
- */
+/** The four places on the bar. While the overview is switched off, the other three share it. */
 export const BAR: BarPlace[] = [
   { tab: "OverviewTab", label: "nav.overview", glyph: "IconDashboard" },
   { tab: "JobsTab", label: "nav.jobs", glyph: "IconSync" },
@@ -98,8 +94,8 @@ export const BAR: BarPlace[] = [
 ];
 
 /**
- * In the web rail's order, Settings last as the rail has it. Anomalies goes
- * while its notes are switched off, and Instances stands only while pinned.
+ * The places off the bar, in the web rail's order. A phone reaches them from
+ * the gear in the title row, a wide window from its side bar.
  */
 export const MORE: MorePlace[] = [
   { screen: "Anomalies", label: "nav.anomalies", glyph: "IconAnomalies" },
@@ -109,20 +105,46 @@ export const MORE: MorePlace[] = [
   { screen: "SettingsHome", label: "nav.settings", glyph: "IconGear" },
 ];
 
-/** The places More opens, top to bottom, so the last stands nearest the bar. */
-export function morePlaces(shown: { anomalies: boolean; instances: boolean; settings: boolean }): MorePlace[] {
-  return MORE.filter(
-    (place) =>
-      (place.screen !== "Anomalies" || shown.anomalies) &&
-      (place.screen !== "Instances" || shown.instances) &&
-      (place.screen !== "SettingsHome" || shown.settings),
-  );
+/** The places the settings start with on a phone. The findings go while their notes are switched off. */
+export function settingsHead(anomalies: boolean): MorePlace[] {
+  return MORE.filter((place) => place.screen === "TrashAll" || (place.screen === "Anomalies" && anomalies));
+}
+
+interface Held {
+  key: string;
+  name: string;
+  params?: object;
+  state?: unknown;
+}
+
+/**
+ * The tabs with a place off the bar in front, which replaces what stood there
+ * rather than piling up on it. The settings keep the tab they were opened
+ * from, since that is where their back arrow leads.
+ */
+export function onMore(tabs: { index: number; routes: Held[] }, screen: MorePlace["screen"]): { index: number; routes: Held[] } {
+  const from = tabs.routes[tabs.index]?.name;
+  const first = screen === "SettingsHome" && from !== "MoreTab" ? { name: screen, params: { from } } : { name: screen };
+  return {
+    index: tabs.routes.findIndex((r) => r.name === "MoreTab"),
+    // Handed over as a partial state, so the router fills in the rest.
+    routes: tabs.routes.map((r) => (r.name === "MoreTab" ? { ...r, state: { routes: [first] } } : r)),
+  };
+}
+
+/**
+ * The tab the settings' back arrow leads to: the one they were opened from, or
+ * the first when that is gone. A swipe opens them from the tab beside them.
+ */
+export function settingsOrigin(from: BarPlace["tab"] | undefined, tabs: readonly string[]): string {
+  if (!from) return tabs[tabs.indexOf("MoreTab") - 1]!;
+  return tabs.includes(from) ? from : tabs[0]!;
 }
 
 /** What a place on the side bar counts beside its name. */
 export type RailCount = "running" | "conflicts" | "trash" | "findings";
 
-/** A place on the side bar: a tab of its own, or a screen behind More. */
+/** A place on the side bar: a tab of its own, or a screen off the bar. */
 export interface RailPlace {
   key: BarPlace["tab"] | MorePlace["screen"];
   label: TranslationKey;
@@ -134,9 +156,8 @@ export interface RailPlace {
 }
 
 /**
- * The side bar a wide window shows instead of the bar and its More, in the
- * web rail's order. It lists Targets always, since a wide window has no More
- * to keep them behind.
+ * The side bar a wide window shows instead of the bar and the gear, in the
+ * web rail's order.
  */
 export function railPlaces(shown: { overview: boolean; anomalies: boolean; instances: boolean }): RailPlace[] {
   const tab = (place: BarPlace, count?: RailCount): RailPlace => ({
@@ -156,21 +177,21 @@ export function railPlaces(shown: { overview: boolean; anomalies: boolean; insta
     footer: place.screen === "SettingsHome",
   });
   const bar = (name: BarPlace["tab"]) => BAR.find((b) => b.tab === name)!;
-  const behind = (name: MorePlace["screen"]) => MORE.find((m) => m.screen === name)!;
+  const off = (name: MorePlace["screen"]) => MORE.find((m) => m.screen === name)!;
   return [
     ...(shown.overview ? [tab(bar("OverviewTab"))] : []),
     tab(bar("JobsTab"), "running"),
     tab(bar("ConflictsTab"), "conflicts"),
-    ...(shown.anomalies ? [more(behind("Anomalies"), "findings")] : []),
-    more(behind("TrashAll"), "trash"),
+    ...(shown.anomalies ? [more(off("Anomalies"), "findings")] : []),
+    more(off("TrashAll"), "trash"),
     tab(bar("HistoryTab")),
-    more(behind("TargetList")),
-    ...(shown.instances ? [more(behind("Instances"))] : []),
-    more(behind("SettingsHome")),
+    more(off("TargetList")),
+    ...(shown.instances ? [more(off("Instances"))] : []),
+    more(off("SettingsHome")),
   ];
 }
 
-/** The place to light for the tab on screen and, on More, the screen it opened on. */
+/** The place to light for the tab on screen and, off the bar, the screen it opened on. */
 export function railCurrent(places: RailPlace[], tab: string | undefined, moreFirst: string | undefined): RailPlace["key"] | null {
   const lit = places.find((p) => ("tab" in p.go ? p.go.tab === tab : tab === "MoreTab" && p.go.more === moreFirst));
   return lit?.key ?? null;

@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { api, type Settings, type SharedFolder } from '../../lib/api'
 import { pick } from '../../testPick'
-import { SharesCard } from './SharesCard'
+import { Targets } from '../Targets'
+import { SharedFoldersHere } from './SharedFolders'
 
 afterEach(() => {
   cleanup()
@@ -13,34 +14,36 @@ afterEach(() => {
 
 const docs: SharedFolder = { id: 'docs1234', name: 'Documents', path: '/home/ada/Documents' }
 
-/** An engine that keeps the shares it is sent and hands them back. */
+const page = (
+  <SharedFoldersHere hueIndex={0}>
+    <Targets />
+  </SharedFoldersHere>
+)
+
+/** An engine that keeps the shares it is sent and hands them back. Nothing else is a target yet. */
 function engine(shares: SharedFolder[]) {
   vi.spyOn(api, 'settings').mockResolvedValue({ shares })
+  vi.spyOn(api, 'remotes').mockResolvedValue({ remotes: [], backends: [] } as unknown as Awaited<ReturnType<typeof api.remotes>>)
+  vi.spyOn(api, 'volumes').mockResolvedValue({ volumes: [], registering: false, letters: false } as unknown as Awaited<ReturnType<typeof api.volumes>>)
   return vi.spyOn(api, 'saveSettings').mockImplementation(async (s: Settings) => s)
 }
 
 const sent = (save: ReturnType<typeof engine>) => save.mock.calls.at(-1)?.[0].shares
 
-describe('the shared folders card', () => {
+describe('the shared folders among the targets', () => {
   it('lists every shared folder with where it is and what the others may do', async () => {
     engine([docs, { id: 'music123', name: 'Music', path: '/srv/music', write: true }])
-    render(<SharesCard hueIndex={0} />)
+    render(page)
     expect(await screen.findByText('Documents')).toBeTruthy()
     expect(screen.getByText('/home/ada/Documents')).toBeTruthy()
     expect(screen.getByText('Read only')).toBeTruthy()
     expect(screen.getByText('Read and write')).toBeTruthy()
   })
 
-  it('says when no folder is shared', async () => {
-    engine([])
-    render(<SharesCard hueIndex={0} />)
-    expect(await screen.findByText('No folder is shared.')).toBeTruthy()
-  })
-
   it('shares a new folder for reading and writing', async () => {
     const save = engine([])
-    render(<SharesCard hueIndex={0} />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Share a folder' }))
+    render(page)
+    fireEvent.click(await screen.findByRole('button', { name: /^Share a folder/ }))
     const form = await screen.findByRole('dialog')
     fireEvent.change(within(form).getByRole('textbox', { name: 'Name' }), { target: { value: 'Photos' } })
     fireEvent.change(within(form).getByRole('textbox', { name: 'Folder' }), { target: { value: '/home/ada/Photos' } })
@@ -55,14 +58,14 @@ describe('the shared folders card', () => {
 
   it('opens the share window wide, so the folder and its picker share a line with the label', async () => {
     engine([])
-    render(<SharesCard hueIndex={0} />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Share a folder' }))
+    render(page)
+    fireEvent.click(await screen.findByRole('button', { name: /^Share a folder/ }))
     expect((await screen.findByRole('dialog')).className).toContain('max-w-3xl')
   })
 
   it('keeps the id of a folder it renames, so the targets on it keep working', async () => {
     const save = engine([docs])
-    render(<SharesCard hueIndex={0} />)
+    render(page)
     fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
     const form = await screen.findByRole('dialog')
     fireEvent.change(within(form).getByRole('textbox', { name: 'Name' }), { target: { value: 'Papers' } })
@@ -73,7 +76,7 @@ describe('the shared folders card', () => {
 
   it('stops sharing a folder once that is confirmed', async () => {
     const save = engine([docs])
-    render(<SharesCard hueIndex={0} />)
+    render(page)
     fireEvent.click(await screen.findByRole('button', { name: 'Remove' }))
     expect(save).not.toHaveBeenCalled()
     fireEvent.click(await screen.findByRole('button', { name: 'Stop sharing' }))

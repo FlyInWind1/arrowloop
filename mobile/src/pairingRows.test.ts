@@ -92,7 +92,7 @@ test("being in the list says paired, so no row says paired or approved", () => {
 });
 
 test("the relay card shows its state at the top end of the card, level with the title, with the members' ways before it", () => {
-  assert.match(relayCard, /<Section title=\{words\.title\} hue=\{6\} action=\{badges\}>/);
+  assert.match(relayCard, /<Section title=\{words\.title\} hue=\{5\} action=\{badges\}>/);
   const badges = relayCard.slice(relayCard.indexOf("const badges = "), relayCard.indexOf("\n  );\n", relayCard.indexOf("const badges = ")));
   const via = badges.indexOf("relayViaBadges(routes, words).map(");
   assert.ok(via > 0 && via < badges.indexOf("<Badge label={state.word} tone={state.tone} />"), "the ways come before the state");

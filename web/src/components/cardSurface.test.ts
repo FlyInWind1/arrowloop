@@ -14,11 +14,11 @@ const src = join(here, '..')
 const SURFACE = /(?:^|[\s'"`])bg-(?:stone|carbon)-surface(?=[\s'"`]|$)/
 
 /**
- * What floats over the page keeps its surface in both layouts: the bottom
- * bar's sheet, a window, the column filter and the search of a list, a menu
- * and the settings search's results.
+ * What floats over the page keeps its surface in both layouts: a window, the
+ * column filter and the search of a list, a menu and the settings search's
+ * results.
  */
-const FLOATING = ['components/BottomBar.tsx', 'components/Dialog.tsx', 'components/ListHead.tsx', 'components/Menu.tsx', 'pages/settings/SettingsSearch.tsx']
+const FLOATING = ['components/Dialog.tsx', 'components/ListHead.tsx', 'components/Menu.tsx', 'pages/settings/SettingsSearch.tsx']
 
 /** A release in What's new stays a filled card in both layouts. */
 const FILLED = ['pages/settings/WhatsNew.tsx']

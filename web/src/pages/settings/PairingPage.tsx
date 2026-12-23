@@ -8,7 +8,7 @@ import { useT } from '../../lib/i18n'
 import { pairStage } from '../../lib/pairing'
 import { FortressSection } from './pairing/FortressSection'
 import { GroupCard } from './pairing/GroupCard'
-import { InstanceCard } from './pairing/InstanceCard'
+import { OwnName } from './pairing/OwnName'
 import { PairingSteps } from './pairing/PairingSteps'
 import { FortressPhraseCard, PhraseCard } from './pairing/PhraseCard'
 import { RelayCard } from './pairing/RelayCard'
@@ -113,15 +113,16 @@ export function PairingPage() {
             <PhraseCard group={group} stage={stage} hueIndex={3} onCreatedHere={setCreatedHere} onGroup={takeGroup} onRefresh={load} />
           )}
           <div data-new="fortress-default">
-            <GroupCard group={group} stage={stage} joinedAgo={joinedAgo} hueIndex={4} onRefresh={load} />
+            <GroupCard group={group} stage={stage} joinedAgo={joinedAgo} hueIndex={4} onRefresh={load}>
+              <OwnName group={group} inFortress={inFortress} onGroup={takeGroup} onRefresh={load} />
+            </GroupCard>
           </div>
-          <InstanceCard group={group} hueIndex={5} inFortress={inFortress} onGroup={takeGroup} onRefresh={load} />
           {relay && (
             <div data-new="group-relay">
               <RelayCard
                 group={group}
                 relay={relay}
-                hueIndex={6}
+                hueIndex={5}
                 onRelay={(r) => {
                   setRelay(r)
                   load()
@@ -132,7 +133,7 @@ export function PairingPage() {
           )}
           {fortress && (
             <div data-new="fortress-pairing">
-              <FortressSection fortress={fortress} pairedWith={pairedWith(group)} hueStart={7} onFortress={takeFortress} onRefresh={load} />
+              <FortressSection fortress={fortress} pairedWith={pairedWith(group)} hueStart={6} onFortress={takeFortress} onRefresh={load} />
             </div>
           )}
         </>

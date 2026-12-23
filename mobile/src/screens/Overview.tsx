@@ -87,7 +87,7 @@ export function Overview() {
     const stop = nav.addListener("focus", () => {
       void load();
       refresh();
-      // Asked again on focus, so a target added behind More shows up here.
+      // Asked again on focus, so a target added in the settings shows up here.
       api.storage().then((s) => setRemotes(s.remotes), () => setRemotes((was) => was ?? []));
     });
     return stop;

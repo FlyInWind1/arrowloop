@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { BAR, MORE, morePlaces, railCurrent, railPlaces } from "./nav.ts";
+import { BAR, MORE, onMore, railCurrent, railPlaces, settingsHead, settingsOrigin } from "./nav.ts";
+
+const app = readFileSync(new URL("../App.tsx", import.meta.url), "utf8");
 
 const ALL = { overview: true, anomalies: true, instances: true };
 
@@ -34,7 +36,7 @@ test("the side bar leaves out the overview, the findings and the instances while
   ]);
 });
 
-test("the side bar holds every place the bar and More hold", () => {
+test("the side bar holds every place the phone has", () => {
   const rail = new Set(keys(ALL));
   for (const place of BAR) assert.ok(rail.has(place.tab), place.tab);
   for (const place of MORE) assert.ok(rail.has(place.screen), place.screen);
@@ -49,8 +51,7 @@ test("the side bar draws each place with the glyph and the words the phone uses"
   }
 });
 
-test("a screen behind More carries the name its menu entry gives it", () => {
-  const app = readFileSync(new URL("../App.tsx", import.meta.url), "utf8");
+test("a screen off the bar carries the name its entry gives it", () => {
   for (const place of MORE) {
     const title = new RegExp(`name="${place.screen}"[^>]*title: t\\("([^"]+)"\\)`).exec(app)?.[1];
     assert.equal(title, place.label, place.screen);
@@ -78,7 +79,7 @@ test("a tab on the bar is lit on the side bar", () => {
   assert.equal(railCurrent(rail, "HistoryTab", undefined), "HistoryTab");
 });
 
-test("a place behind More is lit by the screen More opened", () => {
+test("a place off the bar is lit by the screen it opened on", () => {
   const rail = railPlaces(ALL);
   assert.equal(railCurrent(rail, "MoreTab", "TrashAll"), "TrashAll");
   assert.equal(railCurrent(rail, "MoreTab", "SettingsHome"), "SettingsHome");
@@ -91,26 +92,62 @@ test("wherever the phone was, the side bar lights a place after the tablet turns
   for (const place of MORE) assert.notEqual(railCurrent(rail, "MoreTab", place.screen), null);
 });
 
-test("each place says where it leads, a tab or a screen behind More", () => {
+test("each place says where it leads, a tab or a screen off the bar", () => {
   const rail = railPlaces(ALL);
   assert.deepEqual(rail.find((p) => p.key === "JobsTab")?.go, { tab: "JobsTab" });
   assert.deepEqual(rail.find((p) => p.key === "TrashAll")?.go, { more: "TrashAll" });
 });
 
-const behind = (shown: Parameters<typeof morePlaces>[0]) => morePlaces(shown).map((p) => p.screen);
-
-test("behind More the places stand in the rail's order, Settings last and nearest the bar", () => {
-  assert.deepEqual(behind({ anomalies: true, instances: true, settings: true }), [
-    "Anomalies",
-    "TrashAll",
-    "TargetList",
-    "Instances",
-    "SettingsHome",
-  ]);
+test("the settings start with the findings and the trash, which stand on no bar", () => {
+  assert.deepEqual(settingsHead(true).map((p) => p.screen), ["Anomalies", "TrashAll"]);
+  assert.deepEqual(settingsHead(false).map((p) => p.screen), ["TrashAll"]);
 });
 
-test("More leaves out the findings and the instances while they are switched off, and Settings while the bar holds it", () => {
-  assert.deepEqual(behind({ anomalies: false, instances: false, settings: false }), ["TrashAll", "TargetList"]);
+const TABS = {
+  index: 1,
+  routeNames: ["OverviewTab", "JobsTab", "MoreTab"],
+  routes: [
+    { key: "o", name: "OverviewTab" },
+    { key: "j", name: "JobsTab", state: { index: 1, routes: [{ name: "JobList" }, { name: "JobDetail" }] } },
+    { key: "m", name: "MoreTab", state: { routes: [{ name: "TargetList" }, { name: "TargetEdit" }] } },
+  ],
+};
+
+test("opening a place off the bar replaces what stood there and leaves the other tabs as they were", () => {
+  const next = onMore(TABS, "TrashAll");
+  assert.equal(next.index, 2);
+  assert.deepEqual(next.routes[2], { key: "m", name: "MoreTab", state: { routes: [{ name: "TrashAll" }] } });
+  assert.deepEqual(next.routes[1], TABS.routes[1]);
+});
+
+test("the settings know the tab they were opened from", () => {
+  assert.deepEqual(onMore(TABS, "SettingsHome").routes[2].state, { routes: [{ name: "SettingsHome", params: { from: "JobsTab" } }] });
+  assert.deepEqual(onMore({ ...TABS, index: 2 }, "SettingsHome").routes[2].state, { routes: [{ name: "SettingsHome" }] });
+});
+
+test("the way out of the settings leads to that tab, or to the first one when it is gone", () => {
+  assert.equal(settingsOrigin("JobsTab", TABS.routeNames), "JobsTab");
+  assert.equal(settingsOrigin("HistoryTab", TABS.routeNames), "OverviewTab");
+});
+
+test("settings reached by a swipe lead back to the tab beside them", () => {
+  assert.equal(settingsOrigin(undefined, ["OverviewTab", "JobsTab", "HistoryTab", "MoreTab"]), "HistoryTab");
+});
+
+test("the bar holds its four places and no More", () => {
+  const bar = app.slice(app.indexOf("function TabBar("), app.indexOf("function firstOnMore("));
+  assert.doesNotMatch(bar, /more\.title|IconMore|SettingsHome/);
+  assert.doesNotMatch(app, /MoreColumn/);
+});
+
+test("the gear stands at the end of every first page's title row but the settings' own", () => {
+  assert.match(app, /headerRight: first && !wide && !settings \? \(\) => <SettingsGear tabs=\{navigation\.getParent\(\)\} \/> : undefined/);
+  assert.match(readFileSync(new URL("./titleBar.tsx", import.meta.url), "utf8"), /\{children\}\s*<SettingsGear tabs=\{nav\.getParent\(\)\} \/>/);
+});
+
+test("the findings and the trash opened from the settings keep the title row's back arrow", () => {
+  assert.match(app, /headerBackVisible: linkedBack \? false : undefined/);
+  assert.match(app, /const linkedBack = !wide && routes\[at - 1\]\?\.name === "SettingsHome" && !settingsHead\(true\)\.some\(\(place\) => place\.screen === route\.name\)/);
 });
 
 test("every page behind the settings' tiles starts with the way back to them", () => {

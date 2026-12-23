@@ -19,8 +19,6 @@ export interface SearchCard {
   body?: TranslationKey[]
 }
 
-const SIDEBAR_ROW: SearchRow = { key: 'settings.showInSidebar' }
-
 export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
   general: [
     {
@@ -108,14 +106,9 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
   sync: [
     {
       title: 'automatic.title',
-      rows: [{ key: 'automatic.pause', hint: 'automatic.pauseHint' }],
-    },
-
-    {
-      title: 'workload.retries',
-      hint: 'retry.hint',
       rows: [
-        { key: 'retry.attempts' },
+        { key: 'automatic.pause', hint: 'automatic.pauseHint' },
+        { key: 'retry.attempts', hint: 'retry.hint' },
         { key: 'retry.wait', hint: 'retry.waitHint' },
       ],
     },
@@ -154,10 +147,9 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
     },
   ],
   targets: [
-    { title: 'targets.pageCard', rows: [SIDEBAR_ROW, { key: 'nav.targets' }, { key: 'targets.drives' }] },
     { title: 'shares.title', hint: 'shares.hint', rows: [{ key: 'shares.add' }] },
   ],
-  instances: [{ title: 'targets.pageCard', rows: [SIDEBAR_ROW, { key: 'instances.title' }] }],
+  instances: [{ title: 'nav.instances', rows: [] }],
   integrations: [
     {
       title: 'vpn.title',
@@ -178,8 +170,13 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
   pairing: [
     { title: 'pairing.howTitle', rows: [], body: ['pairing.step1Body', 'pairing.step3Body'] },
     { title: 'pairing.phraseTitle', hint: 'pairing.phraseHint', rows: [{ key: 'pairing.create' }, { key: 'pairing.enter' }, { key: 'pairing.show' }] },
-    { title: 'nav.instances', rows: [{ key: 'pairing.pendingTitle', hint: 'pairing.pendingTip' }] },
-    { title: 'pairing.thisInstance', rows: [{ key: 'pairing.nameLabel', hint: 'pairing.nameHint' }] },
+    {
+      title: 'nav.instances',
+      rows: [
+        { key: 'pairing.pendingTitle', hint: 'pairing.pendingTip' },
+        { key: 'pairing.nameLabel', hint: 'pairing.nameHint' },
+      ],
+    },
     { title: 'relay.title', rows: [{ key: 'relay.project' }, { key: 'relay.own' }, { key: 'relay.instance' }, { key: 'relay.address' }], body: ['relay.routesLead'] },
     { title: 'fortress.title', rows: [], body: ['fortress.outBody', 'fortress.phraseWhere', 'fortress.changePhraseAbout'] },
   ],

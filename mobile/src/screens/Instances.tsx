@@ -6,7 +6,7 @@ import { Empty, Page, Section } from "../ui";
 
 /**
  * This instance and then the others of the group with their jobs, opened from
- * its settings tile and from More once it is pinned.
+ * its settings tile and from the side bar once it is pinned.
  */
 export function Instances() {
   const { t } = useT();

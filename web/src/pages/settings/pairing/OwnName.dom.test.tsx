@@ -11,7 +11,7 @@ vi.mock('../../../lib/api', async (original) => ({
   api: { renameInstance: () => new Promise<ConnectInfo>((resolve) => answers.push(resolve)) },
 }))
 
-const { InstanceCard } = await import('./InstanceCard')
+const { OwnName } = await import('./OwnName')
 
 afterEach(() => {
   cleanup()
@@ -23,7 +23,7 @@ const group = { name: 'tower', fingerprint: '' } as ConnectInfo
 
 function Page() {
   const [g, setG] = useState(group)
-  return <InstanceCard group={g} hueIndex={0} inFortress={false} onGroup={setG} onRefresh={() => {}} />
+  return <OwnName group={g} inFortress={false} onGroup={setG} onRefresh={() => {}} />
 }
 
 describe('the name of this instance', () => {

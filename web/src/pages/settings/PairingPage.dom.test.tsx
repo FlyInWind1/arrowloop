@@ -347,6 +347,12 @@ describe('the Pairing tile', () => {
     expect(foot.lastElementChild!.classList.contains('glim-connection-actions')).toBe(true)
     expect(foot.lastElementChild!.lastElementChild!.textContent).toBe(en['pairing.remove'])
   })
+  it('names this instance in the card that lists it with the others', async () => {
+    connect.mockResolvedValue({ ...outside, name: 'Desk', deployment: 'desktop' })
+    render(<PairingPage />)
+    const field = await screen.findByRole('textbox', { name: en['pairing.nameLabel'] })
+    expect(field.closest('.glim-panel')!.contains(instanceRow('Desk'))).toBe(true)
+  })
   it('puts the stage of this instance after its kind while it is still alone', async () => {
     connect.mockResolvedValue({ ...outside, active: true, joinedAgo: 600, name: 'Desk', deployment: 'desktop', members: [], pending: [] })
     render(<PairingPage />)
@@ -423,7 +429,6 @@ describe('the Pairing tile', () => {
     connect.mockResolvedValue(outside)
     render(<PairingPage />)
     await screen.findByRole('button', { name: /make a phrase/i })
-    expect(screen.queryByText(en['settings.showInSidebar'])).toBeNull()
     expect(screen.queryByRole('switch')).toBeNull()
   })
 

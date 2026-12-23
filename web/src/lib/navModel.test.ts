@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { barDestinations, moreDestinations, onDestination, sidebarDestinations } from './navModel'
+import { barDestinations, onDestination, settingsHead, sidebarDestinations } from './navModel'
 import { parsePins } from './navPins'
 
 const none = { dashboard: false, targets: false, instances: false, anomalies: false }
@@ -21,7 +21,7 @@ describe('the navigation', () => {
 
   it('leaves Anomalies out everywhere while the notes are off', () => {
     expect(to(sidebarDestinations(none))).toEqual(['/jobs', '/conflicts', '/trash', '/history', '/settings'])
-    expect(to(moreDestinations(none))).toEqual(['/trash', '/targets'])
+    expect(to(settingsHead(none))).toEqual(['/trash'])
   })
 
   it('adds pinned Targets and Instances to the rail before Settings', () => {
@@ -37,31 +37,23 @@ describe('the navigation', () => {
     ])
   })
 
-  it('keeps Instances out of the rail and from behind More until it is pinned', () => {
-    const pinnedTargets = { dashboard: false, targets: true, instances: false, anomalies: true }
-    expect(to(sidebarDestinations(pinnedTargets))).not.toContain('/instances')
-    expect(to(moreDestinations(pinnedTargets))).toEqual(['/anomalies', '/trash', '/targets'])
-    expect(to(moreDestinations(all))).toEqual(['/anomalies', '/trash', '/targets', '/instances'])
+  it('keeps Instances out of the rail until it is pinned', () => {
+    expect(to(sidebarDestinations({ ...all, instances: false }))).not.toContain('/instances')
   })
 
-  it('gives the bar four places, pinned or not', () => {
-    for (const extras of [{ dashboard: false, targets: false, instances: false, anomalies: true }, all]) {
-      expect(to(barDestinations(extras))).toEqual(['/jobs', '/conflicts', '/history', '/settings'])
-    }
+  it('gives the bar its places without Settings, which the gear opens', () => {
+    expect(to(barDestinations(all))).toEqual(['/jobs', '/conflicts', '/history'])
+    expect(to(barDestinations({ ...all, dashboard: true }))).toEqual(['/dashboard', '/jobs', '/conflicts', '/history'])
   })
 
-  it('puts the Overview first in the rail and on the bar while it is pinned', () => {
-    const shown = { ...all, dashboard: true }
-    expect(to(sidebarDestinations(shown))[0]).toBe('/dashboard')
-    expect(to(barDestinations(shown))).toEqual(['/dashboard', '/jobs', '/conflicts', '/history'])
-    expect(to(moreDestinations(shown))).toEqual(['/anomalies', '/trash', '/targets', '/instances', '/settings'])
+  it('starts the settings of a narrow window with the findings and the trash', () => {
+    expect(to(settingsHead(all))).toEqual(['/anomalies', '/trash'])
   })
 
-  it('gives the bar back to Settings and starts the rail on Jobs while the Overview is hidden', () => {
+  it('puts the Overview first in the rail while it is pinned and Jobs otherwise', () => {
+    expect(to(sidebarDestinations({ ...all, dashboard: true }))[0]).toBe('/dashboard')
     expect(to(sidebarDestinations(all))[0]).toBe('/jobs')
     expect(to(sidebarDestinations(all))).not.toContain('/dashboard')
-    expect(to(moreDestinations(all))).not.toContain('/dashboard')
-    expect(to(moreDestinations(all))).not.toContain('/settings')
   })
 
   it('counts a page below a place as that place', () => {

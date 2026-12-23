@@ -137,7 +137,7 @@ export function JobEdit() {
   const emptySets = Object.keys(lists).filter((name) => lists[name]!.length === 0);
   const manageLists = () => nav.getParent()?.navigate("MoreTab", { screen: "Sync" });
 
-  // Read again on every visit, so a target connected under More while the
+  // Read again on every visit, so a target connected in the settings while the
   // form stayed open is there to choose. Without targets a side can still be
   // a folder on the phone.
   const [remotes, setRemotes] = useState<Remote[]>([]);

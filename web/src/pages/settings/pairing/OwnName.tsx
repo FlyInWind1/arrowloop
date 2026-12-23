@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 
 import { FieldRow, Text } from '../../../components/Field'
 import { api, type ConnectInfo } from '../../../lib/api'
-import { Card } from '../../../lib/glimstone/Card'
 import { InfoBubble } from '../../../lib/glimstone/InfoBubble'
 import { useT } from '../../../lib/i18n'
 import { refusalText } from '../../../lib/pairing'
@@ -15,15 +14,13 @@ const SETTLE_MS = 800
  * once typing pauses, and the key to compare when it waits for approval. In a
  * fortress the name goes to the fortress, which tells the other apps as well.
  */
-export function InstanceCard({
+export function OwnName({
   group,
-  hueIndex,
   inFortress,
   onGroup,
   onRefresh,
 }: {
   group: ConnectInfo
-  hueIndex: number
   inFortress: boolean
   onGroup: (g: ConnectInfo) => void
   onRefresh: () => void
@@ -59,23 +56,21 @@ export function InstanceCard({
   }
 
   return (
-    <Card title={t('pairing.thisInstance')} hueIndex={hueIndex}>
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1">
-          <FieldRow label={t('pairing.nameLabel')} hint={t('pairing.nameHint')}>
-            <Text value={name} onChange={type} label={t('pairing.nameLabel')} />
-          </FieldRow>
-          {error && <p className="text-end text-meta text-statusFail">{error}</p>}
-        </div>
-        {group.fingerprint && (
-          <p className="flex items-center justify-end gap-1.5 text-subline text-stone-textMuted">
-            <span dir="ltr">
-              {t('pairing.ownKey', { fingerprint: group.fingerprint })}
-            </span>
-            <InfoBubble tip={t('pairing.ownKeyTip')} />
-          </p>
-        )}
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <FieldRow label={t('pairing.nameLabel')} hint={t('pairing.nameHint')}>
+          <Text value={name} onChange={type} label={t('pairing.nameLabel')} />
+        </FieldRow>
+        {error && <p className="text-end text-meta text-statusFail">{error}</p>}
       </div>
-    </Card>
+      {group.fingerprint && (
+        <p className="flex items-center justify-end gap-1.5 text-subline text-stone-textMuted">
+          <span dir="ltr">
+            {t('pairing.ownKey', { fingerprint: group.fingerprint })}
+          </span>
+          <InfoBubble tip={t('pairing.ownKeyTip')} />
+        </p>
+      )}
+    </div>
   )
 }

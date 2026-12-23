@@ -16,6 +16,14 @@ describe('the parts drawn differently from GlimStone', () => {
     expect(rule('.glim-instance-mark')).toMatch(/background: var\(--accent\);\s*color: var\(--accent-contrast\);/)
   })
 
+  it('lays an instance as a group on the card around it, except in the flat layout', () => {
+    const group = rule(':root:not([data-layout="flat"]) .glim-panel .glim-instance')
+    expect(group).toContain('background-color: var(--stone-surface2)')
+    expect(group).toContain('border-radius: var(--radius-nested)')
+    expect(group).toContain('box-shadow: none')
+    expect(css).toMatch(/:root:not\(\[data-layout="flat"\]\) \.glim-panel \.glim-instance \.glim-btn--subtle[^{]*\{\s*background-color: var\(--stone-surface3\);/)
+  })
+
   it('leaves the arrows out of a number field whose unit is a dropdown', () => {
     expect(rule('.glim-unit-field > .glim-num-steppers')).toContain('display: none')
     expect(rule('.glim-unit-field')).toContain('--unit-field-arrows: 0px')

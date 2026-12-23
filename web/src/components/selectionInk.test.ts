@@ -34,6 +34,6 @@ describe('a selection', () => {
 
   it('fills the choices ArrowLoop draws itself with the accent', () => {
     expect(read('index.css')).toMatch(/\.al-chosen \{\s*background-color: var\(--accent\);[\s\S]*?color: var\(--accent-contrast\);/)
-    for (const file of ['components/Tiles.tsx', 'components/BottomBar.tsx']) expect(read(file), file).toMatch(/'glim-active al-chosen'/)
+    expect(read('components/Tiles.tsx')).toMatch(/'glim-active al-chosen'/)
   })
 })

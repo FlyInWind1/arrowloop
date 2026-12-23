@@ -1,8 +1,8 @@
 import {
-  CommonActions,
   NavigationContainer,
   DarkTheme,
   DefaultTheme,
+  type NavigationProp,
   type ParamListBase,
   type RouteProp,
 } from "@react-navigation/native";
@@ -18,7 +18,6 @@ import {
   AppState,
   I18nManager,
   Image,
-  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -30,14 +29,13 @@ import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-cont
 import { I18nProvider, useT } from "./src/i18n";
 import {
   BAR,
-  morePlaces,
   railCurrent,
   railPlaces,
+  settingsHead,
   type BarPlace,
   type ConflictsStack,
   type HistoryStack,
   type JobsStack,
-  type MorePlace,
   type MoreStack,
   type OverviewStack,
   type RailCount,
@@ -45,6 +43,7 @@ import {
 } from "./src/nav";
 import { FrameProvider } from "./src/frame";
 import { GUTTER, railWidth, sceneBox, sceneWidth, sideBarShown, titleRow } from "./src/layout";
+import { openPlace, SettingsGear, SettingsLeave } from "./src/settingsGear";
 import { FIRST_TITLE, TitleMark } from "./src/titleBar";
 import { History } from "./src/screens/History";
 import { Instances } from "./src/screens/Instances";
@@ -70,15 +69,13 @@ import { Anomalies } from "./src/screens/Anomalies";
 import { Conflicts } from "./src/screens/Conflicts";
 import { askNotifications, notificationsGranted } from "./src/screens/Settings";
 import { useDiscoWalk } from "./src/disco";
-import { springOf, useMotion } from "./src/motion";
-import { arrivalDelay } from "./src/motionNative";
 import { loadAppearance, useAppearance } from "./src/settings";
 import { pluginLook } from "./src/pluginLook";
 import { tileLabel } from "./src/settingsTiles";
 import { useSystemTones, watchSystemAccent } from "./src/systemAccent";
 import { radiusFor, space, text, TOUCH } from "./src/theme";
 import { Glyph } from "./src/glyphs";
-import { Badge, Body, Button, Heading, Press, Screen, usePress, useSideRoom, useTheme } from "./src/ui";
+import { Body, Button, Heading, Press, Screen, usePress, useSideRoom, useTheme } from "./src/ui";
 import { engine } from "./src/engine";
 import { StartLock } from "./src/startLock";
 import { useEngine } from "./src/useEngine";
@@ -202,23 +199,33 @@ function Shell() {
   };
 
   // A tab's first page carries the app's mark where a page opened from it
-  // has its back arrow. Beside the side bar, which carries the mark, the
-  // first page has no title row at all.
-  // A page opened from the settings on a phone leads back with the link it
-  // starts with, so its title row carries no second way back.
-  const header = ({ navigation, route }: { navigation: { getState(): { routes: { key: string; name: string }[] } }; route: { key: string } }) => {
+  // has its back arrow, and the gear at the other end. Beside the side bar,
+  // which carries the mark, the first page has no title row at all. The
+  // settings are a page to come back from, so they get the arrow instead.
+  // A page opened from the settings' tiles leads back with the link it starts
+  // with, so its title row carries no second way back.
+  const header = ({ navigation, route }: { navigation: NavigationProp<ParamListBase>; route: RouteProp<ParamListBase> }) => {
     const routes = navigation.getState().routes;
     const at = routes.findIndex((r) => r.key === route.key);
     const first = at === 0;
+    const settings = first && route.name === "SettingsHome";
+    const linkedBack = !wide && routes[at - 1]?.name === "SettingsHome" && !settingsHead(true).some((place) => place.screen === route.name);
     const title = titleRow(wide, first, inset.top);
     return {
       headerShown: title.shown,
-      headerBackVisible: !wide && at > 0 && routes[at - 1]?.name === "SettingsHome" ? false : undefined,
+      headerBackVisible: linkedBack ? false : undefined,
       headerStyle: { backgroundColor: p.background },
-      headerTitleStyle: { color: p.text, fontSize: first ? FIRST_TITLE.size : text.status, fontWeight: "600" },
+      headerTitleStyle: { color: p.text, fontSize: first && !settings ? FIRST_TITLE.size : text.status, fontWeight: "600" },
       headerTintColor: p.text,
       headerShadowVisible: false,
-      headerLeft: first && !wide ? () => <TitleMark /> : undefined,
+      headerLeft: wide
+        ? undefined
+        : settings
+          ? () => <SettingsLeave tabs={navigation.getParent()} from={(route.params as MoreStack["SettingsHome"])?.from} />
+          : first
+            ? () => <TitleMark />
+            : undefined,
+      headerRight: first && !wide && !settings ? () => <SettingsGear tabs={navigation.getParent()} /> : undefined,
       contentStyle: { backgroundColor: p.background, paddingTop: title.top },
     } as const;
   };
@@ -327,12 +334,12 @@ function Shell() {
               )}
             </Tabs.Screen>
 
-            {/* The places behind More share one tab. Picking one makes it the
+            {/* The places off the bar share one tab. Picking one makes it the
                 stack's first screen, so back from a target's form returns to
-                the targets, and a swipe from History lands where More last led. */}
-            <Tabs.Screen name="MoreTab" options={{ title: t("more.title") }}>
+                the targets. */}
+            <Tabs.Screen name="MoreTab" options={{ title: t("nav.settings") }}>
               {() => (
-                <MoreNav.Navigator screenOptions={header}>
+                <MoreNav.Navigator screenOptions={header} initialRouteName="SettingsHome">
                   <MoreNav.Screen name="TrashAll" component={TrashAll} options={{ title: t("nav.trash") }} />
                   <MoreNav.Screen name="TargetList" component={Targets} options={{ title: t("nav.targets") }} />
                   <MoreNav.Screen
@@ -365,15 +372,10 @@ function Shell() {
   );
 }
 
-/** The bar's fixed height; see the segment style. */
-const BAR_H = 48;
-
 /**
  * The bottom bar, drawn by hand because react-navigation's bar cannot follow
  * the label setting, fill the current tab, or centre a glyph when no label is
- * drawn. It is a card inset from the edges, with four equal places and More,
- * which opens the rest as buttons of their own. Without the overview, Settings
- * leaves them for the fourth place, as on the web.
+ * drawn. It is a card inset from the edges, with a place of equal width for each tab.
  */
 function TabBar({ state, navigation }: MaterialTopTabBarProps) {
   const { p, corners, edge } = useTheme();
@@ -381,12 +383,8 @@ function TabBar({ state, navigation }: MaterialTopTabBarProps) {
   const { running, conflicts } = useWaiting();
   const { overviewOnBar } = useAppearance();
   const inset = useSafeAreaInsets();
-  const [moreOpen, setMoreOpen] = useState(false);
   const current = state.routes[state.index]?.name;
   const places = BAR.filter((place) => place.tab !== "OverviewTab" || overviewOnBar);
-  const settingsOnBar = !overviewOnBar;
-  const moreFirst = firstOnMore(state);
-  const onSettings = current === "MoreTab" && moreFirst === "SettingsHome";
   const counts: Record<BarPlace["tab"], number | null> = {
     OverviewTab: null,
     JobsTab: running,
@@ -398,12 +396,7 @@ function TabBar({ state, navigation }: MaterialTopTabBarProps) {
   // As wide as the page's column, so on a tablet the places stay together.
   const room = useSideRoom(space.md);
 
-  const moves = tabMoves(state, navigation);
-  const go = moves.go;
-  const openMore = (screen: MorePlace["screen"]) => {
-    setMoreOpen(false);
-    moves.openMore(screen);
-  };
+  const { go } = tabMoves(state, navigation);
 
   return (
     <View>
@@ -418,48 +411,24 @@ function TabBar({ state, navigation }: MaterialTopTabBarProps) {
               label={t(place.label)}
               glyph={place.glyph}
               index={index}
-              on={!moreOpen && current === place.tab}
+              on={current === place.tab}
               count={counts[place.tab]}
               onPress={() => go(place.tab)}
             />
           ))}
-          {settingsOnBar ? (
-            <BarSegment
-              label={t("nav.settings")}
-              glyph="IconGear"
-              index={places.length}
-              on={!moreOpen && onSettings}
-              onPress={() => openMore("SettingsHome")}
-            />
-          ) : null}
-          {/* Filled while its column is open, since that is where the person is. */}
-          <BarSegment
-            label={t("more.title")}
-            glyph="IconMore"
-            index={places.length + (settingsOnBar ? 1 : 0)}
-            on={moreOpen || (current === "MoreTab" && !(settingsOnBar && onSettings))}
-            onPress={() => setMoreOpen(true)}
-          />
         </View>
       </View>
-      <MoreColumn
-        open={moreOpen}
-        above={below + BAR_H + 6}
-        settingsOnBar={settingsOnBar}
-        onClose={() => setMoreOpen(false)}
-        onPick={openMore}
-      />
     </View>
   );
 }
 
-/** The screen More opened on, which tells the places behind it apart. */
+/** The first screen of the tab the places off the bar share, which tells them apart. */
 function firstOnMore(state: MaterialTopTabBarProps["state"]): string | undefined {
   const moreTab = state.routes.find((r) => r.name === "MoreTab");
   return (moreTab?.state as { routes?: { name: string }[] } | undefined)?.routes?.[0]?.name;
 }
 
-/** Moving to a tab, and to a place behind More, for both the bar and the side bar. */
+/** Moving to a tab, and to a place off the bar, for both the bar and the side bar. */
 function tabMoves(state: MaterialTopTabBarProps["state"], navigation: MaterialTopTabBarProps["navigation"]) {
   const go = (name: string) => {
     const route = state.routes.find((r) => r.name === name);
@@ -468,24 +437,8 @@ function tabMoves(state: MaterialTopTabBarProps["state"], navigation: MaterialTo
     if (!event.defaultPrevented) navigation.navigate(name);
   };
 
-  // The picked place replaces whatever More held, rather than piling up on it.
-  const openMore = (screen: MorePlace["screen"]) => {
-    const at = state.routes.findIndex((r) => r.name === "MoreTab");
-    // Handed over as a partial state, so the router fills in the rest.
-    const partial = {
-      index: at,
-      routes: state.routes.map((r, i) => ({
-        key: r.key,
-        name: r.name,
-        params: r.params,
-        state: i === at ? { routes: [{ name: screen }] } : r.state,
-      })),
-    };
-    navigation.dispatch(CommonActions.reset(partial as Parameters<typeof CommonActions.reset>[0]));
-  };
-
-  const open = (place: RailPlace) => ("tab" in place.go ? go(place.go.tab) : openMore(place.go.more));
-  return { go, openMore, open };
+  const open = (place: RailPlace) => ("tab" in place.go ? go(place.go.tab) : openPlace(navigation, place.go.more));
+  return { go, open };
 }
 
 /**
@@ -682,107 +635,6 @@ function BarSegment({
   );
 }
 
-/**
- * The places that do not fit on the bar, each a button of its own in a column
- * standing just above More, the last place nearest the thumb. A tap outside or
- * Android's back closes it, as it closes a card's menu.
- */
-function MoreColumn({
-  open,
-  above,
-  settingsOnBar,
-  onClose,
-  onPick,
-}: {
-  open: boolean;
-  /** How far the bar reaches up from the bottom edge. */
-  above: number;
-  /** Whether Settings has a place on the bar, which keeps it out of the column. */
-  settingsOnBar: boolean;
-  onClose: () => void;
-  onPick: (screen: MorePlace["screen"]) => void;
-}) {
-  const { p, corners } = useTheme();
-  const { t } = useT();
-  const { ms } = useMotion();
-  const { findings, trash, anomaliesOn } = useWaiting();
-  const { instancesInMore } = useAppearance();
-  const room = useSideRoom(space.md);
-  const counts: Record<MorePlace["screen"], number | null> = {
-    TrashAll: trash,
-    TargetList: null,
-    Instances: null,
-    Anomalies: findings?.length ?? null,
-    SettingsHome: null,
-  };
-  const held = findings?.some((f) => f.held) ?? false;
-  const places = morePlaces({ anomalies: anomaliesOn !== false, instances: instancesInMore, settings: !settingsOnBar });
-
-  return (
-    <Modal visible={open} transparent animationType={ms.fade ? "fade" : "none"} onRequestClose={onClose}>
-      {/* In line with the More slot, which sits inside the bar by its padding. */}
-      <Pressable
-        style={[styles.ground, { backgroundColor: p.scrim, paddingEnd: room + styles.bar.padding, paddingBottom: above }]}
-        onPress={onClose}
-      >
-        {places.map((place, index) => {
-          const count = counts[place.screen];
-          return (
-            <Rise key={place.screen} fromBar={places.length - 1 - index}>
-              <Press
-                accessibilityRole="button"
-                onPress={() => onPick(place.screen)}
-                android_ripple={{ color: p.hover }}
-                style={[styles.pill, { backgroundColor: p.surface, ...corners.pill }]}
-              >
-                <Glyph name={place.glyph} color={p.textSub} size={20} />
-                <Text style={[styles.pillText, { color: p.text }]} numberOfLines={1}>
-                  {t(place.label)}
-                </Text>
-                {count ? (
-                  <Badge label={String(count)} tone={place.screen === "Anomalies" && held ? "warn" : "neutral"} />
-                ) : null}
-              </Press>
-            </Rise>
-          );
-        })}
-      </Pressable>
-    </Modal>
-  );
-}
-
-/**
- * A button of the More column rising out of the bar, the ones nearer it first.
- * It travels as far as the motion level lets a card, so at off it stands at once.
- */
-function Rise({ fromBar, children }: { fromBar: number; children: ReactNode }) {
-  const { ms } = useMotion();
-  const v = useRef(new Animated.Value(ms.travel > 0 ? 0 : 1)).current;
-
-  useEffect(() => {
-    if (ms.travel === 0) return;
-    const run = Animated.spring(v, {
-      toValue: 1,
-      delay: arrivalDelay(fromBar, ms),
-      useNativeDriver: true,
-      ...springOf(ms.bounce),
-    });
-    run.start();
-    return () => run.stop();
-  }, [fromBar, ms, v]);
-
-  return (
-    <Animated.View
-      style={{
-        opacity: v.interpolate({ inputRange: [0, 0.35, 1], outputRange: [0, 1, 1], extrapolate: "clamp" }),
-        transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [ms.travel, 0] }) }],
-      }}
-    >
-      {children}
-    </Animated.View>
-  );
-}
-
 // Created at module level, so a render does not make a new component type.
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -927,18 +779,4 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   countText: { fontSize: text.meta, lineHeight: 14, fontWeight: "600", fontVariant: ["tabular-nums"] },
-
-  // Fills the screen so a tap anywhere but a button closes the column, which
-  // stands at the bottom over the bar's end.
-  ground: { flex: 1, justifyContent: "flex-end", alignItems: "flex-end", gap: 10 },
-  pill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    height: TOUCH,
-    paddingStart: space.lg,
-    paddingEnd: 18,
-    elevation: 6,
-  },
-  pillText: { fontSize: text.body },
 });

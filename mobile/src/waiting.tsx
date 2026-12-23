@@ -7,7 +7,7 @@ import { api } from "./api";
 import { useEngineStream } from "./useEngine";
 
 /**
- * What waits across every job, asked for once so the bar, the More sheet and
+ * What waits across every job, asked for once so the bar, the settings and
  * the head of the job list show the same numbers. Null until the engine has
  * answered.
  */

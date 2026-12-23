@@ -15,7 +15,7 @@ import { inRemoteWindow } from '../lib/base'
 import { capitalized } from '../lib/capitalized'
 import { dayTime } from '../lib/dayTime'
 import { Badge } from '../lib/glimstone/Badge'
-import { InfoBubble } from '../lib/glimstone/InfoBubble'
+import { Card } from '../lib/glimstone/Card'
 import { SubCard } from '../lib/glimstone/SubCard'
 import { useT, type Translate, type TranslationKey } from '../lib/i18n'
 import { jobStatus, latestRuns } from '../lib/jobList'
@@ -37,7 +37,7 @@ const RECENT = 5
 
 /**
  * Every instance paired with this one on the instance card the sibling apps
- * stand theirs on, in the same grid. Its jobs unfold on the card, and this
+ * stand theirs on, together in one card. Its jobs unfold on the card, and this
  * browser keeps which cards are unfolded. Open shows an instance's whole
  * interface in a window. Inside such a window, and for an instance that does
  * not answer, it shows the instance's jobs and latest runs instead, where a job can be
@@ -58,48 +58,45 @@ export function OtherInstances({ firstHue, empty = null, lead }: { firstHue: num
   const open = instances.findIndex((other) => other.id === opened)
   return (
     <>
-      <section
-        className="glim-instance-grid"
-        // Rows of one height would stretch every card to the unfolded one.
-        style={instances.some((other) => unfolded.has(other.id) && answeredJobs(other).length > 0) ? { gridAutoRows: 'auto', alignItems: 'start' } : undefined}
-        aria-label={t(lead ? 'nav.instances' : 'instances.title')}
-      >
-        {lead}
-        {instances.map((other, i) => {
-          const kind = kindName(t, other.deployment)
-          const jobs = answeredJobs(other)
-          return (
-            <InstanceCard
-              key={other.id}
-              logo={<LogoMono className="h-full w-full" />}
-              name={other.name || kind}
-              // An unnamed instance already goes by its kind.
-              eyebrow={other.name ? kind : undefined}
-              system={other.system}
-              badges={
-                <>
-                  <StateBadge state={other.state} />
-                  {i === 0 && <InfoBubble tip={t('instances.hintOpen')} />}
-                </>
-              }
-              facts={[other.version, other.address]}
-              figures={other.state === 'ok' ? jobFigures(other.jobs ?? [], t) : undefined}
-              note={instanceNote(other, t, lang) || next(other.jobs ?? [])}
-              onOpen={() => setOpened(other.id)}
-              text={text}
-              hueIndex={firstHue + offset + i}
-            >
-              {jobs.length > 0 && (
-                <div data-new="instance-jobs">
-                  <Collapsible label={t('nav.jobs')} open={unfolded.has(other.id)} onOpenChange={() => toggle(other.id)}>
-                    <JobRows instance={other} jobs={jobs} onChanged={load} />
-                  </Collapsible>
-                </div>
-              )}
-            </InstanceCard>
-          )
-        })}
-      </section>
+      <Card title={t(lead ? 'nav.instances' : 'instances.title')} hint={instances.length > 0 ? t('instances.hintOpen') : undefined} hueIndex={firstHue}>
+        <section
+          className="glim-instance-grid"
+          // Rows of one height would stretch every card to the unfolded one.
+          style={instances.some((other) => unfolded.has(other.id) && answeredJobs(other).length > 0) ? { gridAutoRows: 'auto', alignItems: 'start' } : undefined}
+          aria-label={t(lead ? 'nav.instances' : 'instances.title')}
+        >
+          {lead}
+          {instances.map((other, i) => {
+            const kind = kindName(t, other.deployment)
+            const jobs = answeredJobs(other)
+            return (
+              <InstanceCard
+                key={other.id}
+                logo={<LogoMono className="h-full w-full" />}
+                name={other.name || kind}
+                // An unnamed instance already goes by its kind.
+                eyebrow={other.name ? kind : undefined}
+                system={other.system}
+                badges={<StateBadge state={other.state} />}
+                facts={[other.version, other.address]}
+                figures={other.state === 'ok' ? jobFigures(other.jobs ?? [], t) : undefined}
+                note={instanceNote(other, t, lang) || next(other.jobs ?? [])}
+                onOpen={() => setOpened(other.id)}
+                text={text}
+                hueIndex={firstHue + offset + i}
+              >
+                {jobs.length > 0 && (
+                  <div data-new="instance-jobs">
+                    <Collapsible label={t('nav.jobs')} open={unfolded.has(other.id)} onOpenChange={() => toggle(other.id)}>
+                      <JobRows instance={other} jobs={jobs} onChanged={load} />
+                    </Collapsible>
+                  </div>
+                )}
+              </InstanceCard>
+            )
+          })}
+        </section>
+      </Card>
       {instances.length === 0 && empty}
       {open >= 0 &&
         (instances[open].state === 'ok' && !inRemoteWindow() ? (

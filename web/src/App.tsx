@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'reac
 
 import { BottomBar } from './components/BottomBar'
 import { Sidebar } from './components/Sidebar'
+import { TopBar } from './components/TopBar'
 import { WhatsNewDots } from './components/WhatsNewDots'
 import { Card } from './lib/glimstone/Card'
 import { SignIn } from './pages/SignIn'
@@ -22,7 +23,8 @@ import { Trash } from './pages/Trash'
 import { UnknownHost } from './pages/UnknownHost'
 import { Welcome } from './pages/Welcome'
 import { Settings } from './pages/settings/Settings'
-import { SharedFoldersHere } from './pages/settings/SharesCard'
+import { SettingsHead } from './pages/settings/SettingsHead'
+import { SharedFoldersHere } from './pages/settings/SharedFolders'
 import { DEFAULT_ACCENT, type LookProps } from './pages/settings/LookPage'
 import { settingsTiles } from './pages/settings/tiles'
 import { WhatsNewHost } from './pages/settings/WhatsNew'
@@ -611,6 +613,7 @@ export function App({ signOut = false }: { signOut?: boolean }) {
     // its page, so the rail, the list and the page stand evenly apart.
     <div className="glim-shell flex h-[calc(100dvh-var(--window-bar))] flex-col overflow-hidden bg-stone-ground p-[var(--page-gutter)] sm:flex-row sm:gap-[var(--page-gutter)]">
       {!small && <Sidebar extras={extras} counts={counts} pathname={pathname} mode={labels.sidebar} signOut={signOut} />}
+      {small && <TopBar extras={extras} pathname={pathname} signOut={signOut} />}
 
       <Places.Provider value={places}>
         <GoTo.Provider value={goTo}>
@@ -636,7 +639,8 @@ export function App({ signOut = false }: { signOut?: boolean }) {
                         })
                     }}
                     targets={<Targets />}
-                    instances={<Instances firstHue={1} />}
+                    instances={<Instances />}
+                    head={small ? <SettingsHead extras={extras} counts={counts} /> : undefined}
                   />
                 </main>
               ) : (
@@ -661,7 +665,7 @@ export function App({ signOut = false }: { signOut?: boolean }) {
         </GoTo.Provider>
       </Places.Provider>
 
-      {small && <BottomBar extras={extras} counts={counts} pathname={pathname} signOut={signOut} />}
+      {small && <BottomBar extras={extras} counts={counts} pathname={pathname} />}
 
       <WhatsNewDots news={news} active={fresh === false && news?.version === running && view?.page !== 'welcome'} />
       <WhatsNewHost />

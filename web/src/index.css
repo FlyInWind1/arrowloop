@@ -88,6 +88,18 @@ body {
   color: var(--accent-contrast);
 }
 
+/* Instances stand together in one card, each a group on it as a sub-card is,
+   with what rests on it one surface further up. */
+:root:not([data-layout="flat"]) .glim-panel .glim-instance {
+  --pill-ground: var(--stone-surface3);
+  border-radius: var(--radius-nested);
+  background-color: var(--stone-surface2);
+  box-shadow: none;
+}
+:root:not([data-layout="flat"]) .glim-panel .glim-instance .glim-btn--subtle:not(:disabled, [aria-disabled="true"]) {
+  background-color: var(--stone-surface3);
+}
+
 /* A unit picked from a dropdown brings its own arrow, so the field's two
    would crowd it. The arrow keys and the wheel still step the value. */
 .glim-unit-field {
@@ -162,18 +174,6 @@ body {
   }
   :root:not([data-motion='off']) .al-modal-stack > .glim-modal-card {
     animation-delay: calc(var(--motion-modal-dur) / 3);
-  }
-}
-
-/* The buttons behind More rise out of its slot one after another. The fade
-   shares the keyframe, on a curve without spring, as a staggered row's does. */
-@keyframes al-rise {
-  from { opacity: 0; transform: translateY(1.5rem); }
-}
-@media (prefers-reduced-motion: no-preference) {
-  :root:not([data-motion='off']) .al-rise {
-    animation: al-rise var(--motion-stagger-dur) ease-out backwards;
-    animation-delay: calc(var(--rise-i, 0) * var(--motion-stagger-step));
   }
 }
 
@@ -856,8 +856,10 @@ body {
 .glim-select-positioner { z-index: var(--z-menu); }
 
 /* A neutral badge wears the ground a shaded run log line has, so on such a
-   line it takes the next step up, as in a connection row. */
-.al-run-log > li:nth-child(even) .glim-badge--neutral {
+   line it takes the next step up, as beside a connection row's name. The body
+   of such a row stands on the same ground. */
+.al-run-log > li:nth-child(even) .glim-badge--neutral,
+.glim-connection-main .glim-badge--neutral {
   background-color: color-mix(in srgb, var(--stone-surface2), var(--stone-surface3));
 }
 

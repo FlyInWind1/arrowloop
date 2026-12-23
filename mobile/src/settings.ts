@@ -87,7 +87,7 @@ export interface Appearance {
    * instance's jobs under column heads. Null follows the layout.
    */
   pickedJobView: JobView | null;
-  /** Whether Instances stands in the More sheet, pinned on the Pairing screen. */
+  /** Whether Instances stands on the side bar of a wide window. */
   instancesInMore: boolean;
   /** Whether the Overview holds the bar's first place, where the app opens. */
   overviewOnBar: boolean;

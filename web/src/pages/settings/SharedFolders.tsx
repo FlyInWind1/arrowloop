@@ -5,12 +5,10 @@ import { ConfirmWindow } from '../../components/ConfirmWindow'
 import { Dialog } from '../../components/Dialog'
 import { Choice, FieldRow, Text } from '../../components/Field'
 import { FolderPicker } from '../../components/FolderPicker'
-import { IconAdd, IconFolder, IconTrash } from '../../components/glyphs'
-import { Empty } from '../../components/Shell'
+import { IconFolder, IconTrash } from '../../components/glyphs'
 import { api, type SharedFolder } from '../../lib/api'
 import { errorText } from '../../lib/errorText'
 import { Button } from '../../lib/glimstone/Button'
-import { Card } from '../../lib/glimstone/Card'
 import { useT } from '../../lib/i18n'
 import { newShareId, shareName, withoutShare, withShare } from '../../lib/shares'
 
@@ -109,39 +107,6 @@ export function SharedFoldersHere({ hueIndex, children }: { hueIndex: number; ch
       {children}
       {windows}
     </Here.Provider>
-  )
-}
-
-/** The shared folders in a card of their own, for the tile while the targets live in the sidebar. */
-export function SharesCard({ hueIndex }: { hueIndex: number }) {
-  const { t } = useT()
-  const [{ shares, error, add, edit, remove }, windows] = useSharedFolders(hueIndex)
-
-  return (
-    <div data-new="shared-folders">
-      <Card title={t('shares.title')} hint={t('shares.hint')} hueIndex={hueIndex}>
-        {shares === null ? (
-          error && <p className="text-subline text-statusFail">{error}</p>
-        ) : (
-          <>
-            {shares.length === 0 ? (
-              <Empty art="shares">{t('shares.none')}</Empty>
-            ) : (
-              <div className="flex flex-col gap-2">
-                {shares.map((share) => (
-                  <ShareRow key={share.id} share={share} onEdit={() => edit(share)} onRemove={() => remove(share)} />
-                ))}
-              </div>
-            )}
-            {error && <p className="text-subline text-statusFail">{error}</p>}
-            <div className="glim-empty-foot">
-              <Button label={t('shares.add')} labelKey="shares.add" glyph={<IconAdd />} onClick={add} />
-            </div>
-          </>
-        )}
-        {windows}
-      </Card>
-    </div>
   )
 }
 

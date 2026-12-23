@@ -127,8 +127,9 @@ export function Pairing() {
           ) : (
             <PhraseCard group={group} stage={stage} onCreatedHere={setCreatedHere} onGroup={takeGroup} onRefresh={load} />
           )}
-          <GroupCard group={group} stage={stage} onRefresh={load} />
-          <InstanceCard group={group} inFortress={inFortress} onGroup={takeGroup} onRefresh={load} />
+          <GroupCard group={group} stage={stage} onRefresh={load}>
+            <OwnName group={group} inFortress={inFortress} onGroup={takeGroup} onRefresh={load} />
+          </GroupCard>
           {relay ? (
             <RelayCard
               group={group}
@@ -997,9 +998,19 @@ const LOGO = require("../../assets/icon.png");
  * Who is in the group: the instances that wait for approval, those that did
  * not follow into the fortress, this phone with where it stands, the others
  * that are there and the approved ones that are away, each with the button
- * that takes it out.
+ * that takes it out. Its children set up this phone.
  */
-function GroupCard({ group, stage, onRefresh }: { group: ConnectInfo; stage: PairStage; onRefresh: () => void }) {
+function GroupCard({
+  group,
+  stage,
+  onRefresh,
+  children,
+}: {
+  group: ConnectInfo;
+  stage: PairStage;
+  onRefresh: () => void;
+  children: ReactNode;
+}) {
   const { t, lang } = useT();
   const { p, corners, accentContrast } = useTheme();
   const [busy, setBusy] = useState(false);
@@ -1154,6 +1165,7 @@ function GroupCard({ group, stage, onRefresh }: { group: ConnectInfo; stage: Pai
       {stage === "new" ? <WaitRow text={t("pairing.waitNext")} /> : null}
       {stage === "searching" || stage === "alone" || stage === "gone" ? <WaitRow text={t("pairing.searching")} /> : null}
       {refusal ? <Refusal text={refusal} /> : null}
+      {children}
       {confirm.window}
     </Section>
   );
@@ -1217,7 +1229,7 @@ function WaitRow({ text: said }: { text: string }) {
  * typing pauses, and the key to compare when it waits for approval. In a
  * fortress the name goes to the fortress, which tells the other apps as well.
  */
-function InstanceCard({
+function OwnName({
   group,
   inFortress,
   onGroup,
@@ -1259,7 +1271,7 @@ function InstanceCard({
   }
 
   return (
-    <Section title={t("pairing.thisInstance")} hue={5}>
+    <>
       <Field label={t("pairing.nameLabel")} hint={t("pairing.nameHint")} value={name} onChange={type} />
       {refusal ? <Refusal text={refusal} /> : null}
       {group.fingerprint ? (
@@ -1270,7 +1282,7 @@ function InstanceCard({
           <InfoBubble tip={t("pairing.ownKeyTip")} />
         </View>
       ) : null}
-    </Section>
+    </>
   );
 }
 
@@ -1312,7 +1324,7 @@ function RelayCard({
   );
 
   return (
-    <Section title={words.title} hue={6} action={badges}>
+    <Section title={words.title} hue={5} action={badges}>
       {said ? <Body>{said}</Body> : null}
       {relayWayLines(mode, words).map((line) => (
         <Body key={line}>{line}</Body>

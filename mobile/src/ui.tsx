@@ -872,8 +872,9 @@ export function SubCard({
 
 /**
  * GlimStone's instance card, drawn here since its React package does not run
- * on the phone. The name heads it, so it has no notch, and its `hue` reaches
- * the sub-cards it holds.
+ * on the phone. It lies as a group on the card that lists the instances. The
+ * name heads it, so it has no notch, and its `hue` reaches the sub-cards it
+ * holds.
  */
 export function InstanceCard({
   logo: Logo,
@@ -913,9 +914,8 @@ export function InstanceCard({
   /** Buttons of the card's own, where it has no Open. */
   actions?: ReactNode;
 }) {
-  const { p, corners, accent, hueAt, edge, flat } = useTheme();
+  const { p, corners, accent, hueAt, flat } = useTheme();
   const fill = (hue !== undefined ? hueAt(hue) : undefined) ?? accent;
-  const arrival = useArrival();
   const shown = facts?.filter(Boolean) ?? [];
   const brow = instanceEyebrow(eyebrow, system);
   const acts =
@@ -927,43 +927,41 @@ export function InstanceCard({
       </View>
     ) : null;
   return (
-    <Animated.View style={[styles.cardRoom, styles.instanceRoom, arrival]}>
-      <View style={[styles.instance, corners.card, flat ? null : [{ backgroundColor: p.surface }, edge]]}>
-        <InCard.Provider value>
-          <CardFill.Provider value={fill}>
-            {Logo ? (
-              <View style={[styles.instanceStrip, { backgroundColor: fill }]}>
-                <Logo color={contrastOn(fill)} />
-              </View>
-            ) : null}
-            <View style={styles.instanceBody}>
-              <View style={styles.instanceMain}>
-                <View style={styles.instanceName}>
-                  <Text style={[styles.title, styles.instanceTitle, { color: p.text }]} accessibilityRole="header">
-                    {name}
-                  </Text>
-                  {badges ? <View style={styles.instanceBadges}>{badges}</View> : null}
-                </View>
-                {brow ? <Text style={[styles.eyebrow, { color: p.textMuted }]}>{brow}</Text> : null}
-                {shown.length > 0 ? <Text style={[styles.caption, { color: p.textMuted }]}>{shown.join(" · ")}</Text> : null}
-                {figures && figures.length > 0 ? (
-                  <View style={styles.instanceFigures}>
-                    {figures.map((figure) => (
-                      <View key={figure.label}>
-                        <Text style={[styles.figureValue, { color: p.text }]}>{figure.value}</Text>
-                        <Text style={[styles.axis, { color: p.textMuted }]}>{figure.label}</Text>
-                      </View>
-                    ))}
-                  </View>
-                ) : null}
-              </View>
-              {children}
-              {acts}
+    <View style={[styles.instance, nested(corners.card), flat ? null : { backgroundColor: p.surface2 }]}>
+      <OnWell.Provider value={!flat}>
+        <CardFill.Provider value={fill}>
+          {Logo ? (
+            <View style={[styles.instanceStrip, { backgroundColor: fill }]}>
+              <Logo color={contrastOn(fill)} />
             </View>
-          </CardFill.Provider>
-        </InCard.Provider>
-      </View>
-    </Animated.View>
+          ) : null}
+          <View style={styles.instanceBody}>
+            <View style={styles.instanceMain}>
+              <View style={styles.instanceName}>
+                <Text style={[styles.title, styles.instanceTitle, { color: p.text }]} accessibilityRole="header">
+                  {name}
+                </Text>
+                {badges ? <View style={styles.instanceBadges}>{badges}</View> : null}
+              </View>
+              {brow ? <Text style={[styles.eyebrow, { color: p.textMuted }]}>{brow}</Text> : null}
+              {shown.length > 0 ? <Text style={[styles.caption, { color: p.textMuted }]}>{shown.join(" · ")}</Text> : null}
+              {figures && figures.length > 0 ? (
+                <View style={styles.instanceFigures}>
+                  {figures.map((figure) => (
+                    <View key={figure.label}>
+                      <Text style={[styles.figureValue, { color: p.text }]}>{figure.value}</Text>
+                      <Text style={[styles.axis, { color: p.textMuted }]}>{figure.label}</Text>
+                    </View>
+                  ))}
+                </View>
+              ) : null}
+            </View>
+            {children}
+            {acts}
+          </View>
+        </CardFill.Provider>
+      </OnWell.Provider>
+    </View>
   );
 }
 
@@ -2489,10 +2487,9 @@ const styles = StyleSheet.create({
   axisRow: { flexDirection: "row", alignItems: "center", gap: space.sm },
   mono: { fontFamily: "monospace", fontSize: text.meta },
 
-  instance: { flexDirection: "row", overflow: "hidden" },
-  // GlimStone's widest instance card, 32rem, so a tablet held sideways does
+  // GlimStone's widest instance card is 32rem, so a tablet held sideways does
   // not stretch it across the whole column.
-  instanceRoom: { maxWidth: 512 },
+  instance: { flexDirection: "row", overflow: "hidden", maxWidth: 512 },
   instanceStrip: { width: 72, alignItems: "center", justifyContent: "center", paddingVertical: space.lg },
   instanceBody: { flex: 1, minWidth: 0, padding: space.lg, gap: space.md },
   instanceMain: { gap: space.xs },
@@ -2501,7 +2498,7 @@ const styles = StyleSheet.create({
   instanceName: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", columnGap: space.md, rowGap: space.xs },
   instanceTitle: { flexShrink: 1 },
   instanceBadges: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.sm, marginStart: "auto" },
-  eyebrow: { fontSize: text.meta, fontWeight: "500", textTransform: "uppercase", letterSpacing: 1.2 },
+  eyebrow: { fontSize: text.meta, fontWeight: "500" },
   instanceFigures: { flexDirection: "row", flexWrap: "wrap", columnGap: space.xl, rowGap: space.sm, marginTop: space.xs },
   figureValue: { fontSize: text.body, fontWeight: "600", fontVariant: ["tabular-nums", "lining-nums"] },
   instanceActs: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", gap: space.sm },

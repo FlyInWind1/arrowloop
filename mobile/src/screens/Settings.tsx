@@ -33,6 +33,7 @@ import {
 import { askFileAccess } from "../fileAccess";
 import { accessWords } from "../storageAsk";
 import { useT, type T } from "../i18n";
+import { useSettingsBack } from "../settingsGear";
 import type { MoreStack, Nav } from "../nav";
 import { FrameProvider, useFrame } from "../frame";
 import { Glyph } from "../glyphs";
@@ -122,6 +123,8 @@ export function Settings() {
   const frame = useFrame();
   const [picked, setPicked] = useState<TileId | null>(null);
   const look = useAppearance();
+  const from = route.name === "SettingsHome" ? (route.params as MoreStack["SettingsHome"])?.from : undefined;
+  useSettingsBack(route.name === "SettingsHome" && !frame.wide, nav.getParent(), from);
   const { p, scheme, accentInk } = useTheme();
   const { intensity: motion } = useMotion();
   const reduced = useSystemReduced();
@@ -797,13 +800,13 @@ export function Settings() {
           />
           <Toggle
             label={t("look.overviewOnBar")}
-            hint={t("look.overviewHint")}
             value={look.overviewOnBar}
             onChange={(overviewOnBar) => setAppearance({ overviewOnBar })}
           />
-          {pairable ? (
+          {/* A phone reaches it over its tile; only the side bar has room for it. */}
+          {pairable && frame.wide ? (
             <Toggle
-              label={t("look.instancesInMore")}
+              label={t("nav.instances")}
               hint={t("look.pinTileHint")}
               value={look.instancesInMore}
               onChange={(instancesInMore) => setAppearance({ instancesInMore })}
@@ -1453,6 +1456,7 @@ export function Settings() {
       <SettingsRoot
         groups={groups}
         onOpen={(tile) => (tile.screen ? nav.navigate(tile.screen) : nav.navigate("SettingsPage", { tile: tile.id }))}
+        onHead={(place) => nav.navigate(place)}
       />
     );
   }

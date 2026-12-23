@@ -1,7 +1,7 @@
 import type { ConnectionAction } from '@glimstone/react/ConnectionRow'
 import { instanceKindOf, relayViaBadges } from '@glimstone/core'
 import { Notice } from '@glimstone/react/Notice'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 
 import { ConfirmWindow } from '../../../components/ConfirmWindow'
 import { IconClose, IconConfirm, IconKeyRevoke } from '../../../components/glyphs'
@@ -27,14 +27,15 @@ const STAGE_BADGE: Record<Exclude<PairStage, 'unpaired' | 'paired'>, { tone: Bad
  * Who is in the group: the instances that wait for approval, those that did
  * not follow into the fortress, this instance with where it stands, the others
  * that are there and the approved ones that are away, each with the button
- * that takes it out.
+ * that takes it out. Its children set up this instance.
  */
-export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh }: {
+export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh, children }: {
   group: ConnectInfo
   stage: PairStage
   joinedAgo: number
   hueIndex: number
   onRefresh: () => void
+  children: ReactNode
 }) {
   const { t, lang } = useT()
   const push = useToast()
@@ -165,6 +166,7 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh }: {
             <WaitRow text={t('pairing.searching')} seconds={stage === 'searching' ? joinedAgo : undefined} />
           ) : null}
         </div>
+        {children}
       </div>
 
       {asked && (

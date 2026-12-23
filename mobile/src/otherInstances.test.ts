@@ -16,7 +16,6 @@ const self = source.slice(source.indexOf("export function ThisInstance("), sourc
 
 test("every instance stands on the instance card with the ArrowLoop mark, its kind and its system", () => {
   assert.match(cards, /<InstanceCard\b/);
-  assert.doesNotMatch(cards, /<Section\b/);
   assert.doesNotMatch(cards, /kind=\{/);
   assert.doesNotMatch(source, /instanceKindOf/);
   assert.match(cards, /logo=\{ArrowLoopMark\}/);
@@ -65,7 +64,7 @@ test("the latest runs of an instance stand in the window Open opens, not on its 
 });
 
 test("Open on an answering instance shows its whole interface in the phone's window", () => {
-  const open = cards.slice(cards.indexOf("async function openInstance("), cards.indexOf("if (!instances"));
+  const open = cards.slice(cards.indexOf("async function openInstance("), cards.indexOf("const others = "));
   assert.match(open, /if \(other\.state === "ok"\)/);
   assert.match(open, /const \{ path \} = await api\.instanceWindow\(other\.id\);/);
   assert.match(open, /await engine\.openRemote\(path, t\("instances\.remoteTitle", \{ name: other\.name \|\| kindName\(t, other\.deployment\) \}\), t\("common\.close"\)\);\s*return;/);
@@ -73,7 +72,7 @@ test("Open on an answering instance shows its whole interface in the phone's win
 });
 
 test("an instance whose window does not open shows its jobs with the reason", () => {
-  const open = cards.slice(cards.indexOf("async function openInstance("), cards.indexOf("if (!instances"));
+  const open = cards.slice(cards.indexOf("async function openInstance("), cards.indexOf("const others = "));
   assert.match(open, /catch \(e\) \{\s*setRefused\(openFailure\(e, t\)\);\s*\}\s*\}\s*setOpened\(other\.id\);/);
   assert.match(source, /e\.code === "instanceTooOld"\) return t\("instances\.tooOld"\)/);
   assert.match(source, /e\.code === "instanceNeedsSignin"\) return t\("instances\.needsSignin"\)/);
@@ -90,7 +89,7 @@ test("an instance card is as tall as what it holds", () => {
 test("the logo stands in one colour on a strip of the accent as tall as its card", () => {
   const card = ui.slice(ui.indexOf("export function InstanceCard("), ui.indexOf("export function Mono("));
   assert.match(card, /style=\{\[styles\.instanceStrip, \{ backgroundColor: fill \}\]\}>\s*<Logo color=\{contrastOn\(fill\)\} \/>/);
-  assert.match(ui, /\n {2}instance: \{ flexDirection: "row", overflow: "hidden" \}/);
+  assert.match(ui, /\n {2}instance: \{ flexDirection: "row", overflow: "hidden"/);
   assert.match(source, /<G fill=\{color\} stroke=\{color\}/);
   assert.doesNotMatch(source, /icon\.png/);
 });
@@ -101,8 +100,19 @@ test("the foot of a card without rows stands under its figures, beside the logo,
 });
 
 test("an instance card is never wider than GlimStone's 32rem", () => {
-  assert.match(ui, /instanceRoom: \{ maxWidth: 512 \}/);
-  assert.match(ui, /style=\{\[styles\.cardRoom, styles\.instanceRoom, arrival\]\}/);
+  assert.match(ui, /\n {2}instance: \{[^}]*maxWidth: 512[^}]*\}/);
+});
+
+test("the instances stand together in one card with its title in the notch, on the instances page and on the overview", () => {
+  assert.match(cards, /<Section title=\{t\(lead \? "nav\.instances" : "instances\.title"\)\} hint=\{[^}]*t\("instances\.hint"\)[^}]*\} hue=\{firstHue\}>/);
+  assert.doesNotMatch(cards, /<InfoBubble/);
+});
+
+test("inside that card an instance is a group on the raised surface, whose buttons stand off it", () => {
+  const card = ui.slice(ui.indexOf("export function InstanceCard("), ui.indexOf("export function Mono("));
+  assert.match(card, /flat \? null : \{ backgroundColor: p\.surface2 \}/);
+  assert.match(card, /<OnWell\.Provider value=\{!flat\}>/);
+  assert.doesNotMatch(card, /useArrival|styles\.cardRoom/);
 });
 
 test("the phone's instance card has the anatomy of GlimStone's", () => {
@@ -115,6 +125,7 @@ test("the phone's instance card has the anatomy of GlimStone's", () => {
   assert.doesNotMatch(ui, /kindGlyphSvg/);
   assert.match(card, /<CardFill\.Provider value=\{fill\}>/);
   assert.match(card, /const brow = instanceEyebrow\(eyebrow, system\);/);
+  assert.match(ui, /eyebrow: \{ fontSize: text\.meta, fontWeight: "500" \},/);
   // The foot: the note first, the card's own buttons, then Open last.
   assert.match(card, /\{note \? <View style=\{styles\.instanceNote\}><Caption>\{note\}<\/Caption><\/View> : null\}\s*\{actions\}\s*\{onOpen \? <Button label=\{text\.open\} labelKey="open" wide=\{false\} onPress=\{onOpen\} \/> : null\}/);
 });
@@ -157,6 +168,9 @@ test("Open on this instance's card leads to its jobs", () => {
 });
 
 test("this instance shows while no other instance is paired and while the others are read", () => {
-  assert.match(cards, /if \(!instances \|\| instances\.length === 0\) \{\s*return \(\s*<>\s*\{lead\}\s*\{instances \? empty : \(reading\?\.\(error\) \?\? null\)\}/);
+  assert.match(cards, /const others = instances \?\? \[\];/);
+  assert.match(cards, /\{lead \|\| others\.length > 0 \? \(\s*<Section\b/);
+  assert.match(cards, /\{lead\}\s*\{others\.map\(/);
+  assert.match(cards, /\{instances\?\.length === 0 \? empty : null\}\s*\{instances \? null : reading\?\.\(error\)\}/);
   assert.match(cards, /hue=\{firstHue \+ offset \+ i\}/);
 });

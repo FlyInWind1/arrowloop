@@ -18,7 +18,7 @@ import { useLocation } from '../lib/router'
 import { isAt, matchRoute, placed, sentenceOf, trail, type PlacedChange } from '../lib/whatsNew'
 import { markSeen, type WhatsNew } from '../lib/whatsNewStore'
 
-/** The navigation: the rail, the bottom bar, the places behind its More and the settings column. */
+/** The navigation: the rail, the bottom bar and the settings column. */
 const NAV_LINKS = 'nav a[href], [data-nav-rail] a[href], [role="tablist"] a[href]'
 
 // A page's entrance, a tab's slide and a card's arrival move what the dots
@@ -109,9 +109,9 @@ function collect(unseen: PlacedChange[], here: string, arrived: boolean): Target
       found = true
       break
     }
-    // A narrow window keeps the places its bar has no room for behind More.
-    const more = found ? undefined : Array.from(document.querySelectorAll('[data-new-way="more"]')).find(drawn)
-    if (more) lead(more, change)
+    // A narrow window reaches what its bar does not list through the settings.
+    const gear = found ? undefined : Array.from(document.querySelectorAll('[data-new-way="settings"]')).find(drawn)
+    if (gear) lead(gear, change)
   }
   if (page && undrawn.length > 0) targets.push({ key: 'page', el: page, kind: 'page', changes: undrawn })
   for (const [el, changes] of ways) targets.push({ key: wayKey(el), el, kind: 'way', changes })

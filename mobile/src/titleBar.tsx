@@ -1,7 +1,9 @@
+import { useNavigation } from "@react-navigation/native";
 import type { ReactNode } from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { SettingsGear } from "./settingsGear";
 import { space } from "./theme";
 import { useTheme } from "./ui";
 
@@ -25,6 +27,7 @@ export function TitleMark() {
  * under the title when a long translation leaves them no room.
  */
 export function TitleBar({ title, children }: { title: string; children?: ReactNode }) {
+  const nav = useNavigation();
   const { p } = useTheme();
   const inset = useSafeAreaInsets();
   return (
@@ -36,7 +39,10 @@ export function TitleBar({ title, children }: { title: string; children?: ReactN
             {title}
           </Text>
         </View>
-        {children ? <View style={styles.end}>{children}</View> : null}
+        <View style={styles.end}>
+          {children}
+          <SettingsGear tabs={nav.getParent()} />
+        </View>
       </View>
     </View>
   );
@@ -50,5 +56,5 @@ const styles = StyleSheet.create({
   name: { minHeight: 56, flexDirection: "row", alignItems: "center", flexShrink: 1 },
   mark: { width: FIRST_TITLE.mark, height: FIRST_TITLE.mark, borderRadius: FIRST_TITLE.mark / 4, marginRight: space.sm },
   title: { fontSize: FIRST_TITLE.size, fontWeight: "600", flexShrink: 1 },
-  end: { marginStart: "auto" },
+  end: { marginStart: "auto", flexDirection: "row", alignItems: "center", gap: space.sm },
 });

@@ -17,7 +17,7 @@ import type { MoreStack, Nav } from "./nav";
 import { kindName, seenAt } from "./pairing";
 import { runButtonOff } from "./runButton";
 import { space, text } from "./theme";
-import { Badge, Body, Button, Caption, Disclosure, Empty, InfoBubble, InstanceCard, Sheet, SubCard, useTheme } from "./ui";
+import { Badge, Body, Button, Caption, Disclosure, Empty, InstanceCard, Section, Sheet, SubCard, useTheme } from "./ui";
 
 // How often the overview asks the other instances again. Their runs reach the
 // phone only by asking.
@@ -30,14 +30,14 @@ const RECENT = 3;
 const UNFOLDED = "arrowloop.unfoldedInstances";
 
 /**
- * Every instance paired with this phone on an instance card, where its jobs
- * unfold. Open shows an answering instance's whole interface in a window this
- * phone's engine carries. One that does not answer, or runs an ArrowLoop from
- * before such windows, shows its jobs and latest runs in a sheet instead,
- * where a job can be started or stopped. Outside a
- * group, or with an engine that cannot pair, it draws `empty`, once the
- * engine has answered. Until then it draws `reading`, with the reason when a
- * read failed.
+ * Every instance paired with this phone on an instance card, all of them in
+ * one card, where the jobs of each unfold. Open shows an answering instance's
+ * whole interface in a window this phone's engine carries. One that does not
+ * answer, or runs an ArrowLoop from before such windows, shows its jobs and
+ * latest runs in a sheet instead, where a job can be started or stopped.
+ * Outside a group, or with an engine that cannot pair, it draws `empty`, once
+ * the engine has answered. Until then it draws `reading`, with the reason when
+ * a read failed.
  */
 export function OtherInstances({
   firstHue,
@@ -73,53 +73,49 @@ export function OtherInstances({
     setOpened(other.id);
   }
 
-  if (!instances || instances.length === 0) {
-    return (
-      <>
-        {lead}
-        {instances ? empty : (reading?.(error) ?? null)}
-      </>
-    );
-  }
+  const others = instances ?? [];
   const offset = lead ? 1 : 0;
-  const open = instances.find((other) => other.id === opened);
+  const open = others.find((other) => other.id === opened);
   return (
     <>
-      {lead}
-      {instances.map((other, i) => {
-        const kind = kindName(t, other.deployment);
-        const jobs = other.state === "ok" ? (other.jobs ?? []) : [];
-        return (
-          <InstanceCard
-            key={other.id}
-            logo={ArrowLoopMark}
-            name={other.name || kind}
-            // An unnamed instance already goes by its kind.
-            eyebrow={other.name ? kind : undefined}
-            system={other.system}
-            badges={
-              <>
-                <StateBadge state={other.state} />
-                {i === 0 ? <InfoBubble tip={t("instances.hint")} /> : null}
-              </>
-            }
-            facts={[other.version, other.address]}
-            figures={other.state === "ok" ? jobFigures(other.jobs ?? [], t) : undefined}
-            note={instanceNote(other, t, lang) || next(other.jobs ?? [])}
-            onOpen={() => void openInstance(other)}
-            text={text}
-            hue={firstHue + offset + i}
-          >
-            {jobs.length > 0 ? (
-              <Disclosure label={t("nav.jobs")} open={unfolded.has(other.id)} onToggle={() => toggle(other.id)}>
-                {jobs.map((job) => (
-                  <OtherJob key={job.name} instance={other} job={job} onChanged={load} />
-                ))}
-              </Disclosure>
-            ) : null}
-          </InstanceCard>
-        );
-      })}
+      {lead || others.length > 0 ? (
+        <Section title={t(lead ? "nav.instances" : "instances.title")} hint={others.length > 0 ? t("instances.hint") : undefined} hue={firstHue}>
+          <View style={styles.cards}>
+            {lead}
+            {others.map((other, i) => {
+              const kind = kindName(t, other.deployment);
+              const jobs = other.state === "ok" ? (other.jobs ?? []) : [];
+              return (
+                <InstanceCard
+                  key={other.id}
+                  logo={ArrowLoopMark}
+                  name={other.name || kind}
+                  // An unnamed instance already goes by its kind.
+                  eyebrow={other.name ? kind : undefined}
+                  system={other.system}
+                  badges={<StateBadge state={other.state} />}
+                  facts={[other.version, other.address]}
+                  figures={other.state === "ok" ? jobFigures(other.jobs ?? [], t) : undefined}
+                  note={instanceNote(other, t, lang) || next(other.jobs ?? [])}
+                  onOpen={() => void openInstance(other)}
+                  text={text}
+                  hue={firstHue + offset + i}
+                >
+                  {jobs.length > 0 ? (
+                    <Disclosure label={t("nav.jobs")} open={unfolded.has(other.id)} onToggle={() => toggle(other.id)}>
+                      {jobs.map((job) => (
+                        <OtherJob key={job.name} instance={other} job={job} onChanged={load} />
+                      ))}
+                    </Disclosure>
+                  ) : null}
+                </InstanceCard>
+              );
+            })}
+          </View>
+        </Section>
+      ) : null}
+      {instances?.length === 0 ? empty : null}
+      {instances ? null : reading?.(error)}
       {open ? <InstanceWindow instance={open} refused={refused} onChanged={load} onClose={() => setOpened("")} /> : null}
     </>
   );
@@ -409,7 +405,8 @@ function LatestRuns({ runs }: { runs: Run[] }) {
 }
 
 const styles = StyleSheet.create({
-  job:{ gap: space.xs, paddingVertical: space.xs },
+  cards: { gap: space.md },
+  job: { gap: space.xs, paddingVertical: space.xs },
   row: { flexDirection: "row", alignItems: "center", gap: space.md },
   text: { flex: 1, minWidth: 0, gap: space.xs, alignItems: "flex-start" },
   name: { fontSize: text.body, fontWeight: "600" },

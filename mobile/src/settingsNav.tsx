@@ -7,12 +7,14 @@ import { useFrame } from "./frame";
 import { Glyph } from "./glyphs";
 import { useT } from "./i18n";
 import { pageTop, WIDE_ROOM } from "./layout";
+import { settingsHead } from "./nav";
 import { useHoldToMove } from "./reorder";
 import { setAppearance, useAppearance } from "./settings";
 import type { SettingsGroup, SettingsTile, TileId } from "./settingsTiles";
 import { NAV_COLUMN, NAV_GAP, orderedTiles, SETTINGS_TILE } from "./settingsTiles";
 import { space, text, TOUCH } from "./theme";
-import { Page, Press, useTheme } from "./ui";
+import { Badge, Page, Press, useTheme } from "./ui";
+import { useWaiting } from "./waiting";
 
 // GlimStone's settings navigation in its phone forms. With cards the pages are
 // one column of tiles in the person's order, each on a card's surface, on the
@@ -112,11 +114,58 @@ function Tiles({
 }
 
 /**
+ * The findings and the trash before the settings' own pages, two squares side
+ * by side with what waits in each at the corner.
+ */
+function Head({ onOpen }: { onOpen: (screen: "Anomalies" | "TrashAll") => void }) {
+  const { t } = useT();
+  const { p, corners, edge, flat } = useTheme();
+  const { findings, trash, anomaliesOn } = useWaiting();
+  const held = findings?.some((f) => f.held) ?? false;
+  return (
+    <View style={styles.head}>
+      {settingsHead(anomaliesOn !== false).map((place) => {
+        const findingsHere = place.screen === "Anomalies";
+        const count = findingsHere ? findings?.length : trash;
+        return (
+          <Press
+            key={place.screen}
+            accessibilityRole="button"
+            accessibilityLabel={count ? `${t(place.label)}, ${count}` : t(place.label)}
+            onPress={() => onOpen(findingsHere ? "Anomalies" : "TrashAll")}
+            android_ripple={{ color: p.hover }}
+            style={[styles.square, corners.card, { backgroundColor: flat ? p.surface2 : p.surface }, edge]}
+          >
+            <Glyph name={place.glyph} color={p.textMuted} size={24} />
+            <Text style={[styles.squareLabel, { color: p.textSub }]} numberOfLines={2}>
+              {t(place.label)}
+            </Text>
+            {count ? (
+              <View style={styles.squareCount}>
+                <Badge label={String(count)} tone={findingsHere && held ? "warn" : "neutral"} />
+              </View>
+            ) : null}
+          </Press>
+        );
+      })}
+    </View>
+  );
+}
+
+/**
  * The root of the settings on a phone, a page of its own: with cards the tiles
  * across the width, without them each group under its small title, each page a
  * row with a chevron.
  */
-export function SettingsRoot({ groups, onOpen }: { groups: SettingsGroup[]; onOpen: (tile: SettingsTile) => void }) {
+export function SettingsRoot({
+  groups,
+  onOpen,
+  onHead,
+}: {
+  groups: SettingsGroup[];
+  onOpen: (tile: SettingsTile) => void;
+  onHead: (screen: "Anomalies" | "TrashAll") => void;
+}) {
   const { t } = useT();
   const { p, corners, flat } = useTheme();
   const moving = useTiles(groups);
@@ -124,6 +173,7 @@ export function SettingsRoot({ groups, onOpen }: { groups: SettingsGroup[]; onOp
     return (
       <View style={styles.fill} {...moving.drag.catcher}>
         <Page scrollEnabled={moving.drag.held === null}>
+          <Head onOpen={onHead} />
           <View style={styles.root} accessibilityLabel={t("nav.settings")} accessibilityRole="list">
             <Tiles moving={moving} shown={null} root onPress={onOpen} />
           </View>
@@ -133,6 +183,7 @@ export function SettingsRoot({ groups, onOpen }: { groups: SettingsGroup[]; onOp
   }
   return (
     <Page>
+      <Head onOpen={onHead} />
       <View style={styles.root} accessibilityLabel={t("nav.settings")}>
         {groups.map((group) => (
           <View key={group.title} style={styles.group} accessibilityRole="list">
@@ -262,8 +313,12 @@ export function SettingsBack() {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   turned: { transform: [{ scaleX: -1 }] },
+  root: { gap: space.sm, marginTop: space.sm },
   // A card's room above it, as every first card on a page has.
-  root: { gap: space.sm, marginTop: space.xxl - space.md },
+  head: { flexDirection: "row", gap: space.sm, marginTop: space.xxl - space.md },
+  square: { flex: 1, minWidth: 0, minHeight: 96, alignItems: "center", justifyContent: "center", gap: space.sm, padding: space.md },
+  squareLabel: { fontSize: text.body, fontWeight: "500", textAlign: "center" },
+  squareCount: { position: "absolute", top: space.sm, end: space.sm },
   group: { padding: space.xs / 2 },
   groupTitle: { fontSize: text.meta, fontWeight: "600", lineHeight: 16, paddingTop: 14, paddingHorizontal: 10, paddingBottom: space.xs },
   firstTitle: { paddingTop: 0 },

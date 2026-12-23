@@ -132,7 +132,7 @@ describe('the Instances page', () => {
     page()
     const note = await screen.findByText('No other instance is paired with this one yet.')
     const empty = note.closest('[data-glim="EmptyState"]') as HTMLElement
-    expect(empty.closest('.glim-card')).toBeNull()
+    expect(empty.closest('.glim-card, .glim-panel')).toBeNull()
     expect(empty.parentElement!.className).toContain('items-center')
     expect(empty.parentElement!.className).toContain('justify-center')
     expect(empty.parentElement!.className).toContain('flex-1')
