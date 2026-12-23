@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -41,10 +41,25 @@ test("a field puts what belongs to it, such as a button, at the end of its name'
 
 test("a field on a well takes the deeper wash, or it would vanish into the well", () => {
   assert.doesNotMatch(fields, /backgroundColor: p\.field/);
-  assert.match(fields, /useFieldFill\(\)/);
+  assert.match(fields, /useFieldFill\(focused\)/);
   const fill = /export function useFieldFill\([\s\S]*?\r?\n\}\r?\n/.exec(ui)?.[0] ?? "";
   assert.match(fill, /useContext\(OnWell\)/);
   assert.match(fill, /DEEP_FIELD/);
+});
+
+test("every text field shows in its fill that it has the keyboard", () => {
+  const files = readdirSync(SRC, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".tsx"));
+  const typed = files.filter((f) => readFileSync(join(SRC, f), "utf8").includes("<TextInput"));
+  assert.ok(typed.length > 0);
+  for (const file of typed) {
+    const source = readFileSync(join(SRC, file), "utf8");
+    assert.doesNotMatch(source, /backgroundColor: p\.field/, file);
+    const inputs = source.match(/<TextInput\b/g)!.length;
+    assert.equal(source.match(/\bonFocus=/g)?.length, inputs, file);
+  }
+  const fill = /export function useFieldFill\([\s\S]*?\r?\n\}\r?\n/.exec(ui)?.[0] ?? "";
+  assert.match(fill, /FIELD_FOCUS\.dark/);
+  assert.match(fill, /FIELD_FOCUS\.light/);
 });
 
 test("a list goes on the second press, without a window that asks again", () => {

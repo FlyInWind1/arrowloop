@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { contrastRatio } from "@glimstone/core/contrast";
 import { stoneOf } from "@glimstone/core/oklab";
 import { ACCENTS } from "../../web/src/lib/appearance.ts";
-import { DEEP_FIELD, FLAT_SURFACE2, RAMPS, stoneStep, TONE_STRENGTH, type Ramp, type Step } from "./stone.ts";
+import { DEEP_FIELD, FIELD_FOCUS, FLAT_SURFACE2, RAMPS, stoneStep, TONE_STRENGTH, type Ramp, type Step } from "./stone.ts";
 
 const require = createRequire(import.meta.url);
 
@@ -97,6 +97,14 @@ test("a field there takes the deeper wash a well's fields take", () => {
   };
   assert.deepEqual(DEEP_FIELD, rest.$extensions["org.glimstone"].modes.nested);
 });
+
+test("a field with the keyboard takes the accent on light and GlimStone's brightest step on dark", () => {
+  const focus = tokens("field.tokens.json").field!["field-focus"]!;
+  const share = /^color-mix\(in srgb, \{colour\.accent\} (\d+)%, transparent\)$/.exec(focus.$value)?.[1];
+  assert.equal(Number(share) / 100, FIELD_FOCUS.light);
+  assert.equal(focus.$extensions!["org.glimstone"]!.dark, FIELD_FOCUS.dark);
+});
+
 test("each strength leans the stone as far as GlimStone's tone tokens say", () => {
   const strength = (tokens("tone.tokens.json").tone!["tone-strength"] as unknown as {
     $value: number;

@@ -76,6 +76,9 @@ export const FLAT_SURFACE2: Record<keyof typeof RAMPS, Step> = {
 /** A field's wash in a well and in a card without cards, the deeper of GlimStone's two field steps. */
 export const DEEP_FIELD = { light: "rgba(0, 0, 0, 0.06)", dark: "rgba(255, 255, 255, 0.09)" } as const;
 
+/** A field with the keyboard: the share of accent in its ground on light, a wash on dark. */
+export const FIELD_FOCUS = { light: 0.14, dark: "rgba(255, 255, 255, 0.13)" } as const;
+
 /** How much of the accent's chroma the hover takes. */
 export const HOVER_CHROMA = 0.22;
 

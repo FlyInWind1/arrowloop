@@ -4,7 +4,7 @@ import { StyleSheet, Text, TextInput, View } from "react-native";
 import { Glyph } from "./glyphs";
 import { useT, type T } from "./i18n";
 import { space, text, TOUCH } from "./theme";
-import { Badge, Button, Press, useTheme } from "./ui";
+import { Badge, Button, Press, useFieldFill, useTheme } from "./ui";
 
 // GlimStone's list on the phone. The web's head sorts on a click, filters
 // through its ▾ and searches when somebody types; a phone has no keys to type
@@ -188,17 +188,21 @@ export function ListSearch({
 }) {
   const { t } = useT();
   const { p, corners } = useTheme();
+  const [focused, setFocused] = useState(false);
+  const fill = useFieldFill(focused);
   if (!open && value === "") return null;
   return (
     <View style={styles.search}>
       <TextInput
         value={value}
         onChangeText={onChange}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         autoFocus
         placeholder={placeholder}
         placeholderTextColor={p.textSub}
         accessibilityLabel={t("list.search")}
-        style={[styles.field, { backgroundColor: p.field, color: p.text, ...corners.control }]}
+        style={[styles.field, { backgroundColor: fill, color: p.text, ...corners.control }]}
       />
       <Button
         label={t("common.close")}

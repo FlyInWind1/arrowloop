@@ -530,13 +530,15 @@
 /* The field steps (rule 14): a text field, a select and a combobox sit a little
    into the surface they stand on. They are translucent, so the same steps read
    on a card, in a well and on the page, and the field never carries a line or a
-   ring. Rest and hover are a faint wash of the theme's ink, focus lifts the
-   field to its brightest, and a wrong value turns the wash red. */
+   ring. Rest and hover are a faint wash of the theme's ink. Focus lifts the
+   field to its brightest step on the dark ramp and washes it in the accent on
+   the light one, where white would vanish on a white card. A wrong value turns
+   the wash red. */
 :root,
 [data-theme] {
   --field-rest: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.075));
   --field-hover: light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.095));
-  --field-focus: light-dark(#ffffff, rgba(255, 255, 255, 0.13));
+  --field-focus: light-dark(color-mix(in srgb, var(--accent) 14%, transparent), rgba(255, 255, 255, 0.13));
 
   /* A wrong value, and the same while the field has the keys. */
   --field-invalid: color-mix(in srgb, var(--status-fail-solid) 14%, transparent);
@@ -563,6 +565,14 @@
 :where(:root[data-layout="flat"]) :is(.glim-card, .glim-panel) {
   --field-rest: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.09));
   --field-hover: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.11));
+}
+
+/* Declared again where an element has a hue of its own, so its fields take that
+   hue. Mixed from the accent rather than from --accent-soft, which is
+   transparent while reactive mode rests. */
+[data-rainbow] .glim-hue,
+:root :is(.glim-hue-own, .glim-hue-own .glim-hue) {
+  --field-focus: light-dark(color-mix(in srgb, var(--accent) 14%, transparent), rgba(255, 255, 255, 0.13));
 }
 
 /* Chart colours (rule 50), every one an OKLCH value written out, so a phone app
@@ -4224,7 +4234,7 @@
     caret-color: var(--accent-ink);
   }
   .glim-combobox-control { padding-inline-end: var(--space-2); cursor: text; }
-  /* A field, so the focus is the field's brightest step, not a ring (rule 14).
+  /* A field, so the focus shows in the fill, not as a ring (rule 14).
      In a well the steps are declared again, a little deeper. */
   .glim-select-trigger:focus-visible,
   .glim-combobox-control:focus-within {
@@ -7419,7 +7429,9 @@
      only in a card of 40rem or more. A narrower one, also beside a rail on a
      wide window, would run them into each other, so there the buttons take a
      line of their own under the title, still at the end. On a phone they stand
-     in the middle of it. */
+     in the middle of it. WebKit up to 26 keeps a :has() with a sibling in it
+     after the empty state is gone, so each selector also asks that nothing else
+     stands in the card. */
   .glim-empty-foot {
     display: flex;
     flex-wrap: wrap;
@@ -7430,20 +7442,20 @@
   .glim-panel:has(.glim-empty:not(.glim-card) + .glim-empty-foot:last-child) { container: empty-card / inline-size; }
   @media (min-width: 40rem) {
     .glim-empty:not(.glim-card) + .glim-empty-foot { justify-content: flex-end; }
-    :is(.glim-panel, .glim-panel > *):has(> .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child),
-    .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card):last-child),
-    .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card) + .glim-empty-foot:last-child),
-    .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):only-child),
-    .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child) {
+    :is(.glim-panel, .glim-panel > *):has(> .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child):not(:has(> :not(.glim-empty:not(.glim-card), .glim-empty-foot))),
+    .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card):last-child):not(:has(> :not(.glim-panel-heading, .glim-empty:not(.glim-card)))),
+    .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card) + .glim-empty-foot:last-child):not(:has(> :not(.glim-panel-heading, .glim-empty:not(.glim-card), .glim-empty-foot))),
+    .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):only-child):not(:has(> :not(.glim-panel-heading) > :not(.glim-empty:not(.glim-card)))),
+    .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child):not(:has(> :not(.glim-panel-heading) > :not(.glim-empty:not(.glim-card), .glim-empty-foot))) {
       display: grid;
       grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     }
     :where(
-        :is(.glim-panel, .glim-panel > *):has(> .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child),
-        .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card):last-child),
-        .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card) + .glim-empty-foot:last-child),
-        .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):only-child),
-        .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child)
+        :is(.glim-panel, .glim-panel > *):has(> .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child):not(:has(> :not(.glim-empty:not(.glim-card), .glim-empty-foot))),
+        .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card):last-child):not(:has(> :not(.glim-panel-heading, .glim-empty:not(.glim-card)))),
+        .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card) + .glim-empty-foot:last-child):not(:has(> :not(.glim-panel-heading, .glim-empty:not(.glim-card), .glim-empty-foot))),
+        .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):only-child):not(:has(> :not(.glim-panel-heading) > :not(.glim-empty:not(.glim-card)))),
+        .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child):not(:has(> :not(.glim-panel-heading) > :not(.glim-empty:not(.glim-card), .glim-empty-foot)))
       )
       > * {
       grid-area: 1 / 1;
@@ -8520,7 +8532,7 @@
   }
 
   /* A text field (PasswordField, CopyField): borderless and filled (rule 14),
-     a step up the ramp on focus and inside a well, like the number field.
+     on the same steps as the number field, a little deeper inside a well.
      It fills its column; a width belongs to the wrapper around it. */
   .glim-input {
     width: 100%;
@@ -9491,6 +9503,7 @@
     min-width: 0;
   }
   .glim-secret-confirm-live { display: block; }
+  :is(.glim-field-row, .glim-field-row-controls) > .glim-secret-confirm .glim-field-error { justify-content: flex-end; }
   /* In a row the second field stands under the first, at its width. */
   .glim-field-row > .glim-secret-confirm { column-gap: var(--space-8); }
   /* Its label gives way first, so a longer label never makes it narrower than the first. */
@@ -12494,18 +12507,19 @@
     font-size: var(--text-body);
     line-height: 1.5;
   }
+  /* Skip starts the foot and Back and Next end it together, on a line of their
+     own where Skip leaves them too little room. */
   .glim-tour-foot {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
+    justify-content: flex-start;
     gap: var(--space-4);
   }
+  .glim-tour-foot > .glim-window-actions { margin-inline-start: auto; }
   /* Where the tour stands is a row of dots, the current one drawn long in the accent. */
   .glim-tour-progress {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: var(--space-3);
-    margin-inline-end: auto;
+    margin-block-end: var(--space-6);
   }
   .glim-tour-dot {
     width: 6px;
@@ -12518,6 +12532,8 @@
     background-color: var(--accent);
   }
   .glim-tour-positioner[data-type="tooltip"] { padding: var(--space-5); }
+  /* Without room for that padding the window runs past the edge of a narrow page. */
+  .glim-tour-positioner[data-type="tooltip"] > .glim-tour { width: min(22rem, calc(100vw - 16px - 2 * var(--space-5))); }
 }
 @media (prefers-reduced-transparency: reduce) {
   .glim-tour-backdrop { backdrop-filter: none; }

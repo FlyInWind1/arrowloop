@@ -8,7 +8,7 @@ import { Glyph } from "./glyphs";
 import { appearance, setAppearance, useAppearance } from "./settings";
 import { DIALOG } from "./layout";
 import { mixHex, softOn, space, text, TOUCH } from "./theme";
-import { Body, Button, Caption, Empty, Press, Toggle, useKeyboardOverlap, useTheme } from "./ui";
+import { Body, Button, Caption, Empty, Press, Toggle, useFieldFill, useKeyboardOverlap, useTheme } from "./ui";
 import { pickTrouble, silentTarget, withPatience } from "../../web/src/lib/outOfReach";
 import { targetLabel } from "../../web/src/lib/targetLabels";
 import { storageRoot } from "../../web/src/lib/entryLabel";
@@ -55,6 +55,9 @@ export function FolderPicker({
   const [naming, setNaming] = useState<string | null>(null);
   /** What the folders of the one open are narrowed to. */
   const [query, setQuery] = useState("");
+  const [focused, setFocused] = useState<"search" | "name" | null>(null);
+  const searchFill = useFieldFill(focused === "search");
+  const nameFill = useFieldFill(focused === "name");
   const keyboard = useKeyboardOverlap();
   const { hiddenFolders } = useAppearance();
 
@@ -213,11 +216,13 @@ export function FolderPicker({
           ) : null}
 
           {at ? (
-            <View style={[styles.search, { backgroundColor: p.field, ...corners.control }]}>
+            <View style={[styles.search, { backgroundColor: searchFill, ...corners.control }]}>
               <Glyph name="IconSearch" color={p.textSub} size={16} />
               <TextInput
                 value={query}
                 onChangeText={setQuery}
+                onFocus={() => setFocused("search")}
+                onBlur={() => setFocused((on) => (on === "search" ? null : on))}
                 placeholder={t("list.search")}
                 placeholderTextColor={p.textSub}
                 accessibilityLabel={t("list.search")}
@@ -286,6 +291,8 @@ export function FolderPicker({
               <TextInput
                 value={naming}
                 onChangeText={setNaming}
+                onFocus={() => setFocused("name")}
+                onBlur={() => setFocused((on) => (on === "name" ? null : on))}
                 placeholder={t("pick.newFolder")}
                 placeholderTextColor={p.textSub}
                 autoFocus
@@ -294,7 +301,7 @@ export function FolderPicker({
                 onSubmitEditing={() => void make()}
                 style={[
                   styles.name,
-                  { backgroundColor: p.field, ...corners.control, color: p.text },
+                  { backgroundColor: nameFill, ...corners.control, color: p.text },
                 ]}
               />
               <Button

@@ -6,7 +6,7 @@ import { hexText } from "./hexField";
 import { useT } from "./i18n";
 import { contrastOn, space, text } from "./theme";
 import { Glyph } from "./glyphs";
-import { Button, Press, useKeyboardOverlap, useTheme } from "./ui";
+import { Button, Press, useFieldFill, useKeyboardOverlap, useTheme } from "./ui";
 
 // A colour picker with a saturation/value pad, a hue rail and a hex field. The
 // maths is web/src/lib/colorMath.ts, shared with the web picker. The pad is a
@@ -43,6 +43,8 @@ export function ColorPicker({
   // The hex field's own text while somebody types in it, so a code can be
   // half typed. null shows the colour.
   const [typing, setTyping] = useState<string | null>(null);
+  const [focused, setFocused] = useState(false);
+  const fill = useFieldFill(focused);
 
   // Re-seeded from `initial` on every open: the Modal stays mounted, so the
   // state would otherwise keep the last colour. Keyed on `visible` because
@@ -181,7 +183,7 @@ export function ColorPicker({
             <TextInput
               style={[
                 styles.hex,
-                { backgroundColor: p.field, color: p.text, ...corners.control },
+                { backgroundColor: fill, color: p.text, ...corners.control },
               ]}
               value={hexText(typing, current)}
               autoCapitalize="characters"
@@ -198,7 +200,11 @@ export function ColorPicker({
                 setHsv(parsed);
                 onPick(n);
               }}
-              onBlur={() => setTyping(null)}
+              onFocus={() => setFocused(true)}
+              onBlur={() => {
+                setFocused(false);
+                setTyping(null);
+              }}
             />
           </View>
 
