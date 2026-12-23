@@ -774,7 +774,7 @@ function SideCard({
           label={t("phone.thisPhone")}
           tile={phoneTile}
           chosen={where === PHONE}
-          mark={(lit, ink) => <Glyph name="IconPhone" color={lit ? ink : p.textSub} size={22} />}
+          mark={(lit, ink) => <Glyph name="IconPhone" color={lit ? ink : p.textSub} width={32} height={25} />}
           onPress={() => choose(PHONE)}
         />
       );

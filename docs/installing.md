@@ -62,7 +62,7 @@ The **Security** tile holds the rest of the sign-in, one card each:
 - **Sign-in**: with **Require sign-in** off, everyone on your network opens
   ArrowLoop without a password, while everything it keeps stays encrypted. You
   still need the password to open a backup or to move to another machine. The
-  cards for the password, passkeys and services come back with the sign-in.
+  cards for the password and the passkeys come back with the sign-in.
 - **Encryption**: whether everything is encrypted, and your recovery codes.
 - **Two-factor authentication**: six digits from an authenticator app on top
   of the password. Setting it up shows ten recovery codes once, and each of
@@ -79,14 +79,13 @@ The **Security** tile holds the rest of the sign-in, one card each:
   [Status for dashboards](configuration.md#status-for-dashboards)), a token
   for everything opens the whole API. A token is shown once and lasts 90 days
   unless you choose otherwise.
-- **Sign-in services**: sign in through Pocket ID, authentik, Authelia,
-  Keycloak, Kanidm, Zitadel or any other OpenID Connect service. It also needs
-  `ARROWLOOP_PUBLIC_URL`, and the form shows the address to enter at the
-  service. A service goes on once a test sign-in through it worked. Who may
-  sign in is decided at the service, so keep self-registration off there.
-- **Password check on changes**: a new passkey, token or sign-in service, and
-  showing the pairing phrase, want a sign-in from the last ten minutes. With
-  the check on, ArrowLoop asks for your password instead of signing you out.
+- **Sign-in services**: this card shows only if you already sign in through an
+  OpenID Connect service such as Pocket ID, so that you can test it, turn it
+  off or remove it. Who may sign in is decided at the service, so keep
+  self-registration off there.
+- **Password check on changes**: a new passkey or token, and showing the
+  pairing phrase, want a sign-in from the last ten minutes. With the check on,
+  ArrowLoop asks for your password instead of signing you out.
 
 The sign-in is kept in `/config/signin.json`, readable by its owner only and
 encrypted with the install's key, and never in `arrowloop.json`. A settings

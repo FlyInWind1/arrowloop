@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 
 import { api } from "./api";
+import { engine } from "./engine";
 import { NumberField } from "./fields";
 import { afterSwitch, keepOf, keepSetting } from "./historyKeep";
 import { useT } from "./i18n";
@@ -9,7 +10,7 @@ import { Body, Button, Caption, Row, Section, Toggle, useConfirmWindow } from ".
 
 /** How long the history keeps a run, and a way to drop the older ones now, as on the web's General tile. */
 export function HistorySection({ hue }: { hue: number }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const { settings, update, error } = useEngineSettings(true);
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState("");
@@ -55,7 +56,7 @@ export function HistorySection({ hue }: { hue: number }) {
         <>
           <NumberField
             label={t("history.keepFor")}
-            unit={t("schedule.unit.day")}
+            unit={engine.dayWord(days, lang) || t("schedule.unit.day")}
             value={String(days)}
             onChange={(typed) => {
               const next = Math.round(Number(typed));

@@ -452,8 +452,9 @@ const styles = StyleSheet.create({
     rowGap: space.xs,
   },
   besideLabel: { flexGrow: 1, flexShrink: 1, flexBasis: 180 },
-  shortBox: { width: 104 },
-  // Wide enough for a unit such as "Minuten" after three digits.
+  // Wide enough for a unit such as "Minuten" after three digits, and the same
+  // without one, so the boxes of a card line up.
+  shortBox: { width: 136 },
   unitBox: { minWidth: 136 },
   resting: { opacity: 0.45 },
   reason: { fontSize: text.subline, lineHeight: 18 },

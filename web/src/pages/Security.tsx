@@ -12,7 +12,7 @@ import { useToast } from '../lib/toast'
 import { AppPassword, Encryption, useAppKey } from './Encryption'
 
 // One account with one role, so the accounts card stays out.
-const CARDS: SignInTileCard[] = ['askPassword', 'twoFactor', 'passkeys', 'sessions', 'tokens', 'services']
+const CARDS: SignInTileCard[] = ['askPassword', 'twoFactor', 'passkeys', 'sessions', 'tokens']
 
 // Keys the glyph rules know, by what each of the tile's buttons does.
 const LABEL_KEYS = {
@@ -60,7 +60,7 @@ export function Security() {
   const push = useToast()
   const text = useMemo(() => tileText(t, lang), [t, lang])
   const [can, setCan] = useState<{ fromEnv: boolean; ownPassword: boolean } | null>(null)
-  const via = useVia()
+  const access = useAccess()
   const [appKey, setAppKey] = useAppKey()
   // What a test sign-in came back with, which lands on this tile.
   const [arrived] = useState(arrivalCode)
@@ -84,8 +84,9 @@ export function Security() {
       )
     )
   }
-  if (via === null) return null
+  if (access === null) return null
   const { fromEnv } = can
+  const { via, hasServices } = access
   const open = via === 'open'
   const signedOff = via === NO_SIGN_IN
   const encryption = (hueIndex: number) =>
@@ -125,24 +126,28 @@ export function Security() {
         {!fromEnv && tile(['password'], 0)}
         {!open && signInSwitch(1)}
         {encryption(2)}
-        {tile(CARDS, 3)}
+        {/* With one account nobody needs a sign-in service, but one that is set up can only be turned off here. */}
+        {tile(hasServices ? [...CARDS, 'services'] : CARDS, 3)}
       </div>
     </div>
   )
 }
 
-/** How whoever looks at the page came in, read again after every change on the tile. */
-function useVia(): string | null {
-  const [via, setVia] = useState<string | null>(null)
+/** How whoever looks at the page came in and whether a sign-in service is set up, read again after every change on the tile. */
+function useAccess(): { via: string; hasServices: boolean } | null {
+  const [access, setAccess] = useState<{ via: string; hasServices: boolean } | null>(null)
   useEffect(() => {
     let live = true
-    const read = () => void signIn.me().then((r) => live && setVia(r.ok ? r.value.via : ''))
-    read()
-    const stop = signIn.subscribe(read)
+    const read = async () => {
+      const [me, services] = await Promise.all([signIn.me(), signIn.services()])
+      if (live) setAccess({ via: me.ok ? me.value.via : '', hasServices: services.ok && services.value.length > 0 })
+    }
+    void read()
+    const stop = signIn.subscribe(() => void read())
     return () => {
       live = false
       stop()
     }
   }, [])
-  return via
+  return access
 }

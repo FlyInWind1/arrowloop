@@ -43,5 +43,5 @@ test("picking another unit keeps the number and drops what was half typed", () =
 
 test("the backup interval counts in days inside its field", () => {
   const interval = /<NumberField\s+label=\{words\.everyDaysShort\}[\s\S]*?\/>/.exec(backup)?.[0] ?? "";
-  assert.match(interval, /unit=\{dayWord\(auto\.everyDays \?\? 1, lang\)/);
+  assert.match(interval, /unit=\{engine\.dayWord\(auto\.everyDays \?\? 1, lang\)/);
 });

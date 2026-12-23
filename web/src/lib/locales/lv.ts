@@ -1385,7 +1385,7 @@ const lv: Translations = {
   'phone.doze': 'Darbība fonā',
   'phone.dozeOff': 'Izslēdziet ArrowLoop akumulatora optimizāciju. Ar to Android iemidzina lietotni, kad ekrāns kādu laiku ir bijis izslēgts: naktij ieplānots uzdevums tad gaida, līdz nākamreiz paņemsiet telefonu, un reāllaika uzdevums līdz tam neko nepamana.',
   'phone.makerRules': 'Tālruņa fona noteikumi',
-  'phone.makerRulesHint': 'Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung un Asus tālruņiem ir savi noteikumi lietotnēm fonā. Atļauj tur ArrowLoop, citādi ieplānots darbs var nesākties.',
+  'phone.makerRulesHint': 'Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung un Asus tālruņiem ir savi noteikumi lietotnēm fonā. Atļauj tur ArrowLoop, citādi ieplānots darbs var nesākties. Ja tā vietā atveras lietotnes informācija, noteikums ir tur pie akumulatora lietojuma.',
   'phone.charging': 'Tikai uzlādes laikā',
   'phone.chargingHint': 'Ieplānota izpilde gaida, līdz telefons ir pieslēgts strāvai. Izpilde, ko sāc pats, notiek jebkurā gadījumā: nospiest pogu ir lēmums, un programma, kas ar to strīdētos, kļūdītos.',
   'phone.wifi': 'Tikai pa wifi',

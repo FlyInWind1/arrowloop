@@ -59,7 +59,7 @@ test("the confirm button asks GlimStone's question and does it on the second pre
   assert.match(ui, /from "@glimstone\/core\/confirmButton"/);
 });
 
-test("the confirm button keeps its word and is as wide as what it shows", () => {
+test("the confirm button keeps its word, rests grey and is as wide as what it shows", () => {
   assert.doesNotMatch(confirm, /glyphOnly/);
-  assert.match(confirm, /wide=\{false\}/);
+  assert.match(confirm, /tone = "neutral",\s+wide = false,/);
 });

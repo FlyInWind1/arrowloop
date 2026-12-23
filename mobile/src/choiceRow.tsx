@@ -13,13 +13,14 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 
-import { Glyph } from "./glyphs";
+import { Glyph, GLYPH } from "./glyphs";
 import { menuPlace, menuRoom } from "./layout";
+import { segmentFace } from "./segmentFace";
 import { endEdge, space, text, TOUCH } from "./theme";
 import { AxisLabel, Choice, InfoBubble, Press, Row, useTheme } from "./ui";
 import { perRowFor } from "../../web/src/lib/segmentLayout";
 
-type Option<T extends string> = { value: T; label: string; hint?: string };
+type Option<T extends string> = { value: T; label: string; hint?: string; glyph?: string };
 
 /** The groove and segment sizes of Choice, which the ruler has to repeat to measure it. */
 const WELL_PAD = 2;
@@ -31,9 +32,9 @@ const BUBBLE = 18;
  * A choice beside its name. The segments stand at the row's end where they
  * fit there; otherwise the row holds a dropdown, since a strip under its name
  * would break the card's edge of controls (GlimStone rule 35). A `bar` keeps
- * its segments in sight instead: under its name, as wide as they need, in
+ * its segments in sight instead: under its name and across the card, or in
  * even rows where one row is too narrow. A `full` bar always stands under its
- * name and spans the card.
+ * name.
  */
 export function ChoiceRow<T extends string>({
   label,
@@ -56,6 +57,7 @@ export function ChoiceRow<T extends string>({
   bar?: boolean;
   full?: boolean;
 }) {
+  const { labels } = useTheme();
   const [room, setRoom] = useState(0);
   const [name, setName] = useState(0);
   const [widths, setWidths] = useState<Record<string, number>>({});
@@ -82,21 +84,27 @@ export function ChoiceRow<T extends string>({
           </Text>
           {hint ? <View style={styles.bubble} /> : null}
         </View>
-        {options.map((o) => (
-          <View
-            key={o.value}
-            style={styles.rulerSegment}
-            onLayout={(e) => {
-              const width = e.nativeEvent.layout.width;
-              setWidths((was) => (was[o.value] === width ? was : { ...was, [o.value]: width }));
-            }}
-          >
-            <Text style={styles.segmentText} numberOfLines={1}>
-              {o.label}
-            </Text>
-            {o.hint ? <View style={styles.bubble} /> : null}
-          </View>
-        ))}
+        {options.map((o) => {
+          const face = segmentFace(o, labels);
+          return (
+            <View
+              key={o.value}
+              style={styles.rulerSegment}
+              onLayout={(e) => {
+                const width = e.nativeEvent.layout.width;
+                setWidths((was) => (was[o.value] === width ? was : { ...was, [o.value]: width }));
+              }}
+            >
+              {face.glyph ? <View style={styles.glyph} /> : null}
+              {face.word ? (
+                <Text style={styles.segmentText} numberOfLines={1}>
+                  {o.label}
+                </Text>
+              ) : null}
+              {o.hint ? <View style={styles.bubble} /> : null}
+            </View>
+          );
+        })}
       </View>
       {full || (bar && !fits) ? (
         <View style={styles.bar}>
@@ -108,7 +116,7 @@ export function ChoiceRow<T extends string>({
             options={options}
             disabled={disabled}
             perRow={shared ? undefined : perRow}
-            style={full ? { alignSelf: "stretch" } : measured && room > 0 ? { width: Math.min(wrapped, room), alignSelf: "flex-start" } : null}
+            style={full || shared ? { alignSelf: "stretch" } : measured && room > 0 ? { width: Math.min(wrapped, room), alignSelf: "flex-start" } : null}
           />
         </View>
       ) : (
@@ -303,6 +311,7 @@ const styles = StyleSheet.create({
   // At the chosen weight, the widest a label gets.
   segmentText: { fontSize: text.meta, fontWeight: "600" },
   bubble: { width: BUBBLE, height: BUBBLE },
+  glyph: { width: GLYPH, height: GLYPH },
 
   bar: { gap: space.xs },
   // Leaves the name room to be read beside a long option.

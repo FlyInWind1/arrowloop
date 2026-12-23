@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 import { api, events, type RunEvent, type StartSecret } from "./api";
 import { engine } from "./engine";
-import type { T } from "./i18n";
+import type { TranslationKey } from "./i18n";
 import { whileInFront, type Front } from "./inFront";
 import { follow } from "./readAgain";
 
@@ -31,10 +31,13 @@ function readable(text: string): string {
 
 /**
  * Starts the engine and reports when it answers; screens fetch nothing before
- * that.
+ * that. `reason` is the sentence for an engine in trouble. The app translates
+ * it, since a start that depended on the language would run again when somebody
+ * picks another one and close every open page.
  */
-export function useEngine(t: T) {
+export function useEngine() {
   const [state, setState] = useState<EngineState>("starting");
+  const [reason, setReason] = useState<TranslationKey | null>(null);
   const [log, setLog] = useState("");
   const [waitsFor, setWaitsFor] = useState<StartSecret>("key");
 
@@ -82,10 +85,11 @@ export function useEngine(t: T) {
     // An empty log means either a dead or a busy engine; only the process can
     // tell which.
     const [text, alive] = await Promise.all([engine.log(), engine.alive()]);
-    setLog((alive ? t("phone.engineBusy") : t("phone.engineGone")) + "\n\n" + readable(text));
+    setReason(alive ? "phone.engineBusy" : "phone.engineGone");
+    setLog(readable(text));
     setState("trouble");
     if (alive) keepKnocking();
-  }, [answered, keepKnocking, t]);
+  }, [answered, keepKnocking]);
 
   // Starting an engine that runs already does nothing, so the button on the
   // trouble screen can call this too.
@@ -98,12 +102,12 @@ export function useEngine(t: T) {
 
   useEffect(() => {
     if (!engine.available) {
-      setLog(t("phone.engineNoModule"));
+      setReason("phone.engineNoModule");
       setState("trouble");
       return;
     }
     start();
-  }, [start, t]);
+  }, [start]);
 
   // Android may have reclaimed the service while the app was in the background.
   // The screens stay up meanwhile: coming back from the folder picker finds
@@ -120,7 +124,7 @@ export function useEngine(t: T) {
     return () => sub.remove();
   }, [state, wait]);
 
-  return { state, log, waitsFor, answered, retry: start };
+  return { state, reason, log, waitsFor, answered, retry: start };
 }
 
 /** The events after which a list of jobs can show something else. */

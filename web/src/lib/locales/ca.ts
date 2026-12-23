@@ -1385,7 +1385,7 @@ const ca: Translations = {
   'phone.doze': 'Activitat en segon pla',
   'phone.dozeOff': 'Desactiva l\'optimització de bateria per a ArrowLoop. Quan està activada, Android adorm l\'aplicació quan la pantalla ha estat apagada una estona: una tasca programada per a la nit espera llavors fins que tornes a agafar el telèfon, i una tasca en temps real no nota res fins llavors.',
   'phone.makerRules': 'Regles de segon pla del telèfon',
-  'phone.makerRulesHint': 'Els telèfons de Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung i Asus tenen regles pròpies per a les aplicacions en segon pla. Permet-hi ArrowLoop, o potser una tasca programada no començarà.',
+  'phone.makerRulesHint': 'Els telèfons de Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung i Asus tenen regles pròpies per a les aplicacions en segon pla. Permet-hi ArrowLoop, o potser una tasca programada no començarà. Si en lloc d\'això s\'obre la informació de l\'aplicació, la regla és allà, a l\'ús de la bateria.',
   'phone.charging': 'Només mentre es carrega',
   'phone.chargingHint': 'Una execució programada espera fins que el telèfon estigui endollat. Una que inicies tu tira endavant igualment: prémer el botó és una decisió, i un programa que hi discutís s\'equivocaria.',
   'phone.wifi': 'Només per wifi',

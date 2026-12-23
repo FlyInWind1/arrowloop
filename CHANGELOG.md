@@ -30,6 +30,7 @@ The full notes for each release are in
 ## ⚡ Improved
 
 - **You no longer need `ARROWLOOP_APP_KEY`.** ArrowLoop takes the key over at the first start and keeps it itself, so you can remove the variable. If you already use a password, sign in with it once after the update to encrypt everything.
+- **Sign-in services are gone from the Security page.** ArrowLoop has one account, so there is little to gain from one. If you already set one up, it keeps working and its card stays, so you can turn it off or remove it.
 - **GlimStone 5.3.3** in the web interface and the phone app.
 
 ## 🐛 Fixed
@@ -39,6 +40,9 @@ The full notes for each release are in
 - **Saving on Windows waits for a virus scanner.** If a scanner was still reading a file ArrowLoop had just written, saving your settings could fail with "The process cannot access the file". ArrowLoop tries again for up to three seconds.
 - **A timestamp tolerance of zero means exact.** If you cleared the tolerance in the web interface, the job still allowed two seconds.
 - **An instance that was away finds the new relay.** When you moved your group to another relay and an instance came back in the middle of that, it could stay on the old one. It gets the new address too.
+- **No false alarm at the phone app's first start.** While Android asked whether ArrowLoop may send notifications, the app behind the question said its service couldn't be reached. It was only starting.
+- **The phone's appearance page shows its words whole.** The three choices for the strength of the design were cut off. The icons on the bug report and This phone buttons sat too high as well.
+- **The phone app stays where you are when you pick another language.** It used to jump back to the overview and ask about notifications again.
 
 ## 3.4.0 - 2026-12-22
 

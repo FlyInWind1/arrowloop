@@ -1385,7 +1385,7 @@ const gl: Translations = {
   'phone.doze': 'Actividade en segundo plano',
   'phone.dozeOff': 'Desactiva a optimización de batería para ArrowLoop. Con ela activada, Android dorme a aplicación cando a pantalla leva un tempo apagada: unha tarefa programada para a noite agarda entón ata que colles o teléfono de novo, e unha tarefa en tempo real non nota nada ata ese momento.',
   'phone.makerRules': 'Regras de segundo plano do teléfono',
-  'phone.makerRulesHint': 'Os teléfonos de Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung e Asus teñen regras propias para as aplicacións en segundo plano. Permite ArrowLoop alí ou pode que unha tarefa programada non comece.',
+  'phone.makerRulesHint': 'Os teléfonos de Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung e Asus teñen regras propias para as aplicacións en segundo plano. Permite ArrowLoop alí ou pode que unha tarefa programada non comece. Se en lugar diso se abre a información da aplicación, a regra está alí, no uso da batería.',
   'phone.charging': 'Só mentres carga',
   'phone.chargingHint': 'Unha execución programada agarda a que o teléfono estea enchufado. Unha que inicias ti segue adiante igual: premer o botón é unha decisión, e un programa que discutise con ela estaría errado.',
   'phone.wifi': 'Só por wifi',

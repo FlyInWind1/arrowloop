@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Keyboard, StyleSheet, Text, View } from "react-native";
 import { componentText } from "@glimstone/core/componentTexts";
 import { encryptionBand, encryptionCodesFile, encryptionCodesLeft } from "@glimstone/core/encryptionCard";
 import { signInShortHint } from "@glimstone/core/signIn";
@@ -59,6 +59,8 @@ function PasswordSection({ appKey, onKey, hue }: { appKey: AppKey; onKey: (key: 
   const differs = again !== "" && !next.startsWith(again);
 
   const show = (which: typeof form) => {
+    // Android leaves the keyboard up when the field it types into goes away.
+    Keyboard.dismiss();
     setForm(which);
     setCurrent("");
     setNext("");
@@ -177,7 +179,7 @@ function EncryptionSection({ appKey, onKey, hue }: { appKey: AppKey; onKey: (key
           <Pair label={words.codes} hint={words.codesHint} value={encryptionCodesLeft(appKey.codes, words)} />
           <View style={styles.buttons}>
             {appKey.codes > 0 ? (
-              <ConfirmButton label={words.codesAgain} labelKey="signIn.newCodes" verb="overwrite" onConfirm={make} />
+              <ConfirmButton label={words.codesAgain} labelKey="signIn.newCodes" verb="overwrite" wide onConfirm={make} />
             ) : (
               <Button label={words.codesNew} glyph="IconAdd" busy={busy} disabled={busy} onPress={make} />
             )}

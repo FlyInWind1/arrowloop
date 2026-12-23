@@ -1385,7 +1385,7 @@ const sk: Translations = {
   'phone.doze': 'Aktivita na pozadí',
   'phone.dozeOff': 'Vypnite optimalizáciu batérie pre ArrowLoop. Keď je zapnutá, Android uspí aplikáciu, keď je obrazovka už chvíľu vypnutá: nočná úloha potom čaká, kým telefón znova nezoberiete do ruky, a úloha v reálnom čase dovtedy nič nezaznamená.',
   'phone.makerRules': 'Pravidlá telefónu pre pozadie',
-  'phone.makerRulesHint': 'Telefóny Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung a Asus majú pre aplikácie na pozadí vlastné pravidlá. Povoľ tam ArrowLoop, inak sa naplánovaná úloha nemusí spustiť.',
+  'phone.makerRulesHint': 'Telefóny Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung a Asus majú pre aplikácie na pozadí vlastné pravidlá. Povoľ tam ArrowLoop, inak sa naplánovaná úloha nemusí spustiť. Ak sa namiesto toho otvoria informácie o aplikácii, pravidlo je tam pri využití batérie.',
   'phone.charging': 'Len pri nabíjaní',
   'phone.chargingHint': 'Naplánovaný beh počká, kým bude telefón v zásuvke. Beh, ktorý spustíš sám, pôjde tak či tak: stlačiť tlačidlo je rozhodnutie a program, ktorý by sa s ním hádal, by nemal pravdu.',
   'phone.wifi': 'Len cez wifi',
