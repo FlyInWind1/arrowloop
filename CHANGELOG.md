@@ -42,6 +42,7 @@ The full notes for each release are in
 - **An instance that was away finds the new relay.** When you moved your group to another relay and an instance came back in the middle of that, it could stay on the old one. It gets the new address too.
 - **No false alarm at the phone app's first start.** While Android asked whether ArrowLoop may send notifications, the app behind the question said its service couldn't be reached. It was only starting.
 - **The phone's appearance page shows its words whole.** The three choices for the strength of the design were cut off. The icons on the bug report and This phone buttons sat too high as well.
+- **The phone app stays where you are when you pick another language.** It used to jump back to the overview and ask about notifications again.
 
 ## 3.4.0 - 2026-12-22
 
