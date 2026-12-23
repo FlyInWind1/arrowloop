@@ -23,7 +23,7 @@ require (
 	github.com/go-ole/go-ole v1.3.0
 	github.com/godbus/dbus/v5 v5.2.4
 	github.com/junkerderprovinz/arrowloop v1.9.0
-	github.com/junkerderprovinz/parleyport v1.6.1
+	github.com/junkerderprovinz/parleyport v1.6.2
 	github.com/rclone/rclone v1.76.1
 	github.com/wailsapp/wails/v3 v3.1.0
 	github.com/zalando/go-keyring v0.2.9
