@@ -7,7 +7,7 @@ import { useT } from "./i18n";
 import { Glyph } from "./glyphs";
 import { appearance, setAppearance, useAppearance } from "./settings";
 import { DIALOG } from "./layout";
-import { mixHex, softOn, space, text, TOUCH } from "./theme";
+import { mixHex, softOn, space, startAlign, text, TOUCH } from "./theme";
 import { Body, Button, Caption, Empty, Press, Toggle, useFieldFill, useKeyboardOverlap, useTheme } from "./ui";
 import { pickTrouble, silentTarget, withPatience } from "../../web/src/lib/outOfReach";
 import { targetLabel } from "../../web/src/lib/targetLabels";
@@ -228,7 +228,7 @@ export function FolderPicker({
                 accessibilityLabel={t("list.search")}
                 autoCapitalize="none"
                 autoCorrect={false}
-                style={[styles.searchInput, { color: p.text }]}
+                style={[styles.searchInput, { color: p.text, textAlign: startAlign() }]}
               />
             </View>
           ) : null}
@@ -301,7 +301,7 @@ export function FolderPicker({
                 onSubmitEditing={() => void make()}
                 style={[
                   styles.name,
-                  { backgroundColor: nameFill, ...corners.control, color: p.text },
+                  { backgroundColor: nameFill, ...corners.control, color: p.text, textAlign: startAlign() },
                 ]}
               />
               <Button

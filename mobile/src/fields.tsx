@@ -8,7 +8,7 @@ import { Dropdown } from "./choiceRow";
 import { timeOfDay } from "./clock";
 import { Glyph } from "./glyphs";
 import { useT } from "./i18n";
-import { radiusFor, space, text, TOUCH } from "./theme";
+import { radiusFor, space, startAlign, text, TOUCH } from "./theme";
 import { Body, Button, InfoBubble, Press, useFieldFill, useTheme } from "./ui";
 
 export function Field({
@@ -109,6 +109,7 @@ export function Field({
               {
                 color: p.text,
                 minHeight: multiline ? TOUCH * 2 : TOUCH,
+                textAlign: startAlign(),
                 textAlignVertical: multiline ? "top" : "center",
               },
               counted ? styles.beforeUnit : { backgroundColor: fill, ...corners.control },
@@ -462,12 +463,12 @@ const styles = StyleSheet.create({
   resting: { opacity: 0.45 },
   reason: { fontSize: text.subline, lineHeight: 18 },
   withUnit: { alignItems: "center", gap: 0, paddingEnd: space.md },
-  beforeUnit: { paddingEnd: space.xs, textAlign: "right" },
+  beforeUnit: { paddingEnd: space.xs },
   unit: { fontSize: text.body },
   // The picker brings its own room at the end.
   withPicker: { paddingEnd: 0 },
   beforePicker: { flexGrow: 1, flexShrink: 0, flexBasis: 72 },
-  timeText: { fontSize: text.body },
+  timeText: { fontSize: text.body, alignSelf: "flex-start" },
 });
 
 export { radiusFor };

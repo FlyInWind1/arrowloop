@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -9,6 +9,7 @@ const read = (...path: string[]) => readFileSync(join(SRC, ...path), "utf8");
 const editor = read("screens", "JobEdit.tsx");
 const fields = read("fields.tsx");
 const backup = read("autoBackup.tsx");
+const theme = read("theme.ts");
 
 const field = (label: string) => new RegExp(`<(\\w+)\\s+label=\\{t\\("${label}"\\)\\}[\\s\\S]*?/>`).exec(editor);
 
@@ -50,4 +51,19 @@ test("a time box is as wide as the short boxes beside it, whatever room its row 
   const style = fields.match(/^ {2}timeBox: \{(.*)\},$/m)?.[1] ?? "";
   assert.match(style, /flexGrow: 0/);
   assert.match(style, /flexBasis: 136/);
+});
+
+test("a value starts at the start of its field and a unit stands at the end, in every reading direction", () => {
+  assert.match(theme, /function startAlign\(\)[^{]*\{\s+return I18nManager\.isRTL \? "right" : "left";/);
+  assert.match(fields, /<TextInput[\s\S]*?\/>\s+\{unit \? <Text style=\{\[styles\.unit/);
+  assert.match(fields, /^ {2}timeText: \{.*alignSelf: "flex-start"/m);
+});
+
+test("every text field starts its value at the start edge", () => {
+  const files = readdirSync(SRC, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".tsx"));
+  for (const file of files) {
+    const source = readFileSync(join(SRC, file), "utf8");
+    const inputs = source.match(/<TextInput\b/g)?.length ?? 0;
+    assert.equal(source.match(/textAlign: startAlign\(\)/g)?.length ?? 0, inputs, file);
+  }
 });

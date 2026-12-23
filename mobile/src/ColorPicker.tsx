@@ -4,7 +4,7 @@ import { Modal, PanResponder, Pressable, StyleSheet, TextInput, View } from "rea
 import { hexToHsv, hsvToHex, normalizeHex } from "../../web/src/lib/colorMath";
 import { hexText } from "./hexField";
 import { useT } from "./i18n";
-import { contrastOn, space, text } from "./theme";
+import { contrastOn, space, startAlign, text } from "./theme";
 import { Glyph } from "./glyphs";
 import { Button, Press, useFieldFill, useKeyboardOverlap, useTheme } from "./ui";
 
@@ -183,7 +183,7 @@ export function ColorPicker({
             <TextInput
               style={[
                 styles.hex,
-                { backgroundColor: fill, color: p.text, ...corners.control },
+                { backgroundColor: fill, color: p.text, textAlign: startAlign(), ...corners.control },
               ]}
               value={hexText(typing, current)}
               autoCapitalize="characters"

@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import { Glyph } from "./glyphs";
 import { useT, type T } from "./i18n";
-import { space, text, TOUCH } from "./theme";
+import { space, startAlign, text, TOUCH } from "./theme";
 import { Badge, Button, Press, useFieldFill, useTheme } from "./ui";
 
 // GlimStone's list on the phone. The web's head sorts on a click, filters
@@ -202,7 +202,7 @@ export function ListSearch({
         placeholder={placeholder}
         placeholderTextColor={p.textSub}
         accessibilityLabel={t("list.search")}
-        style={[styles.field, { backgroundColor: fill, color: p.text, ...corners.control }]}
+        style={[styles.field, { backgroundColor: fill, color: p.text, textAlign: startAlign(), ...corners.control }]}
       />
       <Button
         label={t("common.close")}

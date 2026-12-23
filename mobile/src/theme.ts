@@ -259,5 +259,14 @@ export function endEdge(x: number, width: number, screenWidth: number): { left?:
   return rtl && !mirrored ? { left: offset } : { right: offset };
 }
 
+/**
+ * The edge a text field starts at. Left to itself Android goes by the script
+ * of the value, and a path in an Arabic form would sit at the field's end. It
+ * takes "left" and "right" as they are on screen, unlike in a Text.
+ */
+export function startAlign(): "left" | "right" {
+  return I18nManager.isRTL ? "right" : "left";
+}
+
 /** Android's minimum touch target. */
 export const TOUCH = 48;
