@@ -8,7 +8,7 @@ function safeHref(url: string): string | null {
   return /^(https?:|mailto:)/i.test(u) ? u : null
 }
 
-/** **bold**, `code` and [text](url); everything else stays text, which React escapes. */
+/** **bold**, which may hold the other two, `code` and [text](url); everything else stays text, which React escapes. */
 function inline(text: string, key: string): ReactNode[] {
   const nodes: ReactNode[] = []
   const re = /\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*|`([^`]+)`/g
@@ -31,7 +31,7 @@ function inline(text: string, key: string): ReactNode[] {
     } else if (m[3] !== undefined) {
       nodes.push(
         <strong key={k} className="font-semibold text-stone-text">
-          {m[3]}
+          {inline(m[3], k)}
         </strong>,
       )
     } else {
