@@ -82,6 +82,7 @@ export const RELEASES: Release[] = [
         text: 'new.change.signInSwitch',
         names: { label: 'signInSwitch.label' },
       },
+      { id: 'recovery-codes', text: 'new.change.recoveryCodes', names: { title: 'key.title' } },
       {
         id: 'copy-once',
         at: ['/jobs/:name'],
@@ -91,6 +92,9 @@ export const RELEASES: Release[] = [
         text: 'new.change.copyOnce',
         names: { option: 'mode.once' },
       },
+      { id: 'rclone-password', text: 'new.change.rclonePassword' },
+      { id: 'maker-rules', text: 'new.change.makerRules', names: { rules: 'phone.makerRules' } },
+      { id: 'unseal', text: 'new.change.unseal' },
     ],
   },
   {
