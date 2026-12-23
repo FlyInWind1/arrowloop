@@ -2155,6 +2155,7 @@ const id: Translations = {
   'info.versionHint': 'Klik pada sebuah angka untuk melihat apa yang berubah di rilis itu.',
   'info.glimstoneHint': 'Bahasa desainnya',
   'info.rcloneHint': 'rclone adalah program sumber terbuka yang menyalin dan menyinkronkan berkas antara disk lokal dan lebih dari 70 layanan penyimpanan, dari drive cloud hingga S3 dan SFTP. ArrowLoop menjalankan setiap tugas melaluinya.',
+  'info.adiantumHint': 'Mengenkripsi basis data yang berisi riwayat dan nama berkasmu.',
   'info.ageHint': 'Mengenkripsi data yang disimpan ArrowLoop, seperti login yang kamu simpan dan target dalam cadangan yang terkunci.',
   'info.parleyportHint': 'Memasangkan instance ArrowLoop-mu dan memindahkan file di antaranya.',
   'info.yggdrasilHint': 'Membawa file langsung antara perangkat yang dipasangkan di jaringan berbeda, jadi tidak lewat relay di mana pun ada jalur langsung.',

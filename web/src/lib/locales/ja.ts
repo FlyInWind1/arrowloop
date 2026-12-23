@@ -2155,6 +2155,7 @@ const ja: Translations = {
   'info.versionHint': '番号をクリックすると、そのリリースでの変更点が開きます。',
   'info.glimstoneHint': 'デザイン言語',
   'info.rcloneHint': 'rclone は、ローカルディスクと 70 以上のストレージサービスの間でファイルをコピー・同期するオープンソースのプログラムです。クラウドドライブから S3 や SFTP まで対応しています。ArrowLoop はすべてのジョブを rclone で実行します。',
+  'info.adiantumHint': '履歴とファイル名が入ったデータベースを暗号化します。',
   'info.ageHint': '保存したログイン情報やロックされたバックアップ内のターゲットなど、ArrowLoop が保存するデータを暗号化します。',
   'info.parleyportHint': 'ArrowLoop のインスタンスをペアリングし、その間でファイルをやり取りします。',
   'info.yggdrasilHint': '異なるネットワークにあるペアリングしたデバイス間でファイルを直接運び、直接の経路があればリレーを経由しません。',

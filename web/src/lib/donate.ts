@@ -35,6 +35,9 @@ export const REPO = "https://github.com/junkerderprovinz/arrowloop";
 export const GLIMSTONE_REPO = "https://github.com/junkerderprovinz/glimstone";
 export const RCLONE_REPO = "https://github.com/rclone/rclone";
 export const AGE_REPO = "https://github.com/FiloSottile/age";
+export const ADIANTUM_REPO = "https://github.com/lukechampine/adiantum";
+/** Adiantum only tags its versions, so it has no releases page to link. */
+export const ADIANTUM_TAGS = `${ADIANTUM_REPO}/tags`;
 export const POMMELPORTER_REPO = "https://github.com/junkerderprovinz/pommelporter";
 export const PARLEYPORT_REPO = "https://github.com/junkerderprovinz/parleyport";
 /** Upstream rather than the fork ParleyPort builds on, which follows it and has no releases. */

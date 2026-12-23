@@ -49,6 +49,17 @@ func TestTheVersionsNameTheAgeTheBuildCarries(t *testing.T) {
 	}
 }
 
+func TestTheVersionsNameTheAdiantumTheDatabasesAreEncryptedWith(t *testing.T) {
+	h := newHarness(t)
+	var got struct {
+		Adiantum string `json:"adiantum"`
+	}
+	h.get(t, "/api/versions", &got)
+	if !strings.HasPrefix(got.Adiantum, "v1.") {
+		t.Errorf("adiantum = %q, want the version from go.mod", got.Adiantum)
+	}
+}
+
 func TestTheVersionsNameTheParleyPortAndYggdrasilTheBuildCarries(t *testing.T) {
 	h := newHarness(t)
 	var got struct {

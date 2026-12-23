@@ -9,7 +9,7 @@ import { api, ApiError, type DeskUpdate, type Deployment, type WindowSettings } 
 import { MANUAL_SVG } from '../../lib/appMarks'
 import { onUpdateReady } from '../../lib/desk'
 import { download } from '../../lib/download'
-import { AGE_REPO, DISCORD, MANUAL, PARLEYPORT_REPO, POMMELPORTER_REPO, RCLONE_REPO, REPO, YGGDRASIL_REPO } from '../../lib/donate'
+import { ADIANTUM_REPO, ADIANTUM_TAGS, AGE_REPO, DISCORD, MANUAL, PARLEYPORT_REPO, POMMELPORTER_REPO, RCLONE_REPO, REPO, YGGDRASIL_REPO } from '../../lib/donate'
 import { openExternal } from '../../lib/external'
 import { InfoComponentsCard, InfoVersionCard } from '../../lib/glimstone/InfoTile'
 import { Card } from '../../lib/glimstone/Card'
@@ -170,6 +170,7 @@ export function InfoPage({
   const rows: ComponentRow[] = versions
     ? (
         [
+          { name: 'Adiantum', kind: 'tool', hint: t('info.adiantumHint'), version: versions.adiantum ?? '', repoUrl: ADIANTUM_REPO, releasePage: ADIANTUM_TAGS },
           { name: 'age', kind: 'tool', hint: t('info.ageHint'), version: versions.age ?? '', repoUrl: AGE_REPO },
           { name: 'ParleyPort', kind: 'tool', hint: t('info.parleyportHint'), version: versions.parleyport ?? '', repoUrl: PARLEYPORT_REPO },
           { name: 'rclone', kind: 'tool', hint: t('info.rcloneHint'), version: versions.rclone, repoUrl: RCLONE_REPO },

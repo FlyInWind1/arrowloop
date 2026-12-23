@@ -2155,6 +2155,7 @@ const et: Translations = {
   'info.versionHint': 'Numbril klõpsates näed, mis selles versioonis muutus.',
   'info.glimstoneHint': 'Kujunduskeel',
   'info.rcloneHint': 'rclone on avatud lähtekoodiga programm, mis kopeerib ja sünkroonib faile kohalike ketaste ja enam kui 70 salvestusteenuse vahel, pilvekettastest kuni S3 ja SFTP-ni. ArrowLoop teeb iga töö selle kaudu.',
+  'info.adiantumHint': 'Krüpteerib andmebaasid, kus on sinu ajalugu ja failinimed.',
   'info.ageHint': 'Krüpteerib andmed, mida ArrowLoop hoiab, näiteks sinu salvestatud sisselogimised ja lukustatud varukoopia sihtkohad.',
   'info.parleyportHint': 'Seob sinu ArrowLoopi eksemplarid ja liigutab faile nende vahel.',
   'info.yggdrasilHint': 'Viib faile seotud seadmete vahel eri võrkudes otse, nii et need lähevad edastajast mööda kõikjal, kus otsetee on olemas.',

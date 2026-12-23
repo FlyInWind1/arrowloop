@@ -2155,6 +2155,7 @@ const cs: Translations = {
   'info.versionHint': 'Kliknutí na číslo ukáže, co se v dané verzi změnilo.',
   'info.glimstoneHint': 'Designový jazyk',
   'info.rcloneHint': 'rclone je open-source program, který kopíruje a synchronizuje soubory mezi místními disky a více než 70 úložnými službami, od cloudových disků po S3 a SFTP. ArrowLoop přes něj spouští každou úlohu.',
+  'info.adiantumHint': 'Šifruje databáze s tvou historií a názvy souborů.',
   'info.ageHint': 'Šifruje data, která ArrowLoop uchovává, například tvé uložené přihlašovací údaje a cíle v zamčené záloze.',
   'info.parleyportHint': 'Páruje tvoje instance ArrowLoopu a přenáší mezi nimi soubory.',
   'info.yggdrasilHint': 'Přenáší soubory přímo mezi spárovanými zařízeními v různých sítích, takže obejdou přeposílač všude, kde existuje přímá cesta.',

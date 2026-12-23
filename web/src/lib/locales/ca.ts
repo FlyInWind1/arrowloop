@@ -2155,6 +2155,7 @@ const ca: Translations = {
   'info.versionHint': 'Si fas clic en un número, veuràs què ha canviat en aquella versió.',
   'info.glimstoneHint': 'El llenguatge de disseny',
   'info.rcloneHint': 'rclone és un programa de codi obert que copia i sincronitza fitxers entre discos locals i més de 70 serveis d’emmagatzematge, des de discos al núvol fins a S3 i SFTP. ArrowLoop executa cada tasca a través d’ell.',
+  'info.adiantumHint': 'Xifra les bases de dades amb el teu historial i els noms dels fitxers.',
   'info.ageHint': 'Xifra les dades que ArrowLoop desa, com ara els teus accessos guardats i les destinacions d’una còpia de seguretat bloquejada.',
   'info.parleyportHint': 'Aparella les teves instàncies d\'ArrowLoop i mou fitxers entre elles.',
   'info.yggdrasilHint': 'Porta els fitxers directament entre dispositius aparellats de xarxes diferents, així eviten el repetidor sempre que hi ha un camí directe.',

@@ -1283,6 +1283,7 @@ export const api = {
       arrowloop: string
       rclone: string
       age?: string
+      adiantum?: string
       parleyport?: string
       yggdrasil?: string
       go: string

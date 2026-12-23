@@ -2155,6 +2155,7 @@ const fi: Translations = {
   'info.versionHint': 'Numeroa napsauttamalla näet, mikä siinä versiossa muuttui.',
   'info.glimstoneHint': 'Suunnittelukieli',
   'info.rcloneHint': 'rclone on avoimen lähdekoodin ohjelma, joka kopioi ja synkronoi tiedostoja paikallisten levyjen ja yli 70 tallennuspalvelun välillä pilvilevyistä S3:een ja SFTP:hen. ArrowLoop ajaa jokaisen työn sen kautta.',
+  'info.adiantumHint': 'Salaa tietokannat, joissa ovat historiasi ja tiedostonimet.',
   'info.ageHint': 'Salaa tiedot, joita ArrowLoop säilyttää, kuten tallennetut kirjautumisesi ja lukitun varmuuskopion kohteet.',
   'info.parleyportHint': 'Pariuttaa ArrowLoop-instanssisi ja siirtää tiedostoja niiden välillä.',
   'info.yggdrasilHint': 'Siirtää tiedostoja suoraan pariliitettyjen laitteiden välillä eri verkoissa, joten ne ohittavat releen aina, kun suora reitti löytyy.',

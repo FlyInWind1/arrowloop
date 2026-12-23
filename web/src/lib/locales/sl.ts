@@ -2155,6 +2155,7 @@ const sl: Translations = {
   'info.versionHint': 'Klik na številko prikaže, kaj se je v tej različici spremenilo.',
   'info.glimstoneHint': 'Oblikovni jezik',
   'info.rcloneHint': 'rclone je odprtokodni program, ki kopira in sinhronizira datoteke med lokalnimi diski in več kot 70 storitvami za shranjevanje, od diskov v oblaku do S3 in SFTP. ArrowLoop vsako opravilo izvede prek njega.',
+  'info.adiantumHint': 'Šifrira podatkovne zbirke s tvojo zgodovino in imeni datotek.',
   'info.ageHint': 'Šifrira podatke, ki jih hrani ArrowLoop, na primer tvoje shranjene prijave in cilje v zaklenjeni varnostni kopiji.',
   'info.parleyportHint': 'Seznani tvoje instance ArrowLoopa in prenaša datoteke med njimi.',
   'info.yggdrasilHint': 'Prenaša datoteke neposredno med seznanjenimi napravami v različnih omrežjih, zato se izognejo releju povsod, kjer obstaja neposredna pot.',

@@ -1281,6 +1281,7 @@ export function Settings() {
           rows={toolRows(built, {
             rclone: t("info.rcloneHint"),
             age: t("info.ageHint"),
+            adiantum: t("info.adiantumHint"),
             parleyport: t("info.parleyportHint"),
             yggdrasil: t("info.yggdrasilHint"),
           })}

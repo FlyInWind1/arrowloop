@@ -37,6 +37,7 @@ type versions struct {
 	ArrowLoop  string `json:"arrowloop"`
 	Rclone     string `json:"rclone"`
 	Age        string `json:"age"`
+	Adiantum   string `json:"adiantum"`
 	ParleyPort string `json:"parleyport"`
 	Yggdrasil  string `json:"yggdrasil"`
 	Go         string `json:"go"`
@@ -59,6 +60,7 @@ func currentVersions() versions {
 		// whenever rclone is built as a library.
 		Rclone:     fs.VersionTag,
 		Age:        moduleVersion("filippo.io/age"),
+		Adiantum:   moduleVersion("lukechampine.com/adiantum"),
 		ParleyPort: moduleVersion("github.com/junkerderprovinz/parleyport"),
 		Yggdrasil:  releaseBase(moduleVersion("github.com/junkerderprovinz/yggdrasil-go")),
 		Go:         runtime.Version(),

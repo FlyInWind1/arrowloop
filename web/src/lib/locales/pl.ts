@@ -2155,6 +2155,7 @@ const pl: Translations = {
   'info.versionHint': 'Kliknięcie numeru pokazuje, co zmieniło się w tej wersji.',
   'info.glimstoneHint': 'Język projektowania',
   'info.rcloneHint': 'rclone to program open source, który kopiuje i synchronizuje pliki między dyskami lokalnymi a ponad 70 usługami przechowywania, od dysków w chmurze po S3 i SFTP. ArrowLoop uruchamia przez niego każde zadanie.',
+  'info.adiantumHint': 'Szyfruje bazy danych z twoją historią i nazwami plików.',
   'info.ageHint': 'Szyfruje dane, które przechowuje ArrowLoop, na przykład zapisane dane logowania i cele w zablokowanej kopii zapasowej.',
   'info.parleyportHint': 'Paruje twoje instancje ArrowLoop i przenosi między nimi pliki.',
   'info.yggdrasilHint': 'Przenosi pliki bezpośrednio między sparowanymi urządzeniami w różnych sieciach, więc omijają przekaźnik wszędzie tam, gdzie istnieje bezpośrednia droga.',

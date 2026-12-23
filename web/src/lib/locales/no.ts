@@ -2155,6 +2155,7 @@ const no: Translations = {
   'info.versionHint': 'Et klikk på et nummer viser hva som ble endret i den versjonen.',
   'info.glimstoneHint': 'Designspråket',
   'info.rcloneHint': 'rclone er et program med åpen kildekode som kopierer og synkroniserer filer mellom lokale disker og over 70 lagringstjenester, fra skydisker til S3 og SFTP. ArrowLoop kjører hver jobb gjennom det.',
+  'info.adiantumHint': 'Krypterer databasene med historikken din og filnavnene.',
   'info.ageHint': 'Krypterer dataene ArrowLoop tar vare på, som lagrede pålogginger og målene i en låst sikkerhetskopi.',
   'info.parleyportHint': 'Parer ArrowLoop-instansene dine og flytter filer mellom dem.',
   'info.yggdrasilHint': 'Flytter filer direkte mellom parede enheter på ulike nettverk, så de går utenom reléet der det finnes en direkte vei.',
