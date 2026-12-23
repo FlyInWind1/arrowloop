@@ -5,6 +5,7 @@
 // phone to colour, and with the point its pop and its idling turn about.
 // `npx vitest run -u src/components/emptyArt.phone.test.tsx` draws the phone's
 // copy afresh after a picture here changed.
+import { EMPTY_ART } from '@glimstone/core'
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, expect, it } from 'vitest'
 
@@ -96,12 +97,23 @@ function drawn(kind: EmptyKind) {
   }
 }
 
+/** GlimStone's own picture of a missing password, whose clip paths stand apart from the parts that use them. */
+function missingPassword() {
+  const svg = new DOMParser().parseFromString(EMPTY_ART['signin-password'], 'text/html').querySelector('svg')!
+  const of = (selector: string) => {
+    const el = svg.querySelector(selector)!
+    for (const [, id] of el.innerHTML.matchAll(/url\(#([^)]+)\)/g)) el.prepend(svg.querySelector(`#${id}`)!)
+    return part(el)
+  }
+  return { body: of('[data-part="field"]').markup, add: of('[data-part="plus"] .glim-art-pop'), motes: [] }
+}
+
 it('hands the phone the empty pictures it shows, part by part', async () => {
-  const drawings = Object.fromEntries(PHONE.map((kind) => [kind, drawn(kind)]))
+  const drawings = { ...Object.fromEntries(PHONE.map((kind) => [kind, drawn(kind)])), password: missingPassword() }
   const file =
     '// Drawn by web/src/components/emptyArt.phone.test.tsx from the web\'s empty\n' +
     '// pictures; run it with -u there after a picture changed.\n' +
     'import type { Drawing } from "./drawing.ts";\n\n' +
-    `export const DRAWINGS: Record<${PHONE.map((k) => JSON.stringify(k)).join(' | ')}, Drawing> = ${JSON.stringify(drawings, null, 2)};\n`
+    `export const DRAWINGS: Record<${Object.keys(drawings).map((k) => JSON.stringify(k)).join(' | ')}, Drawing> = ${JSON.stringify(drawings, null, 2)};\n`
   await expect(file).toMatchFileSnapshot('../../../mobile/src/pictures/drawings.ts')
 })

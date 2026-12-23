@@ -2,7 +2,7 @@ import { useFocusEffect, useNavigation, useRoute, type RouteProp } from "@react-
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { api, type JobConfig, type Remote } from "../api";
-import { Field, LinesField, NumberField, Refusal, TimeField } from "../fields";
+import { Field, LinesField, NumberField, Refusal, TimeField, UnitField } from "../fields";
 import { ChoiceRow, Dropdown } from "../choiceRow";
 import { FolderPicker } from "../FolderPicker";
 import { JobLive } from "./JobLive";
@@ -20,6 +20,7 @@ import { DEVICE, sideMark } from "../sideRow";
 import { remoteOf, sideName, sidePair } from "../sides";
 import { isAccount } from "../space";
 import { animateNext, useMotion } from "../motion";
+import { DURATION_UNITS, readDuration, writeDuration, type DurationUnit } from "../duration";
 import { durationWritten, foldOf, foldsAt, spotOf, type Fold, type Spot } from "../jobSpot";
 import { nameFromSides, startingJob } from "../jobName";
 import { rootWritten } from "../rootTarget";
@@ -500,12 +501,9 @@ export function JobEdit() {
             onChange={(ignoreDenied) => set({ ignoreDenied }, true)}
           />
           <View ref={modWindowRef} collapsable={false}>
-            <DurationField
-              label={t("engine.modWindow")}
-              hint={t("engine.modWindowHint")}
+            <ModWindowField
               value={job.modWindow ?? ""}
               onChange={(modWindow) => set({ modWindow })}
-              placeholder="1s"
               error={reason("modWindow")}
             />
           </View>
@@ -574,8 +572,7 @@ export function JobEdit() {
               label={t("edit.quietPeriod")}
               hint={t("edit.quietHint")}
               value={job.quietPeriod ?? ""}
-              onChange={(quietPeriod) => set({ quietPeriod })}
-              placeholder="30s"
+              onChange={(quietPeriod) => set({ quietPeriod: durationWritten(quietPeriod) })}
               error={reason("quiet")}
             />
           </View>
@@ -610,10 +607,8 @@ export function JobEdit() {
             <DurationField
               label={t("edit.reconnectPause")}
               hint={t("edit.reconnectPauseHint")}
-              value={job.reconnectPause ?? ""}
-              onChange={(reconnectPause) => set({ reconnectPause })}
-              written={(typed) => typed.trim() || undefined}
-              placeholder={RECONNECT_PAUSE}
+              value={job.reconnectPause ?? RECONNECT_PAUSE}
+              onChange={(reconnectPause) => set({ reconnectPause: reconnectPause || undefined })}
               error={reason("reconnect")}
             />
           </View>
@@ -1103,28 +1098,13 @@ const MARK_H = 25;
 const MARK = 28;
 
 /**
- * A duration of the job's own as the engine spells it, "30s", such as the
- * quiet period. The text is kept as typed, since what is written for an empty
- * field differs from it (see durationWritten).
+ * How far two modification times may differ, as the engine spells it. The
+ * value can be a fraction of a second, which no unit field holds. The text is
+ * kept as typed, since what is written for an empty field differs from it (see
+ * durationWritten).
  */
-function DurationField({
-  label,
-  hint,
-  value,
-  onChange,
-  written = durationWritten,
-  placeholder,
-  error,
-}: {
-  label: string;
-  hint: string;
-  value: string;
-  onChange: (next: string | undefined) => void;
-  /** What a typed text writes; an empty one is 0s unless this says otherwise. */
-  written?: (typed: string) => string | undefined;
-  placeholder: string;
-  error?: string;
-}) {
+function ModWindowField({ value, onChange, error }: { value: string; onChange: (next: string) => void; error?: string }) {
+  const { t } = useT();
   const [typed, setTyped] = useState(value);
   const seen = useRef(value);
   useEffect(() => {
@@ -1135,16 +1115,57 @@ function DurationField({
   }, [value]);
   return (
     <Field
-      label={label}
-      hint={hint}
+      label={t("engine.modWindow")}
+      hint={t("engine.modWindowHint")}
       value={typed}
       onChange={(next) => {
         setTyped(next);
-        const out = written(next);
-        seen.current = out ?? "";
-        onChange(out);
+        seen.current = durationWritten(next);
+        onChange(seen.current);
       }}
-      placeholder={placeholder}
+      placeholder="1s"
+      error={error}
+    />
+  );
+}
+
+/**
+ * A duration such as the quiet period, as a number and the unit it counts in.
+ * It hands out the engine's spelling, and an empty text for none.
+ */
+function DurationField({
+  label,
+  hint,
+  value,
+  onChange,
+  error,
+}: {
+  label: string;
+  hint: string;
+  value: string;
+  onChange: (next: string) => void;
+  error?: string;
+}) {
+  const { t } = useT();
+  const { amount, unit: stored } = readDuration(value);
+  // No duration is written without a unit, so the one in view is kept for the
+  // next number until the field is left.
+  const [kept, setKept] = useState<DurationUnit | null>(null);
+  const unit = kept ?? stored;
+  const write = (next: number, counted: DurationUnit) => {
+    setKept(next === 0 ? counted : null);
+    onChange(writeDuration(next, counted));
+  };
+  return (
+    <UnitField<DurationUnit>
+      label={label}
+      hint={hint}
+      value={amount}
+      onChange={(next) => write(next, unit)}
+      unit={unit}
+      onUnitChange={(next) => write(amount, next)}
+      units={DURATION_UNITS.map((u) => ({ value: u, label: t(`edit.quiet.${u}`) }))}
+      onBlur={() => setKept(null)}
       error={error}
     />
   );
@@ -1294,23 +1315,17 @@ export function Schedule({
   const set = (patch: Partial<ScheduleState>) => write({ schedule: buildSchedule({ ...state, ...patch }) });
 
   const every = (label: string, hint?: string) => (
-    <>
-      <NumberField
-        label={label}
-        hint={wakesLater(state.everyCount, state.everyUnit) ? t("phone.everyFloor") : hint}
-        value={String(state.everyCount)}
-        onChange={(v) => set({ everyCount: Math.max(1, Math.round(Number(v) || 1)) })}
-      />
-      <Choice<EveryUnit>
-        hue={3}
-        value={state.everyUnit}
-        onChange={(everyUnit) => set({ everyUnit })}
-        options={EVERY_UNITS.map((unit) => ({
-          value: unit,
-          label: t(`schedule.unit.${unit}`),
-        }))}
-      />
-    </>
+    <UnitField<EveryUnit>
+      label={label}
+      hint={wakesLater(state.everyCount, state.everyUnit) ? t("phone.everyFloor") : hint}
+      value={state.everyCount}
+      onChange={(everyCount) => set({ everyCount })}
+      unit={state.everyUnit}
+      onUnitChange={(everyUnit) => set({ everyUnit })}
+      units={EVERY_UNITS.map((unit) => ({ value: unit, label: t(`schedule.unit.${unit}`) }))}
+      min={1}
+      max={999}
+    />
   );
 
   return (
@@ -1370,12 +1385,11 @@ export function Schedule({
 
       {state.mode === "live" ? (
         <>
-          <Field
+          <DurationField
             label={t("schedule.settle")}
             hint={t("schedule.settleHint")}
             value={settle}
             onChange={(watchSettle) => write({ schedule: value, watchSettle })}
-            placeholder="5s"
           />
           {every(t("schedule.backstop"), t("schedule.backstopHint"))}
         </>

@@ -45,7 +45,8 @@ test("a job's tries and longest pause after a lost connection can be set on the 
 
 test("a cleared longest pause leaves the engine's own rather than writing zero", () => {
   const field = /label=\{t\("edit\.reconnectPause"\)\}[\s\S]*?\/>/.exec(screen)?.[0] ?? "";
-  assert.match(field, /written=\{/);
+  assert.match(field, /value=\{job\.reconnectPause \?\? RECONNECT_PAUSE\}/);
+  assert.match(field, /reconnectPause: reconnectPause \|\| undefined/);
 });
 
 test("the mass-delete brake rests while deletions wait to be confirmed, and says why", () => {

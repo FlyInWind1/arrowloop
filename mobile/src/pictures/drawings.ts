@@ -2,7 +2,7 @@
 // pictures; run it with -u there after a picture changed.
 import type { Drawing } from "./drawing.ts";
 
-export const DRAWINGS: Record<"anomalies" | "cloud" | "conflicts" | "history" | "instances" | "jobs" | "lists" | "preview" | "trash", Drawing> = {
+export const DRAWINGS: Record<"anomalies" | "cloud" | "conflicts" | "history" | "instances" | "jobs" | "lists" | "preview" | "trash" | "password", Drawing> = {
   "anomalies": {
     "body": "<clipPath id=\"_r_0_-c0\"><path d=\"M0 14Q0 0 14 0H112L160 48V192Q160 206 146 206H14Q0 206 0 192Z\"></path></clipPath><g transform=\"translate(42 19.349999999999994) scale(0.55) translate(0 0)\"><defs></defs><g data-kit=\"sheet-body\"><g clip-path=\"url(#_r_0_-c0)\"><path class=\"glim-art-fill-stone-shade\" d=\"M0 14Q0 0 14 0H112L160 48V192Q160 206 146 206H14Q0 206 0 192Z\"></path><path d=\"M0 0H160L0 206Z\" class=\"glim-art-fill-stone\"></path></g><path d=\"M112 0L160 48H126Q112 48 112 34Z\" class=\"glim-art-fill-detail\"></path></g></g>",
     "mark": {
@@ -180,5 +180,16 @@ export const DRAWINGS: Record<"anomalies" | "cloud" | "conflicts" | "history" | 
         ]
       }
     ]
+  },
+  "password": {
+    "body": "<clipPath id=\"signin-password-clip-1\"><rect x=\"36\" y=\"50\" width=\"128\" height=\"58\" rx=\"14\"></rect></clipPath><g clip-path=\"url(#signin-password-clip-1)\"><rect x=\"36\" y=\"50\" width=\"128\" height=\"58\" rx=\"14\" class=\"glim-art-fill-stone-shade\"></rect><polygon points=\"36,50 164,50 23,108 36,108\" class=\"glim-art-fill-stone\"></polygon></g><rect x=\"48\" y=\"64\" width=\"104\" height=\"30\" rx=\"9\" class=\"glim-art-fill-deep\"></rect><circle cx=\"66\" cy=\"79\" r=\"4.5\" class=\"glim-art-fill-detail\"></circle><circle cx=\"82\" cy=\"79\" r=\"4.5\" class=\"glim-art-fill-detail\"></circle><circle cx=\"98\" cy=\"79\" r=\"4.5\" class=\"glim-art-fill-detail\"></circle><circle cx=\"114\" cy=\"79\" r=\"4.5\" class=\"glim-art-fill-detail\"></circle><rect x=\"130\" y=\"70\" width=\"4\" height=\"18\" rx=\"2\" class=\"glim-art-fill-detail\"></rect>",
+    "add": {
+      "markup": "<clipPath id=\"signin-password-clip-2\"><path d=\"M 155.5 31 H 164.5 V 39.5 H 173 V 48.5 H 164.5 V 57 H 155.5 V 48.5 H 147 V 39.5 H 155.5 Z\"></path></clipPath><g clip-path=\"url(#signin-password-clip-2)\"><path d=\"M 155.5 31 H 164.5 V 39.5 H 173 V 48.5 H 164.5 V 57 H 155.5 V 48.5 H 147 V 39.5 H 155.5 Z\" class=\"glim-art-fill-accent-shade\"></path><polygon points=\"147,31 173,31 147,57\" class=\"glim-art-fill-accent\"></polygon></g>",
+      "at": [
+        160,
+        44
+      ]
+    },
+    "motes": []
   }
 };

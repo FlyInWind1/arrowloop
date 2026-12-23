@@ -23,11 +23,13 @@ The full notes for each release are in
 
 - **The (i) goes along with your look.** On the web and on the phone it is filled when the glyphs are filled and a ring when they are lines, and its outline follows the shape you picked.
 - **Fewer info signs.** About thirty settings on the web and the phone had an (i) that only repeated their name. It is gone there.
+- **Icons keep your accent colour clean on the light theme.** They used to turn darker there, which made gold look olive.
+- **The unit is part of the field.** For a quiet period, a pause or an interval you type the number and pick seconds, minutes or hours right beside it, in the same field.
 
 ## ⚡ Improved
 
 - **You no longer need `ARROWLOOP_APP_KEY`.** ArrowLoop takes the key over at the first start and keeps it itself, so you can remove the variable. If you already use a password, sign in with it once after the update to encrypt everything.
-- **GlimStone 5.3.2** in the web interface and the phone app.
+- **GlimStone 5.3.3** in the web interface and the phone app.
 
 ## 🐛 Fixed
 

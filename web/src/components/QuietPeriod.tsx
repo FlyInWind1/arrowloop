@@ -1,6 +1,6 @@
-import { useMemo } from 'react'
+import { UnitField } from '@glimstone/react/UnitField'
+import { useMemo, useState } from 'react'
 
-import { Choice, NumberField } from './Field'
 import { useT } from '../lib/i18n'
 
 /**
@@ -31,7 +31,7 @@ export function readQuiet(value: string): { amount: number; unit: QuietUnit } {
   const text = value.trim()
   if (text === '') return { amount: 0, unit: 's' }
 
-  const parts = [...text.matchAll(/(\d+(?:\.\d+)?)\s*(h|m|s)/g)]
+  const parts = [...text.matchAll(/(\d+(?:\.\d+)?)\s*(h|m(?!s)|s)/g)]
   if (parts.length === 0) {
     // Go rejects a bare number, but whoever typed it means seconds.
     const bare = Number(text)
@@ -84,23 +84,32 @@ export function DurationField({
   unitLabel: string
 }) {
   const { t } = useT()
-  const { amount, unit } = useMemo(() => readQuiet(value), [value])
+  const { amount, unit: stored } = useMemo(() => readQuiet(value), [value])
+  // A field emptied to type another number writes no unit, so the one it had
+  // is kept until the focus leaves.
+  const [emptied, setEmptied] = useState<QuietUnit | null>(null)
+  // No duration names no unit either, so the one picked first stands.
+  const [picked, setPicked] = useState<QuietUnit | null>(null)
+  const unit = emptied ?? (amount === 0 ? picked : null) ?? stored
 
   return (
-    <div className="flex items-center gap-2">
-      <NumberField value={amount} min={0} onChange={(next) => onChange(writeQuiet(next, unit))} label={label} />
-      {/* A fixed width that fits the longest unit name in every measured
-          locale, so the row keeps its shape on every page. */}
-      <div className="w-32 shrink-0">
-        <Choice<QuietUnit>
-          value={unit}
-          label={unitLabel}
-          // Changing the unit keeps the number: 5 seconds switched to minutes
-          // is 5 minutes, not 0.08.
-          onChange={(next) => onChange(writeQuiet(amount, next))}
-          options={UNITS.map((u) => ({ value: u, label: t(`edit.quiet.${u}` as const) }))}
-        />
-      </div>
-    </div>
+    <span className="contents" onBlur={() => setEmptied(null)}>
+      <UnitField<QuietUnit>
+        value={amount}
+        onChange={(next) => {
+          setEmptied(next === 0 ? unit : null)
+          onChange(writeQuiet(next, unit))
+        }}
+        unit={unit}
+        onUnitChange={(next) => {
+          setEmptied(null)
+          setPicked(next)
+          onChange(writeQuiet(amount, next))
+        }}
+        units={UNITS.map((u) => ({ value: u, label: t(`edit.quiet.${u}` as const) }))}
+        aria-label={label}
+        unitLabel={unitLabel}
+      />
+    </span>
   )
 }

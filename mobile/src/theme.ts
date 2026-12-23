@@ -5,13 +5,13 @@
 import { I18nManager } from "react-native";
 
 import { DEFAULT_SHAPE, DEFAULT_TONE_STRENGTH, type Shape, type ToneStrength } from "../../web/src/lib/appearance";
-import { accentInks } from "../../web/src/lib/contrast";
-import { darkenTo, INK_LIGHTNESS, lightenTo, stoneOf } from "../../web/src/lib/oklab";
+import { stoneOf } from "../../web/src/lib/oklab";
+import type { Scheme } from "./inks";
 import { DEEP_FIELD, FLAT_SURFACE2, HOVER_CHROMA, RAMPS, stoneStep, type Ramp, type Step } from "./stone";
 
 export { ACCENTS, DEFAULT_ACCENT, RAINBOW, SYSTEM_ACCENT, contrastOn, rainbowAt, resolveAccent } from "../../web/src/lib/appearance";
 
-export type Scheme = "dark" | "light";
+export { BRAND, glyphFor, inkFor, type Scheme } from "./inks";
 
 export interface Palette {
   background: string;
@@ -112,19 +112,6 @@ export function paletteFor(
   };
 }
 
-
-/**
- * The About card's brand marks per theme, adjusted from the published brand
- * colours to reach the 3:1 a graphic needs: the published Buy Me a Coffee
- * yellow reads 1.14:1 on the light surface, PayPal's navy fails on the dark
- * one. The mail button takes the accent, and the manual's book the yellow of
- * the README's docs button, which is the coffee button's.
- */
-export const BRAND: Record<Scheme, Record<"coffee" | "docs" | "paypal" | "bitcoin" | "github", string>> = {
-  dark: { coffee: "#ffdd00", docs: "#ffdd00", paypal: "#4fb5f0", bitcoin: "#f7931a", github: "#ffffff" },
-  light: { coffee: "#8a6d00", docs: "#8a6d00", paypal: "#003087", bitcoin: "#a85d00", github: "#181717" },
-};
-
 /**
  * The brands' own colours, which a README button fills with while pressed,
  * and the ink that holds on each; the values of GlimStone's `.glim-tile-*`.
@@ -154,16 +141,6 @@ export const PLATFORM: Record<Scheme, { windows: string; docker: string; flatpak
   dark: { windows: "#2b88d8", docker: "#2396ed", flatpak: "#4a90d9" },
   light: { windows: "#0078d4", docker: "#2396ed", flatpak: "#4a90d9" },
 };
-
-/**
- * The accent as text on a theme: tokens.css's `--accent-ink`, the accent moved
- * to the theme's OKLab ink step, and where that would fall short of 4.5:1, as a
- * picked or a system colour can, pushed on by GlimStone's contrast engine.
- */
-export function inkFor(hex: string, scheme: Scheme): string {
-  if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return hex;
-  return accentInks(hex)[scheme] ?? (scheme === "light" ? darkenTo(hex, INK_LIGHTNESS.light) : lightenTo(hex, INK_LIGHTNESS.dark));
-}
 
 /**
  * `color-mix(in srgb, base, over share)` for two #rrggbb colours, since React

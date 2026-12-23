@@ -162,7 +162,7 @@ describe('the password of an app without a sign-in', () => {
     const password = await show('password')
     fireEvent.click(password.getByRole('button', { name: 'Set a password' }))
     const fields = () => card('password')!.querySelectorAll('input')
-    fireEvent.change(fields()[0], { target: { value: 'open sesame' } })
+    fireEvent.change(await password.findByLabelText('New password'), { target: { value: 'open sesame' } })
     expect(password.getByRole<HTMLButtonElement>('button', { name: 'Save password' }).disabled).toBe(true)
     fireEvent.change(fields()[1], { target: { value: 'open sesame' } })
     fireEvent.click(password.getByRole('button', { name: 'Save password' }))
@@ -177,7 +177,7 @@ describe('the password of an app without a sign-in', () => {
     const password = await show('password')
     fireEvent.click(password.getByRole('button', { name: 'Remove password' }))
     const send = async (value: string) => {
-      fireEvent.change(card('password')!.querySelector('input')!, { target: { value } })
+      fireEvent.change(await password.findByLabelText('Current password'), { target: { value } })
       fireEvent.click(password.getByRole('button', { name: 'Remove password' }))
     }
     await send('guess')

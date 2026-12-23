@@ -107,7 +107,7 @@ export function Targets() {
 }
 
 function AddTile({ glyph, title, sub, onPress }: { glyph: string; title: string; sub: string; onPress: () => void }) {
-  const { p, corners, accent, accentInk } = useTheme();
+  const { p, corners, accent, accentGlyph } = useTheme();
   return (
     <Press
       onPress={onPress}
@@ -117,7 +117,7 @@ function AddTile({ glyph, title, sub, onPress }: { glyph: string; title: string;
       style={[styles.tile, { backgroundColor: p.surface2, ...corners.card }]}
     >
       <View style={[styles.tileMark, { backgroundColor: softOn(accent, 0.16), ...corners.pill }]}>
-        <Glyph name={glyph} color={accentInk} size={24} />
+        <Glyph name={glyph} color={accentGlyph} size={24} />
       </View>
       <View style={styles.tileText}>
         <Text style={[styles.tileTitle, { color: p.text }]}>{title}</Text>

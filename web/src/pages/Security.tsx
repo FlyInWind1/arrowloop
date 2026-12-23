@@ -1,22 +1,18 @@
-import type { SignInSettings, SignInTileCard, SignInTileText } from '@glimstone/core'
+import type { SignInTileCard } from '@glimstone/core'
 import { IDENTITY_PROVIDERS } from '@glimstone/core/identityProviders'
-import { Button } from '@glimstone/react/Button'
 import { Card } from '@glimstone/react/Card'
-import { EmptyState } from '@glimstone/react/EmptyState'
-import { FieldRow } from '@glimstone/react/FieldRow'
 import { SignInTile } from '@glimstone/react/SignInTile'
-import { Toggle } from '@glimstone/react/Toggle'
 import { useEffect, useMemo, useState } from 'react'
 
 import { api } from '../lib/api'
 import { useT } from '../lib/i18n'
 import { NO_SIGN_IN, arrivalCode, dropArrival, signIn } from '../lib/signIn'
-import { errorWords, tileText } from '../lib/signInWords'
+import { tileText } from '../lib/signInWords'
 import { useToast } from '../lib/toast'
 import { AppPassword, Encryption, useAppKey } from './Encryption'
 
 // One account with one role, so the accounts card stays out.
-const CARDS: SignInTileCard[] = ['password', 'askPassword', 'twoFactor', 'passkeys', 'sessions', 'tokens', 'services']
+const CARDS: SignInTileCard[] = ['askPassword', 'twoFactor', 'passkeys', 'sessions', 'tokens', 'services']
 
 // Keys the glyph rules know, by what each of the tile's buttons does.
 const LABEL_KEYS = {
@@ -52,20 +48,12 @@ const LABEL_KEYS = {
   forward: 'signIn.forward',
 }
 
-// The cards that wait for a password, with the button each one greys out then.
-const WAITING = [
-  { card: 'twoFactor', button: (text: SignInTileText) => text.twoFactor.setUp, labelKey: LABEL_KEYS.setUp, art: 'signin-two-factor-waiting' },
-  { card: 'passkeys', button: (text: SignInTileText) => text.passkeys.add, labelKey: LABEL_KEYS.add, art: 'signin-passkeys-waiting' },
-  { card: 'sessions', button: (text: SignInTileText) => text.sessions.endOthers, labelKey: LABEL_KEYS.endOthers, art: 'signin-sessions-waiting' },
-] as const
-
 /**
  * The ways in, as GlimStone's sign-in tile draws them on the kit's sign-in.
  * While ARROWLOOP_PASSWORD_HASH sets the password, the interface neither
- * changes nor removes it, so its card says where it comes from instead.
- * Without any password the cards that need one still show their button,
- * greyed, so it is clear what setting one opens up. With the sign-in turned
- * off nobody may change the ways in, so only its switch is left.
+ * changes nor removes it, so its card says where it comes from instead. With
+ * the sign-in turned off nobody may change the ways in, so only its switch is
+ * left.
  */
 export function Security() {
   const { t, lang } = useT()
@@ -102,19 +90,12 @@ export function Security() {
   const signedOff = via === NO_SIGN_IN
   const encryption = (hueIndex: number) =>
     appKey && <Encryption appKey={appKey} onKey={setAppKey} passwordSet={!open} signedOff={signedOff} hueIndex={hueIndex} />
-  if (signedOff) {
-    return (
-      <div className="glim-signin-tile">
-        <SignInSwitch hueIndex={0} />
-        {encryption(1)}
-      </div>
-    )
-  }
   const tile = (cards: SignInTileCard[], hueStart: number) => (
     <SignInTile
       api={signIn}
       text={text}
       lang={lang}
+      app="ArrowLoop"
       providers={IDENTITY_PROVIDERS}
       cards={cards}
       scopes={['read', 'all']}
@@ -124,6 +105,15 @@ export function Security() {
       hueStart={hueStart}
     />
   )
+  const signInSwitch = (hueIndex: number) => <div data-new="sign-in-switch">{tile(['signIn'], hueIndex)}</div>
+  if (signedOff) {
+    return (
+      <div className="glim-signin-tile">
+        {signInSwitch(0)}
+        {encryption(1)}
+      </div>
+    )
+  }
   return (
     <div className="glim-signin-tile" data-new="login-reset">
       {fromEnv && (
@@ -133,69 +123,11 @@ export function Security() {
       )}
       <div className="glim-signin-tile" data-new="sign-in">
         {!fromEnv && tile(['password'], 0)}
-        {!open && <SignInSwitch hueIndex={1} />}
+        {!open && signInSwitch(1)}
         {encryption(2)}
-        {!open && tile(CARDS.filter((c) => c !== 'password'), 3)}
-        {open && (
-          <>
-            {WAITING.map((w, i) => (
-              <Card key={w.card} title={text[w.card].title} hint={text[w.card].hint} hueIndex={i + 3} data-signin-card={w.card}>
-                <div className="glim-signin-tile-body">
-                  <EmptyState nested art={w.art} title={text.needsPassword.title} />
-                  <div className="glim-signin-tile-foot glim-empty-foot">
-                    <Button label={w.button(text)} labelKey={w.labelKey} disabled title={text.needsPassword.title} />
-                  </div>
-                </div>
-              </Card>
-            ))}
-            {tile(['tokens', 'services'], WAITING.length + 3)}
-          </>
-        )}
+        {tile(CARDS, 3)}
       </div>
     </div>
-  )
-}
-
-/** The kit's settings with the switch GlimStone's client does not list yet. */
-type SwitchSettings = SignInSettings & { signIn?: boolean }
-
-/**
- * Whether ArrowLoop asks who comes in. Turning it off wants the password
- * first, and turning it on leads to the sign-in page.
- */
-function SignInSwitch({ hueIndex }: { hueIndex: number }) {
-  const { t } = useT()
-  const push = useToast()
-  const [on, setOn] = useState<boolean | null>(null)
-  useEffect(() => {
-    let live = true
-    const read = () =>
-      void signIn.settings().then((r) => {
-        if (live && r.ok) setOn((r.value as SwitchSettings).signIn ?? null)
-      })
-    read()
-    const stop = signIn.subscribe(read)
-    return () => {
-      live = false
-      stop()
-    }
-  }, [])
-
-  if (on === null) return null
-  const change = (next: boolean) =>
-    void signIn.changeSettings({ signIn: next } as Partial<SwitchSettings>).then((r) => {
-      if (r.ok) setOn(next)
-      else if (r.error !== 'cancelled' && r.error !== 'signInAgain') push(errorWords(t)[r.error] ?? t('login.failed'), 'fail')
-    })
-  return (
-    <Card title={t('signInSwitch.title')} hueIndex={hueIndex} data-signin-card="signIn" data-new="sign-in-switch">
-      <div className="glim-signin-tile-body">
-        <FieldRow label={t('signInSwitch.label')} hint={t('signInSwitch.hint')}>
-          <Toggle checked={on} onChange={change} />
-        </FieldRow>
-        {!on && <p className="glim-signin-tile-text">{t('signInSwitch.off')}</p>}
-      </div>
-    </Card>
   )
 }
 

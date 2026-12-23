@@ -5,6 +5,7 @@ import { componentText } from "@glimstone/core/componentTexts";
 
 import { api, type AutoBackups } from "./api";
 import { dayClock } from "./clock";
+import { dayWord } from "./duration";
 import { Field, NumberField, TimeField } from "./fields";
 import { FolderPicker } from "./FolderPicker";
 import { useFrame } from "./frame";
@@ -29,7 +30,7 @@ interface AutoBackup {
 /** The copies of the setup the engine keeps on its own, as on the web's General tile. */
 export function AutoBackupSection({ hue }: { hue: number }) {
   const { t, lang } = useT();
-  const { p, corners, accent, accentInk } = useTheme();
+  const { p, corners, accent, accentGlyph } = useTheme();
   const { wide } = useFrame();
   const { settings, update, error } = useEngineSettings(true);
   const [state, setState] = useState<AutoBackups | null>(null);
@@ -88,7 +89,8 @@ export function AutoBackupSection({ hue }: { hue: number }) {
       {on && (
         <>
           <NumberField
-            label={t("autoBackup.everyDays")}
+            label={words.everyDaysShort}
+            unit={dayWord(auto.everyDays ?? 1, lang) || t("schedule.unit.day")}
             value={String(auto.everyDays ?? 1)}
             onChange={(v) => set({ everyDays: Number(v) || undefined })}
           />
@@ -138,8 +140,8 @@ export function AutoBackupSection({ hue }: { hue: number }) {
       <View style={[styles.band, { backgroundColor: mixHex(p.surface, accent, 0.12), ...corners.control }]}>
         <OnWell.Provider value>
           <View style={styles.lockHead}>
-            <Glyph name={locked ? "IconLock" : "IconUnlock"} color={accentInk} size={22} />
-            <Text style={[styles.lockTitle, { color: p.text }]}>{t(locked ? "autoBackup.sealedTitle" : "key.off")}</Text>
+            <Glyph name={locked ? "IconLock" : "IconUnlock"} color={accentGlyph} size={22} />
+            <Text style={[styles.lockTitle, { color: p.text }]}>{locked ? t("autoBackup.sealedTitle") : shared.encryptionCard.off}</Text>
           </View>
           <Body>{locked ? t("autoBackup.sealedLine") : withoutPassword}</Body>
           <Toggle

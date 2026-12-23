@@ -1,10 +1,11 @@
+import { UnitField } from '@glimstone/react/UnitField'
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 
 import { hueVars } from '../lib/appearance'
 
 import { Selector } from './Selector'
-import { Choice, NumberField, Text } from './Field'
+import { Text } from './Field'
 import { QuietPeriod } from './QuietPeriod'
 import { InfoBubble } from '../lib/glimstone/InfoBubble'
 import { TimePicker } from './TimePicker'
@@ -229,23 +230,16 @@ function EveryPicker({
 }) {
   const { t } = useT()
   return (
-    <>
-      <NumberField
-        value={state.everyCount}
-        min={1}
-        max={999}
-        label={t('schedule.everyLabel')}
-        onChange={(everyCount) => update({ everyCount })}
-      />
-      {/* The same fixed column as the quiet period's unit picker. */}
-      <div className="w-32 shrink-0">
-        <Choice<EveryUnit>
-          value={state.everyUnit}
-          label={t('edit.quietUnit')}
-          onChange={(everyUnit) => update({ everyUnit })}
-          options={EVERY_UNITS.map((u) => ({ value: u, label: t(`schedule.unit.${u}` as const) }))}
-        />
-      </div>
-    </>
+    <UnitField<EveryUnit>
+      value={state.everyCount}
+      onChange={(everyCount) => update({ everyCount })}
+      unit={state.everyUnit}
+      onUnitChange={(everyUnit) => update({ everyUnit })}
+      units={EVERY_UNITS.map((u) => ({ value: u, label: t(`schedule.unit.${u}` as const) }))}
+      min={1}
+      max={999}
+      aria-label={t('schedule.everyLabel')}
+      unitLabel={t('edit.quietUnit')}
+    />
   )
 }

@@ -17,6 +17,14 @@ export type Oklab = [number, number, number];
  */
 export const INK_LIGHTNESS = { light: 0.5, dark: 0.74, lightMore: 0.4, darkMore: 0.84 } as const;
 
+/**
+ * The step a glyph comes down to on the light ramp, mirrored as
+ * --glyph-l-light. A glyph is a shape and not text, so it keeps the accent
+ * clean, and only a colour paler than this darkens to stay visible on white.
+ * On the contrast step it takes the ink.
+ */
+export const GLYPH_LIGHTNESS = { light: 0.86, lightMore: 0.4 } as const;
+
 /** --hover-chroma in tokens.css: the share of the accent's chroma a hover keeps. */
 const HOVER_CHROMA = 0.3;
 
@@ -98,7 +106,15 @@ export function lightenTo(hex: string, lightness: number): string {
  * run time, such as a rainbow position.
  */
 export function inkCss(colour: string): string {
-  const down = 'var(--ink-l-light)';
+  return rampCss(colour, 'var(--ink-l-light)');
+}
+
+/** The same for a glyph, which stays clean on the light ramp. */
+export function glyphCss(colour: string): string {
+  return rampCss(colour, 'var(--glyph-l-light)');
+}
+
+function rampCss(colour: string, down: string): string {
   const up = 'var(--ink-l-dark)';
   const light = `oklab(from ${colour} min(l, ${down}) calc(a * min(1, ${down} / l)) calc(b * min(1, ${down} / l)))`;
   const dark = `oklab(from ${colour} max(l, ${up}) calc(a * min(1, (1 - ${up}) / (1 - l))) calc(b * min(1, (1 - ${up}) / (1 - l))))`;

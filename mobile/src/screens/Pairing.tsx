@@ -1179,11 +1179,11 @@ function Member({
   note?: string;
   children?: ReactNode;
 }) {
-  const { p, accentInk } = useTheme();
+  const { p, accentGlyph } = useTheme();
   return (
     <View style={[styles.box, divided ? [styles.rule, { borderTopColor: p.border }] : null]}>
       <View style={styles.who}>
-        <Glyph name={glyph} color={accentInk} size={18} />
+        <Glyph name={glyph} color={accentGlyph} size={18} />
         <View style={styles.grow}>
           <View style={styles.line}>
             <Text style={[styles.strong, styles.grow, { color: p.text }]}>{name}</Text>
@@ -1199,12 +1199,12 @@ function Member({
 
 /** A line under the group that says it is still waiting. */
 function WaitRow({ text: said }: { text: string }) {
-  const { p, accentInk } = useTheme();
+  const { p, accentGlyph } = useTheme();
   return (
     <View style={[styles.line, styles.member, { borderTopColor: p.border }]}>
       <View style={styles.line}>
         {[0, 1, 2].map((i) => (
-          <View key={i} style={[styles.waitDot, { backgroundColor: accentInk }]} />
+          <View key={i} style={[styles.waitDot, { backgroundColor: accentGlyph }]} />
         ))}
       </View>
       <Caption>{said}</Caption>

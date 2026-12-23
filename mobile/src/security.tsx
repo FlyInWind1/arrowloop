@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { componentText } from "@glimstone/core/componentTexts";
+import { encryptionBand, encryptionCodesFile, encryptionCodesLeft } from "@glimstone/core/encryptionCard";
 import { signInShortHint } from "@glimstone/core/signIn";
+import { withApp } from "@glimstone/core/versionCards";
 
-import { keyBand, type AppKey } from "../../web/src/lib/appKey";
+import type { AppKey } from "../../web/src/lib/appKey";
 import { errorText } from "../../web/src/lib/errorText";
 import { api, EngineError } from "./api";
 import { engine } from "./engine";
@@ -11,7 +13,9 @@ import { Field } from "./fields";
 import { Glyph } from "./glyphs";
 import { useT } from "./i18n";
 import { mixHex, space, text } from "./theme";
-import { Body, Button, Caption, ConfirmButton, Mono, OnWell, Pair, Section, Sheet, useTheme } from "./ui";
+import { Body, Button, Caption, ConfirmButton, Empty, Mono, OnWell, Pair, Section, Sheet, useTheme } from "./ui";
+
+const APP = "ArrowLoop";
 
 // The length from which a password is no longer called short, as on the web.
 const MIN_PASSWORD = 12;
@@ -50,7 +54,7 @@ function PasswordSection({ appKey, onKey, hue }: { appKey: AppKey; onKey: (key: 
   const [refused, setRefused] = useState("");
   const [said, setSaid] = useState("");
   const [busy, setBusy] = useState(false);
-  const words = componentText(lang).passwordField;
+  const words = componentText(lang).appPasswordCard;
   const had = appKey.sealed;
   const differs = again !== "" && !next.startsWith(again);
 
@@ -74,48 +78,54 @@ function PasswordSection({ appKey, onKey, hue }: { appKey: AppKey; onKey: (key: 
         show(null);
       })
       .catch((e: unknown) => {
-        if (e instanceof EngineError && e.code === "wrongPassword") setRefused(t("signin.tile.password.wrongCurrent"));
+        if (e instanceof EngineError && e.code === "wrongPassword") setRefused(words.wrong);
         else setSaid(errorText(t, e));
       })
       .finally(() => setBusy(false));
   };
 
-  const short = signInShortHint(t("password.longerIsSafer", { count: "{min}" }), next, MIN_PASSWORD);
+  const short = signInShortHint(words.short, next, MIN_PASSWORD);
   return (
-    <Section title={t("login.password")} hint={t("appPassword.hint")} hue={hue}>
+    <Section title={words.title} hint={withApp(words.hint, APP)} hue={hue}>
       {form === null ? (
         <>
-          <Pair label={t("login.password")} value={t(had ? "signin.tile.password.set" : "signin.tile.password.none")} />
+          {had ? <Pair label={words.title} value={words.set} /> : <Empty nested art="password" title={words.none} />}
           <View style={styles.buttons}>
+            {had ? <Button label={words.remove} glyph="IconKeyRevoke" onPress={() => show("remove")} /> : null}
             <Button
-              label={t(had ? "signin.tile.password.change" : "signin.tile.password.add")}
-              labelKey={had ? "signIn.edit" : "password.saveFirst"}
+              label={had ? words.change : words.add}
+              glyph={had ? "IconPencil" : "IconKey"}
               onPress={() => show("set")}
             />
-            {had ? <Button label={t("password.remove")} labelKey="password.remove" onPress={() => show("remove")} /> : null}
           </View>
         </>
       ) : (
         <>
           {had ? (
-            <Field label={t("password.current")} secret value={current} onChange={setCurrent} error={refused || undefined} />
+            <Field label={words.current} secret value={current} onChange={setCurrent} error={refused || undefined} />
           ) : null}
           {form === "set" ? (
             <>
-              <Field label={t("password.new")} secret value={next} onChange={setNext} />
-              <Field label={words.confirm} secret value={again} onChange={setAgain} error={differs ? words.mismatch : undefined} />
+              <Field label={words.next} secret value={next} onChange={setNext} />
+              <Field
+                label={words.passwordField.confirm}
+                secret
+                value={again}
+                onChange={setAgain}
+                error={differs ? words.passwordField.mismatch : undefined}
+              />
               {short ? <Caption>{short}</Caption> : null}
             </>
           ) : (
-            <Body>{t("appPassword.removeText")}</Body>
+            <Body>{withApp(words.removeText, APP)}</Body>
           )}
           {said ? <Body>{said}</Body> : null}
           <View style={styles.buttons}>
-            <Button label={t("confirm.cancel")} labelKey="confirm.cancel" onPress={() => show(null)} />
+            <Button label={words.cancel} labelKey="confirm.cancel" onPress={() => show(null)} />
             {form === "set" ? (
               <Button
-                label={t("signin.tile.password.save")}
-                labelKey="password.saveFirst"
+                label={words.save}
+                glyph="IconKey"
                 tone="accent"
                 busy={busy}
                 disabled={busy || next === "" || next !== again || (had && !current)}
@@ -123,8 +133,8 @@ function PasswordSection({ appKey, onKey, hue }: { appKey: AppKey; onKey: (key: 
               />
             ) : (
               <Button
-                label={t("password.remove")}
-                labelKey="password.remove"
+                label={words.remove}
+                glyph="IconKeyRevoke"
                 busy={busy}
                 disabled={busy || !current}
                 onPress={() => send("")}
@@ -138,7 +148,8 @@ function PasswordSection({ appKey, onKey, hue }: { appKey: AppKey; onKey: (key: 
 }
 
 function EncryptionSection({ appKey, onKey, hue }: { appKey: AppKey; onKey: (key: AppKey) => void; hue: number }) {
-  const { t } = useT();
+  const { t, lang } = useT();
+  const words = componentText(lang).encryptionCard;
   const [codes, setCodes] = useState<string[] | null>(null);
   const [copied, setCopied] = useState(0);
   const [said, setSaid] = useState("");
@@ -159,20 +170,16 @@ function EncryptionSection({ appKey, onKey, hue }: { appKey: AppKey; onKey: (key
 
   const list = codes?.join("\n") ?? "";
   return (
-    <Section title={t("key.title")} hint={t("key.hint")} hue={hue}>
+    <Section title={words.title} hint={withApp(words.hint, APP)} hue={hue}>
       <KeyBand appKey={appKey} />
       {appKey.sealed ? (
         <>
-          <Pair
-            label={t("signin.tile.twoFactor.codes")}
-            hint={t("key.codesHint")}
-            value={appKey.codes > 0 ? t("signin.tile.twoFactor.codesLeft", { count: appKey.codes }) : t("key.codesNone")}
-          />
+          <Pair label={words.codes} hint={words.codesHint} value={encryptionCodesLeft(appKey.codes, words)} />
           <View style={styles.buttons}>
             {appKey.codes > 0 ? (
-              <ConfirmButton label={t("signin.tile.twoFactor.newCodes")} labelKey="signIn.newCodes" verb="overwrite" onConfirm={make} />
+              <ConfirmButton label={words.codesAgain} labelKey="signIn.newCodes" verb="overwrite" onConfirm={make} />
             ) : (
-              <Button label={t("key.codesNew")} labelKey="signIn.newCodes" busy={busy} disabled={busy} onPress={make} />
+              <Button label={words.codesNew} glyph="IconAdd" busy={busy} disabled={busy} onPress={make} />
             )}
           </View>
         </>
@@ -180,32 +187,24 @@ function EncryptionSection({ appKey, onKey, hue }: { appKey: AppKey; onKey: (key
       {said ? <Body>{said}</Body> : null}
       <Sheet
         open={codes !== null}
-        title={t("signin.tile.twoFactor.codes")}
+        title={words.codes}
         centred
         onClose={() => setCodes(null)}
-        foot={
-          <Button
-            label={t("signin.tile.twoFactor.codesSaved")}
-            labelKey="signIn.confirm"
-            tone="accent"
-            wide={false}
-            onPress={() => setCodes(null)}
-          />
-        }
+        foot={<Button label={words.saved} labelKey="signIn.confirm" tone="accent" wide={false} onPress={() => setCodes(null)} />}
       >
-        <Body>{t("key.codesText")}</Body>
+        <Body>{words.codesText}</Body>
         <Mono>{list}</Mono>
         <View style={styles.buttons}>
           <Button
-            label={t("signin.tile.twoFactor.copyCodes")}
+            label={words.copy}
             labelKey="signIn.copy"
             confirm={copied}
             onPress={() => void engine.copy(list).then(() => setCopied((n) => n + 1))}
           />
           <Button
-            label={t("info.download")}
-            labelKey="info.download"
-            onPress={() => void engine.saveText("arrowloop-codes.txt", `${list}\n`).catch((e: Error) => setSaid(e.message))}
+            label={words.download}
+            glyph="IconDownload"
+            onPress={() => void engine.saveText(encryptionCodesFile(APP), `${list}\n`).catch((e: Error) => setSaid(e.message))}
           />
         </View>
       </Sheet>
@@ -215,17 +214,18 @@ function EncryptionSection({ appKey, onKey, hue }: { appKey: AppKey; onKey: (key
 
 /** What the lock says about the key: a title and a line, on the accent's ground as on the backups card. */
 function KeyBand({ appKey }: { appKey: AppKey }) {
-  const { t } = useT();
-  const { p, corners, accent, accentInk } = useTheme();
-  const band = keyBand(appKey, appKey.sealed);
+  const { lang } = useT();
+  const { p, corners, accent, accentGlyph } = useTheme();
+  const band = encryptionBand(appKey, appKey.sealed, componentText(lang).encryptionCard, APP);
+  const warn = band.tone === "warn";
   return (
-    <View style={[styles.band, { backgroundColor: mixHex(p.surface, band.warn ? p.warnSolid : accent, 0.12), ...corners.control }]}>
+    <View style={[styles.band, { backgroundColor: mixHex(p.surface, warn ? p.warnSolid : accent, 0.12), ...corners.control }]}>
       <OnWell.Provider value>
         <View style={styles.bandHead}>
-          <Glyph name={appKey.sealed ? "IconLock" : "IconUnlock"} color={band.warn ? p.warnInk : accentInk} size={22} />
-          <Text style={[styles.bandTitle, { color: p.text }]}>{t(band.title)}</Text>
+          <Glyph name={warn ? "IconUnlock" : "IconLock"} color={warn ? p.warnInk : accentGlyph} size={22} />
+          <Text style={[styles.bandTitle, { color: p.text }]}>{band.title}</Text>
         </View>
-        <Body>{t(band.line)}</Body>
+        <Body>{band.line}</Body>
       </OnWell.Provider>
     </View>
   );

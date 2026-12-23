@@ -132,7 +132,8 @@ export function ChoiceRow<T extends string>({
  * The chosen option on a button that opens the list under it. The list is a
  * Modal, as the card menu is, because nothing else floats above a scrolling
  * page in React Native. A `wide` one stands under its name across the card,
- * for options too long to share a row with it.
+ * for options too long to share a row with it. An `inset` one sits inside a
+ * field: it takes the field's ground and stays as wide as its longest option.
  */
 export function Dropdown<T extends string>({
   label,
@@ -142,6 +143,7 @@ export function Dropdown<T extends string>({
   hue,
   disabled,
   wide = false,
+  inset = false,
 }: {
   label: string;
   options: Option<T>[];
@@ -150,10 +152,11 @@ export function Dropdown<T extends string>({
   hue?: number;
   disabled?: boolean;
   wide?: boolean;
+  inset?: boolean;
 }) {
   const { p, corners, selection } = useTheme();
   const screen = useWindowDimensions();
-  const inset = useSafeAreaInsets();
+  const safe = useSafeAreaInsets();
   const button = useRef<View>(null);
   const [at, setAt] = useState<{
     top: number;
@@ -170,7 +173,7 @@ export function Dropdown<T extends string>({
       const height = options.length * TOUCH + space.sm * 2;
       const edge = endEdge(x, w, screen.width);
       setAt({
-        ...menuPlace({ y, height: h }, height, screen.height, inset),
+        ...menuPlace({ y, height: h }, height, screen.height, safe),
         edge,
         width: w,
         room: menuRoom(screen.width, edge.left ?? edge.right ?? 0, space.lg),
@@ -180,16 +183,26 @@ export function Dropdown<T extends string>({
 
   return (
     <>
-      <View ref={button} collapsable={false} style={wide ? null : styles.slot}>
+      <View ref={button} collapsable={false} style={wide || inset ? null : styles.slot}>
         <DropButton
           onPress={open}
           disabled={disabled}
           expanded={at !== null}
           accessibilityLabel={`${label}: ${current?.label ?? ""}`}
+          style={inset ? styles.inset : null}
         >
-          <Text style={[styles.buttonText, { color: p.text }]} numberOfLines={1}>
-            {current?.label ?? ""}
-          </Text>
+          <View style={styles.value}>
+            <Text style={[styles.buttonText, { color: p.text }]} numberOfLines={1}>
+              {current?.label ?? ""}
+            </Text>
+            {inset
+              ? options.map((o) => (
+                  <Text key={o.value} style={[styles.buttonText, styles.widthOnly]} numberOfLines={1}>
+                    {o.label}
+                  </Text>
+                ))
+              : null}
+          </View>
         </DropButton>
       </View>
       <Modal visible={at !== null} transparent animationType="fade" onRequestClose={() => setAt(null)}>
@@ -301,7 +314,11 @@ const styles = StyleSheet.create({
     minHeight: TOUCH - space.sm,
     paddingHorizontal: space.md,
   },
-  buttonText: { flexShrink: 1, fontSize: text.body },
+  value: { flexShrink: 1 },
+  buttonText: { fontSize: text.body },
+  inset: { backgroundColor: "transparent" },
+  // Holds the button to the width of its longest option without being seen.
+  widthOnly: { height: 0, opacity: 0 },
   dimmed: { opacity: 0.4 },
 
   ground: { flex: 1 },

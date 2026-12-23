@@ -165,6 +165,7 @@ export function tileText(t: Translate, lang: string): SignInTileText {
     show: t('secret.show'),
     hide: t('secret.hide'),
     confirmPassword: field.confirm,
+    again: field.again,
     mismatch: field.mismatch,
     failed: t('login.failed'),
     needsPassword: { title: t('signin.tile.needsPassword.title') },
@@ -262,7 +263,6 @@ export function tileText(t: Translate, lang: string): SignInTileText {
     },
     sessions: {
       title: t('signin.tile.sessions.title'),
-      hint: '',
       current: t('signin.tile.sessions.current'),
       end: t('login.logout'),
       endOthers: t('signin.tile.sessions.endOthers'),

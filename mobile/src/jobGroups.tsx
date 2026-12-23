@@ -8,7 +8,7 @@ import { Field } from "./fields";
 import { Glyph } from "./glyphs";
 import { useT, type TranslationKey } from "./i18n";
 import { useKeptSet } from "./keptSet";
-import { softOn, space, text } from "./theme";
+import { glyphFor, softOn, space, text } from "./theme";
 import { AxisLabel, Button, Empty, Press, Sheet, useTheme } from "./ui";
 
 // The job list's groups on the phone, as GlimStone's ListGroupHead and
@@ -69,7 +69,7 @@ export function GroupHead({
   onRun: () => void;
 }) {
   const { t } = useT();
-  const { p, corners } = useTheme();
+  const { p, corners, scheme } = useTheme();
   const fold = folded ? t("groups.unfold", { group: group.name }) : t("groups.fold", { group: group.name });
   const { onRelease, ...lift } = moving;
   return (
@@ -89,7 +89,7 @@ export function GroupHead({
       <View style={styles.headLine}>
         <View style={[styles.fold, corners.control, { backgroundColor: softOn(hue, 0.22) }]} accessibilityLabel={fold}>
           <View style={folded ? styles.folded : null}>
-            <Glyph name="IconExpand" color={hue} size={20} />
+            <Glyph name="IconExpand" color={glyphFor(hue, scheme)} size={20} />
           </View>
         </View>
         <View style={styles.headText}>

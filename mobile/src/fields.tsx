@@ -1,7 +1,10 @@
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { useState, type ReactNode } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
+import { unitAmount, type UnitChoice } from "@glimstone/core/unitField";
+
 import { entries } from "../../web/src/lib/lines";
+import { Dropdown } from "./choiceRow";
 import { timeOfDay } from "./clock";
 import { Glyph } from "./glyphs";
 import { useT } from "./i18n";
@@ -21,6 +24,7 @@ export function Field({
   error,
   short,
   unit,
+  unitPicker,
   hidePlaceholderOnFocus,
   maxLength,
   rests,
@@ -44,6 +48,8 @@ export function Field({
   short?: boolean;
   /** What the number counts, such as days, written inside the box after it. */
   unit?: string;
+  /** The control that picks what the number counts, in the unit's place. */
+  unitPicker?: ReactNode;
   maxLength?: number;
   /** Why the setting has no effect right now, said under the field, which takes no input then. */
   rests?: string;
@@ -54,6 +60,7 @@ export function Field({
   const fill = useFieldFill();
   const [hidden, setHidden] = useState(Boolean(secret));
   const [focused, setFocused] = useState(false);
+  const counted = Boolean(unit || unitPicker);
   return (
     <View style={styles.field}>
       <View style={short ? styles.beside : styles.field}>
@@ -65,8 +72,9 @@ export function Field({
         <View
           style={[
             styles.row,
-            short ? (unit ? styles.unitBox : styles.shortBox) : null,
-            unit ? [styles.withUnit, { backgroundColor: fill, ...corners.control }] : null,
+            short ? (counted ? styles.unitBox : styles.shortBox) : null,
+            counted ? [styles.withUnit, { backgroundColor: fill, ...corners.control }] : null,
+            unitPicker ? styles.withPicker : null,
             rests ? styles.resting : null,
           ]}
         >
@@ -99,10 +107,12 @@ export function Field({
                 minHeight: multiline ? TOUCH * 2 : TOUCH,
                 textAlignVertical: multiline ? "top" : "center",
               },
-              unit ? styles.beforeUnit : { backgroundColor: fill, ...corners.control },
+              counted ? styles.beforeUnit : { backgroundColor: fill, ...corners.control },
+              unitPicker ? styles.beforePicker : null,
             ]}
           />
           {unit ? <Text style={[styles.unit, { color: p.textSub }]}>{unit}</Text> : null}
+          {unitPicker}
           {secret ? (
             <Press
               onPress={() => setHidden((h) => !h)}
@@ -268,6 +278,74 @@ export function NumberField({
 }
 
 /**
+ * GlimStone's unit field: a whole number with the unit it counts in picked
+ * inside the box. The number stays when the unit changes, so 5 seconds become
+ * 5 minutes. An emptied box is 0 where 0 is allowed and writes nothing
+ * elsewhere.
+ */
+export function UnitField<U extends string>({
+  label,
+  hint,
+  value,
+  onChange,
+  unit,
+  onUnitChange,
+  units,
+  min = 0,
+  max,
+  onBlur,
+  error,
+}: {
+  label: string;
+  hint?: string;
+  value: number;
+  onChange: (next: number) => void;
+  unit: U;
+  onUnitChange: (next: U) => void;
+  /** The units to pick from, the smallest first. */
+  units: UnitChoice<U>[];
+  min?: number;
+  max?: number;
+  onBlur?: () => void;
+  error?: string;
+}) {
+  const { t } = useT();
+  // Kept until the field is left, as in NumberField.
+  const [typed, setTyped] = useState<string | null>(null);
+  return (
+    <Field
+      label={label}
+      hint={hint}
+      keyboard="numeric"
+      short
+      unitPicker={
+        <Dropdown
+          inset
+          label={t("edit.quietUnit")}
+          value={unit}
+          options={units}
+          onChange={(next) => {
+            setTyped(null);
+            onUnitChange(next);
+          }}
+        />
+      }
+      value={typed ?? String(value)}
+      onChange={(next) => {
+        setTyped(next);
+        const amount = unitAmount({ value: next, validity: { badInput: false } }, min, max);
+        if (amount !== null && amount !== value) onChange(amount);
+      }}
+      onBlur={() => {
+        setTyped(null);
+        onBlur?.();
+      }}
+      error={error}
+    />
+  );
+}
+
+/**
  * A time field that opens Android's clock picker. The value stays an HH:MM
  * string, since the schedule it feeds is a cron expression with no date or
  * timezone.
@@ -382,6 +460,9 @@ const styles = StyleSheet.create({
   withUnit: { alignItems: "center", gap: 0, paddingEnd: space.md },
   beforeUnit: { paddingEnd: space.xs, textAlign: "right" },
   unit: { fontSize: text.body },
+  // The picker brings its own room at the end.
+  withPicker: { paddingEnd: 0 },
+  beforePicker: { flexGrow: 1, flexShrink: 0, flexBasis: 72 },
   timeText: { fontSize: text.body },
 });
 

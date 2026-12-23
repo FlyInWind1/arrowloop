@@ -25,6 +25,7 @@ describe('reading a stored duration', () => {
   it('falls back rather than blanking on something it cannot read', () => {
     expect(readQuiet('')).toEqual({ amount: 0, unit: 's' })
     expect(readQuiet('later')).toEqual({ amount: 0, unit: 's' })
+    expect(readQuiet('500ms')).toEqual({ amount: 0, unit: 's' })
   })
 })
 

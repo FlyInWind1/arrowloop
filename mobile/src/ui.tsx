@@ -33,6 +33,7 @@ import { hoverOver } from "../../web/src/lib/oklab";
 import {
   contrastOn,
   DEFAULT_ACCENT,
+  glyphFor,
   inkFor,
   layOn,
   mixHex,
@@ -97,6 +98,8 @@ export interface Theme {
   accentContrast: string;
   /** The accent darkened enough to read as text on this scheme. */
   accentInk: string;
+  /** The accent as a glyph on this scheme, clean on light unless it is too pale to see. */
+  accentGlyph: string;
   /** The colour for one position in a set, or undefined with the mode off. */
   hueAt: (index: number) => string | undefined;
   /** The colour a job or a group chose for itself, which shows with the rainbow off too, or undefined. */
@@ -155,6 +158,7 @@ export function useTheme(): Theme {
     accent,
     accentContrast: contrastOn(accent),
     accentInk: inkFor(accent, scheme),
+    accentGlyph: glyphFor(accent, scheme),
     hueAt,
     chosen: (color: string | undefined) => chosenHue(color, a.palette.length ? a.palette : RAINBOW),
     selection: (index?: number) => selectionOf((index === undefined ? undefined : hueAt(index)) ?? accent, a.light, base.text),
@@ -1271,7 +1275,7 @@ export function Button({
   // words keep their colour. A finger is the only thing that reaches for a
   // button here.
   const [held, setHeld] = useState(false);
-  const tint = inkFor(fill, scheme);
+  const tint = glyphFor(fill, scheme);
   const tinted = held && tone === "neutral" && !disabled && !busy;
   const ground = paint
     ? paint.ground

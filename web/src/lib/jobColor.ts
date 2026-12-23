@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react'
 import { hueVars } from './appearance'
 import { contrastOn } from './contrast'
 import { hueOf, ownColor } from './jobGroups'
-import { inkCss } from './oklab'
+import { glyphCss, inkCss } from './oklab'
 
 /**
  * The hue variables for the colour of a job or a group, or undefined for
@@ -21,8 +21,8 @@ export function chosenColor(color: string | undefined): CSSProperties | undefine
     '--item-hue-soft': `color-mix(in srgb, ${hex} 22%, transparent)`,
     '--item-hue-wash': `color-mix(in srgb, ${hex} 16%, transparent)`,
     '--item-hue-badge': `color-mix(in srgb, ${hex} 50%, transparent)`,
-    '--item-hue-glyph': inkCss(hex),
-    '--item-hue-ring': 'var(--item-hue-glyph)',
+    '--item-hue-glyph': glyphCss(hex),
+    '--item-hue-ring': inkCss(hex),
     '--item-hue-raised': hex,
   } as CSSProperties
 }

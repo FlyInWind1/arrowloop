@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { hoverOver, INK_LIGHTNESS, oklabOf } from './oklab.ts'
+import { GLYPH_LIGHTNESS, hoverOver, INK_LIGHTNESS, oklabOf } from './oklab.ts'
 
 const tokens = readFileSync(fileURLToPath(new URL('../tokens.css', import.meta.url)), 'utf8')
 
@@ -16,6 +16,10 @@ describe('ink lightness', () => {
   it('matches the steps tokens.css builds the accent ink with', () => {
     expect(INK_LIGHTNESS.light).toBe(token('--ink-l-light'))
     expect(INK_LIGHTNESS.dark).toBe(token('--ink-l-dark'))
+  })
+
+  it('matches the step tokens.css builds the accent glyph with', () => {
+    expect(GLYPH_LIGHTNESS.light).toBe(token('--glyph-l-light'))
   })
 })
 

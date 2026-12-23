@@ -12,6 +12,12 @@ describe('the colour of a job or a group', () => {
     expect(chosenColor('#102030')).toMatchObject({ '--item-hue-ink': '#FFFFFF' })
   })
 
+  it('keeps its glyph clean and darkens only what is read as text', () => {
+    const own = chosenColor('#FFEE00') as Record<string, string>
+    expect(own['--item-hue-glyph']).toContain('--glyph-l-light')
+    expect(own['--item-hue-ring']).toContain('--ink-l-light')
+  })
+
   it('has none without a colour or with one nobody knows', () => {
     expect(chosenColor(undefined)).toBeUndefined()
     expect(chosenColor('beige')).toBeUndefined()

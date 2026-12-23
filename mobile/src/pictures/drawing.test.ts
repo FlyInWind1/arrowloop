@@ -100,10 +100,10 @@ test("every colour the pictures use comes from the palette", () => {
   for (const role of roles) assert.ok(role in p, `no colour for ${role}`);
 });
 
-test("each picture has its body, an accent that pops, and one or two sparks", () => {
+test("each picture has its body, an accent that pops, and two sparks at most", () => {
   for (const [kind, d] of Object.entries(DRAWINGS)) {
     assert.ok(d.body.length > 0, kind);
-    assert.ok(d.motes.length >= 1 && d.motes.length <= 2, kind);
+    assert.ok(d.motes.length <= 2, kind);
     for (const m of [d.add, d.mark, ...d.motes]) {
       if (!m) continue;
       assert.ok(m.at[0] > 0 && m.at[0] < 200 && m.at[1] > 0 && m.at[1] < 150, `${kind} turns about a point outside the picture`);

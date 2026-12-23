@@ -54,10 +54,19 @@ describe('the automatic backups card', () => {
     render(<AutoBackupCard hueIndex={0} />)
     const days = await screen.findByRole('spinbutton', { name: 'Days between backups' })
     const tiles = [...document.querySelectorAll<HTMLElement>('.glim-backup-tile')]
-    expect(tiles.map((tile) => tile.firstElementChild?.firstChild?.textContent)).toEqual(['Every … days', 'At', 'Keep'])
+    expect(tiles.map((tile) => tile.firstElementChild?.firstChild?.textContent)).toEqual(['Interval', 'At', 'Keep'])
     expect(tiles[0].lastElementChild?.contains(days)).toBe(true)
     expect(tiles[1].lastElementChild?.contains(screen.getByRole('group', { name: 'Time of day' }))).toBe(true)
     expect(tiles[2].lastElementChild?.contains(screen.getByRole('spinbutton', { name: 'Backups to keep' }))).toBe(true)
+  })
+
+  it('counts the days inside the field and leaves the tiles without an explanation', async () => {
+    settings = { autoBackup: { everyDays: 3 } }
+    render(<AutoBackupCard hueIndex={0} />)
+    await screen.findByRole('spinbutton', { name: 'Days between backups' })
+    const tiles = [...document.querySelectorAll<HTMLElement>('.glim-backup-tile')]
+    expect(tiles[0].querySelector('.glim-num-unit')?.textContent).toBe('days')
+    expect(tiles.flatMap((tile) => [...tile.querySelectorAll('.glim-backup-tile-label button')])).toEqual([])
   })
 
   it('saves the switch when it is turned off', async () => {
