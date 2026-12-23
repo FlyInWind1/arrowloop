@@ -484,7 +484,7 @@ func (g groupReach) isPrivate(dir string) bool {
 			return true
 		}
 	}
-	return false
+	return ownfiles.Check(dir) != nil
 }
 
 // holdsPrivate reports whether dir is one of the private folders, inside one
@@ -495,7 +495,7 @@ func (g groupReach) holdsPrivate(dir string) bool {
 			return true
 		}
 	}
-	return g.isPrivate(dir)
+	return g.isPrivate(dir) || ownfiles.In(dir)
 }
 
 func private(side string) error {

@@ -6,6 +6,7 @@ package ownfiles
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -32,6 +33,9 @@ type place struct {
 	mu     sync.Mutex
 	looked time.Time
 	free   map[string]bool
+	// settled are the answers of shows. They last, or a job that watches the
+	// configuration folder would start on every marker its own run makes.
+	settled map[string]bool
 }
 
 // freeFor is how long a folder counts as free before it is looked at again.
@@ -47,7 +51,7 @@ func Keep(path string) error {
 	if err != nil {
 		return fmt.Errorf("find the configuration %s: %w", path, err)
 	}
-	p := &place{file: file, folder: filepath.Dir(file)}
+	p := &place{file: file, folder: filepath.Dir(file), settled: map[string]bool{}}
 	home, err := os.UserHomeDir()
 	if filepath.Dir(p.folder) == p.folder || err == nil && Under(p.folder, home) {
 		p.folder = ""
@@ -82,7 +86,24 @@ func (p *place) owns(path string) bool {
 			return err == nil && os.SameFile(info, i)
 		})
 	}
-	return p.folder != "" && Under(p.folder, path) || p.isConfiguration(path)
+	return p.inFolder(path) || p.isConfiguration(path)
+}
+
+func (p *place) inFolder(path string) bool {
+	if p.folder == "" {
+		return false
+	}
+	if Under(p.folder, path) {
+		return true
+	}
+	for at := RealPath(path); ; at = filepath.Dir(at) {
+		if p.shows(p.file, at) {
+			return true
+		}
+		if at == filepath.Dir(at) {
+			return false
+		}
+	}
 }
 
 func (p *place) isFree(dir string) bool {
@@ -97,8 +118,8 @@ func (p *place) isFree(dir string) bool {
 	}
 	// A dead network drive can hold this up, and other jobs go on meanwhile.
 	real := RealPath(dir)
-	if p.folder != "" && Under(p.folder, dir) ||
-		slices.ContainsFunc(p.files(), func(file string) bool { return same(real, filepath.Dir(RealPath(file))) }) {
+	if p.inFolder(dir) ||
+		slices.ContainsFunc(p.files(), func(file string) bool { return p.liesIn(real, RealPath(file)) }) {
 		return false
 	}
 	p.mu.Lock()
@@ -115,11 +136,77 @@ func (p *place) files() []string {
 	return []string{p.file}
 }
 
-// In reports whether dir holds the configuration or rclone.conf at any depth,
-// so that moving dir would take it along.
+// liesIn reports whether dir is the folder of file. Both are real paths.
+func (p *place) liesIn(dir, file string) bool {
+	return same(dir, filepath.Dir(file)) || p.shows(file, dir)
+}
+
+// shows reports whether a new file beside file turns up in dir as well. That
+// makes them one folder, even through two file systems that number it
+// differently, such as /mnt/cache and /mnt/user on Unraid.
+func (p *place) shows(file, dir string) bool {
+	if _, err := os.Lstat(filepath.Join(dir, filepath.Base(file))); err != nil {
+		return false
+	}
+	pair := file + "\n" + dir
+	p.mu.Lock()
+	shown, ok := p.settled[pair]
+	p.mu.Unlock()
+	if ok {
+		return shown
+	}
+	marker, err := os.CreateTemp(filepath.Dir(file), ".arrowloop-*")
+	if err != nil {
+		// Counting it as the same folder would refuse every copy of one that
+		// is read-only.
+		return false
+	}
+	defer func() { _ = os.Remove(marker.Name()) }()
+	_ = marker.Close()
+	_, err = os.Lstat(filepath.Join(dir, filepath.Base(marker.Name())))
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.settled[pair] = err == nil
+	return err == nil
+}
+
+// depth is how far below a folder In looks for a second view of the
+// configuration, enough for user/appdata/arrowloop below /mnt.
+const depth = 3
+
+// In reports whether dir holds the configuration or rclone.conf, so that
+// moving or removing dir would take it along.
 func In(dir string) bool {
 	p := own.Load()
-	return p != nil && slices.ContainsFunc(p.files(), func(file string) bool { return Under(dir, file) })
+	if p == nil {
+		return false
+	}
+	files := p.files()
+	if slices.ContainsFunc(files, func(file string) bool { return Under(dir, file) }) {
+		return true
+	}
+	dir = RealPath(dir)
+	found := false
+	_ = filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return nil
+		}
+		if d.IsDir() {
+			if rel, err := filepath.Rel(dir, path); err != nil || strings.Count(rel, string(filepath.Separator)) >= depth {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		found = slices.ContainsFunc(files, func(file string) bool {
+			file = RealPath(file)
+			return strings.EqualFold(d.Name(), filepath.Base(file)) && p.liesIn(filepath.Dir(path), file)
+		})
+		if found {
+			return filepath.SkipAll
+		}
+		return nil
+	})
+	return found
 }
 
 // IsConfiguration reports whether path is the configuration or rclone.conf.
@@ -136,7 +223,7 @@ func (p *place) isConfiguration(path string) bool {
 		file = RealPath(file)
 		return same(real, file) ||
 			strings.HasPrefix(strings.ToLower(filepath.Base(real)), strings.ToLower(filepath.Base(file))) &&
-				same(filepath.Dir(real), filepath.Dir(file))
+				p.liesIn(filepath.Dir(real), file)
 	})
 }
 

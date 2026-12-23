@@ -121,6 +121,19 @@ func TestAConfigurationInTheHomeFolderLeavesTheRestOfItFree(t *testing.T) {
 	refused(t, configPath+".writing")
 }
 
+func TestACopyOfTheConfigurationFolderStaysWritable(t *testing.T) {
+	configPath, rcloneConf := installed(t)
+	backup := filepath.Join(t.TempDir(), "appdata", "arrowloop")
+	for _, own := range []string{configPath, rcloneConf} {
+		allowed(t, touch(t, filepath.Join(backup, filepath.Base(own))))
+	}
+	allowed(t, filepath.Join(backup, "history.db"))
+	allowed(t, backup)
+	if ownfiles.In(filepath.Dir(backup)) {
+		t.Error("a copy counts as the configuration")
+	}
+}
+
 func TestAFolderAboveHoldsTheConfiguration(t *testing.T) {
 	configPath, rcloneConf := installed(t)
 	for _, dir := range []string{filepath.Dir(configPath), filepath.Dir(rcloneConf), filepath.Dir(filepath.Dir(configPath))} {

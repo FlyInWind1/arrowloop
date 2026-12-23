@@ -753,9 +753,12 @@ such as an SSH tunnel, keeps running.
     A job may read ArrowLoop's own files, so a backup of the whole appdata
     folder works, but it cannot change them. ArrowLoop refuses every write to
     the folder of `arrowloop.json` and to `rclone.conf`, reports each such file
-    as left out and carries on with the rest. Keep `arrowloop.json` in a folder
-    without data your jobs write to. If it lies in your home folder or at the
-    top of a drive, only the two files themselves are protected.
+    as left out and carries on with the rest. It recognises them under a second
+    path as well, such as `/mnt/user` next to `/mnt/cache` on Unraid. A `cache`
+    target does not open if its `db_path` or `chunk_path` would touch them. Keep
+    `arrowloop.json` in a folder without data your jobs write to. If it lies in
+    your home folder or at the top of a drive, only the two files themselves are
+    protected.
 
 ## Through a VPN
 
