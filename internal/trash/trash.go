@@ -262,3 +262,15 @@ func Move(ctx context.Context, f fs.Fs, dst, src string) error {
 	ci.Metadata = false
 	return operations.MoveFile(ctx, f, f, dst, src)
 }
+
+// MoveKnown is Move with the destination object already checked by the caller.
+func MoveKnown(ctx context.Context, f fs.Fs, dst fs.Object, dstPath, srcPath string) error {
+	ctx, ci := fs.AddConfig(ctx)
+	ci.Metadata = false
+	src, err := f.NewObject(ctx, srcPath)
+	if err != nil {
+		return err
+	}
+	_, err = operations.MoveTransfer(ctx, f, dst, dstPath, src)
+	return err
+}

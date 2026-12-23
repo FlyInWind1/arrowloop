@@ -1217,13 +1217,22 @@ func one(ctx context.Context, ends Ends, rec recorder, act plan.Action, runID st
 				// MoveFile replaces whatever holds the new name. A side that
 				// ignores case finds the file itself there when only the case
 				// changes.
+				var target fs.Object
+				known := false
 				if !strings.EqualFold(act.DstPath, act.OldDstPath) {
-					if _, err := asScanned(ctx, dst, act.Dst, act.DstPath, there, opt); err != nil {
+					obj, err := asScanned(ctx, dst, act.Dst, act.DstPath, there, opt)
+					if err != nil {
 						return err
 					}
+					target, known = obj, true
 				}
 				done.clear.tried = true
+				tries := 0
 				if err := retrying(ctx, func() error {
+					tries++
+					if known && tries == 1 {
+						return trash.MoveKnown(ctx, dst, target, act.DstPath, act.OldDstPath)
+					}
 					return trash.Move(ctx, dst, act.DstPath, act.OldDstPath)
 				}); err != nil {
 					return err
@@ -1716,7 +1725,7 @@ func (r recorder) settleScanned(ctx context.Context, act plan.Action, fresh [2]*
 	if !leftThere || !rightThere {
 		return r.db.Forget(ctx, act.Path)
 	}
-	window := plan.Across(r.window, r.ends.Left, r.ends.Right)
+	window := plan.Across(r.opt.ModWindow, r.ends.Left, r.ends.Right)
 	if !plan.Same(plan.Facts{Size: lf.Size, Mod: lf.Mod}, plan.Facts{Size: rf.Size, Mod: rf.Mod}, window) {
 		// A side that no longer holds what the scan found there was edited
 		// while the run was going, and acting on the scan would overwrite or
