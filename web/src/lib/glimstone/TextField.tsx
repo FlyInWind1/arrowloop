@@ -6,8 +6,8 @@ import { useFieldName } from "./fieldName.ts";
 
 export type { FieldWidth } from "../field.ts";
 
-// A line of text and a few lines of text: borderless and filled, focus a step
-// up the ramp (rule 14). The props are a native element's, so a call site swaps
+// A line of text and a few lines of text: borderless and filled, focus shown in
+// the fill (rule 14). The props are a native element's, so a call site swaps
 // `<input className="glim-input"` for `<TextField` and keeps its own onChange.
 
 export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "width"> {

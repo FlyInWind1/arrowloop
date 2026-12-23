@@ -49,7 +49,7 @@ import {
   type Corners,
   type Radii,
 } from "./theme";
-import { DEEP_FIELD } from "./stone";
+import { DEEP_FIELD, FIELD_FOCUS } from "./stone";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { componentText } from "@glimstone/core/componentTexts";
 import { CONFIRM_ARMED_MS, confirmLabel, confirmPress, type ConfirmVerb } from "@glimstone/core/confirmButton";
@@ -448,11 +448,15 @@ const CardFill = createContext<string | null>(null);
 export const OnWell = createContext(false);
 /**
  * A text field's ground. In a filled sub-card it takes the deeper wash on the
- * well, since its usual ground is the well's own surface2.
+ * well, since its usual ground is the well's own surface2. With the keyboard
+ * it shows that in its fill alone, without a line around it.
  */
-export function useFieldFill(): string {
-  const { p, scheme } = useTheme();
-  return useContext(OnWell) ? layOn(p.surface2, DEEP_FIELD[scheme]) : p.field;
+export function useFieldFill(focused: boolean): string {
+  const { p, scheme, accent, flat } = useTheme();
+  const well = useContext(OnWell);
+  if (!focused) return well ? layOn(p.surface2, DEEP_FIELD[scheme]) : p.field;
+  const ground = well ? p.surface2 : flat ? p.background : p.surface;
+  return scheme === "light" ? mixHex(ground, accent, FIELD_FOCUS.light) : layOn(ground, FIELD_FOCUS.dark);
 }
 
 /**

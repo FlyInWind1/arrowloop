@@ -57,9 +57,9 @@ export function Field({
   end?: ReactNode;
 }) {
   const { p, corners } = useTheme();
-  const fill = useFieldFill();
   const [hidden, setHidden] = useState(Boolean(secret));
   const [focused, setFocused] = useState(false);
+  const fill = useFieldFill(focused);
   const counted = Boolean(unit || unitPicker);
   return (
     <View style={styles.field}>
@@ -362,7 +362,7 @@ export function TimeField({
   onChange: (next: string) => void;
 }) {
   const { p, corners } = useTheme();
-  const fill = useFieldFill();
+  const fill = useFieldFill(false);
   const { lang } = useT();
   const [open, setOpen] = useState(false);
   const { hour, minute } = readTime(value);

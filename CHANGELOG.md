@@ -31,7 +31,7 @@ The full notes for each release are in
 
 - **You no longer need `ARROWLOOP_APP_KEY`.** ArrowLoop takes the key over at the first start and keeps it itself, so you can remove the variable. If you already use a password, sign in with it once after the update to encrypt everything.
 - **Sign-in services are gone from the Security page.** ArrowLoop has one account, so there is little to gain from one. If you already set one up, it keeps working and its card stays, so you can turn it off or remove it.
-- **GlimStone 5.3.3** in the web interface and the phone app.
+- **GlimStone 5.3.4** in the web interface and the phone app.
 
 ## 🐛 Fixed
 
@@ -44,6 +44,8 @@ The full notes for each release are in
 - **The phone's appearance page shows its words whole.** The three choices for the strength of the design were cut off. The icons on the bug report and This phone buttons sat too high as well.
 - **The phone app stays where you are when you pick another language.** It used to jump back to the overview and ask about notifications again.
 - **The Jobs page lines up with the others on the phone.** Its title sat higher than on the other pages, and its first card lower.
+- **The field you type in stays visible in light mode.** On the web it turned white and vanished on a white card, and on the phone nothing showed which field had the keyboard. The field takes a hint of your accent colour instead.
+- **A card keeps its distance from the title once it fills up.** In Safari and in the desktop app on Linux and macOS, the first entry of an empty card sat too close to the title.
 - **Some routers kept a processor core busy.** When a router opened a port for zero seconds, ArrowLoop asked again without a pause. It waits at least a minute now.
 - **Paired devices reach each other directly sooner.** After a start, it could take up to 30 seconds until one device knew the other's Yggdrasil address.
 
