@@ -2065,7 +2065,7 @@ const ro: Translations = {
   'settings.searchFormer': 'Un nume mai vechi, acum la {tile}',
   'settings.searchCount': 'Rezultate: {count}',
   'look.appearance': 'Aspect general',
-  'look.design': 'Design',
+  'look.design': 'Temă',
   'look.zoom': 'Dimensiunea interfeței',
   'look.zoomHint': 'Mărește sau micșorează tot ce este în fereastră. Ctrl+Plus, Ctrl+Minus și Ctrl+0 fac același lucru, la fel și rotița mouse-ului cât timp ții apăsat Ctrl.',
   'look.system': 'Sistem',

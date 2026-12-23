@@ -2065,7 +2065,7 @@ const sr: Translations = {
   'settings.searchFormer': 'Ранији назив, сада у делу {tile}',
   'settings.searchCount': 'Резултати: {count}',
   'look.appearance': 'Изглед',
-  'look.design': 'Дизајн',
+  'look.design': 'Тема',
   'look.zoom': 'Величина интерфејса',
   'look.zoomHint': 'Повећава или смањује све у прозору. Исто раде Ctrl+Plus, Ctrl+Minus и Ctrl+0, као и точкић миша док држиш Ctrl.',
   'look.system': 'Систем',
