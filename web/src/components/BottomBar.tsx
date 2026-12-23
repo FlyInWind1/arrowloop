@@ -164,7 +164,7 @@ function MoreColumn({
         aria-modal="true"
         aria-label={t('nav.more')}
         data-nav-rail
-        className="absolute end-3.5 bottom-[calc(var(--page-gutter)+3.75rem)] flex flex-col gap-2.5"
+        className="absolute end-3.5 bottom-[calc(var(--page-gutter)+3.75rem)] flex flex-col items-end gap-2.5"
       >
         {signOut && (
           <button
@@ -176,7 +176,7 @@ function MoreColumn({
             <span className="flex h-5 w-5 items-center justify-center [&_svg]:h-5 [&_svg]:w-5">
               <IconSignOut />
             </span>
-            <span className="min-w-0 grow truncate text-start">{t('login.logout')}</span>
+            <span className="min-w-0 truncate">{t('login.logout')}</span>
           </button>
         )}
         {places.map((d, i) => {
@@ -196,7 +196,7 @@ function MoreColumn({
               <span className="flex h-5 w-5 items-center justify-center [&_svg]:h-5 [&_svg]:w-5">
                 <Icon />
               </span>
-              <span className="min-w-0 grow truncate">{t(d.labelKey)}</span>
+              <span className="min-w-0 truncate">{t(d.labelKey)}</span>
               {count > 0 && <NavCount value={count} />}
             </Link>
           )

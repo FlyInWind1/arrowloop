@@ -22,7 +22,6 @@ The full notes for each release are in
 ## 🎨 Design
 
 - **The (i) goes along with your look.** On the web and on the phone it is filled when the glyphs are filled and a ring when they are lines, and its outline follows the shape you picked.
-- **The More menu's buttons share one width.** Their glyphs and names line up, on the phone and in the narrow web view. Thanks to @danpeig for the idea ([#403](https://github.com/junkerderprovinz/arrowloop/issues/403)).
 - **Fewer info signs.** About thirty settings on the web and the phone had an (i) that only repeated their name. It is gone there.
 
 ## ⚡ Improved

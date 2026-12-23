@@ -724,29 +724,27 @@ function MoreColumn({
         style={[styles.ground, { backgroundColor: p.scrim, paddingEnd: room + styles.bar.padding, paddingBottom: above }]}
         onPress={onClose}
       >
-        <View style={styles.column}>
-          {places.map((place, index) => {
-            const count = counts[place.screen];
-            return (
-              <Rise key={place.screen} fromBar={places.length - 1 - index}>
-                <Press
-                  accessibilityRole="button"
-                  onPress={() => onPick(place.screen)}
-                  android_ripple={{ color: p.hover }}
-                  style={[styles.pill, { backgroundColor: p.surface, ...corners.pill }]}
-                >
-                  <Glyph name={place.glyph} color={p.textSub} size={20} />
-                  <Text style={[styles.pillText, { color: p.text }]} numberOfLines={1}>
-                    {t(place.label)}
-                  </Text>
-                  {count ? (
-                    <Badge label={String(count)} tone={place.screen === "Anomalies" && held ? "warn" : "neutral"} />
-                  ) : null}
-                </Press>
-              </Rise>
-            );
-          })}
-        </View>
+        {places.map((place, index) => {
+          const count = counts[place.screen];
+          return (
+            <Rise key={place.screen} fromBar={places.length - 1 - index}>
+              <Press
+                accessibilityRole="button"
+                onPress={() => onPick(place.screen)}
+                android_ripple={{ color: p.hover }}
+                style={[styles.pill, { backgroundColor: p.surface, ...corners.pill }]}
+              >
+                <Glyph name={place.glyph} color={p.textSub} size={20} />
+                <Text style={[styles.pillText, { color: p.text }]} numberOfLines={1}>
+                  {t(place.label)}
+                </Text>
+                {count ? (
+                  <Badge label={String(count)} tone={place.screen === "Anomalies" && held ? "warn" : "neutral"} />
+                ) : null}
+              </Press>
+            </Rise>
+          );
+        })}
       </Pressable>
     </Modal>
   );
@@ -931,9 +929,7 @@ const styles = StyleSheet.create({
 
   // Fills the screen so a tap anywhere but a button closes the column, which
   // stands at the bottom over the bar's end.
-  ground: { flex: 1, justifyContent: "flex-end", alignItems: "flex-end" },
-  // As wide as its longest name, so every button is and the glyphs line up.
-  column: { maxWidth: "100%", gap: 10 },
+  ground: { flex: 1, justifyContent: "flex-end", alignItems: "flex-end", gap: 10 },
   pill: {
     flexDirection: "row",
     alignItems: "center",
@@ -943,5 +939,5 @@ const styles = StyleSheet.create({
     paddingEnd: 18,
     elevation: 6,
   },
-  pillText: { flexGrow: 1, flexShrink: 1, fontSize: text.body },
+  pillText: { fontSize: text.body },
 });
