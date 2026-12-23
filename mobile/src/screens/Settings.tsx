@@ -1339,7 +1339,7 @@ export function Settings() {
               label={t("info.bugReport")}
               sub={reportSaved ? t("problems.saved") : t("problems.save")}
               tile={TILE.github}
-              mark={(lit, ink) => <Glyph name="IconDiagnostics" color={lit ? ink : p.text} />}
+              mark={(lit, ink) => <Glyph name="IconDiagnostics" color={lit ? ink : p.text} width={32} height={25} />}
               confirm={reported}
               onPress={() =>
                 // The line changes only once the file is written, and Back leaves it as it was.
