@@ -198,7 +198,16 @@ func TestThePasswordFromTheEnvironmentIsNeitherChangedNorResetHere(t *testing.T)
 
 func TestTheSignInKeepsTheContract(t *testing.T) {
 	_, srv := guarded(t, "")
-	signintest.Run(t, srv.Config.Handler, signintest.Options{Password: guardedPassword})
+	// The contract asks as app.test, a name an outsider could own, which waits
+	// here while there is no password.
+	home := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		r.Host = "app.home.arpa"
+		if r.Header.Get("Origin") == "https://app.test" {
+			r.Header.Set("Origin", "https://app.home.arpa")
+		}
+		srv.Config.Handler.ServeHTTP(w, r)
+	})
+	signintest.Run(t, home, signintest.Options{Password: guardedPassword})
 }
 
 func TestTheSignInKeepsTheContractWithThePasswordFromTheEnvironment(t *testing.T) {

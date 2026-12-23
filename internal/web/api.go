@@ -229,6 +229,9 @@ type Server struct {
 	remoteOnce sync.Once
 	remoteMux  http.Handler
 
+	// hosts is what the notice about unknown host names goes by.
+	hosts hostNotes
+
 	// systemOnce guards system, which hostSystem works out on first ask.
 	systemOnce sync.Once
 	system     string
@@ -349,6 +352,9 @@ func (s *Server) routes() *http.ServeMux {
 	}
 	if s.VPN != nil {
 		s.vpnRoutes(mux)
+	}
+	if s.asksNames() {
+		s.hostRoutes(mux)
 	}
 	mux.HandleFunc("GET /api/config/raw", s.readRawConfig)
 	mux.HandleFunc("PUT /api/config/raw", s.replaceConfig)
@@ -985,7 +991,7 @@ func (s *Server) events(w http.ResponseWriter, r *http.Request) {
 		case <-r.Context().Done():
 			return
 		case <-check.C:
-			if !counts() {
+			if _, unknown := s.unknownName(r); unknown || !counts() {
 				return
 			}
 		case <-ping.C:

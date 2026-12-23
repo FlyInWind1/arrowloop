@@ -75,7 +75,8 @@ var openRoutes = map[string]bool{
 // Protect wraps a handler so the API needs a visitor once anyone can sign
 // in. A request with the token from APITokenEnv gets to the routes
 // tokenRoute opens without one, and one with a wrong token gets nowhere. An
-// API token of the sign-in opens what its scopes allow.
+// API token of the sign-in opens what its scopes allow. A request nobody has
+// to sign in for needs a host name an outsider cannot own, see hosts.go.
 func (s *Server) Protect(next http.Handler) http.Handler {
 	apiToken := os.Getenv(APITokenEnv)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -85,6 +86,10 @@ func (s *Server) Protect(next http.Handler) http.Handler {
 				return
 			}
 			next.ServeHTTP(w, r)
+			return
+		}
+		if name, unknown := s.unknownName(r); unknown {
+			s.refuseName(w, name)
 			return
 		}
 		// The mux goes by the escaped path, in which an escaped slash does not

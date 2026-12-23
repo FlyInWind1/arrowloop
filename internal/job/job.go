@@ -92,6 +92,10 @@ type Config struct {
 	// of its group.
 	Shares []shares.Share `json:"shares,omitempty"`
 
+	// AllowedHosts are the names beyond those of the home network under which
+	// the interface answers while it asks for no password.
+	AllowedHosts []string `json:"allowedHosts,omitempty"`
+
 	// dir is where the file was read from, so relative paths inside it are
 	// relative to the file.
 	dir string
@@ -810,6 +814,9 @@ func load(path string) (*Config, error) {
 		return nil, err
 	}
 	if err := shares.Check(cfg.Shares); err != nil {
+		return nil, err
+	}
+	if cfg.AllowedHosts, err = cleanHosts(cfg.AllowedHosts); err != nil {
 		return nil, err
 	}
 	if err := cfg.readFileLists(); err != nil {

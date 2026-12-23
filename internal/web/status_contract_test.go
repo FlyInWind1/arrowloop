@@ -86,7 +86,7 @@ func TestTheStatusNamesTheContainerTheEngineRunsIn(t *testing.T) {
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			handler, token := statusServer(t, func() (hostpath.Table, error) { return c.tab, nil })
-			req := httptest.NewRequest(http.MethodGet, status.StatusPath, nil)
+			req := httptest.NewRequest(http.MethodGet, "http://tower"+status.StatusPath, nil)
 			req.Header.Set("Authorization", "Bearer "+token)
 			rec := httptest.NewRecorder()
 			handler.ServeHTTP(rec, req)
@@ -190,7 +190,7 @@ func TestATokenThatReadsIsMadeListedAndEndedThroughTheSignIn(t *testing.T) {
 func TestTheStatusCarriesArrowLoopsLogo(t *testing.T) {
 	t.Setenv(web.PasswordHashEnv, "")
 	handler, token := statusServer(t, nil)
-	req := httptest.NewRequest(http.MethodGet, status.StatusPath, nil)
+	req := httptest.NewRequest(http.MethodGet, "http://tower"+status.StatusPath, nil)
 	req.Header.Set("Authorization", "Bearer "+token)
 	rec := httptest.NewRecorder()
 	handler.ServeHTTP(rec, req)

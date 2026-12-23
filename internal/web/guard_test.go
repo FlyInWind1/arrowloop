@@ -70,22 +70,6 @@ func TestAnotherSitesPageCannotChangeAnything(t *testing.T) {
 	}
 }
 
-// Whoever runs the install decides whether it wants a password, so without
-// one it answers on whatever name it is reached by, a reverse proxy's too.
-func TestWithoutAPasswordAnyNameIsServed(t *testing.T) {
-	t.Setenv(web.PasswordHashEnv, "")
-	srv := newGuardedServer(t)
-
-	for _, host := range []string{
-		"arrowloop.example.com", "sync.example.com:443", "127.0.0.1:8422", "[::1]:8422",
-		"192.168.1.5:8422", "localhost:8422", "tower:8422", "nas.local",
-	} {
-		if code := send(t, srv, http.MethodGet, "/api/jobs", nil, host); code != http.StatusOK {
-			t.Errorf("host %s answered %d", host, code)
-		}
-	}
-}
-
 // With a password the cookie belongs to the name it was set on, so a
 // re-pointed name gets nothing, and a reverse proxy's name has to work.
 func TestWithAPasswordAnyNameIsServed(t *testing.T) {
@@ -192,7 +176,7 @@ func TestWithoutAPasswordEveryRouteIsOpen(t *testing.T) {
 		{http.MethodPost, "/api/jobs/photos/trash/right/delete"},
 		{http.MethodPost, "/api/jobs/photos/trash/left/prune"},
 	} {
-		if code := send(t, srv, c.method, c.path, json, "arrowloop.example.com"); code == http.StatusForbidden || code == http.StatusMisdirectedRequest {
+		if code := send(t, srv, c.method, c.path, json, "tower.local"); code == http.StatusForbidden {
 			t.Errorf("%s %s answered %d without a password", c.method, c.path, code)
 		}
 	}
