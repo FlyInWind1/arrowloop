@@ -20,7 +20,7 @@ import { SystemLogSection } from "../systemLogSection";
 import { diagnosticsName } from "../diagnostics";
 import type { Exit } from "../exits";
 import { IntegrationsSection } from "../vpnSection";
-import { rootActions, rootStatus, shizukuStatus, switchesHeld } from "../rootCard";
+import { rootStatus, switchesHeld } from "../rootCard";
 import {
   engine,
   type AppData,
@@ -38,6 +38,7 @@ import type { MoreStack, Nav } from "../nav";
 import { FrameProvider, useFrame } from "../frame";
 import { Glyph } from "../glyphs";
 import { SettingsBack, SettingsColumn, SettingsRoot } from "../settingsNav";
+import { ShizukuRow } from "../shizuku";
 import { SECTION_TILE, paneWidth, settingsGroups, settingsTiles, shownTile, tilesReordered, type SectionId, type TileId } from "../settingsTiles";
 import { Instances } from "./Instances";
 import { FortressSection, Pairing } from "./Pairing";
@@ -402,7 +403,6 @@ export function Settings() {
   };
   const appDataOn = appDataWanted?.on ?? (appData !== null && appData.state !== "off");
   const rootTargetOn = appDataWanted?.rootTarget ?? (appData !== null && appData.rootTarget !== "off");
-  const access = appData && rootActions(appData);
   const held = appData && switchesHeld({ ...appData, appDataOn, rootTargetOn });
   const su = suDraft ?? appData?.su ?? "";
   const suValid = SU_COMMAND.test(su);
@@ -607,7 +607,7 @@ export function Settings() {
                 onBlur={storeSu}
                 error={suValid ? undefined : t("phone.appDataSuBad")}
               />
-              {access?.requestRoot ? (
+              {appData.rootAnswer !== "granted" ? (
                 <View style={styles.actions}>
                   <Button
                     label={t("phone.appDataRequestRoot")}
@@ -617,27 +617,7 @@ export function Settings() {
                   />
                 </View>
               ) : null}
-              <Pair
-                label="Shizuku"
-                value={t(shizukuStatus(appData.shizukuState))}
-                hint={t("phone.appDataGetShizukuHint")}
-              />
-              {access?.askShizuku ? (
-                <View style={styles.actions}>
-                  <Button
-                    label={t("phone.appDataAsk")}
-                    glyph="IconUnlock"
-                    onPress={() => engine.askShizuku().then(setAppData, () => {})}
-                  />
-                </View>
-              ) : null}
-              {access?.getShizuku ? (
-                <Button
-                  label={t("phone.appDataGetShizuku")}
-                  glyph="IconDownload"
-                  onPress={() => Linking.openURL(SHIZUKU_DOWNLOAD)}
-                />
-              ) : null}
+              <ShizukuRow appData={appData} onChange={setAppData} />
             </>
           ) : null}
           <Toggle
@@ -1549,12 +1529,6 @@ function releaseUrl(version: string | null): string {
   if (isRelease(version)) return `${REPO}/releases/tag/${version.startsWith("v") ? version : `v${version}`}`;
   return `${REPO}/releases`;
 }
-
-/**
- * Shizuku's own download page, which lists Google Play, F-Droid and GitHub,
- * so the F-Droid build sends nobody to Play.
- */
-const SHIZUKU_DOWNLOAD = "https://shizuku.rikka.app/download/";
 
 /** A command name or an absolute path, either without spaces. */
 const SU_COMMAND = /^(\/[^\s/]+)+$|^[^\s/]+$/;

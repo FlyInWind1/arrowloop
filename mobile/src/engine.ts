@@ -1,6 +1,7 @@
 import { NativeModules, Platform } from "react-native";
 import type { Exit } from "./exits";
 import type { RootAnswer, ShizukuState } from "./rootCard";
+import type { ShizukuApps, ShizukuEdition } from "./shizukuChoice";
 
 // Starts and stops the engine process through the native module; api.ts talks
 // to the running engine over HTTP.
@@ -86,8 +87,10 @@ interface EngineNativeModule {
   setAppDataSu(su: string): Promise<AppData>;
   /** Runs su again, so the root manager shows its prompt. */
   requestRoot(): Promise<AppData>;
-  /** Shows Shizuku's permission dialog and resolves once it is answered. */
+  /** Shows Shizuku's permission dialog and resolves once it is answered. While Shizuku is stopped its app opens instead. */
   askShizuku(): Promise<AppData>;
+  /** Opens the app of one edition, where the person starts it. */
+  openShizuku(edition: ShizukuEdition): void;
 
   /** The folders other apps share with ArrowLoop through Android's file picker. */
   sharedFolders(): Promise<SharedFolder[]>;
@@ -174,6 +177,7 @@ export interface AppData {
   rootTarget: RootTargetState;
   rootAnswer: RootAnswer;
   shizukuState: ShizukuState;
+  shizukuApps: ShizukuApps;
 }
 
 /**
@@ -242,6 +246,7 @@ const NO_APP_DATA: AppData = {
   rootTarget: "off",
   rootAnswer: "unknown",
   shizukuState: "missing",
+  shizukuApps: { editions: [], current: null, unknown: false, shared: null },
 };
 
 const native = NativeModules.ArrowLoopEngine as EngineNativeModule | undefined;
@@ -306,6 +311,7 @@ export const engine = {
   setAppDataSu: (su: string) => (native ? native.setAppDataSu(su) : missing()),
   requestRoot: () => (native ? native.requestRoot() : missing()),
   askShizuku: () => (native ? native.askShizuku() : missing()),
+  openShizuku: (edition: ShizukuEdition) => (native ? native.openShizuku(edition) : missing()),
   sharedFolders: (): Promise<SharedFolder[]> => (native ? native.sharedFolders() : Promise.resolve([])),
   addSharedFolder: () => (native ? native.addSharedFolder() : missing()),
   removeSharedFolder: (uri: string) => (native ? native.removeSharedFolder(uri) : missing()),

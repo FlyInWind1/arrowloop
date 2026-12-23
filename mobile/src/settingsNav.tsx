@@ -24,7 +24,7 @@ import { useWaiting } from "./waiting";
 // rail's is. A page opened from the root starts with a back link to it.
 
 /** A chevron or a back arrow, pointing the way the reading goes. */
-function Pointing({ forward, color, size }: { forward: boolean; color: string; size: number }) {
+export function Pointing({ forward, color, size }: { forward: boolean; color: string; size: number }) {
   // IconBack points left; it turns for forward, and again in a right-to-left
   // language, where the glyph is not mirrored by itself.
   const turned = forward !== I18nManager.isRTL;

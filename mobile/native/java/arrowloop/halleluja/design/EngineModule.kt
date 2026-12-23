@@ -213,9 +213,13 @@ class EngineModule(private val context: ReactApplicationContext) :
     @ReactMethod
     fun requestRoot(promise: Promise) = slowly(promise) { AppData.requestRoot(context) }
 
-    /** Resolves once the person has answered Shizuku's dialog. */
+    /** Resolves once the person has answered Shizuku's dialog, or at once where its app opens instead. */
     @ReactMethod
     fun askShizuku(promise: Promise) = AppData.askShizuku(context) { promise.resolve(toJs(it)) }
+
+    /** Opens the app of one Shizuku edition, where the person starts it. */
+    @ReactMethod
+    fun openShizuku(edition: String) = ShizukuEditions.open(context, ShizukuEdition.entries.first { it.js == edition })
 
     /** Runs work on a thread of its own, since su and Shizuku can take seconds. */
     private fun slowly(promise: Promise, work: () -> AppData.Report) {
@@ -237,6 +241,19 @@ class EngineModule(private val context: ReactApplicationContext) :
         putString("rootTarget", report.rootTarget.js)
         putString("rootAnswer", report.rootAnswer)
         putString("shizukuState", report.shizukuState)
+        putMap("shizukuApps", toJs(report.shizukuApps))
+    }
+
+    private fun toJs(apps: ShizukuApps) = Arguments.createMap().apply {
+        putArray("editions", Arguments.fromList(apps.editions.map { it.js }))
+        putString("current", apps.current?.js)
+        putBoolean("unknown", apps.unknown)
+        putMap("shared", apps.shared?.let { app ->
+            Arguments.createMap().apply {
+                putString("edition", app.edition?.js)
+                putString("label", app.label)
+            }
+        })
     }
 
     /** The folders other apps share with ArrowLoop, as src/engine.ts reads them. */

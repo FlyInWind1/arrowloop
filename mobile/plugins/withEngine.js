@@ -264,17 +264,7 @@ function withEngineManifest(config) {
       });
     }
 
-    // Android 11 and later hide other apps unless they are named here, and
-    // AppData looks for the Shizuku app to tell "not running" from "not
-    // installed".
-    const manifest = cfg.modResults.manifest;
-    manifest.queries = manifest.queries ?? [{}];
-    const queries = manifest.queries[0];
-    queries.package = queries.package ?? [];
-    const shizuku = "moe.shizuku.privileged.api";
-    if (!queries.package.some((p) => p.$["android:name"] === shizuku)) {
-      queries.package.push({ $: { "android:name": shizuku } });
-    }
+    addShizukuQueries(cfg.modResults.manifest);
 
     // expo-build-properties sets usesCleartextTraffic, which would allow plain
     // HTTP to any server; the network security config narrows it to loopback.
@@ -379,6 +369,23 @@ function addOptionalHardware(manifest) {
     } else {
       manifest["uses-feature"].push({ $: { "android:name": name, "android:required": "false" } });
     }
+  }
+  return manifest;
+}
+
+/** The package names of Shizuku and its forks, as in ShizukuEditions.kt. */
+const SHIZUKU_PACKAGES = ["moe.shizuku.privileged.api", "com.hamondev.shevery", "af.shizuku.plus.api"];
+
+/**
+ * Names the Shizuku apps, since Android 11 and later hide every other app and
+ * the app has to tell one that is stopped from one that is missing.
+ */
+function addShizukuQueries(manifest) {
+  manifest.queries = manifest.queries ?? [{}];
+  const queries = manifest.queries[0];
+  queries.package = queries.package ?? [];
+  for (const name of SHIZUKU_PACKAGES) {
+    if (!queries.package.some((p) => p.$["android:name"] === name)) queries.package.push({ $: { "android:name": name } });
   }
   return manifest;
 }
@@ -510,6 +517,14 @@ copy {
 copy {
     from rootProject.file('../native/test')
     into file('src/test/java')
+}
+
+android {
+    buildTypes {
+        release {
+            proguardFile rootProject.file('../native/proguard-rules.pro')
+        }
+    }
 }
 
 // Shizuku starts the Android/data server as the adb shell user; see AppData.kt.
@@ -793,5 +808,6 @@ module.exports.addRemote = addRemote;
 module.exports.addUnlock = addUnlock;
 module.exports.addOptionalHardware = addOptionalHardware;
 module.exports.addLegacyStorage = addLegacyStorage;
+module.exports.addShizukuQueries = addShizukuQueries;
 module.exports.leaveOutDependencyInfo = leaveOutDependencyInfo;
 module.exports.pinDevServer = pinDevServer;

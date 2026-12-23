@@ -8,15 +8,6 @@ export type ShizukuState = "ready" | "denied" | "stopped" | "missing";
 
 type Access = { rootAnswer: RootAnswer; shizukuState: ShizukuState };
 
-/** The buttons the Root card offers for getting at root and Shizuku. */
-export function rootActions({ rootAnswer, shizukuState }: Access) {
-  return {
-    requestRoot: rootAnswer !== "granted",
-    askShizuku: shizukuState === "denied",
-    getShizuku: shizukuState === "missing",
-  };
-}
-
 export function rootStatus(answer: RootAnswer): TranslationKey {
   switch (answer) {
     case "granted":
@@ -33,7 +24,7 @@ export function rootStatus(answer: RootAnswer): TranslationKey {
 export function shizukuStatus(state: ShizukuState): TranslationKey {
   switch (state) {
     case "ready":
-      return "phone.shizukuReady";
+      return "targets.checkOk";
     case "denied":
       return "phone.shizukuWaiting";
     case "stopped":

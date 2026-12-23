@@ -1,4 +1,6 @@
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const { test } = require("node:test");
 const app = require("../app.json");
 const {
@@ -6,6 +8,7 @@ const {
   addOptionalHardware,
   addRemote,
   addRotation,
+  addShizukuQueries,
   addStartJob,
   addUnlock,
   leaveOutDependencyInfo,
@@ -186,6 +189,22 @@ test("the storage permission a library declares up to Android 12 ends at Android
     assert.equal(p.$["android:maxSdkVersion"], "29");
     assert.equal(p.$["tools:replace"], "android:maxSdkVersion");
   }
+});
+
+test("every Shizuku edition is visible to the app, once however often prebuild runs", () => {
+  const kotlin = fs.readFileSync(path.join(__dirname, "../native/java/arrowloop/halleluja/design/ShizukuEditions.kt"), "utf8");
+  const shared = kotlin.match(/SHARED_NAME = "([\w.]+)"/)[1];
+  const known = [...kotlin.matchAll(/^ {4}[A-Z_]+\("\w+", (?:SHARED_NAME|"([\w.]+)")/gm)].map((m) => m[1] ?? shared);
+  const manifest = addShizukuQueries(addShizukuQueries({}));
+  const seen = manifest.queries[0].package.map((p) => p.$["android:name"]);
+  assert.equal(known.length, 5);
+  assert.deepEqual([...seen].sort(), [...new Set(known)].sort());
+});
+
+test("the release build keeps the call that tells which Shizuku runs", () => {
+  const rules = fs.readFileSync(path.join(__dirname, "../native/proguard-rules.pro"), "utf8");
+  assert.match(rules, /class rikka\.shizuku\.Shizuku \{[^}]* newProcess\(/);
+  assert.match(fs.readFileSync(path.join(__dirname, "withEngine.js"), "utf8"), /release \{\s+proguardFile rootProject\.file\('\.\.\/native\/proguard-rules\.pro'\)/);
 });
 
 test("no blocked permission takes the storage permission away again", () => {

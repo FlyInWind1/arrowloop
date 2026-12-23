@@ -587,6 +587,7 @@ export function ListEnd() {
 export function Sheet({
   open,
   title,
+  hint,
   onClose,
   centred,
   foot,
@@ -594,6 +595,7 @@ export function Sheet({
 }: {
   open: boolean;
   title: string;
+  hint?: string;
   onClose: () => void;
   centred?: boolean;
   foot?: ReactNode;
@@ -631,6 +633,7 @@ export function Sheet({
               <Text style={[styles.notchText, { color: contrastOn(accent) }]} numberOfLines={2}>
                 {title}
               </Text>
+              {hint ? <InfoBubble tip={hint} on={contrastOn(accent)} /> : null}
             </View>
           </View>
           <ScrollView
@@ -2633,7 +2636,7 @@ const styles = StyleSheet.create({
   sheetGround: { flex: 1, justifyContent: "flex-end" },
   sheet: { maxHeight: "88%", overflow: "hidden", elevation: 8 },
   sheetHead: { paddingHorizontal: space.lg, paddingTop: space.lg },
-  sheetTitle: { alignSelf: "flex-start", paddingHorizontal: space.md, paddingVertical: 3 },
+  sheetTitle: { flexDirection: "row", alignItems: "center", gap: space.xs, alignSelf: "flex-start", paddingHorizontal: space.md, paddingVertical: 3 },
   sheetScroll: { flexGrow: 0, flexShrink: 1 },
   // The panel runs the window's height, so Close rests at its foot.
   panelGround: { flex: 1, flexDirection: "row", justifyContent: "flex-end" },

@@ -2,7 +2,6 @@ package arrowloop.halleluja.design
 
 import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
 import android.content.ServiceConnection
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
@@ -11,7 +10,6 @@ import android.os.IBinder
 import android.util.Base64
 import android.util.Log
 import rikka.shizuku.Shizuku
-import rikka.shizuku.ShizukuProvider
 import java.io.File
 import java.io.IOException
 import java.net.InetAddress
@@ -71,6 +69,7 @@ object AppData {
         val rootTarget: State,
         val rootAnswer: String,
         val shizukuState: String,
+        val shizukuApps: ShizukuApps,
     )
 
     /** What su answered when last asked for root. */
@@ -206,22 +205,24 @@ object AppData {
             wholeDisk.server == null -> wholeDisk.why
             else -> State.ROOT
         }
+        val shizuku = shizukuState(context)
         return Report(
             state,
             way = picked(context) ?: now?.way ?: tried ?: Way.SU,
             // Possible until su is found missing: only running su tells more,
             // and that can bring up the root manager's prompt.
             root = prefs(context).getString(ROOT, null) != Root.ABSENT.name,
-            shizuku = Shizuku.pingBinder() || installed(context),
+            shizuku = Shizuku.pingBinder() || ShizukuEditions.installed(context),
             su = su(context),
             rootTarget = rootTarget,
             rootAnswer = prefs(context).getString(ROOT, null)?.let { Root.valueOf(it).js } ?: "unknown",
-            shizukuState = shizukuState(context),
+            shizukuState = shizuku,
+            shizukuApps = ShizukuEditions.apps(context, ready = shizuku == "ready"),
         )
     }
 
     private fun shizukuState(context: Context): String = when {
-        !Shizuku.pingBinder() -> if (installed(context)) "stopped" else "missing"
+        !Shizuku.pingBinder() -> if (ShizukuEditions.installed(context)) "stopped" else "missing"
         // Before version 11 Shizuku spoke a protocol this API cannot.
         Shizuku.isPreV11() -> "missing"
         Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED -> "ready"
@@ -254,15 +255,15 @@ object AppData {
      * Asks Shizuku for its permission and reports how things stand once the
      * person has answered. After "deny and don't ask again" Shizuku shows no
      * dialog, so its app is opened instead, where the permission can be given.
+     * So it is while Shizuku is stopped, since only there it can be started.
      */
     fun askShizuku(context: Context, then: (Report) -> Unit) {
         // Settling may wait for su, Shizuku and the engine, and Shizuku
         // answers on the main thread.
         val answer = { Thread { then(settle(context)) }.start() }
         try {
-            if (Shizuku.shouldShowRequestPermissionRationale()) {
-                context.packageManager.getLaunchIntentForPackage(ShizukuProvider.MANAGER_APPLICATION_ID)
-                    ?.let { context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            if (!Shizuku.pingBinder() || Shizuku.shouldShowRequestPermissionRationale()) {
+                ShizukuEditions.open(context)
                 answer()
                 return
             }
@@ -392,19 +393,12 @@ object AppData {
     /** Null when Shizuku can start the server, otherwise the reason it cannot. */
     private fun shizukuRefusal(context: Context): State? {
         if (!Shizuku.pingBinder()) {
-            if (!installed(context)) return State.NO_SHIZUKU
+            if (!ShizukuEditions.installed(context)) return State.NO_SHIZUKU
             if (!awaitBinder()) return State.SHIZUKU_STOPPED
         }
         // Before version 11 Shizuku spoke a protocol this API cannot.
         if (Shizuku.isPreV11()) return State.NO_SHIZUKU
         return if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) null else State.SHIZUKU_DENIED
-    }
-
-    private fun installed(context: Context): Boolean = try {
-        context.packageManager.getPackageInfo(ShizukuProvider.MANAGER_APPLICATION_ID, 0)
-        true
-    } catch (_: PackageManager.NameNotFoundException) {
-        false
     }
 
     /**
