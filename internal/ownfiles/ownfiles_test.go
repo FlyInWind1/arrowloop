@@ -1,0 +1,153 @@
+package ownfiles_test
+
+import (
+	"errors"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/rclone/rclone/fs/config"
+
+	"github.com/junkerderprovinz/arrowloop/internal/ownfiles"
+)
+
+// installed makes a configuration and an rclone.conf in folders of their own
+// and guards them.
+func installed(t *testing.T) (configPath, rcloneConf string) {
+	t.Helper()
+	dir := t.TempDir()
+	configPath = touch(t, filepath.Join(dir, "config", "arrowloop.json"))
+	rcloneConf = touch(t, filepath.Join(dir, "rclone", "rclone.conf"))
+	was := config.GetConfigPath()
+	if err := config.SetConfigPath(rcloneConf); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := config.SetConfigPath(was); err != nil {
+			t.Error(err)
+		}
+	})
+	keep(t, configPath)
+	return configPath, rcloneConf
+}
+
+func keep(t *testing.T, configPath string) {
+	t.Helper()
+	if err := ownfiles.Keep(configPath); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func touch(t *testing.T, path string) string {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+func refused(t *testing.T, path string) {
+	t.Helper()
+	if err := ownfiles.Check(path); !errors.Is(err, ownfiles.ErrOwn) {
+		t.Errorf("%s answered %v", path, err)
+	}
+}
+
+func allowed(t *testing.T, path string) {
+	t.Helper()
+	if err := ownfiles.Check(path); err != nil {
+		t.Errorf("%s was refused: %v", path, err)
+	}
+}
+
+func TestTheConfigurationFolderIsGuardedWithAllBelowIt(t *testing.T) {
+	configPath, rcloneConf := installed(t)
+	own := filepath.Dir(configPath)
+	refused(t, own)
+	refused(t, configPath)
+	refused(t, filepath.Join(own, "scripts", "stop.sh"))
+	refused(t, rcloneConf)
+	refused(t, rcloneConf+".7f3a.partial")
+	allowed(t, filepath.Join(filepath.Dir(rcloneConf), "notes.txt"))
+	allowed(t, filepath.Dir(own))
+	allowed(t, own+"-old")
+}
+
+func TestAnRcloneConfThatIsNotThereYetIsGuarded(t *testing.T) {
+	_, rcloneConf := installed(t)
+	if err := os.RemoveAll(filepath.Dir(rcloneConf)); err != nil {
+		t.Fatal(err)
+	}
+	refused(t, rcloneConf)
+}
+
+func TestALinkDoesNotLeadAroundTheGuard(t *testing.T) {
+	configPath, rcloneConf := installed(t)
+	outside := t.TempDir()
+	link := filepath.Join(outside, "link")
+	if err := os.Symlink(filepath.Dir(configPath), link); err != nil {
+		t.Skipf("no links here: %v", err)
+	}
+	refused(t, filepath.Join(link, "arrowloop.json"))
+	refused(t, filepath.Join(link, "new", "file"))
+
+	file := filepath.Join(outside, "conf")
+	if err := os.Symlink(rcloneConf, file); err != nil {
+		t.Fatal(err)
+	}
+	refused(t, file)
+}
+
+func TestAHardLinkToRcloneConfIsGuarded(t *testing.T) {
+	_, rcloneConf := installed(t)
+	other := filepath.Join(t.TempDir(), "other")
+	if err := os.Link(rcloneConf, other); err != nil {
+		t.Skipf("no hard links here: %v", err)
+	}
+	refused(t, other)
+}
+
+func TestAConfigurationInTheHomeFolderLeavesTheRestOfItFree(t *testing.T) {
+	configPath, _ := installed(t)
+	home := filepath.Dir(configPath)
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	keep(t, configPath)
+	allowed(t, filepath.Join(home, "Documents", "a.txt"))
+	refused(t, configPath)
+	refused(t, configPath+".writing")
+}
+
+func TestAFolderAboveHoldsTheConfiguration(t *testing.T) {
+	configPath, rcloneConf := installed(t)
+	for _, dir := range []string{filepath.Dir(configPath), filepath.Dir(rcloneConf), filepath.Dir(filepath.Dir(configPath))} {
+		if !ownfiles.In(dir) {
+			t.Errorf("%s holds a configuration", dir)
+		}
+	}
+	if dir := t.TempDir(); ownfiles.In(dir) {
+		t.Errorf("%s holds nothing", dir)
+	}
+}
+
+func BenchmarkCheck(b *testing.B) {
+	dir := b.TempDir()
+	if err := ownfiles.Keep(filepath.Join(dir, "config", "arrowloop.json")); err != nil {
+		b.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(dir, "config"), 0o755); err != nil {
+		b.Fatal(err)
+	}
+	deep := filepath.Join(dir, "a", "b", "c", "d")
+	if err := os.MkdirAll(deep, 0o755); err != nil {
+		b.Fatal(err)
+	}
+	for b.Loop() {
+		if err := ownfiles.Check(filepath.Join(deep, "file.txt")); err != nil {
+			b.Fatal(err)
+		}
+	}
+}

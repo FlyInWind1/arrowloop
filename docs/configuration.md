@@ -750,6 +750,13 @@ such as an SSH tunnel, keeps running.
     interface or stands in a job's side, and leaves it out when you restore a
     backup.
 
+    A job may read ArrowLoop's own files, so a backup of the whole appdata
+    folder works, but it cannot change them. ArrowLoop refuses every write to
+    the folder of `arrowloop.json` and to `rclone.conf`, reports each such file
+    as left out and carries on with the rest. Keep `arrowloop.json` in a folder
+    without data your jobs write to. If it lies in your home folder or at the
+    top of a drive, only the two files themselves are protected.
+
 ## Through a VPN
 
 ```json

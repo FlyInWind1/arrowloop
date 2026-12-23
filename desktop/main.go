@@ -40,6 +40,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/job"
 	"github.com/junkerderprovinz/arrowloop/internal/lockbox"
 	"github.com/junkerderprovinz/arrowloop/internal/logring"
+	"github.com/junkerderprovinz/arrowloop/internal/ownfiles"
 	"github.com/junkerderprovinz/arrowloop/internal/pairing"
 	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
 	"github.com/junkerderprovinz/arrowloop/internal/remotes"
@@ -200,6 +201,9 @@ func run() (err error) {
 	}
 
 	if err := writeStarterConfig(configPath); err != nil {
+		return err
+	}
+	if err := ownfiles.Keep(configPath); err != nil {
 		return err
 	}
 	cfg, err := job.Load(configPath)

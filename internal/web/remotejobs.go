@@ -9,7 +9,6 @@ import (
 	"net/http"
 	"net/url"
 	"path/filepath"
-	"runtime"
 	"slices"
 	"sort"
 	"strings"
@@ -20,6 +19,7 @@ import (
 	"github.com/junkerderprovinz/parleyport/kit/group"
 
 	"github.com/junkerderprovinz/arrowloop/internal/job"
+	"github.com/junkerderprovinz/arrowloop/internal/ownfiles"
 	"github.com/junkerderprovinz/arrowloop/internal/remotes"
 	"github.com/junkerderprovinz/arrowloop/internal/volume"
 )
@@ -402,8 +402,8 @@ func (s *Server) groupReach(jobs []map[string]any) groupReach {
 				continue
 			}
 			dir = filepath.Clean(dir)
-			if !seen[foldCase(dir)] && !g.isPrivate(dir) {
-				seen[foldCase(dir)] = true
+			if !seen[ownfiles.FoldCase(dir)] && !g.isPrivate(dir) {
+				seen[ownfiles.FoldCase(dir)] = true
 				g.roots = append(g.roots, dir)
 			}
 		}
@@ -464,9 +464,9 @@ func (g groupReach) folder(side, dir string) error {
 		return outside(side)
 	}
 	dir = filepath.Clean(dir)
-	real := realPath(dir)
+	real := ownfiles.RealPath(dir)
 	for _, root := range g.roots {
-		if !within(root, dir) || !within(realPath(root), real) {
+		if !ownfiles.Within(root, dir) || !ownfiles.Within(ownfiles.RealPath(root), real) {
 			continue
 		}
 		if g.isPrivate(dir) {
@@ -480,7 +480,7 @@ func (g groupReach) folder(side, dir string) error {
 // isPrivate reports whether dir is one of the private folders or inside one.
 func (g groupReach) isPrivate(dir string) bool {
 	for _, p := range g.private {
-		if within(p, dir) || within(realPath(p), realPath(dir)) {
+		if ownfiles.Under(p, dir) {
 			return true
 		}
 	}
@@ -491,7 +491,7 @@ func (g groupReach) isPrivate(dir string) bool {
 // or above one, so that a job from it would carry them along.
 func (g groupReach) holdsPrivate(dir string) bool {
 	for _, p := range g.private {
-		if within(dir, p) || within(realPath(dir), realPath(p)) {
+		if ownfiles.Under(dir, p) {
 			return true
 		}
 	}
@@ -514,36 +514,6 @@ func isShare(p string) bool {
 // in either kind of separator.
 func climbs(p string) bool {
 	return slices.Contains(strings.FieldsFunc(p, func(r rune) bool { return r == '/' || r == '\\' }), "..")
-}
-
-// within reports whether p is root or a folder below it.
-func within(root, p string) bool {
-	rel, err := filepath.Rel(foldCase(root), foldCase(p))
-	return err == nil && (rel == "." || filepath.IsLocal(rel))
-}
-
-// foldCase is p as Windows compares paths, which ignores case.
-func foldCase(p string) string {
-	if runtime.GOOS == "windows" {
-		return strings.ToLower(p)
-	}
-	return p
-}
-
-// realPath is p with its links followed, as far as it exists.
-func realPath(p string) string {
-	rest := ""
-	for dir := p; ; {
-		if real, err := filepath.EvalSymlinks(dir); err == nil {
-			return filepath.Join(real, rest)
-		}
-		up := filepath.Dir(dir)
-		if up == dir {
-			return p
-		}
-		rest = filepath.Join(filepath.Base(dir), rest)
-		dir = up
-	}
 }
 
 // instanceJobConfig opens or saves a job of another instance of the group.

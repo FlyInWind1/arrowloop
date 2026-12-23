@@ -19,6 +19,7 @@ import (
 	"github.com/junkerderprovinz/parleyport/kit/group"
 	"github.com/junkerderprovinz/parleyport/kit/member"
 
+	"github.com/junkerderprovinz/arrowloop/internal/ownfiles"
 	"github.com/junkerderprovinz/arrowloop/internal/shares"
 )
 
@@ -267,6 +268,43 @@ func TestAReadOnlyShareRefusesEveryWrite(t *testing.T) {
 	}
 	if raw, _ := os.ReadFile(filepath.Join(f.photos, "beach", "1.jpg")); string(raw) != "sand" {
 		t.Errorf("1.jpg holds %q", raw)
+	}
+}
+
+func TestAShareAboveTheConfigurationLetsNobodyChangeIt(t *testing.T) {
+	f := newFixture(t)
+	write(t, f.docs, "apps/arrowloop/arrowloop.json", "own")
+	write(t, f.docs, "notes.txt", "x")
+	if err := ownfiles.Keep(filepath.Join(f.docs, "apps", "arrowloop", "arrowloop.json")); err != nil {
+		t.Fatal(err)
+	}
+	own := "apps/arrowloop/arrowloop.json"
+	for _, c := range []struct {
+		call string
+		body map[string]any
+	}{
+		{"mkdir", map[string]any{"share": "docs", "path": "apps/arrowloop/new"}},
+		{"delete", map[string]any{"share": "docs", "path": own}},
+		{"mtime", map[string]any{"share": "docs", "path": own, "mtime": 1}},
+		{"move", map[string]any{"share": "docs", "from": "notes.txt", "to": own}},
+		{"move", map[string]any{"share": "docs", "from": own, "to": "taken"}},
+		{"move", map[string]any{"share": "docs", "from": "apps", "to": "elsewhere"}},
+	} {
+		if status, body := f.call(t, http.MethodPost, shares.CallPath+c.call, c.body); status != http.StatusForbidden {
+			t.Errorf("%s %v = %d %s, want 403", c.call, c.body, status, body)
+		}
+	}
+	if status, _ := f.upload(t, shares.FilesPath+"docs/"+own, strings.NewReader("planted"), 7); status != http.StatusForbidden {
+		t.Errorf("an upload over the configuration = %d, want 403", status)
+	}
+	if raw, err := os.ReadFile(filepath.Join(f.docs, filepath.FromSlash(own))); string(raw) != "own" {
+		t.Errorf("the configuration holds %q (%v)", raw, err)
+	}
+	if status, body := f.stream(t, shares.FilesPath+"docs/"+own); status != http.StatusOK || string(body) != "own" {
+		t.Errorf("reading the configuration = %d %s", status, body)
+	}
+	if status, _ := f.upload(t, shares.FilesPath+"docs/apps/other.txt", strings.NewReader("x"), 1); status != http.StatusOK {
+		t.Errorf("an upload beside the configuration folder = %d", status)
 	}
 }
 

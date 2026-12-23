@@ -25,6 +25,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/filter"
 	"github.com/junkerderprovinz/arrowloop/internal/jobid"
 	"github.com/junkerderprovinz/arrowloop/internal/notify"
+	"github.com/junkerderprovinz/arrowloop/internal/ownfiles"
 	"github.com/junkerderprovinz/arrowloop/internal/plan"
 	"github.com/junkerderprovinz/arrowloop/internal/sealed"
 	"github.com/junkerderprovinz/arrowloop/internal/shares"
@@ -916,6 +917,9 @@ func load(path string) (*Config, error) {
 			return nil, fmt.Errorf("job %q needs a state database path; without one it can never tell a new file from a deleted one", j.Name)
 		}
 		j.State = cfg.resolve(j.State)
+		if ownfiles.IsConfiguration(j.State) {
+			j.refused = fmt.Errorf("job %q keeps its record in %s, which is ArrowLoop's own configuration; give it a state database of its own", j.Name, j.State)
+		}
 		opts, err := j.Options()
 		if err != nil {
 			return nil, fmt.Errorf("job %q: %w", j.Name, err)

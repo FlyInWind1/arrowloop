@@ -19,6 +19,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/job"
 	"github.com/junkerderprovinz/arrowloop/internal/lockbox"
 	"github.com/junkerderprovinz/arrowloop/internal/logring"
+	"github.com/junkerderprovinz/arrowloop/internal/ownfiles"
 	"github.com/junkerderprovinz/arrowloop/internal/remotes"
 	"github.com/junkerderprovinz/arrowloop/internal/service"
 )
@@ -36,6 +37,9 @@ func (o Options) load(ctx context.Context, box *lockbox.Box, path string) (*job.
 		return nil, errors.New("the rclone configuration is locked with a password: type it once in the interface, or set RCLONE_CONFIG_PASS")
 	}
 
+	if err := ownfiles.Keep(path); err != nil {
+		return nil, err
+	}
 	cfg, err := job.Load(path)
 	if err != nil {
 		return nil, err

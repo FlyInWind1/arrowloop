@@ -47,7 +47,10 @@ func setup(t *testing.T, jobs ...map[string]any) (Options, *bytes.Buffer) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	path := filepath.Join(dir, "arrowloop.json")
+	path := filepath.Join(dir, "config", "arrowloop.json")
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.WriteFile(path, body, 0o644); err != nil {
 		t.Fatal(err)
 	}

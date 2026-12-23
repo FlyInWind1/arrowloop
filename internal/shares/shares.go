@@ -27,6 +27,7 @@ import (
 	"github.com/rclone/rclone/lib/encoder"
 
 	"github.com/junkerderprovinz/arrowloop/internal/fsretry"
+	"github.com/junkerderprovinz/arrowloop/internal/ownfiles"
 	"github.com/junkerderprovinz/arrowloop/internal/scan"
 )
 
@@ -156,6 +157,7 @@ var (
 	errNotDir      = &refusal{http.StatusConflict, "notDir", "that is no folder"}
 	errNotFile     = &refusal{http.StatusConflict, "notFile", "that is no plain file"}
 	errNotEmpty    = &refusal{http.StatusConflict, NotEmpty, "the folder is not empty"}
+	errOwn         = &refusal{http.StatusForbidden, "ownFiles", "that belongs to the configuration of the instance that shares it"}
 )
 
 // answer writes err as a refusal, a missing file as 404 and anything else as
@@ -344,7 +346,16 @@ func (s *Server) changing(r *http.Request) (*os.Root, change, error) {
 		*p = rel
 	}
 	root, err := s.open(c.Share, true)
-	return root, c, err
+	if err != nil {
+		return nil, c, err
+	}
+	for _, rel := range []string{c.Path, c.From, c.To} {
+		if ownfiles.Check(filepath.Join(root.Name(), rel)) != nil {
+			_ = root.Close()
+			return nil, c, errOwn
+		}
+	}
+	return root, c, nil
 }
 
 func (s *Server) mkdir(w http.ResponseWriter, r *http.Request) {
@@ -464,6 +475,10 @@ func (s *Server) move(w http.ResponseWriter, r *http.Request) {
 	}
 	if _, err := root.Lstat(c.From); err != nil {
 		answer(w, err)
+		return
+	}
+	if ownfiles.In(filepath.Join(root.Name(), c.From)) {
+		answer(w, errOwn)
 		return
 	}
 	if err := root.MkdirAll(filepath.Dir(c.To), 0o777); err != nil {
@@ -589,6 +604,10 @@ func (s *Server) write(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer root.Close()
+	if ownfiles.Check(filepath.Join(root.Name(), rel)) != nil {
+		answer(w, errOwn)
+		return
+	}
 	info, err := keep(root, rel, r.Body, mtime)
 	if err != nil {
 		answer(w, err)

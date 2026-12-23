@@ -1,0 +1,214 @@
+// Package ownfiles knows which files on this machine are ArrowLoop's own
+// configuration. The commands that jobs and targets run are read from there,
+// so a job may read those files but not change them.
+package ownfiles
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+
+	"github.com/rclone/rclone/fs/config"
+)
+
+// ErrOwn is the refusal of a change to one of ArrowLoop's own files.
+var ErrOwn = errors.New("this belongs to ArrowLoop's own configuration, which a job may read but not change")
+
+type place struct {
+	file string
+	// folder is the folder of file, or empty where other files live as well.
+	folder string
+
+	// free are the folders found since looked to hold none of ArrowLoop's own
+	// files. Following the links above every single file would take Windows
+	// longer than copying small ones.
+	mu     sync.Mutex
+	looked time.Time
+	free   map[string]bool
+}
+
+// freeFor is how long a folder counts as free before it is looked at again.
+const freeFor = time.Second
+
+var own atomic.Pointer[place]
+
+// Keep guards the folder of the configuration at path from every job. Where
+// that folder holds the user's home as well, only the configuration itself is
+// guarded, since no job could write anywhere otherwise.
+func Keep(path string) error {
+	file, err := filepath.Abs(path)
+	if err != nil {
+		return fmt.Errorf("find the configuration %s: %w", path, err)
+	}
+	p := &place{file: file, folder: filepath.Dir(file)}
+	home, err := os.UserHomeDir()
+	if filepath.Dir(p.folder) == p.folder || err == nil && Under(p.folder, home) {
+		p.folder = ""
+	}
+	own.Store(p)
+	return nil
+}
+
+// Check refuses a change to what is at path, or would be, when it is one of
+// ArrowLoop's own files.
+func Check(path string) error {
+	p := own.Load()
+	if p == nil {
+		return nil
+	}
+	path, err := filepath.Abs(plain(path))
+	if err != nil {
+		return err
+	}
+	if p.owns(path) {
+		return fmt.Errorf("%s: %w", path, ErrOwn)
+	}
+	return nil
+}
+
+func (p *place) owns(path string) bool {
+	info, err := os.Lstat(path)
+	if (err != nil || info.Mode().IsRegular()) && p.isFree(filepath.Dir(path)) {
+		// A hard link gives a file a second name anywhere.
+		return err == nil && slices.ContainsFunc(p.files(), func(file string) bool {
+			i, err := os.Stat(file)
+			return err == nil && os.SameFile(info, i)
+		})
+	}
+	return p.folder != "" && Under(p.folder, path) || p.isConfiguration(path)
+}
+
+func (p *place) isFree(dir string) bool {
+	p.mu.Lock()
+	if time.Since(p.looked) > freeFor {
+		p.looked, p.free = time.Now(), map[string]bool{}
+	}
+	known := p.free[dir]
+	p.mu.Unlock()
+	if known {
+		return true
+	}
+	// A dead network drive can hold this up, and other jobs go on meanwhile.
+	real := RealPath(dir)
+	if p.folder != "" && Under(p.folder, dir) ||
+		slices.ContainsFunc(p.files(), func(file string) bool { return same(real, filepath.Dir(RealPath(file))) }) {
+		return false
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.free[dir] = true
+	return true
+}
+
+// files are the two files commands are read from.
+func (p *place) files() []string {
+	if conf := config.GetConfigPath(); conf != "" {
+		return []string{p.file, conf}
+	}
+	return []string{p.file}
+}
+
+// In reports whether dir holds the configuration or rclone.conf at any depth,
+// so that moving dir would take it along.
+func In(dir string) bool {
+	p := own.Load()
+	return p != nil && slices.ContainsFunc(p.files(), func(file string) bool { return Under(dir, file) })
+}
+
+// IsConfiguration reports whether path is the configuration or rclone.conf.
+// What a save or a copy writes beside one of them before it renames it into
+// place starts with the same name and counts as well.
+func IsConfiguration(path string) bool {
+	p := own.Load()
+	return p != nil && p.isConfiguration(path)
+}
+
+func (p *place) isConfiguration(path string) bool {
+	real := RealPath(path)
+	return slices.ContainsFunc(p.files(), func(file string) bool {
+		file = RealPath(file)
+		return same(real, file) ||
+			strings.HasPrefix(strings.ToLower(filepath.Base(real)), strings.ToLower(filepath.Base(file))) &&
+				same(filepath.Dir(real), filepath.Dir(file))
+	})
+}
+
+// Under reports whether p is dir or lies below it, through a link or a second
+// mount as well. A container often sees its /config a second time inside a
+// share that holds every app's data.
+func Under(dir, p string) bool {
+	real := RealPath(p)
+	if Within(dir, p) || Within(RealPath(dir), real) {
+		return true
+	}
+	info, err := os.Stat(dir)
+	if err != nil {
+		return false
+	}
+	for at := real; ; at = filepath.Dir(at) {
+		if i, err := os.Stat(at); err == nil && os.SameFile(info, i) {
+			return true
+		}
+		if at == filepath.Dir(at) {
+			return false
+		}
+	}
+}
+
+// same reports whether two real paths are one file or folder.
+func same(a, b string) bool {
+	if FoldCase(a) == FoldCase(b) {
+		return true
+	}
+	ia, errA := os.Stat(a)
+	ib, errB := os.Stat(b)
+	return errA == nil && errB == nil && os.SameFile(ia, ib)
+}
+
+// Within reports whether p is root or a folder below it, going by the two
+// names alone.
+func Within(root, p string) bool {
+	rel, err := filepath.Rel(FoldCase(root), FoldCase(p))
+	return err == nil && (rel == "." || filepath.IsLocal(rel))
+}
+
+// FoldCase is p as the system compares paths. Windows ignores case, and so
+// does macOS unless a volume was set up otherwise.
+func FoldCase(p string) string {
+	if runtime.GOOS == "windows" || runtime.GOOS == "darwin" {
+		return strings.ToLower(p)
+	}
+	return p
+}
+
+// RealPath is p with its links followed, as far as it exists.
+func RealPath(p string) string {
+	rest := ""
+	for dir := p; ; {
+		if real, err := filepath.EvalSymlinks(dir); err == nil {
+			return filepath.Join(real, rest)
+		}
+		up := filepath.Dir(dir)
+		if up == dir {
+			return p
+		}
+		rest = filepath.Join(filepath.Base(dir), rest)
+		dir = up
+	}
+}
+
+// plain is p without the prefix rclone gives a long path on Windows, which
+// hides from the rest that two paths are the same.
+func plain(p string) string {
+	if share, ok := strings.CutPrefix(p, `\\?\UNC\`); ok {
+		return `\\` + share
+	}
+	return strings.TrimPrefix(p, `\\?\`)
+}
