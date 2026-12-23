@@ -77,7 +77,7 @@ export function Security() {
   if (can.ownPassword) {
     return (
       appKey && (
-        <div className="glim-signin-tile">
+        <div className="glim-signin-tile text-body">
           <AppPassword appKey={appKey} onKey={setAppKey} hueIndex={0} />
           <Encryption appKey={appKey} onKey={setAppKey} passwordSet={appKey.sealed} hueIndex={1} />
         </div>
@@ -108,14 +108,14 @@ export function Security() {
   const signInSwitch = (hueIndex: number) => <div data-new="sign-in-switch">{tile(['signIn'], hueIndex)}</div>
   if (signedOff) {
     return (
-      <div className="glim-signin-tile">
+      <div className="glim-signin-tile text-body">
         {signInSwitch(0)}
         {encryption(1)}
       </div>
     )
   }
   return (
-    <div className="glim-signin-tile" data-new="login-reset">
+    <div className="glim-signin-tile text-body" data-new="login-reset">
       {fromEnv && (
         <Card title={text.password.title} hueIndex={0} data-signin-card="password">
           <p className="glim-signin-tile-text">{t('password.env')}</p>
