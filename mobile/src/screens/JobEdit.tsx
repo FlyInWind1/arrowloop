@@ -254,6 +254,7 @@ export function JobEdit() {
   const rightRef = useRef<View>(null);
   const scheduleRef = useRef<View>(null);
   const quietRef = useRef<View>(null);
+  const compareByRef = useRef<View>(null);
   const modWindowRef = useRef<View>(null);
   const reconnectRef = useRef<View>(null);
   const excludeRef = useRef<View>(null);
@@ -263,6 +264,7 @@ export function JobEdit() {
     right: rightRef,
     schedule: scheduleRef,
     quiet: quietRef,
+    compareBy: compareByRef,
     modWindow: modWindowRef,
     reconnect: reconnectRef,
     exclude: excludeRef,
@@ -507,6 +509,20 @@ export function JobEdit() {
             value={Boolean(job.ignoreDenied)}
             onChange={(ignoreDenied) => set({ ignoreDenied }, true)}
           />
+          <View ref={compareByRef} collapsable={false}>
+            <ChoiceRow
+              label={t("engine.compareBy")}
+              hint={t("engine.compareByHint")}
+              bar
+              value={job.compareBy ?? "auto"}
+              onChange={(by) => set({ compareBy: by === "auto" ? undefined : by }, true)}
+              options={[
+                { value: "auto", label: t("engine.compareAuto") },
+                { value: "size", label: t("engine.compareSize") },
+                { value: "content", label: t("engine.compareContent") },
+              ]}
+            />
+          </View>
           <View ref={modWindowRef} collapsable={false}>
             <DurationField
               label={t("engine.modWindow")}

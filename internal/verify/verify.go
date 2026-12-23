@@ -246,11 +246,19 @@ func Check(ctx context.Context, j job.Job, opt Opts) (Report, error) {
 	}
 	sort.Strings(ordered)
 
-	window := settings.Compare.ModWindow
+	window, by := settings.Compare.ModWindow, settings.Compare.CompareBy
+	if by != plan.CompareAuto {
+		window = rclonefs.ModTimeNotSupported
+	}
 	across := plan.Across(window, ends[plan.Left], ends[plan.Right])
 	for _, key := range ordered {
 		rep.Checked++
 		row, hasRow := visible[key]
+		// A job that goes by the size does not notice a changed checksum, so
+		// a run would leave the pair as it is.
+		if by == plan.CompareSize {
+			row.LeftHash, row.RightHash = "", ""
+		}
 		found, ok := judge(ctx, key, left.Files[key], right.Files[key], row, hasRow, opt.Checksums, window, across)
 		if !ok {
 			continue

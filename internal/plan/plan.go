@@ -6,9 +6,11 @@
 package plan
 
 import (
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"math"
 	"slices"
@@ -329,6 +331,31 @@ type Plan struct {
 	holding bool
 }
 
+// CompareBy is what tells a job that a file changed.
+type CompareBy string
+
+const (
+	// CompareAuto goes by checksums where a side keeps them and by size and
+	// modification time elsewhere.
+	CompareAuto CompareBy = ""
+	// CompareSize goes by the size alone, so an edit that keeps it is not seen.
+	CompareSize CompareBy = "size"
+	// CompareContent goes by the content, reading each file whole where a side
+	// keeps no checksums.
+	CompareContent CompareBy = "content"
+)
+
+// ParseCompareBy reads the setting as a job file or the command line has it.
+func ParseCompareBy(s string) (CompareBy, error) {
+	switch by := CompareBy(s); by {
+	case CompareAuto, "auto":
+		return CompareAuto, nil
+	case CompareSize, CompareContent:
+		return by, nil
+	}
+	return CompareAuto, errors.New("it has to be auto, size or content")
+}
+
 // Options is the per-job settings shared by the comparison and the apply stage.
 type Options struct {
 	// Direction is which way this job may write. The zero value is both ways.
@@ -345,6 +372,12 @@ type Options struct {
 	// as the same instant (exFAT stores two-second resolution). It only
 	// applies when a side cannot produce a hash.
 	ModWindow time.Duration
+
+	// CompareBy is what tells the job that a file changed. Anything but
+	// CompareAuto takes no notice of the times a remote side gives, which some
+	// backends make up. The times of a disk on this machine still say whether
+	// a file was written to a moment ago.
+	CompareBy CompareBy
 
 	// QuietPeriod is how long a file has to sit unchanged before the engine
 	// touches it, so a file still being saved is not copied half-written.
@@ -427,6 +460,16 @@ func (o Options) now() time.Time {
 		return time.Now()
 	}
 	return o.Now
+}
+
+// Window is how far two times f gives for one file may differ while the file
+// counts as untouched: window, or as much as f rounds them by. It is
+// fs.ModTimeNotSupported where the job goes by no time of f.
+func (o Options) Window(window time.Duration, f fs.Info) time.Duration {
+	if o.CompareBy != CompareAuto && !f.Features().IsLocal {
+		return fs.ModTimeNotSupported
+	}
+	return max(window, f.Precision())
 }
 
 // Brake names the safety brake that refused a run.
@@ -627,8 +670,9 @@ func Build(ctx context.Context, left, right *scan.Listing, prev map[string]state
 		r, hasR := right.Files[p]
 		s, hasPrev := prev[p]
 
-		lState := classify(ctx, l, hasL, hasPrev, Facts{s.LeftSize, s.LeftMod, s.LeftHash}, opt)
-		rState := classify(ctx, r, hasR, hasPrev, Facts{s.RightSize, s.RightMod, s.RightHash}, opt)
+		sum := cmp.Or(s.LeftHash, s.RightHash)
+		lState := classify(ctx, l, hasL, hasPrev, Facts{s.LeftSize, s.LeftMod, s.LeftHash}, sum, opt)
+		rState := classify(ctx, r, hasR, hasPrev, Facts{s.RightSize, s.RightMod, s.RightHash}, sum, opt)
 
 		var prevPtr *state.Entry
 		if hasPrev {
@@ -638,7 +682,26 @@ func Build(ctx context.Context, left, right *scan.Listing, prev map[string]state
 		base := Action{Path: p, LeftNow: l, RightNow: r, Prev: prevPtr}
 
 		if lState == unchanged && rState == unchanged {
-			if opt.Mode == ModeMove && opt.Direction != Both {
+			var same, read bool
+			if opt.CompareBy == CompareContent && l.Size == r.Size && l.Size >= 0 {
+				same, read = sameContent(ctx, l, r)
+			}
+			moves := opt.Mode == ModeMove && opt.Direction != Both
+			switch {
+			case read && !same:
+				out.Actions = append(out.Actions, conflictAction(base, because("changedBoth"), opt))
+				continue
+			// The sizes match and nothing says the content does, so the move
+			// has to find that out before the source goes.
+			case moves && opt.CompareBy != CompareAuto && !read:
+				out.Agreed = append(out.Agreed, alike(base, l, r, because("fileBoth")))
+				continue
+			// The record gains the checksum the next run compares with.
+			case read && sum == "" && !moves:
+				out.Agreed = append(out.Agreed, alike(base, l, r, because("fileBoth")))
+				continue
+			}
+			if moves {
 				out.held = append(out.held, alike(base, l, r, because("fileBoth")))
 				continue
 			}
@@ -653,7 +716,7 @@ func Build(ctx context.Context, left, right *scan.Listing, prev map[string]state
 		// A record left by a copy that seemed to change on the way matches
 		// no source, so the source reads as changed. Where both sides now
 		// hold the same file, the copy arrived whole and only needs its row.
-		if s.InFlux && hasL && hasR && sameLive(ctx, l, r, opt, true) {
+		if s.InFlux && hasL && hasR && sameAfterFlux(ctx, l, r, opt) {
 			out.Agreed = append(out.Agreed, alike(base, l, r, because("changedBothSame")))
 			continue
 		}
@@ -820,7 +883,7 @@ func settling(l, r *scan.Entry, opt Options) (Reason, bool) {
 	// a wrong clock, and waiting for it would postpone the file until then.
 	horizon := now.Add(opt.QuietPeriod)
 	for side, e := range map[Side]*scan.Entry{Left: l, Right: r} {
-		if e == nil || !e.Mod.After(cutoff) || e.Mod.After(horizon) {
+		if e == nil || !e.Mod.After(cutoff) || e.Mod.After(horizon) || (opt.CompareBy != CompareAuto && !e.Local()) {
 			continue
 		}
 		// The seconds are for an interface, which says the period in its own
@@ -831,7 +894,9 @@ func settling(l, r *scan.Entry, opt Options) (Reason, bool) {
 	return Reason{}, false
 }
 
-func classify(ctx context.Context, cur *scan.Entry, present, hasPrev bool, prev Facts, opt Options) status {
+// classify says how one side changed. prev is its half of the record and sum the
+// checksum both halves agreed on, if either side had one to give.
+func classify(ctx context.Context, cur *scan.Entry, present, hasPrev bool, prev Facts, sum string, opt Options) status {
 	switch {
 	case !present && !hasPrev:
 		return absent
@@ -839,6 +904,25 @@ func classify(ctx context.Context, cur *scan.Entry, present, hasPrev bool, prev 
 		return deleted
 	case !hasPrev:
 		return created
+	}
+	// A document without a size of its own leaves only its time to go by.
+	if opt.CompareBy != CompareAuto && cur.Size >= 0 && prev.Size >= 0 {
+		if cur.Size != prev.Size {
+			return modified
+		}
+		if opt.CompareBy == CompareSize {
+			return unchanged
+		}
+		if sum != "" {
+			if now := cur.Content(ctx); now == sum {
+				return unchanged
+			} else if now != "" {
+				return modified
+			}
+		}
+		if !cur.Local() {
+			return unchanged
+		}
 	}
 	window := opt.ModWindow
 	if p, ok := cur.TimePrecision(); ok {
@@ -866,6 +950,14 @@ func sameLive(ctx context.Context, l, r *scan.Entry, opt Options, careful bool) 
 	if l.Size != r.Size {
 		return false
 	}
+	if opt.CompareBy == CompareSize && l.Size >= 0 {
+		return true
+	}
+	if opt.CompareBy == CompareContent && l.Size >= 0 {
+		if same, read := sameContent(ctx, l, r); read {
+			return same
+		}
+	}
 	timed := l.KeepsTimes() && r.KeepsTimes()
 	if !careful && timed && Same(Facts{l.Size, l.Mod, l.CheapHash(ctx)}, Facts{r.Size, r.Mod, r.CheapHash(ctx)}, opt.ModWindow) {
 		return true
@@ -882,19 +974,40 @@ func sameLive(ctx context.Context, l, r *scan.Entry, opt Options, careful bool) 
 	return lsum == rsum
 }
 
+// sameAfterFlux is sameLive for a pair whose copy may have been torn. Its size
+// says nothing about that, so a job that goes by the size reads the content.
+func sameAfterFlux(ctx context.Context, l, r *scan.Entry, opt Options) bool {
+	if opt.CompareBy == CompareSize {
+		opt.CompareBy = CompareContent
+	}
+	return sameLive(ctx, l, r, opt, true)
+}
+
+// sameContent compares what the two files hold. read is false where a side
+// could not be read.
+func sameContent(ctx context.Context, l, r *scan.Entry) (same, read bool) {
+	lsum, rsum := bothSums(ctx, l, r, (*scan.Entry).Content)
+	return lsum == rsum, lsum != "" && rsum != ""
+}
+
 // checksums reads both files' checksums, or neither where a side has none to
-// give. Two sides on different machines each read their own file, so they read
-// at the same time; two on this machine may share a disk and take turns.
+// give.
 func checksums(ctx context.Context, l, r *scan.Entry) (string, string) {
 	if !l.Summable() || !r.Summable() {
 		return "", ""
 	}
+	return bothSums(ctx, l, r, (*scan.Entry).Hash)
+}
+
+// bothSums reads two sides on different machines at the same time, as each reads
+// its own file. Two on this machine may share a disk and take turns.
+func bothSums(ctx context.Context, l, r *scan.Entry, sum func(*scan.Entry, context.Context) string) (string, string) {
 	if l.Local() && r.Local() {
-		return l.Hash(ctx), r.Hash(ctx)
+		return sum(l, ctx), sum(r, ctx)
 	}
 	right := make(chan string, 1)
-	go func() { right <- r.Hash(ctx) }()
-	lsum := l.Hash(ctx)
+	go func() { right <- sum(r, ctx) }()
+	lsum := sum(l, ctx)
 	return lsum, <-right
 }
 

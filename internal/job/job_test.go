@@ -7,6 +7,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/junkerderprovinz/arrowloop/internal/plan"
 )
 
 func writeConfig(t *testing.T, body string) string {
@@ -102,6 +104,20 @@ func TestZeroBrakeIsNotTheSameAsUnset(t *testing.T) {
 	}
 	if opt.Compare.BrakePercent != 0 {
 		t.Errorf("an explicit 0 gave %d; the brake could not be switched off", opt.Compare.BrakePercent)
+	}
+}
+
+func TestAJobSaysWhatTellsItThatAFileChanged(t *testing.T) {
+	for written, want := range map[string]plan.CompareBy{
+		"": plan.CompareAuto, "auto": plan.CompareAuto, "size": plan.CompareSize, "content": plan.CompareContent,
+	} {
+		opt, err := Job{CompareBy: written}.Options()
+		if err != nil || opt.Compare.CompareBy != want {
+			t.Errorf("compareBy %q gives %q, %v, want %q", written, opt.Compare.CompareBy, err, want)
+		}
+	}
+	if _, err := (Job{CompareBy: "name"}).Options(); err == nil || !strings.Contains(err.Error(), `compareBy "name"`) {
+		t.Errorf("an unknown compareBy gives %v, want an error that names it", err)
 	}
 }
 

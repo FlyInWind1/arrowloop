@@ -234,6 +234,8 @@ export interface JobConfig {
   /** Keeps a file on the source of a one-way job until it is this many days old. */
   minAgeDays?: number;
   modWindow?: string;
+  /** What tells that a file changed: "auto", "size" or "content". Missing means auto. */
+  compareBy?: string;
   transfers?: number;
   emptyDirs?: boolean;
   metadata?: boolean;

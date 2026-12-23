@@ -4,6 +4,7 @@
 package scan
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -42,6 +43,8 @@ type Entry struct {
 	obj     fs.Object
 	hashed  bool
 	hashsum string
+	read    bool
+	content string
 }
 
 // Object exposes the underlying rclone object so the apply stage can copy,
@@ -485,6 +488,33 @@ func (e *Entry) Hash(ctx context.Context) string {
 	}
 	e.hashsum = sum
 	return sum
+}
+
+// Content is Hash, or the MD5 of the bytes themselves where the backend keeps
+// none, for which the whole file is read. It is empty for a file that could not
+// be read.
+func (e *Entry) Content(ctx context.Context) string {
+	if sum := e.Hash(ctx); sum != "" || e.read || e.obj == nil || ctx.Err() != nil {
+		return cmp.Or(sum, e.content)
+	}
+	e.read = true
+	if announce, ok := ctx.Value(summingKey{}).(func(string)); ok {
+		announce(e.Path)
+	}
+	sum, err := ReadSum(ctx, e.obj)
+	if err != nil {
+		fs.Debugf(e.obj, "reading the file for its checksum failed: %v", err)
+		return ""
+	}
+	e.content = sum
+	return sum
+}
+
+// ReadSum reads a file to its end and returns its MD5.
+func ReadSum(ctx context.Context, obj fs.Object) (string, error) {
+	return detach.Until(ctx, func() (string, error) {
+		return operations.HashSum(ctx, hash.MD5, false, true, obj)
+	})
 }
 
 // Summable reports whether this side can give the file's MD5 at all, so a

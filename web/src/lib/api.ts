@@ -410,6 +410,8 @@ export type RawJob = {
   transfers?: number
   /** How far apart two modification times may be and still count as the same, as a Go duration. */
   modWindow?: string
+  /** What tells that a file changed. Missing means auto. */
+  compareBy?: 'auto' | 'size' | 'content'
   /**
    * Whether names that differ only in case are one file. Undefined asks the
    * two sides, since a Windows share mounted on Linux claims to tell case apart.

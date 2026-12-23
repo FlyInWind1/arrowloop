@@ -527,6 +527,23 @@ export function JobForm({
               ]}
             />
           </SettingRow>
+          <div data-new="compare-by">
+            <SettingRow label={t('engine.compareBy')} hint={t('engine.compareByHint')}>
+              <Selector<'auto' | 'size' | 'content'>
+                scale="small"
+                low
+                hug
+                label={t('engine.compareBy')}
+                value={job.compareBy ?? 'auto'}
+                onChange={(next) => patch({ compareBy: next === 'auto' ? undefined : next })}
+                options={[
+                  { value: 'auto', label: t('engine.compareAuto') },
+                  { value: 'size', label: t('engine.compareSize') },
+                  { value: 'content', label: t('engine.compareContent') },
+                ]}
+              />
+            </SettingRow>
+          </div>
           <SettingRow label={t('engine.modWindow')} hint={t('engine.modWindowHint')}>
             <DurationField
               value={job.modWindow || MOD_WINDOW}

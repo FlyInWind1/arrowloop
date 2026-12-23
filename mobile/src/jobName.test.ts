@@ -119,8 +119,8 @@ test("what is synced holds a box for the inclusions and one for the exclusions, 
   ]);
 });
 
-test("files and folders holds empty folders, permissions, links, denied files and the timestamp tolerance", () => {
-  holds("edit.foldFiles", ['label={t("edit.emptyDirs")}', 'label={t("edit.metadata")}', 'label={t("edit.links")}', 'label={t("edit.ignoreDenied")}', 'label={t("engine.modWindow")}']);
+test("files and folders holds empty folders, permissions, links, denied files, how files are compared and the timestamp tolerance", () => {
+  holds("edit.foldFiles", ['label={t("edit.emptyDirs")}', 'label={t("edit.metadata")}', 'label={t("edit.links")}', 'label={t("edit.ignoreDenied")}', 'label={t("engine.compareBy")}', 'label={t("engine.modWindow")}']);
   assert.equal(form.split('label={t("edit.emptyDirs")}').length, 2);
 });
 
@@ -150,6 +150,7 @@ test("every part starts shut for a new job and open for a saved one", () => {
 test("a refusal opens the part that holds its field before pointing there", () => {
   assert.equal(foldOf("exclude"), "what");
   assert.equal(foldOf("modWindow"), "files");
+  assert.equal(foldOf("compareBy"), "files");
   assert.equal(foldOf("quiet"), "timing");
   assert.equal(foldOf("reconnect"), "transfer");
   for (const spot of ["name", "left", "right", "schedule"] as const) assert.equal(foldOf(spot), undefined);

@@ -14,6 +14,7 @@ import (
 
 	_ "github.com/rclone/rclone/backend/local"
 
+	"github.com/junkerderprovinz/arrowloop/internal/plan"
 	"github.com/junkerderprovinz/arrowloop/internal/state"
 )
 
@@ -245,9 +246,9 @@ func newFixture(t *testing.T, hashErr error) *fixture {
 		rightSide = hashless{Fs: rightFs, err: hashErr}
 	}
 	f.rec = recorder{
-		ends:   Ends{Left: leftFs, Right: rightSide},
-		db:     db,
-		window: 2 * time.Second,
+		ends: Ends{Left: leftFs, Right: rightSide},
+		db:   db,
+		opt:  plan.Options{ModWindow: 2 * time.Second},
 		observe: func(kind, path, side, note string) {
 			f.said = append(f.said, Entry{Kind: kind, Side: side, Path: path, Note: note})
 		},

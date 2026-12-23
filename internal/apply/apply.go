@@ -433,7 +433,7 @@ func RunVerified(ctx context.Context, ends Ends, db *state.DB, p *plan.Plan, opt
 		return t.res, err
 	}
 	runID := time.Now().UTC().Format(runIDLayout)
-	rec := recorder{ends: ends, db: db, window: opt.ModWindow, verify: verify, observe: t.observe}
+	rec := recorder{ends: ends, db: db, opt: opt, verify: verify, observe: t.observe}
 
 	for _, d := range p.Dirs {
 		if d.Kind == plan.RemoveDir {
@@ -1023,7 +1023,7 @@ func sendFile(ctx context.Context, dst, src fs.Fs, dstPath, srcPath string, sent
 	if err := copyFile(ctx, dst, src, dstPath, srcPath); err != nil {
 		return err
 	}
-	if sent == nil || over == nil || sent.Size != over.Size {
+	if sent == nil || over == nil || sent.Size != over.Size || fs.GetConfig(ctx).IgnoreTimes {
 		return nil
 	}
 	obj, err := dst.NewObject(ctx, dstPath)
@@ -1047,7 +1047,7 @@ func makeWay(ctx context.Context, dst fs.Fs, act plan.Action, over *scan.Entry, 
 	done := progressOf(ctx)
 	aside := act.Aside && over != nil
 	if !done.clear.made(ctx, dst, act.DstPath) {
-		if _, err := asScanned(ctx, dst, act.Dst, act.DstPath, over, opt.ModWindow); err != nil {
+		if _, err := asScanned(ctx, dst, act.Dst, act.DstPath, over, opt); err != nil {
 			return nil, err
 		}
 		done.clear.tried = true
@@ -1084,9 +1084,9 @@ func one(ctx context.Context, ends Ends, rec recorder, act plan.Action, runID st
 				return err
 			}
 			if err := retrying(ctx, func() error {
-				return sendFile(again(ctx, act), dst, src, act.DstPath, act.SrcPath, from, over)
+				return sendFile(again(ctx, act, opt), dst, src, act.DstPath, act.SrcPath, from, over)
 			}); err != nil {
-				return sourceTrouble(ctx, src, act, err)
+				return sourceTrouble(ctx, src, act, opt, err)
 			}
 			done.landed = true
 			t.count(func(r *Result) { r.Copied++ })
@@ -1109,12 +1109,12 @@ func one(ctx context.Context, ends Ends, rec recorder, act plan.Action, runID st
 		if act.Arrived {
 			if !done.discarded {
 				if !done.discard.made(ctx, src, act.SrcPath) {
-					if _, err := asScanned(ctx, dst, act.Dst, act.DstPath, over, opt.ModWindow); err != nil {
+					if _, err := asScanned(ctx, dst, act.Dst, act.DstPath, over, opt); err != nil {
 						return err
 					}
 					// Nothing reads the source on the way, so this is the only
 					// check that it still holds what the destination holds.
-					obj, err := asScanned(ctx, src, act.Src, act.SrcPath, sent, opt.ModWindow)
+					obj, err := asScanned(ctx, src, act.Src, act.SrcPath, sent, opt)
 					if err != nil {
 						return err
 					}
@@ -1136,9 +1136,9 @@ func one(ctx context.Context, ends Ends, rec recorder, act plan.Action, runID st
 				return err
 			}
 			if err := retrying(ctx, func() error {
-				return sendFile(ctx, dst, src, act.DstPath, act.SrcPath, sent, over)
+				return sendFile(again(ctx, act, opt), dst, src, act.DstPath, act.SrcPath, sent, over)
 			}); err != nil {
-				return sourceTrouble(ctx, src, act, err)
+				return sourceTrouble(ctx, src, act, opt, err)
 			}
 			done.landed = true
 			t.count(func(r *Result) { r.Copied++ })
@@ -1175,7 +1175,7 @@ func one(ctx context.Context, ends Ends, rec recorder, act plan.Action, runID st
 				// ignores case finds the file itself there when only the case
 				// changes.
 				if !strings.EqualFold(act.DstPath, act.OldDstPath) {
-					if _, err := asScanned(ctx, dst, act.Dst, act.DstPath, there, opt.ModWindow); err != nil {
+					if _, err := asScanned(ctx, dst, act.Dst, act.DstPath, there, opt); err != nil {
 						return err
 					}
 				}
@@ -1214,7 +1214,7 @@ func one(ctx context.Context, ends Ends, rec recorder, act plan.Action, runID st
 		}
 		dst, done := ends.side(act.Dst), progressOf(ctx)
 		if !done.clear.made(ctx, dst, live.Path) {
-			obj, err := asScanned(ctx, dst, act.Dst, live.Path, live, opt.ModWindow)
+			obj, err := asScanned(ctx, dst, act.Dst, live.Path, live, opt)
 			if err != nil {
 				return err
 			}
@@ -1241,10 +1241,11 @@ func one(ctx context.Context, ends Ends, rec recorder, act plan.Action, runID st
 }
 
 // again makes a copy send the content even where the destination holds a file
-// of the same size and time, for a file a copy left behind while its source
-// was written to: the two can match on both and still differ.
-func again(ctx context.Context, act plan.Action) context.Context {
-	if act.Prev == nil || !act.Prev.InFlux {
+// of the same size and time. The two can match on both and still differ where a
+// copy left the file behind while its source was written to, and where the job
+// goes by something else than the time.
+func again(ctx context.Context, act plan.Action, opt plan.Options) context.Context {
+	if opt.CompareBy == plan.CompareAuto && (act.Prev == nil || !act.Prev.InFlux) {
 		return ctx
 	}
 	ctx, ci := fs.AddConfig(ctx)
@@ -1255,7 +1256,7 @@ func again(ctx context.Context, act plan.Action) context.Context {
 // sourceTrouble tells a copy that failed because of its source from one that
 // failed for any other reason. Only a source that is really gone counts as
 // vanished, so a destination that refused the file stays a failure.
-func sourceTrouble(ctx context.Context, src fs.Fs, act plan.Action, err error) error {
+func sourceTrouble(ctx context.Context, src fs.Fs, act plan.Action, opt plan.Options, err error) error {
 	now, statErr := src.NewObject(ctx, act.SrcPath)
 	if errors.Is(statErr, fs.ErrorObjectNotFound) {
 		return &vanishedError{Path: act.SrcPath, Side: act.Src}
@@ -1274,7 +1275,7 @@ func sourceTrouble(ctx context.Context, src fs.Fs, act plan.Action, err error) e
 		if act.Src == plan.Right {
 			seen = act.RightNow
 		}
-		if details, facts := sinceScan(ctx, seen, now, src.Precision()); details != "" {
+		if details, facts := sinceScan(ctx, seen, now, opt.Window(0, src)); details != "" {
 			return &inFluxError{Path: act.Path, Details: details, Facts: facts}
 		}
 	}
@@ -1295,9 +1296,9 @@ func (e *changedError) Error() string {
 
 // asScanned returns the object a side holds at remote, or a changedError when
 // that is not what the scan saw: a different size or time, a file that has
-// gone, or one that appeared where the scan found none. window is the job's
-// tolerance for modification times, widened to what the backend can keep.
-func asScanned(ctx context.Context, f fs.Fs, side plan.Side, remote string, seen *scan.Entry, window time.Duration) (fs.Object, error) {
+// gone, or one that appeared where the scan found none. A job that goes by the
+// content also compares the checksum, where the side keeps one.
+func asScanned(ctx context.Context, f fs.Fs, side plan.Side, remote string, seen *scan.Entry, opt plan.Options) (fs.Object, error) {
 	obj, err := f.NewObject(ctx, remote)
 	if errors.Is(err, fs.ErrorObjectNotFound) {
 		if seen == nil {
@@ -1311,8 +1312,13 @@ func asScanned(ctx context.Context, f fs.Fs, side plan.Side, remote string, seen
 	if seen == nil {
 		return nil, &changedError{Path: remote, Side: side}
 	}
+	was := plan.Facts{Size: seen.Size, Mod: seen.Mod}
 	there := plan.Facts{Size: obj.Size(), Mod: obj.ModTime(ctx)}
-	if !plan.Same(there, plan.Facts{Size: seen.Size, Mod: seen.Mod}, max(window, f.Precision())) {
+	if opt.CompareBy == plan.CompareContent {
+		was.Hash = seen.CheapHash(ctx)
+		there.Hash, _ = hashOf(ctx, obj, false)
+	}
+	if !plan.Same(there, was, opt.Window(opt.ModWindow, f)) {
 		return nil, &changedError{Path: remote, Side: side}
 	}
 	return obj, nil
@@ -1347,7 +1353,7 @@ func discard(ctx context.Context, f fs.Fs, obj fs.Object, runID string) error {
 // destroys nothing and converges, where refusing to resolve would report the
 // same conflict for ever.
 func resolveConflict(ctx context.Context, ends Ends, rec recorder, act plan.Action, runID string, opt plan.Options) error {
-	steps, err := conflictSteps(ends, act, runID, opt.ModWindow)
+	steps, err := conflictSteps(ends, act, runID, opt)
 	if err != nil {
 		return err
 	}
@@ -1391,13 +1397,13 @@ type conflictStep struct {
 // leaves "deleted on one side, edited on the other", which restores the file.
 // Copying the losing version across before setting it aside would leave the
 // plain name contested and cost an extra round to converge.
-func conflictSteps(ends Ends, act plan.Action, runID string, window time.Duration) ([]conflictStep, error) {
+func conflictSteps(ends Ends, act plan.Action, runID string, opt plan.Options) ([]conflictStep, error) {
 	if act.LeftNow == nil || act.RightNow == nil {
 		return nil, fmt.Errorf("conflict without both sides present")
 	}
 
 	if act.Resolve != plan.KeepBoth {
-		return chosenSteps(ends, act, runID, window)
+		return chosenSteps(ends, act, runID, opt)
 	}
 
 	winner, loser := plan.Left, plan.Right
@@ -1436,7 +1442,7 @@ func conflictSteps(ends Ends, act plan.Action, runID string, window time.Duratio
 // modification time. The losing version goes to the trash, so a click on the
 // wrong row can be undone. The order is safe for the same reason as in
 // conflictSteps.
-func chosenSteps(ends Ends, act plan.Action, runID string, window time.Duration) ([]conflictStep, error) {
+func chosenSteps(ends Ends, act plan.Action, runID string, opt plan.Options) ([]conflictStep, error) {
 	winner, loser := plan.Left, plan.Right
 	if act.Resolve == plan.KeepRight {
 		winner, loser = plan.Right, plan.Left
@@ -1457,7 +1463,7 @@ func chosenSteps(ends Ends, act plan.Action, runID string, window time.Duration)
 		step(fmt.Sprintf("get rid of the %s version", loser), func(ctx context.Context) error {
 			// The person decided about the version they were shown, not
 			// about an edit made since.
-			obj, err := asScanned(ctx, loserFs, loser, loserNow.Path, loserNow, window)
+			obj, err := asScanned(ctx, loserFs, loser, loserNow.Path, loserNow, opt)
 			if err != nil {
 				return err
 			}
@@ -1483,7 +1489,7 @@ func conflictName(p string, side plan.Side, runID string) string {
 type recorder struct {
 	ends   Ends
 	db     *state.DB
-	window time.Duration
+	opt    plan.Options
 	verify Verify
 
 	// observe gets a line into the run's list without handing the recorder
@@ -1502,7 +1508,7 @@ func (r recorder) say(kind, path, side, note string) {
 // longer holds what the scan saw is an edit made during the run, not a fault of
 // the engine, so the pair is left for the next run instead of stopping this one.
 func (r recorder) settleSeen(ctx context.Context, key, leftPath, rightPath string, seen [2]*scan.Entry) error {
-	err := r.settle(ctx, key, leftPath, rightPath, false)
+	err := r.agree(ctx, key, leftPath, rightPath, false, seen)
 	var dis *DisagreementError
 	if !errors.As(err, &dis) {
 		return err
@@ -1513,7 +1519,7 @@ func (r recorder) settleSeen(ctx context.Context, key, leftPath, rightPath strin
 			continue
 		}
 		var changed *changedError
-		if _, why := asScanned(ctx, r.ends.side(side), side, paths[side], seen[side], r.window); errors.As(why, &changed) {
+		if _, why := asScanned(ctx, r.ends.side(side), side, paths[side], seen[side], r.opt); errors.As(why, &changed) {
 			return changed
 		}
 	}
@@ -1532,6 +1538,11 @@ func (r recorder) settleSeen(ctx context.Context, key, leftPath, rightPath strin
 // falls back to size and modification time, which is weaker and is reported,
 // and a job can refuse it; see Verify.
 func (r recorder) settle(ctx context.Context, key, leftPath, rightPath string, sent bool) error {
+	return r.agree(ctx, key, leftPath, rightPath, sent, [2]*scan.Entry{})
+}
+
+// agree is settle for a pair the scan may have read already, as seen.
+func (r recorder) agree(ctx context.Context, key, leftPath, rightPath string, sent bool, seen [2]*scan.Entry) error {
 	left, lErr := reread(ctx, r.ends.Left, leftPath)
 	right, rErr := reread(ctx, r.ends.Right, rightPath)
 
@@ -1548,13 +1559,16 @@ func (r recorder) settle(ctx context.Context, key, leftPath, rightPath string, s
 		return fmt.Errorf("re-read %q on the right: %w", rightPath, rErr)
 	}
 
-	window := plan.Across(r.window, r.ends.Left, r.ends.Right)
+	window := plan.Across(r.opt.ModWindow, r.ends.Left, r.ends.Right)
+	if r.opt.CompareBy != plan.CompareAuto {
+		window = fs.ModTimeNotSupported
+	}
 	// A checksum that means reading the whole file is fetched for a file that
 	// was just written, when the job insists on one, or when size and time
 	// alone disagree; on a pair nothing touched it would read a disk per run.
 	full := sent || r.verify.RequireChecksum
-	leftSum, leftHashErr := hashOf(ctx, left, full)
-	rightSum, rightHashErr := hashOf(ctx, right, full)
+	leftSum, leftHashErr := r.sum(ctx, r.ends.Left, left, seen[plan.Left], full)
+	rightSum, rightHashErr := r.sum(ctx, r.ends.Right, right, seen[plan.Right], full)
 	leftFacts := plan.Facts{Size: left.Size(), Mod: left.ModTime(ctx), Hash: leftSum}
 	rightFacts := plan.Facts{Size: right.Size(), Mod: right.ModTime(ctx), Hash: rightSum}
 	if !full && !plan.Same(leftFacts, rightFacts, window) {
@@ -1606,6 +1620,30 @@ func (r recorder) settle(ctx context.Context, key, leftPath, rightPath string, s
 		RightHash: rightFacts.Hash,
 		AgreedAt:  time.Now().UTC(),
 	})
+}
+
+// sum is the checksum a pair is recorded with. A job that goes by the size
+// records none for a pair it did not send, since the two may differ, and one
+// that goes by the content reads a file that has none, unless the scan did.
+func (r recorder) sum(ctx context.Context, f fs.Fs, obj fs.Object, seen *scan.Entry, full bool) (string, error) {
+	switch {
+	case r.opt.CompareBy == plan.CompareSize && !full:
+		return "", errNotRead
+	case r.opt.CompareBy != plan.CompareContent:
+		return hashOf(ctx, obj, full)
+	}
+	if seen != nil {
+		now := plan.Facts{Size: obj.Size(), Mod: obj.ModTime(ctx)}
+		if plan.Same(now, plan.Facts{Size: seen.Size, Mod: seen.Mod}, r.opt.Window(r.opt.ModWindow, f)) {
+			if sum := seen.Content(ctx); sum != "" {
+				return sum, nil
+			}
+		}
+	}
+	if sum, err := hashOf(ctx, obj, true); err == nil {
+		return sum, nil
+	}
+	return scan.ReadSum(ctx, obj)
 }
 
 // hashOf asks an object for its MD5, and returns why it could not have one. It

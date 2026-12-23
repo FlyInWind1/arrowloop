@@ -725,17 +725,8 @@ func TestTheReportSurvivesBeingEncoded(t *testing.T) {
 	}
 }
 
-// A file another tool copied without its time holds the same bytes on both
-// sides, and a run records it by its checksums.
-func TestFilesARunAgreedOnByContentAreNotReported(t *testing.T) {
-	f := newFixture(t)
-	write(t, f.left, "a.txt", "hello")
-	write(t, f.right, "a.txt", "hello")
-	older := settled.Add(-time.Hour)
-	if err := os.Chtimes(filepath.Join(f.right, "a.txt"), older, older); err != nil {
-		t.Fatalf("chtimes: %v", err)
-	}
-
+func run(t *testing.T, f *fixture) {
+	t.Helper()
 	ctx := context.Background()
 	settings, err := f.job.Options()
 	if err != nil {
@@ -748,8 +739,46 @@ func TestFilesARunAgreedOnByContentAreNotReported(t *testing.T) {
 	if err != nil {
 		t.Fatalf("run: %v", err)
 	}
+}
+
+// A file another tool copied without its time holds the same bytes on both
+// sides, and a run records it by its checksums.
+func TestFilesARunAgreedOnByContentAreNotReported(t *testing.T) {
+	f := newFixture(t)
+	write(t, f.left, "a.txt", "hello")
+	write(t, f.right, "a.txt", "hello")
+	older := settled.Add(-time.Hour)
+	if err := os.Chtimes(filepath.Join(f.right, "a.txt"), older, older); err != nil {
+		t.Fatalf("chtimes: %v", err)
+	}
+
+	run(t, f)
 
 	if rep := f.check(t, verify.Opts{}); rep.Found != 0 {
 		t.Errorf("the run saw the same content on both sides, got %v", codes(rep))
+	}
+}
+
+func TestAJobBySizeIsReportedOnlyWhereTheContentIsRead(t *testing.T) {
+	f := newFixture(t)
+	f.job.CompareBy = "size"
+	write(t, f.left, "met.txt", "left!")
+	write(t, f.right, "met.txt", "right")
+	write(t, f.left, "sent.txt", "before")
+	run(t, f)
+	write(t, f.left, "sent.txt", "after!")
+	older := settled.Add(-time.Hour)
+	if err := os.Chtimes(filepath.Join(f.right, "met.txt"), older, older); err != nil {
+		t.Fatalf("chtimes: %v", err)
+	}
+
+	if rep := f.check(t, verify.Opts{}); rep.Found != 0 {
+		t.Errorf("the sizes agree, got %v", codes(rep))
+	}
+	rep := f.check(t, verify.Opts{Checksums: true})
+	for _, name := range []string{"met.txt", "sent.txt"} {
+		if _, ok := findingFor(rep, "agreedButDiffer", name); !ok {
+			t.Errorf("%s differs between the sides and the check with checksums does not say so: %v", name, codes(rep))
+		}
 	}
 }

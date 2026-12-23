@@ -239,7 +239,7 @@ func Decide(ctx context.Context, ends Ends, db *state.DB, decisions []Decision, 
 		return t.res, err
 	}
 	runID := time.Now().UTC().Format(runIDLayout)
-	rec := recorder{ends: ends, db: db, window: opt.ModWindow, observe: t.observe}
+	rec := recorder{ends: ends, db: db, opt: opt, observe: t.observe}
 
 	for _, d := range decisions {
 		err := decide(ctx, ends, rec, d, opt.FoldCase, runID, t)

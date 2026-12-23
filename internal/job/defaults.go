@@ -20,6 +20,7 @@ type Starting struct {
 	MinAgeDays        int    `json:"minAgeDays"`
 	QuietPeriod       string `json:"quietPeriod"`
 	ModWindow         string `json:"modWindow"`
+	CompareBy         string `json:"compareBy"`
 	Transfers         int    `json:"transfers"`
 	EmptyDirs         bool   `json:"emptyDirs"`
 	Metadata          bool   `json:"metadata"`
@@ -50,6 +51,7 @@ func StartingValues() Starting {
 		WatchSettle:    defaultWatchSettle.String(),
 		QuietPeriod:    o.QuietPeriod.String(),
 		ModWindow:      o.ModWindow.String(),
+		CompareBy:      "auto",
 		Transfers:      o.Transfers,
 		BrakeFloor:     o.BrakeFloor,
 		ReconnectTries: o.ReconnectTries,

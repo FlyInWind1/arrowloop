@@ -6,6 +6,10 @@ test("a refused timestamp tolerance is said at its own field", () => {
   assert.equal(spotOf('job "Photos": modWindow "two": time: invalid duration "two"'), "modWindow");
 });
 
+test("a refused way to compare files is said at its own field", () => {
+  assert.equal(spotOf('job "Photos": compareBy "name": it has to be auto, size or content'), "compareBy");
+});
+
 test("a refused quiet period is still said at the quiet period", () => {
   assert.equal(spotOf('job "Photos": quietPeriod "x": time: invalid duration "x"'), "quiet");
 });

@@ -1,5 +1,5 @@
 /** The parts of the job form a refusal can point at. */
-export type Spot = "name" | "left" | "right" | "schedule" | "quiet" | "modWindow" | "reconnect" | "exclude";
+export type Spot = "name" | "left" | "right" | "schedule" | "quiet" | "compareBy" | "modWindow" | "reconnect" | "exclude";
 
 /** The parts of the job screen under its job card, each opening on its own. */
 export type Fold = "what" | "files" | "conflicts" | "timing" | "transfer" | "connection" | "brakes" | "usual";
@@ -12,7 +12,7 @@ export function foldsAt(open: boolean): Record<Fold, boolean> {
 /** The part a refusal opens before it points at the spot, none for a spot always in view. */
 export function foldOf(spot: Spot): Fold | undefined {
   if (spot === "exclude") return "what";
-  if (spot === "modWindow") return "files";
+  if (spot === "compareBy" || spot === "modWindow") return "files";
   if (spot === "quiet") return "timing";
   if (spot === "reconnect") return "transfer";
   return undefined;
@@ -25,6 +25,7 @@ export function foldOf(spot: Spot): Fold | undefined {
 export function spotOf(message: string): Spot {
   if (/schedule|watch/i.test(message)) return "schedule";
   if (/quietPeriod/i.test(message)) return "quiet";
+  if (/compareBy/i.test(message)) return "compareBy";
   if (/modWindow/i.test(message)) return "modWindow";
   if (/reconnect/i.test(message)) return "reconnect";
   if (/exclude/i.test(message)) return "exclude";

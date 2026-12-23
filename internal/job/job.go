@@ -610,7 +610,10 @@ type Job struct {
 
 	QuietPeriod string `json:"quietPeriod,omitempty"`
 	ModWindow   string `json:"modWindow,omitempty"`
-	Transfers   int    `json:"transfers,omitempty"`
+	// CompareBy is "size" or "content", or "auto" or empty for checksums where
+	// a side keeps them and size and time elsewhere.
+	CompareBy string `json:"compareBy,omitempty"`
+	Transfers int    `json:"transfers,omitempty"`
 
 	EmptyDirs bool `json:"emptyDirs,omitempty"`
 	Metadata  bool `json:"metadata,omitempty"`
@@ -1198,6 +1201,11 @@ func (j Job) Options() (engine.Options, error) {
 		}
 		compare.ModWindow = d
 	}
+	by, err := plan.ParseCompareBy(j.CompareBy)
+	if err != nil {
+		return engine.Options{}, fmt.Errorf("compareBy %q: %w", j.CompareBy, err)
+	}
+	compare.CompareBy = by
 	if j.Transfers > 0 {
 		compare.Transfers = j.Transfers
 	}

@@ -104,7 +104,7 @@ describe('the sections under the job card', () => {
   })
 
   it.each([
-    ['edit.foldFiles', ['edit.emptyDirs', 'edit.links', 'edit.metadata', 'edit.ignoreDenied', 'engine.foldCase', 'engine.modWindow']],
+    ['edit.foldFiles', ['edit.emptyDirs', 'edit.links', 'edit.metadata', 'edit.ignoreDenied', 'engine.foldCase', 'engine.compareBy', 'engine.modWindow']],
     ['edit.foldConflicts', ['edit.newerWins', 'edit.trash']],
     ['edit.foldTiming', ['edit.quietPeriod', 'edit.runAtStart', 'edit.then']],
     ['settings.transfer', ['engine.transfers', 'edit.reconnectTries', 'edit.reconnectPause', 'edit.checkAfterRun']],
