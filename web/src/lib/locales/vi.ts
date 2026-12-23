@@ -1385,7 +1385,7 @@ const vi: Translations = {
   'phone.doze': 'Hoạt động nền',
   'phone.dozeOff': 'Tắt tối ưu hóa pin cho ArrowLoop. Khi bật, Android sẽ cho ứng dụng ngủ khi màn hình đã tắt được một lúc: một công việc đặt cho ban đêm khi đó sẽ chờ đến khi bạn cầm điện thoại lên lần nữa, còn một công việc thời gian thực thì không nhận ra gì cho tới lúc đó.',
   'phone.makerRules': 'Quy tắc chạy nền của điện thoại',
-  'phone.makerRulesHint': 'Điện thoại Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung và Asus có quy tắc riêng cho ứng dụng chạy nền. Hãy cho phép ArrowLoop ở đó, nếu không tác vụ đã hẹn giờ có thể không bắt đầu.',
+  'phone.makerRulesHint': 'Điện thoại Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung và Asus có quy tắc riêng cho ứng dụng chạy nền. Hãy cho phép ArrowLoop ở đó, nếu không tác vụ đã hẹn giờ có thể không bắt đầu. Nếu thay vào đó thông tin ứng dụng mở ra, quy tắc nằm ở đó trong phần mức sử dụng pin.',
   'phone.charging': 'Chỉ khi đang sạc',
   'phone.chargingHint': 'Lượt chạy theo lịch đợi đến khi điện thoại cắm điện. Lượt chạy bạn tự khởi động thì vẫn đi: bấm nút là một quyết định, và một chương trình cãi lại nó thì sai.',
   'phone.wifi': 'Chỉ qua wifi',

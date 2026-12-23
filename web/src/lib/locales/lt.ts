@@ -1385,7 +1385,7 @@ const lt: Translations = {
   'phone.doze': 'Veikla fone',
   'phone.dozeOff': 'Išjunkite ArrowLoop baterijos optimizavimą. Įjungtas jis leidžia Android užmigdyti programą, kai ekranas kurį laiką būna išjungtas: naktį suplanuota užduotis tada laukia, kol telefoną vėl paimsite, o realiojo laiko užduotis iki tol nieko nepastebi.',
   'phone.makerRules': 'Telefono fono taisyklės',
-  'phone.makerRulesHint': 'Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung ir Asus telefonai turi savo taisykles fone veikiančioms programėlėms. Leisk ten ArrowLoop, kitaip suplanuota užduotis gali neprasidėti.',
+  'phone.makerRulesHint': 'Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung ir Asus telefonai turi savo taisykles fone veikiančioms programėlėms. Leisk ten ArrowLoop, kitaip suplanuota užduotis gali neprasidėti. Jei vietoj to atsidaro programos informacija, taisyklė yra ten, prie akumuliatoriaus naudojimo.',
   'phone.charging': 'Tik kraunant',
   'phone.chargingHint': 'Suplanuotas vykdymas laukia, kol telefonas bus prijungtas prie maitinimo. Vykdymas, kurį paleidi pats, vyksta bet kuriuo atveju: paspausti mygtuką yra sprendimas, ir programa, kuri su juo ginčytųsi, klystų.',
   'phone.wifi': 'Tik per wifi',

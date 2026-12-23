@@ -112,6 +112,7 @@ export function SyncSettings() {
           hint={t("phone.minBatteryHint")}
           keyboard="numeric"
           short
+          unit="%"
           value={policy?.minBattery ? String(policy.minBattery) : ""}
           onChange={(v) => setConditions({ minBattery: clamp(v, 0, 95) ?? 0 })}
         />

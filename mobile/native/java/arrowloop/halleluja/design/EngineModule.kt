@@ -11,6 +11,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.icu.text.MeasureFormat
+import android.icu.util.Measure
+import android.icu.util.MeasureUnit
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -32,6 +35,7 @@ import org.json.JSONException
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
+import java.util.Locale
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.FutureTask
 
@@ -503,6 +507,13 @@ class EngineModule(private val context: ReactApplicationContext) :
         }
         promise.reject("battery", "this phone has no battery settings page")
     }
+
+    /** The day's name after that many, without the number itself. */
+    @ReactMethod(isBlockingSynchronousMethod = true)
+    fun dayWord(count: Double, lang: String): String =
+        MeasureFormat.getInstance(Locale.forLanguageTag(lang), MeasureFormat.FormatWidth.WIDE)
+            .format(Measure(count.toLong(), MeasureUnit.DAY))
+            .replace(Regex("[\\p{Nd}\\p{Z}]"), "")
 
     @ReactMethod
     fun hasMakerRules(promise: Promise) {

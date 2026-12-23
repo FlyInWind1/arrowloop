@@ -53,6 +53,8 @@ interface EngineNativeModule {
   answering(): Promise<boolean>;
   /** The secret every request to the engine carries, so no other app can drive it. */
   token(): Promise<string>;
+  /** "day" or "days" for that many, which Hermes cannot say. */
+  dayWord(count: number, lang: string): string;
   batteryExempt(): Promise<boolean>;
   /** Whether the maker of this phone has background rules beside Android's battery optimisation. */
   hasMakerRules(): Promise<boolean>;
@@ -285,6 +287,7 @@ export const engine = {
   devicePolicy: () => (native ? native.devicePolicy() : Promise.resolve(NOTHING_HELD)),
   setDevicePolicy: (policy: Partial<DeviceConditions>) =>
     native ? native.setDevicePolicy(policy) : missing(),
+  dayWord: (count: number, lang: string) => (native ? native.dayWord(count, lang) : ""),
   batteryExempt: () => (native ? native.batteryExempt() : Promise.resolve(true)),
   hasMakerRules: () => (native ? native.hasMakerRules() : Promise.resolve(false)),
   openMakerRules: () => (native ? native.openMakerRules() : missing()),

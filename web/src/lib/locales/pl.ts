@@ -1385,7 +1385,7 @@ const pl: Translations = {
   'phone.doze': 'Aktywność w tle',
   'phone.dozeOff': 'Wyłącz optymalizację baterii dla ArrowLoop. Gdy jest włączona, Android usypia aplikację, gdy ekran jest wyłączony przez jakiś czas: nocne zadanie czeka wtedy, aż znowu weźmiesz telefon do ręki, a zadanie w czasie rzeczywistym niczego nie zauważa aż do tego momentu.',
   'phone.makerRules': 'Reguły telefonu dla aplikacji w tle',
-  'phone.makerRulesHint': 'Telefony Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung i Asus mają własne reguły dla aplikacji w tle. Zezwól tam na ArrowLoop, inaczej zaplanowane zadanie może się nie uruchomić.',
+  'phone.makerRulesHint': 'Telefony Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung i Asus mają własne reguły dla aplikacji w tle. Zezwól tam na ArrowLoop, inaczej zaplanowane zadanie może się nie uruchomić. Jeśli zamiast tego otworzą się informacje o aplikacji, reguła jest tam w sekcji zużycia baterii.',
   'phone.charging': 'Tylko podczas ładowania',
   'phone.chargingHint': 'Zaplanowany przebieg czeka, aż telefon będzie pod prądem. Przebieg, który uruchomisz sam, ruszy i tak: naciśnięcie przycisku jest decyzją, a program, który by z nią dyskutował, nie miałby racji.',
   'phone.wifi': 'Tylko przez wifi',

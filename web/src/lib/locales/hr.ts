@@ -1385,7 +1385,7 @@ const hr: Translations = {
   'phone.doze': 'Aktivnost u pozadini',
   'phone.dozeOff': 'Isključite optimizaciju baterije za ArrowLoop. Kad je uključena, Android uspava aplikaciju kad je zaslon neko vrijeme ugašen: zadatak zakazan za noć tada čeka dok telefon opet ne uzmete, a zadatak u stvarnom vremenu do tada ništa ne primjećuje.',
   'phone.makerRules': 'Pozadinska pravila telefona',
-  'phone.makerRulesHint': 'Telefoni tvrtki Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung i Asus imaju vlastita pravila za aplikacije u pozadini. Dopusti ondje ArrowLoop, inače se zakazani zadatak možda neće pokrenuti.',
+  'phone.makerRulesHint': 'Telefoni tvrtki Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung i Asus imaju vlastita pravila za aplikacije u pozadini. Dopusti ondje ArrowLoop, inače se zakazani zadatak možda neće pokrenuti. Ako se umjesto toga otvore informacije o aplikaciji, pravilo je ondje pod potrošnjom baterije.',
   'phone.charging': 'Samo dok se puni',
   'phone.chargingHint': 'Zakazano izvođenje čeka dok telefon ne bude na struji. Izvođenje koje sam pokreneš ide svejedno: pritisak na gumb je odluka, a program koji bi se s njom prepirao ne bi bio u pravu.',
   'phone.wifi': 'Samo preko wifija',

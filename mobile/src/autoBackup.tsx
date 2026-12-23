@@ -5,7 +5,7 @@ import { componentText } from "@glimstone/core/componentTexts";
 
 import { api, type AutoBackups } from "./api";
 import { dayClock } from "./clock";
-import { dayWord } from "./duration";
+import { engine } from "./engine";
 import { Field, NumberField, TimeField } from "./fields";
 import { FolderPicker } from "./FolderPicker";
 import { useFrame } from "./frame";
@@ -90,7 +90,7 @@ export function AutoBackupSection({ hue }: { hue: number }) {
         <>
           <NumberField
             label={words.everyDaysShort}
-            unit={dayWord(auto.everyDays ?? 1, lang) || t("schedule.unit.day")}
+            unit={engine.dayWord(auto.everyDays ?? 1, lang) || t("schedule.unit.day")}
             value={String(auto.everyDays ?? 1)}
             onChange={(v) => set({ everyDays: Number(v) || undefined })}
           />

@@ -223,10 +223,11 @@ function Shell() {
     } as const;
   };
 
-  // Asks for the notification permission once the engine is up; the settings
+  // Asks for the notification permission once the screens are up, since
+  // Android's question holds still whatever stands behind it. The settings
   // screen covers a later change of mind.
   useEffect(() => {
-    if (state !== "ready") return;
+    if (state !== "ready" || !settled) return;
     let gone = false;
     notificationsGranted().then((has) => {
       if (!gone && !has) void askNotifications();
@@ -234,7 +235,7 @@ function Shell() {
     return () => {
       gone = true;
     };
-  }, [state]);
+  }, [state, settled]);
 
   if (locked) return <Locked refused={refused} onUnlock={unlock} />;
 
@@ -822,8 +823,8 @@ function Locked({ refused, onUnlock }: { refused: boolean; onUnlock: () => void 
 const AWAY_MS = 60 * 1000;
 
 /**
- * The screen while the engine starts, and the engine's log when it does not
- * answer.
+ * The screen while the engine starts and the language loads, and the engine's
+ * log when it does not answer.
  */
 function Waiting({ state, log, onRetry }: { state: string; log: string; onRetry: () => void }) {
   const { p, corners } = useTheme();
@@ -831,7 +832,7 @@ function Waiting({ state, log, onRetry }: { state: string; log: string; onRetry:
   // This screen is outside the navigator, so it applies the insets itself.
   const inset = useSafeAreaInsets();
   const room = useSideRoom();
-  if (state === "starting") {
+  if (state !== "trouble") {
     return (
       <Screen>
         <View style={[styles.centre, { paddingTop: inset.top }]}>

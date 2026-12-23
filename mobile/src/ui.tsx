@@ -1405,6 +1405,8 @@ export function ConfirmButton({
   glyph,
   verb = "delete",
   question,
+  tone = "neutral",
+  wide = false,
   onConfirm,
 }: {
   label: string;
@@ -1414,6 +1416,8 @@ export function ConfirmButton({
   verb?: ConfirmVerb;
   /** A question of the caller's own, such as "Really leave?", in place of the verb's. */
   question?: string;
+  tone?: "accent" | "neutral";
+  wide?: boolean;
   onConfirm: () => void;
 }) {
   const { lang } = useT();
@@ -1445,8 +1449,8 @@ export function ConfirmButton({
       label={armed ? asked : label}
       labelKey={labelKey}
       glyph={glyph}
-      tone="accent"
-      wide={false}
+      tone={armed ? "accent" : tone}
+      wide={wide}
       spoken={armed ? `${asked} ${words.armed}` : undefined}
       paint={paint}
       under={
@@ -1505,7 +1509,7 @@ export function ConfirmWindow({ ask, onClose }: { ask: ConfirmAsk | null; onClos
         <>
           <Button label={t("confirm.cancel")} labelKey="confirm.cancel" wide={false} onPress={onClose} />
           {ask.verb ? (
-            <ConfirmButton label={ask.confirmLabel} labelKey={ask.confirmLabelKey} glyph={ask.glyph} verb={ask.verb} onConfirm={confirm} />
+            <ConfirmButton label={ask.confirmLabel} labelKey={ask.confirmLabelKey} glyph={ask.glyph} verb={ask.verb} tone="accent" onConfirm={confirm} />
           ) : (
             <Button label={ask.confirmLabel} labelKey={ask.confirmLabelKey} glyph={ask.glyph} wide={false} onPress={confirm} />
           )}
