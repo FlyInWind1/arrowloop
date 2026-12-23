@@ -589,9 +589,8 @@ row on **Look** brings back the original one.
   **Fortress** card follows; see [The fortress](#the-fortress).
 - **Security**: password, the switch that turns the sign-in off, encryption
   with the recovery codes, the password check on changes, two-factor
-  authentication, passkeys, sessions, API tokens and sign-in services such as
-  Pocket ID. Until a password is set, two-factor, passkeys and sessions show
-  their buttons greyed out and say why. The desktop and phone apps have no
+  authentication, passkeys, sessions and API tokens. Until a password is set,
+  two-factor, passkeys and sessions show their buttons greyed out and say why. The desktop and phone apps have no
   sign-in, so the tile holds only the password and the encryption there.
 - **Pairing**: the twelve words that pair this instance with your others, who
   is in the group, and the relay; see [Pairing](#pairing).

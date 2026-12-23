@@ -36,11 +36,13 @@ const ANSWERS: Record<string, unknown> = {
   me: null,
   settings: { askPassword: true },
   roles: { roles: ['admin'], serviceRole: 'admin' },
+  'methods/oidc': null,
 }
 
 beforeEach(() => {
   fromEnv = false
   ANSWERS.me = SIGNED_IN
+  ANSWERS['methods/oidc'] = { services: [] }
   vi.stubGlobal('fetch', async (url: string) => {
     const path = url.replace(/^.*\/api\/signin\/v1\//, '')
     return new Response(JSON.stringify(ANSWERS[path] ?? {}), { status: 200, headers: { 'Content-Type': 'application/json' } })
@@ -115,6 +117,19 @@ describe('the Security tile', () => {
     fireEvent.click(await within(card('tokens')!).findByRole('button', { name: 'Create a token' }))
     expect(await screen.findByText('Status and log')).toBeTruthy()
     expect(screen.getByText('Everything')).toBeTruthy()
+  })
+
+  it('offers no sign-in service, but keeps the card of one that is set up', async () => {
+    show()
+    await waitFor(() => expect(card('tokens')).not.toBeNull())
+    expect(card('services')).toBeNull()
+
+    cleanup()
+    ANSWERS['methods/oidc'] = {
+      services: [{ id: 's1', provider: 'pocketid', name: 'Pocket ID', issuer: 'https://id.example.com', on: true, tested: true, role: 'admin' }],
+    }
+    show()
+    await waitFor(() => expect(card('services')?.textContent).toContain('Pocket ID'))
   })
 
   it('leaves the key to the settings backup, which carries it', async () => {
