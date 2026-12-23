@@ -13,3 +13,10 @@ test("the job list's title row stands level with the navigator's", () => {
 test("the job list's first card stands where every other page's does", () => {
   assert.match(read("./screens/Jobs.tsx"), /styles\.list, \{ paddingTop: pageTop\(!wide\) \}/);
 });
+
+test("Filter and Sort carry no (i), so they fit beside the job list's title", () => {
+  const tools = read("./jobListTools.tsx");
+  assert.match(tools, /label=\{t\("list\.filter"\)\}/);
+  assert.match(tools, /label=\{t\("list\.sort"\)\}/);
+  assert.doesNotMatch(tools, /hint=/);
+});

@@ -60,7 +60,6 @@ export function JobListTools({ look, colors: worn, onChange }: { look: ListLook;
         label={t("list.filter")}
         labelKey="list.filter"
         tone={filtering(look.filter) ? "accent" : "neutral"}
-        hint={t("jobs.filterHint")}
         wide={false}
         snug
         onPress={() => setOpen("filter")}
@@ -69,7 +68,6 @@ export function JobListTools({ look, colors: worn, onChange }: { look: ListLook;
         label={t("list.sort")}
         labelKey="list.sort"
         tone={look.sort === "manual" ? "neutral" : "accent"}
-        hint={t("jobs.sortHint")}
         wide={false}
         snug
         onPress={() => setOpen("sort")}

@@ -1,6 +1,7 @@
 import { StyleSheet, View } from "react-native";
 import { useT } from "../i18n";
 import { OtherInstances, ThisInstance } from "../otherInstances";
+import { SettingsBack } from "../settingsNav";
 import { Empty, Page, Section } from "../ui";
 
 /**
@@ -11,6 +12,7 @@ export function Instances() {
   const { t } = useT();
   return (
     <Page spread grow>
+      <SettingsBack />
       <OtherInstances
         firstHue={0}
         lead={<ThisInstance hue={0} />}

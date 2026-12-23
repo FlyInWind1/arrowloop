@@ -45,3 +45,9 @@ test("the backup interval counts in days inside its field", () => {
   const interval = /<NumberField\s+label=\{words\.everyDaysShort\}[\s\S]*?\/>/.exec(backup)?.[0] ?? "";
   assert.match(interval, /unit=\{engine\.dayWord\(auto\.everyDays \?\? 1, lang\)/);
 });
+
+test("a time box is as wide as the short boxes beside it, whatever room its row has", () => {
+  const style = fields.match(/^ {2}timeBox: \{(.*)\},$/m)?.[1] ?? "";
+  assert.match(style, /flexGrow: 0/);
+  assert.match(style, /flexBasis: 136/);
+});

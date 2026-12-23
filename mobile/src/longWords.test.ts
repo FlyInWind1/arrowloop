@@ -32,3 +32,10 @@ test("the backup's times keep the whole line on a phone", () => {
   assert.match(backup, /style=\{\[styles\.status, wide \? null : styles\.statusTall\]\}/);
   assert.match(backup, /\n {2}statusTall: \{ flexDirection: "column", alignItems: "stretch" \}/);
 });
+
+test("an answer for every conflict fits its button and names the version that goes to the trash", () => {
+  const all = read("screens", "Conflicts.tsx").match(/shown\.length > 1 \? \(([\s\S]*?)\) : null\}/)?.[1] ?? "";
+  assert.match(all, /const label = keep === "both" \? t\("conflicts\.allBoth"\) : t\("conflict\.keepSide"/);
+  assert.match(all, /title: keep === "both" \? label : keepLabel\(keep, single, t\)/);
+  assert.match(all, /<Caption>\{t\("conflict\.otherToTrash"\)\}<\/Caption>/);
+});

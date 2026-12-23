@@ -379,7 +379,6 @@ export function TimeField({
         style={[
           styles.input,
           styles.timeBox,
-          styles.shortBox,
           { backgroundColor: fill, ...corners.control, minHeight: TOUCH },
         ]}
       >
@@ -440,7 +439,7 @@ const styles = StyleSheet.create({
   },
   eye: { width: TOUCH, alignItems: "center", justifyContent: "center" },
   saved: { flexDirection: "row", alignItems: "center", gap: space.sm },
-  timeBox: { justifyContent: "center" },
+  timeBox: { flexGrow: 0, flexBasis: 136, justifyContent: "center" },
   // Where the name is too long for one line beside the box, the box moves
   // under it and keeps the row's end.
   beside: {

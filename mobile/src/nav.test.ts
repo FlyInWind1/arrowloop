@@ -112,3 +112,10 @@ test("behind More the places stand in the rail's order, Settings last and neares
 test("More leaves out the findings and the instances while they are switched off, and Settings while the bar holds it", () => {
   assert.deepEqual(behind({ anomalies: false, instances: false, settings: false }), ["TrashAll", "TargetList"]);
 });
+
+test("every page behind the settings' tiles starts with the way back to them", () => {
+  for (const page of ["Instances", "Pairing", "SyncSettings", "Targets"]) {
+    const source = readFileSync(new URL(`./screens/${page}.tsx`, import.meta.url), "utf8");
+    assert.match(source, /<Page[^>]*>\s*<SettingsBack \/>/, page);
+  }
+});

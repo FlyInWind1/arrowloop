@@ -35,12 +35,11 @@ const WHY: Record<string, TranslationKey> = {
 };
 
 /**
- * The words of an answer for all conflicts, which say what it does to which
- * version. A side goes by what it is, the way the job card names it: this
- * phone, a target, or, where both sides are folders on the phone, the folder.
+ * What keeping one side of every conflict does to which version. A side goes
+ * by what it is, the way the job card names it: this phone, a target, or,
+ * where both sides are folders on the phone, the folder.
  */
-function keepLabel(keep: Keep, job: Job | undefined, t: T): string {
-  if (keep === "both") return t("conflict.answerBoth");
+function keepLabel(keep: "left" | "right", job: Job | undefined, t: T): string {
   const path = (keep === "left" ? job?.left : job?.right) ?? "";
   const name = sidePair(job?.left, job?.right, t)[keep === "left" ? 0 : 1];
   if (remoteOf(path)) return t("conflict.keepOnPlace", { place: name });
@@ -217,7 +216,7 @@ export function Conflicts() {
           <Caption>{t("conflicts.allConfirm", { count: shown.length })}</Caption>
           <View style={styles.choices}>
             {CHOICES.filter((keep) => keep === "both" || single).map((keep) => {
-              const label = keep === "both" ? t("conflicts.allBoth") : keepLabel(keep, single, t);
+              const label = keep === "both" ? t("conflicts.allBoth") : t("conflict.keepSide", { side: sidePair(single?.left, single?.right, t)[keep === "left" ? 0 : 1] });
               return (
                 <Button
                   key={keep}
@@ -226,7 +225,7 @@ export function Conflicts() {
                   busy={busy}
                   onPress={() =>
                     confirm.ask({
-                      title: label,
+                      title: keep === "both" ? label : keepLabel(keep, single, t),
                       message: `${t("conflicts.allConfirm", { count: shown.length })} ${t("conflicts.chooseHint")}`,
                       confirmLabel: label,
                       glyph: GLYPH[keep],
@@ -238,6 +237,7 @@ export function Conflicts() {
               );
             })}
           </View>
+          {single ? <Caption>{t("conflict.otherToTrash")}</Caption> : null}
         </Card>
       ) : null}
       <Sheet open={filtering} title={t("history.filter")} onClose={() => setFiltering(false)}>
