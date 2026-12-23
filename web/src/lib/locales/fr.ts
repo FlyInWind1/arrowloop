@@ -587,6 +587,8 @@ const fr: Translations = {
   'edit.schedule': 'Planification',
   'edit.exclude': 'Exclusions',
   'edit.includeHint': 'Un motif par ligne, par exemple *.tar.gz. La tâche ne prend alors que les fichiers qui correspondent et laisse tous les autres où ils sont, des deux côtés. Les exclusions s\'appliquent toujours. Sans motif, elle prend tous les fichiers.',
+  'sets.patterns': 'Fichiers et dossiers, un motif par ligne',
+  'sets.patternsHint': '*.tmp couvre tous les fichiers avec cette extension, **/cache/** tout ce que contiennent les dossiers nommés cache.',
   'sets.none': 'Aucune liste partagée pour l\'instant',
   'sets.noneYet': 'Pas encore de liste partagée. Vous pouvez en ajouter dans les Réglages, sous Synchronisation.',
   'sets.add': 'Ajouter cette liste',

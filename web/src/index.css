@@ -435,6 +435,8 @@ body {
 }
 .al-chosen:hover { background-color: var(--accent-hover); }
 .al-chosen svg { color: inherit; }
+/* On the grey of an unpicked segment the idle opacity takes the (i) under 3:1. */
+[role="tab"] .glim-info-icon { opacity: 1; }
 /* A list row (GlimStone, "Lists"): one height, the whole row opens its
    object, and a picked row is filled, never edged. */
 .glim-row[data-picked] {

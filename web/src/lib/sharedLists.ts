@@ -5,6 +5,9 @@ export type SetChoice = { includeSets?: string[]; excludeSets?: string[] }
 
 export type Way = 'include' | 'exclude'
 
+/** The example in an empty list, made of the two patterns its (i) explains. */
+export const LIST_EXAMPLE = '*.tmp\n**/cache/**'
+
 /**
  * Picks a shared list on one side of a job, or drops it. A list sits on one
  * side at most, since a list both included and excluded takes nothing it

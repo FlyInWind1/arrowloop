@@ -587,6 +587,8 @@ const sk: Translations = {
   'edit.schedule': 'Plán',
   'edit.exclude': 'Výnimky',
   'edit.includeHint': 'Jeden vzor na riadok, napríklad *.tar.gz. Úloha potom berie len súbory, ktoré zodpovedajú, a všetky ostatné nechá na oboch stranách tam, kde sú. Výnimky platia ďalej. Bez vzorov berie všetky súbory.',
+  'sets.patterns': 'Súbory a priečinky, jeden vzor na riadok',
+  'sets.patternsHint': '*.tmp platí pre každý súbor s touto príponou, **/cache/** pre všetko v priečinkoch s názvom cache.',
   'sets.none': 'Zatiaľ žiadne zdieľané zoznamy',
   'sets.noneYet': 'Zatiaľ žiadne zdieľané zoznamy. Pridáš ich v Nastaveniach, v časti Synchronizácia.',
   'sets.add': 'Pridať tento zoznam',

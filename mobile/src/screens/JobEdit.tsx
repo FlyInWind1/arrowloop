@@ -50,7 +50,7 @@ import {
 } from "../ui";
 import { WayButton } from "../way";
 import { amount, globalBrakes, type Brakes, type JobLearning } from "../../../web/src/lib/anomalies";
-import { addList, jobsUsing, offered, pickSet, takesNothing, type Way } from "../../../web/src/lib/sharedLists";
+import { addList, jobsUsing, LIST_EXAMPLE, offered, pickSet, takesNothing, type Way } from "../../../web/src/lib/sharedLists";
 import {
   buildSchedule,
   chooseKind,
@@ -1071,7 +1071,14 @@ function ListPatterns({
   const edited = draft !== null && draft.join("\n") !== patterns.join("\n");
   return (
     <View style={styles.stack}>
-      <LinesField label={name} value={draft ?? patterns} onChange={setDraft} />
+      <LinesField
+        label={name}
+        hint={t("sets.patternsHint")}
+        note={t("sets.patterns")}
+        placeholder={LIST_EXAMPLE}
+        value={draft ?? patterns}
+        onChange={setDraft}
+      />
       {edited ? (
         <>
           <Caption>{t("sets.usedBy", { count: jobs })}</Caption>

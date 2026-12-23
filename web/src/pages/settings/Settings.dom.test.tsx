@@ -22,8 +22,6 @@ vi.mock('../../lib/api', async (actual) => ({
     config: () => Promise.resolve({ jobs }),
     saveConfig: (next: RawJob[]) => saveConfig(next),
     testNotify: (channel: unknown) => testNotify(channel),
-    remotes: () => Promise.resolve({ remotes: [{ name: 'nas' }, { name: 'cloud' }], backends: [] }),
-    volumes: () => Promise.resolve({ volumes: [{ id: 'usb' }] }),
   },
 }))
 
@@ -133,21 +131,19 @@ describe('the anomalies switch', () => {
 })
 
 describe('the Targets tile', () => {
-  it('draws the whole page under its card while the page is not in the sidebar', async () => {
+  it('draws the whole page under its card while the page is not in the sidebar', () => {
     render(<TargetsTile page={<p>the targets page</p>} shares={false} />)
     expect(screen.getByText('the targets page')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Open' })).toBeNull()
-    expect(await screen.findByText('2')).toBeTruthy()
   })
 
-  it('leaves the page to the sidebar once pinned and leads there', async () => {
+  it('leaves the page to the sidebar once pinned and leads there', () => {
     render(<TargetsTile page={<p>the targets page</p>} shares={false} />)
     act(() => setNavPin('targets', true))
     expect(screen.queryByText('the targets page')).toBeNull()
     expect(screen.getByRole('switch', { name: 'Also show in the sidebar' }).getAttribute('aria-checked')).toBe('true')
     fireEvent.click(screen.getByRole('button', { name: 'Open' }))
     expect(window.location.pathname).toBe('/targets')
-    expect(await screen.findByText('1')).toBeTruthy()
     window.history.replaceState(null, '', '/')
   })
 })

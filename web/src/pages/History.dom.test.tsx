@@ -35,6 +35,7 @@ globalThis.IntersectionObserver ??= class {
 } as unknown as typeof IntersectionObserver
 
 const { History } = await import('./History')
+const { en } = await import('../lib/i18n')
 
 const page = () => render(<History runs={listed} jobs={[]} closed={null} onFindingChanged={() => {}} />)
 const runButton = (job: string) => screen.findByRole('button', { name: new RegExp(`^${job}`) })
@@ -79,6 +80,17 @@ describe('the runs in History', () => {
     const [first, second] = [...document.querySelectorAll('[data-glim="RunDays"] h3')].map((h) => h.textContent)
     expect(first).toMatch(/^Today/)
     expect(second).toMatch(/^Yesterday/)
+  })
+
+  it('offer nothing to filter or search until something has run', async () => {
+    page()
+    expect(await screen.findByText(en['history.empty'])).toBeTruthy()
+    expect(document.querySelector('[data-head]')).toBeNull()
+    cleanup()
+    listed = [run()]
+    page()
+    await runButton('photos')
+    expect(document.querySelector('[data-head]')).toBeTruthy()
   })
 
   it('fold the quiet runs of a busy day into one row that opens on a click', async () => {

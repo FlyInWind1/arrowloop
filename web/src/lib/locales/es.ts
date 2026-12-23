@@ -587,6 +587,8 @@ const es: Translations = {
   'edit.schedule': 'Programación',
   'edit.exclude': 'Exclusiones',
   'edit.includeHint': 'Un patrón por línea, como *.tar.gz. La tarea toma entonces solo los archivos que coinciden y deja todos los demás donde están, en ambos lados. Las exclusiones siguen valiendo. Sin patrones, toma todos los archivos.',
+  'sets.patterns': 'Archivos y carpetas, un patrón por línea',
+  'sets.patternsHint': '*.tmp abarca todos los archivos con esa extensión, y **/cache/** todo lo que hay en carpetas llamadas cache.',
   'sets.none': 'Todavía no hay listas compartidas',
   'sets.noneYet': 'Todavía no hay listas compartidas. Puedes añadirlas en Ajustes, en Sincronización.',
   'sets.add': 'Añadir esta lista',

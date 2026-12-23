@@ -587,6 +587,8 @@ const pl: Translations = {
   'edit.schedule': 'Harmonogram',
   'edit.exclude': 'Wykluczenia',
   'edit.includeHint': 'Jeden wzorzec na wiersz, np. *.tar.gz. Zadanie bierze wtedy tylko pasujące pliki, a wszystkie inne zostawia tam, gdzie są, po obu stronach. Wykluczenia nadal obowiązują. Bez wzorców bierze wszystkie pliki.',
+  'sets.patterns': 'Pliki i foldery, jeden wzorzec na wiersz',
+  'sets.patternsHint': '*.tmp obejmuje każdy plik z tym rozszerzeniem, a **/cache/** wszystko w folderach o nazwie cache.',
   'sets.none': 'Nie ma jeszcze wspólnych list',
   'sets.noneYet': 'Nie ma jeszcze wspólnych list. Możesz je dodać w Ustawieniach, w części Synchronizacja.',
   'sets.add': 'Dodaj tę listę',

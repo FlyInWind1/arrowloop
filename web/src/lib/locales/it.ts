@@ -587,6 +587,8 @@ const it: Translations = {
   'edit.schedule': 'Pianificazione',
   'edit.exclude': 'Esclusioni',
   'edit.includeHint': 'Un modello per riga, ad esempio *.tar.gz. Il lavoro prende allora solo i file che corrispondono e lascia tutti gli altri dove sono, su entrambi i lati. Le esclusioni valgono ancora. Senza modelli prende tutti i file.',
+  'sets.patterns': 'File e cartelle, un modello per riga',
+  'sets.patternsHint': '*.tmp comprende tutti i file con quell\'estensione, **/cache/** tutto ciò che si trova nelle cartelle chiamate cache.',
   'sets.none': 'Ancora nessun elenco condiviso',
   'sets.noneYet': 'Ancora nessun elenco condiviso. Puoi aggiungerli nelle Impostazioni, sotto Sincronizzazione.',
   'sets.add': 'Aggiungi questo elenco',

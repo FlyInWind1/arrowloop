@@ -587,6 +587,8 @@ const vi: Translations = {
   'edit.schedule': 'Lịch chạy',
   'edit.exclude': 'Loại trừ',
   'edit.includeHint': 'Mỗi dòng một mẫu, ví dụ *.tar.gz. Khi đó công việc chỉ lấy các tệp khớp và để mọi tệp khác ở nguyên chỗ, ở cả hai phía. Các loại trừ vẫn áp dụng. Không có mẫu thì lấy mọi tệp.',
+  'sets.patterns': 'Tệp và thư mục, mỗi dòng một mẫu',
+  'sets.patternsHint': '*.tmp khớp với mọi tệp có đuôi đó, còn **/cache/** khớp với mọi thứ trong các thư mục tên cache.',
   'sets.none': 'Chưa có danh sách dùng chung nào',
   'sets.noneYet': 'Chưa có danh sách dùng chung nào. Bạn có thể thêm chúng trong Cài đặt, mục Đồng bộ.',
   'sets.add': 'Thêm danh sách này',

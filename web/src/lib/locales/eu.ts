@@ -587,6 +587,8 @@ const eu: Translations = {
   'edit.schedule': 'Ordutegia',
   'edit.exclude': 'Salbuespenak',
   'edit.includeHint': 'Eredu bat lerroko, adibidez *.tar.gz. Lanak bat datozen fitxategiak bakarrik hartzen ditu orduan, eta beste guztiak dauden lekuan uzten ditu bi aldeetan. Salbuespenek balio dute oraindik. Eredurik gabe, fitxategi guztiak hartzen ditu.',
+  'sets.patterns': 'Fitxategiak eta karpetak, eredu bat lerroko',
+  'sets.patternsHint': '*.tmp ereduak luzapen hori duten fitxategi guztiak hartzen ditu, eta **/cache/** ereduak cache izeneko karpetetako guztia.',
   'sets.none': 'Oraindik ez dago zerrenda partekaturik',
   'sets.noneYet': 'Oraindik ez dago zerrenda partekaturik. Ezarpenetan gehi ditzakezu, Sinkronizazioa atalean.',
   'sets.add': 'Gehitu zerrenda hau',

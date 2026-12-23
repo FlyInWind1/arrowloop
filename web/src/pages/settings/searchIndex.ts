@@ -149,7 +149,7 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
     },
   ],
   targets: [
-    { title: 'targets.pageCard', rows: [SIDEBAR_ROW, { key: 'nav.targets' }, { key: 'targets.drives' }] },
+    { title: 'targets.pageCard', rows: [SIDEBAR_ROW, { key: 'nav.targets' }] },
     { title: 'shares.title', hint: 'shares.hint', rows: [{ key: 'shares.add' }] },
   ],
   instances: [{ title: 'targets.pageCard', rows: [SIDEBAR_ROW, { key: 'instances.title' }] }],

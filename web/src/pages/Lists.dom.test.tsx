@@ -310,7 +310,7 @@ describe('the history', () => {
 
   it('has no buttons over its list, and filters from the heads', async () => {
     localStorage.setItem('arrowloop.history.lastView', JSON.stringify('files'))
-    wrap(<History runs={[]} jobs={[]} closed={null} onFindingChanged={() => undefined} />)
+    wrap(<History runs={[run('')]} jobs={[]} closed={null} onFindingChanged={() => undefined} />)
     expect(await screen.findByRole('button', { name: 'Filter by What happened' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Filter by Job' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Filter' })).toBeNull()
@@ -387,7 +387,7 @@ describe('the history', () => {
 
   it('opens on the view it was asked for', async () => {
     localStorage.setItem('arrowloop.history.lastView', JSON.stringify('files'))
-    wrap(<History runs={[]} jobs={[]} closed={null} onFindingChanged={() => undefined} />)
+    wrap(<History runs={[run('')]} jobs={[]} closed={null} onFindingChanged={() => undefined} />)
     expect(await screen.findByRole('button', { name: 'Filter by What happened' })).toBeTruthy()
     expect(screen.getByRole('tab', { name: 'Files' }).getAttribute('aria-selected')).toBe('true')
     localStorage.clear()
@@ -395,7 +395,7 @@ describe('the history', () => {
 
   it('shows how long a run took, in its row and in its window', async () => {
     history.mockImplementation(() => Promise.resolve([{ ...run(''), Finished: '2027-03-01T03:12:20Z' }]))
-    wrap(<History runs={[]} jobs={[]} closed={null} onFindingChanged={() => undefined} />)
+    wrap(<History runs={[run('')]} jobs={[]} closed={null} onFindingChanged={() => undefined} />)
     const row = (await screen.findByRole('button', { name: /^docs/ })).closest('li') as HTMLElement
     expect(within(row).getByText('12 min')).toBeTruthy()
     fireEvent.click(within(row).getByRole('button', { name: /^docs/ }))
@@ -407,7 +407,7 @@ describe('the history', () => {
 
   it('gives a run still going no length', async () => {
     history.mockImplementation(() => Promise.resolve([{ ...run(''), ID: -1, Finished: '0001-01-01T00:00:00Z', Running: true }]))
-    wrap(<History runs={[]} jobs={[]} closed={null} onFindingChanged={() => undefined} />)
+    wrap(<History runs={[run('')]} jobs={[]} closed={null} onFindingChanged={() => undefined} />)
     const row = (await screen.findByRole('button', { name: /^docs/ })).closest('li') as HTMLElement
     expect(within(row).getByText('Running')).toBeTruthy()
     expect(within(row).queryByText(/\d+ (s|min|h)$/)).toBeNull()

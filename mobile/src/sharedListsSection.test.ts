@@ -44,6 +44,13 @@ test("each list is a box of its own: its name with Delete at the end of that lin
 
 const fields = readFileSync(join(SRC, "fields.tsx"), "utf8");
 
+test("a list says above its box what goes in and how, with an example in an empty one", () => {
+  const box = section.slice(at("<SubCard", at("{names.map(")), at("</SubCard>"));
+  assert.match(box, /note=\{t\("sets\.patterns"\)\}/);
+  assert.match(box, /placeholder=\{LIST_EXAMPLE\}/);
+  assert.match(box, /hint=\{t\("sets\.patternsHint"\)\}/);
+});
+
 test("a field puts what belongs to it, such as a button, at the end of its name's line", () => {
   assert.match(fields, /end\?: ReactNode;/);
   assert.match(fields, /\{end \? <View style=\{styles\.labelEnd\}>\{end\}<\/View> : null\}/);

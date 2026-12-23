@@ -335,16 +335,16 @@ export function History({
           style={files ? fileColumns.style : undefined}
           className="relative flex flex-col gap-2 outline-none"
         >
-          {search}
+          {runs.length > 0 && search}
           {files ? (
             <ColumnScroll>
-              <ListHead heads={heads} page="history" search columns={fileColumns} />
+              {runs.length > 0 && <ListHead heads={heads} page="history" search columns={fileColumns} />}
               <Touches job={job} kinds={TOUCH_KINDS[kind]} query={query} tick={tick} columns={fileColumns} />
             </ColumnScroll>
           ) : (
             <>
               {/* The runs keep only the heads that filter, since each day lists its runs in sentences. */}
-              <ListHead heads={heads} page="history" search className="px-1" />
+              {runs.length > 0 && <ListHead heads={heads} page="history" search className="px-1" />}
               <RunList runs={runs} job={job} show={show} since={since} until={until} query={query} tick={tick} />
             </>
           )}

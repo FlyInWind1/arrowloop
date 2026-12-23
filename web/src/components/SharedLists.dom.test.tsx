@@ -60,6 +60,15 @@ describe('a shared list in the editor', () => {
   })
 })
 
+describe('the patterns of a shared list', () => {
+  it('say above the box what goes in and how, and show an example in an empty one', () => {
+    render(<SharedListEditor sets={{ junk: [] }} onChange={vi.fn()} />)
+    expect(within(unit('junk')).getByText('Files and folders, one pattern per line')).toBeTruthy()
+    expect(within(unit('junk')).getByLabelText(/^\*\.tmp matches every file/)).toBeTruthy()
+    expect(screen.getByRole('textbox', { name: 'junk' }).getAttribute('placeholder')).toBe('*.tmp\n**/cache/**')
+  })
+})
+
 describe('starting a shared list', () => {
   it('leaves the card empty but for its button while there is no list', () => {
     render(<SharedListEditor sets={{}} onChange={vi.fn()} />)

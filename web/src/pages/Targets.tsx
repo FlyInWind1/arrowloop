@@ -53,7 +53,6 @@ import { nameAndKind, optionHint, providerName } from '../lib/optionHint'
 import { optionLabel } from '../lib/optionNames'
 import { oneTimeCode, questionHint, questionLabel, typedAnswer } from '../lib/setupQuestion'
 import { suggestTargetName, TARGET_LABEL_MAX } from '../lib/targetName'
-import { driveCount, setTargetCount } from '../lib/targetCount'
 import { errorText } from '../lib/errorText'
 import { FTP_TLS, ftpTls, withFtpTls } from '../lib/ftpTls'
 import { KDRIVE_ROOTS, kdriveRoot, kdriveRootValue } from '../lib/kdriveRoot'
@@ -95,18 +94,13 @@ export function Targets() {
       setBackends(r.backends)
       setProviders(r.providers ?? [])
       setUnlisted(r.unlisted ?? [])
-      return r.remotes.length
     })
     const registered = api.volumes().then((v) => {
       setVolumes(v.volumes)
       setDrives({ registering: v.registering, letters: v.letters })
-      return driveCount(v)
     })
     Promise.all([targets, registered])
-      .then(([saved, drives]) => {
-        setError(null)
-        setTargetCount({ targets: saved, drives })
-      })
+      .then(() => setError(null))
       .catch((e: Error) => setError(e.message))
   }, [])
 

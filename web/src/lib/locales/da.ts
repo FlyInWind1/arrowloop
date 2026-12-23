@@ -587,6 +587,8 @@ const da: Translations = {
   'edit.schedule': 'Tidsplan',
   'edit.exclude': 'Undtagelser',
   'edit.includeHint': 'Ét mønster pr. linje, fx *.tar.gz. Jobbet tager så kun de filer, der passer, og lader alle andre ligge, hvor de er, på begge sider. Undtagelserne gælder stadig. Uden mønstre tager det alle filer.',
+  'sets.patterns': 'Filer og mapper, ét mønster pr. linje',
+  'sets.patternsHint': '*.tmp rammer alle filer med den endelse, **/cache/** alt i mapper, der hedder cache.',
   'sets.none': 'Ingen delte lister endnu',
   'sets.noneYet': 'Ingen delte lister endnu. Du kan tilføje dem i Indstillinger, under Synkronisering.',
   'sets.add': 'Tilføj denne liste',

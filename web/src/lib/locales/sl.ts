@@ -587,6 +587,8 @@ const sl: Translations = {
   'edit.schedule': 'Urnik',
   'edit.exclude': 'Izjeme',
   'edit.includeHint': 'En vzorec na vrstico, na primer *.tar.gz. Opravilo potem vzame samo datoteke, ki se ujemajo, vse druge pa pusti, kjer so, na obeh straneh. Izjeme še vedno veljajo. Brez vzorcev vzame vse datoteke.',
+  'sets.patterns': 'Datoteke in mape, en vzorec na vrstico',
+  'sets.patternsHint': '*.tmp zajame vse datoteke s to končnico, **/cache/** pa vse v mapah z imenom cache.',
   'sets.none': 'Deljenih seznamov še ni',
   'sets.noneYet': 'Deljenih seznamov še ni. Dodaš jih v Nastavitvah, pod Sinhronizacija.',
   'sets.add': 'Dodaj ta seznam',

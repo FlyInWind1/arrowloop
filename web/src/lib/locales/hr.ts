@@ -587,6 +587,8 @@ const hr: Translations = {
   'edit.schedule': 'Raspored',
   'edit.exclude': 'Iznimke',
   'edit.includeHint': 'Jedan uzorak po retku, npr. *.tar.gz. Zadatak tada uzima samo datoteke koje odgovaraju, a sve ostale ostavlja gdje jesu, na obje strane. Iznimke i dalje vrijede. Bez uzoraka uzima sve datoteke.',
+  'sets.patterns': 'Datoteke i mape, jedan uzorak po retku',
+  'sets.patternsHint': '*.tmp obuhvaća svaku datoteku s tim nastavkom, a **/cache/** sve u mapama naziva cache.',
   'sets.none': 'Još nema zajedničkih lista',
   'sets.noneYet': 'Još nema zajedničkih lista. Možeš ih dodati u Postavkama, pod Sinkronizacija.',
   'sets.add': 'Dodaj ovu listu',

@@ -587,6 +587,8 @@ const ja: Translations = {
   'edit.schedule': 'スケジュール',
   'edit.exclude': '除外',
   'edit.includeHint': '1 行に 1 つのパターン（例: *.tar.gz）。ジョブは一致するファイルだけを扱い、それ以外のファイルは両側ともそのまま残します。除外は引き続き有効です。パターンがなければすべてのファイルを扱います。',
+  'sets.patterns': 'ファイルとフォルダー、1 行に 1 つのパターン',
+  'sets.patternsHint': '*.tmp はその拡張子のすべてのファイル、**/cache/** は cache という名前のフォルダー内のすべてに一致します。',
   'sets.none': '共通のリストはまだありません',
   'sets.noneYet': '共通のリストはまだありません。設定の同期で追加できます。',
   'sets.add': 'このリストを追加',

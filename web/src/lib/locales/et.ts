@@ -587,6 +587,8 @@ const et: Translations = {
   'edit.schedule': 'Ajakava',
   'edit.exclude': 'Erandid',
   'edit.includeHint': 'Üks muster rea kohta, näiteks *.tar.gz. Töö võtab siis ainult sobivad failid ja jätab kõik teised mõlemal poolel sinna, kus need on. Erandid kehtivad edasi. Mustriteta võtab see kõik failid.',
+  'sets.patterns': 'Failid ja kaustad, üks muster rea kohta',
+  'sets.patternsHint': '*.tmp hõlmab kõiki selle laiendiga faile, **/cache/** kõike kaustades nimega cache.',
   'sets.none': 'Jagatud loendeid veel ei ole',
   'sets.noneYet': 'Jagatud loendeid veel pole. Saad neid lisada Seadetes, jaotises Sünkroonimine.',
   'sets.add': 'Lisa see loend',

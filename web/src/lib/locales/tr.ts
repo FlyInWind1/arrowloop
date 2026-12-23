@@ -587,6 +587,8 @@ const tr: Translations = {
   'edit.schedule': 'Zamanlama',
   'edit.exclude': 'Hariç tutulanlar',
   'edit.includeHint': 'Her satıra bir desen, örneğin *.tar.gz. İş o zaman yalnızca eşleşen dosyaları alır, diğer tüm dosyaları iki tarafta da oldukları yerde bırakır. Hariç tutulanlar geçerli olmaya devam eder. Desen yoksa tüm dosyaları alır.',
+  'sets.patterns': 'Dosyalar ve klasörler, her satıra bir desen',
+  'sets.patternsHint': '*.tmp bu uzantıya sahip her dosyayı, **/cache/** ise cache adlı klasörlerdeki her şeyi kapsar.',
   'sets.none': 'Henüz ortak liste yok',
   'sets.noneYet': 'Henüz ortak liste yok. Onları Ayarlar bölümünde, Eşitleme altında ekleyebilirsin.',
   'sets.add': 'Bu listeyi ekle',

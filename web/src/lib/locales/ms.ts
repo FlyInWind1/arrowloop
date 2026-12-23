@@ -587,6 +587,8 @@ const ms: Translations = {
   'edit.schedule': 'Jadual',
   'edit.exclude': 'Pengecualian',
   'edit.includeHint': 'Satu corak setiap baris, contohnya *.tar.gz. Tugas itu kemudian hanya mengambil fail yang sepadan dan membiarkan fail lain di tempatnya, di kedua-dua belah. Pengecualian masih terpakai. Tanpa corak, semua fail diambil.',
+  'sets.patterns': 'Fail dan folder, satu corak setiap baris',
+  'sets.patternsHint': '*.tmp meliputi semua fail dengan sambungan itu, dan **/cache/** semua isi folder bernama cache.',
   'sets.none': 'Belum ada senarai dikongsi',
   'sets.noneYet': 'Belum ada senarai dikongsi. Anda boleh menambahnya dalam Tetapan, di bahagian Penyegerakan.',
   'sets.add': 'Tambah senarai ini',

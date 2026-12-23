@@ -587,6 +587,8 @@ const pt: Translations = {
   'edit.schedule': 'Agendamento',
   'edit.exclude': 'Exclusões',
   'edit.includeHint': 'Um padrão por linha, por exemplo *.tar.gz. A tarefa leva então só os ficheiros que correspondem e deixa todos os outros onde estão, nos dois lados. As exclusões continuam a valer. Sem padrões, leva todos os ficheiros.',
+  'sets.patterns': 'Ficheiros e pastas, um padrão por linha',
+  'sets.patternsHint': '*.tmp abrange todos os ficheiros com essa extensão, e **/cache/** tudo o que está em pastas chamadas cache.',
   'sets.none': 'Ainda não há listas partilhadas',
   'sets.noneYet': 'Ainda não há listas partilhadas. Podes adicioná-las nas Definições, em Sincronização.',
   'sets.add': 'Adicionar esta lista',

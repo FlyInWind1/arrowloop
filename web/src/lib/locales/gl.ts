@@ -587,6 +587,8 @@ const gl: Translations = {
   'edit.schedule': 'Planificación',
   'edit.exclude': 'Exclusións',
   'edit.includeHint': 'Un patrón por liña, como *.tar.gz. A tarefa colle entón só os ficheiros que coinciden e deixa todos os demais onde están, nos dous lados. As exclusións seguen valendo. Sen patróns, colle todos os ficheiros.',
+  'sets.patterns': 'Ficheiros e cartafoles, un patrón por liña',
+  'sets.patternsHint': '*.tmp abrangue todos os ficheiros con esa extensión, e **/cache/** todo o que hai nos cartafoles chamados cache.',
   'sets.none': 'Aínda non hai listas compartidas',
   'sets.noneYet': 'Aínda non hai listas compartidas. Podes engadilas en Axustes, en Sincronización.',
   'sets.add': 'Engadir esta lista',

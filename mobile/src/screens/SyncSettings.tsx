@@ -11,7 +11,7 @@ import { Field, LinesField, NumberField, Refusal } from "../fields";
 import { api } from "../api";
 import { space } from "../theme";
 import { AxisLabel, Body, Button, Caption, ConfirmButton, Empty, Mono, Page, Section, Sheet, SubCard, Toggle } from "../ui";
-import { addList, handOver, jobsUsing, stranded } from "../../../web/src/lib/sharedLists";
+import { addList, handOver, jobsUsing, LIST_EXAMPLE, stranded } from "../../../web/src/lib/sharedLists";
 
 /** What concerns every job: the anomaly notes, the phone's run conditions, retries and the shared lists. */
 export function SyncSettings() {
@@ -244,6 +244,9 @@ function SharedListsSection({ hue }: { hue: number }) {
         <SubCard key={name}>
           <LinesField
             label={name}
+            hint={t("sets.patternsHint")}
+            note={t("sets.patterns")}
+            placeholder={LIST_EXAMPLE}
             value={drafts[name] ?? sets[name]!}
             onChange={(list) => setDrafts((was) => ({ ...was, [name]: list }))}
             onBlur={() => {

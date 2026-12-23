@@ -587,6 +587,8 @@ const lt: Translations = {
   'edit.schedule': 'Tvarkaraštis',
   'edit.exclude': 'Išimtys',
   'edit.includeHint': 'Po vieną šabloną eilutėje, pvz., *.tar.gz. Tada užduotis ima tik atitinkančius failus, o visus kitus abiejose pusėse palieka ten, kur jie yra. Išimtys vis dar galioja. Be šablonų ji ima visus failus.',
+  'sets.patterns': 'Failai ir aplankai, po vieną šabloną eilutėje',
+  'sets.patternsHint': '*.tmp apima visus failus su šiuo plėtiniu, o **/cache/** viską aplankuose, pavadintuose cache.',
   'sets.none': 'Bendrų sąrašų dar nėra',
   'sets.noneYet': 'Bendrų sąrašų dar nėra. Juos gali pridėti Nustatymuose, dalyje Sinchronizavimas.',
   'sets.add': 'Pridėti šį sąrašą',

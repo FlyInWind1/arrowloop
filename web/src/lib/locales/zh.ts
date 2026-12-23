@@ -587,6 +587,8 @@ const zh: Translations = {
   'edit.schedule': '计划',
   'edit.exclude': '排除',
   'edit.includeHint': '每行一个模式，例如 *.tar.gz。这样任务只处理匹配的文件，其他文件在两侧都原地不动。排除规则仍然有效。没有模式时处理所有文件。',
+  'sets.patterns': '文件和文件夹，每行一个模式',
+  'sets.patternsHint': '*.tmp 匹配所有带此扩展名的文件，**/cache/** 匹配名为 cache 的文件夹中的所有内容。',
   'sets.none': '还没有共享列表',
   'sets.noneYet': '还没有共享列表。可以在设置的同步里添加。',
   'sets.add': '添加这个列表',

@@ -4,7 +4,7 @@ import { ConfirmButton } from '@glimstone/react/ConfirmButton'
 import { MultiSelect } from '@glimstone/react/MultiSelect'
 
 import { Dialog } from './Dialog'
-import { Lines, Text } from './Field'
+import { Field, Lines, Text } from './Field'
 import { IconAdd, IconTrash } from './glyphs'
 import { IconAction } from './IconAction'
 import { Empty } from './Shell'
@@ -15,7 +15,7 @@ import { errorText } from '../lib/errorText'
 import { listNames, useHost, type SharedLists } from '../lib/host'
 import { useT } from '../lib/i18n'
 import { useToast } from '../lib/toast'
-import { addList, handOver, jobsUsing, offered, refusedLine, setSide, stranded, type SetChoice, type Way } from '../lib/sharedLists'
+import { addList, handOver, jobsUsing, LIST_EXAMPLE, offered, refusedLine, setSide, stranded, type SetChoice, type Way } from '../lib/sharedLists'
 
 /**
  * Shared lists, written once in the settings and named by jobs, each of which
@@ -104,7 +104,7 @@ export function SharedListEditor({
                 onConfirm={() => void remove(name)}
               />
             </div>
-            <Lines label={name} value={sets[name]} rows={4} onChange={(list) => onChange({ ...sets, [name]: list })} />
+            <Patterns name={name} value={sets[name]!} rows={4} onChange={(list) => onChange({ ...sets, [name]: list })} />
             {refused?.name === name && <p className="text-subline text-statusFail">{refused.text}</p>}
           </div>
         </SubCard>
@@ -481,6 +481,16 @@ function NumberedText({
   )
 }
 
+/** A list's box under a line that says what goes into it. */
+function Patterns({ name, value, rows, onChange }: { name: string; value: string[]; rows: number; onChange: (next: string[]) => void }) {
+  const { t } = useT()
+  return (
+    <Field plain label={t('sets.patterns')} hint={t('sets.patternsHint')}>
+      <Lines label={name} value={value} rows={rows} placeholder={LIST_EXAMPLE} onChange={onChange} />
+    </Field>
+  )
+}
+
 /**
  * A picked list's patterns, editable where the job is edited. Saving changes
  * the shared list, so every job that uses it changes too, and the line beside
@@ -502,10 +512,8 @@ function ListPatterns({
   const edited = draft !== null && draft.join('\n') !== patterns.join('\n')
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="flex flex-col gap-1.5">
-        <span className="min-w-0 truncate font-mono text-subline font-medium">{name}</span>
-        <Lines value={draft ?? patterns} rows={3} onChange={setDraft} />
-      </label>
+      <span className="min-w-0 truncate font-mono text-subline font-medium">{name}</span>
+      <Patterns name={name} value={draft ?? patterns} rows={3} onChange={setDraft} />
       {edited && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-subline text-stone-textSub">{t('sets.usedBy', { count: jobs })}</p>
