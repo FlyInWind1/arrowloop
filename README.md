@@ -203,7 +203,7 @@ docker run -d --name arrowloop -p 8422:8422 \
   junkerderprovinz/arrowloop:latest
 ```
 
-Then open port 8422 in a browser and add your first job. On Unraid, install it from [Community Applications](https://ca.unraid.net/apps/arrowloop-04rvnbl1yv3wn1) instead. The desktop and Android apps are the download buttons above. Passwords, reverse proxies and updates are in the [installation guide](https://junkerderprovinz.github.io/arrowloop/installing/).
+Then open port 8422 in a browser and add your first job. On Unraid, install it from [Community Applications](https://ca.unraid.net/apps/arrowloop-04rvnbl1yv3wn1) instead. The desktop and Android apps are the download buttons above. A password is optional. Without one, everyone who reaches port 8422 can do everything you can, so keep the port inside your own network. You don't have to open it for access from outside, because paired devices find each other through the relay. Passwords, reverse proxies and updates are in the [installation guide](https://junkerderprovinz.github.io/arrowloop/installing/).
 
 ### Other Docker hosts
 

@@ -38,7 +38,9 @@ Without it, anyone who reaches port 8422 can do everything the interface
 offers: start a job that deletes files, download or restore the settings
 backup, empty the trash for good. That is fine on a network where you trust
 everybody who can get to the port, and the interface says so on the
-**Security** tile.
+**Security** tile. You don't have to open the port for access from outside
+either: [paired devices](#between-paired-devices) reach each other through the
+relay, wherever they are.
 
 A password puts every page but the sign-in behind it, and it encrypts what
 ArrowLoop keeps (see [What the password encrypts](#what-the-password-encrypts)).
@@ -189,6 +191,42 @@ authentication, the passkeys, the tokens and the sign-in services together. A
 damaged `signin.json` stops the container from starting rather than letting it
 come up without a password; the log names the file, and deleting both files
 has the same effect.
+
+### Opening it under a name of your own
+
+While nobody has to sign in, because no password is set or **Require sign-in**
+is off, ArrowLoop opens under these addresses without asking:
+
+- its IP address, and `localhost`
+- a name without a dot, such as `tower`
+- names ending in `.local`, `.lan`, `.home`, `.home.arpa`, `.internal`,
+  `.localdomain`, `.fritz.box` or `.ts.net`
+
+Under any other name, such as `files.example.com`, it asks once. The page then
+says that ArrowLoop doesn't know the name yet. Open ArrowLoop at its IP address
+and press **Allow** in the notice on the **Overview**, and the page under your
+name goes on by itself. The list is on the **Security** tile under **Allowed
+names**, where you can also add a name by hand or remove one.
+
+A website can point its own name at an address in your home network, and your
+browser then treats ArrowLoop as part of that website. Asking about the name
+keeps such a site out. With a password it has nothing to gain, so ArrowLoop
+opens under every name and asks for the password instead. A request with a
+valid API token gets through under any name too, and paired devices never ask.
+
+If you only reach ArrowLoop through a proxy, allow the name from the command
+line. The running container picks it up at once:
+
+```bash
+docker exec arrowloop arrowloop allow-host files.example.com
+```
+
+ArrowLoop goes by the `Host` header alone and ignores `X-Forwarded-Host`, which
+any client can send. Most proxies pass the name from the browser on, and Caddy
+and Traefik do so by default. One that puts its own target there instead, as
+nginx does without `proxy_set_header Host $host`, shows ArrowLoop an IP address
+or a container's name, so ArrowLoop never asks and the check protects nobody
+behind that proxy. Pass the name on, or let the proxy ask who the visitor is.
 
 ### Jobs from other programs
 

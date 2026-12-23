@@ -590,7 +590,10 @@ row on **Look** brings back the original one.
 - **Security**: password, the switch that turns the sign-in off, encryption
   with the recovery codes, the password check on changes, two-factor
   authentication, passkeys, sessions and API tokens. Until a password is set,
-  two-factor, passkeys and sessions show their buttons greyed out and say why. The desktop and phone apps have no
+  two-factor, passkeys and sessions show their buttons greyed out and say why.
+  **Allowed names** follows while nobody has to sign in; see
+  [Opening it under a name of your own](installing.md#opening-it-under-a-name-of-your-own).
+  The desktop and phone apps have no
   sign-in, so the tile holds only the password and the encryption there.
 - **Pairing**: the twelve words that pair this instance with your others, who
   is in the group, and the relay; see [Pairing](#pairing).
@@ -930,7 +933,9 @@ action whose job was deleted does nothing.
 `arrowloop web` listens on loopback unless `-addr` or `ARROWLOOP_ADDR` says
 otherwise, and the container listens on every address. This interface starts
 jobs that delete files, so anybody on the network who can reach it can drive
-it. A password, two-factor authentication, passkeys, API tokens and sign-in
+it. Under a name of your own it asks once before it opens without a password;
+see [Opening it under a name of your own](installing.md#opening-it-under-a-name-of-your-own).
+A password, two-factor authentication, passkeys, API tokens and sign-in
 services are set on the **Security** tile;
 [Installing](installing.md#a-password-for-the-interface) has the details.
 

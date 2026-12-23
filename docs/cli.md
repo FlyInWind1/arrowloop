@@ -9,6 +9,7 @@ arrowloop daemon   -config <file>                           run every scheduled 
 arrowloop jobs     -config <file>                           what is configured, and when each last worked
 arrowloop history  -config <file> [-job <name>]             what the runs did
 arrowloop service  [-config <file>] [-os <goos>]            the service file for this system
+arrowloop allow-host [-config <file>] <name>                open under this host name without a password
 arrowloop unseal   [-config <file>] [<file>]                print an encrypted file readable
 arrowloop version                                           which build this is
 ```
@@ -258,6 +259,23 @@ printf '%s\n' "$PASSWORD" | arrowloop hash-password -config /config/arrowloop.js
 
 The password never goes on the command line, where it would end up in a shell
 history and in the process list.
+
+## allow-host
+
+Lets the interface open under one more host name while nobody has to sign in,
+as **Allow** on the **Overview** does. It is there for an install you only reach
+through a proxy; see
+[Opening it under a name of your own](installing.md#opening-it-under-a-name-of-your-own).
+
+```bash
+arrowloop allow-host -config /config/arrowloop.json files.example.com
+```
+
+A running instance picks the name up at once, without a restart. Without
+`-config` the command takes `arrowloop.json` in the current folder, or
+`/config/arrowloop.json` in the container. A name that works anyway, such as
+`tower.local`, is not written down. To take a name off the list again, remove it
+on the **Security** tile.
 
 ## unseal
 
