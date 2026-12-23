@@ -712,6 +712,7 @@ export function Settings() {
               colours stand under the accent, since the row starts with it. */}
           <ChoiceRow<ToneStrength>
             label={t("look.toneStrength")}
+            bar
             hue={1}
             value={look.toneStrength}
             onChange={(toneStrength) => setAppearance({ toneStrength })}
