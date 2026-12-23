@@ -527,3 +527,22 @@ func TestDeleteRefusesAPathThatWalksOutOfTheTrash(t *testing.T) {
 		t.Error("the live file is gone")
 	}
 }
+
+func TestMoveKnownUsesTheDestinationTheCallerChecked(t *testing.T) {
+	s := newSide(t)
+	s.put(t, "draft.txt", "words", time.Time{})
+	ctx := context.Background()
+	target, err := s.fs.NewObject(ctx, "final.txt")
+	if err != nil && !errors.Is(err, rclonefs.ErrorObjectNotFound) {
+		t.Fatalf("check destination: %v", err)
+	}
+	if err := MoveKnown(ctx, s.fs, target, "final.txt", "draft.txt"); err != nil {
+		t.Fatalf("move: %v", err)
+	}
+	if s.exists(t, "draft.txt") {
+		t.Error("the old name is still there")
+	}
+	if got, ok := s.read(t, "final.txt"); !ok || got != "words" {
+		t.Errorf("the new name holds %q (%t), want %q", got, ok, "words")
+	}
+}

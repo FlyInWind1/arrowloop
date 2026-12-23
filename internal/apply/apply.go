@@ -1211,13 +1211,22 @@ func one(ctx context.Context, ends Ends, rec recorder, act plan.Action, runID st
 				// MoveFile replaces whatever holds the new name. A side that
 				// ignores case finds the file itself there when only the case
 				// changes.
+				var target fs.Object
+				known := false
 				if !strings.EqualFold(act.DstPath, act.OldDstPath) {
-					if _, err := asScanned(ctx, dst, act.Dst, act.DstPath, there, opt.ModWindow); err != nil {
+					obj, err := asScanned(ctx, dst, act.Dst, act.DstPath, there, opt.ModWindow)
+					if err != nil {
 						return err
 					}
+					target, known = obj, true
 				}
 				done.clear.tried = true
+				tries := 0
 				if err := retrying(ctx, func() error {
+					tries++
+					if known && tries == 1 {
+						return trash.MoveKnown(ctx, dst, target, act.DstPath, act.OldDstPath)
+					}
 					return trash.Move(ctx, dst, act.DstPath, act.OldDstPath)
 				}); err != nil {
 					return err
