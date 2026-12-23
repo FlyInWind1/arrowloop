@@ -25,6 +25,7 @@ require (
 	github.com/rclone/gofakes3 v0.0.12
 	github.com/rclone/rclone v1.76.1
 	github.com/robfig/cron/v3 v3.0.1
+	github.com/unknwon/goconfig v1.0.0
 	golang.org/x/crypto v0.62.0
 	golang.org/x/net v0.65.0
 	golang.org/x/sys v0.51.0
@@ -231,7 +232,6 @@ require (
 	github.com/tklauser/go-sysconf v0.4.0 // indirect
 	github.com/tklauser/numcpus v0.12.0 // indirect
 	github.com/ulikunitz/xz v0.5.15 // indirect
-	github.com/unknwon/goconfig v1.0.0 // indirect
 	github.com/wk8/go-ordered-map/v2 v2.1.8 // indirect
 	github.com/x448/float16 v0.8.4 // indirect
 	github.com/xanzy/ssh-agent v0.3.3 // indirect

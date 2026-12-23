@@ -16,6 +16,7 @@ import (
 	rclonefs "github.com/rclone/rclone/fs"
 	"github.com/rclone/rclone/fs/config"
 	"github.com/rclone/rclone/fs/config/obscure"
+	"github.com/unknwon/goconfig"
 
 	"github.com/junkerderprovinz/arrowloop/internal/fsretry"
 )
@@ -269,6 +270,9 @@ func Delete(name string) error {
 	data := config.LoadedData()
 	if !data.HasSection(name) {
 		return fmt.Errorf("no remote called %q", name)
+	}
+	if err := checkEdit(func(conf *goconfig.ConfigFile) { conf.DeleteSection(name) }); err != nil {
+		return err
 	}
 	data.DeleteSection(name)
 	if err := saveConfig(data); err != nil {

@@ -742,9 +742,10 @@ such as an SSH tunnel, keeps running.
     renamed in the interface starts without commands. The interface and the file
     agree on everything else.
 
-    Two target options start a program as well, `ssh` on SFTP and
-    `bearer_token_command` on WebDAV, and the same rule holds for them.
-    ArrowLoop runs such a command only if a target in `rclone.conf` or an
+    Three target options can start a program as well: `ssh` on SFTP,
+    `bearer_token_command` on WebDAV, and `shared_credentials_file` on S3,
+    whose file may name one. The same rule holds for them.
+    ArrowLoop uses such an option only if a target in `rclone.conf` or an
     `RCLONE_` environment variable sets it. It refuses one that comes from the
     interface or stands in a job's side, and leaves it out when you restore a
     backup.

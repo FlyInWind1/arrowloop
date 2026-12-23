@@ -7,6 +7,7 @@ import (
 
 	"github.com/rclone/rclone/fs/config"
 	"github.com/rclone/rclone/fs/fspath"
+	"github.com/unknwon/goconfig"
 
 	"github.com/junkerderprovinz/arrowloop/internal/security"
 )
@@ -58,6 +59,15 @@ func PutSections(sections map[string]map[string]string) error {
 		maps.DeleteFunc(kept, func(key, value string) bool {
 			return checkCommands(name, map[string]string{key: value}) != nil
 		})
+		// A command elsewhere may refer to a key the backup lacks.
+		if checkEdit(func(conf *goconfig.ConfigFile) {
+			conf.DeleteSection(name)
+			for key, value := range kept {
+				conf.SetValue(name, key, value)
+			}
+		}) != nil {
+			continue
+		}
 		data.DeleteSection(name)
 		for key, value := range kept {
 			data.SetValue(name, key, value)
