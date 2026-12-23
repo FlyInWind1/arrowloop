@@ -1,3 +1,4 @@
+import { APP_PASSWORD_CARD_KEYS, ENCRYPTION_CARD_KEYS } from '@glimstone/core'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -68,6 +69,12 @@ describe('the label engine reaches every button', () => {
 describe('the keys GlimStone asks for itself', () => {
   it('draws every device kind of a fortress app', () => {
     for (const key of ['deviceServer', 'devicePc', 'deviceLaptop', 'devicePhone']) {
+      expect(glyphFor(key), key).toBeDefined()
+    }
+  })
+
+  it('draws every button of the cards with GlimStone keys', () => {
+    for (const key of [...Object.values(ENCRYPTION_CARD_KEYS), ...Object.values(APP_PASSWORD_CARD_KEYS)]) {
       expect(glyphFor(key), key).toBeDefined()
     }
   })
