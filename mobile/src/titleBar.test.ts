@@ -20,3 +20,8 @@ test("Filter and Sort carry no (i), so they fit beside the job list's title", ()
   assert.match(tools, /label=\{t\("list\.sort"\)\}/);
   assert.doesNotMatch(tools, /hint=/);
 });
+
+test("the title keeps the navigator's height when the buttons go under it", () => {
+  const name = read("./titleBar.tsx").match(/^ {2}name: \{(.*)\},$/m)?.[1] ?? "";
+  assert.match(name, /minHeight: 56/);
+});
