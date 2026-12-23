@@ -709,3 +709,49 @@ func TestAFileSetAsideIsInTheRunLogWhenTheAnswerToItsMoveWasLost(t *testing.T) {
 		t.Errorf("%s holds %q, want the right side's own version", aside[0].Path, got)
 	}
 }
+
+func TestMoveGroupsKeepChainsTogetherAndSplitIndependentNames(t *testing.T) {
+	a := plan.Action{Kind: plan.Move, Dst: plan.Right, OldDstPath: "a.txt", DstPath: "b.txt"}
+	b := plan.Action{Kind: plan.Move, Dst: plan.Right, OldDstPath: "b.txt", DstPath: "c.txt"}
+	c := plan.Action{Kind: plan.Move, Dst: plan.Right, OldDstPath: "x.txt", DstPath: "y.txt"}
+	d := plan.Action{Kind: plan.Move, Dst: plan.Left, OldDstPath: "a.txt", DstPath: "b.txt"}
+	groups := moveGroups([]plan.Action{a, b, c, d})
+	if len(groups) != 3 {
+		t.Fatalf("got %d groups, want 3: %+v", len(groups), groups)
+	}
+	if len(groups[0]) != 2 || groups[0][0].OldDstPath != a.OldDstPath || groups[0][1].OldDstPath != b.OldDstPath {
+		t.Errorf("a chain of renames was split: %+v", groups[0])
+	}
+	if len(groups[1]) != 1 || groups[1][0].OldDstPath != c.OldDstPath {
+		t.Errorf("independent rename grouped with a chain: %+v", groups[1])
+	}
+	if len(groups[2]) != 1 || groups[2][0].Dst != d.Dst {
+		t.Errorf("renames on opposite sides grouped together: %+v", groups[2])
+	}
+}
+
+func TestAChainOfRenamesKeepsItsOrderWithTransfers(t *testing.T) {
+	quickly(t)
+	j := newCopyJob(t)
+	writeAt(t, filepath.Join(j.right, "a.txt"), "one", j.stamp)
+	writeAt(t, filepath.Join(j.right, "b.txt"), "two", j.stamp)
+	p := &plan.Plan{Actions: []plan.Action{
+		{Kind: plan.Move, Path: "c.txt", Src: plan.Left, Dst: plan.Right, SrcPath: "c.txt", DstPath: "c.txt", OldDstPath: "b.txt",
+			LeftNow: &scan.Entry{Path: "c.txt", Size: 3, Mod: j.stamp}, OldDstNow: &scan.Entry{Path: "b.txt", Size: 3, Mod: j.stamp}},
+		{Kind: plan.Move, Path: "b.txt", Src: plan.Left, Dst: plan.Right, SrcPath: "b.txt", DstPath: "b.txt", OldDstPath: "a.txt",
+			LeftNow: &scan.Entry{Path: "b.txt", Size: 3, Mod: j.stamp}, OldDstNow: &scan.Entry{Path: "a.txt", Size: 3, Mod: j.stamp}},
+	}}
+	res, err := RunWatched(context.Background(), j.ends, j.db, p, plan.Options{ModWindow: 2 * time.Second, Transfers: 4}, nil)
+	if err != nil {
+		t.Fatalf("run: %v", err)
+	}
+	if res.Moved != 2 || skips(res) != 0 {
+		t.Fatalf("renamed %d of 2 and left %d for later: %+v", res.Moved, skips(res), res.Entries)
+	}
+	for name, want := range map[string]string{"b.txt": "one", "c.txt": "two"} {
+		got, err := os.ReadFile(filepath.Join(j.right, name))
+		if err != nil || string(got) != want {
+			t.Errorf("%s holds %q (%v), want %q", name, got, err, want)
+		}
+	}
+}

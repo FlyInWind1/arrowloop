@@ -458,29 +458,16 @@ func RunVerified(ctx context.Context, ends Ends, db *state.DB, p *plan.Plan, opt
 		}
 	}
 
-	// Renames stay sequential, since two in flight can chase each other
-	// through the same name.
-	for _, act := range p.Actions {
-		if act.Kind != plan.Move {
-			continue
-		}
+	// Renames that share a name keep their original order; the rest run at once.
+	moves := ofKind(p.Actions, plan.Move)
+	if err := t.forEachGroup(ctx, ends, moveGroups(moves), opt.Transfers, func(ctx context.Context, act plan.Action) error {
 		if why, busy := heldOpen(ends, act); busy {
 			t.skip(act.Path, "", why)
-			continue
+			return nil
 		}
-		if err := t.steady(ctx, ends, reaches(act), func(ctx context.Context) error { return one(ctx, ends, rec, act, runID, opt, t) }); err != nil {
-			var dis *DisagreementError
-			if errors.As(err, &dis) || errors.As(err, new(*LostError)) {
-				return t.res, err
-			}
-			if ctx.Err() != nil {
-				return t.res, ctx.Err()
-			}
-			if gone := ends.gone(); gone != nil {
-				return t.res, gone
-			}
-			t.skip(act.Path, act.Dst.String(), whyFailed(ends, couldHaveLocked(act), "move", "stepFailed", err))
-		}
+		return one(ctx, ends, rec, act, runID, opt, t)
+	}); err != nil {
+		return t.res, err
 	}
 
 	for _, group := range [][]plan.Kind{{plan.Copy, plan.Relocate, plan.Conflict}, {plan.Delete}} {
@@ -547,7 +534,17 @@ func RunVerified(ctx context.Context, ends Ends, db *state.DB, p *plan.Plan, opt
 // it is made again then, except a conflict's, whose steps rename on both sides.
 // The ends are only needed to classify a failure.
 func (t *tally) forEach(ctx context.Context, ends Ends, acts []plan.Action, workers int, fn func(context.Context, plan.Action) error) error {
-	if len(acts) == 0 {
+	groups := make([][]plan.Action, len(acts))
+	for i, act := range acts {
+		groups[i] = []plan.Action{act}
+	}
+	return t.forEachGroup(ctx, ends, groups, workers, fn)
+}
+
+// forEachGroup runs each group in order while groups run concurrently, with the
+// same failure handling as forEach.
+func (t *tally) forEachGroup(ctx context.Context, ends Ends, groups [][]plan.Action, workers int, fn func(context.Context, plan.Action) error) error {
+	if len(groups) == 0 {
 		return nil
 	}
 	if workers < 1 {
@@ -557,55 +554,57 @@ func (t *tally) forEach(ctx context.Context, ends Ends, acts []plan.Action, work
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 
-	ch := make(chan plan.Action)
+	ch := make(chan []plan.Action)
 	var wg sync.WaitGroup
 	for range workers {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			for act := range ch {
-				if err := t.link.hold(ctx); err != nil {
-					if ctx.Err() == nil {
-						t.setFatal(err)
-						cancel()
-					}
-					return
-				}
-				var err error
-				if act.Kind == plan.Conflict {
-					err = fn(ctx, act)
-				} else {
-					err = t.steady(ctx, ends, reaches(act), func(ctx context.Context) error { return fn(ctx, act) })
-				}
-				if err != nil {
-					var dis *DisagreementError
-					var lost *LostError
-					if errors.As(err, &dis) || errors.As(err, &lost) || fatal(err) {
-						t.setFatal(err)
-						cancel()
+			for group := range ch {
+				for _, act := range group {
+					if err := t.link.hold(ctx); err != nil {
+						if ctx.Err() == nil {
+							t.setFatal(err)
+							cancel()
+						}
 						return
 					}
-					if ctx.Err() != nil {
-						continue
+					var err error
+					if act.Kind == plan.Conflict {
+						err = fn(ctx, act)
+					} else {
+						err = t.steady(ctx, ends, reaches(act), func(ctx context.Context) error { return fn(ctx, act) })
 					}
-					if gone := ends.gone(); gone != nil {
-						t.setFatal(gone)
-						cancel()
-						return
+					if err != nil {
+						var dis *DisagreementError
+						var lost *LostError
+						if errors.As(err, &dis) || errors.As(err, &lost) || fatal(err) {
+							t.setFatal(err)
+							cancel()
+							return
+						}
+						if ctx.Err() != nil {
+							return
+						}
+						if gone := ends.gone(); gone != nil {
+							t.setFatal(gone)
+							cancel()
+							return
+						}
+						if t.leftForNext(ctx, act, err) {
+							continue
+						}
+						t.skip(act.Path, act.Dst.String(), whyFailed(ends, couldHaveLocked(act), act.Kind.String(), "stepFailed", err))
 					}
-					if t.leftForNext(ctx, act, err) {
-						continue
-					}
-					t.skip(act.Path, act.Dst.String(), whyFailed(ends, couldHaveLocked(act), act.Kind.String(), "stepFailed", err))
 				}
 			}
 		}()
 	}
 
 feed:
-	for _, act := range acts {
+	for _, group := range groups {
 		select {
-		case ch <- act:
+		case ch <- group:
 		case <-ctx.Done():
 			break feed
 		}
@@ -729,6 +728,49 @@ func (t *tally) leftForNext(ctx context.Context, act plan.Action, err error) boo
 	}
 	t.skip(act.Path, "", plan.Because("inFlux", said...))
 	return true
+}
+
+// moveGroups keeps renames that touch a common name on the same side in one
+// group, in their original order, since two such renames can chase each other
+// through that name. Renames in different groups share no name and can run at
+// once.
+func moveGroups(acts []plan.Action) [][]plan.Action {
+	var groups [][]plan.Action
+	for _, act := range acts {
+		joined := []int{}
+		for i, group := range groups {
+			if shareName(group, act) {
+				joined = append(joined, i)
+			}
+		}
+		if len(joined) == 0 {
+			groups = append(groups, []plan.Action{act})
+			continue
+		}
+		merged := append(groups[joined[0]], act)
+		for i := len(joined) - 1; i >= 1; i-- {
+			merged = append(merged, groups[joined[i]]...)
+			groups = append(groups[:joined[i]], groups[joined[i]+1:]...)
+		}
+		groups[joined[0]] = merged
+	}
+	return groups
+}
+
+func shareName(group []plan.Action, act plan.Action) bool {
+	for _, other := range group {
+		if other.Dst != act.Dst {
+			continue
+		}
+		for _, a := range []string{act.OldDstPath, act.DstPath} {
+			for _, b := range []string{other.OldDstPath, other.DstPath} {
+				if a != "" && a == b {
+					return true
+				}
+			}
+		}
+	}
+	return false
 }
 
 func ofKind(acts []plan.Action, kinds ...plan.Kind) []plan.Action {
