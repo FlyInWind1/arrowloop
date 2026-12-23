@@ -42,7 +42,7 @@ import { MoveScope, MovingCell, useHoldToMove } from "../reorder";
 import { useFrame } from "../frame";
 import { useOtherInstances, useRemoteRun } from "../otherInstances";
 import { kindName } from "../pairing";
-import { floatingInset } from "../layout";
+import { floatingInset, pageTop } from "../layout";
 import { useAppearance, useEngineSettings } from "../settings";
 import { sidePair } from "../sides";
 import { SideRow, sideMark } from "../sideRow";
@@ -683,7 +683,7 @@ export function Jobs() {
             keyExtractor={(item) => item.key}
             CellRendererComponent={MovingCell}
             scrollEnabled={drag.held === null}
-            contentContainerStyle={[styles.list, view === "compact" && styles.compactList, listed && styles.listedList]}
+            contentContainerStyle={[styles.list, { paddingTop: pageTop(!wide) }, view === "compact" && styles.compactList, listed && styles.listedList]}
             refreshControl={
               <RefreshControl
                 refreshing={false}

@@ -44,8 +44,9 @@ export function TitleBar({ title, children }: { title: string; children?: ReactN
 
 const styles = StyleSheet.create({
   bar: { paddingHorizontal: space.lg },
-  // The navigator's title row is 56 tall on Android.
-  row: { minHeight: 56, flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: space.md, rowGap: space.xs },
+  // The navigator's title row is 56 tall on Android. A row that may wrap packs
+  // its lines at the top unless alignContent says otherwise.
+  row: { minHeight: 56, flexDirection: "row", flexWrap: "wrap", alignItems: "center", alignContent: "center", columnGap: space.md, rowGap: space.xs },
   name: { flexDirection: "row", alignItems: "center", flexShrink: 1 },
   mark: { width: FIRST_TITLE.mark, height: FIRST_TITLE.mark, borderRadius: FIRST_TITLE.mark / 4, marginRight: space.sm },
   title: { fontSize: FIRST_TITLE.size, fontWeight: "600", flexShrink: 1 },

@@ -43,6 +43,9 @@ The full notes for each release are in
 - **No false alarm at the phone app's first start.** While Android asked whether ArrowLoop may send notifications, the app behind the question said its service couldn't be reached. It was only starting.
 - **The phone's appearance page shows its words whole.** The three choices for the strength of the design were cut off. The icons on the bug report and This phone buttons sat too high as well.
 - **The phone app stays where you are when you pick another language.** It used to jump back to the overview and ask about notifications again.
+- **The Jobs page lines up with the others on the phone.** Its title sat higher than on the other pages, and its first card lower.
+- **Some routers kept a processor core busy.** When a router opened a port for zero seconds, ArrowLoop asked again without a pause. It waits at least a minute now.
+- **Paired devices reach each other directly sooner.** After a start, it could take up to 30 seconds until one device knew the other's Yggdrasil address.
 
 ## 3.4.0 - 2026-12-22
 
