@@ -3,15 +3,16 @@ import { Empty } from '../components/Shell'
 import { useT } from '../lib/i18n'
 
 /**
- * This instance and then the others of the group with their jobs, on its tile
- * in the settings and where the sidebar leads once it is pinned.
+ * This instance and then the others of the group with their jobs, the page the
+ * sidebar leads to once it is pinned and its tile draws under its own card
+ * otherwise.
  */
-export function Instances() {
+export function Instances({ firstHue = 0 }: { firstHue?: number }) {
   const { t } = useT()
   return (
     <OtherInstances
-      firstHue={0}
-      lead={<ThisInstance hueIndex={0} />}
+      firstHue={firstHue}
+      lead={<ThisInstance hueIndex={firstHue} />}
       empty={
         // Nothing else is paired, so the picture stands alone, centred in what the page leaves free.
         <div className="flex flex-1 items-center justify-center">

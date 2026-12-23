@@ -24,7 +24,7 @@ import { UnknownHost } from './pages/UnknownHost'
 import { Welcome } from './pages/Welcome'
 import { Settings } from './pages/settings/Settings'
 import { SettingsHead } from './pages/settings/SettingsHead'
-import { SharedFoldersHere } from './pages/settings/SharedFolders'
+import { SharedFoldersHere } from './pages/settings/SharesCard'
 import { DEFAULT_ACCENT, type LookProps } from './pages/settings/LookPage'
 import { settingsTiles } from './pages/settings/tiles'
 import { WhatsNewHost } from './pages/settings/WhatsNew'
@@ -639,7 +639,7 @@ export function App({ signOut = false }: { signOut?: boolean }) {
                         })
                     }}
                     targets={<Targets />}
-                    instances={<Instances />}
+                    instances={<Instances firstHue={small ? 0 : 1} />}
                     head={small ? <SettingsHead extras={extras} counts={counts} /> : undefined}
                   />
                 </main>

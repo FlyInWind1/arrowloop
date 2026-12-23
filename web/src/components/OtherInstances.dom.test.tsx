@@ -86,12 +86,24 @@ describe('the other instances', () => {
     expect(section.querySelector('[data-glim="InstanceCard"] .glim-info-icon')).toBeNull()
   })
 
-  it('names the card after all instances where this one leads them', async () => {
+  it('stands every instance on its own where this one leads them, the first other one explaining Open', async () => {
+    instances.mockResolvedValue([cellar, { ...cellar, id: 'd'.repeat(40), name: 'Attic' }])
+    render(<OtherInstances firstHue={0} lead={<p>this one</p>} />)
+    await screen.findByText('Attic')
+    expect(document.querySelector('[data-glim="Card"]')).toBeNull()
+    expect(screen.getByRole('region', { name: 'Instances' }).contains(screen.getByText('this one'))).toBe(true)
+    expect(cards().map((c) => c.querySelectorAll('.glim-info-icon').length)).toEqual([1, 0])
+  })
+
+  it('names one card after all instances where this one leads them in a narrow window', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }))
     instances.mockResolvedValue([cellar])
     render(<OtherInstances firstHue={0} lead={<p>this one</p>} />)
     await screen.findByText('Cellar')
     const section = document.querySelector<HTMLElement>('[data-glim="Card"][data-glim-title="Instances"]')!
     expect(section.contains(screen.getByText('this one'))).toBe(true)
+    expect(section.contains(cards()[0])).toBe(true)
+    vi.unstubAllGlobals()
   })
 
   it('keeps the jobs of an instance folded on its card and its last runs behind Open', async () => {

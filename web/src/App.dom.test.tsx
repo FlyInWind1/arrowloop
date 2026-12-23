@@ -187,7 +187,7 @@ describe('the app', () => {
     window.history.replaceState(null, '', '/targets')
     show()
     await waitFor(() => expect(window.location.pathname).toBe('/settings/targets'))
-    expect(await screen.findByRole('heading', { name: 'Add a target' })).toBeTruthy()
+    expect(await screen.findByRole('switch', { name: 'Also show in the sidebar' })).toBeTruthy()
   })
 
   it("starts every page on the rail's top line and lets its first badge reach into the gutter", async () => {

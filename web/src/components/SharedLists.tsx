@@ -54,11 +54,18 @@ export function SharedListEditor({
 }) {
   const { t, lang } = useT()
   const push = useToast()
-  const [adding, setAdding] = useState('')
+  const [naming, setNaming] = useState<string | null>(null)
   const [refused, setRefused] = useState<{ name: string; text: string } | null>(null)
   const confirmWords = useMemo(() => componentText(lang).confirmButton, [lang])
 
   const names = Object.keys(sets).sort()
+  const typed = naming ?? ''
+  const added = typed.trim() in files ? null : addList(sets, typed)
+  const add = () => {
+    if (!added) return
+    onChange(added)
+    setNaming(null)
+  }
   // A list still named by a job would make the engine refuse the settings,
   // so the jobs take over its patterns first, which changes nothing for them.
   // An empty list a job takes all its files from cannot go: the job would be
@@ -83,26 +90,7 @@ export function SharedListEditor({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-2">
-        <div className="min-w-0 flex-1">
-          <Text value={adding} onChange={setAdding} placeholder={t('sets.newName')} mono />
-        </div>
-        <IconAction
-          title={t('sets.add')}
-          labelKey="sets.add"
-          onClick={() => {
-            const next = adding.trim() in files ? null : addList(sets, adding)
-            if (!next) return
-            onChange(next)
-            setAdding('')
-          }}
-        >
-          <IconAdd />
-        </IconAction>
-      </div>
-
       {names.length === 0 && Object.keys(files).length === 0 && <Empty art="lists">{t('sets.none')}</Empty>}
-
       {names.map((name) => (
         <SubCard key={name}>
           <div className="flex flex-col gap-2">
@@ -129,6 +117,30 @@ export function SharedListEditor({
             <FileList name={name} patterns={files[name]!} folder={folder} editable={editFiles} />
           </SubCard>
         ))}
+      <div className="glim-empty-foot">
+        <Button label={t('sets.new')} labelKey="sets.new" onClick={() => setNaming('')} />
+      </div>
+      {naming !== null && (
+        <Dialog
+          title={t('sets.new')}
+          onClose={() => setNaming(null)}
+          footer={
+            <>
+              <Button label={t('confirm.cancel')} labelKey="confirm.cancel" onClick={() => setNaming(null)} />
+              <Button label={t('sets.add')} labelKey="sets.add" tone="accent" disabled={!added} onClick={add} />
+            </>
+          }
+        >
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              add()
+            }}
+          >
+            <Text label={t('sets.newName')} value={naming} onChange={setNaming} placeholder={t('sets.newName')} mono hidePlaceholderOnFocus />
+          </form>
+        </Dialog>
+      )}
     </div>
   )
 }

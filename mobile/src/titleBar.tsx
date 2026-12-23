@@ -56,5 +56,5 @@ const styles = StyleSheet.create({
   name: { minHeight: 56, flexDirection: "row", alignItems: "center", flexShrink: 1 },
   mark: { width: FIRST_TITLE.mark, height: FIRST_TITLE.mark, borderRadius: FIRST_TITLE.mark / 4, marginRight: space.sm },
   title: { fontSize: FIRST_TITLE.size, fontWeight: "600", flexShrink: 1 },
-  end: { marginStart: "auto", flexDirection: "row", alignItems: "center", gap: space.sm },
+  end: { marginStart: "auto", flexDirection: "row", alignItems: "center" },
 });

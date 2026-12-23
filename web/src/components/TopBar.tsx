@@ -5,7 +5,7 @@ import { barDestinations, destinations, type NavExtras } from '../lib/navModel'
 import { navigate } from '../lib/router'
 import { signOutHere } from '../lib/signIn'
 import { IconBack, IconGear, IconSignOut } from './glyphs'
-import { IconAction } from './IconAction'
+import { HeadIcon } from './HeadIcon'
 import { LOGO_GOLD, LogoMark } from './LogoMark'
 
 /**
@@ -35,28 +35,22 @@ export function TopBar({ extras, pathname, signOut }: { extras: NavExtras; pathn
       {onBar ? (
         <LogoMark size={36} style={{ color: LOGO_GOLD }} className="shrink-0" />
       ) : (
-        <IconAction
-          title={t('preview.back')}
-          labelKey="preview.back"
-          size="key"
-          className="glim-glyph-only flex-none"
-          onClick={() => navigate(settings ? lastPlace.current : opener.current)}
-        >
+        <HeadIcon label={t('preview.back')} edge="start" onClick={() => navigate(settings ? lastPlace.current : opener.current)}>
           <IconBack />
-        </IconAction>
+        </HeadIcon>
       )}
       <h1 className="min-w-0 flex-1 truncate text-status font-semibold text-stone-text">{t(place.labelKey)}</h1>
       {onBar && (
         <span data-new-way="settings" className="flex">
-          <IconAction title={t('nav.settings')} labelKey="nav.settings" size="key" className="glim-glyph-only flex-none" onClick={() => navigate('/settings')}>
+          <HeadIcon label={t('nav.settings')} edge="end" onClick={() => navigate('/settings')}>
             <IconGear />
-          </IconAction>
+          </HeadIcon>
         </span>
       )}
       {settings && signOut && (
-        <IconAction title={t('login.logout')} labelKey="login.logout" size="key" className="glim-glyph-only flex-none" onClick={signOutHere}>
+        <HeadIcon label={t('login.logout')} edge="end" onClick={signOutHere}>
           <IconSignOut />
-        </IconAction>
+        </HeadIcon>
       )}
     </header>
   )

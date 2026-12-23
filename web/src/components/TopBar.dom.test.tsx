@@ -49,6 +49,15 @@ describe('the title row of a narrow window', () => {
     expect(window.location.pathname).toBe('/settings')
   })
 
+  it('draws its buttons as glyphs without a ground', () => {
+    const { rerender } = render(bar('/dashboard'))
+    const bare = (name: string) => screen.getByRole('button', { name }).classList.contains('glim-btn-bare')
+    expect(bare('Settings')).toBe(true)
+    rerender(bar('/settings', true))
+    expect(bare('Back')).toBe(true)
+    expect(bare('Sign out')).toBe(true)
+  })
+
   it('stays away from pages with a head of their own', () => {
     const { container, rerender } = render(bar('/jobs/Photos'))
     expect(container.textContent).toBe('')

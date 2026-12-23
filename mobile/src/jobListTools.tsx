@@ -6,6 +6,7 @@ import { ownColor } from "../../web/src/lib/jobGroups";
 import { filtering, JOB_SORTS, NO_FILTER, PLAIN_LOOK, readLook, type JobSort, type ListLook } from "../../web/src/lib/jobListView";
 import { Dropdown } from "./choiceRow";
 import { Field } from "./fields";
+import { HeadIcon } from "./headIcon";
 import { useT, type TranslationKey } from "./i18n";
 import { space, text } from "./theme";
 import { AxisLabel, Badge, Body, Button, PickRow, Sheet, useTheme } from "./ui";
@@ -46,32 +47,55 @@ export function useListLook(): [ListLook, (next: ListLook) => void] {
 }
 
 /**
- * The two buttons beside the list's title, each opening its sheet. Beside
- * the side bar, where the page has no title row, they stand above the cards.
+ * The two buttons beside the list's title, each opening its sheet: `bare` in
+ * a phone's title row, beside the gear. Beside the side bar, where the page
+ * has no title row, they stand above the cards.
  */
-export function JobListTools({ look, colors: worn, onChange }: { look: ListLook; colors: string[]; onChange: (next: ListLook) => void }) {
+export function JobListTools({
+  look,
+  colors: worn,
+  bare,
+  onChange,
+}: {
+  look: ListLook;
+  colors: string[];
+  bare: boolean;
+  onChange: (next: ListLook) => void;
+}) {
   const { t } = useT();
   const [open, setOpen] = useState<"filter" | "sort" | null>(null);
   const colors = ["", ...worn].map((value) => ({ value, label: colorName(value, t) }));
 
+  const filtered = filtering(look.filter);
+  const sorted = look.sort !== "manual";
+
   return (
-    <View style={styles.buttons}>
-      <Button
-        label={t("list.filter")}
-        labelKey="list.filter"
-        tone={filtering(look.filter) ? "accent" : "neutral"}
-        wide={false}
-        snug
-        onPress={() => setOpen("filter")}
-      />
-      <Button
-        label={t("list.sort")}
-        labelKey="list.sort"
-        tone={look.sort === "manual" ? "neutral" : "accent"}
-        wide={false}
-        snug
-        onPress={() => setOpen("sort")}
-      />
+    <View style={bare ? styles.bare : styles.buttons}>
+      {bare ? (
+        <>
+          <HeadIcon glyph="IconFilter" label={t("list.filter")} active={filtered} onPress={() => setOpen("filter")} />
+          <HeadIcon glyph="IconSort" label={t("list.sort")} active={sorted} onPress={() => setOpen("sort")} />
+        </>
+      ) : (
+        <>
+          <Button
+            label={t("list.filter")}
+            labelKey="list.filter"
+            tone={filtered ? "accent" : "neutral"}
+            wide={false}
+            snug
+            onPress={() => setOpen("filter")}
+          />
+          <Button
+            label={t("list.sort")}
+            labelKey="list.sort"
+            tone={sorted ? "accent" : "neutral"}
+            wide={false}
+            snug
+            onPress={() => setOpen("sort")}
+          />
+        </>
+      )}
 
       <Sheet open={open === "filter"} title={t("list.filter")} onClose={() => setOpen(null)}>
         <Field
@@ -133,6 +157,7 @@ export function JobListNarrowed({ look, onChange }: { look: ListLook; onChange: 
 }
 
 const styles = StyleSheet.create({
+  bare: { flexDirection: "row" },
   buttons: { flexDirection: "row", justifyContent: "flex-end", gap: space.sm },
   narrowed: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.sm },
   what: { fontSize: text.subline, flexGrow: 1, flexShrink: 1 },

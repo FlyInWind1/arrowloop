@@ -668,7 +668,7 @@ export function Jobs() {
     </>
   );
 
-  const tools = !listed && jobs.length > 0 ? <JobListTools look={look} colors={worn} onChange={setLook} /> : null;
+  const tools = !listed && jobs.length > 0 ? <JobListTools look={look} colors={worn} bare={!wide} onChange={setLook} /> : null;
 
   return (
     <Floating>

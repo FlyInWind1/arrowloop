@@ -58,13 +58,46 @@ describe('a shared list in the editor', () => {
     expect(button.className).not.toMatch(/glim-btn-icon/)
     expect(button.querySelector('.glim-btn-label')?.textContent).toBe('Delete')
   })
+})
 
-  it('puts the field for a new list and its button above the lists', () => {
+describe('starting a shared list', () => {
+  it('leaves the card empty but for its button while there is no list', () => {
+    render(<SharedListEditor sets={{}} onChange={vi.fn()} />)
+    expect(screen.queryByRole('textbox')).toBeNull()
+    const foot = document.querySelector('[data-glim="EmptyState"]')!.nextElementSibling as HTMLElement
+    expect(foot.className).toBe('glim-empty-foot')
+    expect(foot.parentElement!.lastElementChild).toBe(foot)
+    expect(foot.parentElement!.childElementCount).toBe(2)
+    expect(within(foot).getByRole('button', { name: 'New list' })).toBeTruthy()
+  })
+
+  it('keeps the button in the same corner under the lists', () => {
     render(<SharedListEditor sets={{ Photos: ['*.jpg'] }} onChange={vi.fn()} />)
-    const field = screen.getByPlaceholderText('Name for a new list')
-    const add = screen.getByRole('button', { name: 'Add this list' })
-    for (const control of [field, add]) {
-      expect(control.compareDocumentPosition(unit('Photos')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    const button = screen.getByRole('button', { name: 'New list' })
+    expect(button.closest('.glim-empty-foot')).toBeTruthy()
+    expect(unit('Photos').compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('asks for the name in a window and adds the list', () => {
+    const onChange = vi.fn()
+    render(<SharedListEditor sets={{ Photos: ['*.jpg'] }} onChange={onChange} />)
+    fireEvent.click(screen.getByRole('button', { name: 'New list' }))
+    const asked = within(screen.getByRole('dialog', { name: 'New list' }))
+    fireEvent.change(asked.getByRole('textbox', { name: 'Name for a new list' }), { target: { value: ' Videos ' } })
+    fireEvent.click(asked.getByRole('button', { name: 'Add this list' }))
+    expect(onChange).toHaveBeenCalledWith({ Photos: ['*.jpg'], Videos: [] })
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('takes neither an empty name nor one a list already has', () => {
+    render(<SharedListEditor sets={{ Photos: ['*.jpg'] }} files={{ junk: ['*.tmp'] }} onChange={vi.fn()} />)
+    fireEvent.click(screen.getByRole('button', { name: 'New list' }))
+    const asked = within(screen.getByRole('dialog', { name: 'New list' }))
+    const add = asked.getByRole('button', { name: 'Add this list' }) as HTMLButtonElement
+    expect(add.disabled).toBe(true)
+    for (const [name, refused] of [['Photos', true], ['junk', true], ['Videos', false]] as const) {
+      fireEvent.change(asked.getByRole('textbox'), { target: { value: name } })
+      expect(add.disabled, name).toBe(refused)
     }
   })
 })

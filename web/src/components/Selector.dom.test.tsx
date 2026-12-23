@@ -35,6 +35,13 @@ describe('an option with its own explanation', () => {
     fireEvent.click(screen.getByText('Mirror'))
     expect(onChange).toHaveBeenCalledWith('mirror')
   })
+
+  it("draws its (i) in the ink of the chosen segment's accent", () => {
+    render(<Selector scale="small" value="sync" options={options} onChange={() => {}} label="Mode" />)
+    const onAccent = (name: string) => screen.getByLabelText(name).closest('.glim-info-icon')!.classList.contains('glim-info-icon--on-accent')
+    expect(onAccent('Nothing is ever removed.')).toBe(true)
+    expect(onAccent('The other side becomes an exact copy.')).toBe(false)
+  })
 })
 
 describe('a selector at the end of a settings row', () => {

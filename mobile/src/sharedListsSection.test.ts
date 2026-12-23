@@ -16,10 +16,20 @@ const at = (marker: string, from = 0) => {
   return i;
 };
 
-test("the field for a new list and its button stand above the lists", () => {
-  const lists = at("{names.map(");
-  assert.ok(at('label={t("sets.newName")}') < lists);
-  assert.ok(at('labelKey="sets.add"') < lists);
+test("the card holds no field while there is no list, only the picture and the button for a new one", () => {
+  const empty = at("<Empty nested");
+  const button = at('labelKey="sets.new"');
+  const sheet = at("<Sheet");
+  assert.ok(empty < button && button < sheet);
+  assert.ok(at("{Object.keys(files.lists)", empty) < button);
+  assert.doesNotMatch(section.slice(0, sheet), /<Field\b/);
+});
+
+test("the name of a new list is asked for in a window", () => {
+  const sheet = section.slice(at("<Sheet"), at("</Sheet>"));
+  assert.match(sheet, /label=\{t\("sets\.newName"\)\}/);
+  assert.match(sheet, /labelKey="sets\.add"/);
+  assert.match(sheet, /disabled=\{!added\}/);
 });
 
 test("each list is a box of its own: its name with Delete at the end of that line, then its patterns", () => {

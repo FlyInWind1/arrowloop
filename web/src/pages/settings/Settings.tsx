@@ -12,15 +12,16 @@ import { Apps } from '../Apps'
 import { Security } from '../Security'
 import { GeneralPage } from './GeneralPage'
 import { InfoPage } from './InfoPage'
+import { InstancesTile } from './InstancesTile'
 import { IntegrationsPage } from './IntegrationsPage'
 import { LookPage, type LookProps } from './LookPage'
 import { NotificationsPage } from './NotificationsPage'
 import { PairingPage } from './PairingPage'
 import { SafetyPage } from './SafetyPage'
 import { jumpTarget, markHit, onJump, SettingsSearch, takeJump } from './SettingsSearch'
-import { SharedFoldersHere } from './SharedFolders'
 import { SyncPage } from './SyncPage'
 import { GROUP_TITLE, groupTiles, rememberedTile, rememberTile, setTileOrder, useTileOrder, type Tile } from './tiles'
+import { TargetsTile } from './TargetsTile'
 
 export interface SettingsProps {
   /** The page that is open, or null for the list of pages. */
@@ -175,9 +176,9 @@ function TilePage({ tile, tiles, look, version, window, onWindow, targets, insta
     case 'notifications':
       return <NotificationsPage />
     case 'targets':
-      return tiles.some((x) => x.id === 'pairing') ? <SharedFoldersHere hueIndex={1}>{targets}</SharedFoldersHere> : targets
+      return <TargetsTile page={targets} shares={tiles.some((x) => x.id === 'pairing')} />
     case 'instances':
-      return instances
+      return <InstancesTile page={instances} />
     case 'integrations':
       return <IntegrationsPage />
     case 'security':

@@ -10,7 +10,7 @@ import { useWaiting } from "../waiting";
 import { Field, LinesField, NumberField, Refusal } from "../fields";
 import { api } from "../api";
 import { space } from "../theme";
-import { AxisLabel, Body, Button, Caption, ConfirmButton, Empty, Mono, Page, Section, SubCard, Toggle } from "../ui";
+import { AxisLabel, Body, Button, Caption, ConfirmButton, Empty, Mono, Page, Section, Sheet, SubCard, Toggle } from "../ui";
 import { addList, handOver, jobsUsing, stranded } from "../../../web/src/lib/sharedLists";
 
 /** What concerns every job: the anomaly notes, the phone's run conditions, retries and the shared lists. */
@@ -176,7 +176,7 @@ function SharedListsSection({ hue }: { hue: number }) {
   const [sets, setSets] = useState<Sets | null>(null);
   const [files, setFiles] = useState<{ lists: Sets; folder?: string }>({ lists: {} });
   const [drafts, setDrafts] = useState<Sets>({});
-  const [adding, setAdding] = useState("");
+  const [naming, setNaming] = useState<string | null>(null);
   const [refused, setRefused] = useState<string | null>(null);
   // What a deletion did to the jobs that used the list.
   const [told, setTold] = useState<string | null>(null);
@@ -227,26 +227,16 @@ function SharedListsSection({ hue }: { hue: number }) {
     setTold(count > 0 ? t("sets.removeUsed", { count }) : null);
     void save(rest);
   };
+  const typed = naming ?? "";
+  const added = typed.trim() in files.lists ? null : addList(sets, typed);
   const add = () => {
-    const next = addList(sets, adding);
-    if (!next) return;
-    setAdding("");
-    void save(next);
+    if (!added) return;
+    setNaming(null);
+    void save(added);
   };
 
   return (
     <Section title={t("engine.sets")} hint={t("engine.setsHint")} hue={hue}>
-      <Field label={t("sets.newName")} value={adding} onChange={setAdding} hidePlaceholderOnFocus />
-      <View style={styles.end}>
-        <Button
-          label={t("sets.add")}
-          labelKey="sets.add"
-          glyph="IconAdd"
-          wide={false}
-          disabled={!addList(sets, adding)}
-          onPress={add}
-        />
-      </View>
       {names.length === 0 && Object.keys(files.lists).length === 0 ? (
         <Empty nested art="lists" title={t("sets.none")} />
       ) : null}
@@ -275,6 +265,21 @@ function SharedListsSection({ hue }: { hue: number }) {
         ))}
       {told ? <Caption>{told}</Caption> : null}
       {refused ? <Refusal text={refused} /> : null}
+      <Button label={t("sets.new")} labelKey="sets.new" onPress={() => setNaming("")} />
+      <Sheet
+        open={naming !== null}
+        centred
+        title={t("sets.new")}
+        onClose={() => setNaming(null)}
+        foot={
+          <>
+            <Button label={t("confirm.cancel")} labelKey="confirm.cancel" wide={false} onPress={() => setNaming(null)} />
+            <Button label={t("sets.add")} labelKey="sets.add" tone="accent" wide={false} disabled={!added} onPress={add} />
+          </>
+        }
+      >
+        <Field label={t("sets.newName")} value={typed} onChange={setNaming} />
+      </Sheet>
     </Section>
   );
 }

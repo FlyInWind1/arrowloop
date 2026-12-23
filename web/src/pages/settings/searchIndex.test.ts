@@ -17,6 +17,7 @@ const PAGES: Partial<Record<TileId, string>> = {
   safety: 'SafetyPage.tsx',
   notifications: 'NotificationsPage.tsx',
   integrations: 'IntegrationsPage.tsx',
+  instances: 'InstancesTile.tsx',
   info: 'InfoPage.tsx',
 }
 

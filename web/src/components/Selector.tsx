@@ -376,7 +376,7 @@ export function Selector<T extends string>({
                   e.stopPropagation()
                 }}
               >
-                <InfoBubble tip={o.hint} />
+                <InfoBubble tip={o.hint} onAccent={active && !disabled} />
               </span>
             )}
           </button>

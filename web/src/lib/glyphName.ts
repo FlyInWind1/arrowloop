@@ -62,6 +62,7 @@ const RULES: Rule[] = [
   // The phone's file access where Android asks for it in a dialog.
   [/^phone\.allowAccess$/i, 'IconUnlock'],
 
+  [/^sets\.new$/i, 'IconAdd'],
   // The way from a job's shared lists to the card that manages them.
   [/^sets\.manage$/i, 'IconGear'],
 

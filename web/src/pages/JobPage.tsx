@@ -5,6 +5,7 @@ import { DirectionGlyph, DirectionMark } from '../components/Direction'
 import { DupesPanel } from '../components/DupesPanel'
 import { FailureText } from '../components/FailureText'
 import { FindingCard } from '../components/FindingCard'
+import { HeadIcon } from '../components/HeadIcon'
 import { IconAction } from '../components/IconAction'
 import { IconBack, IconPreview } from '../components/glyphs'
 import { BrakesCard } from '../components/JobBrakes'
@@ -33,6 +34,7 @@ import { jobStatus } from '../lib/jobList'
 import { jobMenu } from '../lib/jobMenu'
 import { useLive } from '../lib/live'
 import { useLiveTick } from '../lib/liveTick'
+import { useNarrow } from '../lib/narrow'
 import { usePlaces } from '../lib/places'
 import { sameRun } from '../lib/sameRun'
 import { JOB_CARDS, readJobCard, type JobPageCard } from '../lib/jobCards'
@@ -290,6 +292,8 @@ export function JobHead({
   const { t, locale } = useT()
   const goTo = useGoTo()
   const { drives } = usePlaces()
+  const narrow = useNarrow()
+  const back = onBack ?? (() => goTo({ tab: 'jobs', job: '' }))
   const when = (at: string) => dayTime(at, locale, (p) => t('list.when', p))
 
   return (
@@ -297,15 +301,21 @@ export function JobHead({
       <span className="flex shrink-0 items-center gap-2">
         {/* The jobs page rather than history.back(), which leaves the app when
             the page was opened from a bookmark. */}
-        <IconAction
-          title={t('preview.back')}
-          labelKey="preview.back"
-          size="key"
-          className="glim-glyph-only flex-none"
-          onClick={onBack ?? (() => goTo({ tab: 'jobs', job: '' }))}
-        >
-          <IconBack />
-        </IconAction>
+        {narrow ? (
+          <HeadIcon label={t('preview.back')} edge="start" onClick={back}>
+            <IconBack />
+          </HeadIcon>
+        ) : (
+          <IconAction
+            title={t('preview.back')}
+            labelKey="preview.back"
+            size="key"
+            className="glim-glyph-only flex-none"
+            onClick={back}
+          >
+            <IconBack />
+          </IconAction>
+        )}
         <span className="glim-row-glyph flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-pill)] [&_svg]:h-5 [&_svg]:w-5">
           <DirectionGlyph direction={job.direction} />
         </span>

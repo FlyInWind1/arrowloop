@@ -121,6 +121,14 @@ describe('a job page', () => {
     expect(run.closest('.al-key-row')).not.toBeNull()
   })
 
+  it('goes back through a bare glyph in a narrow window, as the phone app does', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }))
+    page()
+    const back = await screen.findByRole('button', { name: 'Back' })
+    expect(back.classList.contains('glim-btn-bare')).toBe(true)
+    vi.unstubAllGlobals()
+  })
+
   it('says the run is stopping until it has stopped', async () => {
     render(
       <ToastProvider>

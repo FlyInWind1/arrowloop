@@ -30,6 +30,8 @@ vi.mock('../../lib/api', async (actual) => ({
 const { SyncPage } = await import('./SyncPage')
 const { NotificationsPage } = await import('./NotificationsPage')
 const { SafetyPage } = await import('./SafetyPage')
+const { TargetsTile } = await import('./TargetsTile')
+const { setNavPin } = await import('../../lib/navPins')
 
 // jsdom cannot measure elements, which the selectors ask for.
 globalThis.ResizeObserver ??= class {
@@ -127,6 +129,26 @@ describe('the anomalies switch', () => {
     unmount()
 
     expect(saveSettings.mock.calls.at(-1)?.[0].anomalies?.off).toBe(true)
+  })
+})
+
+describe('the Targets tile', () => {
+  it('draws the whole page under its card while the page is not in the sidebar', async () => {
+    render(<TargetsTile page={<p>the targets page</p>} shares={false} />)
+    expect(screen.getByText('the targets page')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Open' })).toBeNull()
+    expect(await screen.findByText('2')).toBeTruthy()
+  })
+
+  it('leaves the page to the sidebar once pinned and leads there', async () => {
+    render(<TargetsTile page={<p>the targets page</p>} shares={false} />)
+    act(() => setNavPin('targets', true))
+    expect(screen.queryByText('the targets page')).toBeNull()
+    expect(screen.getByRole('switch', { name: 'Also show in the sidebar' }).getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+    expect(window.location.pathname).toBe('/targets')
+    expect(await screen.findByText('1')).toBeTruthy()
+    window.history.replaceState(null, '', '/')
   })
 })
 

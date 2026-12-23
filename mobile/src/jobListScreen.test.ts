@@ -29,3 +29,13 @@ test("Filter and Sort stand in the job list's title row on a phone", () => {
   assert.match(screen, /<TitleBar title=\{t\("jobs\.title"\)\}>\{tools\}<\/TitleBar>/);
   assert.match(screen, /const tools = !listed && jobs\.length > 0 \? <JobListTools /);
 });
+
+test("in the title row Filter and Sort are glyphs without a ground, like the gear", () => {
+  const screen = between(jobs, "export function Jobs()", "\nfunction JobsBar(");
+  assert.match(screen, /<JobListTools look=\{look\} colors=\{worn\} bare=\{!wide\} /);
+  const tools = readFileSync(new URL("./jobListTools.tsx", import.meta.url), "utf8");
+  assert.equal(tools.match(/<HeadIcon\b/g)?.length, 2);
+  assert.match(readFileSync(new URL("./settingsGear.tsx", import.meta.url), "utf8"), /<HeadIcon glyph="IconGear"/);
+  const icon = readFileSync(new URL("./headIcon.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(icon, /backgroundColor/);
+});

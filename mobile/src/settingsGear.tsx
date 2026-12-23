@@ -3,10 +3,11 @@ import { CommonActions, useFocusEffect } from "@react-navigation/native";
 import { useCallback } from "react";
 import { BackHandler, I18nManager, StyleSheet, View } from "react-native";
 import { Glyph } from "./glyphs";
+import { HeadIcon } from "./headIcon";
 import { useT } from "./i18n";
 import { onMore, settingsOrigin, type BarPlace, type MorePlace } from "./nav";
 import { TOUCH } from "./theme";
-import { Button, Press, useTheme } from "./ui";
+import { Press, useTheme } from "./ui";
 
 type Tabs = NavigationProp<ParamListBase>;
 
@@ -22,7 +23,7 @@ function leave(tabs: Tabs | undefined, from: BarPlace["tab"] | undefined) {
 /** The gear at the end of a first page's title row, which opens the settings. */
 export function SettingsGear({ tabs }: { tabs: Tabs | undefined }) {
   const { t } = useT();
-  return <Button label={t("nav.settings")} glyph="IconGear" glyphOnly wide={false} onPress={() => tabs && openPlace(tabs, "SettingsHome")} />;
+  return <HeadIcon glyph="IconGear" label={t("nav.settings")} last onPress={() => tabs && openPlace(tabs, "SettingsHome")} />;
 }
 
 /**
