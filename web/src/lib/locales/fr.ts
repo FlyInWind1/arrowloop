@@ -1383,6 +1383,8 @@ const fr: Translations = {
   'phone.notify': 'Notifications',
   'phone.doze': 'Activité en arrière-plan',
   'phone.dozeOff': 'Désactivez l\'optimisation de batterie pour ArrowLoop. Quand elle est activée, Android endort l\'application dès que l\'écran est éteint depuis un moment : une tâche prévue pour la nuit attend alors que vous repreniez le téléphone, et une tâche en temps réel ne remarque rien avant cela.',
+  'phone.makerRules': 'Règles d\'arrière-plan du téléphone',
+  'phone.makerRulesHint': 'Les téléphones Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung et Asus ont leurs propres règles pour les applications en arrière-plan. Autorisez-y ArrowLoop, sinon une tâche planifiée risque de ne pas démarrer.',
   'phone.charging': 'Seulement en charge',
   'phone.chargingHint': 'Une exécution programmée attend que le téléphone soit branché. Une exécution que tu lances toi-même part quand même : appuyer sur le bouton est une décision, et un programme qui la contredirait aurait tort.',
   'phone.wifi': 'Uniquement en wifi',

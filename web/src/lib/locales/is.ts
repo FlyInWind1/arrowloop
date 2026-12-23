@@ -1383,6 +1383,8 @@ const is: Translations = {
   'phone.notify': 'Tilkynningar',
   'phone.doze': 'Bakgrunnsvirkni',
   'phone.dozeOff': 'Slökktu á rafhlöðuspörun fyrir ArrowLoop. Þegar hún er á svæfir Android forritið þegar skjárinn hefur verið slökktur um stund: verk sem er stillt fyrir nóttina bíður þá þar til síminn er tekinn upp aftur, og verk í rauntíma tekur ekkert eftir fyrr en þá.',
+  'phone.makerRules': 'Bakgrunnsreglur símans',
+  'phone.makerRulesHint': 'Símar frá Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung og Asus hafa eigin reglur um forrit í bakgrunni. Leyfðu ArrowLoop þar, annars gæti tímasett verk ekki farið af stað.',
   'phone.charging': 'Aðeins í hleðslu',
   'phone.chargingHint': 'Tímasett keyrsla bíður þar til síminn er í straumi. Keyrsla sem þú byrjar sjálfur fer af stað hvort sem er: að ýta á hnappinn er ákvörðun og forrit sem þrætti um það hefði rangt fyrir sér.',
   'phone.wifi': 'Aðeins um wifi',

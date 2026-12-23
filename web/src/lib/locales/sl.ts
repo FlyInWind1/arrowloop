@@ -1383,6 +1383,8 @@ const sl: Translations = {
   'phone.notify': 'Obvestila',
   'phone.doze': 'Dejavnost v ozadju',
   'phone.dozeOff': 'Izklopite optimizacijo baterije za ArrowLoop. Če je vklopljena, Android uspava aplikacijo, ko je zaslon že nekaj časa ugasnjen: nočno opravilo potem čaka, dokler telefona spet ne vzamete v roke, opravilo v realnem času pa do takrat ne opazi ničesar.',
+  'phone.makerRules': 'Pravila telefona za ozadje',
+  'phone.makerRulesHint': 'Telefoni Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung in Asus imajo lastna pravila za aplikacije v ozadju. Dovoli tam ArrowLoop, sicer se načrtovano opravilo morda ne bo zagnalo.',
   'phone.charging': 'Samo med polnjenjem',
   'phone.chargingHint': 'Načrtovan zagon počaka, dokler telefon ni na elektriki. Zagon, ki ga sprožiš sam, steče vseeno: pritisk na gumb je odločitev in program, ki bi se z njo prepiral, ne bi imel prav.',
   'phone.wifi': 'Samo prek wifija',

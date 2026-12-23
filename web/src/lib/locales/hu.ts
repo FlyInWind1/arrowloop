@@ -1383,6 +1383,8 @@ const hu: Translations = {
   'phone.notify': 'Értesítések',
   'phone.doze': 'Háttértevékenység',
   'phone.dozeOff': 'Kapcsold KI az ArrowLoop akkumulátor-optimalizálását. Bekapcsolva az Android alvó állapotba teszi az alkalmazást, amint a képernyő egy ideje sötét: az éjszakára beállított feladat ilyenkor megvárja, amíg újra kezedbe veszed a telefont, egy valós idejű feladat pedig addig semmit sem vesz észre.',
+  'phone.makerRules': 'A telefon háttérszabályai',
+  'phone.makerRulesHint': 'A Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung és Asus telefonoknak saját szabályaik vannak a háttérben futó alkalmazásokra. Engedélyezd ott az ArrowLoopot, különben egy ütemezett feladat talán nem indul el.',
   'phone.charging': 'Csak töltés közben',
   'phone.chargingHint': 'Az időzített futás megvárja, amíg a telefon áram alatt van. Az a futás, amelyet te indítasz, mindenképp elindul: a gomb megnyomása döntés, és az a program, amely vitatkozna vele, tévedne.',
   'phone.wifi': 'Csak wifin',

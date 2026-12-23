@@ -6,6 +6,7 @@ import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ComponentCallbacks
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -501,6 +502,31 @@ class EngineModule(private val context: ReactApplicationContext) :
             }
         }
         promise.reject("battery", "this phone has no battery settings page")
+    }
+
+    @ReactMethod
+    fun hasMakerRules(promise: Promise) {
+        promise.resolve(MakerRules.pagesFor(Build.MANUFACTURER).isNotEmpty())
+    }
+
+    /** Opens the maker's background rules, or the app's own page where none of them is there. */
+    @ReactMethod
+    fun openMakerRules(promise: Promise) {
+        for (page in MakerRules.pagesFor(Build.MANUFACTURER)) {
+            val intent = Intent()
+                .setComponent(ComponentName(page.app, page.activity))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            try {
+                context.startActivity(intent)
+                promise.resolve(null)
+                return
+            } catch (_: ActivityNotFoundException) {
+                // This version keeps the page elsewhere.
+            } catch (_: SecurityException) {
+                // The maker closed this one to other apps.
+            }
+        }
+        openAppSettings(promise)
     }
 
     /**

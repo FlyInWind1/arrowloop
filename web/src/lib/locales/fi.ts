@@ -1383,6 +1383,8 @@ const fi: Translations = {
   'phone.notify': 'Ilmoitukset',
   'phone.doze': 'Taustatoiminta',
   'phone.dozeOff': 'Ota ArrowLoopin akun optimointi POIS käytöstä. Sen ollessa päällä Android nukuttaa sovelluksen, kun näyttö on ollut hetken pimeänä: yöksi ajoitettu työ odottaa silloin, kunnes otat puhelimen taas käteen, eikä reaaliaikainen työ huomaa mitään ennen sitä.',
+  'phone.makerRules': 'Puhelimen taustasäännöt',
+  'phone.makerRulesHint': 'Puhelimilla merkeiltä Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung ja Asus on omat sääntönsä taustalla toimiville sovelluksille. Salli ArrowLoop siellä, muuten ajastettu työ ei ehkä käynnisty.',
   'phone.charging': 'Vain latauksen aikana',
   'phone.chargingHint': 'Ajastettu ajo odottaa, kunnes puhelin on virrassa. Itse käynnistämäsi ajo lähtee joka tapauksessa: napin painaminen on päätös, ja ohjelma joka väittelisi siitä olisi väärässä.',
   'phone.wifi': 'Vain wifin kautta',

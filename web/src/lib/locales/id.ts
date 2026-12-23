@@ -1383,6 +1383,8 @@ const id: Translations = {
   'phone.notify': 'Notifikasi',
   'phone.doze': 'Aktivitas latar belakang',
   'phone.dozeOff': 'Matikan optimasi baterai untuk ArrowLoop. Dengan itu aktif, Android menidurkan aplikasi saat layar mati beberapa saat: tugas yang dijadwalkan untuk malam hari lalu menunggu sampai ponsel diambil lagi, dan tugas waktu nyata tidak menyadari apa pun sampai saat itu.',
+  'phone.makerRules': 'Aturan latar belakang ponsel',
+  'phone.makerRulesHint': 'Ponsel Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung, dan Asus punya aturan sendiri untuk aplikasi di latar belakang. Izinkan ArrowLoop di sana, atau tugas terjadwal mungkin tidak dimulai.',
   'phone.charging': 'Hanya saat mengisi daya',
   'phone.chargingHint': 'Jalan terjadwal menunggu sampai ponsel tersambung ke listrik. Jalan yang kamu mulai sendiri tetap berangkat: menekan tombol adalah keputusan, dan program yang membantahnya akan keliru.',
   'phone.wifi': 'Hanya lewat wifi',

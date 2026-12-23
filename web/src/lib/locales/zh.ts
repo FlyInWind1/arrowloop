@@ -1383,6 +1383,8 @@ const zh: Translations = {
   'phone.notify': '通知',
   'phone.doze': '后台活动',
   'phone.dozeOff': '请为 ArrowLoop 关闭电池优化。开启时，屏幕熄灭一段时间后 Android 会让应用休眠：设定在夜间的任务会一直等到你再次拿起手机，而实时任务在那之前什么都不会察觉。',
+  'phone.makerRules': '手机的后台规则',
+  'phone.makerRulesHint': '小米、一加、OPPO、vivo、华为、三星和华硕手机对后台应用有自己的规则。请在那里允许 ArrowLoop，否则计划任务可能不会启动。',
   'phone.charging': '仅在充电时',
   'phone.chargingHint': '定时运行会等到手机接上电源。你自己启动的运行照样进行：按下按钮是一个决定，跟它争辩的程序才是错的。',
   'phone.wifi': '仅通过 wifi',

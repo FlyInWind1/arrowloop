@@ -1383,6 +1383,8 @@ const it: Translations = {
   'phone.notify': 'Notifiche',
   'phone.doze': 'Attività in background',
   'phone.dozeOff': 'Disattiva l\'ottimizzazione della batteria per ArrowLoop. Quando è attiva, Android mette l\'app in pausa quando lo schermo è spento da un po\': un lavoro impostato per la notte aspetta allora finché non riprendi il telefono, e un lavoro in tempo reale non si accorge di nulla fino ad allora.',
+  'phone.makerRules': 'Regole in background del telefono',
+  'phone.makerRulesHint': 'I telefoni Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung e Asus hanno regole proprie per le app in background. Consenti lì ArrowLoop, altrimenti un\'attività pianificata potrebbe non partire.',
   'phone.charging': 'Solo sotto carica',
   'phone.chargingHint': 'Un\'esecuzione programmata aspetta che il telefono sia sotto carica. Una che avvii tu parte comunque: premere il pulsante è una decisione, e un programma che la contestasse avrebbe torto.',
   'phone.wifi': 'Solo tramite wifi',

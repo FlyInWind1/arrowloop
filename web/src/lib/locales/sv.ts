@@ -1383,6 +1383,8 @@ const sv: Translations = {
   'phone.notify': 'Aviseringar',
   'phone.doze': 'Bakgrundsaktivitet',
   'phone.dozeOff': 'Stäng AV batterioptimering för ArrowLoop. Med den på sömnlägger Android appen när skärmen har varit av ett tag: ett jobb satt till natten väntar då tills du tar upp telefonen igen, och ett jobb i realtid märker ingenting förrän dess.',
+  'phone.makerRules': 'Telefonens bakgrundsregler',
+  'phone.makerRulesHint': 'Telefoner från Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung och Asus har egna regler för appar i bakgrunden. Tillåt ArrowLoop där, annars startar kanske inte ett schemalagt jobb.',
   'phone.charging': 'Bara under laddning',
   'phone.chargingHint': 'En schemalagd körning väntar tills telefonen sitter i strömmen. En körning du startar själv går ändå: att trycka på knappen är ett beslut, och ett program som bråkade om det skulle ha fel.',
   'phone.wifi': 'Endast via wifi',

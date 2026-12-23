@@ -1383,6 +1383,8 @@ const et: Translations = {
   'phone.notify': 'Teavitused',
   'phone.doze': 'Taustategevus',
   'phone.dozeOff': 'Lülita ArrowLoopi aku optimeerimine VÄLJA. Kui see on sees, paneb Android rakenduse magama, kui ekraan on mõnda aega olnud väljas: ööseks määratud töö ootab siis, kuni võtad telefoni uuesti kätte, ja reaalajas töö ei märka midagi enne seda.',
+  'phone.makerRules': 'Telefoni taustareeglid',
+  'phone.makerRulesHint': 'Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung ja Asuse telefonidel on taustal töötavate rakenduste jaoks oma reeglid. Luba seal ArrowLoop, muidu ei pruugi ajastatud töö käivituda.',
   'phone.charging': 'Ainult laadimise ajal',
   'phone.chargingHint': 'Ajastatud käik ootab, kuni telefon on vooluvõrgus. Käik, mille sa ise käivitad, läheb igal juhul: nupule vajutamine on otsus ja programm, mis sellega vaidleks, eksiks.',
   'phone.wifi': 'Ainult wifi kaudu',

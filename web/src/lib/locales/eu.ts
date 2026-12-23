@@ -1383,6 +1383,8 @@ const eu: Translations = {
   'phone.notify': 'Jakinarazpenak',
   'phone.doze': 'Bigarren planoko jarduera',
   'phone.dozeOff': 'Itzali ArrowLoopen bateria-optimizazioa. Piztuta dagoenean, Androidek aplikazioa lokartzen du pantaila denbora batez itzalita egon ondoren: gauerako ezarritako lan batek orduan itxaroten du berriro telefonoa hartu arte, eta denbora errealeko lan batek ez du ezer nabaritzen ordu arte.',
+  'phone.makerRules': 'Telefonoaren atzeko planoko arauak',
+  'phone.makerRulesHint': 'Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung eta Asus telefonoek beren arauak dituzte atzeko planoko aplikazioetarako. Baimendu ArrowLoop han, bestela programatutako lan bat agian ez da hasiko.',
   'phone.charging': 'Kargatzen ari denean bakarrik',
   'phone.chargingHint': 'Programatutako exekuzio batek telefonoa korrontean egon arte itxaroten du. Zuk zeuk abiatutakoa hala ere aurrera doa: botoia sakatzea erabaki bat da, eta horrekin eztabaidatuko lukeen programa oker legoke.',
   'phone.wifi': 'Wifi bidez soilik',

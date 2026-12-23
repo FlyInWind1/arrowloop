@@ -1383,6 +1383,8 @@ const tr: Translations = {
   'phone.notify': 'Bildirimler',
   'phone.doze': 'Arka plan etkinliği',
   'phone.dozeOff': 'ArrowLoop için pil optimizasyonunu KAPAT. Açıkken Android, ekran bir süre kapalı kaldığında uygulamayı uyutur: geceye kurulan bir iş, telefonu tekrar elinize alana kadar bekler; gerçek zamanlı bir iş ise o ana kadar hiçbir şeyin farkına varmaz.',
+  'phone.makerRules': 'Telefonun arka plan kuralları',
+  'phone.makerRulesHint': 'Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung ve Asus telefonların arka plandaki uygulamalar için kendi kuralları vardır. ArrowLoop\'a orada izin ver, yoksa zamanlanmış bir iş başlamayabilir.',
   'phone.charging': 'Yalnızca şarj olurken',
   'phone.chargingHint': 'Zamanlanmış bir çalışma telefon prizde olana kadar bekler. Kendi başlattığın bir çalışma yine de gider: düğmeye basmak bir karardır ve bununla tartışan bir program haksız olurdu.',
   'phone.wifi': 'Yalnızca wifi üzerinden',

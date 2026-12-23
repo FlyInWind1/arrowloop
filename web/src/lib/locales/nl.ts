@@ -1383,6 +1383,8 @@ const nl: Translations = {
   'phone.notify': 'Meldingen',
   'phone.doze': 'Achtergrondactiviteit',
   'phone.dozeOff': 'Zet batterijoptimalisatie UIT voor ArrowLoop. Met de optie aan laat Android de app slapen zodra het scherm een tijdje uit is geweest: een taak voor de nacht wacht dan tot je de telefoon weer oppakt, en een realtime taak merkt tot die tijd niets.',
+  'phone.makerRules': 'Achtergrondregels van de telefoon',
+  'phone.makerRulesHint': 'Telefoons van Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung en Asus hebben eigen regels voor apps op de achtergrond. Sta ArrowLoop daar toe, anders start een geplande taak misschien niet.',
   'phone.charging': 'Alleen tijdens het opladen',
   'phone.chargingHint': 'Een geplande run wacht tot de telefoon aan de stroom ligt. Een run die je zelf start gaat hoe dan ook door: op de knop drukken is een beslissing, en een programma dat daartegenin gaat heeft ongelijk.',
   'phone.wifi': 'Alleen via wifi',

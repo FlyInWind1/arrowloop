@@ -1383,6 +1383,8 @@ const ko: Translations = {
   'phone.notify': '알림',
   'phone.doze': '백그라운드 활동',
   'phone.dozeOff': 'ArrowLoop의 배터리 최적화를 꺼주세요. 켜져 있으면 화면이 한동안 꺼져 있을 때 Android가 앱을 재우기 때문에, 밤에 예약된 작업은 휴대폰을 다시 들 때까지 기다리고 실시간 작업은 그때까지 아무것도 알아차리지 못합니다.',
+  'phone.makerRules': '휴대전화의 백그라운드 규칙',
+  'phone.makerRulesHint': 'Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung, Asus 휴대전화에는 백그라운드 앱에 대한 자체 규칙이 있습니다. 그곳에서 ArrowLoop를 허용하지 않으면 예약된 작업이 시작되지 않을 수 있습니다.',
   'phone.charging': '충전 중일 때만',
   'phone.chargingHint': '예약된 실행은 전화기가 전원에 연결될 때까지 기다립니다. 직접 시작한 실행은 어느 쪽이든 진행됩니다. 버튼을 누른 것은 결정이고, 그것과 다투는 프로그램이 틀린 것입니다.',
   'phone.wifi': 'wifi에서만',

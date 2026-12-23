@@ -167,6 +167,7 @@ export function Settings() {
   const [version, setVersion] = useState<string | null>(null);
   const [pairable, setPairable] = useState(false);
   const [vpnOffered, setVpnOffered] = useState(false);
+  const [makerRules, setMakerRules] = useState(false);
   const [lockable, setLockable] = useState(false);
   const [backupFile, setBackupFile] = useState("");
   const [backupFolder, setBackupFolder] = useState(false);
@@ -341,6 +342,7 @@ export function Settings() {
     setRunning(alive);
     setDoze(exempt);
     engine.hasDeviceLock().then(setLockable, () => setLockable(false));
+    engine.hasMakerRules().then(setMakerRules, () => {});
     // Not awaited: starting the server can take seconds.
     engine.appData().then(setAppData, () => {});
     engine.sharedFolders().then(setShared, () => {});
@@ -553,6 +555,14 @@ export function Settings() {
             value={doze === true}
             onChange={() => engine.openBatterySettings().catch(() => engine.openAppSettings())}
           />
+          {makerRules ? (
+            <Button
+              label={t("phone.makerRules")}
+              glyph="IconPhone"
+              hint={t("phone.makerRulesHint")}
+              onPress={() => void engine.openMakerRules()}
+            />
+          ) : null}
           {/* The phone's own lock rather than an app PIN, so there is no second
               secret to forget. */}
           <Toggle

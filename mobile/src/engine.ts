@@ -54,6 +54,10 @@ interface EngineNativeModule {
   /** The secret every request to the engine carries, so no other app can drive it. */
   token(): Promise<string>;
   batteryExempt(): Promise<boolean>;
+  /** Whether the maker of this phone has background rules beside Android's battery optimisation. */
+  hasMakerRules(): Promise<boolean>;
+  /** Opens the maker's page for them, or the app's own settings where it is missing. */
+  openMakerRules(): Promise<void>;
   /** The package of the store that installed the app, "" for an APK installed by hand. */
   installer(): Promise<string>;
   /** Copies to the clipboard; React Native's own Clipboard is deprecated. */
@@ -282,6 +286,8 @@ export const engine = {
   setDevicePolicy: (policy: Partial<DeviceConditions>) =>
     native ? native.setDevicePolicy(policy) : missing(),
   batteryExempt: () => (native ? native.batteryExempt() : Promise.resolve(true)),
+  hasMakerRules: () => (native ? native.hasMakerRules() : Promise.resolve(false)),
+  openMakerRules: () => (native ? native.openMakerRules() : missing()),
   installer: () => (native ? native.installer() : Promise.resolve("")),
   copy: (value: string) => (native ? native.copy(value) : missing()),
   lostKey: () => (native ? native.lostKey() : Promise.resolve(false)),

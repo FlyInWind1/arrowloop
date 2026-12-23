@@ -1383,6 +1383,8 @@ const ja: Translations = {
   'phone.notify': '通知',
   'phone.doze': 'バックグラウンド動作',
   'phone.dozeOff': 'ArrowLoop のバッテリー最適化をオフにしてください。オンのままだと、画面がしばらく消えている間に Android がアプリをスリープさせます。夜のジョブは次に端末を手に取るまで待ち、リアルタイムのジョブはそれまで何も気づきません。',
+  'phone.makerRules': 'スマートフォンのバックグラウンド規則',
+  'phone.makerRulesHint': 'Xiaomi、OnePlus、OPPO、vivo、Huawei、Samsung、Asus のスマートフォンには、バックグラウンドのアプリに対する独自の規則があります。そこで ArrowLoop を許可しないと、予定したジョブが始まらないことがあります。',
   'phone.charging': '充電中のみ',
   'phone.chargingHint': '予定された実行は端末が電源につながるまで待ちます。自分で始めた実行はどちらにしても進みます。ボタンを押すのは決定であり、それに逆らうプログラムのほうが間違っています。',
   'phone.wifi': 'wifi のときだけ',
