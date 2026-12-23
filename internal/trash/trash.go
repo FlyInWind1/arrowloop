@@ -267,3 +267,18 @@ func Move(ctx context.Context, f fs.Fs, dst, src string) error {
 	mediastore.Changed(f, src, dst)
 	return nil
 }
+
+// MoveKnown is Move with the destination object already checked by the caller.
+func MoveKnown(ctx context.Context, f fs.Fs, dst fs.Object, dstPath, srcPath string) error {
+	ctx, ci := fs.AddConfig(ctx)
+	ci.Metadata = false
+	src, err := f.NewObject(ctx, srcPath)
+	if err != nil {
+		return err
+	}
+	if _, err = operations.MoveTransfer(ctx, f, dst, dstPath, src); err != nil {
+		return err
+	}
+	mediastore.Changed(f, srcPath, dstPath)
+	return nil
+}
