@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+
+const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+
+test("the job list's title row stands level with the navigator's", () => {
+  const row = read("./titleBar.tsx").match(/^ {2}row: \{(.*)\},$/m)?.[1] ?? "";
+  assert.match(row, /minHeight: 56/);
+  assert.match(row, /alignContent: "center"/);
+});
+
+test("the job list's first card stands where every other page's does", () => {
+  assert.match(read("./screens/Jobs.tsx"), /styles\.list, \{ paddingTop: pageTop\(!wide\) \}/);
+});
