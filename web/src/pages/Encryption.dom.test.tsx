@@ -135,12 +135,12 @@ describe('the sign-in switch', () => {
     await waitFor(() => expect(sent).toContainEqual({ method: 'PATCH', path: 'settings', body: { signIn: false } }))
   })
 
-  it('leaves nothing but itself to change while the sign-in is off', async () => {
+  it('leaves the password to be changed while the sign-in is off', async () => {
     answers.me = { role: 'admin', via: 'noSignIn', owner: true, password: true, twoFactor: false, recoveryLeft: 0, fresh: false }
     answers.settings = { askPassword: true, signIn: false }
     const box = await show('signIn')
     expect(box.getByRole('switch', { name: 'Require sign-in' }).getAttribute('aria-checked')).toBe('false')
-    expect(card('password')).toBeNull()
+    expect(within(card('password')!).getByRole('button', { name: 'Change' })).toBeTruthy()
     expect(card('tokens')).toBeNull()
     expect(within(card('encryption')!).getByRole<HTMLButtonElement>('button', { name: 'Create codes' }).disabled).toBe(true)
   })

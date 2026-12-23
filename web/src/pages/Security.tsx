@@ -53,8 +53,8 @@ const LABEL_KEYS = {
  * The ways in, as GlimStone's sign-in tile draws them on the kit's sign-in.
  * While ARROWLOOP_PASSWORD_HASH sets the password, the interface neither
  * changes nor removes it, so its card says where it comes from instead. With
- * the sign-in turned off nobody may change the ways in, so only its switch is
- * left.
+ * the sign-in turned off the password still opens what is encrypted, so its
+ * card stays while the other ways in are gone.
  */
 export function Security() {
   const { t, lang } = useT()
@@ -109,15 +109,6 @@ export function Security() {
   )
   const cards: SignInTileCard[] = hasServices ? [...CARDS, 'services'] : CARDS
   const signInSwitch = (hueIndex: number) => <div data-new="sign-in-switch">{tile(['signIn'], hueIndex)}</div>
-  if (signedOff) {
-    return (
-      <div className="glim-signin-tile text-body">
-        {signInSwitch(0)}
-        {encryption(1)}
-        <HostsCard hueIndex={2} />
-      </div>
-    )
-  }
   return (
     <div className="glim-signin-tile text-body" data-new="login-reset">
       {fromEnv && (
@@ -130,8 +121,8 @@ export function Security() {
         {!open && signInSwitch(1)}
         {encryption(2)}
         {/* With one account nobody needs a sign-in service, but one that is set up can only be turned off here. */}
-        {tile(cards, 3)}
-        <HostsCard hueIndex={3 + cards.length} />
+        {!signedOff && tile(cards, 3)}
+        <HostsCard hueIndex={signedOff ? 3 : 3 + cards.length} />
       </div>
     </div>
   )
