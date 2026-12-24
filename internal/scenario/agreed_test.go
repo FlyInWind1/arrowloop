@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path"
 	"path/filepath"
 	"sync"
 	"sync/atomic"
@@ -33,6 +34,7 @@ type lookups struct {
 	broken string
 	now    atomic.Int64
 	most   atomic.Int64
+	lists  atomic.Int64
 }
 
 func (faraway) Hashes() hash.Set { return hash.Set(hash.None) }
@@ -65,6 +67,11 @@ func (f faraway) NewObject(ctx context.Context, remote string) (rclonefs.Object,
 }
 
 func (f faraway) List(ctx context.Context, dir string) (rclonefs.DirEntries, error) {
+	l := f.lookup
+	l.lists.Add(1)
+	if l.broken != "" && path.Dir(l.broken) == dir {
+		return nil, errors.New("the server answered 500")
+	}
 	entries, err := f.Fs.List(ctx, dir)
 	if err != nil {
 		return nil, err
@@ -120,6 +127,7 @@ type agreedRun struct {
 	res    apply.Result
 	rows   map[string]state.Entry
 	most   int64
+	lists  int64
 	took   time.Duration
 	counts *counted
 }
@@ -158,7 +166,7 @@ func runAgreed(t *testing.T, n, transfers int, delay time.Duration, broken strin
 	if err != nil {
 		t.Fatal(err)
 	}
-	return agreedRun{plan: p, res: res, rows: rows, most: l.most.Load(), took: took, counts: c}
+	return agreedRun{plan: p, res: res, rows: rows, most: l.most.Load(), lists: l.lists.Load(), took: took, counts: c}
 }
 
 func TestFilesBothSidesHoldAreRecordedSeveralAtATime(t *testing.T) {
@@ -171,11 +179,11 @@ func TestFilesBothSidesHoldAreRecordedSeveralAtATime(t *testing.T) {
 	if len(eight.plan.Actions) != 0 || len(eight.plan.Agreed) != n {
 		t.Fatalf("plan has %d actions and %d agreed pairs, want 0 and %d", len(eight.plan.Actions), len(eight.plan.Agreed), n)
 	}
-	if one.most != 1 {
-		t.Errorf("a job with one transfer looked up %d files at once", one.most)
+	if one.most != 0 || eight.most != 0 {
+		t.Errorf("recording looked up %d and %d files one at a time, want none: one directory listing per folder serves all of its pairs", one.most, eight.most)
 	}
-	if eight.most < 2 || eight.most > 8 {
-		t.Errorf("a job with eight transfers looked up %d files at once, want between 2 and 8", eight.most)
+	if one.lists != 8 || eight.lists != 8 {
+		t.Errorf("recording listed %d and %d folders, want 8 (twice 4 folders), not one lookup per file", one.lists, eight.lists)
 	}
 	if len(eight.rows) != n {
 		t.Fatalf("%d rows recorded, want %d", len(eight.rows), n)
