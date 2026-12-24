@@ -36,6 +36,9 @@ type Entry struct {
 	// InFlux marks a record SentInFlux made rather than one read from the
 	// table. It is never stored.
 	InFlux bool
+	// NameOnly marks a pair a job going by the name recorded without comparing
+	// the two files. It is stored as an entry without a time of agreement.
+	NameOnly bool
 }
 
 // DB is the state store for a single sync job.
@@ -151,6 +154,10 @@ func (d *DB) Matching(ctx context.Context, keep func(Entry) bool) (map[string]En
 // the plan is applied, so a run that dies halfway leaves a state that is
 // incomplete but never wrong.
 func (d *DB) Put(ctx context.Context, e Entry) error {
+	agreed := e.AgreedAt.UnixNano()
+	if e.NameOnly {
+		agreed = 0
+	}
 	_, err := d.sql.ExecContext(ctx,
 		`INSERT INTO entries (path, left_path, right_path, left_size, left_mod, left_hash, right_size, right_mod, right_hash, agreed_at)
 		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -160,7 +167,7 @@ func (d *DB) Put(ctx context.Context, e Entry) error {
 		   right_size=excluded.right_size, right_mod=excluded.right_mod, right_hash=excluded.right_hash,
 		   agreed_at=excluded.agreed_at`,
 		e.Path, e.LeftPath, e.RightPath, e.LeftSize, e.LeftMod.UnixNano(), e.LeftHash,
-		e.RightSize, e.RightMod.UnixNano(), e.RightHash, e.AgreedAt.UnixNano())
+		e.RightSize, e.RightMod.UnixNano(), e.RightHash, agreed)
 	if err != nil {
 		return fmt.Errorf("put state %q: %w", e.Path, err)
 	}
@@ -321,6 +328,7 @@ func scanEntry(rows *sql.Rows) (Entry, error) {
 	e.LeftMod = time.Unix(0, leftMod)
 	e.RightMod = time.Unix(0, rightMod)
 	e.AgreedAt = time.Unix(0, agreed)
+	e.NameOnly = agreed == 0
 	return e, nil
 }
 

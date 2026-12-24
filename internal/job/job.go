@@ -610,8 +610,8 @@ type Job struct {
 
 	QuietPeriod string `json:"quietPeriod,omitempty"`
 	ModWindow   string `json:"modWindow,omitempty"`
-	// CompareBy is "size" or "content", or "auto" or empty for checksums where
-	// a side keeps them and size and time elsewhere.
+	// CompareBy is "size", "content" or "name", or "auto" or empty for checksums
+	// where a side keeps them and size and time elsewhere.
 	CompareBy string `json:"compareBy,omitempty"`
 	Transfers int    `json:"transfers,omitempty"`
 

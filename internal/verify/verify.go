@@ -254,6 +254,12 @@ func Check(ctx context.Context, j job.Job, opt Opts) (Report, error) {
 	for _, key := range ordered {
 		rep.Checked++
 		row, hasRow := visible[key]
+		if hasRow && left.Files[key] != nil && right.Files[key] != nil {
+			if by == plan.CompareName {
+				continue
+			}
+			hasRow = !row.NameOnly
+		}
 		// A job that goes by the size does not notice a changed checksum, so
 		// a run would leave the pair as it is.
 		if by == plan.CompareSize {

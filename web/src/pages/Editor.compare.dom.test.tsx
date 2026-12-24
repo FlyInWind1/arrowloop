@@ -34,6 +34,16 @@ describe('how a job tells that a file changed', () => {
     expect(patch).toHaveBeenLastCalledWith({ compareBy: 'content' })
   })
 
+  it('shows and writes going by the name alone', () => {
+    const patch = form({ ...photos, compareBy: 'name' })
+    expect(picked('Name only')).toBe('true')
+    cleanup()
+    const other = form(photos)
+    fireEvent.click(choice('Name only'))
+    expect(other).toHaveBeenLastCalledWith({ compareBy: 'name' })
+    expect(patch).not.toHaveBeenCalled()
+  })
+
   it('leaves the field out of the job file again for the automatic way', () => {
     const patch = form({ ...photos, compareBy: 'content' })
     fireEvent.click(choice('Automatic'))

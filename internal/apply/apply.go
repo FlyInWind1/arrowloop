@@ -1559,6 +1559,20 @@ func (r recorder) agree(ctx context.Context, key, leftPath, rightPath string, se
 		return fmt.Errorf("re-read %q on the right: %w", rightPath, rErr)
 	}
 
+	// The two may be different files, and a job that goes by the name keeps both.
+	if r.opt.CompareBy == plan.CompareName && !sent {
+		return r.db.Put(ctx, state.Entry{
+			Path:      key,
+			LeftPath:  leftPath,
+			RightPath: rightPath,
+			LeftSize:  left.Size(),
+			LeftMod:   left.ModTime(ctx),
+			RightSize: right.Size(),
+			RightMod:  right.ModTime(ctx),
+			NameOnly:  true,
+		})
+	}
+
 	window := plan.Across(r.opt.ModWindow, r.ends.Left, r.ends.Right)
 	if r.opt.CompareBy != plan.CompareAuto {
 		window = fs.ModTimeNotSupported

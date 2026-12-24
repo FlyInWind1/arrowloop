@@ -529,7 +529,7 @@ export function JobForm({
           </SettingRow>
           <div data-new="compare-by">
             <SettingRow label={t('engine.compareBy')} hint={t('engine.compareByHint')}>
-              <Selector<'auto' | 'size' | 'content'>
+              <Selector<'auto' | 'size' | 'content' | 'name'>
                 scale="small"
                 low
                 hug
@@ -540,6 +540,7 @@ export function JobForm({
                   { value: 'auto', label: t('engine.compareAuto') },
                   { value: 'size', label: t('engine.compareSize') },
                   { value: 'content', label: t('engine.compareContent') },
+                  { value: 'name', label: t('engine.compareName') },
                 ]}
               />
             </SettingRow>

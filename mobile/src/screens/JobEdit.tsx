@@ -520,6 +520,7 @@ export function JobEdit() {
                 { value: "auto", label: t("engine.compareAuto") },
                 { value: "size", label: t("engine.compareSize") },
                 { value: "content", label: t("engine.compareContent") },
+                { value: "name", label: t("engine.compareName") },
               ]}
             />
           </View>

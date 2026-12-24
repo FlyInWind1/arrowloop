@@ -75,7 +75,7 @@ manager happened to start the process in.
 | `noDefaultExcludes` | `false` | Also sync half-written files such as `*.part` and Office owner files. |
 | `quietPeriod` | `5s` | How long a file must sit unchanged before it is touched. |
 | `modWindow` | `2s` | How far modification times may differ and still count as equal. Only applies where a side cannot produce a hash. Where a side keeps no modification times at all, as MEGA, a copy there is checked by its size. |
-| `compareBy` | `auto` | What tells a job that a file changed: `auto`, `size` or `content`; see [Comparing files](#comparing-files). |
+| `compareBy` | `auto` | What tells a job that a file changed: `auto`, `size`, `content` or `name`; see [Comparing files](#comparing-files). |
 | `transfers` | `4` | How many files may be copied at once. |
 | `reconnectTries` | `6` | How many times a run tries again once the connection to a side is lost, from 1 to 100. See [When the connection drops](#when-the-connection-drops). |
 | `reconnectPause` | `1m` | The longest pause between two of those tries, from `5s` to `1h`. |
@@ -477,11 +477,14 @@ it so. The job form calls it **Compare files**.
 - `content`, **Content only**, goes by the checksum, and where a side keeps none
   it reads the file whole on every run. It misses nothing and takes the longest,
   above all with a cloud, which has to send each file for that.
+- `name`, **Name only**, leaves a file alone once both sides have it, whatever
+  is in it. New files and deletions still travel, edits do not. A **Move** job
+  takes a file off the source only if the destination holds the same content.
 
 Leave it at `auto` unless the same files are copied on every run although nobody
 touched them. Some storage makes up the modification times it reports, the time
-of the listing for example, and then every file looks changed. `size` and
-`content` pay no attention to the times such a side reports.
+of the listing for example, and then every file looks changed. `size`,
+`content` and `name` pay no attention to the times such a side reports.
 
 `newerWins` and `minAgeDays` still go by the times, whichever way you pick. With
 a side that reports the current time, `newerWins` always takes that side's

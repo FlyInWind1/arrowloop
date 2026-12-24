@@ -230,3 +230,87 @@ func TestAMoveJobBySizeKeepsAnEditItCannotSee(t *testing.T) {
 	holds(t, j.left, "a.txt", "aaaa")
 	holds(t, j.right, "a.txt", "AAAA")
 }
+
+func TestComparingByNameLeavesAFileBothSidesHold(t *testing.T) {
+	for name, sums := range map[string]bool{"with checksums": true, "without checksums": false} {
+		t.Run(name, func(t *testing.T) {
+			j := newClockJob(t, plan.CompareName, sums)
+			j.put(t, j.left, "a.txt", "longer than over there")
+			j.quiet(t)
+
+			j.put(t, j.left, "b.txt", "edited here")
+			j.quiet(t)
+			holds(t, j.right, "a.txt", "AAAA")
+			holds(t, j.right, "b.txt", "BBBB")
+
+			j.put(t, j.left, "c.txt", "CCCC")
+			if res := j.run(t); res.Copied != 1 {
+				t.Errorf("copied %d, want the new file", res.Copied)
+			}
+			holds(t, j.right, "c.txt", "CCCC")
+
+			if err := os.Remove(filepath.Join(j.left, "c.txt")); err != nil {
+				t.Fatal(err)
+			}
+			if res := j.run(t); res.Trashed != 1 {
+				t.Errorf("trashed %d files after one deletion, want 1", res.Trashed)
+			}
+			j.quiet(t)
+		})
+	}
+}
+
+func TestADeletionByNameDoesNotTakeAnEditWithIt(t *testing.T) {
+	j := newClockJob(t, plan.CompareName, true)
+	j.run(t)
+	j.put(t, j.left, "a.txt", "edited here")
+	if err := os.Remove(filepath.Join(j.right, "a.txt")); err != nil {
+		t.Fatal(err)
+	}
+	if res := j.run(t); res.Trashed != 0 || res.Copied != 1 {
+		t.Errorf("trashed %d and copied %d, want the edit copied back", res.Trashed, res.Copied)
+	}
+	holds(t, j.right, "a.txt", "edited here")
+}
+
+func TestAMoveJobByNameTakesOnlyWhatTheOtherSideHoldsAlike(t *testing.T) {
+	j := newClockJob(t, plan.CompareName, true)
+	j.put(t, j.left, "a.txt", "longer than over there")
+	j.put(t, j.left, "c.txt", "CCCC")
+	j.opt.Compare.Direction = plan.LeftToRight
+	j.opt.Compare.Mode = plan.ModeMove
+	if res := j.run(t); res.Moved != 2 {
+		t.Errorf("moved %d, want the new file and the one both sides hold alike", res.Moved)
+	}
+	j.quiet(t)
+	holds(t, j.left, "a.txt", "longer than over there")
+	holds(t, j.right, "a.txt", "AAAA")
+	holds(t, j.right, "c.txt", "CCCC")
+}
+
+func TestAJobByNameSendsATornCopyAgain(t *testing.T) {
+	j := newClockJob(t, plan.CompareName, false)
+	j.run(t)
+	j.put(t, j.left, "a.txt", "the whole file")
+	torn := state.Sent{Side: "right", LeftPath: "a.txt", RightPath: "a.txt", Size: 4}
+	if _, err := j.db.InFlux(context.Background(), "a.txt", &torn); err != nil {
+		t.Fatal(err)
+	}
+	j.run(t)
+	holds(t, j.right, "a.txt", "the whole file")
+	j.quiet(t)
+}
+
+func TestSwitchingAJobAwayFromNamesFindsPairsThatDiffer(t *testing.T) {
+	j := newClockJob(t, plan.CompareName, true)
+	j.put(t, j.left, "a.txt", "longer than over there")
+	j.put(t, j.left, "b.txt", "bbbb")
+	j.put(t, j.left, "new.txt", "sent")
+	j.run(t)
+	j.put(t, j.left, "new.txt", "edited")
+	j.opt.Compare.CompareBy = plan.CompareContent
+	if res := j.run(t); res.Conflicts != 2 || res.Copied != 1 {
+		t.Errorf("%d conflicts and %d copies, want conflicts for the two pairs that differ and a copy of the edit", res.Conflicts, res.Copied)
+	}
+	j.quiet(t)
+}

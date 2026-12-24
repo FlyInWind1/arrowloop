@@ -759,6 +759,24 @@ func TestFilesARunAgreedOnByContentAreNotReported(t *testing.T) {
 	}
 }
 
+func TestAJobByNameHasNothingToReportWhereBothSidesHoldTheFile(t *testing.T) {
+	f := newFixture(t)
+	f.job.CompareBy = "name"
+	write(t, f.left, "met.txt", "left, and longer")
+	write(t, f.right, "met.txt", "right")
+	run(t, f)
+	write(t, f.left, "met.txt", "edited since")
+
+	if rep := f.check(t, verify.Opts{Checksums: true}); rep.Found != 0 {
+		t.Errorf("the names agree, got %v", codes(rep))
+	}
+
+	f.job.CompareBy = "content"
+	if _, ok := findingFor(f.check(t, verify.Opts{}), "onBothSidesUnrecorded", "met.txt"); !ok {
+		t.Error("the next run by content decides about the pair, and the check has to say so")
+	}
+}
+
 func TestAJobBySizeIsReportedOnlyWhereTheContentIsRead(t *testing.T) {
 	f := newFixture(t)
 	f.job.CompareBy = "size"

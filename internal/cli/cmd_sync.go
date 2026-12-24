@@ -30,7 +30,7 @@ func cmdSync(ctx context.Context, args []string) error {
 		changePct  = fset.Int("change-percent", defaults.ChangePercent, "refuse a run that would overwrite more than this share of known files, 0 disables")
 		brakeMin   = fset.Int("brake-floor", defaults.BrakeFloor, "never trip a brake below this many deletions or overwrites")
 		modWindow  = fset.Duration("mod-window", defaults.ModWindow, "how far modification times may differ and still count as equal")
-		compareBy  = fset.String("compare-by", "auto", "what tells that a file changed: auto, size (an edit that keeps the size goes unnoticed) or content (reads files whole where a side keeps no checksums)")
+		compareBy  = fset.String("compare-by", "auto", "what tells that a file changed: auto, size (an edit that keeps the size goes unnoticed), content (reads files whole where a side keeps no checksums) or name (a file both sides hold is left alone)")
 		quiet      = fset.Duration("quiet-period", defaults.QuietPeriod, "how long a file must sit unchanged before it is touched, 0 disables")
 		noDefaults = fset.Bool("no-default-excludes", false, "also sync half-written files such as *.part and Office owner files")
 		transfers  = fset.Int("transfers", defaults.Transfers, "how many files may be copied at the same time")

@@ -109,14 +109,14 @@ func TestZeroBrakeIsNotTheSameAsUnset(t *testing.T) {
 
 func TestAJobSaysWhatTellsItThatAFileChanged(t *testing.T) {
 	for written, want := range map[string]plan.CompareBy{
-		"": plan.CompareAuto, "auto": plan.CompareAuto, "size": plan.CompareSize, "content": plan.CompareContent,
+		"": plan.CompareAuto, "auto": plan.CompareAuto, "size": plan.CompareSize, "content": plan.CompareContent, "name": plan.CompareName,
 	} {
 		opt, err := Job{CompareBy: written}.Options()
 		if err != nil || opt.Compare.CompareBy != want {
 			t.Errorf("compareBy %q gives %q, %v, want %q", written, opt.Compare.CompareBy, err, want)
 		}
 	}
-	if _, err := (Job{CompareBy: "name"}).Options(); err == nil || !strings.Contains(err.Error(), `compareBy "name"`) {
+	if _, err := (Job{CompareBy: "date"}).Options(); err == nil || !strings.Contains(err.Error(), `compareBy "date"`) {
 		t.Errorf("an unknown compareBy gives %v, want an error that names it", err)
 	}
 }

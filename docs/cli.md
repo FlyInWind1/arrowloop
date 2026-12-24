@@ -44,7 +44,7 @@ plain paths.
 | `-change-percent` | 50 | refuse a run overwriting more than this share of known files, 0 disables |
 | `-brake-floor` | 10 | never trip a brake below this many deletions or overwrites |
 | `-mod-window` | 2s | how far modification times may differ and still count as equal |
-| `-compare-by` | auto | what tells that a file changed: `auto`, `size` or `content`, see [Comparing files](configuration.md#comparing-files) |
+| `-compare-by` | auto | what tells that a file changed: `auto`, `size`, `content` or `name`, see [Comparing files](configuration.md#comparing-files) |
 | `-v` | off | let rclone report what it is doing underneath |
 
 The modification window only ever applies when a side cannot produce a hash.

@@ -343,6 +343,9 @@ const (
 	// CompareContent goes by the content, reading each file whole where a side
 	// keeps no checksums.
 	CompareContent CompareBy = "content"
+	// CompareName goes by the name alone, so a file both sides hold is left as
+	// it is on each.
+	CompareName CompareBy = "name"
 )
 
 // ParseCompareBy reads the setting as a job file or the command line has it.
@@ -350,10 +353,10 @@ func ParseCompareBy(s string) (CompareBy, error) {
 	switch by := CompareBy(s); by {
 	case CompareAuto, "auto":
 		return CompareAuto, nil
-	case CompareSize, CompareContent:
+	case CompareSize, CompareContent, CompareName:
 		return by, nil
 	}
-	return CompareAuto, errors.New("it has to be auto, size or content")
+	return CompareAuto, errors.New("it has to be auto, size, content or name")
 }
 
 // Options is the per-job settings shared by the comparison and the apply stage.
@@ -669,10 +672,25 @@ func Build(ctx context.Context, left, right *scan.Listing, prev map[string]state
 		l, hasL := left.Files[p]
 		r, hasR := right.Files[p]
 		s, hasPrev := prev[p]
+		// Any other comparison has yet to decide whether the two are the same.
+		if s.NameOnly && opt.CompareBy != CompareName && hasL && hasR {
+			s, hasPrev = state.Entry{}, false
+		}
 
+		by := opt
+		if opt.CompareBy == CompareName && hasPrev {
+			switch {
+			// The name says nothing about a copy that may have been torn.
+			case s.InFlux:
+				by.CompareBy = CompareContent
+			// Taking over a deletion must not take an edit with it.
+			case !hasL || !hasR:
+				by.CompareBy = CompareSize
+			}
+		}
 		sum := cmp.Or(s.LeftHash, s.RightHash)
-		lState := classify(ctx, l, hasL, hasPrev, Facts{s.LeftSize, s.LeftMod, s.LeftHash}, sum, opt)
-		rState := classify(ctx, r, hasR, hasPrev, Facts{s.RightSize, s.RightMod, s.RightHash}, sum, opt)
+		lState := classify(ctx, l, hasL, hasPrev, Facts{s.LeftSize, s.LeftMod, s.LeftHash}, sum, by)
+		rState := classify(ctx, r, hasR, hasPrev, Facts{s.RightSize, s.RightMod, s.RightHash}, sum, by)
 
 		var prevPtr *state.Entry
 		if hasPrev {
@@ -904,6 +922,8 @@ func classify(ctx context.Context, cur *scan.Entry, present, hasPrev bool, prev 
 		return deleted
 	case !hasPrev:
 		return created
+	case opt.CompareBy == CompareName:
+		return unchanged
 	}
 	// A document without a size of its own leaves only its time to go by.
 	if opt.CompareBy != CompareAuto && cur.Size >= 0 && prev.Size >= 0 {
@@ -947,6 +967,9 @@ func classify(ctx context.Context, cur *scan.Entry, present, hasPrev bool, prev 
 // settled by size and time, or matching a full disk would read it twice. Where
 // a side keeps no times, its listed time says nothing about the content.
 func sameLive(ctx context.Context, l, r *scan.Entry, opt Options, careful bool) bool {
+	if opt.CompareBy == CompareName {
+		return true
+	}
 	if l.Size != r.Size {
 		return false
 	}
@@ -974,10 +997,11 @@ func sameLive(ctx context.Context, l, r *scan.Entry, opt Options, careful bool) 
 	return lsum == rsum
 }
 
-// sameAfterFlux is sameLive for a pair whose copy may have been torn. Its size
-// says nothing about that, so a job that goes by the size reads the content.
+// sameAfterFlux is sameLive for a pair whose copy may have been torn. Neither its
+// name nor its size says anything about that, so a job that goes by one of them
+// reads the content.
 func sameAfterFlux(ctx context.Context, l, r *scan.Entry, opt Options) bool {
-	if opt.CompareBy == CompareSize {
+	if opt.CompareBy == CompareSize || opt.CompareBy == CompareName {
 		opt.CompareBy = CompareContent
 	}
 	return sameLive(ctx, l, r, opt, true)
