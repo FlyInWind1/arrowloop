@@ -126,7 +126,7 @@ export function ChoiceRow<T extends string>({
         />
       ) : (
         <FieldRow label={label} hint={hint} gauge={<DropGauge options={options} />}>
-          <Dropdown wide label={label} hue={hue} value={value} onChange={onChange} options={options} disabled={disabled} />
+          <Dropdown label={label} hue={hue} value={value} onChange={onChange} options={options} disabled={disabled} />
         </FieldRow>
       )}
     </View>
@@ -136,9 +136,8 @@ export function ChoiceRow<T extends string>({
 /**
  * The chosen option on a button that opens the list under it. The list is a
  * Modal, as the card menu is, because nothing else floats above a scrolling
- * page in React Native. A `wide` one stands under its name across the card,
- * for options too long to share a row with it. An `inset` one sits inside a
- * field and takes the field's ground.
+ * page in React Native. It fills the box it stands in. An `inset` one sits
+ * inside a field and takes the field's ground.
  */
 export function Dropdown<T extends string>({
   label,
@@ -147,7 +146,6 @@ export function Dropdown<T extends string>({
   onChange,
   hue,
   disabled,
-  wide = false,
   inset = false,
 }: {
   label: string;
@@ -156,7 +154,6 @@ export function Dropdown<T extends string>({
   onChange: (next: T) => void;
   hue?: number;
   disabled?: boolean;
-  wide?: boolean;
   inset?: boolean;
 }) {
   const { p, corners, selection } = useTheme();
@@ -188,7 +185,7 @@ export function Dropdown<T extends string>({
 
   return (
     <>
-      <View ref={button} collapsable={false} style={wide || inset ? null : styles.slot}>
+      <View ref={button} collapsable={false}>
         <DropButton
           onPress={open}
           disabled={disabled}
@@ -317,8 +314,6 @@ const styles = StyleSheet.create({
   glyph: { width: GLYPH, height: GLYPH },
 
   bar: { gap: space.xs },
-  // Leaves the name room to be read beside a long option.
-  slot: { flexShrink: 1, maxWidth: "60%" },
   button: {
     flexDirection: "row",
     alignItems: "center",

@@ -425,7 +425,6 @@ export function JobEdit() {
         </View>
         <AxisLabel>{t("edit.group")}</AxisLabel>
         <Dropdown
-          wide
           label={t("edit.group")}
           value={job.group ?? ""}
           options={[
@@ -609,7 +608,6 @@ export function JobEdit() {
           <Body muted>{t("edit.atStartPhone")}</Body>
           <AxisLabel hint={t("edit.thenHint")}>{t("edit.then")}</AxisLabel>
           <Dropdown
-            wide
             label={t("edit.then")}
             value={job.then ?? ""}
             options={nextJobOptions(jobs, job, t("edit.thenNone"))}
@@ -954,7 +952,7 @@ function ConnectionSection({
     <Disclosure label={t("edit.connection")} open={open} onToggle={onToggle}>
       <Card>
         <AxisLabel hint={t("edit.vpnHint")}>{t("edit.vpn")}</AxisLabel>
-        <Dropdown wide label={t("edit.vpn")} value={value} options={vpnOptions(vpn.state, t)} onChange={onChange} />
+        <Dropdown label={t("edit.vpn")} value={value} options={vpnOptions(vpn.state, t)} onChange={onChange} />
         {note ? (
           <View accessibilityLiveRegion="polite">
             <Text style={[styles.note, { color: note.fails ? p.warnInk : p.textSub }]}>{t(note.said)}</Text>

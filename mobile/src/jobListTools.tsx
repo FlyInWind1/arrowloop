@@ -109,7 +109,6 @@ export function JobListTools({
           label={t("edit.color")}
           options={colors}
           value={look.filter.color}
-          wide
           onChange={(color) => onChange({ ...look, filter: { ...look.filter, color } })}
         />
       </Sheet>
