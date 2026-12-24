@@ -6,11 +6,12 @@
 useDefault = true
 
 [allowlist]
-description = "Public member keys in the group files of the migration test, and the example keys from the wg(8) manual page that the VPN tests parse, and the age key the bech32 test builds from 32 bytes of 0x42"
+description = "Public member keys in the group files of the migration test, and the example keys from the wg(8) manual page that the VPN tests parse, and the age key the bech32 test builds from 32 bytes of 0x42, and the certificate fingerprint of a Shizuku fork"
 paths = ['''internal/pairing/testdata/before-kit/[a-z]+/group\.json''']
 regexes = [
   '''yAnz5TF\+lXXJte14tji3zlMNq\+hd2rYUIgJBgB3fBmk=''',
   '''xTIBA5rboUvnH4htodjb6e697QjLERt1NAB4mZqp8Dg=''',
   '''4ff3SshWJvhM3cdqXk4ws3pPN7QJgBXZXEx4pMm8kVY=''',
   '''AGE-SECRET-KEY-1GFPYYSJZGFPYYSJZGFPYYSJZGFPYYSJZGFPYYSJZGFPYYSJZGFPQ4EGAEX''',
+  '''317c5ecad91285fc0f3cfd2c91775825d57541a6db253e94b15413264d055b80''',
 ]
