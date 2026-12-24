@@ -173,7 +173,8 @@ jobs:
         run: |
           set -eux
           work="$(mktemp -d)"
-          mkdir -p "$work/left" "$work/right"
+          # A job may not write to the folder of the configuration, so it has its own.
+          mkdir -p "$work/config" "$work/left" "$work/right"
           echo one > "$work/left/one.txt"
           echo two > "$work/left/two.txt"
           # The second job exists to have a schedule: the engine sends
@@ -181,10 +182,10 @@ jobs:
           # shape check rejects a field that never arrives. The first of January
           # at three will not come round inside a CI run. The third one fails,
           # because only a failed run carries its `Failure`.
-          printf '{"jobs":[{"name":"check","left":"%s/left","right":"%s/right","state":"state/check.db","quietPeriod":"0s"},{"name":"scheduled","left":"%s/left","right":"%s/right","state":"state/scheduled.db","schedule":"0 3 1 1 *"},{"name":"unreachable","left":"%s/left","right":":sftp,host=127.0.0.1,port=1,user=nobody:/x","state":"state/unreachable.db"}]}' "$work" "$work" "$work" "$work" "$work" > "$work/arrowloop.json"
+          printf '{"jobs":[{"name":"check","left":"%s/left","right":"%s/right","state":"state/check.db","quietPeriod":"0s"},{"name":"scheduled","left":"%s/left","right":"%s/right","state":"state/scheduled.db","schedule":"0 3 1 1 *"},{"name":"unreachable","left":"%s/left","right":":sftp,host=127.0.0.1,port=1,user=nobody:/x","state":"state/unreachable.db"}]}' "$work" "$work" "$work" "$work" "$work" > "$work/config/arrowloop.json"
           cp mobile/native/jniLibs/x86_64/libarrowloop.so "$work/engine"
           chmod +x "$work/engine"
-          "$work/engine" web --config "$work/arrowloop.json" --addr 127.0.0.1:18423 &
+          "$work/engine" web --config "$work/config/arrowloop.json" --addr 127.0.0.1:18423 &
           engine=$!
           trap 'kill $engine' EXIT
           for _ in $(seq 30); do
