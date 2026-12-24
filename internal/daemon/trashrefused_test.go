@@ -114,8 +114,8 @@ func TestADeletionAtAServerRootTheLoginMayNotWriteInStopsTheRunAndSaysWhy(t *tes
 			t.Errorf("the check called the side read-only: %+v", f)
 		}
 	}
-	if !found {
-		t.Errorf("the check did not name the trash: %+v", report.Findings)
+	if found {
+		t.Errorf("the check probed the remote side for a trash it must not write to: %+v", report.Findings)
 	}
 }
 
