@@ -309,12 +309,12 @@ function Summary({ jobs }: { jobs: Job[] }) {
   );
 }
 
-/** The round mark a summary's sentence starts with. */
+/** The mark a summary's sentence starts with. */
 function SummaryMark({ mark, solid, ink }: { mark: Mark; solid: string; ink: string }) {
-  const { p } = useTheme();
+  const { p, corners } = useTheme();
   const ground = mixHex(p.surface, solid, 0.12);
   return (
-    <View style={[styles.summaryMark, { backgroundColor: ground }]}>
+    <View style={[styles.summaryMark, corners.control, { backgroundColor: ground }]}>
       <SvgXml xml={markXml(mark, ink, ground)} width={20} height={20} />
     </View>
   );
@@ -568,7 +568,7 @@ function Account({
 const styles = StyleSheet.create({
   toInstances: { alignItems: "flex-end" },
   summaryLine: { flexDirection: "row", alignItems: "center", gap: space.md, paddingHorizontal: space.xs },
-  summaryMark: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
+  summaryMark: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
   summaryText: { flex: 1, minWidth: 0, gap: 2 },
   // A button is as tall as its row, so without a gap two of them meet.
   head: { gap: space.lg },

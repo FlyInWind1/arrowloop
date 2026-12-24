@@ -934,6 +934,11 @@ body {
   transform: rotate(180deg);
 }
 
+/* The mark of a status summary takes the chosen shape, like the tiles of the runs. */
+.glim-status-summary-mark {
+  border-radius: var(--radius-control);
+}
+
 .al-run-tile {
   display: inline-grid;
   flex: none;
