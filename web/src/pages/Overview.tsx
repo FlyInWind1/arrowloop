@@ -6,9 +6,9 @@ import { IconAdd, IconPlay, IconStop } from '../components/glyphs'
 import { useConfigErrors } from '../components/JobEditor'
 import { useJobMenu } from '../components/JobMenu'
 import { HostNotices } from '../components/HostNotices'
+import { InstanceSummary } from '../components/InstanceSummary'
 import { JobStatusLine } from '../components/JobStatusLine'
 import { Menu, type MenuEntry } from '../components/Menu'
-import { OtherInstances } from '../components/OtherInstances'
 import { PageAction, PageActions } from '../components/PageActions'
 import { RecentRun } from '../components/RecentRun'
 import { RunLegend } from '@glimstone/react/RunLegend'
@@ -46,8 +46,8 @@ const HEADLINE: Record<Exclude<Headline, 'needs' | 'empty'>, TranslationKey> = {
 /**
  * How the whole install stands at a glance: one sentence about it with the
  * counts that want something, each leading to its page, the jobs in their own
- * order with their last and next run, the latest runs and the jobs of the
- * paired instances. The counts come from the shell, the same ones the rail
+ * order with their last and next run, the latest runs and whether the paired
+ * instances are connected. The counts come from the shell, the same ones the rail
  * shows, so the two never disagree.
  */
 export function Overview({
@@ -166,7 +166,7 @@ export function Overview({
         </div>
       )}
 
-      <OtherInstances firstHue={3} />
+      <InstanceSummary hueIndex={3} />
 
       {menu.windows}
 

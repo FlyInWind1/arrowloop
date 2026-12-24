@@ -3,7 +3,7 @@ import { RUN_STRIP_LENGTH, runStripMarks, type RunMark, type StripMark } from "@
 import type { Job, Run } from "./api";
 import type { TranslationKey } from "./i18n";
 
-function markOf(run: Run): RunMark {
+export function runMark(run: Run): RunMark {
   if (run.Err) return "fail";
   if (run.Conflicts > 0) return "warn";
   if (run.Stopped) return "stopped";
@@ -16,7 +16,7 @@ function markOf(run: Run): RunMark {
  * its held attempt as the newest mark.
  */
 export function runMarks(job: Pick<Job, "recent">, held: boolean): StripMark[] {
-  const marks = job.recent.slice(0, held ? RUN_STRIP_LENGTH - 1 : RUN_STRIP_LENGTH).map(markOf);
+  const marks = job.recent.slice(0, held ? RUN_STRIP_LENGTH - 1 : RUN_STRIP_LENGTH).map(runMark);
   return runStripMarks(held ? ["warn", ...marks] : marks);
 }
 

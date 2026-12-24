@@ -933,3 +933,30 @@ body {
 .al-diff-fold[aria-expanded='true'] svg {
   transform: rotate(180deg);
 }
+
+.al-run-tile {
+  display: inline-grid;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-control);
+  background-color: var(--status-ok-bg);
+  color: var(--status-ok-text);
+}
+.al-run-tile[data-run='warn'] {
+  background-color: var(--status-warn-bg);
+  color: var(--status-warn-text);
+}
+.al-run-tile[data-run='fail'] {
+  background-color: var(--status-fail-bg);
+  color: var(--status-fail-text);
+}
+.al-run-tile[data-run='stopped'] {
+  background-color: color-mix(in srgb, var(--stone-text-sub) 14%, transparent);
+  color: var(--stone-text-sub);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='off']) .al-run-tile {
+    animation: al-step-pop var(--motion-step-pop-dur) cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+}

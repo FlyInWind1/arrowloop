@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Run } from "./api";
-import { runMarks, runMarksSaid } from "./runMarks.ts";
+import { runMark, runMarks, runMarksSaid } from "./runMarks.ts";
 
 const run = (seen: Partial<Run>) => ({ Err: "", Conflicts: 0, ...seen }) as Run;
 const t = (key: string, vars?: Record<string, string | number>) => (vars ? `${key}=${vars.count}` : key);
@@ -18,6 +18,13 @@ test("a held job shows its held attempt as the newest run", () => {
   assert.equal(marks.length, 10);
   assert.equal(marks[9], "warn");
   assert.equal(marks.filter((m) => m === "ok").length, 9);
+});
+
+test("a run that failed is red whatever else it left behind", () => {
+  assert.equal(runMark(run({ Err: "gone", Conflicts: 2, Stopped: true })), "fail");
+  assert.equal(runMark(run({ Conflicts: 2, Stopped: true })), "warn");
+  assert.equal(runMark(run({ Stopped: true })), "stopped");
+  assert.equal(runMark(run({})), "ok");
 });
 
 test("the strip names each kind it holds and leaves out the ones it lacks", () => {

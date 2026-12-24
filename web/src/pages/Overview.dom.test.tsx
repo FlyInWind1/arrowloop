@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { Finding } from '../lib/anomalies'
 import type { Job, OtherInstance, RawJob, Run } from '../lib/api'
@@ -188,50 +188,48 @@ describe('the overview', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Add a job' }).hasAttribute('disabled')).toBe(false))
   })
 
-  it('shows a paired instance with its next run, and inside another instance\'s window its jobs, when each ran and its latest runs behind Open', async () => {
-    // Elsewhere Open shows the instance's whole interface instead.
-    const base = document.createElement('base')
-    base.href = `/remote/${'e'.repeat(40)}/WINDOWKEY/`
-    document.head.append(base)
-    onTestFinished(() => base.remove())
-    const backup = job('backup', { recent: [ran(3, 'backup', 'disk full')], nextRun: new Date(Date.now() + 3_600_000).toISOString() })
-    const mail = job('mail', { recent: [ran(1, 'mail'), ran(5, 'mail')] })
-    instances.mockImplementation(() =>
-      Promise.resolve([{ id: 'n1', name: 'Attic NAS', deployment: 'server', state: 'ok', jobs: [backup, mail] } as OtherInstance]),
-    )
+  const paired = (over: Partial<OtherInstance>): OtherInstance => ({ id: 'n1', name: 'Attic NAS', deployment: 'server', state: 'ok', jobs: [], ...over })
+  const summary = async () => (await screen.findByText('Other instances')).closest('[data-glim="Card"]') as HTMLElement
+
+  it('sums the paired instances up in one line and leads to their page', async () => {
+    instances.mockImplementation(() => Promise.resolve([paired({ jobs: [job('backup')] }), paired({ id: 'n2', name: 'Desk' })]))
     page()
-    const card = (await screen.findByText('Attic NAS')).closest('[data-glim="InstanceCard"]') as HTMLElement
-    expect(card.querySelector('.glim-instance-note')?.textContent).toMatch(/^Next run /)
-    fireEvent.click(within(card).getByRole('button', { name: 'Open' }))
-    const window_ = await screen.findByRole('dialog', { name: 'Attic NAS' })
-    expect(window_.querySelector('li[data-job="backup"]')!.textContent).toMatch(/last run .*next run/)
-    const runs = within(window_).getByTestId('instance-runs')
-    expect(within(runs).getByText('Last runs')).toBeTruthy()
-    expect(within(runs).getAllByRole('listitem').map((li) => li.querySelector('.truncate')?.textContent)).toEqual(['mail', 'backup', 'mail'])
+    const card = await summary()
+    expect(within(card).getByText('2 of 2 connected')).toBeTruthy()
+    expect(within(card).queryByText('Attic NAS')).toBeNull()
+    expect(document.querySelector('[data-glim="InstanceCard"]')).toBeNull()
+    fireEvent.click(within(card).getByRole('button', { name: 'Every instance' }))
+    expect(window.location.pathname).toBe('/instances')
   })
 
-  it('says when an instance that is away was last seen, without its jobs', async () => {
+  it('names only the instances that are not connected, with the reason', async () => {
     const seen = Math.floor(Date.now() / 1000) - 600
     instances.mockImplementation(() =>
-      Promise.resolve([{ id: 'n1', name: 'Attic NAS', deployment: 'server', state: 'away', lastSeen: seen } as OtherInstance]),
+      Promise.resolve([paired({}), paired({ id: 'n2', name: 'Desk', state: 'away', lastSeen: seen }), paired({ id: 'n3', name: '', state: 'approve' })]),
     )
     page()
-    const card = (await screen.findByText('Attic NAS')).closest('[data-glim="InstanceCard"]') as HTMLElement
-    expect(within(card).getByText(/Not reachable, last seen/)).toBeTruthy()
-    expect(within(card).queryByTestId('instance-runs')).toBeNull()
-    expect(within(card).queryByRole('button', { name: 'Run now' })).toBeNull()
+    const card = await summary()
+    expect(within(card).getByText('1 of 3 connected')).toBeTruthy()
+    expect(within(card).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      expect.stringMatching(/^DeskNot reachable, last seen /),
+      'ServerIt waits for your approval under Settings, Pairing.',
+    ])
   })
 
-  it('shows the paired instances only once there are any', async () => {
-    instances.mockImplementation(() =>
-      Promise.resolve([{ id: 'n1', name: 'Attic NAS', deployment: 'server', state: 'ok', jobs: [job('backup')] } as OtherInstance]),
-    )
+  it('takes the warning mark only for an instance that wants something, not for one that is away', async () => {
+    const tone = async () => (await summary()).querySelector('.glim-status-summary')!.getAttribute('data-tone')
+    instances.mockImplementation(() => Promise.resolve([paired({ state: 'away' })]))
     page()
-    expect(await screen.findByText('Attic NAS')).toBeTruthy()
+    expect(await tone()).toBe('ok')
     cleanup()
-    instances.mockImplementation(() => Promise.resolve([]))
+    instances.mockImplementation(() => Promise.resolve([paired({ state: 'approve' })]))
+    page()
+    expect(await tone()).toBe('warn')
+  })
+
+  it('shows no summary while no other instance is paired', async () => {
     page()
     await waitFor(() => expect(instances).toHaveBeenCalled())
-    expect(screen.queryByText('Attic NAS')).toBeNull()
+    expect(screen.queryByText('Other instances')).toBeNull()
   })
 })

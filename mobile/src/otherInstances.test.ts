@@ -10,6 +10,8 @@ const page = readFileSync(join(SRC, "screens", "Instances.tsx"), "utf8");
 const ui = readFileSync(join(SRC, "ui.tsx"), "utf8");
 
 const api = readFileSync(join(SRC, "api.ts"), "utf8");
+const overview = readFileSync(join(SRC, "screens", "Overview.tsx"), "utf8");
+const tile = readFileSync(join(SRC, "runTile.tsx"), "utf8");
 
 const cards = source.slice(source.indexOf("export function OtherInstances("), source.indexOf("function StateBadge("));
 const self = source.slice(source.indexOf("export function ThisInstance("), source.indexOf("function ArrowLoopMark("));
@@ -63,6 +65,13 @@ test("the latest runs of an instance stand in the window Open opens, not on its 
   assert.match(cards, /<InstanceWindow instance=\{open\}/);
 });
 
+test("each of the latest runs has the tile and the line the browser shows", () => {
+  const runs = source.slice(source.indexOf("function LatestRuns("));
+  assert.match(runs, /<RunTile run=\{run\} \/>/);
+  assert.match(runs, /failed\(run\) \? failureLine\(run\.Err, run\.Failure, t, lang\)/);
+  assert.doesNotMatch(runs, /<Badge/);
+});
+
 test("Open on an answering instance shows its whole interface in the phone's window", () => {
   const open = cards.slice(cards.indexOf("async function openInstance("), cards.indexOf("const others = "));
   assert.match(open, /if \(other\.state === "ok"\)/);
@@ -103,8 +112,8 @@ test("an instance card is never wider than GlimStone's 32rem", () => {
   assert.match(ui, /\n {2}instance: \{[^}]*maxWidth: 512[^}]*\}/);
 });
 
-test("the instances stand together in one card with its title in the notch, on the instances page and on the overview", () => {
-  assert.match(cards, /<Section title=\{t\(lead \? "nav\.instances" : "instances\.title"\)\} hint=\{[^}]*t\("instances\.hint"\)[^}]*\} hue=\{firstHue\}>/);
+test("the instances stand together in one card with its title in the notch", () => {
+  assert.match(cards, /<Section title=\{t\("nav\.instances"\)\} hint=\{[^}]*t\("instances\.hint"\)[^}]*\} hue=\{firstHue\}>/);
   assert.doesNotMatch(cards, /<InfoBubble/);
 });
 
@@ -169,8 +178,22 @@ test("Open on this instance's card leads to its jobs", () => {
 
 test("this instance shows while no other instance is paired and while the others are read", () => {
   assert.match(cards, /const others = instances \?\? \[\];/);
-  assert.match(cards, /\{lead \|\| others\.length > 0 \? \(\s*<Section\b/);
   assert.match(cards, /\{lead\}\s*\{others\.map\(/);
   assert.match(cards, /\{instances\?\.length === 0 \? empty : null\}\s*\{instances \? null : reading\?\.\(error\)\}/);
-  assert.match(cards, /hue=\{firstHue \+ offset \+ i\}/);
+  assert.match(cards, /hue=\{firstHue \+ 1 \+ i\}/);
+});
+
+test("the overview sums the paired instances up and leaves their cards to the Instances screen", () => {
+  assert.doesNotMatch(overview, /<OtherInstances\b/);
+  const summary = overview.slice(overview.indexOf("function InstanceSummary("));
+  assert.match(summary, /if \(!instances\?\.length\) return null;/);
+  assert.match(summary, /t\("instances\.connected", \{ count: connected, total: instances\.length \}\)/);
+  assert.match(summary, /instanceNote\(other, t, lang\)/);
+  assert.match(summary, /navigate\("MoreTab", \{ screen: "Instances" \}\)/);
+});
+
+test("a run's tile is a tint of its state with the sign in that colour, in the corner of the shape setting", () => {
+  assert.match(tile, /\{ backgroundColor: softOn\(ink\) \}/);
+  assert.match(tile, /corners\.control/);
+  assert.doesNotMatch(tile, /Solid/);
 });

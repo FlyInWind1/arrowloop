@@ -1,4 +1,4 @@
-import { JobMark } from './JobMark'
+import { RunTile } from './RunTile'
 import { Num } from './Shell'
 import type { Run } from '../lib/api'
 import { failureLine } from '../lib/failure'
@@ -32,8 +32,8 @@ export function RecentRun({ run, today = 0 }: { run: Run; today?: number }) {
         ? counts.join(' · ')
         : t('history.ok')
   return (
-    <li className="flex items-start gap-2">
-      <JobMark status={failed ? 'failed' : run.Stopped ? 'stopped' : 'ok'} size={18} />
+    <li className="flex items-center gap-3">
+      <RunTile run={run} />
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-baseline gap-2">
           <span className="truncate text-body">{run.Job}</span>

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { JobMark } from '../components/JobMark'
 import { LOGO_GOLD, LogoMark } from '../components/LogoMark'
 import { RecentRun } from '../components/RecentRun'
 import { Empty, Rule } from '../components/Shell'
@@ -266,8 +265,10 @@ function RunningRow({ job, event }: { job: Job; event?: RunEvent }) {
   const { t } = useT()
   const known = event?.phase === 'progress' && (event.total ?? 0) > 0
   return (
-    <li className="flex items-start gap-2">
-      <JobMark status="running" size={18} />
+    <li className="flex items-start gap-3">
+      <span className="inline-grid h-8 w-8 shrink-0 place-items-center text-accentGlyph" data-tip={t('status.running')} aria-label={t('status.running')} role="img">
+        <LogoMark size={28} className="al-turning" />
+      </span>
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-baseline gap-2">
           <span className="truncate text-body">{job.name}</span>

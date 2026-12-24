@@ -112,7 +112,7 @@ const RULES: Rule[] = [
   // settling the lot. The releases button passes the GitHub mark itself.
   [/^new\.releases$/i, 'IconLink'],
   [/^new\.go$/i, 'IconLink'],
-  [/^new\.showAll$/i, 'IconEye'],
+  [/^(new|instances)\.showAll$/i, 'IconEye'],
   [/^new\.markAll$/i, 'IconCheck'],
   // A finding card opening and closing in place.
   [/^anomaly\.showMore$/i, 'IconEye'],

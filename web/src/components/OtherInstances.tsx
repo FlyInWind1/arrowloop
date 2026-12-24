@@ -29,7 +29,7 @@ import { Link, navigate } from '../lib/router'
 import { remoteJobPath } from '../lib/routes'
 import { useToast } from '../lib/toast'
 
-// How often the overview asks the other instances again. Their runs reach
+// How often the other instances are asked again. Their runs reach
 // this one only by asking.
 const REFRESH_MS = 15_000
 
@@ -38,8 +38,8 @@ const RECENT = 5
 
 /**
  * Every instance paired with this one on the instance card the sibling apps
- * stand theirs on. The Overview and a narrow window gather them in one card,
- * the Instances page stands each on its own. Its jobs unfold on the card, and this
+ * stand theirs on. A narrow window gathers them in one card, a wide one stands
+ * each on its own. Its jobs unfold on the card, and this
  * browser keeps which cards are unfolded. Open shows an instance's whole
  * interface in a window. Inside such a window, and for an instance that does
  * not answer, it shows the instance's jobs and latest runs instead, where a job can be
@@ -47,7 +47,7 @@ const RECENT = 5
  * in the grid, also while no other instance is paired; without another
  * instance `empty` follows it.
  */
-export function OtherInstances({ firstHue, empty = null, lead }: { firstHue: number; empty?: ReactNode; lead?: ReactNode }) {
+export function OtherInstances({ firstHue, empty = null, lead }: { firstHue: number; empty?: ReactNode; lead: ReactNode }) {
   const { t, lang } = useT()
   const text = componentText(lang).instanceCard
   const [instances, load] = useOtherInstances()
@@ -56,11 +56,8 @@ export function OtherInstances({ firstHue, empty = null, lead }: { firstHue: num
   const next = useNextRunLine()
   const narrow = useNarrow()
 
-  if (instances.length === 0 && !lead) return empty
-  const offset = lead ? 1 : 0
   const open = instances.findIndex((other) => other.id === opened)
-  const shared = !lead || narrow
-  const title = t(lead ? 'nav.instances' : 'instances.title')
+  const title = t('nav.instances')
   const grid = (
     <section
       className="glim-instance-grid"
@@ -83,7 +80,7 @@ export function OtherInstances({ firstHue, empty = null, lead }: { firstHue: num
             badges={
               <>
                 <StateBadge state={other.state} />
-                {!shared && i === 0 && <InfoBubble tip={t('instances.hintOpen')} />}
+                {!narrow && i === 0 && <InfoBubble tip={t('instances.hintOpen')} />}
               </>
             }
             facts={[other.version, other.address]}
@@ -91,7 +88,7 @@ export function OtherInstances({ firstHue, empty = null, lead }: { firstHue: num
             note={instanceNote(other, t, lang) || next(other.jobs ?? [])}
             onOpen={() => setOpened(other.id)}
             text={text}
-            hueIndex={firstHue + offset + i}
+            hueIndex={firstHue + 1 + i}
           >
             {jobs.length > 0 && (
               <div data-new="instance-jobs">
@@ -107,7 +104,7 @@ export function OtherInstances({ firstHue, empty = null, lead }: { firstHue: num
   )
   return (
     <>
-      {shared ? (
+      {narrow ? (
         <Card title={title} hint={instances.length > 0 ? t('instances.hintOpen') : undefined} hueIndex={firstHue}>
           {grid}
         </Card>
@@ -119,7 +116,7 @@ export function OtherInstances({ firstHue, empty = null, lead }: { firstHue: num
         (instances[open].state === 'ok' && !inRemoteWindow() ? (
           <RemoteWindow instance={instances[open]} onClose={() => setOpened('')} />
         ) : (
-          <InstanceWindow instance={instances[open]} hueIndex={firstHue + offset + open} onChanged={load} onClose={() => setOpened('')} />
+          <InstanceWindow instance={instances[open]} hueIndex={firstHue + 1 + open} onChanged={load} onClose={() => setOpened('')} />
         ))}
     </>
   )

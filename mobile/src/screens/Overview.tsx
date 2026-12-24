@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { SvgXml } from "react-native-svg";
 import type { Mark } from "@glimstone/core/marks";
+import { statusSummaryView } from "@glimstone/core/statusSummary";
 import { entryLabel } from "../../../web/src/lib/entryLabel";
 import { Activity } from "../activity";
 import { api, failed, type Job, type Remote, type Run, type Tally } from "../api";
@@ -12,7 +13,8 @@ import { useT } from "../i18n";
 import { animateNext, useMotion } from "../motion";
 import type { Nav, OverviewStack } from "../nav";
 import { KeyLostNotice } from "../notice";
-import { OtherInstances } from "../otherInstances";
+import { instanceNote, useOtherInstances } from "../otherInstances";
+import { kindName } from "../pairing";
 import { RunProgress, useRunProgress, type Progress } from "../progress";
 import { useEngineSettings } from "../settings";
 import { SideRow, sideMark } from "../sideRow";
@@ -26,6 +28,7 @@ import { newestRead } from "../newest";
 import { useWaiting } from "../waiting";
 import { WayGlyph, wayLabel, wayOf } from "../way";
 import { failing, headOf, lastAndNext, type Headline } from "../../../web/src/lib/overviewHead";
+import { sumInstances } from "../../../web/src/lib/instanceSum";
 import { runLength } from "../../../web/src/lib/runLength";
 import {
   Badge,
@@ -53,8 +56,8 @@ const NEXT_SHOWN = 3;
 /**
  * The start screen: one sentence on how everything stands with only what
  * waits under it, what runs and runs next with the files at work, the last
- * run, how full each target is and the jobs of the paired instances. Every
- * line that counts something leads to it.
+ * run, how full each target is and whether the paired instances are connected.
+ * Every line that counts something leads to it.
  */
 export function Overview() {
   const nav = useNavigation<Nav<OverviewStack>>();
@@ -155,7 +158,7 @@ export function Overview() {
         </Section>
       ) : null}
 
-      <OtherInstances firstHue={3} />
+      <InstanceSummary hue={3} />
     </>
   );
 
@@ -252,7 +255,6 @@ function Summary({ jobs }: { jobs: Job[] }) {
   // A run in progress takes the accent, the hue that marks activity.
   const solid = headline === "running" ? accent : { ok: p.okSolid, warn: p.warnSolid, fail: p.failSolid }[view.tone];
   const ink = headline === "running" ? accent : { ok: p.okInk, warn: p.warnInk, fail: p.failInk }[view.tone];
-  const ground = mixHex(p.surface, solid, 0.12);
   const tones = {
     fail: { solid: p.failSolid, ink: p.failInk },
     warn: { solid: p.warnSolid, ink: p.warnInk },
@@ -263,9 +265,7 @@ function Summary({ jobs }: { jobs: Job[] }) {
   return (
     <Card style={styles.head}>
       <View style={styles.summaryLine} accessible accessibilityRole="header">
-        <View style={[styles.summaryMark, { backgroundColor: ground }]}>
-          <SvgXml xml={markXml(view.mark, ink, ground)} width={20} height={20} />
-        </View>
+        <SummaryMark mark={view.mark} solid={solid} ink={ink} />
         <View style={styles.summaryText}>
           <Title>{said[headline]}</Title>
           {line ? <Caption>{line}</Caption> : null}
@@ -306,6 +306,56 @@ function Summary({ jobs }: { jobs: Job[] }) {
         </View>
       )}
     </Card>
+  );
+}
+
+/** The round mark a summary's sentence starts with. */
+function SummaryMark({ mark, solid, ink }: { mark: Mark; solid: string; ink: string }) {
+  const { p } = useTheme();
+  const ground = mixHex(p.surface, solid, 0.12);
+  return (
+    <View style={[styles.summaryMark, { backgroundColor: ground }]}>
+      <SvgXml xml={markXml(mark, ink, ground)} width={20} height={20} />
+    </View>
+  );
+}
+
+/**
+ * The instances paired with this phone in one line, naming only those that are
+ * not connected and why. Their cards stand on the Instances screen, where the
+ * button leads.
+ */
+function InstanceSummary({ hue }: { hue: number }) {
+  const { t, lang } = useT();
+  const nav = useNavigation<Nav<OverviewStack>>();
+  const { p } = useTheme();
+  const { instances } = useOtherInstances();
+  if (!instances?.length) return null;
+  const { connected, others, tone } = sumInstances(instances);
+  const look = tone === "ok" ? { solid: p.okSolid, ink: p.okInk } : { solid: p.warnSolid, ink: p.warnInk };
+  return (
+    <Section title={t("instances.title")} hue={hue}>
+      <View style={styles.summaryLine}>
+        <SummaryMark mark={statusSummaryView(tone).mark} {...look} />
+        <View style={styles.summaryText}>
+          <Title>{t("instances.connected", { count: connected, total: instances.length })}</Title>
+        </View>
+      </View>
+      {others.map((other) => (
+        <View key={other.id}>
+          <Body>{other.name || kindName(t, other.deployment)}</Body>
+          <Caption>{instanceNote(other, t, lang)}</Caption>
+        </View>
+      ))}
+      <View style={styles.toInstances}>
+        <Button
+          label={t("instances.showAll")}
+          labelKey="instances.showAll"
+          wide={false}
+          onPress={() => nav.getParent()?.navigate("MoreTab", { screen: "Instances" })}
+        />
+      </View>
+    </Section>
   );
 }
 
@@ -516,6 +566,7 @@ function Account({
 }
 
 const styles = StyleSheet.create({
+  toInstances: { alignItems: "flex-end" },
   summaryLine: { flexDirection: "row", alignItems: "center", gap: space.md, paddingHorizontal: space.xs },
   summaryMark: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
   summaryText: { flex: 1, minWidth: 0, gap: 2 },

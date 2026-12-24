@@ -4,6 +4,7 @@ import { useCallback, useState, type ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Svg, { G, Path } from "react-native-svg";
 import { capitalized } from "../../web/src/lib/capitalized";
+import { failureLine } from "../../web/src/lib/failure";
 import { jobStatus, latestRuns } from "../../web/src/lib/jobList";
 import { LOGO_BOX, LOGO_SHAPES } from "../../web/src/lib/logoShapes";
 import { lastAndNext } from "../../web/src/lib/overviewHead";
@@ -16,10 +17,12 @@ import { useKeptSet } from "./keptSet";
 import type { MoreStack, Nav } from "./nav";
 import { kindName, seenAt } from "./pairing";
 import { runButtonOff } from "./runButton";
+import { counters } from "./runLine";
+import { RunTile } from "./runTile";
 import { space, text } from "./theme";
 import { Badge, Body, Button, Caption, Disclosure, Empty, InstanceCard, Section, Sheet, SubCard, useTheme } from "./ui";
 
-// How often the overview asks the other instances again. Their runs reach the
+// How often the other instances are asked again. Their runs reach the
 // phone only by asking.
 const REFRESH_MS = 15_000;
 
@@ -49,7 +52,7 @@ export function OtherInstances({
   empty?: ReactNode;
   reading?: (reason: string) => ReactNode;
   /** Stands before the others, also while they are read and when there are none. */
-  lead?: ReactNode;
+  lead: ReactNode;
 }) {
   const { t, lang } = useT();
   const text = componentText(lang).instanceCard;
@@ -74,46 +77,43 @@ export function OtherInstances({
   }
 
   const others = instances ?? [];
-  const offset = lead ? 1 : 0;
   const open = others.find((other) => other.id === opened);
   return (
     <>
-      {lead || others.length > 0 ? (
-        <Section title={t(lead ? "nav.instances" : "instances.title")} hint={others.length > 0 ? t("instances.hint") : undefined} hue={firstHue}>
-          <View style={styles.cards}>
-            {lead}
-            {others.map((other, i) => {
-              const kind = kindName(t, other.deployment);
-              const jobs = other.state === "ok" ? (other.jobs ?? []) : [];
-              return (
-                <InstanceCard
-                  key={other.id}
-                  logo={ArrowLoopMark}
-                  name={other.name || kind}
-                  // An unnamed instance already goes by its kind.
-                  eyebrow={other.name ? kind : undefined}
-                  system={other.system}
-                  badges={<StateBadge state={other.state} />}
-                  facts={[other.version, other.address]}
-                  figures={other.state === "ok" ? jobFigures(other.jobs ?? [], t) : undefined}
-                  note={instanceNote(other, t, lang) || next(other.jobs ?? [])}
-                  onOpen={() => void openInstance(other)}
-                  text={text}
-                  hue={firstHue + offset + i}
-                >
-                  {jobs.length > 0 ? (
-                    <Disclosure label={t("nav.jobs")} open={unfolded.has(other.id)} onToggle={() => toggle(other.id)}>
-                      {jobs.map((job) => (
-                        <OtherJob key={job.name} instance={other} job={job} onChanged={load} />
-                      ))}
-                    </Disclosure>
-                  ) : null}
-                </InstanceCard>
-              );
-            })}
-          </View>
-        </Section>
-      ) : null}
+      <Section title={t("nav.instances")} hint={others.length > 0 ? t("instances.hint") : undefined} hue={firstHue}>
+        <View style={styles.cards}>
+          {lead}
+          {others.map((other, i) => {
+            const kind = kindName(t, other.deployment);
+            const jobs = other.state === "ok" ? (other.jobs ?? []) : [];
+            return (
+              <InstanceCard
+                key={other.id}
+                logo={ArrowLoopMark}
+                name={other.name || kind}
+                // An unnamed instance already goes by its kind.
+                eyebrow={other.name ? kind : undefined}
+                system={other.system}
+                badges={<StateBadge state={other.state} />}
+                facts={[other.version, other.address]}
+                figures={other.state === "ok" ? jobFigures(other.jobs ?? [], t) : undefined}
+                note={instanceNote(other, t, lang) || next(other.jobs ?? [])}
+                onOpen={() => void openInstance(other)}
+                text={text}
+                hue={firstHue + 1 + i}
+              >
+                {jobs.length > 0 ? (
+                  <Disclosure label={t("nav.jobs")} open={unfolded.has(other.id)} onToggle={() => toggle(other.id)}>
+                    {jobs.map((job) => (
+                      <OtherJob key={job.name} instance={other} job={job} onChanged={load} />
+                    ))}
+                  </Disclosure>
+                ) : null}
+              </InstanceCard>
+            );
+          })}
+        </View>
+      </Section>
       {instances?.length === 0 ? empty : null}
       {instances ? null : reading?.(error)}
       {open ? <InstanceWindow instance={open} refused={refused} onChanged={load} onClose={() => setOpened("")} /> : null}
@@ -141,7 +141,7 @@ function jobFigures(jobs: Job[], t: T): { value: string; label: string }[] {
 }
 
 /** Why an instance shows no jobs, or nothing while it shows them. */
-function instanceNote(other: OtherInstance, t: T, lang: string): string {
+export function instanceNote(other: OtherInstance, t: T, lang: string): string {
   if (other.state === "approve") return t("instances.approve");
   if (other.state === "waiting") return t("instances.waiting");
   if (other.state === "away") return t("instances.away", { time: seenAt(lang, other.lastSeen ?? 0) });
@@ -385,21 +385,23 @@ function LatestRuns({ runs }: { runs: Run[] }) {
   return (
     <SubCard title={t("activity.recent")}>
       {runs.length === 0 ? <Empty nested art="history" title={t("history.empty")} /> : null}
-      {runs.map((run) => (
-        <View key={run.ID} style={styles.run}>
-          <Text style={[styles.runName, { color: p.text }]} numberOfLines={1}>
-            {run.Job}
-          </Text>
-          {failed(run) ? (
-            <Badge label={t("history.failed")} tone="fail" />
-          ) : run.Stopped ? (
-            <Badge label={t("status.stopped")} />
-          ) : (
-            <View style={[styles.dot, { backgroundColor: p.okSolid }]} />
-          )}
-          <Caption>{clock(run.Finished || run.Started, lang)}</Caption>
-        </View>
-      ))}
+      {runs.map((run) => {
+        const said = failed(run) ? failureLine(run.Err, run.Failure, t, lang) : run.Stopped ? t("history.stopped") : counters(run, t, lang);
+        return (
+          <View key={run.ID} style={styles.run}>
+            <RunTile run={run} />
+            <View style={styles.text}>
+              <View style={styles.runHead}>
+                <Text style={[styles.runName, { color: p.text }]} numberOfLines={1}>
+                  {run.Job}
+                </Text>
+                <Caption>{clock(run.Finished || run.Started, lang)}</Caption>
+              </View>
+              {said ? <Caption>{said}</Caption> : null}
+            </View>
+          </View>
+        );
+      })}
     </SubCard>
   );
 }
@@ -412,6 +414,7 @@ const styles = StyleSheet.create({
   name: { fontSize: text.body, fontWeight: "600" },
   quiet: { flexDirection: "row", alignItems: "center", gap: space.sm },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  run: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: 28 },
+  run: { flexDirection: "row", alignItems: "center", gap: space.md },
+  runHead: { flexDirection: "row", alignItems: "center", alignSelf: "stretch", gap: space.sm },
   runName: { flex: 1, minWidth: 0, fontSize: text.body },
 });
