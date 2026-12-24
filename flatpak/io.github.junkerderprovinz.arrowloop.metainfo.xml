@@ -79,6 +79,12 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="3.4.1" date="2026-12-24">
+      <description>
+        <p>With a password, ArrowLoop encrypts everything it keeps, and five recovery codes open a copy of your settings on another machine. A one-way job can copy each file a single time, and an rclone.conf with a password of its own opens with one question. This version also closes a security hole, so please update soon.</p>
+      </description>
+      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.4.1</url>
+    </release>
     <release version="3.4.0" date="2026-12-22">
       <description>
         <p>Any instance in your group opens its whole interface in a window, and twelve words are enough to pair. A conflict shows its two versions side by side, rows in the preview can be turned around, and a job can leave every deletion until you tick it. The log of a running job lists the files being copied, and the Bug report button saves a single ZIP. One relay of your own, or one of your instances, can serve the whole group. The desktop window can be zoomed, and on XFCE and similar desktops Start with the system works and the icon shows in the taskbar.</p>
