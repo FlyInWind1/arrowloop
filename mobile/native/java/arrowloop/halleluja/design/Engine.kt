@@ -291,9 +291,10 @@ object Engine {
         builder.environment()["ARROWLOOP_ADDR"] = ADDRESS
         builder.environment()["ARROWLOOP_APP_TOKEN"] = renewToken(context)
         builder.environment().putAll(AppKey.environment(context) { note(context, it) })
-        // HOME is where rclone looks for its own configuration, and without it
-        // the engine would write the remotes somewhere that is not this app's.
-        builder.environment()["HOME"] = home(context).absolutePath
+        // rclone needs a HOME inside this app. It is the folder above the engine's
+        // own, because a configuration folder that is also HOME is not kept from
+        // the jobs as a whole.
+        builder.environment()["HOME"] = context.filesDir.absolutePath
         builder.environment()["TMPDIR"] = context.cacheDir.absolutePath
         // Go cannot find either on Android: there is no /usr/share/zoneinfo, so
         // without TZ the engine runs in UTC, and no /etc/resolv.conf, so every

@@ -11,3 +11,9 @@ test("picking a language does not start the engine again", () => {
   assert.match(hook, /^export function useEngine\(\)/);
   assert.doesNotMatch(hook, /\buseT\(|\bt\(|[[,] ?t\]/);
 });
+
+test("the engine's HOME is the folder above its configuration", () => {
+  const engine = readFileSync(new URL("../native/java/arrowloop/halleluja/design/Engine.kt", import.meta.url), "utf8");
+  const home = engine.match(/environment\(\)\["HOME"\] = (.+)/)?.[1].trim();
+  assert.equal(home, "context.filesDir.absolutePath");
+});
