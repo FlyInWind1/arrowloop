@@ -53,7 +53,7 @@ func newChosenConflict(t *testing.T) *chosenConflictJob {
 
 func (j *chosenConflictJob) resolve(t *testing.T) {
 	t.Helper()
-	steps, err := chosenSteps(j.ends, j.act, "testrun", 0)
+	steps, err := chosenSteps(j.ends, j.act, "testrun", plan.Options{})
 	if err != nil {
 		t.Fatalf("chosen steps: %v", err)
 	}
