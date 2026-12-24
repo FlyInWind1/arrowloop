@@ -1473,7 +1473,7 @@ const gl: Translations = {
   'access.notNow': 'Agora non',
   'side.where': 'Onde está o cartafol',
   'side.whereHint': 'Escolle este teléfono ou un dos teus destinos, e despois o cartafol. Os cartafoles que engades en Axustes con «Engadir un cartafol dunha aplicación» están no destino Apps e funcionan sen «Acceso aos ficheiros».',
-  'side.noTargets': 'Aínda non hai ningunha nube nin servidor conectado. Podes conectar un en Máis, Destinos.',
+  'side.noTargets': 'Aínda non hai ningunha nube nin servidor conectado. Podes conectar un en Axustes, Destinos.',
   'side.inTarget': 'Cartafol en {name}',
   'side.noSuchTarget': 'Non hai ningún destino chamado {name}. Os cartafoles deste teléfono comezan por /, como /storage/emulated/0/DCIM.',
   'side.notAbsolute': 'Os cartafoles deste teléfono comezan por /, como /storage/emulated/0/DCIM.',

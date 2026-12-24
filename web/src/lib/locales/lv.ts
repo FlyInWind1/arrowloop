@@ -1473,7 +1473,7 @@ const lv: Translations = {
   'access.notNow': 'Ne tagad',
   'side.where': 'Kur atrodas mape',
   'side.whereHint': 'Izvēlies šo tālruni vai kādu no saviem galamērķiem, tad mapi tajā. Mapes, ko pievieno sadaļā Iestatījumi ar “Pievienot mapi no lietotnes”, ir galamērķī Apps un darbojas arī bez “Piekļuve failiem”.',
-  'side.noTargets': 'Vēl nav pievienots neviens mākonis vai serveris. To vari pievienot sadaļā Vairāk, Galamērķi.',
+  'side.noTargets': 'Vēl nav pievienots neviens mākonis vai serveris. To vari pievienot sadaļā Iestatījumi, Galamērķi.',
   'side.inTarget': 'Mape galamērķī {name}',
   'side.noSuchTarget': 'Galamērķa ar nosaukumu {name} nav. Šī tālruņa mapes sākas ar /, piemēram, /storage/emulated/0/DCIM.',
   'side.notAbsolute': 'Šī tālruņa mapes sākas ar /, piemēram, /storage/emulated/0/DCIM.',

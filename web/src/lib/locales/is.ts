@@ -1473,7 +1473,7 @@ const is: Translations = {
   'access.notNow': 'Ekki núna',
   'side.where': 'Hvar mappan er',
   'side.whereHint': 'Veldu þennan síma eða einn af áfangastöðunum þínum og síðan möppuna þar. Möppur sem þú bætir við í Stillingar með „Bæta við möppu úr forriti“ eru í áfangastaðnum Apps og virka líka án „Aðgangur að skrám“.',
-  'side.noTargets': 'Ekkert ský eða netþjónn er tengdur enn. Þú getur tengt einn undir Meira, Áfangastaðir.',
+  'side.noTargets': 'Ekkert ský eða netþjónn er tengdur enn. Þú getur tengt einn undir Stillingar, Áfangastaðir.',
   'side.inTarget': 'Mappa í {name}',
   'side.noSuchTarget': 'Enginn áfangastaður heitir {name}. Möppur í þessum síma byrja á /, til dæmis /storage/emulated/0/DCIM.',
   'side.notAbsolute': 'Möppur í þessum síma byrja á /, til dæmis /storage/emulated/0/DCIM.',

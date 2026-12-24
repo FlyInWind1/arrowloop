@@ -1473,7 +1473,7 @@ const sk: Translations = {
   'access.notNow': 'Teraz nie',
   'side.where': 'Kde je priečinok',
   'side.whereHint': 'Vyberte tento telefón alebo jeden zo svojich cieľov a potom priečinok v ňom. Priečinky pridané v časti Nastavenia cez „Pridať priečinok z aplikácie“ sú v cieli Apps a fungujú aj bez „Prístup k súborom“.',
-  'side.noTargets': 'Zatiaľ nie je pripojený žiadny cloud ani server. Pripojiť ho môžete v časti Viac, Ciele.',
+  'side.noTargets': 'Zatiaľ nie je pripojený žiadny cloud ani server. Pripojiť ho môžete v časti Nastavenia, Ciele.',
   'side.inTarget': 'Priečinok v {name}',
   'side.noSuchTarget': 'Cieľ s názvom {name} neexistuje. Priečinky v tomto telefóne sa začínajú znakom /, napríklad /storage/emulated/0/DCIM.',
   'side.notAbsolute': 'Priečinky v tomto telefóne sa začínajú znakom /, napríklad /storage/emulated/0/DCIM.',

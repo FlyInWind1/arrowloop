@@ -64,6 +64,7 @@ export function Field({
   end?: ReactNode;
 }) {
   const { p, corners } = useTheme();
+  const { t } = useT();
   const [hidden, setHidden] = useState(Boolean(secret));
   const [focused, setFocused] = useState(false);
   const fill = useFieldFill(focused);
@@ -115,6 +116,8 @@ export function Field({
       {secret ? (
         <Press
           onPress={() => setHidden((h) => !h)}
+          accessibilityRole="button"
+          accessibilityLabel={t(hidden ? "secret.show" : "secret.hide")}
           android_ripple={{ color: p.hover }}
           style={[styles.eye, { backgroundColor: p.surface3, ...corners.pill }]}
         >

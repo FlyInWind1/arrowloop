@@ -5,6 +5,7 @@ import { SvgXml } from "react-native-svg";
 import type { Mark } from "@glimstone/core/marks";
 import { statusSummaryView } from "@glimstone/core/statusSummary";
 import { entryLabel } from "../../../web/src/lib/entryLabel";
+import { failureLine } from "../../../web/src/lib/failure";
 import { Activity } from "../activity";
 import { api, failed, type Job, type Remote, type Run, type Tally } from "../api";
 import { clock, dayAndTime } from "../clock";
@@ -482,7 +483,7 @@ function LastRun({ run, tally, jobs }: { run: Run | null | "none"; tally: Tally 
       <Pair label={t("overview.lastSync")} value={clock(run.Started, lang)} />
       {run.Finished ? <Pair label={t("overview.finishedAt")} value={clock(run.Finished, lang)} /> : null}
       {length !== null ? <Pair label={t("overview.duration")} value={length} /> : null}
-      {failed(run) ? <Body>{run.Err}</Body> : null}
+      {failed(run) ? <Body>{failureLine(run.Err, run.Failure, t, lang)}</Body> : null}
       <SubCard title={t("overview.changes")}>
         {tally ? (
           <Changes tally={tally} job={jobs.find((j) => j.name === run.Job)} />

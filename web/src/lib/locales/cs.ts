@@ -1473,7 +1473,7 @@ const cs: Translations = {
   'access.notNow': 'Teď ne',
   'side.where': 'Kde je složka',
   'side.whereHint': 'Vyberte tento telefon nebo jeden ze svých cílů a pak složku v něm. Složky přidané v části Nastavení přes „Přidat složku z aplikace“ jsou v cíli Apps a fungují i bez „Přístup k souborům“.',
-  'side.noTargets': 'Zatím není připojený žádný cloud ani server. Připojit ho můžete v části Více, Cíle.',
+  'side.noTargets': 'Zatím není připojený žádný cloud ani server. Připojit ho můžete v části Nastavení, Cíle.',
   'side.inTarget': 'Složka v {name}',
   'side.noSuchTarget': 'Cíl s názvem {name} neexistuje. Složky v tomto telefonu začínají znakem /, například /storage/emulated/0/DCIM.',
   'side.notAbsolute': 'Složky v tomto telefonu začínají znakem /, například /storage/emulated/0/DCIM.',

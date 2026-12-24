@@ -1473,7 +1473,7 @@ const fi: Translations = {
   'access.notNow': 'Ei nyt',
   'side.where': 'Missä kansio on',
   'side.whereHint': 'Valitse tämä puhelin tai jokin kohteistasi ja sitten kansio sen sisältä. Kansiot, jotka lisäät kohdassa Asetukset toiminnolla "Lisää kansio sovelluksesta", ovat kohteessa Apps ja toimivat myös ilman asetusta "Tiedostojen käyttöoikeus".',
-  'side.noTargets': 'Yhtään pilveä tai palvelinta ei ole vielä yhdistetty. Voit yhdistää sellaisen kohdassa Lisää, Kohteet.',
+  'side.noTargets': 'Yhtään pilveä tai palvelinta ei ole vielä yhdistetty. Voit yhdistää sellaisen kohdassa Asetukset, Kohteet.',
   'side.inTarget': 'Kansio kohteessa {name}',
   'side.noSuchTarget': 'Kohdetta nimeltä {name} ei ole. Tämän puhelimen kansiot alkavat merkillä /, esimerkiksi /storage/emulated/0/DCIM.',
   'side.notAbsolute': 'Tämän puhelimen kansiot alkavat merkillä /, esimerkiksi /storage/emulated/0/DCIM.',

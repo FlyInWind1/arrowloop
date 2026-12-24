@@ -1473,7 +1473,7 @@ const da: Translations = {
   'access.notNow': 'Ikke nu',
   'side.where': 'Hvor mappen ligger',
   'side.whereHint': 'Vælg denne telefon eller et af dine mål, og derefter mappen i det. Mapper, du tilføjer under Indstillinger med "Tilføj en mappe fra en app", ligger i målet Apps og virker også uden "Filadgang".',
-  'side.noTargets': 'Der er endnu ingen sky eller server forbundet. Du kan forbinde en under Mere, Mål.',
+  'side.noTargets': 'Der er endnu ingen sky eller server forbundet. Du kan forbinde en under Indstillinger, Mål.',
   'side.inTarget': 'Mappe i {name}',
   'side.noSuchTarget': 'Der er intet mål med navnet {name}. Mapper på denne telefon starter med /, for eksempel /storage/emulated/0/DCIM.',
   'side.notAbsolute': 'Mapper på denne telefon starter med /, for eksempel /storage/emulated/0/DCIM.',

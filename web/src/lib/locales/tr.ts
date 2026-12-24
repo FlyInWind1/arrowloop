@@ -1473,7 +1473,7 @@ const tr: Translations = {
   'access.notNow': 'Şimdi değil',
   'side.where': 'Klasörün yeri',
   'side.whereHint': 'Bu telefonu ya da hedeflerinden birini seç, sonra içindeki klasörü. Ayarlar bölümünde "Uygulamadan klasör ekle" ile eklediğin klasörler Apps hedefindedir ve "Dosya erişimi" olmadan da çalışır.',
-  'side.noTargets': 'Henüz bağlı bir bulut ya da sunucu yok. Daha fazla, Hedefler altından bir tane bağlayabilirsin.',
+  'side.noTargets': 'Henüz bağlı bir bulut ya da sunucu yok. Ayarlar, Hedefler altından bir tane bağlayabilirsin.',
   'side.inTarget': '{name} içindeki klasör',
   'side.noSuchTarget': '{name} adında bir hedef yok. Bu telefondaki klasörler / ile başlar, örneğin /storage/emulated/0/DCIM.',
   'side.notAbsolute': 'Bu telefondaki klasörler / ile başlar, örneğin /storage/emulated/0/DCIM.',

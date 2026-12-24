@@ -1473,7 +1473,7 @@ const es: Translations = {
   'access.notNow': 'Ahora no',
   'side.where': 'Dónde está la carpeta',
   'side.whereHint': 'Elige este teléfono o uno de tus destinos, y luego la carpeta. Las carpetas que añades en Ajustes con «Añadir una carpeta de una aplicación» están en el destino Apps y funcionan sin «Acceso a los archivos».',
-  'side.noTargets': 'Todavía no hay ninguna nube ni servidor conectado. Puedes conectar uno en Más, Destinos.',
+  'side.noTargets': 'Todavía no hay ninguna nube ni servidor conectado. Puedes conectar uno en Ajustes, Destinos.',
   'side.inTarget': 'Carpeta en {name}',
   'side.noSuchTarget': 'No hay ningún destino llamado {name}. Las carpetas de este teléfono empiezan por /, como /storage/emulated/0/DCIM.',
   'side.notAbsolute': 'Las carpetas de este teléfono empiezan por /, como /storage/emulated/0/DCIM.',

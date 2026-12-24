@@ -1473,7 +1473,7 @@ const ro: Translations = {
   'access.notNow': 'Nu acum',
   'side.where': 'Unde este dosarul',
   'side.whereHint': 'Alege acest telefon sau una dintre destinațiile tale, apoi dosarul din ea. Dosarele adăugate în Setări cu „Adaugă un dosar dintr-o aplicație” se află în destinația Apps și merg și fără „Acces la fișiere”.',
-  'side.noTargets': 'Încă nu este conectat niciun cloud sau server. Poți conecta unul din Mai mult, Destinații.',
+  'side.noTargets': 'Încă nu este conectat niciun cloud sau server. Poți conecta unul din Setări, Destinații.',
   'side.inTarget': 'Dosar în {name}',
   'side.noSuchTarget': 'Nu există nicio destinație numită {name}. Dosarele de pe acest telefon încep cu /, de exemplu /storage/emulated/0/DCIM.',
   'side.notAbsolute': 'Dosarele de pe acest telefon încep cu /, de exemplu /storage/emulated/0/DCIM.',

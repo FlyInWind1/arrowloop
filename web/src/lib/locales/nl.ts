@@ -1473,7 +1473,7 @@ const nl: Translations = {
   'access.notNow': 'Niet nu',
   'side.where': 'Waar de map staat',
   'side.whereHint': 'Kies deze telefoon of een van je doelen, en daarna de map daarin. Mappen die je in Instellingen toevoegt met "Map uit een app toevoegen" staan in het doel Apps en werken ook zonder "Bestandstoegang".',
-  'side.noTargets': 'Er is nog geen cloud of server verbonden. Je kunt er een verbinden onder Meer, Doelen.',
+  'side.noTargets': 'Er is nog geen cloud of server verbonden. Je kunt er een verbinden onder Instellingen, Doelen.',
   'side.inTarget': 'Map in {name}',
   'side.noSuchTarget': 'Er is geen doel met de naam {name}. Mappen op deze telefoon beginnen met /, zoals /storage/emulated/0/DCIM.',
   'side.notAbsolute': 'Mappen op deze telefoon beginnen met /, zoals /storage/emulated/0/DCIM.',

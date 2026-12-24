@@ -1473,7 +1473,7 @@ const et: Translations = {
   'access.notNow': 'Mitte praegu',
   'side.where': 'Kus kaust asub',
   'side.whereHint': 'Vali see telefon või mõni oma sihtkohtadest ja siis kaust selle sees. Kaustad, mille lisad jaotises Seaded valikuga „Lisa kaust rakendusest“, on sihtkohas Apps ja töötavad ka ilma valikuta „Juurdepääs failidele“.',
-  'side.noTargets': 'Ühtegi pilve ega serverit pole veel ühendatud. Saad selle ühendada jaotises Veel, Sihtkohad.',
+  'side.noTargets': 'Ühtegi pilve ega serverit pole veel ühendatud. Saad selle ühendada jaotises Seaded, Sihtkohad.',
   'side.inTarget': 'Kaust kohas {name}',
   'side.noSuchTarget': 'Sihtkohta nimega {name} ei ole. Selle telefoni kaustad algavad märgiga /, näiteks /storage/emulated/0/DCIM.',
   'side.notAbsolute': 'Selle telefoni kaustad algavad märgiga /, näiteks /storage/emulated/0/DCIM.',

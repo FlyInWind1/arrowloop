@@ -1473,7 +1473,7 @@ const sl: Translations = {
   'access.notNow': 'Ne zdaj',
   'side.where': 'Kje je mapa',
   'side.whereHint': 'Izberi ta telefon ali enega od svojih ciljev in nato mapo v njem. Mape, ki jih dodaš v Nastavitve z »Dodaj mapo iz aplikacije«, so v cilju Apps in delujejo tudi brez »Dostop do datotek«.',
-  'side.noTargets': 'Povezan še ni noben oblak ali strežnik. Povežeš ga lahko pod Več, Cilji.',
+  'side.noTargets': 'Povezan še ni noben oblak ali strežnik. Povežeš ga lahko pod Nastavitve, Cilji.',
   'side.inTarget': 'Mapa v {name}',
   'side.noSuchTarget': 'Cilja z imenom {name} ni. Mape v tem telefonu se začnejo z /, na primer /storage/emulated/0/DCIM.',
   'side.notAbsolute': 'Mape v tem telefonu se začnejo z /, na primer /storage/emulated/0/DCIM.',

@@ -1473,7 +1473,7 @@ const eu: Translations = {
   'access.notNow': 'Orain ez',
   'side.where': 'Non dagoen karpeta',
   'side.whereHint': 'Aukeratu telefono hau edo zure helburuetako bat, eta gero haren barruko karpeta. Ezarpenak atalean «Gehitu aplikazio bateko karpeta» bidez gehitzen dituzun karpetak Apps helburuan daude, eta «Fitxategietarako sarbidea» gabe ere badabiltza.',
-  'side.noTargets': 'Oraindik ez dago hodei edo zerbitzaririk konektatuta. Gehiago, Helburuak atalean konekta dezakezu bat.',
+  'side.noTargets': 'Oraindik ez dago hodei edo zerbitzaririk konektatuta. Ezarpenak, Helburuak atalean konekta dezakezu bat.',
   'side.inTarget': 'Karpeta hemen: {name}',
   'side.noSuchTarget': 'Ez dago {name} izeneko helbururik. Telefono honetako karpetak / ikurrarekin hasten dira, adibidez /storage/emulated/0/DCIM.',
   'side.notAbsolute': 'Telefono honetako karpetak / ikurrarekin hasten dira, adibidez /storage/emulated/0/DCIM.',
