@@ -55,11 +55,11 @@
   <screenshots>
     <screenshot type="default">
       <caption>The jobs, each with its schedule and its last runs</caption>
-      <image>https://raw.githubusercontent.com/junkerderprovinz/arrowloop/main/store/captures/web/jobs.png</image>
+      <image>https://raw.githubusercontent.com/junkerderprovinz/arrowloop/main/.github/assets/screenshots/container.png</image>
     </screenshot>
     <screenshot>
       <caption>The plan of a run, with a conflict to decide</caption>
-      <image>https://raw.githubusercontent.com/junkerderprovinz/arrowloop/main/store/captures/web/plan.png</image>
+      <image>https://raw.githubusercontent.com/junkerderprovinz/arrowloop/main/.github/assets/screenshots/desktop.png</image>
     </screenshot>
   </screenshots>
 
