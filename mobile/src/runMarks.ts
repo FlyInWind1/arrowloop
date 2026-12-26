@@ -1,14 +1,8 @@
 import { RUN_STRIP_LENGTH, runStripMarks, type RunMark, type StripMark } from "@glimstone/core/runs";
 
-import type { Job, Run } from "./api";
+import { runMark } from "../../web/src/lib/runMark.ts";
+import type { Job } from "./api";
 import type { TranslationKey } from "./i18n";
-
-export function runMark(run: Run): RunMark {
-  if (run.Err) return "fail";
-  if (run.Conflicts > 0) return "warn";
-  if (run.Stopped) return "stopped";
-  return "ok";
-}
 
 /**
  * A job's last ten runs, oldest first, padded with empty marks at the start.

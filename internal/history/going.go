@@ -193,6 +193,9 @@ func (d *DB) recordOne(ctx context.Context, key string, cut int64) error {
 	if err := countBytes(ctx, tx, id); err != nil {
 		return err
 	}
+	if _, err := tx.ExecContext(ctx, `UPDATE runs SET undecided = `+keptTwice+` WHERE id = ?`, id); err != nil {
+		return err
+	}
 	if err := forget(ctx, tx, key); err != nil {
 		return err
 	}

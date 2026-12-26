@@ -69,6 +69,9 @@ func (l *Live) Add(e Entry) {
 		l.run.Trashed++
 	case "conflict":
 		l.run.Conflicts++
+		if e.Note == keptBoth {
+			l.run.Undecided++
+		}
 	case "mkdir":
 		l.run.DirsMade++
 	case "rmdir":

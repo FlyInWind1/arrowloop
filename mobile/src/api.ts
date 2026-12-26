@@ -277,6 +277,8 @@ export interface Run {
   Moved: number;
   Trashed: number;
   Conflicts: number;
+  /** The conflicts nobody chose a side for, so both versions stayed. An older engine does not say. */
+  Undecided?: number;
   DirsMade: number;
   DirsRemoved: number;
   Unchanged: number;

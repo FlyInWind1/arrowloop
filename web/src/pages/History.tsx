@@ -25,6 +25,7 @@ import { navigate } from '../lib/router'
 import { SEVERITIES, findingOrder, type Finding, type Severity } from '../lib/anomalies'
 import { matchesQuery } from '../lib/fold'
 import { runLength } from '../lib/runLength'
+import { runMark, undecided } from '../lib/runMark'
 import { useRunsText } from '../lib/runsText'
 import { FindingCard } from '../components/FindingCard'
 import { useColumns, type ColumnDef, type Columns } from '../lib/columns'
@@ -542,17 +543,14 @@ function runParts(r: Run, t: Translate, lang: string): RunPart[] {
   if (r.Trashed) parts.push({ text: t(r.NoTrash ? 'runDay.deleted' : 'runDay.trashed', n(r.Trashed)) })
   if (r.DirsMade) parts.push({ text: t(`runDay.dirsMade.${form(r.DirsMade)}`, n(r.DirsMade)) })
   if (r.DirsRemoved) parts.push({ text: t(`runDay.dirsRemoved.${form(r.DirsRemoved)}`, n(r.DirsRemoved)) })
-  if (r.Conflicts) parts.push({ text: t(`runDay.conflicts.${form(r.Conflicts)}`, n(r.Conflicts)), warn: true })
+  if (r.Conflicts) parts.push({ text: t(`runDay.conflicts.${form(r.Conflicts)}`, n(r.Conflicts)), warn: undecided(r) > 0 })
   if (r.Skipped) parts.push({ text: t('runDay.skipped', n(r.Skipped)), warn: true })
   if (r.Bytes) parts.push({ text: t('runDay.sent', { size: bytes(r.Bytes, lang) }) })
   return parts
 }
 
 function runState(r: Run): RunState {
-  if (r.Running) return 'running'
-  if (r.Err) return 'fail'
-  if (r.Stopped) return 'stopped'
-  return r.Conflicts > 0 || r.Skipped > 0 ? 'warn' : 'ok'
+  return r.Running ? 'running' : runMark(r)
 }
 
 /** A run as the day list shows it, keyed by job and start, since a running run's id changes when it is stored. */
@@ -625,7 +623,7 @@ export function RunRow({
 }) {
   const { t, lang, locale } = useT()
   // Only a run with nothing to report wears the green dot; the others say what went otherwise.
-  const fine = !r.Running && !r.Err && !r.Stopped && r.Conflicts === 0
+  const fine = !r.Running && runMark(r) === 'ok'
   const length = runLength(r, t, lang)
   return (
     <li
@@ -663,7 +661,7 @@ export function RunRow({
         {r.Stopped && <Badge tone="neutral">{t('status.stopped')}</Badge>}
         {/* Where the figures have their columns these two would only repeat them. */}
         {r.Conflicts > 0 && (
-          <Badge tone="warn" className={columns ? 'md:hidden' : undefined}>
+          <Badge tone={undecided(r) > 0 ? 'warn' : 'neutral'} className={columns ? 'md:hidden' : undefined}>
             {capitalized(t('history.conflicts', { count: r.Conflicts }), lang)}
           </Badge>
         )}

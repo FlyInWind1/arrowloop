@@ -9,6 +9,7 @@ import { useWaiting } from "../waiting";
 import { entryAction, entryLabel, entryNote, unreadFolder } from "../../../web/src/lib/entryLabel";
 import { jobNamesInOrder } from "../../../web/src/lib/jobOrder";
 import { runLength } from "../../../web/src/lib/runLength";
+import { runMark, undecided } from "../../../web/src/lib/runMark";
 import { api, failed, touched, type Job, type Run, type Touch } from "../api";
 import { fileWay, lineJob } from "../fileWay";
 import { useT } from "../i18n";
@@ -719,7 +720,7 @@ function Top({ mode, onMode, children }: { mode: Mode; onMode: (next: Mode) => v
 function RunRowAcross({ run, onPress }: { run: Run; onPress: () => void }) {
   const { t, lang } = useT();
   const { p } = useTheme();
-  const fine = !run.Running && !failed(run) && !run.Stopped && run.Conflicts === 0;
+  const fine = !run.Running && runMark(run) === "ok";
   return (
     <Press onPress={onPress} accessibilityRole="button" style={[styles.row, styles.across]}>
       <Text style={[styles.runName, { color: p.text }]}>{run.Job}</Text>
@@ -727,7 +728,7 @@ function RunRowAcross({ run, onPress }: { run: Run; onPress: () => void }) {
         {run.Running ? <Badge label={t("status.running")} tone="accent" /> : null}
         {failed(run) ? <Badge label={t("history.failed")} tone="fail" /> : null}
         {run.Stopped ? <Badge label={t("status.stopped")} /> : null}
-        {run.Conflicts > 0 ? <Badge label={capitalized(t("history.conflicts", { count: run.Conflicts }), lang)} tone="warn" /> : null}
+        {run.Conflicts > 0 ? <Badge label={capitalized(t("history.conflicts", { count: run.Conflicts }), lang)} tone={undecided(run) > 0 ? "warn" : "neutral"} /> : null}
         {run.Skipped > 0 ? <Badge label={capitalized(t("history.left", { count: run.Skipped }), lang)} /> : null}
       </View>
       <View style={{ width: RUN_COLUMNS.took }}>

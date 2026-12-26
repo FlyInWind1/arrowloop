@@ -1,12 +1,6 @@
 import { RUN_STRIP_LENGTH, type RunMark } from '@glimstone/core'
-import type { Job, Run } from './api'
-
-export function runMark(run: Run): RunMark {
-  if (run.Err) return 'fail'
-  if (run.Conflicts > 0) return 'warn'
-  if (run.Stopped) return 'stopped'
-  return 'ok'
-}
+import type { Job } from './api'
+import { runMark } from './runMark'
 
 /**
  * A job's last runs for its strip, newest first. A held run never reaches the

@@ -130,6 +130,38 @@ func TestADecisionIsARunInTheHistory(t *testing.T) {
 	}
 }
 
+func TestAConflictIsUndecidedUntilSomebodyChoosesASide(t *testing.T) {
+	ctx := context.Background()
+	r, hist, sides := twoJobs(t, false)
+	left, right := sides[0][0], sides[0][1]
+	newest := func() history.Run {
+		t.Helper()
+		runs, err := hist.Recent(ctx, jobid.Legacy("docs"), history.ShowAll, 1)
+		if err != nil || len(runs) != 1 {
+			t.Fatalf("history: %v, %v", runs, err)
+		}
+		return runs[0]
+	}
+
+	clash(t, r, "docs", left, right, "plan.txt")
+	if got := newest(); got.Undecided != 1 {
+		t.Errorf("a run that kept both versions left %d undecided, want 1", got.Undecided)
+	}
+
+	for dir, body := range map[string]string{left: "left again", right: "right once more"} {
+		if err := os.WriteFile(filepath.Join(dir, "plan.txt"), []byte(body), 0o644); err != nil {
+			t.Fatalf("write: %v", err)
+		}
+	}
+	chosen := map[string]plan.Resolution{"plan.txt": plan.KeepLeft}
+	if _, err := r.RunChosen(ctx, "docs", nil, nil, chosen, nil); err != nil {
+		t.Fatalf("run with a side chosen: %v", err)
+	}
+	if got := newest(); got.Conflicts != 1 || got.Undecided != 0 {
+		t.Errorf("with a side chosen the run has %d conflicts and %d undecided, want 1 and 0", got.Conflicts, got.Undecided)
+	}
+}
+
 func TestAOneWayJobHasNoConflictsToDecide(t *testing.T) {
 	r, _, _ := twoJobs(t, true)
 	_, err := r.Decide(context.Background(), "photos", []apply.Decision{{Copy: "a.conflict-left-20260101-000000.txt"}})

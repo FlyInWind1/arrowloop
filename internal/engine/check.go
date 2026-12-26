@@ -164,6 +164,7 @@ func merged(first, again apply.Result, carried map[string]bool) apply.Result {
 	first.Moved += again.Moved
 	first.Trashed += again.Trashed
 	first.Conflicts += again.Conflicts
+	first.Undecided += again.Undecided
 	first.DirsMade += again.DirsMade
 	first.DirsRemoved += again.DirsRemoved
 	var left []plan.Skip

@@ -55,6 +55,16 @@ describe('the runs in History', () => {
     )
   })
 
+  it.each([
+    ['green once somebody settled every conflict', { Conflicts: 2, Undecided: 0 }, 'ok'],
+    ['orange while a conflict holds both versions', { Conflicts: 2, Undecided: 1 }, 'warn'],
+    ['green with files left for later', { Skipped: 4 }, 'ok'],
+  ])('are %s', async (_, over, state) => {
+    listed = [run(over)]
+    page()
+    expect((await runButton('photos')).querySelector('[data-state]')?.getAttribute('data-state')).toBe(state)
+  })
+
   it('say a run that touched nothing changed nothing', async () => {
     listed = [run()]
     page()

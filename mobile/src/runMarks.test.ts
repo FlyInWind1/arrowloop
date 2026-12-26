@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Run } from "./api";
-import { runMark, runMarks, runMarksSaid } from "./runMarks.ts";
+import { runMark } from "../../web/src/lib/runMark.ts";
+import { runMarks, runMarksSaid } from "./runMarks.ts";
 
 const run = (seen: Partial<Run>) => ({ Err: "", Conflicts: 0, ...seen }) as Run;
 const t = (key: string, vars?: Record<string, string | number>) => (vars ? `${key}=${vars.count}` : key);
@@ -25,6 +26,11 @@ test("a run that failed is red whatever else it left behind", () => {
   assert.equal(runMark(run({ Conflicts: 2, Stopped: true })), "warn");
   assert.equal(runMark(run({ Stopped: true })), "stopped");
   assert.equal(runMark(run({})), "ok");
+});
+
+test("a run whose conflicts somebody settled is as green as a clean one", () => {
+  assert.equal(runMark(run({ Conflicts: 2, Undecided: 0 })), "ok");
+  assert.equal(runMark(run({ Conflicts: 2, Undecided: 1 })), "warn");
 });
 
 test("the strip names each kind it holds and leaves out the ones it lacks", () => {

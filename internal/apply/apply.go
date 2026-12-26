@@ -97,6 +97,7 @@ type Result struct {
 	Moved       int
 	Trashed     int
 	Conflicts   int
+	Undecided   int // those of Conflicts that kept both versions
 	DirsMade    int
 	DirsRemoved int
 	Skipped     []plan.Skip
@@ -1232,7 +1233,12 @@ func one(ctx context.Context, ends Ends, rec recorder, act plan.Action, runID st
 		return rec.db.Forget(ctx, act.Path)
 
 	case plan.Conflict:
-		t.count(func(r *Result) { r.Conflicts++ })
+		t.count(func(r *Result) {
+			r.Conflicts++
+			if act.Resolve == plan.KeepBoth {
+				r.Undecided++
+			}
+		})
 		// Record what was decided, since on a scheduled run nobody chose.
 		t.note("conflict", spelled(act), "", act.Resolve.String())
 		return resolveConflict(ctx, ends, rec, act, runID, opt)

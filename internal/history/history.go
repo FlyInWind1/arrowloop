@@ -31,6 +31,7 @@ type Run struct {
 	Moved       int
 	Trashed     int
 	Conflicts   int
+	Undecided   int // those of Conflicts that kept both versions
 	DirsMade    int
 	DirsRemoved int
 	Unchanged   int
@@ -215,7 +216,8 @@ CREATE TABLE IF NOT EXISTS runs (
 	stop_reason  TEXT    NOT NULL DEFAULT '',
 	twice        TEXT    NOT NULL DEFAULT '',
 	offline      INTEGER NOT NULL DEFAULT 0,
-	bytes        INTEGER
+	bytes        INTEGER,
+	undecided    INTEGER
 );
 
 CREATE TABLE IF NOT EXISTS entries (
@@ -310,6 +312,8 @@ var migrations = []string{
 	`ALTER TABLE runs ADD COLUMN stop_reason TEXT NOT NULL DEFAULT ''`,
 	`ALTER TABLE entries ADD COLUMN at INTEGER NOT NULL DEFAULT 0`,
 	`ALTER TABLE going_entries ADD COLUMN at INTEGER NOT NULL DEFAULT 0`,
+	`ALTER TABLE runs ADD COLUMN undecided INTEGER`,
+	`UPDATE runs SET undecided = ` + keptTwice + ` WHERE undecided IS NULL`,
 }
 
 // What stopped a run, for Run.StopReason.
@@ -323,6 +327,13 @@ const (
 // transferred is what the files a run copied hold together. A file that left
 // for the other side has its copy counted and its removal not.
 const transferred = `(SELECT COALESCE(SUM(size), 0) FROM entries WHERE entries.run = runs.id AND kind = 'copy')`
+
+// keptBoth is the note of a conflict nobody decided, plan.KeepBoth in words.
+const keptBoth = "keep both"
+
+// keptTwice counts a run's undecided conflicts, at most those it met, since
+// keeping both on the Conflicts page writes the same line.
+const keptTwice = `MIN(conflicts, (SELECT COUNT(*) FROM entries WHERE entries.run = runs.id AND kind = 'conflict' AND note = '` + keptBoth + `'))`
 
 func countBytes(ctx context.Context, tx *sql.Tx, run int64) error {
 	_, err := tx.ExecContext(ctx, `UPDATE runs SET bytes = `+transferred+` WHERE id = ?`, run)
@@ -449,11 +460,11 @@ func (d *DB) record(ctx context.Context, r Run, entries []Entry, key string) err
 	defer tx.Rollback() //nolint:errcheck // a committed transaction rolls back to nothing
 
 	res, err := tx.ExecContext(ctx,
-		`INSERT INTO runs (job, job_id, started, finished, copied, moved, trashed, conflicts, dirs_made, dirs_removed, unchanged, skipped, err, answered, no_trash, stopped, stop_reason, twice, offline)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		`INSERT INTO runs (job, job_id, started, finished, copied, moved, trashed, conflicts, dirs_made, dirs_removed, unchanged, skipped, err, answered, no_trash, stopped, stop_reason, twice, offline, undecided)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		r.Job, r.Key(), r.Started.UnixNano(), r.Finished.UnixNano(),
 		r.Copied, r.Moved, r.Trashed, r.Conflicts, r.DirsMade, r.DirsRemoved, r.Unchanged, r.Skipped, r.Err, r.Answered, r.NoTrash, r.Stopped, r.StopReason,
-		storedTwice(r.Twice), r.Offline)
+		storedTwice(r.Twice), r.Offline, r.Undecided)
 	if err != nil {
 		return fmt.Errorf("record run for %q: %w", r.Job, err)
 	}
@@ -699,7 +710,7 @@ func (d *DB) between(ctx context.Context, job string, show Show, since, until ti
 	if limit <= 0 {
 		limit = 20
 	}
-	query := `SELECT id, job, job_id, started, finished, copied, moved, trashed, conflicts, dirs_made, dirs_removed, unchanged, skipped, err, answered, no_trash, stopped, stop_reason, twice, offline, COALESCE(bytes, 0)
+	query := `SELECT id, job, job_id, started, finished, copied, moved, trashed, conflicts, dirs_made, dirs_removed, unchanged, skipped, err, answered, no_trash, stopped, stop_reason, twice, offline, COALESCE(bytes, 0), COALESCE(undecided, 0)
 	          FROM runs`
 	args := []any{}
 	var conds []string
@@ -735,7 +746,7 @@ func (d *DB) between(ctx context.Context, job string, show Show, since, until ti
 		var r Run
 		var started, finished int64
 		if err := rows.Scan(&r.ID, &r.Job, &r.JobID, &started, &finished, &r.Copied, &r.Moved, &r.Trashed,
-			&r.Conflicts, &r.DirsMade, &r.DirsRemoved, &r.Unchanged, &r.Skipped, &r.Err, &r.Answered, &r.NoTrash, &r.Stopped, &r.StopReason, twiceColumn{&r.Twice}, &r.Offline, &r.Bytes); err != nil {
+			&r.Conflicts, &r.DirsMade, &r.DirsRemoved, &r.Unchanged, &r.Skipped, &r.Err, &r.Answered, &r.NoTrash, &r.Stopped, &r.StopReason, twiceColumn{&r.Twice}, &r.Offline, &r.Bytes, &r.Undecided); err != nil {
 			return nil, fmt.Errorf("scan run: %w", err)
 		}
 		r.Started = time.Unix(0, started)
@@ -750,7 +761,7 @@ func (d *DB) between(ctx context.Context, job string, show Show, since, until ti
 // page through the log with the last id it saw.
 func (d *DB) After(ctx context.Context, after int64, limit int) ([]Run, error) {
 	rows, err := d.sql.QueryContext(ctx, `
-		SELECT id, job, job_id, started, finished, copied, moved, trashed, conflicts, dirs_made, dirs_removed, unchanged, skipped, err, answered, stopped, stop_reason, twice, offline, COALESCE(bytes, 0)
+		SELECT id, job, job_id, started, finished, copied, moved, trashed, conflicts, dirs_made, dirs_removed, unchanged, skipped, err, answered, stopped, stop_reason, twice, offline, COALESCE(bytes, 0), COALESCE(undecided, 0)
 		FROM runs WHERE id > ? ORDER BY id LIMIT ?`, after, limit)
 	if err != nil {
 		return nil, fmt.Errorf("read the runs after %d: %w", after, err)
@@ -762,7 +773,7 @@ func (d *DB) After(ctx context.Context, after int64, limit int) ([]Run, error) {
 		var r Run
 		var started, finished int64
 		if err := rows.Scan(&r.ID, &r.Job, &r.JobID, &started, &finished, &r.Copied, &r.Moved, &r.Trashed,
-			&r.Conflicts, &r.DirsMade, &r.DirsRemoved, &r.Unchanged, &r.Skipped, &r.Err, &r.Answered, &r.Stopped, &r.StopReason, twiceColumn{&r.Twice}, &r.Offline, &r.Bytes); err != nil {
+			&r.Conflicts, &r.DirsMade, &r.DirsRemoved, &r.Unchanged, &r.Skipped, &r.Err, &r.Answered, &r.Stopped, &r.StopReason, twiceColumn{&r.Twice}, &r.Offline, &r.Bytes, &r.Undecided); err != nil {
 			return nil, fmt.Errorf("scan run: %w", err)
 		}
 		r.Started = time.Unix(0, started)
@@ -785,7 +796,7 @@ type Latest struct {
 func (d *DB) Latest(ctx context.Context, since time.Time) ([]Latest, error) {
 	rows, err := d.sql.QueryContext(ctx, `
 		SELECT r.id, r.job, r.job_id, r.started, r.finished, r.copied, r.moved, r.trashed, r.conflicts,
-		       r.dirs_made, r.dirs_removed, r.unchanged, r.skipped, r.err, r.no_trash, r.stopped, r.twice, r.offline, COALESCE(r.bytes, 0),
+		       r.dirs_made, r.dirs_removed, r.unchanged, r.skipped, r.err, r.no_trash, r.stopped, r.twice, r.offline, COALESCE(r.bytes, 0), COALESCE(r.undecided, 0),
 		       (SELECT COUNT(*) FROM runs c WHERE c.job_id = r.job_id AND c.started >= ?)
 		FROM runs r
 		WHERE r.id = (SELECT m.id FROM runs m WHERE m.job_id = r.job_id ORDER BY m.started DESC LIMIT 1)
@@ -800,7 +811,7 @@ func (d *DB) Latest(ctx context.Context, since time.Time) ([]Latest, error) {
 		var l Latest
 		var started, finished int64
 		if err := rows.Scan(&l.ID, &l.Job, &l.JobID, &started, &finished, &l.Copied, &l.Moved, &l.Trashed,
-			&l.Conflicts, &l.DirsMade, &l.DirsRemoved, &l.Unchanged, &l.Skipped, &l.Err, &l.NoTrash, &l.Stopped, twiceColumn{&l.Twice}, &l.Offline, &l.Bytes, &l.Since); err != nil {
+			&l.Conflicts, &l.DirsMade, &l.DirsRemoved, &l.Unchanged, &l.Skipped, &l.Err, &l.NoTrash, &l.Stopped, twiceColumn{&l.Twice}, &l.Offline, &l.Bytes, &l.Undecided, &l.Since); err != nil {
 			return nil, fmt.Errorf("scan run: %w", err)
 		}
 		l.Started = time.Unix(0, started)

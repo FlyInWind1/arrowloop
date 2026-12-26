@@ -518,7 +518,8 @@ func (r *Runner) runClaimed(ctx context.Context, ref string, auto bool, ans answ
 		rec.Unchanged = p.Unchanged + len(p.Agreed)
 	}
 	rec.Copied, rec.Moved, rec.Trashed = res.Copied, res.Moved, res.Trashed
-	rec.Conflicts, rec.DirsMade, rec.DirsRemoved = res.Conflicts, res.DirsMade, res.DirsRemoved
+	rec.Conflicts, rec.Undecided = res.Conflicts, res.Undecided
+	rec.DirsMade, rec.DirsRemoved = res.DirsMade, res.DirsRemoved
 	rec.Skipped = len(res.Skipped)
 	// Files the network took with it say nothing about the files, so they
 	// do not count as left twice either.

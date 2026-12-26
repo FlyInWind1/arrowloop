@@ -1,9 +1,9 @@
 import { StyleSheet, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
+import { runMark } from "../../web/src/lib/runMark";
 import { RUN_SIGN, runSaid } from "../../web/src/lib/runSign";
 import type { Run } from "./api";
 import { useT } from "./i18n";
-import { runMark } from "./runMarks";
 import { softOn } from "./theme";
 import { useTheme } from "./ui";
 

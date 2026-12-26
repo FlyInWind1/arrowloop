@@ -1,5 +1,5 @@
 import { useT } from '../lib/i18n'
-import { runMark } from '../lib/runMarks'
+import { runMark } from '../lib/runMark'
 import { RUN_SIGN, runSaid } from '../lib/runSign'
 import type { Run } from '../lib/api'
 

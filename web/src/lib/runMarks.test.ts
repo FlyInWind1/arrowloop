@@ -5,7 +5,7 @@ import { anyStopped, jobRunMarks } from './runMarks'
 
 const ok = { Err: '', Conflicts: 0, Stopped: false } as Run
 const failed = { ...ok, Err: 'boom' }
-const conflict = { ...ok, Conflicts: 2 }
+const conflict = { ...ok, Conflicts: 2, Undecided: 1 }
 const stopped = { ...ok, Stopped: true }
 
 const job = (recent: Run[]) => ({ name: 'photos', recent }) as Job
