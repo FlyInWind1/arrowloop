@@ -18,6 +18,7 @@ import { ListHead, ListSearch, Narrowed, type SortDir } from "../listHead";
 import { space, text } from "../theme";
 import { useReadAgain } from "../useEngine";
 import { newestRead } from "../newest";
+import { runNote } from "../runMarks";
 import { RunsBand } from "../runsBand";
 import {
   AxisLabel,
@@ -496,33 +497,28 @@ function RunLog({ mode, onMode }: { mode: Mode; onMode: (next: Mode) => void }) 
             {error && runs ? <Caption>{error}</Caption> : null}
           </>
         }
-        renderItem={({ item }) => (
-          <ListPiece>
-            {across ? (
-              <RunRowAcross run={item} onPress={() => setOpened({ id: item.ID, job: item.Job, run: item })} />
-            ) : (
-              <Press
-                onPress={() => setOpened({ id: item.ID, job: item.Job, run: item })}
-                accessibilityRole="button"
-                style={[styles.row, styles.runRow]}
-              >
-                <Text style={[styles.runName, { color: p.text }]}>
-                  {item.Job}
-                </Text>
-                {item.Running ? (
-                  <Badge label={t("status.running")} tone="accent" />
-                ) : failed(item) ? (
-                  <Badge label={t("history.failed")} tone="fail" />
-                ) : item.Stopped ? (
-                  <Badge label={t("status.stopped")} />
-                ) : (
-                  <View style={[styles.dot, { backgroundColor: p.okSolid }]} />
-                )}
-                <Caption>{[clock(item.Started, lang), runLength(item, t, lang)].filter(Boolean).join(" · ")}</Caption>
-              </Press>
-            )}
-          </ListPiece>
-        )}
+        renderItem={({ item }) => {
+          const note = runNote(item, t, lang);
+          return (
+            <ListPiece>
+              {across ? (
+                <RunRowAcross run={item} onPress={() => setOpened({ id: item.ID, job: item.Job, run: item })} />
+              ) : (
+                <Press
+                  onPress={() => setOpened({ id: item.ID, job: item.Job, run: item })}
+                  accessibilityRole="button"
+                  style={[styles.row, styles.runRow]}
+                >
+                  <Text style={[styles.runName, { color: p.text }]}>
+                    {item.Job}
+                  </Text>
+                  {note ? <Badge {...note} /> : <View style={[styles.dot, { backgroundColor: p.okSolid }]} />}
+                  <Caption>{[clock(item.Started, lang), runLength(item, t, lang)].filter(Boolean).join(" · ")}</Caption>
+                </Press>
+              )}
+            </ListPiece>
+          );
+        }}
       />
       <Sheet open={filtering} title={t("history.filter")} onClose={() => setFiltering(false)}>
         <AxisLabel>{t("history.runs")}</AxisLabel>

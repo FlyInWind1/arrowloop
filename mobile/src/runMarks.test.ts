@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Run } from "./api";
 import { runMark } from "../../web/src/lib/runMark.ts";
-import { runMarks, runMarksSaid } from "./runMarks.ts";
+import { runMarks, runMarksSaid, runNote } from "./runMarks.ts";
 
 const run = (seen: Partial<Run>) => ({ Err: "", Conflicts: 0, ...seen }) as Run;
 const t = (key: string, vars?: Record<string, string | number>) => (vars ? `${key}=${vars.count}` : key);
@@ -37,4 +37,13 @@ test("the strip names each kind it holds and leaves out the ones it lacks", () =
   const said = runMarksSaid(["none", "ok", "ok", "fail", "stopped"], t);
   assert.equal(said, "runs.strip: runs.stripOk=2, runs.stripFailed=1, runs.stripStopped=1");
   assert.equal(runMarksSaid(Array(10).fill("none"), t), "status.never");
+});
+
+test("a run in a list wears the green dot only when nothing is left to do or explain", () => {
+  assert.equal(runNote(run({}), t, "en"), null);
+  assert.equal(runNote(run({ Conflicts: 2, Undecided: 0 }), t, "en"), null);
+  assert.deepEqual(runNote(run({ Conflicts: 2, Undecided: 1 }), t, "en"), { label: "History.conflicts=2", tone: "warn" });
+  assert.deepEqual(runNote(run({ Err: "gone", Conflicts: 2 }), t, "en"), { label: "history.failed", tone: "fail" });
+  assert.deepEqual(runNote(run({ Stopped: true }), t, "en"), { label: "status.stopped", tone: "neutral" });
+  assert.deepEqual(runNote(run({ Running: true }), t, "en"), { label: "status.running", tone: "accent" });
 });
