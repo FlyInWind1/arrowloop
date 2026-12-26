@@ -125,5 +125,5 @@ func TestTheMediaStoreHearsOfBothVersionsOfAConflict(t *testing.T) {
 	}
 
 	decide(t, j, apply.Decision{Copy: open[0].Copy, Keep: plan.KeepLeft})
-	wantTold(t, j.right, "docs/notes.txt", open[0].Copy)
+	wantTold(t, j.right, open[0].Copy, "docs/notes.txt")
 }
