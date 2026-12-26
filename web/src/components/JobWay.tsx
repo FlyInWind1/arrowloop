@@ -9,9 +9,7 @@ import { IconFolder, IconTabStorage } from './glyphs'
 import type { Direction, Remote } from '../lib/api'
 import { hueVars } from '../lib/appearance'
 import { placeOf } from '../lib/entryLabel'
-import { Button } from '../lib/glimstone/Button'
 import { FieldError } from '../lib/glimstone/FieldError'
-import { SubCard } from '../lib/glimstone/SubCard'
 import { useHost } from '../lib/host'
 import { useT } from '../lib/i18n'
 import { isLocalTarget } from '../lib/localTarget'
@@ -91,7 +89,7 @@ export function JobWay({
       ref={row}
       data-new="job-window"
       data-stacked={stacked || undefined}
-      className={stacked ? 'flex flex-col items-stretch' : 'grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] [direction:ltr]'}
+      className={`al-bridge ${stacked ? 'flex flex-col items-stretch' : 'grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] [direction:ltr]'}`}
     >
       <SideCard
         label={t('edit.left')}
@@ -184,7 +182,7 @@ function placeFace(path: string, remotes: Remote[], drives: { id: string; label:
 }
 
 /**
- * One side as a box of its own: the logo and name of where it is with the
+ * One side of the bridge: the logo and name of where it is, which opens the
  * picker that walks this machine, the registered drives and every target, and
  * under them the folder there.
  */
@@ -219,42 +217,29 @@ function SideCard({
   const folder = target === undefined ? path : path.slice(target.length + 1)
 
   return (
-    <div className="al-way-side flex min-w-0 flex-1 flex-col *:flex-1 rtl:[direction:rtl]">
-      <SubCard title={label}>
-        <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-3">
-          <span className="flex min-w-0 flex-[1_1_10rem] items-center gap-4">
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-control bg-stone-surface3 text-accentGlyph [&_svg]:h-8 [&_svg]:w-8">
-              {face.mark}
-            </span>
-            <span
-              className={`min-w-0 flex-1 text-body font-medium [overflow-wrap:anywhere] sm:text-section sm:font-semibold ${path ? 'text-stone-text' : 'text-stone-textMuted'}`}
-            >
-              {name}
-            </span>
-          </span>
-          <span className="ms-auto">
-            <Button label={t('pick.open')} labelKey="pick.open" glyph={<IconFolder />} onClick={() => setPicking(true)} />
-          </span>
-        </div>
-        <Text
-          value={folder}
-          onChange={(next) => onChange(target === undefined ? next : `${target}:${next}`)}
-          label={label}
-          mono
-          problem={problem ? problemId : undefined}
-        />
-        {problem && <FieldError id={problemId}>{problem}</FieldError>}
-        <FolderPicker
-          open={picking}
-          known={known}
-          start={path}
-          onClose={() => setPicking(false)}
-          onPick={(next) => {
-            onChange(next)
-            setPicking(false)
-          }}
-        />
-      </SubCard>
+    <div className="glim-subcard al-way-side rtl:[direction:rtl]">
+      <button type="button" className="al-way-face" aria-label={`${label}, ${name}: ${t('pick.open')}`} data-tip={t('pick.open')} onClick={() => setPicking(true)}>
+        <span className="al-way-mark">{face.mark}</span>
+        <span className={`min-w-0 text-status font-semibold [overflow-wrap:anywhere] ${path ? '' : 'text-stone-textMuted'}`}>{name}</span>
+      </button>
+      <Text
+        value={folder}
+        onChange={(next) => onChange(target === undefined ? next : `${target}:${next}`)}
+        label={label}
+        mono
+        problem={problem ? problemId : undefined}
+      />
+      {problem && <FieldError id={problemId}>{problem}</FieldError>}
+      <FolderPicker
+        open={picking}
+        known={known}
+        start={path}
+        onClose={() => setPicking(false)}
+        onPick={(next) => {
+          onChange(next)
+          setPicking(false)
+        }}
+      />
     </div>
   )
 }

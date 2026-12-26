@@ -141,7 +141,6 @@ export function JobEditor({
           groups={config.groups}
           onAddGroup={config.addGroup}
           remotes={config.remotes}
-          added={added}
           patch={patch}
         />
       </div>

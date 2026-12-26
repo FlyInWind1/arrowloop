@@ -79,9 +79,13 @@ function wayKey(el: Element): string {
 /** Where each unseen change is marked: on its element, on its page or on the links that lead there. */
 function collect(unseen: PlacedChange[], here: string, arrived: boolean): Target[] {
   const marked = new Map<string, HTMLElement>()
+  const tabs = new Map<string, HTMLElement>()
   for (const el of document.querySelectorAll('[data-new]')) {
     const id = el.getAttribute('data-new') ?? ''
     if (!marked.has(id) && drawn(el)) marked.set(id, el)
+    const panel = el.closest('[role="tabpanel"][hidden]')
+    const tab = panel && document.querySelector(`[aria-controls="${panel.id}"]`)
+    if (tab && drawn(tab)) tabs.set(id, tab)
   }
   const page = document.querySelector<HTMLElement>('[data-settings-content]') ?? document.querySelector<HTMLElement>('main')
 
@@ -93,6 +97,11 @@ function collect(unseen: PlacedChange[], here: string, arrived: boolean): Target
     const el = marked.get(change.id)
     if (el) {
       targets.push({ key: `change:${change.id}`, el, kind: 'change', changes: [change] })
+      continue
+    }
+    const tab = tabs.get(change.id)
+    if (tab) {
+      lead(tab, change)
       continue
     }
     if (isAt(change, here)) {

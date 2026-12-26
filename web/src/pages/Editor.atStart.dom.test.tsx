@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { RawJob } from '../lib/api'
+import { openPart } from '../lib/jobPartForTests'
 import { JobForm } from './Editor'
 
 globalThis.ResizeObserver ??= class {
@@ -17,7 +18,8 @@ const base: RawJob = { name: 'camera', left: '/a', right: '/b', state: 'camera.d
 
 function form(job: RawJob) {
   const patch = vi.fn()
-  render(<JobForm job={job} remotes={[]} added={false} patch={patch} />)
+  render(<JobForm job={job} remotes={[]} patch={patch} />)
+  openPart('When')
   return patch
 }
 

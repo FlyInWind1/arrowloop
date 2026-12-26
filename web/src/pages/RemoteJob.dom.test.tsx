@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ApiError, type Job, type OtherInstance, type RawJob } from '../lib/api'
+import { openPart } from '../lib/jobPartForTests'
 import { ToastProvider } from '../lib/toast'
 
 const CELLAR = 'c'.repeat(40)
@@ -145,7 +146,7 @@ describe('a job of another instance', () => {
 
   it('picks a folder among the folders of the instance it belongs to', async () => {
     const dialog = await openEditor()
-    fireEvent.click(within(dialog).getAllByRole('button', { name: 'Browse targets' })[0])
+    fireEvent.click(within(dialog).getAllByRole('button', { name: /Browse targets$/ })[0])
     const picker = await screen.findByRole('dialog', { name: 'Choose a folder on Cellar' })
     await waitFor(() => expect(browseOnInstance).toHaveBeenCalledWith(CELLAR, '/mnt/user/photos'))
     expect(browse).not.toHaveBeenCalled()
@@ -153,16 +154,16 @@ describe('a job of another instance', () => {
     expect(within(picker).queryByRole('button', { name: 'New folder' })).toBeNull()
   })
 
-  it('names the patterns a job takes and the ones it leaves together, under what it syncs', async () => {
-    const dialog = await openEditor()
-    const opener = within(dialog).getByRole('button', { name: 'What to sync' })
-    const what = document.getElementById(opener.getAttribute('aria-controls')!)!
-    expect(within(what).getByText('Own inclusions')).toBeTruthy()
-    expect(within(what).getByText('Own exclusions')).toBeTruthy()
+  it('names the patterns a job takes and the ones it leaves together, under which files', async () => {
+    await openEditor()
+    const files = openPart('Which files')
+    expect(within(files).getByText('Own inclusions')).toBeTruthy()
+    expect(within(files).getByText('Own exclusions')).toBeTruthy()
   })
 
   it('offers the shared lists of the instance it belongs to, to include and to exclude', async () => {
     const dialog = await openEditor()
+    openPart('Which files')
     for (const side of ['Inclusions', 'Exclusions']) {
       fireEvent.click(await within(dialog).findByRole('combobox', { name: side }))
       expect(await screen.findByRole('option', { name: 'media' })).toBeTruthy()

@@ -16,7 +16,7 @@ const photos = { id: 'photos', name: 'Photos', left: '/photos', right: '/nas', s
 
 function form(name: string) {
   const job = { id: 'ssd', name, left: '/ssd', right: '/hdd', state: 'ssd.db' }
-  render(<JobForm job={job} others={[photos]} remotes={[]} added={false} patch={vi.fn()} />)
+  render(<JobForm job={job} others={[photos]} remotes={[]} patch={vi.fn()} />)
 }
 
 describe('the name of a job', () => {

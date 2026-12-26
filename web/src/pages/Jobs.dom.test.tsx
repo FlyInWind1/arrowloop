@@ -1112,15 +1112,12 @@ describe('adding a job', () => {
     return screen.findByRole('dialog', { name: 'New job' })
   }
 
-  it('opens short, with every section shut, and saves the values the engine gives a new job', async () => {
+  it('opens on what happens, and saves the values the engine gives a new job', async () => {
     settings.mockImplementation(() =>
       Promise.resolve({ newJob: { direction: 'both', mode: 'sync', schedule: '', quietPeriod: '5s', transfers: 4, brakePercent: 50, emptyDirs: false } }),
     )
     const window = await open()
-    for (const label of [en['edit.whatToSync'], en['edit.how'], en['edit.foldConflicts'], en['edit.foldTiming']]) {
-      expect(within(window).getByRole('button', { name: label }).getAttribute('aria-expanded')).toBe('false')
-    }
-    expect(within(window).getByRole('tablist', { name: 'Schedule' })).toBeTruthy()
+    expect(within(window).getByRole('tab', { selected: true, name: /^What happens/ })).toBeTruthy()
     fireEvent.click(within(window).getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(saveConfig).toHaveBeenCalled())
     expect(saveConfig.mock.calls[0][0].at(-1)).toMatchObject({ direction: 'both', mode: 'sync', schedule: '', quietPeriod: '5s', transfers: 4, brakePercent: 50, emptyDirs: false })

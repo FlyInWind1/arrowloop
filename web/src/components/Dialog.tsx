@@ -58,7 +58,6 @@ export function Dialog({
   closeOnBackdrop = true,
   footer,
   bar,
-  hero,
   width = 'normal',
   sizeKey,
   framed = false,
@@ -82,12 +81,6 @@ export function Dialog({
   footer?: ReactNode
   /** A selector between the window's views, under the heading, where it stays put while the body scrolls. */
   bar?: ReactNode
-  /**
-   * What the window is about, standing on the dimmed page above its card, as
-   * a job's two sides do. The keyboard reaches it first and it belongs to the
-   * window as much as the card does.
-   */
-  hero?: ReactNode
   /**
    * `wide` has room for a list or a form with two columns; `widest` for two
    * cards side by side with a folder path in each, as a job's window. `full`
@@ -130,15 +123,16 @@ export function Dialog({
     }
   }
 
-  const modal = { ref: card, role: 'dialog', 'aria-modal': true, 'aria-label': title, tabIndex: -1 } as const
   const full = width === 'full' || width === 'fit'
   const bounds = width === 'fit' ? FIT : full ? FULL : sized ? 'max-h-[calc(100vh-2rem)] max-w-[calc(100vw-2rem)]' : `max-h-[85vh] ${WIDTH[width]}`
   const surface = (
     <div
-      {...(hero ? {} : modal)}
-      className={`glim-modal-card relative flex ${width === 'fit' ? 'w-auto' : 'w-full'} flex-col rounded-card bg-stone-surface shadow-2xl outline-none ${
-        hero ? 'min-h-0 max-w-none' : bounds
-      }${hueIndex !== undefined ? ' glim-hue' : ''}${framed ? ' ring-4 ring-accent' : ''}`}
+      ref={card}
+      role="dialog"
+      aria-modal
+      aria-label={title}
+      tabIndex={-1}
+      className={`glim-modal-card relative flex ${width === 'fit' ? 'w-auto' : 'w-full'} flex-col rounded-card bg-stone-surface shadow-2xl outline-none ${bounds}${hueIndex !== undefined ? ' glim-hue' : ''}${framed ? ' ring-4 ring-accent' : ''}`}
       style={{
         ...(hueIndex !== undefined ? (hueVars(hueIndex) as CSSProperties) : {}),
         ...(sized ? { width: `${size.w}px`, height: `${size.h}px` } : {}),
@@ -215,14 +209,7 @@ export function Dialog({
         if (closeOnBackdrop && pressedBackdrop.current && e.target === e.currentTarget) onClose()
       }}
     >
-      {hero ? (
-        <div {...modal} className={`al-modal-stack flex w-full flex-col gap-8 outline-none ${bounds}`}>
-          <div className="al-modal-hero shrink-0">{hero}</div>
-          {surface}
-        </div>
-      ) : (
-        surface
-      )}
+      {surface}
     </div>,
     document.body,
   )

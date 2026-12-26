@@ -6,6 +6,7 @@ import type { Finding } from '../lib/anomalies'
 import type { Direction, Job, RawJob, Run, RunEvent } from '../lib/api'
 import { GoTo } from '../lib/goTo'
 import { en } from '../lib/i18n.data'
+import { openPart } from '../lib/jobPartForTests'
 import { LiveJobs } from '../lib/live'
 import type { JobLearning } from '../lib/anomalies'
 import { ToastProvider } from '../lib/toast'
@@ -451,17 +452,14 @@ describe('a job page', () => {
     expect(confirm.compareDocumentPosition(guard) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
-  it('edits a job in one window with every setting in reach and every section open', async () => {
+  it('edits a job in one window with every setting on one of its tabs', async () => {
     page()
     await openEditor()
     const editor = await screen.findByRole('dialog')
     expect(within(editor).queryByRole('switch', { name: 'Use global settings' })).toBeNull()
     expect(within(editor).queryByText('global')).toBeNull()
-    for (const label of [en['edit.whatToSync'], en['edit.how'], en['edit.foldConflicts'], en['edit.foldTiming']]) {
-      expect(within(editor).getByRole('button', { name: label }).getAttribute('aria-expanded')).toBe('true')
-    }
-    expect(within(editor).getByRole('switch', { name: 'Keep a trash on each side' })).toBeTruthy()
-    const kinds = within(editor).getByRole('tablist', { name: 'Schedule' })
+    expect(within(openPart('Deleted files')).getByRole('switch', { name: 'Keep a trash on each side' })).toBeTruthy()
+    const kinds = within(openPart('When')).getByRole('tablist', { name: 'Schedule' })
     expect(kinds.closest('[inert]')).toBeNull()
     fireEvent.click(within(kinds).getByRole('tab', { name: 'Every day' }))
     expect(within(kinds).getByRole('tab', { name: 'Every day' }).getAttribute('aria-selected')).toBe('true')
@@ -474,9 +472,9 @@ describe('a job page', () => {
     page()
     await openEditor()
     const editor = await screen.findByRole('dialog')
-    expect(within(within(editor).getByRole('tablist', { name: 'Schedule' })).getByRole('tab', { name: 'Every day' }).getAttribute('aria-selected')).toBe('true')
-    expect(within(editor).getByRole('switch', { name: en['edit.metadata'] }).getAttribute('aria-checked')).toBe('true')
-    expect((within(editor).getByRole('spinbutton', { name: en['engine.transfers'] }) as HTMLInputElement).value).toBe('8')
+    expect(within(within(openPart('When')).getByRole('tablist', { name: 'Schedule' })).getByRole('tab', { name: 'Every day' }).getAttribute('aria-selected')).toBe('true')
+    expect(within(openPart('Which files')).getByRole('switch', { name: en['edit.metadata'] }).getAttribute('aria-checked')).toBe('true')
+    expect((within(openPart('Transfer')).getByRole('spinbutton', { name: en['engine.transfers'] }) as HTMLInputElement).value).toBe('8')
     fireEvent.click(within(editor).getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(saveConfig).toHaveBeenCalled())
     expect(saveConfig.mock.calls[0][0].find((j) => j.name === 'photos')).toMatchObject({ schedule: '0 3 * * *', metadata: true, transfers: 8 })
@@ -500,7 +498,7 @@ describe('a job page', () => {
     page()
     await openEditor()
     const editor = await screen.findByRole('dialog')
-    fireEvent.click(within(editor).getByRole('switch', { name: en['edit.metadata'] }))
+    fireEvent.click(within(openPart('Which files')).getByRole('switch', { name: en['edit.metadata'] }))
     fireEvent.click(within(editor).getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(saveConfig).toHaveBeenCalled())
     const [photos, music] = JSON.parse(JSON.stringify(saveConfig.mock.calls[0][0])) as RawJob[]
@@ -612,15 +610,15 @@ describe('the minimum age in the job editor', () => {
   }
 
   it('writes the days picked for a one-way job', async () => {
-    const dialog = await editor({ direction: 'leftToRight', mode: 'move' })
-    const ages = within(dialog).getByRole('tablist', { name: en['edit.minAge'] })
+    await editor({ direction: 'leftToRight', mode: 'move' })
+    const ages = within(openPart('Deleted files')).getByRole('tablist', { name: en['edit.minAge'] })
     fireEvent.click(within(ages).getByRole('tab', { name: en['edit.minAge.days'].replace('{days}', '30') }))
     expect((await written())?.minAgeDays).toBe(30)
   })
 
   it('takes any number of days as a custom age', async () => {
     const dialog = await editor({ direction: 'leftToRight', minAgeDays: 45 })
-    const ages = within(dialog).getByRole('tablist', { name: en['edit.minAge'] })
+    const ages = within(openPart('Deleted files')).getByRole('tablist', { name: en['edit.minAge'] })
     expect(within(ages).getByRole('tab', { name: en['edit.minAge.custom'] }).getAttribute('aria-selected')).toBe('true')
     fireEvent.change(within(dialog).getByRole('spinbutton', { name: en['edit.minAge'], description: en['edit.minAgeUnit'] }), { target: { value: '90' } })
     expect((await written())?.minAgeDays).toBe(90)

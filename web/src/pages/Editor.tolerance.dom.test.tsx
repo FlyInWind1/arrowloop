@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { RawJob } from '../lib/api'
+import { openPart } from '../lib/jobPartForTests'
 import { JobForm } from './Editor'
 
 afterEach(cleanup)
@@ -11,7 +12,8 @@ const photos: RawJob = { id: 'photos', name: 'Photos', left: '/photos', right: '
 
 function form(job: RawJob) {
   const patch = vi.fn()
-  render(<JobForm job={job} others={[]} remotes={[]} added={false} patch={patch} />)
+  render(<JobForm job={job} others={[]} remotes={[]} patch={patch} />)
+  openPart('Transfer')
   return patch
 }
 
@@ -25,8 +27,9 @@ describe('how far two timestamps may differ', () => {
   })
 
   it('stays in view when it is set back to two seconds', () => {
-    const { rerender } = render(<JobForm job={{ ...photos, modWindow: '3s' }} remotes={[]} added={false} patch={vi.fn()} />)
-    rerender(<JobForm job={{ ...photos, modWindow: '2s' }} remotes={[]} added={false} patch={vi.fn()} />)
+    const { rerender } = render(<JobForm job={{ ...photos, modWindow: '3s' }} remotes={[]} patch={vi.fn()} />)
+    openPart('Transfer')
+    rerender(<JobForm job={{ ...photos, modWindow: '2s' }} remotes={[]} patch={vi.fn()} />)
     expect(tolerance().value).toBe('2')
   })
 

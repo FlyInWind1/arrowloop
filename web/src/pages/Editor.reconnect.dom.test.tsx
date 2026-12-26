@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { RawJob } from '../lib/api'
+import { openPart } from '../lib/jobPartForTests'
 import { JobForm } from './Editor'
 
 afterEach(cleanup)
@@ -11,7 +12,8 @@ const phone: RawJob = { id: 'phone', name: 'Phone to NAS', left: '/phone', right
 
 function form(job: RawJob) {
   const patch = vi.fn()
-  render(<JobForm job={job} others={[]} remotes={[]} added={false} patch={patch} />)
+  render(<JobForm job={job} others={[]} remotes={[]} patch={patch} />)
+  openPart('Transfer')
   return patch
 }
 

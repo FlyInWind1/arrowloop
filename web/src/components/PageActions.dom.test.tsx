@@ -99,7 +99,5 @@ describe('a window on a phone-narrow screen', () => {
     const block = css.slice(css.indexOf('@media (max-width: 639px)'))
     expect(block).toMatch(/\.glim-modal-backdrop\s*\{\s*align-items:\s*flex-end;/)
     expect(block).toMatch(/\.glim-modal-backdrop > \.glim-modal-card[^{]*\{[^}]*border-end-start-radius:\s*0;/)
-    // A window with a hero above its card stands there too, its card the sheet.
-    expect(block).toMatch(/\.al-modal-stack > \.glim-modal-card\s*\{[^}]*border-end-start-radius:\s*0;/)
   })
 })

@@ -151,9 +151,243 @@ body {
   transform-origin: center top;
 }
 
-/* A side is one narrow box, so its folder field fills the box. */
+/* A job's head: its name as a title that can be typed over, and its colour as
+   a dot. The name's wash reaches past its text, so the text itself lines up
+   with the bridge under it. */
+.al-job-name {
+  flex: 1 1 14rem;
+  min-width: 0;
+  margin-inline-start: -0.625rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--radius-control);
+  background-color: transparent;
+  color: var(--stone-text);
+  outline: none;
+  transition: background-color var(--motion-control-dur);
+}
+.al-job-name:is(:hover, :focus) {
+  background-color: var(--field-rest);
+}
+.al-job-colour {
+  display: grid;
+  place-items: center;
+  width: var(--btn-h);
+  height: var(--btn-h);
+  border-radius: var(--radius-control);
+  background-color: var(--field-rest);
+  transition: background-color var(--motion-control-dur);
+}
+.al-job-colour:hover {
+  background-color: var(--field-hover);
+}
+.al-job-colour > span {
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+}
+.al-job-colour > [data-none] {
+  background: conic-gradient(var(--rb-0), var(--rb-1), var(--rb-2), var(--rb-3), var(--rb-4), var(--rb-5), var(--rb-6), var(--rb-7), var(--rb-0));
+}
+.al-job-palette > * {
+  display: grid;
+  grid-template-columns: repeat(5, auto);
+  justify-content: start;
+}
+
+/* The piers of the bridge, one for each side of a job. The logo and the name
+   are one button that opens the folder picker, and the folder field under it
+   fills the pier. */
+.al-way-side {
+  gap: 0.75rem;
+}
 .al-way-side .glim-field--wide {
   width: 100%;
+}
+.al-way-face {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+  padding: 0.5rem;
+  border-radius: var(--radius-control);
+  text-align: start;
+  transition: background-color var(--motion-control-dur);
+}
+.al-way-face:is(:hover, :focus-visible) {
+  background-color: var(--stone-surface3);
+}
+.al-way-mark {
+  display: flex;
+  flex: none;
+  color: var(--accent-glyph);
+}
+.al-way-mark svg {
+  width: 3.75rem;
+  height: 3.75rem;
+}
+[data-stacked] > .al-way-side .al-way-mark svg {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+/* The five parts of a job, tabs that open into the panel under them. The panel
+   keeps one height for all but the longest, so the window holds still while
+   someone looks through them. */
+.al-parts {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.al-part {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.75rem 0.875rem 1rem;
+  border-start-start-radius: var(--radius-nested);
+  border-start-end-radius: var(--radius-nested);
+  text-align: start;
+  transition: background-color var(--motion-control-dur);
+}
+.al-part:hover {
+  background-color: var(--hover);
+}
+.al-part[aria-selected='true'] {
+  background-color: var(--stone-surface2);
+}
+.al-part-glyph {
+  color: var(--accent-glyph);
+}
+.al-part-glyph svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.al-part-panel {
+  min-height: 23.5rem;
+}
+:root[data-layout="flat"] .al-part-panel {
+  padding-block-start: 1rem;
+}
+.al-part-panel[hidden] {
+  display: none;
+}
+@media (min-width: 48rem) {
+  .al-parts:has(> :first-child[aria-selected='true']) ~ .al-part-panel {
+    border-start-start-radius: 0;
+  }
+  .al-parts:has(> :last-child[aria-selected='true']) ~ .al-part-panel {
+    border-start-end-radius: 0;
+  }
+}
+
+/* What a run does, a picture on each tile (ModePicker.tsx). A tile acts its
+   mode out when it is chosen or pointed at: files travel over from the source,
+   and what a mirror deletes fades away. */
+.al-modes {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.75rem;
+}
+.al-mode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1rem 0.75rem;
+  border-radius: var(--radius-control);
+  background-color: var(--stone-surface3);
+  color: var(--stone-text);
+  transition: background-color var(--motion-control-dur), color var(--motion-control-dur);
+}
+.al-mode:hover {
+  background-color: var(--hover-raised);
+}
+.al-mode[aria-checked='true'] {
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+}
+.al-mode-art {
+  width: 100%;
+  max-width: 10rem;
+}
+.al-mode-file {
+  fill: var(--accent-glyph);
+}
+.al-mode[aria-checked='true'] .al-mode-file {
+  fill: currentColor;
+}
+.al-mode-arrow,
+.al-mode-other {
+  fill: currentColor;
+  opacity: 0.5;
+}
+.al-mode-gone {
+  fill: currentColor;
+  opacity: 0.2;
+}
+.al-mode-dropped {
+  fill: var(--status-fail-solid);
+  opacity: 0.3;
+}
+
+@keyframes al-mode-came {
+  from { translate: -40px; opacity: 0; }
+}
+@keyframes al-mode-back {
+  from { translate: 40px; opacity: 0; }
+}
+@keyframes al-mode-dropped {
+  0%, 40% { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='off']) .al-mode:is([aria-checked='true'], :hover) .al-mode-came {
+    animation: al-mode-came calc(var(--motion-way-dur) * 2) cubic-bezier(0.2, 0.6, 0.2, 1) backwards;
+    animation-delay: calc(var(--i) * var(--motion-way-dur) / 3);
+  }
+  :root:not([data-motion='off']) .al-mode:is([aria-checked='true'], :hover) .al-mode-other.al-mode-came {
+    animation-name: al-mode-back;
+  }
+  :root:not([data-motion='off']) .al-mode:is([aria-checked='true'], :hover) .al-mode-dropped {
+    animation: al-mode-dropped calc(var(--motion-way-dur) * 4) ease-out;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .al-parts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .al-part {
+    flex-direction: row;
+    align-items: center;
+    padding-block: 0.625rem;
+    border-radius: var(--radius-nested);
+  }
+  .al-part-panel {
+    min-height: 0;
+    margin-top: 0.5rem;
+  }
+}
+/* A laptop's window is short, so the bridge and the tabs lie flatter there. */
+@media (min-width: 48rem) and (max-height: 53.75rem) {
+  .al-way-side {
+    gap: 0.5rem;
+  }
+  .al-way-face {
+    padding: 0.25rem;
+  }
+  .al-way-mark svg {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+  .al-part {
+    flex-direction: row;
+    align-items: center;
+    padding-block: 0.625rem;
+  }
+  .al-part-panel {
+    min-height: 15.25rem;
+  }
 }
 
 @keyframes al-way-grow {
@@ -168,17 +402,6 @@ body {
   }
   :root:not([data-motion='off']) .al-way-glyph {
     animation: glim-fade-in var(--motion-fade-dur) ease-out both;
-  }
-}
-
-/* A window's hero arrives on GlimStone's window entrance, and the card under
-   it follows a beat later, so the eye lands on the hero first. */
-@media (prefers-reduced-motion: no-preference) {
-  :root:not([data-motion='off']) .al-modal-hero {
-    animation: glim-modal-in var(--motion-modal-dur) cubic-bezier(0.2, 0.6, 0.2, 1) both;
-  }
-  :root:not([data-motion='off']) .al-modal-stack > .glim-modal-card {
-    animation-delay: calc(var(--motion-modal-dur) / 3);
   }
 }
 
@@ -623,8 +846,7 @@ body {
     align-items: flex-end;
     padding: 0;
   }
-  .glim-modal-backdrop > .glim-modal-card,
-  .al-modal-stack > .glim-modal-card {
+  .glim-modal-backdrop > .glim-modal-card {
     max-width: none;
     max-height: 90dvh;
     border-end-start-radius: 0;
@@ -636,15 +858,6 @@ body {
   .glim-modal-backdrop > .glim-modal-card.al-modal-full {
     height: 95dvh;
     max-height: 95dvh;
-  }
-  /* A window with a hero stands on the bottom edge as a whole, the hero above
-     its sheet. */
-  .glim-modal-backdrop > .al-modal-stack {
-    max-width: none;
-    max-height: 100dvh;
-  }
-  .al-modal-hero {
-    padding: 1.5rem 1rem 0;
   }
 }
 

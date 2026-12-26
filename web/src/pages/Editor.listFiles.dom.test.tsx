@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SharedListEditor } from '../components/SharedLists'
 import type { RawJob } from '../lib/api'
 import { HostContext, type Host } from '../lib/host'
+import { openPart } from '../lib/jobPartForTests'
 
 vi.mock('../lib/api', async (original) => {
   const real = await original<typeof import('../lib/api')>()
@@ -34,9 +35,10 @@ const host: Host = {
 function form(job: RawJob) {
   render(
     <HostContext.Provider value={host}>
-      <JobForm job={job} remotes={[]} added={false} patch={vi.fn()} />
+      <JobForm job={job} remotes={[]} patch={vi.fn()} />
     </HostContext.Provider>,
   )
+  openPart('Which files')
 }
 
 const base: RawJob = { name: 'camera', left: '/a', right: '/b', state: 'camera.db' }

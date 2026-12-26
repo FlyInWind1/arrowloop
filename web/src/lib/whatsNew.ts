@@ -809,15 +809,6 @@ export const RELEASES: Release[] = [
         },
       },
       {
-        id: 'mode-hs',
-        at: ['/jobs/:name'],
-        via: 'edit-job',
-        go: '/jobs',
-        where: ['nav.jobs', 'new.where.jobPage'],
-        text: 'new.change.modeKinds',
-        names: { sync: 'mode.sync', mirror: 'mode.mirror', move: 'mode.move', matching: 'edit.matching' },
-      },
-      {
         id: 'manual-name',
         at: ['/jobs'],
         where: JOBS,

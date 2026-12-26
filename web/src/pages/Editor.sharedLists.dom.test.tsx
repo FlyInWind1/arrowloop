@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { RawJob } from '../lib/api'
 import { HostContext, type Host } from '../lib/host'
+import { openPart } from '../lib/jobPartForTests'
 
 const config = vi.fn()
 const saveConfig = vi.fn()
@@ -52,9 +53,10 @@ function form(job: RawJob) {
   const patch = vi.fn()
   render(
     <HostContext.Provider value={host}>
-      <JobForm job={job} remotes={[]} added={false} patch={patch} />
+      <JobForm job={job} remotes={[]} patch={patch} />
     </HostContext.Provider>,
   )
+  openPart('Which files')
   return patch
 }
 

@@ -2,13 +2,13 @@ import { Button } from '@glimstone/react/Button'
 import { useEffect, useRef, useState } from 'react'
 
 import { api, type RawJob } from '../lib/api'
-import { SubCard } from '../lib/glimstone/SubCard'
 import { Toggle } from '../lib/glimstone/Toggle'
 import { useT } from '../lib/i18n'
 import { withWifi } from '../lib/jobNetwork'
 import { tunnelName, vpnChoiceNote, type VpnState } from '../lib/vpn'
 import { AskButton } from './AskButton'
 import { Choice, FieldRow, Text } from './Field'
+import { PartGroup } from './JobParts'
 import { Selector } from './Selector'
 
 /** What this instance has to choose from: whether it is a phone, and its VPNs. */
@@ -39,43 +39,41 @@ export function JobNetwork({ job, across, patch }: { job: RawJob; across: boolea
   const note = vpnChoiceNote(offers.vpn, tunnels, through)
 
   return (
-    <SubCard title={t('edit.network')}>
-      <div data-new="job-network" className="flex flex-col gap-4">
-        {limits && (
-          <>
-            <FieldRow label={t('edit.mobileData')} hint={t('edit.mobileDataHint')}>
-              <Toggle checked={!job.noMobile} onChange={(on) => patch({ noMobile: on ? undefined : true })} label={t('edit.mobileData')} hideLabel />
-            </FieldRow>
-            {!job.noMobile && (
-              <FieldRow label={t('edit.roaming')}>
-                <Toggle checked={!job.noRoaming} onChange={(on) => patch({ noRoaming: on ? undefined : true })} label={t('edit.roaming')} hideLabel />
-              </FieldRow>
-            )}
-            <Wifis names={job.wifis ?? []} onChange={(wifis) => patch({ wifis })} />
-          </>
-        )}
-        {choosesVpn && (
-          <FieldRow label={t('edit.vpn')} hint={t('edit.vpnHint')} data-new="vpn">
-            <Choice
-              value={through}
-              onChange={(vpn) => patch({ vpn: vpn || undefined })}
-              options={[
-                { value: '', label: t('edit.vpnOff') },
-                ...tunnels.map((x) => ({ value: x.id, label: tunnelName(x, offers.state!.providers) })),
-                // The id is all that is left of a VPN that is gone.
-                ...(through && !tunnels.some((x) => x.id === through) ? [{ value: through, label: through }] : []),
-              ]}
-              label={t('edit.vpn')}
-            />
-            {note && (
-              <p role="status" className="basis-full text-subline text-statusWarn">
-                {t(note)}
-              </p>
-            )}
+    <PartGroup title={t('edit.network')} data-new="job-network">
+      {limits && (
+        <>
+          <FieldRow label={t('edit.mobileData')} hint={t('edit.mobileDataHint')}>
+            <Toggle checked={!job.noMobile} onChange={(on) => patch({ noMobile: on ? undefined : true })} label={t('edit.mobileData')} hideLabel />
           </FieldRow>
-        )}
-      </div>
-    </SubCard>
+          {!job.noMobile && (
+            <FieldRow label={t('edit.roaming')}>
+              <Toggle checked={!job.noRoaming} onChange={(on) => patch({ noRoaming: on ? undefined : true })} label={t('edit.roaming')} hideLabel />
+            </FieldRow>
+          )}
+          <Wifis names={job.wifis ?? []} onChange={(wifis) => patch({ wifis })} />
+        </>
+      )}
+      {choosesVpn && (
+        <FieldRow label={t('edit.vpn')} hint={t('edit.vpnHint')} data-new="vpn">
+          <Choice
+            value={through}
+            onChange={(vpn) => patch({ vpn: vpn || undefined })}
+            options={[
+              { value: '', label: t('edit.vpnOff') },
+              ...tunnels.map((x) => ({ value: x.id, label: tunnelName(x, offers.state!.providers) })),
+              // The id is all that is left of a VPN that is gone.
+              ...(through && !tunnels.some((x) => x.id === through) ? [{ value: through, label: through }] : []),
+            ]}
+            label={t('edit.vpn')}
+          />
+          {note && (
+            <p role="status" className="basis-full text-subline text-statusWarn">
+              {t(note)}
+            </p>
+          )}
+        </FieldRow>
+      )}
+    </PartGroup>
   )
 }
 

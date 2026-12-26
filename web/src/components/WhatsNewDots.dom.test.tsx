@@ -116,6 +116,38 @@ describe('the dots of what is new', () => {
     expect(dot('page')?.getAttribute('aria-label') ?? '').not.toContain(en['new.change.bucketField'])
   })
 
+  it('wait on the tab whose closed panel holds the change', async () => {
+    // A hidden panel has no boxes, unlike everything the mock above lays out.
+    vi.mocked(Element.prototype.getClientRects).mockImplementation(function (this: Element) {
+      return (this.closest('[hidden]') ? [] : [{}]) as unknown as DOMRectList
+    })
+    render(
+      <>
+        <main>
+          <button role="tab" aria-controls="when">
+            When
+          </button>
+          <div role="tabpanel" id="when" hidden>
+            <span data-new="job-parts">Schedule</span>
+          </div>
+        </main>
+        <WhatsNewDotsPage />
+      </>,
+    )
+    const way = await waitFor(
+      () => {
+        const found = [...document.querySelectorAll('[data-new-dot="way"]')].find((d) => d.getAttribute('aria-label')?.includes(en['new.change.jobGroups']))
+        expect(found).toBeTruthy()
+        return found as HTMLElement
+      },
+      { timeout: 3000 },
+    )
+    const clicked = vi.fn()
+    screen.getByRole('tab').addEventListener('click', clicked)
+    fireEvent.click(way)
+    expect(clicked).toHaveBeenCalled()
+  })
+
   it('draw nothing during the first start', async () => {
     render(<Page active={false} />)
     await new Promise((done) => setTimeout(done, 50))

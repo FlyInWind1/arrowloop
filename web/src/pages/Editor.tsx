@@ -1,24 +1,27 @@
-import { Children, cloneElement, Fragment, isValidElement, useCallback, useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { jobCopy, nameTaken, stateFor, uniqueName } from '../lib/jobCopy.data'
 import { mergeJobs } from '../lib/jobMerge'
 import { byJobOrder } from '../lib/jobOrder'
 
-import { Collapsible } from '@glimstone/react/Collapsible'
+import { HueChoice } from '@glimstone/react/HueChoice'
+import { Popover } from '@glimstone/react/Popover'
 
-import { Choice, Field, FieldRow, Lines, NumberField, Text } from '../components/Field'
+import { Choice, Field, FieldRow, Lines, NumberField } from '../components/Field'
 import { api, type Direction, type Mode, type RawJob, type Remote } from '../lib/api'
-import { IconAdd } from '../components/glyphs'
+import { IconAdd, IconFilter, IconSchedules, IconSync, IconTransfer, IconTrash } from '../components/glyphs'
 import { JobNetwork } from '../components/JobNetwork'
+import { JobParts, PartGroup } from '../components/JobParts'
 import { JobWay } from '../components/JobWay'
 import { MinAge } from '../components/MinAge'
+import { ModePicker } from '../components/ModePicker'
 import { DurationField, QuietPeriod } from '../components/QuietPeriod'
 import { SharedListField } from '../components/SharedLists'
 import { placeOffers, type Known } from '../components/FolderPicker'
 import { ScheduleDetails, ScheduleKinds, useSchedule } from '../components/Schedule'
 import { HUE_OFFSET, Selector } from '../components/Selector'
-import { SubCard } from '../lib/glimstone/SubCard'
 import { Toggle } from '../lib/glimstone/Toggle'
-import { MODES } from '../lib/modes'
+import { describeCadence, readCadence } from '../lib/cadence'
+import { capitalized } from '../lib/capitalized'
 import { RECONNECT_FOR, reconnectForWritten } from '../lib/reconnect.data'
 import { AT_START, atStartOf, runAtStartFor, type AtStartChoice } from '../lib/atStart'
 import { errorText } from '../lib/errorText'
@@ -28,8 +31,7 @@ import { networkWritten, sharedLimits } from '../lib/jobNetwork'
 import { overNetwork } from '../lib/localTarget'
 import { MOD_WINDOW, ownTolerance, TOLERANCE_UNITS } from '../lib/duration'
 import { useT } from '../lib/i18n'
-import type { JobGroup } from '../lib/jobGroups'
-import { HueChoice } from '@glimstone/react/HueChoice'
+import { hueOf, ownColor, type JobGroup } from '../lib/jobGroups'
 import { JobGroupWindow, newGroupId, useHueText } from '../components/JobGroupWindow'
 
 /**
@@ -358,6 +360,15 @@ export function useJobConfig(onSaved: () => void) {
 }
 
 /**
+ * A job's direction and mode as the file holds them. Every other mode and a
+ * minimum age need a source side, and a two-way job says sync rather than
+ * nothing, or it would take a default mirror.
+ */
+function wayPatch(direction: Direction, mode: Mode = 'sync'): Partial<RawJob> {
+  return direction === 'both' ? { direction, mode: 'sync', minAgeDays: undefined } : { direction, mode }
+}
+
+/**
  * A job's two sides with the direction between them.
  */
 export function JobSides({
@@ -380,11 +391,7 @@ export function JobSides({
       direction={job.direction ?? 'both'}
       onLeft={(v) => patch({ left: v })}
       onRight={(v) => patch({ right: v })}
-      // Every other mode and a minimum age need a source side. A two-way job
-      // says sync rather than nothing, or it would take a default mirror.
-      onDirection={(v) =>
-        patch(v === 'both' ? { direction: v, mode: 'sync', minAgeDays: undefined } : { direction: v, mode: job.mode ?? 'sync' })
-      }
+      onDirection={(v) => patch(wayPatch(v, job.mode))}
       known={known}
       remotes={remotes}
       problem={problem}
@@ -393,13 +400,8 @@ export function JobSides({
 }
 
 /**
- * One job's settings: its name and its group, its sides, what a run does to
- * them and when it runs, which is all a new job needs, then every other
- * setting in parts of its own: what it syncs, how it does and over which
- * network, what a conflict and a deletion do, and its timing. Those parts open
- * in place, the one exception to GlimStone's rule 26 the job window makes, so a
- * new job stays short. They are shut for a new job and open for one that is
- * edited.
+ * One job's settings: its name, group and colour, its sides as a bridge, and
+ * everything else in five parts whose tabs say how each one is set.
  */
 export function JobForm({
   job,
@@ -408,11 +410,10 @@ export function JobForm({
   groups = [],
   onAddGroup,
   remotes,
-  added,
   patch,
 }: {
   job: RawJob
-  /** The job's JobSides, which stand between its name and what a run does. */
+  /** The job's JobSides, which stand between its name and its parts. */
   sides?: ReactNode
   /** The configuration's other jobs, any of which this one can start next. */
   others?: RawJob[]
@@ -421,12 +422,9 @@ export function JobForm({
   /** Writes a group made here, which the job then joins. Without it no group can be made here. */
   onAddGroup?: (group: JobGroup) => Promise<boolean>
   remotes: Remote[]
-  /** A job made for this window, which opens with its parts shut. */
-  added: boolean
   patch: (next: Partial<RawJob>) => void
 }) {
-  const { t } = useT()
-  const hues = useHueText()
+  const { t, lang } = useT()
   const host = useHost()
   const [lists, setLists] = useState<SharedLists | null>(null)
   useEffect(() => {
@@ -439,6 +437,7 @@ export function JobForm({
     ? Object.entries({ ...lists.sets, ...lists.files }).flatMap(([name, patterns]) => (patterns.length === 0 ? [name] : []))
     : []
   const direction: Direction = job.direction ?? 'both'
+  const mode: Mode = job.mode ?? 'sync'
   const [making, setMaking] = useState<JobGroup | null>(null)
   // One set back to the engine's own stays in view until the window closes.
   const [hadTolerance] = useState(() => ownTolerance(job.modWindow))
@@ -450,15 +449,197 @@ export function JobForm({
     realTime: true,
     onChange: patch,
   })
+  const transfers = job.transfers ?? 4
+  const rules = [job.include, job.exclude, job.includeSets, job.excludeSets].reduce((sum, list) => sum + (list?.length ?? 0), 0)
+
+  const when = (
+    <>
+      <FieldRow label={t('edit.when')} data-new="schedule-hs">
+        <ScheduleKinds editor={schedule} />
+      </FieldRow>
+      <ScheduleDetails editor={schedule} />
+      {/* Zero is written as 0s, since an empty quiet period would take the
+          engine's own five seconds. */}
+      <FieldRow label={t('edit.quietPeriod')} hint={t('edit.quietHint')}>
+        <QuietPeriod value={job.quietPeriod ?? ''} onChange={(v) => patch({ quietPeriod: v || '0s' })} />
+      </FieldRow>
+      <FieldRow label={t('edit.runAtStart')} data-new="at-start-due">
+        <Selector<AtStartChoice>
+          scale="small"
+          low
+          hug
+          label={t('edit.runAtStart')}
+          hueOffset={HUE_OFFSET.atStart}
+          value={atStartOf(job.runAtStart)}
+          onChange={(v) => patch({ runAtStart: runAtStartFor(v) })}
+          options={AT_START.map((c) => ({ value: c, label: t(`atStart.${c}`), hint: t(`atStart.${c}Hint`) }))}
+        />
+      </FieldRow>
+      <FieldRow label={t('edit.then')} hint={t('edit.thenHint')} data-new="job-chain">
+        <Choice
+          value={job.then ?? ''}
+          onChange={(v) => patch({ then: v || undefined })}
+          label={t('edit.then')}
+          options={[
+            { value: '', label: t('edit.thenNone') },
+            ...others.filter((o) => o.name).map((o) => ({ value: o.id ?? o.name!, label: o.name! })),
+          ]}
+        />
+      </FieldRow>
+      {/* Shown and never edited: the server keeps what the file says, since a
+          command set here would run with the rights of the process. Another
+          instance keeps its own. */}
+      {!host.name && (job.before || job.after) && (
+        <Field label={t('edit.commands')} hint={t('edit.commandsHint')} plain>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-body">
+            {(
+              [
+                ['edit.before', job.before],
+                ['edit.after', job.after],
+              ] as const
+            )
+              .filter(([, command]) => command)
+              .map(([key, command]) => (
+                <Fragment key={key}>
+                  <dt className="text-stone-textMuted">{t(key)}</dt>
+                  <dd className="min-w-0 break-all font-mono">{command}</dd>
+                </Fragment>
+              ))}
+          </dl>
+        </Field>
+      )}
+    </>
+  )
+
+  const files = (
+    <>
+      <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
+        <PartGroup title={t('edit.inclusions')}>
+          <Field label={t('engine.sets')} hint={t('edit.includeSetsHint')} plain>
+            <SharedListField label={t('edit.inclusions')} job={job} way="include" lists={lists} onLists={setLists} onChange={patch} />
+            {takesNothing(job, emptySets) && <p className="text-subline text-statusWarn">{t('edit.includesNothing')}</p>}
+          </Field>
+          <Field label={t('edit.ownInclude')} hint={t('edit.includeHint')}>
+            <Lines value={job.include ?? []} onChange={(v) => patch({ include: v })} placeholder={'*.tar.gz\nsrc/**'} />
+          </Field>
+        </PartGroup>
+        <PartGroup title={t('edit.exclude')}>
+          <Field label={t('engine.sets')} hint={t('edit.excludeSetsHint')} plain>
+            <SharedListField label={t('edit.exclude')} job={job} way="exclude" lists={lists} onLists={setLists} onChange={patch} />
+          </Field>
+          <Field label={t('edit.ownExclude')} hint={t('edit.excludeHint')}>
+            <Lines value={job.exclude ?? []} onChange={(v) => patch({ exclude: v })} placeholder={'*.tmp\n**/node_modules/**'} />
+          </Field>
+        </PartGroup>
+      </div>
+      <FieldRow label={t('edit.emptyDirs')}>
+        <Toggle checked={!!job.emptyDirs} onChange={(v) => patch({ emptyDirs: v })} label={t('edit.emptyDirs')} hideLabel />
+      </FieldRow>
+      <FieldRow label={t('edit.links')} hint={t('edit.linksHint')} data-new="keep-links">
+        <Toggle checked={!!job.links} onChange={(v) => patch({ links: v })} label={t('edit.links')} hideLabel />
+      </FieldRow>
+      <FieldRow label={t('edit.metadata')} hint={t('edit.metadataHint')}>
+        <Toggle checked={!!job.metadata} onChange={(v) => patch({ metadata: v })} label={t('edit.metadata')} hideLabel />
+      </FieldRow>
+    </>
+  )
+
+  const deleted = (
+    <>
+      {/* Inverted from the stored `noTrash`, since a switch labelled with a
+          negative gets flipped the wrong way, and here that deletes files.
+          Another instance keeps its trash as its owner set it. */}
+      {!host.name && (
+        <FieldRow label={t('edit.trash')} hint={t('edit.trashHint')}>
+          <Toggle checked={!job.noTrash} onChange={(v) => patch({ noTrash: !v })} label={t('edit.trash')} hideLabel />
+        </FieldRow>
+      )}
+      {/* A newer version can only win where both sides change. A file kept back
+          on one side of a two-way job would look deleted there, so only a job
+          with a source waits for a file to age. */}
+      {direction === 'both' ? (
+        <FieldRow label={t('edit.newerWins')} hint={t('edit.newerWinsHint')} data-new="newer-wins">
+          <Toggle checked={!!job.newerWins} onChange={(v) => patch({ newerWins: v })} label={t('edit.newerWins')} hideLabel />
+        </FieldRow>
+      ) : (
+        <FieldRow label={t('edit.minAge')} hint={t('edit.minAgeHint')} data-new="min-age">
+          <MinAge value={job.minAgeDays} onChange={(days) => patch({ minAgeDays: days })} />
+        </FieldRow>
+      )}
+    </>
+  )
+
+  const transfer = (
+    <>
+      <FieldRow label={t('engine.transfers')}>
+        <NumberField value={transfers} min={1} max={64} label={t('engine.transfers')} onChange={(v) => patch({ transfers: v })} />
+      </FieldRow>
+      <FieldRow label={t('engine.compareBy')} hint={t('engine.compareByHint')} data-new="compare-by">
+        <Selector<'auto' | 'size' | 'content' | 'name'>
+          scale="small"
+          low
+          hug
+          label={t('engine.compareBy')}
+          value={job.compareBy ?? 'auto'}
+          onChange={(next) => patch({ compareBy: next === 'auto' ? undefined : next })}
+          options={[
+            { value: 'auto', label: t('engine.compareAuto') },
+            { value: 'size', label: t('engine.compareSize') },
+            { value: 'content', label: t('engine.compareContent') },
+            { value: 'name', label: t('engine.compareName') },
+          ]}
+        />
+      </FieldRow>
+      {tolerance && (
+        <FieldRow label={t('engine.modWindow')} hint={t('engine.modWindowHint')}>
+          <DurationField
+            value={job.modWindow || MOD_WINDOW}
+            onChange={(v) => patch({ modWindow: v || '0s' })}
+            label={t('engine.modWindow')}
+            unitLabel={`${t('engine.modWindow')}: ${t('edit.quietUnit')}`}
+            units={TOLERANCE_UNITS}
+          />
+        </FieldRow>
+      )}
+      <FieldRow label={t('edit.reconnectFor')} hint={t('edit.reconnectForHint')} data-new="reconnect-for">
+        <DurationField
+          value={job.reconnectFor || RECONNECT_FOR}
+          onChange={(v) => patch({ reconnectFor: reconnectForWritten(v) })}
+          label={t('edit.reconnectFor')}
+          unitLabel={`${t('edit.reconnectFor')}: ${t('edit.quietUnit')}`}
+        />
+      </FieldRow>
+      <FieldRow label={t('edit.ignoreDenied')} hint={t('edit.ignoreDeniedHint')} data-new="ignore-denied">
+        <Toggle checked={!!job.ignoreDenied} onChange={(v) => patch({ ignoreDenied: v })} label={t('edit.ignoreDenied')} hideLabel />
+      </FieldRow>
+      <FieldRow label={t('edit.checkAfterRun')} hint={t('edit.checkAfterRunHint')} data-new="check-after-run">
+        <Toggle checked={!!job.checkAfterRun} onChange={(v) => patch({ checkAfterRun: v })} label={t('edit.checkAfterRun')} hideLabel />
+      </FieldRow>
+      {/* Another instance has networks and VPNs of its own, and keeps what its
+          owner chose. */}
+      {!host.name && (
+        <JobNetwork
+          job={job}
+          across={overNetwork(job.left ?? '', remotes) || overNetwork(job.right ?? '', remotes)}
+          patch={patch}
+        />
+      )}
+    </>
+  )
 
   return (
-    <div className="flex flex-col gap-6 pb-2">
-      <div className="flex flex-col gap-4">
-        <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
-          <FieldRow label={t('edit.name')}>
-            <Text value={job.name ?? ''} onChange={(v) => patch({ name: v })} label={t('edit.name')} />
-          </FieldRow>
-          <FieldRow label={t('edit.group')}>
+    <div className="flex flex-col gap-5 pb-2">
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-3">
+          <input
+            type="text"
+            aria-label={t('edit.name')}
+            placeholder={t('edit.name')}
+            value={job.name ?? ''}
+            onChange={(e) => patch({ name: e.target.value })}
+            className="al-job-name text-status font-semibold"
+          />
+          <div className="w-48">
             <Choice
               value={job.group ?? ''}
               onChange={(v) => (v === NEW_GROUP ? setMaking({ id: newGroupId(), name: '' }) : patch({ group: v || undefined }))}
@@ -469,214 +650,56 @@ export function JobForm({
                 ...(onAddGroup ? [{ value: NEW_GROUP, label: t('groups.add'), glyph: <IconAdd /> }] : []),
               ]}
             />
-          </FieldRow>
+          </div>
+          <JobColour value={job.color} onChange={(color) => patch({ color })} />
         </div>
         {nameTaken(job, others) && (
           <p role="alert" className="text-subline text-statusFail">
             {t('edit.nameTaken')}
           </p>
         )}
-        <FieldRow label={t('edit.color')}>
-          <HueChoice value={job.color} onChange={(color) => patch({ color })} label={t('edit.color')} text={hues} />
-        </FieldRow>
-        {sides}
-        {/* The mode exists only once one side is the source. */}
-        {direction !== 'both' && (
-          <FieldRow label={t('mode.label')} data-new="copy-once">
-            <span data-new="mode-hs" className="flex max-w-full">
-              <Selector<Mode>
-                scale="small"
-                low
-                hug
-                label={t('mode.label')}
-                hueOffset={HUE_OFFSET.mode}
-                value={job.mode ?? 'sync'}
-                onChange={(v) => patch({ mode: v })}
-                options={MODES.map((m) => ({ value: m, label: t(`mode.${m}`), hint: t(`mode.${m}Hint`) }))}
-              />
-            </span>
-          </FieldRow>
-        )}
-        <FieldRow label={t('edit.when')} data-new="schedule-hs">
-          <ScheduleKinds editor={schedule} />
-        </FieldRow>
-        <ScheduleDetails editor={schedule} />
       </div>
-
-      <div data-new="job-parts" className="flex flex-col gap-2">
-        <Fold label={t('edit.whatToSync')} shut={added} boxes>
-          <SubCard title={t('edit.inclusions')}>
-            <Field label={t('engine.sets')} hint={t('edit.includeSetsHint')} plain>
-              <SharedListField label={t('edit.inclusions')} job={job} way="include" lists={lists} onLists={setLists} onChange={patch} />
-              {takesNothing(job, emptySets) && <p className="text-subline text-statusWarn">{t('edit.includesNothing')}</p>}
-            </Field>
-            <Field label={t('edit.ownInclude')} hint={t('edit.includeHint')}>
-              <Lines value={job.include ?? []} onChange={(v) => patch({ include: v })} placeholder={'*.tar.gz\nsrc/**'} />
-            </Field>
-          </SubCard>
-          <SubCard title={t('edit.exclude')}>
-            <Field label={t('engine.sets')} hint={t('edit.excludeSetsHint')} plain>
-              <SharedListField label={t('edit.exclude')} job={job} way="exclude" lists={lists} onLists={setLists} onChange={patch} />
-            </Field>
-            <Field label={t('edit.ownExclude')} hint={t('edit.excludeHint')}>
-              <Lines value={job.exclude ?? []} onChange={(v) => patch({ exclude: v })} placeholder={'*.tmp\n**/node_modules/**'} />
-            </Field>
-          </SubCard>
-          <SubCard>
-            <div className="flex flex-col gap-4">
-              <FieldRow label={t('edit.emptyDirs')}>
-                <Toggle checked={!!job.emptyDirs} onChange={(v) => patch({ emptyDirs: v })} label={t('edit.emptyDirs')} hideLabel />
-              </FieldRow>
-              <FieldRow label={t('edit.metadata')} hint={t('edit.metadataHint')}>
-                <Toggle checked={!!job.metadata} onChange={(v) => patch({ metadata: v })} label={t('edit.metadata')} hideLabel />
-              </FieldRow>
-              <FieldRow label={t('edit.links')} hint={t('edit.linksHint')} data-new="keep-links">
-                <Toggle checked={!!job.links} onChange={(v) => patch({ links: v })} label={t('edit.links')} hideLabel />
-              </FieldRow>
-            </div>
-          </SubCard>
-        </Fold>
-
-        <Fold label={t('edit.how')} shut={added} boxes>
-          <SubCard>
-            <div className="flex flex-col gap-4">
-              <FieldRow label={t('engine.compareBy')} hint={t('engine.compareByHint')} data-new="compare-by">
-                <Selector<'auto' | 'size' | 'content' | 'name'>
-                  scale="small"
-                  low
-                  hug
-                  label={t('engine.compareBy')}
-                  value={job.compareBy ?? 'auto'}
-                  onChange={(next) => patch({ compareBy: next === 'auto' ? undefined : next })}
-                  options={[
-                    { value: 'auto', label: t('engine.compareAuto') },
-                    { value: 'size', label: t('engine.compareSize') },
-                    { value: 'content', label: t('engine.compareContent') },
-                    { value: 'name', label: t('engine.compareName') },
-                  ]}
-                />
-              </FieldRow>
-              {tolerance && (
-                <FieldRow label={t('engine.modWindow')} hint={t('engine.modWindowHint')}>
-                  <DurationField
-                    value={job.modWindow || MOD_WINDOW}
-                    onChange={(v) => patch({ modWindow: v || '0s' })}
-                    label={t('engine.modWindow')}
-                    unitLabel={`${t('engine.modWindow')}: ${t('edit.quietUnit')}`}
-                    units={TOLERANCE_UNITS}
-                  />
-                </FieldRow>
-              )}
-              <FieldRow label={t('edit.ignoreDenied')} hint={t('edit.ignoreDeniedHint')} data-new="ignore-denied">
-                <Toggle checked={!!job.ignoreDenied} onChange={(v) => patch({ ignoreDenied: v })} label={t('edit.ignoreDenied')} hideLabel />
-              </FieldRow>
-              <FieldRow label={t('engine.transfers')}>
-                <NumberField value={job.transfers ?? 4} min={1} max={64} label={t('engine.transfers')} onChange={(v) => patch({ transfers: v })} />
-              </FieldRow>
-              <FieldRow label={t('edit.reconnectFor')} hint={t('edit.reconnectForHint')} data-new="reconnect-for">
-                <DurationField
-                  value={job.reconnectFor || RECONNECT_FOR}
-                  onChange={(v) => patch({ reconnectFor: reconnectForWritten(v) })}
-                  label={t('edit.reconnectFor')}
-                  unitLabel={`${t('edit.reconnectFor')}: ${t('edit.quietUnit')}`}
-                />
-              </FieldRow>
-              <FieldRow label={t('edit.checkAfterRun')} hint={t('edit.checkAfterRunHint')} data-new="check-after-run">
-                <Toggle checked={!!job.checkAfterRun} onChange={(v) => patch({ checkAfterRun: v })} label={t('edit.checkAfterRun')} hideLabel />
-              </FieldRow>
-            </div>
-          </SubCard>
-          {/* Another instance has networks and VPNs of its own, and keeps
-              what its owner chose. */}
-          {!host.name && (
-            <JobNetwork
-              job={job}
-              across={overNetwork(job.left ?? '', remotes) || overNetwork(job.right ?? '', remotes)}
-              patch={patch}
-            />
-          )}
-        </Fold>
-
-        <Fold label={t('edit.foldConflicts')} shut={added}>
-          {/* A file kept back on one side of a two-way job would look
-              deleted there, so only a job with a source waits for a file
-              to age. */}
-          {direction !== 'both' && (
-            <FieldRow label={t('edit.minAge')} hint={t('edit.minAgeHint')} data-new="min-age">
-              <MinAge value={job.minAgeDays} onChange={(days) => patch({ minAgeDays: days })} />
-            </FieldRow>
-          )}
-          {/* A newer version can only win where both sides change. */}
-          {direction === 'both' && (
-            <FieldRow label={t('edit.newerWins')} hint={t('edit.newerWinsHint')} data-new="newer-wins">
-              <Toggle checked={!!job.newerWins} onChange={(v) => patch({ newerWins: v })} label={t('edit.newerWins')} hideLabel />
-            </FieldRow>
-          )}
-          {/* Inverted from the stored `noTrash`, since a switch labelled
-              with a negative gets flipped the wrong way, and here that
-              deletes files. Another instance keeps its trash as its owner
-              set it. */}
-          {!host.name && (
-            <FieldRow label={t('edit.trash')} hint={t('edit.trashHint')}>
-              <Toggle checked={!job.noTrash} onChange={(v) => patch({ noTrash: !v })} label={t('edit.trash')} hideLabel />
-            </FieldRow>
-          )}
-        </Fold>
-
-        <Fold label={t('edit.foldTiming')} shut={added}>
-          {/* Zero is written as 0s, since an empty quiet period would take
-              the engine's own five seconds. */}
-          <FieldRow label={t('edit.quietPeriod')} hint={t('edit.quietHint')}>
-            <QuietPeriod value={job.quietPeriod ?? ''} onChange={(v) => patch({ quietPeriod: v || '0s' })} />
-          </FieldRow>
-          <FieldRow label={t('edit.runAtStart')} data-new="at-start-due">
-            <Selector<AtStartChoice>
-              scale="small"
-              low
-              hug
-              label={t('edit.runAtStart')}
-              hueOffset={HUE_OFFSET.atStart}
-              value={atStartOf(job.runAtStart)}
-              onChange={(v) => patch({ runAtStart: runAtStartFor(v) })}
-              options={AT_START.map((c) => ({ value: c, label: t(`atStart.${c}`), hint: t(`atStart.${c}Hint`) }))}
-            />
-          </FieldRow>
-          <FieldRow label={t('edit.then')} hint={t('edit.thenHint')} data-new="job-chain">
-            <Choice
-              value={job.then ?? ''}
-              onChange={(v) => patch({ then: v || undefined })}
-              label={t('edit.then')}
-              options={[
-                { value: '', label: t('edit.thenNone') },
-                ...others.filter((o) => o.name).map((o) => ({ value: o.id ?? o.name!, label: o.name! })),
-              ]}
-            />
-          </FieldRow>
-          {/* Shown and never edited: the server keeps what the file says,
-              since a command set here would run with the rights of the
-              process. Another instance keeps its own. */}
-          {!host.name && (job.before || job.after) && (
-            <Field label={t('edit.commands')} hint={t('edit.commandsHint')} plain>
-              <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-body">
-                {(
-                  [
-                    ['edit.before', job.before],
-                    ['edit.after', job.after],
-                  ] as const
-                )
-                  .filter(([, command]) => command)
-                  .map(([key, command]) => (
-                    <Fragment key={key}>
-                      <dt className="text-stone-textMuted">{t(key)}</dt>
-                      <dd className="min-w-0 break-all font-mono">{command}</dd>
-                    </Fragment>
-                  ))}
-              </dl>
-            </Field>
-          )}
-        </Fold>
-
-      </div>
+      {sides}
+      <JobParts
+        label={t('nav.settings')}
+        parts={[
+          {
+            id: 'happens',
+            label: t('edit.part.happens'),
+            value: direction === 'both' ? t('direction.both') : t(`mode.${mode}`),
+            glyph: <IconSync />,
+            panel: <ModePicker direction={direction} mode={mode} onChange={(way, next) => patch(wayPatch(way, next))} />,
+          },
+          {
+            id: 'when',
+            label: t('edit.part.when'),
+            value: capitalized(describeCadence(readCadence(job.schedule ?? '', !!job.watch), t), lang),
+            glyph: <IconSchedules />,
+            panel: when,
+          },
+          {
+            id: 'files',
+            label: t('edit.part.files'),
+            value: rules ? t('edit.part.rules', { count: rules }) : t('edit.part.allFiles'),
+            glyph: <IconFilter />,
+            panel: files,
+          },
+          {
+            id: 'deleted',
+            label: t('edit.part.deleted'),
+            value: host.name ? undefined : t(job.noTrash ? 'edit.part.forGood' : 'edit.part.toTrash'),
+            glyph: <IconTrash />,
+            panel: deleted,
+          },
+          {
+            id: 'transfer',
+            label: t('edit.part.transfer'),
+            value: t('edit.part.atOnce', { count: transfers }),
+            glyph: <IconTransfer />,
+            panel: transfer,
+          },
+        ]}
+      />
       {making && onAddGroup && (
         <JobGroupWindow
           group={making}
@@ -698,33 +721,30 @@ export function JobForm({
 /** The group field's entry that makes a new group, which no id the engine gives can be. */
 const NEW_GROUP = '+'
 
-/**
- * One part of the job window that opens in place, shut for a new job. Open,
- * its rows lie on a well of their own, so it is clear where the part ends and
- * the next one starts; a part made of boxes already has that. Its rows arrive
- * one after another each time it opens, on GlimStone's list stagger: the fold
- * shows them again after hiding them, which starts their entrance anew.
- */
-function Fold({ label, shut, boxes = false, children }: { label: string; shut: boolean; boxes?: boolean; children: ReactNode }) {
-  const rows = (
-    <div className="flex flex-col gap-4">
-      {Children.toArray(children).map((child, i) => {
-        const style = { '--row-i': i } as CSSProperties
-        // Only field rows with the same parent share one field width.
-        if (isValidElement<ComponentProps<typeof FieldRow>>(child) && child.type === FieldRow) {
-          return cloneElement(child, { className: 'glim-stagger-row', style })
-        }
-        return (
-          <div key={isValidElement(child) ? child.key : i} className="glim-stagger-row empty:hidden" style={style}>
-            {child}
-          </div>
-        )
-      })}
-    </div>
-  )
+/** The job's colour as a dot that opens the palette. */
+function JobColour({ value, onChange }: { value?: string; onChange: (color?: string) => void }) {
+  const { t } = useT()
+  const hues = useHueText()
+  const dot = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
   return (
-    <Collapsible label={label} defaultOpen={!shut}>
-      <div className="pt-2">{boxes ? rows : <SubCard>{rows}</SubCard>}</div>
-    </Collapsible>
+    <>
+      <button
+        ref={dot}
+        type="button"
+        aria-label={t('edit.color')}
+        data-tip={t('edit.color')}
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="al-job-colour"
+      >
+        <span data-none={!value || undefined} style={{ background: value && (ownColor(value) ?? `var(--rb-${hueOf(value)})`) }} />
+      </button>
+      <Popover open={open} anchor={dot.current} label={t('edit.color')} onClose={() => setOpen(false)}>
+        <div className="al-job-palette">
+          <HueChoice value={value} onChange={onChange} label={t('edit.color')} text={hues} />
+        </div>
+      </Popover>
+    </>
   )
 }

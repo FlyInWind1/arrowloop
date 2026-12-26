@@ -186,29 +186,33 @@ own answer. The phone app's preview has the same buttons.
 ## Making and editing jobs
 
 **Add a job** opens the form in a window, and **Edit** on a job's page does the
-same for that job. **Save** is the window's main button. Each field stands at
-the end of its row with its name at the start, and in a narrow window it moves
-under the name. The include and exclude lists keep their names above them.
+same for that job. **Save** is the window's main button.
 
-A new job asks for four things: the left side, the right side, the direction
-and the schedule. Its name fills in from the folder picked and can be changed at
-the top of the window, next to the group and the colour the job shows in the
-list. A job that runs one way has its mode right under the two sides. Every
-other setting sits in four sections that each open on their own, shut for a new
-job and open when a job is edited, and starts from the engine's own values.
+The job's name is the title at the top, and you type over it to rename the job.
+Next to it are its group and the color the job shows in the list. Below that the
+two sides stand as a bridge, with the direction between them. Click the logo or
+the name of a side to pick its folder, or type the path into the field. A new
+job takes its name from the folder you pick.
 
-- **What to sync** has a box for what the job includes and one for what it
-  leaves out, each holding its shared lists and the job's own patterns, and then
-  empty folders, permissions and links.
-- **How to sync** has how files are compared, how many are copied at once, how
+Five tabs under the bridge hold everything else, and each one shows how it is
+set:
+
+- **What happens** is the mode, a picture for each choice. Copying, mirroring
+  and moving need a source, so a job that ran both ways then goes from left to
+  right until you turn the direction.
+- **When** has the schedule, the quiet period, the program start and the next
+  job.
+- **Which files** has what the job includes and what it leaves out, each with
+  its shared lists and the job's own patterns, and then empty folders, links and
+  permissions.
+- **Deleted files** has the trash, and the conflict rule or the age a file
+  needs.
+- **Transfer** has how many files are copied at once, how they are compared, how
   long a run waits for a lost connection and the VPN, once one is set up.
-- **Conflicts and deleting** has the conflict rule or the age a file needs, and
-  the trash.
-- **Timing** has the quiet period, the program start and the next job.
 
-On the phone, **Safety brakes** and, once a job has learned it, its **Usual
-run** follow. Each job keeps all of its values, so changing one job never
-changes another.
+A new job starts from the engine's own values. On the phone, **Safety brakes**
+and, once a job has learned it, its **Usual run** follow. Each job keeps all of
+its values, so changing one job never changes another.
 
 It writes the same configuration file a person can still open in an editor,
 and it validates through the same function that guards it there. A refused edit
