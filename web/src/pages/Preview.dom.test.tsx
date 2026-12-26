@@ -88,7 +88,7 @@ describe('the preview', () => {
       act(() => emit({ job: 'docs', phase: 'previewing', stage: 'compare', done: 30, total: 120 }))
       expect(await screen.findByText('Comparing both sides')).toBeTruthy()
       expect(screen.getByText('30 of 120 · 25%')).toBeTruthy()
-      expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('30')
+      expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('25')
     } finally {
       planned = () => Promise.resolve(plan)
     }

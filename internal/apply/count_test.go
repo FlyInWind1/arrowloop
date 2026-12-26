@@ -2,6 +2,7 @@ package apply
 
 import (
 	"context"
+	"os"
 	"path/filepath"
 	"testing"
 	"time"
@@ -113,5 +114,46 @@ func TestClearingARecordMovesTheProgressOn(t *testing.T) {
 	}
 	if seen.done != seen.total {
 		t.Errorf("the run ended at %d of %d steps", seen.done, seen.total)
+	}
+}
+
+// beforeCopy notes whether a step was counted while the target still lacked
+// the version it was to get.
+type beforeCopy struct {
+	counted
+	target string
+	early  bool
+}
+
+func (p *beforeCopy) Did(kind, path, side, note string, done, total int) {
+	p.counted.Did(kind, path, side, note, done, total)
+	if body, err := os.ReadFile(p.target); done > 0 && (err != nil || string(body) != "left edit") {
+		p.early = true
+	}
+}
+
+func TestAConflictCountsAsDoneOnceItsWinnerIsAcross(t *testing.T) {
+	j := newCopyJob(t)
+	writeAt(t, filepath.Join(j.left, "a.txt"), "left edit", j.stamp)
+	writeAt(t, filepath.Join(j.right, "a.txt"), "right edit", j.stamp)
+	p := &plan.Plan{Actions: []plan.Action{{
+		Kind: plan.Conflict, Path: "a.txt", Resolve: plan.KeepLeft,
+		LeftNow:  &scan.Entry{Path: "a.txt", Size: 9, Mod: j.stamp},
+		RightNow: &scan.Entry{Path: "a.txt", Size: 10, Mod: j.stamp},
+	}}}
+
+	seen := &beforeCopy{target: filepath.Join(j.right, "a.txt")}
+	res, err := RunWatched(context.Background(), j.ends, j.db, p, plan.Options{ModWindow: 2 * time.Second, Transfers: 1}, seen)
+	if err != nil {
+		t.Fatalf("run: %v", err)
+	}
+	if len(res.Skipped) > 0 {
+		t.Fatalf("the conflict was left: %+v", res.Skipped)
+	}
+	if seen.early {
+		t.Error("the conflict was counted before its winner was across")
+	}
+	if seen.done != 1 || seen.total != 1 {
+		t.Errorf("the run ended at %d of %d steps, want 1 of 1", seen.done, seen.total)
 	}
 }

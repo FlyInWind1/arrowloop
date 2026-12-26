@@ -19,7 +19,12 @@ test("a run the screen joined during a transfer takes the engine's counts and ke
 
 test("a run the screen never heard of gets the engine's counts", () => {
   const got = caughtUp({}, [{ job: "Photos", done: 4, total: 12 }]);
-  assert.deepEqual(got.Photos, { done: 4, total: 12, stage: undefined, side: undefined, guess: undefined, kind: undefined, comparing: undefined, speed: 0, moving: [], rate: 0, steps: [] });
+  assert.deepEqual(got.Photos, { done: 4, total: 12, share: undefined, stage: undefined, side: undefined, guess: undefined, kind: undefined, comparing: undefined, speed: 0, moving: [], rate: 0, steps: [] });
+});
+
+test("a run joined inside a large file starts at the share the engine has reached", () => {
+  const got = caughtUp({}, [{ job: "Photos", total: 1, share: 0.6 }]);
+  assert.equal(got.Photos?.share, 0.6);
 });
 
 test("a run still reading its sides keeps the stage and side the engine names", () => {

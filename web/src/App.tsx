@@ -46,7 +46,7 @@ import {
 import type { FindingListing } from './lib/anomalies'
 import { mergeConflicts } from './lib/conflicts'
 import { heardMoving, type Moving } from './lib/inTransfer'
-import { engineSpeeds, joinedRuns } from './lib/joinedRuns'
+import { engineSpeeds, joinedRuns, movedShare } from './lib/joinedRuns'
 import { inJobOrder, mergeTrash, trashTotals } from './lib/trashView'
 import { GoTo, type Place } from './lib/goTo'
 import { LiveJobs } from './lib/live'
@@ -404,6 +404,7 @@ export function App({ signOut = false }: { signOut?: boolean }) {
         const speed = ev.speed ?? 0
         setSpeeds((prev) => ((prev[ev.job] ?? 0) === speed ? prev : { ...prev, [ev.job]: speed }))
         setMoving((prev) => heardMoving(prev, ev))
+        setProgress((prev) => movedShare(prev, ev))
         return
       }
       if (ev.phase === 'progress') {

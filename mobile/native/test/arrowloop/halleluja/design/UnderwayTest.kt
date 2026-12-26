@@ -28,6 +28,16 @@ class UnderwayTest {
     }
 
     @Test
+    fun `a run's share is the engine's, which counts the files on their way`() {
+        assertEquals(0.43, share(Work(job = "Photos", total = 1, share = 0.43))!!, 1e-9)
+    }
+
+    @Test
+    fun `reading goes by the counts, since the engine sends no share for it`() {
+        assertEquals(0.25, share(Work(job = "Photos", stage = "list", done = 30, total = 120))!!, 1e-9)
+    }
+
+    @Test
     fun `the notification names what is under way before what waits its turn`() {
         val waiting = Work(job = "Music", queued = true)
         val reading = Work(job = "Photos", preview = true, stage = "list")

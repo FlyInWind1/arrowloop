@@ -183,6 +183,21 @@ describe('a job page', () => {
     expect(await screen.findByText(line)).toBeTruthy()
   })
 
+  it('moves its bar inside a single large file', async () => {
+    const event = { job: 'photos', phase: 'progress', done: 0, total: 1, share: 0.43 } as RunEvent
+    render(
+      <ToastProvider>
+        <LiveJobs.Provider
+          value={{ jobs: [{ ...job('photos'), running: true }], findings: [], conflicted: [], progress: { photos: event }, speeds: { photos: 2048 }, moving: {}, onSaved: () => undefined }}
+        >
+          <JobPage name="photos" />
+        </LiveJobs.Provider>
+      </ToastProvider>,
+    )
+    expect(await screen.findByText('0 of 1 · 43%')).toBeTruthy()
+    expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('43')
+  })
+
   it('leads back to the jobs from its head', async () => {
     page()
     fireEvent.click(await screen.findByRole('button', { name: 'Back' }))

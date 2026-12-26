@@ -670,7 +670,7 @@ class EngineService : Service() {
                 .setContentText(line)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(line))
             if (!first.queued) {
-                val done = share(first.done, first.total, first.guess)
+                val done = share(first)
                 if (done == null) note.setProgress(0, 0, true) else note.setProgress(PROGRESS_MAX, (done * PROGRESS_MAX).toInt(), false)
             }
             if (work.size > 1) note.setSubText(getString(R.string.notify_more, work.size - 1))
@@ -875,6 +875,7 @@ class EngineService : Service() {
                     total = one.optInt("total"),
                     guess = one.optBoolean("guess"),
                     speed = one.optLong("speed"),
+                    share = one.optDouble("share", 0.0),
                 )
             }
         } catch (_: Exception) {

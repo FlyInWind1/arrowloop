@@ -5,6 +5,7 @@ import type { Moving } from "./api";
 export interface Counts<S> {
   done: number;
   total: number;
+  share?: number;
   stage?: "list" | "compare";
   side?: string;
   guess?: boolean;
@@ -32,6 +33,7 @@ export function caughtUp<S>(heard: Record<string, Counts<S>>, working: readonly 
     out[run.job] = {
       done: run.done ?? 0,
       total: run.total ?? 0,
+      share: run.share,
       stage: run.stage,
       side: run.side,
       guess: run.guess,

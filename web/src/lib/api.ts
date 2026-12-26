@@ -717,6 +717,8 @@ export type RunEvent = {
   speed?: number
   /** The files in transfer, on a `moving` frame. */
   moving?: Moving[]
+  /** How much of the run's plan is done, from 0 to 1, with the bytes across in files in transfer. */
+  share?: number
 }
 
 /** A refusal from the engine. The status tells a wrong password from a lockout

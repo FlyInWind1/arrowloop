@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { percent, progressShare } from "../../web/src/lib/progressShare";
+import { percent, shareOf } from "../../web/src/lib/progressShare";
 import { stepKey } from "../../web/src/lib/runStep";
 import { speed as perSecond } from "../../web/src/lib/speed";
 import { api, type Job, type Moving, type RunEvent } from "./api";
@@ -45,6 +45,8 @@ export interface Progress {
   comparing?: string;
   /** Bytes a second, read from rclone's accounting; zero while nothing moves. */
   speed: number;
+  /** The engine's own share of the run, with the bytes across in files in transfer. */
+  share?: number;
   /** The files in transfer, as many as rclone moves at once. */
   moving: Moving[];
   /** Files a second, sent instead of the rows when files are too many to name. */
@@ -86,7 +88,7 @@ export function useRunProgress(): Record<string, Progress> {
     const was = heard.current[event.job];
     if (event.phase === "moving") {
       // The engine omits an empty list (internal/daemon/runner.go).
-      const moving = { speed: event.speed ?? 0, moving: event.moving ?? [], rate: event.rate ?? 0 };
+      const moving = { speed: event.speed ?? 0, moving: event.moving ?? [], rate: event.rate ?? 0, share: event.share };
       heard.current[event.job] = was ? { ...was, ...moving } : { done: 0, total: 0, joined: true, steps: [], ...moving };
     } else if (event.phase === "progress") {
       heard.current[event.job] = {
@@ -97,6 +99,7 @@ export function useRunProgress(): Record<string, Progress> {
         side: event.side,
         guess: event.guess,
         comparing: event.stage === "compare" ? event.path : undefined,
+        share: event.share,
         speed: was?.speed ?? 0,
         moving: was?.moving ?? [],
         rate: was?.rate ?? 0,
@@ -148,7 +151,7 @@ export function RunProgress({ job, at, hue }: { job: Job; at?: Progress; hue?: s
     <>
       <Caption>{at.stage ? stageLine(at.stage, at.side, job, t) : t(stepKey(at.kind, at.speed > 0))}</Caption>
       {at.comparing ? <Mono lines={1}>{at.comparing}</Mono> : null}
-      <Meter done={(progressShare(at.done, at.total, at.guess) ?? 0) * at.total} total={at.total} hue={hue} />
+      <Meter done={(shareOf(at) ?? 0) * at.total} total={at.total} hue={hue} />
       <Caption>{at.speed > 0 ? `${line} · ${perSecond(at.speed, lang, speedUnit)}` : line}</Caption>
     </>
   );
@@ -163,7 +166,7 @@ function counted(at: Progress, t: T, lang: string): string {
   const format = new Intl.NumberFormat(lang);
   const done = format.format(at.done);
   const total = format.format(at.total);
-  const share = progressShare(at.done, at.total, at.guess);
+  const share = shareOf(at);
   if (share === null) return at.stage ? t("progress.found", { done }) : t("progress.starting");
   const counts = at.guess ? t("progress.about", { done, total }) : t("progress.of", { done, total });
   return `${counts} · ${percent(share, lang)}`;

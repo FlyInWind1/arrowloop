@@ -1383,9 +1383,9 @@ func (r *Runner) watchMoving(ctx context.Context, j job.Job, right rclonefs.Fs, 
 		tick := time.NewTicker(MovingTick)
 		defer tick.Stop()
 		var sent lastFrame
-		send := func(at time.Time, moving []engine.Moving, rate int, speed int64) {
+		send := func(at time.Time, moving []engine.Moving, rate int, speed int64, share float64) {
 			if sent.due(at, moving, rate, speed) {
-				r.publish(Event{Job: j.Name, JobID: j.Key(), Phase: "moving", Moving: moving, Rate: rate, Speed: speed})
+				r.publish(Event{Job: j.Name, JobID: j.Key(), Phase: "moving", Moving: moving, Rate: rate, Speed: speed, Share: share})
 			}
 		}
 		since := time.Now()
@@ -1410,14 +1410,38 @@ func (r *Runner) watchMoving(ctx context.Context, j job.Job, right rclonefs.Fs, 
 				if count >= MovingBusy {
 					// The rows are cleared and the rate goes out instead, so
 					// the empty space does not read as a stall.
-					send(now, nil, perSecond(files, elapsed), speed)
+					send(now, nil, perSecond(files, elapsed), speed, 0)
 					continue
 				}
-				send(now, engine.InFlight(ctx, right), 0, speed)
+				// Read first, or a file that lands in between would count
+				// twice.
+				done, total := r.stepsDone(j.Key())
+				moving := engine.InFlight(ctx, right)
+				send(now, moving, 0, speed, shareDone(done, total, moving))
 			}
 		}
 	}()
 	return func() { close(done) }
+}
+
+// unchecked is the most a file in the air counts for, since its step is done
+// only once the copy has been checked.
+const unchecked = 0.99
+
+// shareDone is how much of a run's plan is done, from 0 to 1, each file in the
+// air counted by the bytes already across. The copy a conflict sets aside is
+// left out, since its step has the winner still to send.
+func shareDone(done, total int, moving []engine.Moving) float64 {
+	if total == 0 {
+		return 0
+	}
+	steps := float64(done)
+	for _, m := range moving {
+		if _, aside := apply.ParseSetAside(m.Path); m.Size > 0 && !aside {
+			steps += min(float64(m.Bytes)/float64(m.Size), unchecked)
+		}
+	}
+	return min(steps/float64(total), 1)
 }
 
 // lastFrame is the last frame of what is in the air that went out.
@@ -1620,6 +1644,11 @@ type Event struct {
 	// read from rclone's accounting. It is zero, and left out, while nothing
 	// moves.
 	Speed int64 `json:"speed,omitempty"`
+
+	// Share is how much of the run's plan is done, from 0 to 1, on every
+	// "progress" and "moving" event once the plan exists; see shareDone. It
+	// never falls while that plan runs.
+	Share float64 `json:"share,omitempty"`
 }
 
 // Key is the key of the job the event is about.
@@ -1863,7 +1892,7 @@ func (r *Runner) publishLocked(ev Event) {
 	if j, ok := r.cfg.Find(ev.JobID); ev.JobID != "" && ok {
 		ev.Job = j.Name
 	}
-	r.track(ev)
+	r.track(&ev)
 	for ch := range r.subs {
 		select {
 		case ch <- ev:
@@ -1886,13 +1915,16 @@ type Working struct {
 	// Speed is the bytes a second the run moves, from its last "moving"
 	// event.
 	Speed int64
+	// Share is as on an Event.
+	Share float64
 }
 
 // Key is the key of the job the run belongs to.
 func (w Working) Key() string { return jobid.Key(w.JobID, w.Job) }
 
-// track keeps going in step with the events of a run. r.mu is held.
-func (r *Runner) track(ev Event) {
+// track keeps going in step with the events of a run and gives ev the run's
+// share, which holds while a transfer that starts over catches up. r.mu is held.
+func (r *Runner) track(ev *Event) {
 	switch ev.Phase {
 	case "started":
 		if r.going == nil {
@@ -1906,23 +1938,42 @@ func (r *Runner) track(ev Event) {
 			w.Reading = scan.Reading{}
 			if ev.Stage == "" {
 				w.Done, w.Total = ev.Done, ev.Total
+				// An event that names no step begins a plan.
+				if ev.Kind == "" {
+					w.Share = 0
+				}
+				w.Share = max(w.Share, shareDone(ev.Done, ev.Total, nil))
 			} else {
 				w.Reading = scan.Reading{Stage: scan.Stage(ev.Stage), Side: ev.Side, Done: ev.Done, Total: ev.Total, Guess: ev.Guess}
+				w.Share = 0
 			}
+			ev.Share = w.Share
 			r.going[ev.Key()] = w
 		}
 	case "moving":
 		if w, ok := r.going[ev.Key()]; ok {
 			w.Speed = ev.Speed
+			if w.Reading.Stage == "" {
+				w.Share = max(w.Share, ev.Share)
+			}
+			ev.Share = w.Share
 			r.going[ev.Key()] = w
 		}
 	case "finished":
 		delete(r.going, ev.Key())
 	case "previewing":
 		if p := r.previews[ev.Key()]; p != nil {
-			p.at = ev
+			p.at = *ev
 		}
 	}
+}
+
+// stepsDone is how many steps of its plan a run has finished, and of how many.
+func (r *Runner) stepsDone(key string) (done, total int) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	w := r.going[key]
+	return w.Done, w.Total
 }
 
 // Working lists the runs in progress, the oldest first.

@@ -7,6 +7,7 @@ import { dayTime } from '../lib/dayTime'
 import { useGoTo, type Place } from '../lib/goTo'
 import { useT } from '../lib/i18n'
 import type { JobStatus } from '../lib/jobList'
+import { shareOf } from '../lib/progressShare'
 
 /**
  * A job's one status, as its row and its page show it. A held run, a
@@ -45,7 +46,6 @@ export function JobStatusLine({
 
   switch (status) {
     case 'running': {
-      const total = event?.total ?? 0
       // A run still waiting for another job has not touched either side.
       const badge = job.queued ? (
         <Badge tone="neutral">{t('status.queued')}</Badge>
@@ -54,12 +54,12 @@ export function JobStatusLine({
           {t('status.running')}
         </Badge>
       )
-      if (total === 0) return badge
+      if (!event?.total) return badge
       return (
         <span className="flex w-full flex-col items-end gap-1 max-[600px]:items-start">
           {badge}
           <span className="glim-meter h-1 w-24 overflow-hidden rounded-[var(--radius-pill)] bg-stone-surface3" aria-hidden>
-            <span className="block h-full bg-accent" style={{ width: `${Math.min(1, (event?.done ?? 0) / total) * 100}%` }} />
+            <span className="block h-full bg-accent" style={{ width: `${(shareOf(event) ?? 1) * 100}%` }} />
           </span>
         </span>
       )

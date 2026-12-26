@@ -10,6 +10,14 @@ export function progressShare(done: number, total: number, guess = false): numbe
   return Math.min(guess ? 0.99 : 1, done / total)
 }
 
+/**
+ * How much of a run or a reading is done, by the engine's own share where it
+ * sends one, since only that counts the bytes of files still on their way.
+ */
+export function shareOf(at: { done?: number; total?: number; guess?: boolean; share?: number }): number | null {
+  return at.share ?? progressShare(at.done ?? 0, at.total ?? 0, at.guess)
+}
+
 /** A share as a whole percentage, spaced and signed the reader's way. */
 export function percent(share: number, lang: string): string {
   return new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits: 0 }).format(share)

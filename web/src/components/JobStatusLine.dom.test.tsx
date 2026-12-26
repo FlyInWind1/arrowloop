@@ -29,6 +29,14 @@ describe('JobStatusLine', () => {
   })
 })
 
+describe('the bar of a running job', () => {
+  it('stands at the share the engine sends', () => {
+    const event = { job: 'camera', phase: 'progress', done: 0, total: 1, share: 0.43 } as const
+    const { container } = render(<JobStatusLine job={{ ...camera, running: true }} status="running" event={event} />)
+    expect(container.querySelector<HTMLElement>('.glim-meter > span')?.style.width).toBe('43%')
+  })
+})
+
 describe('HeldBadge', () => {
   it.each([
     ['mobile', 'Waits for wifi'],

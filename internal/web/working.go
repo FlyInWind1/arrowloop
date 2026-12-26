@@ -22,6 +22,8 @@ type workView struct {
 	Guess bool   `json:"guess,omitempty"`
 	// Speed is the bytes a second a run moves.
 	Speed int64 `json:"speed,omitempty"`
+	// Share is how much of a run's plan is done, from 0 to 1.
+	Share float64 `json:"share,omitempty"`
 }
 
 // listWorking lists the runs under way, the oldest first, then the runs
@@ -30,7 +32,7 @@ type workView struct {
 func (s *Server) listWorking(w http.ResponseWriter, r *http.Request) {
 	out := []workView{}
 	for _, run := range s.Runner.Working() {
-		v := workView{Job: run.Job, ID: run.JobID, Done: run.Done, Total: run.Total, Speed: run.Speed}
+		v := workView{Job: run.Job, ID: run.JobID, Done: run.Done, Total: run.Total, Speed: run.Speed, Share: run.Share}
 		if read := run.Reading; read.Stage != "" {
 			v.Stage, v.Side, v.Done, v.Total, v.Guess = string(read.Stage), read.Side, read.Done, read.Total, read.Guess
 		}

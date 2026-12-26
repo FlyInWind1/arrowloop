@@ -32,15 +32,17 @@ export function Pace({ event, speed = 0 }: { event: RunEvent | undefined; speed?
   const done = event?.done ?? 0
   const total = event?.total ?? 0
 
+  const measuring = event !== undefined && counting(event)
+  // The side changes with every file once work moves, so it only marks a
+  // stage while the job is being read.
+  const current = event?.stage ? `${event.stage} ${event.side ?? ''}` : ''
+
   useEffect(() => {
-    if (!event || !counting(event)) {
+    if (!measuring) {
       // A finished or restarted run starts its own measurement.
       samples.current = []
       return
     }
-    // The side changes with every file once work moves, so it only marks a
-    // stage while the job is being read.
-    const current = event.stage ? `${event.stage} ${event.side ?? ''}` : ''
     if (current !== stage.current) {
       stage.current = current
       samples.current = []
@@ -48,7 +50,7 @@ export function Pace({ event, speed = 0 }: { event: RunEvent | undefined; speed?
     const now = Date.now()
     samples.current.push({ at: now, done })
     samples.current = samples.current.filter((s) => now - s.at <= WINDOW_MS)
-  }, [event, done])
+  }, [measuring, current, done])
 
   // Re-renders every second, so a stalled run does not look nearly done.
   useEffect(() => {
@@ -56,7 +58,7 @@ export function Pace({ event, speed = 0 }: { event: RunEvent | undefined; speed?
     return () => clearInterval(id)
   }, [])
 
-  if (!event || !counting(event)) return null
+  if (!measuring) return null
   const moving = speed > 0
   if (total <= 0 && !moving) return null
 

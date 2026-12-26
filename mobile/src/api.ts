@@ -610,6 +610,8 @@ export interface RunEvent {
   rate?: number;
   /** Bytes a second, on every "moving" event while anything moves at all. */
   speed?: number;
+  /** How much of the run's plan is done, from 0 to 1, with the bytes across in files in transfer. */
+  share?: number;
 }
 
 /**

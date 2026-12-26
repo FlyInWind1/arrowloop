@@ -15,6 +15,8 @@ internal data class Work(
     val guess: Boolean = false,
     /** The bytes a second a run moves. */
     val speed: Long = 0,
+    /** The engine's own share of a run's plan, with the bytes across in files in transfer. */
+    val share: Double = 0.0,
 )
 
 /**
@@ -23,6 +25,10 @@ internal data class Work(
  */
 internal fun share(done: Int, total: Int, guess: Boolean): Double? =
     if (total <= 0 || (guess && done > total)) null else minOf(if (guess) 0.99 else 1.0, done.toDouble() / total)
+
+/** The engine's share where it sends one, which it does for a run and not for a reading. */
+internal fun share(work: Work): Double? =
+    if (work.share > 0) work.share else share(work.done, work.total, work.guess)
 
 /** What the notification is about: the first job that is not waiting for its turn. */
 internal fun shown(work: List<Work>): Work? = work.firstOrNull { !it.queued } ?: work.firstOrNull()

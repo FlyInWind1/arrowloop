@@ -1,7 +1,7 @@
 import { Pace } from './Pace'
 import type { RunEvent } from '../lib/api'
 import { translateSide, useT } from '../lib/i18n'
-import { percent, progressShare } from '../lib/progressShare'
+import { percent, shareOf } from '../lib/progressShare'
 import { stageKey } from '../lib/readingStage'
 import { stepKey } from '../lib/runStep'
 
@@ -16,7 +16,7 @@ export function JobProgress({ event, speed, waiting }: { event?: RunEvent; speed
   const { t, lang } = useT()
   const total = event?.total ?? 0
   const done = event?.done ?? 0
-  const measured = progressShare(done, total, event?.guess)
+  const measured = shareOf(event ?? {})
   const known = measured !== null
   const share = measured ?? 0
   const format = new Intl.NumberFormat(lang)
@@ -46,8 +46,8 @@ export function JobProgress({ event, speed, waiting }: { event?: RunEvent; speed
           className="glim-meter h-1 min-w-0 flex-1 overflow-hidden rounded-[var(--radius-pill)] bg-stone-surface3"
           role="progressbar"
           aria-valuemin={0}
-          aria-valuemax={known ? total : undefined}
-          aria-valuenow={known ? done : undefined}
+          aria-valuemax={known ? 100 : undefined}
+          aria-valuenow={known ? Math.round(share * 100) : undefined}
         >
           <div
             className={`h-full bg-accent transition-[width] ${known ? '' : 'glim-indeterminate'}`}

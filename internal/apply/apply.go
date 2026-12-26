@@ -38,7 +38,7 @@ import (
 type Progress interface {
 	Starting(total int)
 	// Did gets each finished step with the note its line carries; see
-	// Entry.Note.
+	// Entry.Note. A conflict is told as it begins, before the count moves.
 	Did(kind, path, side, note string, done, total int)
 }
 
@@ -250,8 +250,9 @@ func (t *tally) step(kind, path, side string) {
 	t.note(kind, path, side, "")
 }
 
-// passed moves the progress past a file that needed no work. It leaves no line
-// in the run's list, which says what the run did to files.
+// passed moves the progress past a file that needed no work, or whose line is
+// already written. It leaves no line in the run's list, which says what the run
+// did to files.
 func (t *tally) passed(path string) {
 	t.mu.Lock()
 	t.done++
@@ -307,6 +308,18 @@ func (t *tally) note(kind, path, side, note string) {
 	t.mu.Unlock()
 	if watcher != nil {
 		watcher.Did(kind, path, side, note, done, total)
+	}
+}
+
+// began writes the line of a step that has still to be carried out and names it
+// to the watcher, leaving the count to passed.
+func (t *tally) began(kind, path, note string) {
+	t.mu.Lock()
+	t.record(Entry{Kind: kind, Path: path, Note: note})
+	done, total, watcher := t.done, t.total, t.progress
+	t.mu.Unlock()
+	if watcher != nil {
+		watcher.Did(kind, path, "", note, done, total)
 	}
 }
 
@@ -1240,8 +1253,12 @@ func one(ctx context.Context, ends Ends, rec recorder, act plan.Action, runID st
 			}
 		})
 		// Record what was decided, since on a scheduled run nobody chose.
-		t.note("conflict", spelled(act), "", act.Resolve.String())
-		return resolveConflict(ctx, ends, rec, act, runID, opt)
+		t.began("conflict", spelled(act), act.Resolve.String())
+		if err := resolveConflict(ctx, ends, rec, act, runID, opt); err != nil {
+			return err
+		}
+		t.passed(spelled(act))
+		return nil
 	}
 	return fmt.Errorf("unknown action kind %v", act.Kind)
 }
