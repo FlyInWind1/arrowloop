@@ -263,6 +263,41 @@ func TestARunWaitsForTheConnectionAndCarriesOnOnceItIsBack(t *testing.T) {
 	}
 }
 
+func TestAStepThatFailedBeforeTheConnectionCameBackIsTriedAgainAtOnce(t *testing.T) {
+	quickly(t)
+	j := newCopyJob(t)
+	j.ends.Right = &flaky{Fs: j.ends.Right}
+	var codes []string
+	run := &tally{link: link{waits: reconnectWaits(0), log: func(e Entry) { codes = append(codes, e.Code) }}}
+	drops := func(during func()) func(context.Context) error {
+		tries := 0
+		return func(context.Context) error {
+			if tries++; tries > 1 {
+				return nil
+			}
+			during()
+			return errNoNetwork
+		}
+	}
+	steady := func(step func(context.Context) error) {
+		t.Helper()
+		if err := run.steady(context.Background(), j.ends, []plan.Side{plan.Right}, step); err != nil {
+			t.Fatalf("step: %v", err)
+		}
+	}
+
+	steady(drops(func() { steady(drops(func() {})) }))
+	if got := strings.Join(codes, " "); got != "connectionLost connectionRetry connectionBack" {
+		t.Errorf("one outage reads %q in the log", got)
+	}
+
+	codes = nil
+	steady(drops(func() {}))
+	if got := strings.Join(codes, " "); got != "connectionLost connectionRetry connectionBack" {
+		t.Errorf("a later outage reads %q in the log", got)
+	}
+}
+
 func TestARunStopsOnceTheConnectionStaysAway(t *testing.T) {
 	quickly(t)
 	j := newCopyJob(t)

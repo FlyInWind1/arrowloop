@@ -95,6 +95,7 @@ func fatal(err error) bool {
 type link struct {
 	mu    sync.Mutex
 	down  chan struct{} // closed once the wait in progress is over; nil without one
+	over  int           // how many waits have ended
 	gone  *LostError
 	log   func(Entry)
 	waits []time.Duration
@@ -121,13 +122,22 @@ func (l *link) hold(ctx context.Context) error {
 	return nil
 }
 
+// ended is how many waits for a lost connection are over.
+func (l *link) ended() int {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.over
+}
+
 // recover takes a step that lost the connection to side with err, and returns
 // what the step comes to once the connection is back, or a *LostError once it
-// stayed away.
-func (l *link) recover(ctx context.Context, side plan.Side, err error, step func(context.Context) error) error {
+// stayed away. after is how many waits had ended when the step began: if more
+// have by now, err belongs to an outage that is over, and the step is tried
+// again right away.
+func (l *link) recover(ctx context.Context, side plan.Side, after int, err error, step func(context.Context) error) error {
 	ctx = once(ctx)
 	l.mu.Lock()
-	if l.gone != nil || l.down != nil {
+	if l.gone != nil || l.down != nil || l.over != after {
 		l.mu.Unlock()
 		if err := l.hold(ctx); err != nil {
 			return err
@@ -142,6 +152,7 @@ func (l *link) recover(ctx context.Context, side plan.Side, err error, step func
 	defer func() {
 		l.mu.Lock()
 		l.down, l.gone = nil, gone
+		l.over++
 		l.mu.Unlock()
 		close(down)
 	}()
@@ -211,9 +222,14 @@ func reaches(act plan.Action) []plan.Side {
 // goes along from try to try.
 func (t *tally) steady(ctx context.Context, ends Ends, sides []plan.Side, step func(context.Context) error) error {
 	ctx = context.WithValue(ctx, progressKey{}, &progress{})
-	err := step(ctx)
+	var after int
+	try := func(ctx context.Context) error {
+		after = t.link.ended()
+		return step(ctx)
+	}
+	err := try(ctx)
 	for cutOff(err) && ctx.Err() == nil {
-		err = t.link.recover(ctx, ends.cutFrom(ctx, sides...), err, step)
+		err = t.link.recover(ctx, ends.cutFrom(ctx, sides...), after, err, try)
 	}
 	return err
 }
