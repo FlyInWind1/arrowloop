@@ -27,6 +27,7 @@ import (
 	"github.com/rclone/rclone/lib/encoder"
 
 	"github.com/junkerderprovinz/arrowloop/internal/fsretry"
+	"github.com/junkerderprovinz/arrowloop/internal/mediastore"
 	"github.com/junkerderprovinz/arrowloop/internal/ownfiles"
 	"github.com/junkerderprovinz/arrowloop/internal/scan"
 )
@@ -432,6 +433,7 @@ func (s *Server) remove(w http.ResponseWriter, r *http.Request) {
 		answer(w, err)
 		return
 	}
+	mediastore.ChangedPath(filepath.Join(root.Name(), c.Path))
 	w.WriteHeader(http.StatusNoContent)
 }
 
@@ -489,6 +491,8 @@ func (s *Server) move(w http.ResponseWriter, r *http.Request) {
 		answer(w, err)
 		return
 	}
+	mediastore.ChangedPath(filepath.Join(root.Name(), c.From))
+	mediastore.ChangedPath(filepath.Join(root.Name(), c.To))
 	info, err := root.Lstat(c.To)
 	if err != nil {
 		answer(w, err)
@@ -613,6 +617,7 @@ func (s *Server) write(w http.ResponseWriter, r *http.Request) {
 		answer(w, err)
 		return
 	}
+	mediastore.ChangedPath(filepath.Join(root.Name(), rel))
 	reply(w, entry(info))
 }
 

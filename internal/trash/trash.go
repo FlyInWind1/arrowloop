@@ -21,6 +21,7 @@ import (
 	"github.com/rclone/rclone/fs/operations"
 	"github.com/rclone/rclone/fs/walk"
 
+	"github.com/junkerderprovinz/arrowloop/internal/mediastore"
 	"github.com/junkerderprovinz/arrowloop/internal/scan"
 )
 
@@ -260,5 +261,9 @@ func Restore(ctx context.Context, f fs.Fs, store Store, rel, runID string) error
 func Move(ctx context.Context, f fs.Fs, dst, src string) error {
 	ctx, ci := fs.AddConfig(ctx)
 	ci.Metadata = false
-	return operations.MoveFile(ctx, f, f, dst, src)
+	if err := operations.MoveFile(ctx, f, f, dst, src); err != nil {
+		return err
+	}
+	mediastore.Changed(f, src, dst)
+	return nil
 }

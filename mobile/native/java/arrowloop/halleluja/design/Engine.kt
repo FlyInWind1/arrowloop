@@ -323,6 +323,7 @@ object Engine {
         // Without these the engine takes the Android target away again.
         builder.environment().putAll(AppData.environment(context))
         builder.environment().putAll(Docs.environment(context))
+        builder.environment().putAll(Gallery.environment(context))
         val authorities = Authorities.environment(context)
         if (authorities.isNotEmpty()) {
             note(context, "trusting the certificate authorities installed in Android's settings")

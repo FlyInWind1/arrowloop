@@ -181,6 +181,7 @@ class EngineService : Service() {
             // blank them.
             if (Engine.start(this)) ours = true
             val failed = !work(wake, change)
+            Gallery.settle()
             // On the main thread, where the starts arrive: one asked for
             // after the run last looked is either taken on there, or finds
             // no run under way and begins its own.
@@ -208,6 +209,7 @@ class EngineService : Service() {
                 show(now, pace)
                 Thread.sleep(TICK_MS)
             }
+            Gallery.settle()
             main.post { unguard() }
         }.start()
     }

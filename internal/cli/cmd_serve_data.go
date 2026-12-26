@@ -92,6 +92,10 @@ func linkServed(t appdata.Target, addr, knownHosts string) {
 // folders other apps share with it; see internal/appdocs.
 const envDocsSocket = "ARROWLOOP_DOCS_SOCKET"
 
+// envMediaSocket names the socket on which the phone app takes the files that
+// changed; see internal/mediastore.
+const envMediaSocket = "ARROWLOOP_MEDIA_SOCKET"
+
 // linkAppDocs offers those folders as a target while the phone app has any,
 // and takes it away again when it has none.
 func linkAppDocs(home string) {

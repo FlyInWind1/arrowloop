@@ -26,6 +26,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/detach"
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
 	"github.com/junkerderprovinz/arrowloop/internal/lockprobe"
+	"github.com/junkerderprovinz/arrowloop/internal/mediastore"
 	"github.com/junkerderprovinz/arrowloop/internal/pathid"
 	"github.com/junkerderprovinz/arrowloop/internal/plan"
 	"github.com/junkerderprovinz/arrowloop/internal/scan"
@@ -1006,6 +1007,9 @@ func copyFile(ctx context.Context, dst, src fs.Fs, dstPath, srcPath string) erro
 	if ownerRefused(err) {
 		err = send(withoutOwner(ctx))
 	}
+	if err == nil {
+		mediastore.Changed(dst, dstPath)
+	}
 	return err
 }
 
@@ -1364,7 +1368,11 @@ func replacing(there *scan.Entry) string {
 // question the same way.
 func discard(ctx context.Context, f fs.Fs, obj fs.Object, runID string) error {
 	if !trashKept(ctx) {
-		return operations.DeleteFile(ctx, obj)
+		err := operations.DeleteFile(ctx, obj)
+		if err == nil {
+			mediastore.Changed(f, obj.Remote())
+		}
+		return err
 	}
 	dst := path.Join(scan.TrashDir, runID, obj.Remote())
 	return trash.Move(ctx, f, dst, obj.Remote())

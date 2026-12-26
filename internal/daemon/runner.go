@@ -29,6 +29,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/job"
 	"github.com/junkerderprovinz/arrowloop/internal/jobid"
 	"github.com/junkerderprovinz/arrowloop/internal/joblock"
+	"github.com/junkerderprovinz/arrowloop/internal/mediastore"
 	alnotify "github.com/junkerderprovinz/arrowloop/internal/notify"
 	"github.com/junkerderprovinz/arrowloop/internal/plan"
 	"github.com/junkerderprovinz/arrowloop/internal/scan"
@@ -779,6 +780,7 @@ func (r *Runner) executeOnce(ctx context.Context, j job.Job, only []string, show
 	}
 	defer ends.Close(context.WithoutCancel(ctx))
 	defer db.Close()
+	defer mediastore.Flush()
 	// Afterwards, because the run may be what creates the folder.
 	defer hideMeta(ends)
 

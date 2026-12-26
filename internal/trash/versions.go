@@ -10,6 +10,8 @@ import (
 
 	"github.com/rclone/rclone/fs"
 	"github.com/rclone/rclone/fs/operations"
+
+	"github.com/junkerderprovinz/arrowloop/internal/mediastore"
 )
 
 // KeepVersion sets the file currently at rel aside before something overwrites
@@ -127,7 +129,11 @@ func RestoreVersion(ctx context.Context, f fs.Fs, rel, runID string, now time.Ti
 		}
 	}
 
-	return operations.CopyFile(ctx, f, f, dest, src)
+	if err := operations.CopyFile(ctx, f, f, dest, src); err != nil {
+		return err
+	}
+	mediastore.Changed(f, dest)
+	return nil
 }
 
 // freeAside names the version that keeps the live file at dest, stamped now or

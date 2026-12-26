@@ -20,6 +20,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/direct"
 	"github.com/junkerderprovinz/arrowloop/internal/hold"
 	"github.com/junkerderprovinz/arrowloop/internal/lockbox"
+	"github.com/junkerderprovinz/arrowloop/internal/mediastore"
 	"github.com/junkerderprovinz/arrowloop/internal/pairing"
 	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
 	"github.com/junkerderprovinz/arrowloop/internal/remotes"
@@ -115,6 +116,9 @@ func (o Options) cmdWeb(ctx context.Context, args []string) error {
 	}
 	linkTargets(filepath.Dir(*configPath))
 	linkAppDocs(filepath.Dir(*configPath))
+	if socket := os.Getenv(envMediaSocket); socket != "" {
+		mediastore.UseSocket(socket)
+	}
 	cfg, err := o.load(ctx, box, *configPath)
 	if err != nil {
 		return err
