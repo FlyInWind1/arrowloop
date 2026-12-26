@@ -27,8 +27,9 @@ export function FieldRow(props: FieldRowProps) {
 
 function PlacedRow({ label, hint, end, gauge, own, children }: FieldRowProps) {
   const { p } = useTheme();
-  const { width, below, report } = useContext(Group)!;
+  const { place, sizes, report } = useContext(Group)!;
   const id = useId();
+  const { width, below } = place(sizes[id]);
   const row = useRef<View>(null);
   const name = useRef<View>(null);
   const box = useRef<View>(null);

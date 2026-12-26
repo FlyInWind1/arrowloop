@@ -1,20 +1,21 @@
 import { useFocusEffect, useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, TextInput, View } from "react-native";
 import { api, type JobConfig, type Remote } from "../api";
 import { ButtonRow } from "../buttonRow";
 import { NewListWindow } from "../newList";
 import { Field, LinesField, NumberField, Refusal, TimeField, UnitField } from "../fields";
-import { ChoiceRow, SelectRow } from "../choiceRow";
+import { ChoiceRow, Dropdown, SelectRow } from "../choiceRow";
 import { FolderPicker } from "../FolderPicker";
 import { JobLive } from "./JobLive";
 import { brandTile, Glyph, ProviderMark } from "../glyphs";
 import { AccessNotice, tellAfterSaving, useFileAccess } from "../fileAccess";
 import { PairedFilesNotice } from "../notice";
 import { useT, type T } from "../i18n";
-import { GroupWindow, HueRow, newGroupId } from "../jobGroups";
+import { GroupWindow, HueDot, HueRow, newGroupId } from "../jobGroups";
+import { JobParts, PartGroup } from "../jobParts";
 import type { JobsStack, Nav } from "../nav";
-import { space, text } from "../theme";
+import { space, startAlign, text, TOUCH } from "../theme";
 import { useEngineSettings } from "../settings";
 import { useReadAgain } from "../useEngine";
 import { settler } from "../settle";
@@ -22,9 +23,10 @@ import { DEVICE, sideMark } from "../sideRow";
 import { remoteOf, sideName, sidePair } from "../sides";
 import { isAccount } from "../space";
 import { animateNext, useMotion } from "../motion";
-import { durationWritten, foldOf, foldsAt, spotOf, type Fold, type Spot } from "../jobSpot";
+import { durationWritten, partOf, spotOf, type Part, type Spot } from "../jobSpot";
 import { nameFromSides, startingJob } from "../jobName";
 import { jobWritten } from "../jobWritten";
+import { ModePicker, type Mode } from "../modePicker";
 import { NetworkPart } from "../networkPart";
 import { rootWritten } from "../rootTarget";
 import { nextJobOptions } from "../nextJob";
@@ -48,9 +50,10 @@ import {
   SubCard,
   Toggle,
   usePageScroll,
+  useFieldFill,
   useTheme,
 } from "../ui";
-import { WayButton } from "../way";
+import { WayButton, wayOf, type Way as Direction } from "../way";
 import { amount, globalBrakes, type Brakes, type JobLearning } from "../../../web/src/lib/anomalies";
 import { jobsUsing, LIST_EXAMPLE, offered, pickSet, takesNothing, type Way } from "../../../web/src/lib/sharedLists";
 import {
@@ -86,6 +89,8 @@ import {
   type DurationUnit,
 } from "../../../web/src/lib/duration";
 import { RECONNECT_FOR } from "../../../web/src/lib/reconnect.data";
+import { describeCadence, readCadence } from "../../../web/src/lib/cadence";
+import { capitalized } from "../../../web/src/lib/capitalized";
 import { targetLabel } from "../../../web/src/lib/targetLabels";
 import { sideClash } from "../../../web/src/lib/sideClash";
 
@@ -95,6 +100,10 @@ import { sideClash } from "../../../web/src/lib/sideClash";
 /** How long a field waits before it writes itself, so a typed path is one write. */
 const WRITE_AFTER = 700;
 
+/** How many files the engine moves at once where a job names no number, and the most the web offers. */
+const TRANSFERS = 4;
+const MAX_TRANSFERS = 64;
+
 /** The group field's entry that names a new group, which no group id can be. */
 const NEW_GROUP = "+";
 
@@ -102,8 +111,8 @@ export function JobEdit() {
   // Opening and editing a job share this screen; see App.tsx.
   const route = useRoute<RouteProp<JobsStack, "JobEdit" | "JobDetail">>();
   const nav = useNavigation<Nav<JobsStack>>();
-  const { t } = useT();
-  const { ms } = useMotion();
+  const { t, lang } = useT();
+  const { p, corners } = useTheme();
   const editing = route.params?.name;
 
   const [job, setJob] = useState<JobConfig | null>(null);
@@ -275,18 +284,21 @@ export function JobEdit() {
   const showsTolerance = useRef(false);
   if (ownTolerance(job?.modWindow)) showsTolerance.current = true;
 
-  // A new job shows only what it needs to run, a saved one everything.
-  const [opened, setOpened] = useState(() => foldsAt(Boolean(editing)));
-  const toggle = (part: Fold) => (open: boolean) => setOpened((o) => ({ ...o, [part]: open }));
+  const [part, setPart] = useState<Part>("happens");
+  // A new job keeps the brakes shut, which it needs no word on to run.
+  const [opened, setOpened] = useState({ brakes: Boolean(editing), usual: Boolean(editing) });
+  const toggle = (fold: "brakes" | "usual") => (open: boolean) => setOpened((o) => ({ ...o, [fold]: open }));
+  const [coloring, setColoring] = useState(false);
   // The name follows the chosen folders until somebody types one.
   const named = useRef(Boolean(editing));
 
-  /** Brings a field into view, opening its part first when that is shut. */
+  /** Brings a field into view, under its tab where it has one. */
   const reveal = (spot: Spot) => {
-    const part = foldOf(spot);
-    if (!part || opened[part]) return scroll.reveal(refs[spot]);
-    setOpened((o) => ({ ...o, [part]: true }));
-    setTimeout(() => scroll.reveal(refs[spot]), ms.layout + 50);
+    const next = partOf(spot);
+    if (!next || next === part) return scroll.reveal(refs[spot]);
+    setPart(next);
+    // A hidden panel has no place on the page until it is drawn.
+    setTimeout(() => scroll.reveal(refs[spot]), 50);
   };
 
   /** Sets a side, and the name from the folders while nobody has typed one. */
@@ -329,7 +341,13 @@ export function JobEdit() {
 
   const [upper, lower] = sidePair(job.left, job.right, t);
 
-  const way = job.direction ?? "both";
+  const way = wayOf(job.direction);
+  // A two-way job neither mirrors, moves nor waits for a file to age.
+  const setWay = (direction: Direction, mode: Mode) =>
+    set(direction === "both" ? { direction, mode: "sync", minAgeDays: undefined } : { direction, mode }, true);
+  const mode = (job.mode ?? "sync") as Mode;
+  const transfers = job.transfers ?? TRANSFERS;
+  const rules = [job.include, job.exclude, job.includeSets, job.excludeSets].reduce((sum, list) => sum + (list?.length ?? 0), 0);
   const brakes = globalBrakes(engineSettings?.newJob as Partial<Brakes> | undefined);
 
   // A refused Save shakes, says why at the field it concerns and scrolls
@@ -362,6 +380,192 @@ export function JobEdit() {
     problem && (editing || tried) ? problem : !problem && error ? { spot: spotOf(error), text: error } : null;
   const reason = (spot: Spot) => (said?.spot === spot ? said.text : undefined);
 
+  const when = (
+    <>
+      <View ref={scheduleRef} collapsable={false} style={styles.stack}>
+        <Schedule
+          label={t("edit.when")}
+          value={job.schedule ?? ""}
+          watch={Boolean(job.watch)}
+          settle={job.watchSettle ?? ""}
+          onChange={(patch) => set(patch, true)}
+        />
+        {reason("schedule") ? <Refusal text={reason("schedule") ?? ""} /> : null}
+      </View>
+      <View ref={quietRef} collapsable={false}>
+        <DurationField
+          label={t("edit.quietPeriod")}
+          hint={t("edit.quietHint")}
+          value={job.quietPeriod ?? ""}
+          onChange={(quietPeriod) => set({ quietPeriod: durationWritten(quietPeriod) })}
+          error={reason("quiet")}
+        />
+      </View>
+      {/* No choice for the program start: the wake-ups run whatever is
+          due, and a job's runAtStart from another machine is saved back
+          as it came. */}
+      <Body muted>{t("edit.atStartPhone")}</Body>
+      <SelectRow
+        label={t("edit.then")}
+        hint={t("edit.thenHint")}
+        value={job.then ?? ""}
+        options={nextJobOptions(jobs, job, t("edit.thenNone"))}
+        onChange={(then) => set({ then: then || undefined }, true)}
+      />
+    </>
+  );
+
+  const files = (
+    <>
+      <PartGroup title={t("edit.inclusions")}>
+        <RowLabel hint={t("edit.includeSetsHint")}>{t("engine.sets")}</RowLabel>
+        <SharedListPicker job={job} lists={lists} jobs={jobs} way="include" set={set} onLists={reloadSettings} onManage={manageLists} />
+        {takesNothing(job, emptySets) ? <TakesNothing /> : null}
+        <LinesField
+          label={t("edit.ownInclude")}
+          hint={t("edit.includeHint")}
+          value={job.include ?? []}
+          onChange={(list) => set({ include: list })}
+          placeholder={"*.jpg\nDCIM/**"}
+        />
+      </PartGroup>
+      {/* A shared list adds its patterns to the job's own. */}
+      <PartGroup title={t("edit.exclude")}>
+        <RowLabel hint={t("edit.excludeSetsHint")}>{t("engine.sets")}</RowLabel>
+        <SharedListPicker job={job} lists={lists} jobs={jobs} way="exclude" set={set} onLists={reloadSettings} onManage={manageLists} />
+        <View ref={excludeRef} collapsable={false}>
+          <LinesField
+            label={t("edit.ownExclude")}
+            hint={t("edit.excludeHint")}
+            value={job.exclude ?? []}
+            onChange={(list) => set({ exclude: list })}
+            placeholder={"*.tmp\n.thumbnails/"}
+            error={reason("exclude")}
+          />
+        </View>
+      </PartGroup>
+      <Toggle
+        label={t("edit.emptyDirs")}
+        value={Boolean(job.emptyDirs)}
+        onChange={(emptyDirs) => set({ emptyDirs }, true)}
+      />
+      <Toggle
+        label={t("edit.links")}
+        hint={t("edit.linksHint")}
+        value={Boolean(job.links)}
+        onChange={(links) => set({ links }, true)}
+      />
+      <Toggle
+        label={t("edit.metadata")}
+        hint={t("edit.metadataHint")}
+        value={Boolean(job.metadata)}
+        onChange={(metadata) => set({ metadata }, true)}
+      />
+    </>
+  );
+
+  // Only a two-way job can meet a conflict, and only a one-way job waits for a file to age.
+  const deleted = (
+    <>
+      <Toggle
+        label={t("edit.trash")}
+        hint={t("edit.trashHint")}
+        value={!job.noTrash}
+        onChange={(on) => set({ noTrash: !on }, true)}
+      />
+      {editing && !job.noTrash ? (
+        <ButtonRow>
+          <Button
+            label={`${t("nav.trash")} · ${upper}`}
+            glyph="IconTrash"
+            onPress={() => nav.navigate("Trash", { name: editing, side: "left", place: upper })}
+          />
+          <Button
+            label={`${t("nav.trash")} · ${lower}`}
+            glyph="IconTrash"
+            onPress={() => nav.navigate("Trash", { name: editing, side: "right", place: lower })}
+          />
+        </ButtonRow>
+      ) : null}
+      {way === "both" ? (
+        <Toggle
+          label={t("edit.newerWins")}
+          hint={t("edit.newerWinsHint")}
+          value={Boolean(job.newerWins)}
+          onChange={(newerWins) => set({ newerWins }, true)}
+        />
+      ) : (
+        <MinAgeField value={job.minAgeDays} onChange={(days, now) => set({ minAgeDays: days }, now)} />
+      )}
+    </>
+  );
+
+  const transfer = (
+    <>
+      <NumberField
+        label={t("engine.transfers")}
+        value={String(transfers)}
+        onChange={(v) => {
+          const count = Number(v.replace(/[^\d]/g, ""));
+          if (count > 0) set({ transfers: Math.min(MAX_TRANSFERS, count) });
+        }}
+      />
+      <View ref={compareByRef} collapsable={false}>
+        <ChoiceRow
+          label={t("engine.compareBy")}
+          hint={t("engine.compareByHint")}
+          bar
+          value={job.compareBy ?? "auto"}
+          onChange={(by) => set({ compareBy: by === "auto" ? undefined : by }, true)}
+          options={[
+            { value: "auto", label: t("engine.compareAuto") },
+            { value: "size", label: t("engine.compareSize") },
+            { value: "content", label: t("engine.compareContent") },
+            { value: "name", label: t("engine.compareName") },
+          ]}
+        />
+      </View>
+      {showsTolerance.current ? (
+        <View ref={modWindowRef} collapsable={false}>
+          <DurationField
+            label={t("engine.modWindow")}
+            hint={t("engine.modWindowHint")}
+            value={job.modWindow || MOD_WINDOW}
+            onChange={(modWindow) => set({ modWindow: durationWritten(modWindow) })}
+            units={TOLERANCE_UNITS}
+            error={reason("modWindow")}
+          />
+        </View>
+      ) : null}
+      <View ref={reconnectRef} collapsable={false}>
+        <DurationField
+          label={t("edit.reconnectFor")}
+          hint={t("edit.reconnectForHint")}
+          value={job.reconnectFor || RECONNECT_FOR}
+          onChange={(reconnectFor) => set({ reconnectFor: reconnectFor || undefined })}
+          error={reason("reconnect")}
+        />
+      </View>
+      <Toggle
+        label={t("edit.ignoreDenied")}
+        hint={t("edit.ignoreDeniedHint")}
+        value={Boolean(job.ignoreDenied)}
+        onChange={(ignoreDenied) => set({ ignoreDenied }, true)}
+      />
+      <Toggle
+        label={t("edit.checkAfterRun")}
+        hint={t("edit.checkAfterRunHint")}
+        value={Boolean(job.checkAfterRun)}
+        onChange={(checkAfterRun) => set({ checkAfterRun }, true)}
+      />
+      <NetworkPart
+        job={job}
+        across={acrossNetwork(job.left, remotes) || acrossNetwork(job.right, remotes)}
+        set={set}
+      />
+    </>
+  );
+
   return (
     <Page scroll={scroll}>
       {editing ? (
@@ -376,8 +580,7 @@ export function JobEdit() {
 
       <Section title={t("phone.job")} hue={0}>
         <View ref={nameRef} collapsable={false}>
-          <Field
-            label={t("edit.name")}
+          <NameField
             value={job.name}
             onChange={(name) => {
               named.current = true;
@@ -386,19 +589,29 @@ export function JobEdit() {
             error={reason("name")}
           />
         </View>
-        <SelectRow
-          label={t("edit.group")}
-          value={job.group ?? ""}
-          options={[
-            { value: "", label: t("edit.groupNone") },
-            ...groups.map((g) => ({ value: g.id, label: g.name })),
-            { value: NEW_GROUP, label: t("groups.add"), glyph: "IconAdd" },
-          ]}
-          onChange={(group) => (group === NEW_GROUP ? setMaking({ id: newGroupId(), name: "" }) : set({ group: group || undefined }, true))}
-        />
-        <RowLabel>{t("edit.color")}</RowLabel>
-        {/* Written after a pause, since the picker hands over every colour it passes. */}
-        <HueRow value={job.color} onChange={(color) => set({ color })} />
+        <View style={styles.head}>
+          <View style={styles.group}>
+            <Dropdown
+              label={t("edit.group")}
+              value={job.group ?? ""}
+              options={[
+                { value: "", label: t("edit.groupNone") },
+                ...groups.map((g) => ({ value: g.id, label: g.name })),
+                { value: NEW_GROUP, label: t("groups.add"), glyph: "IconAdd" },
+              ]}
+              onChange={(group) => (group === NEW_GROUP ? setMaking({ id: newGroupId(), name: "" }) : set({ group: group || undefined }, true))}
+            />
+          </View>
+          <Press
+            onPress={() => setColoring(true)}
+            accessibilityRole="button"
+            accessibilityLabel={t("edit.color")}
+            android_ripple={{ color: p.hover }}
+            style={[styles.dot, corners.control, { backgroundColor: p.surface2 }]}
+          >
+            <HueDot value={job.color} />
+          </Press>
+        </View>
         {/* The sides stand one above the other, so the direction between them
             points from the one to the other. */}
         <View style={styles.sides}>
@@ -416,10 +629,7 @@ export function JobEdit() {
             value={way}
             upper={upper}
             lower={lower}
-            // A two-way job neither mirrors, moves nor waits for a file to age.
-            onChange={(direction) =>
-              set(direction === "both" ? { direction, mode: "sync", minAgeDays: undefined } : { direction, mode: job.mode ?? "sync" }, true)
-            }
+            onChange={(direction) => setWay(direction, mode)}
           />
           <View ref={rightRef} collapsable={false}>
             <SideGroup
@@ -432,209 +642,53 @@ export function JobEdit() {
             />
           </View>
         </View>
-        {way === "both" ? null : (
-          <View ref={modeRef} collapsable={false}>
-            {/* Each mode explains itself in its segment. Under its name in every
-                case, or the group above would move whenever the mode comes and goes. */}
-            <ChoiceRow
-              label={t("mode.label")}
-              full
-              hue={1}
-              value={job.mode ?? "sync"}
-              onChange={(mode) => set({ mode }, true)}
-              options={[
-                { value: "sync", label: t("mode.sync"), hint: t("mode.syncHint") },
-                { value: "once", label: t("mode.once"), hint: t("mode.onceHint") },
-                { value: "mirror", label: t("mode.mirror"), hint: t("mode.mirrorHint") },
-                { value: "move", label: t("mode.move"), hint: t("mode.moveHint") },
-              ]}
-            />
-            {reason("mode") ? <Refusal text={reason("mode") ?? ""} /> : null}
-          </View>
-        )}
-        <View ref={scheduleRef} collapsable={false} style={styles.stack}>
-          <Schedule
-            label={t("edit.when")}
-            value={job.schedule ?? ""}
-            watch={Boolean(job.watch)}
-            settle={job.watchSettle ?? ""}
-            onChange={(patch) => set(patch, true)}
-          />
-          {reason("schedule") ? <Refusal text={reason("schedule") ?? ""} /> : null}
-        </View>
+        <JobParts
+          open={part}
+          onOpen={setPart}
+          parts={[
+            {
+              id: "happens",
+              label: t("edit.part.happens"),
+              value: way === "both" ? t("direction.both") : t(`mode.${mode}`),
+              glyph: "IconSync",
+              panel: (
+                <View ref={modeRef} collapsable={false}>
+                  <ModePicker way={way} mode={mode} onChange={setWay} />
+                  {reason("mode") ? <Refusal text={reason("mode") ?? ""} /> : null}
+                </View>
+              ),
+            },
+            {
+              id: "when",
+              label: t("edit.part.when"),
+              value: capitalized(describeCadence(readCadence(job.schedule ?? "", Boolean(job.watch)), t), lang),
+              glyph: "IconSchedules",
+              panel: when,
+            },
+            {
+              id: "files",
+              label: t("edit.part.files"),
+              value: rules ? t("edit.part.rules", { count: rules }) : t("edit.part.allFiles"),
+              glyph: "IconFilter",
+              panel: files,
+            },
+            {
+              id: "deleted",
+              label: t("edit.part.deleted"),
+              value: job.noTrash ? t("edit.part.forGood") : t("edit.part.toTrash"),
+              glyph: "IconTrash",
+              panel: deleted,
+            },
+            {
+              id: "transfer",
+              label: t("edit.part.transfer"),
+              value: t("edit.part.atOnce", { count: transfers }),
+              glyph: "IconTransfer",
+              panel: transfer,
+            },
+          ]}
+        />
       </Section>
-
-      {/* The one place on the phone where sections open in place, agreed for
-          this screen: a new job needs only what is above them. */}
-      <Disclosure label={t("edit.whatToSync")} open={opened.what} onToggle={toggle("what")}>
-        <Card>
-          <SubCard title={t("edit.inclusions")}>
-            <RowLabel hint={t("edit.includeSetsHint")}>{t("engine.sets")}</RowLabel>
-            <SharedListPicker job={job} lists={lists} jobs={jobs} way="include" set={set} onLists={reloadSettings} onManage={manageLists} />
-            {takesNothing(job, emptySets) ? <TakesNothing /> : null}
-            <LinesField
-              label={t("edit.ownInclude")}
-              hint={t("edit.includeHint")}
-              value={job.include ?? []}
-              onChange={(list) => set({ include: list })}
-              placeholder={"*.jpg\nDCIM/**"}
-            />
-          </SubCard>
-          {/* A shared list adds its patterns to the job's own. */}
-          <SubCard title={t("edit.exclude")}>
-            <RowLabel hint={t("edit.excludeSetsHint")}>{t("engine.sets")}</RowLabel>
-            <SharedListPicker job={job} lists={lists} jobs={jobs} way="exclude" set={set} onLists={reloadSettings} onManage={manageLists} />
-            <View ref={excludeRef} collapsable={false}>
-              <LinesField
-                label={t("edit.ownExclude")}
-                hint={t("edit.excludeHint")}
-                value={job.exclude ?? []}
-                onChange={(list) => set({ exclude: list })}
-                placeholder={"*.tmp\n.thumbnails/"}
-                error={reason("exclude")}
-              />
-            </View>
-          </SubCard>
-          <Toggle
-            label={t("edit.emptyDirs")}
-            value={Boolean(job.emptyDirs)}
-            onChange={(emptyDirs) => set({ emptyDirs }, true)}
-          />
-          <Toggle
-            label={t("edit.metadata")}
-            hint={t("edit.metadataHint")}
-            value={Boolean(job.metadata)}
-            onChange={(metadata) => set({ metadata }, true)}
-          />
-          <Toggle
-            label={t("edit.links")}
-            hint={t("edit.linksHint")}
-            value={Boolean(job.links)}
-            onChange={(links) => set({ links }, true)}
-          />
-        </Card>
-      </Disclosure>
-
-      <Disclosure label={t("edit.how")} open={opened.how} onToggle={toggle("how")}>
-        <Card>
-          <View ref={compareByRef} collapsable={false}>
-            <ChoiceRow
-              label={t("engine.compareBy")}
-              hint={t("engine.compareByHint")}
-              bar
-              value={job.compareBy ?? "auto"}
-              onChange={(by) => set({ compareBy: by === "auto" ? undefined : by }, true)}
-              options={[
-                { value: "auto", label: t("engine.compareAuto") },
-                { value: "size", label: t("engine.compareSize") },
-                { value: "content", label: t("engine.compareContent") },
-                { value: "name", label: t("engine.compareName") },
-              ]}
-            />
-          </View>
-          {showsTolerance.current ? (
-            <View ref={modWindowRef} collapsable={false}>
-              <DurationField
-                label={t("engine.modWindow")}
-                hint={t("engine.modWindowHint")}
-                value={job.modWindow || MOD_WINDOW}
-                onChange={(modWindow) => set({ modWindow: durationWritten(modWindow) })}
-                units={TOLERANCE_UNITS}
-                error={reason("modWindow")}
-              />
-            </View>
-          ) : null}
-          <Toggle
-            label={t("edit.ignoreDenied")}
-            hint={t("edit.ignoreDeniedHint")}
-            value={Boolean(job.ignoreDenied)}
-            onChange={(ignoreDenied) => set({ ignoreDenied }, true)}
-          />
-          <View ref={reconnectRef} collapsable={false}>
-            <DurationField
-              label={t("edit.reconnectFor")}
-              hint={t("edit.reconnectForHint")}
-              value={job.reconnectFor || RECONNECT_FOR}
-              onChange={(reconnectFor) => set({ reconnectFor: reconnectFor || undefined })}
-              error={reason("reconnect")}
-            />
-          </View>
-          <Toggle
-            label={t("edit.checkAfterRun")}
-            hint={t("edit.checkAfterRunHint")}
-            value={Boolean(job.checkAfterRun)}
-            onChange={(checkAfterRun) => set({ checkAfterRun }, true)}
-          />
-          <NetworkPart
-            job={job}
-            across={acrossNetwork(job.left, remotes) || acrossNetwork(job.right, remotes)}
-            set={set}
-          />
-        </Card>
-      </Disclosure>
-
-      {/* Only a two-way job can meet a conflict, and only a one-way job waits for a file to age. */}
-      <Disclosure label={t("edit.foldConflicts")} open={opened.conflicts} onToggle={toggle("conflicts")}>
-        <Card>
-          {way === "both" ? (
-            <Toggle
-              label={t("edit.newerWins")}
-              hint={t("edit.newerWinsHint")}
-              value={Boolean(job.newerWins)}
-              onChange={(newerWins) => set({ newerWins }, true)}
-            />
-          ) : (
-            <MinAgeField value={job.minAgeDays} onChange={(days, now) => set({ minAgeDays: days }, now)} />
-          )}
-          <Toggle
-            label={t("edit.trash")}
-            hint={t("edit.trashHint")}
-            value={!job.noTrash}
-            onChange={(on) => set({ noTrash: !on }, true)}
-          />
-          {editing && !job.noTrash ? (
-            <ButtonRow>
-              <Button
-                label={`${t("nav.trash")} · ${upper}`}
-                glyph="IconTrash"
-                onPress={() => nav.navigate("Trash", { name: editing, side: "left", place: upper })}
-              />
-              <Button
-                label={`${t("nav.trash")} · ${lower}`}
-                glyph="IconTrash"
-                onPress={() => nav.navigate("Trash", { name: editing, side: "right", place: lower })}
-              />
-            </ButtonRow>
-          ) : null}
-        </Card>
-      </Disclosure>
-
-      {/* The quiet period comes first, the part of the schedule the short
-          form leaves out. */}
-      <Disclosure label={t("edit.foldTiming")} open={opened.timing} onToggle={toggle("timing")}>
-        <Card>
-          <View ref={quietRef} collapsable={false}>
-            <DurationField
-              label={t("edit.quietPeriod")}
-              hint={t("edit.quietHint")}
-              value={job.quietPeriod ?? ""}
-              onChange={(quietPeriod) => set({ quietPeriod: durationWritten(quietPeriod) })}
-              error={reason("quiet")}
-            />
-          </View>
-          {/* No choice for the program start: the wake-ups run whatever is
-              due, and a job's runAtStart from another machine is saved back
-              as it came. */}
-          <Body muted>{t("edit.atStartPhone")}</Body>
-          <SelectRow
-            label={t("edit.then")}
-            hint={t("edit.thenHint")}
-            value={job.then ?? ""}
-            options={nextJobOptions(jobs, job, t("edit.thenNone"))}
-            onChange={(then) => set({ then: then || undefined }, true)}
-          />
-        </Card>
-      </Disclosure>
 
       {/* The brakes hold a run whether or not the anomaly notes are on, so
           they are the job's own setting rather than the Anomalies screen's. */}
@@ -685,6 +739,11 @@ export function JobEdit() {
         />
       ) : null}
 
+      <Sheet open={coloring} title={t("edit.color")} onClose={() => setColoring(false)}>
+        {/* Written after a pause, since the picker hands over every colour it passes. */}
+        <HueRow value={job.color} onChange={(color) => set({ color })} />
+      </Sheet>
+
       {/* The control that goes ahead sits on the right. A saved job writes
           itself, so its Save only writes what waits and closes the screen. */}
       <ButtonRow>
@@ -706,12 +765,37 @@ export function JobEdit() {
   );
 }
 
+/** The job's name as the head of its card, at a title's size and typed over in place. */
+function NameField({ value, onChange, error }: { value: string; onChange: (next: string) => void; error?: string }) {
+  const { t } = useT();
+  const { p, corners } = useTheme();
+  const [focused, setFocused] = useState(false);
+  const fill = useFieldFill(focused);
+  return (
+    <View style={styles.stack}>
+      <TextInput
+        value={value}
+        onChangeText={onChange}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        accessibilityLabel={t("edit.name")}
+        placeholder={t("edit.name")}
+        placeholderTextColor={p.textSub}
+        autoCorrect={false}
+        spellCheck={false}
+        style={[styles.name, corners.control, { color: p.text, backgroundColor: fill, textAlign: startAlign() }]}
+      />
+      {error ? <Refusal text={error} /> : null}
+    </View>
+  );
+}
+
 /**
- * One side of a job as a group on its card: what it is, with the phone's glyph
- * or the target's logo as the target picker shows it, then where it lives, on
- * this phone or on a target, and the folder there. The folder stays typed, for
- * a target the picker cannot browse. The job keeps the side as the desktop
- * writes it, a path on the phone or `target:path`.
+ * One side of the bridge: the logo and name of where it is, which opens the
+ * places to choose from and goes on to the folders there, and under them the
+ * folder. The folder stays typed, for a target the picker cannot browse. The
+ * job keeps the side as the desktop writes it, a path on the phone or
+ * `target:path`.
  */
 function SideGroup({
   side,
@@ -730,9 +814,10 @@ function SideGroup({
   onChange: (next: string) => void;
 }) {
   const { t } = useT();
-  const { p, scheme, accent, accentContrast } = useTheme();
+  const { p, corners, scheme, accent, accentContrast, accentGlyph } = useTheme();
   const mark = sideMark(side, remotes);
   const access = useFileAccess();
+  const [placing, setPlacing] = useState(false);
   const [picking, setPicking] = useState(false);
   // A folder typed on the phone that names no target or does not start at
   // the root, kept to be shown with the reason rather than written as a side
@@ -749,7 +834,10 @@ function SideGroup({
 
   const inTarget = where !== null && where !== PHONE;
   const folder = inTarget ? side.slice(where.length + 1) : side;
+  /** Moves the side to a place, or stays there, and goes on to the folders in it. */
   const choose = (next: string) => {
+    setPlacing(false);
+    setPicking(true);
     if (next === where) return;
     setBadFolder(null);
     setWhere(next);
@@ -805,26 +893,30 @@ function SideGroup({
 
   return (
     <SubCard>
-      <View style={styles.sideHead}>
-        {mark === DEVICE ? (
-          <Glyph name="IconPhone" color={p.textSub} size={22} />
-        ) : mark ? (
+      <Press
+        onPress={() => setPlacing(true)}
+        accessibilityRole="button"
+        accessibilityLabel={`${name}: ${t("side.where")}`}
+        android_ripple={{ color: p.hover }}
+        style={[styles.face, corners.control]}
+      >
+        {mark === DEVICE || !mark ? (
+          <Glyph name={mark === DEVICE ? "IconPhone" : "IconTabStorage"} color={side ? accentGlyph : p.textMuted} size={MARK} />
+        ) : (
           <ProviderMark name={mark} width={MARK} height={MARK} color={p.textSub} scheme={scheme} />
-        ) : null}
-        <Text style={[styles.sideName, { color: p.text }]} numberOfLines={1}>
+        )}
+        <Text style={[styles.sideName, { color: where === null ? p.textMuted : p.text }]} numberOfLines={2}>
           {name}
         </Text>
-      </View>
-      <RowLabel hint={startOnPhone || remotes.some(offPhone) ? t("side.whereHint") : `${t("side.noTargets")} ${t("side.whereHint")}`}>
-        {t("side.where")}
-      </RowLabel>
-      <ReadmeRow>{[PHONE, ...places].map(option)}</ReadmeRow>
+        <Glyph name="IconExpand" color={p.textMuted} size={14} />
+      </Press>
       {where === null ? (
         error ? <Refusal text={error} /> : null
       ) : (
         <>
           {where === PHONE && access === false ? <AccessNotice /> : null}
           <Field
+            bare
             label={inTarget ? t("side.inTarget", { name: targetLabel(where) }) : t("edit.folderPath")}
             value={badFolder?.typed ?? folder}
             onChange={(typed) => {
@@ -841,16 +933,16 @@ function SideGroup({
             placeholder={inTarget ? "Photos" : "/storage/emulated/0/DCIM"}
             error={badFolder?.why ?? error}
           />
-          <ButtonRow>
-            <Button
-              label={t("pick.title")}
-              labelKey="pick.title"
-              mark={(ink) => <Glyph name="IconFolder" color={ink} />}
-              onPress={() => setPicking(true)}
-            />
-          </ButtonRow>
         </>
       )}
+      <Sheet
+        open={placing}
+        title={t("side.where")}
+        hint={startOnPhone || remotes.some(offPhone) ? t("side.whereHint") : `${t("side.noTargets")} ${t("side.whereHint")}`}
+        onClose={() => setPlacing(false)}
+      >
+        <ReadmeRow>{[PHONE, ...places].map(option)}</ReadmeRow>
+      </Sheet>
       <FolderPicker
         visible={picking}
         start={side}
@@ -1042,7 +1134,7 @@ const MARK_W = 32;
 const MARK_H = 25;
 
 /** The logo's box in a side's head. */
-const MARK = 28;
+const MARK = 36;
 
 /**
  * A duration such as the quiet period, as a number and the unit it counts in.
@@ -1359,8 +1451,12 @@ function DayChip({ label, on, onPress }: { label: string; on: boolean; onPress: 
 }
 
 const styles = StyleSheet.create({
-  sideHead: { flexDirection: "row", alignItems: "center", gap: space.sm },
-  sideName: { flex: 1, fontSize: text.title, fontWeight: "600" },
+  name: { minHeight: TOUCH, paddingHorizontal: space.md, fontSize: text.status, fontWeight: "600" },
+  head: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  group: { flex: 1, minWidth: 0 },
+  dot: { width: TOUCH - space.sm, height: TOUCH - space.sm, alignItems: "center", justifyContent: "center" },
+  face: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: TOUCH },
+  sideName: { flex: 1, fontSize: text.status, fontWeight: "600" },
   sides: { gap: space.sm, marginVertical: space.sm },
   stack: { gap: space.sm },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: space.xs },

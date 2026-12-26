@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { I18nManager, StyleSheet, Text, View, type AccessibilityActionEvent, type GestureResponderEvent } from "react-native";
+import Svg, { Path } from "react-native-svg";
 
 import { JOB_COLORS, ownColor, type JobGroup } from "../../web/src/lib/jobGroups";
 import { CardMenu, type CardEntry } from "./CardMenu";
@@ -151,6 +152,23 @@ export function HueRow({ value, onChange }: { value?: string; onChange: (next: s
         />
       ) : null}
     </View>
+  );
+}
+
+/** The colour of a job as a dot: the one it has, or the whole wheel where it has none. */
+export function HueDot({ value, size = 20 }: { value?: string; size?: number }) {
+  const { accent, chosen } = useTheme();
+  if (value) return <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: chosen(value) }} />;
+  const point = (i: number) => {
+    const turn = (2 * Math.PI * i) / JOB_COLORS.length;
+    return `${(10 + 10 * Math.sin(turn)).toFixed(2)} ${(10 - 10 * Math.cos(turn)).toFixed(2)}`;
+  };
+  return (
+    <Svg width={size} height={size} viewBox="0 0 20 20">
+      {JOB_COLORS.map((color, i) => (
+        <Path key={color} d={`M10 10L${point(i)}A10 10 0 0 1 ${point(i + 1)}z`} fill={chosen(color) ?? accent} />
+      ))}
+    </Svg>
   );
 }
 

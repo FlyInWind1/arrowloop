@@ -184,3 +184,17 @@ export function fieldPlace(fields: FieldSize[]): { width: number; below: boolean
   const width = Math.max(0, ...shown.filter((f) => !f.own).map((f) => f.box));
   return { width, below: shown.some((f) => f.name + FIELD_GAP + (f.own ? f.box : width) > f.room) };
 }
+
+/** How much of its length a name keeps to stand on two lines beside its box. */
+const TWO_LINES = 0.6;
+
+/**
+ * Where a short field stands when each row decides for itself: beside its name
+ * as long as that fits on two lines there, at the width the others share if it
+ * has the room.
+ */
+export function rowPlace(field: FieldSize, others: FieldSize[]): { width: number; below: boolean } {
+  const fits = (f: FieldSize, box: number) => box + FIELD_GAP + f.name * (f.own ? 1 : TWO_LINES) <= f.room;
+  const shared = Math.max(field.box, ...others.filter((f) => !f.own && f.room > 0 && fits(f, f.box)).map((f) => f.box));
+  return { width: fits(field, shared) ? shared : field.box, below: field.room > 0 && !fits(field, field.box) };
+}

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   fieldPlace,
+  rowPlace,
   COLUMN,
   EXPANDED,
   GUTTER,
@@ -247,6 +248,21 @@ test("one field without room beside its name takes the whole card's fields below
 test("a name counts as fitting only on one line and with its gap to the box", () => {
   assert.equal(fieldPlace([{ room: 212, name: 100, box: 100 }]).below, false);
   assert.equal(fieldPlace([{ room: 211, name: 100, box: 100 }]).below, true);
+});
+
+test("where each row decides for itself, only the field without room goes below its name", () => {
+  const time = { room: 307, name: 30, box: 70 };
+  const quiet = { room: 307, name: 90, box: 140 };
+  const next = { room: 307, name: 130, box: 280 };
+  assert.deepEqual(rowPlace(time, [time, quiet, next]), { width: 140, below: false });
+  assert.deepEqual(rowPlace(quiet, [time, quiet, next]), { width: 140, below: false });
+  assert.equal(rowPlace(next, [time, quiet, next]).below, true);
+});
+
+test("where each row decides for itself, a long name takes two lines before its box goes below", () => {
+  const long = { room: 307, name: 200, box: 150 };
+  assert.deepEqual(rowPlace(long, [long, { room: 307, name: 40, box: 180 }]), { width: 150, below: false });
+  assert.equal(rowPlace({ ...long, own: true }, []).below, true);
 });
 
 test("a field in a closed part of the card, which has no width, moves none of the others", () => {

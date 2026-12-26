@@ -1,19 +1,15 @@
 /** The parts of the job form a refusal can point at. */
 export type Spot = "name" | "left" | "right" | "mode" | "schedule" | "quiet" | "compareBy" | "modWindow" | "reconnect" | "exclude";
 
-/** The parts of the job screen under its job card, each opening on its own. */
-export type Fold = "what" | "how" | "conflicts" | "timing" | "brakes" | "usual";
+/** The parts of a job's settings, each behind a tab of its own. */
+export type Part = "happens" | "when" | "files" | "deleted" | "transfer";
 
-/** Every part open, as for a saved job, or every part shut, as for a new one. */
-export function foldsAt(open: boolean): Record<Fold, boolean> {
-  return { what: open, how: open, conflicts: open, timing: open, brakes: open, usual: open };
-}
-
-/** The part a refusal opens before it points at the spot, none for a spot always in view. */
-export function foldOf(spot: Spot): Fold | undefined {
-  if (spot === "exclude") return "what";
-  if (spot === "compareBy" || spot === "modWindow" || spot === "reconnect") return "how";
-  if (spot === "quiet") return "timing";
+/** The tab that holds a spot, none for one that is always in view. */
+export function partOf(spot: Spot): Part | undefined {
+  if (spot === "mode") return "happens";
+  if (spot === "schedule" || spot === "quiet") return "when";
+  if (spot === "exclude") return "files";
+  if (spot === "compareBy" || spot === "modWindow" || spot === "reconnect") return "transfer";
   return undefined;
 }
 

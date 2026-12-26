@@ -270,7 +270,7 @@ function Rail({ end, way, lit, line }: { end: "upper" | "lower"; way: Way; lit: 
 }
 
 /** How long the run lasts at the level in force, nothing while Android asks for less motion. */
-function useRun(): { ms: number; land: number } {
+export function useRun(): { ms: number; land: number } {
   const { intensity } = useMotion();
   const reduced = useSystemReduced();
   return reduced ? RUN.off : RUN[intensity];

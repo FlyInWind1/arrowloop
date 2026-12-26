@@ -20,7 +20,7 @@ The full notes for each release are in
 - **The preview shows both sides of every file.** Left and right each have their name, date and size, with the arrow between them, and what the run does stands on the side where it happens. New, changed and deleted are always a badge.
 - **The arrow decides the way.** Click it to send a file the other way. On the phone, tapping it once more leaves the file out of this run.
 - **The buttons stay at the bottom.** The ones for the whole list and Run are always in reach, however long the list is.
-- **The job window is a bridge.** Both sides stand at the top with their logo and folder, and the direction joins them. Below that, five tabs hold everything else: what happens, when, which files, deleted files and transfer. Each tab says how it's set, so you can read a job without opening anything.
+- **The job window is a bridge.** In the browser and on the phone, both sides stand at the top with their logo and folder, and the direction joins them. Below that, five tabs hold everything else: what happens, when, which files, deleted files and transfer. Each tab says how it's set, so you can read a job without opening anything.
 - **Pick the mode from pictures.** Each one shows what a run does to your files on both sides, from both ways to a move. The mode used to hide in a group further down.
 - **The VPN choice only shows once you have set up a VPN** ([#408](https://github.com/junkerderprovinz/arrowloop/issues/408), [#409](https://github.com/junkerderprovinz/arrowloop/issues/409), [#410](https://github.com/junkerderprovinz/arrowloop/issues/410)).
 - **Deleting asks on the button itself.** The first click turns it red, the second one deletes, and no extra window opens for a plain question.
@@ -38,7 +38,9 @@ The full notes for each release are in
 
 - **One waiting time after a lost connection.** You set how long a run waits, three minutes unless you change it, in place of a number of tries and a longest pause. Your own values carry over.
 - **ArrowLoop finds out by itself whether upper and lower case matter.** It tests that on both sides, so the setting is gone from the job window. If you had picked an answer yourself, it still counts.
-- **The brake's lower limit is on the phone too.** Until now you could only change it in the browser.
+- **The progress bar moves during a large file.** It counts the bytes already sent, so a single big video no longer sits at 0 % until the end.
+- **A run is green once you've settled its conflicts.** If you chose a side for each one in the preview, the history no longer marks that run orange.
+- **Two more settings on the phone.** You can change the brake's lower limit there and how many files move at once. Until now both were only in the browser.
 
 ## 🐛 Fixed
 

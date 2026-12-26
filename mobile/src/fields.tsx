@@ -34,6 +34,7 @@ export function Field({
   maxLength,
   rests,
   end,
+  bare,
 }: {
   label: string;
   hint?: string;
@@ -62,6 +63,8 @@ export function Field({
   rests?: string;
   /** What belongs to the field, such as a button, at the end of its name's line. */
   end?: ReactNode;
+  /** The name is only read out, where what stands above the box already says it. */
+  bare?: boolean;
 }) {
   const { p, corners } = useTheme();
   const { t } = useT();
@@ -150,11 +153,13 @@ export function Field({
         </FieldRow>
       ) : (
         <View style={styles.field}>
-          <View style={styles.labelRow}>
-            <Text style={[styles.label, { color: p.text, flexShrink: 1 }]}>{label}</Text>
-            {hint ? <InfoBubble tip={hint} /> : null}
-            {end ? <View style={styles.labelEnd}>{end}</View> : null}
-          </View>
+          {bare ? null : (
+            <View style={styles.labelRow}>
+              <Text style={[styles.label, { color: p.text, flexShrink: 1 }]}>{label}</Text>
+              {hint ? <InfoBubble tip={hint} /> : null}
+              {end ? <View style={styles.labelEnd}>{end}</View> : null}
+            </View>
+          )}
           {box}
         </View>
       )}

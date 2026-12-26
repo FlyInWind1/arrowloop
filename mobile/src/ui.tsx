@@ -862,7 +862,7 @@ export function RowLabel({ children, hint }: { children: ReactNode; hint?: strin
 }
 
 /** The nested corner, the card's less the 6 between them, so the two run alongside. */
-function nested(c: Corners): Corners {
+export function nested(c: Corners): Corners {
   const less = (r: number | undefined) => (r === undefined ? undefined : Math.max(0, r - 6));
   return {
     borderRadius: less(c.borderRadius)!,

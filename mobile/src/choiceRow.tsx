@@ -57,7 +57,7 @@ export function ChoiceRow<T extends string>(props: ChoiceRowProps<T>) {
 
 function PlacedChoice<T extends string>({ label, hint, options, value, onChange, hue, disabled, bar, full }: ChoiceRowProps<T>) {
   const { labels } = useTheme();
-  const below = useContext(Group)!.below || full;
+  const { place } = useContext(Group)!;
   const row = useRef<View>(null);
   const line = useRef<View>(null);
   const segments = useRef(new Map<T, View>());
@@ -69,6 +69,7 @@ function PlacedChoice<T extends string>({ label, hint, options, value, onChange,
   useLayoutEffect(measure);
 
   const fit = choiceFit(widths, room);
+  const below = full || place({ room, name, box: fit.content, own: true }).below;
   const perRow = perRowFor(options.length, room - 2 * WELL_PAD, Math.max(...widths), WELL_GAP);
   const choice = (
     <Choice

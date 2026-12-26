@@ -4,8 +4,9 @@ import { StyleSheet, Text, View } from "react-native";
 import { api, type JobConfig } from "./api";
 import { ChoiceRow, Dropdown } from "./choiceRow";
 import { useT } from "./i18n";
+import { PartGroup } from "./jobParts";
 import { text } from "./theme";
-import { RowLabel, SubCard, Toggle, useTheme } from "./ui";
+import { RowLabel, Toggle, useTheme } from "./ui";
 import { JOB_WIFIS, vpnChoiceShown, vpnOptions } from "./vpn";
 import { useWifi, WifiNames, WifiNote } from "./wifiPicker";
 import { vpnChoiceNote, type VpnState } from "../../web/src/lib/vpn";
@@ -36,7 +37,7 @@ export function NetworkPart({ job, across, set }: { job: JobConfig; across: bool
   if (!across && !choosesVpn) return null;
   const note = vpn ? vpnChoiceNote(vpn.offered, tunnels, through) : null;
   return (
-    <SubCard title={t("edit.network")}>
+    <PartGroup title={t("edit.network")}>
       {across ? (
         <>
           <Toggle
@@ -71,7 +72,7 @@ export function NetworkPart({ job, across, set }: { job: JobConfig; across: bool
           ) : null}
         </>
       ) : null}
-    </SubCard>
+    </PartGroup>
   );
 }
 
