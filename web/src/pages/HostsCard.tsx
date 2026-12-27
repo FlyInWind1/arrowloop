@@ -1,9 +1,10 @@
+import { ConnectionRow } from '@glimstone/react/ConnectionRow'
 import { useState } from 'react'
 
-import { ConnectionRow } from '../components/ConnectionRow'
 import { Text } from '../components/Field'
 import { IconConfirm, IconLink } from '../components/glyphs'
 import { api, type HostNames } from '../lib/api'
+import { useConfirmWords } from '../lib/confirmWords'
 import { errorText } from '../lib/errorText'
 import { Button } from '../lib/glimstone/Button'
 import { Card } from '../lib/glimstone/Card'
@@ -15,6 +16,7 @@ const PROBLEM = 'allowed-host-problem'
 /** The host names somebody allowed, drawn while one can be refused or is on the list. */
 export function HostsCard({ hueIndex }: { hueIndex: number }) {
   const { t } = useT()
+  const words = useConfirmWords()
   const [names, setNames] = useHosts()
   const [typed, setTyped] = useState('')
   const [problem, setProblem] = useState('')
@@ -45,6 +47,7 @@ export function HostsCard({ hueIndex }: { hueIndex: number }) {
                 text={{ test: '', edit: '', remove: t('edit.remove') }}
                 labelKeys={{ remove: 'edit.remove' }}
                 onRemove={() => save(api.dropHost(host))}
+                removeAsk={{ text: words }}
                 removeHint={t('hosts.removeStakes')}
               />
             ))}

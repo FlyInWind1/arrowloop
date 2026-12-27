@@ -194,6 +194,7 @@ export function tileText(t: Translate, lang: string): SignInTileText {
       remove: t('password.remove'),
       removeTitle: t('password.removeTitle'),
       removeText: t('signin.tile.password.removeText'),
+      removeGoes: t('signin.tile.password.removeGoes'),
       goes: {
         twoFactor: t('signin.tile.password.goes.twoFactor'),
         passkeys: counted(t, 'signin.tile.password.goes.passkeys'),

@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState, type HTMLAttributes } from 'react'
 import type { TileMark } from '@glimstone/core'
 import { VPN_PROVIDERS as CATALOG } from '@glimstone/core/vpnProviders'
+import { ConnectionRow } from '@glimstone/react/ConnectionRow'
 import { PickerWindow, type PickerItem } from '@glimstone/react/PickerWindow'
 
-import { ConnectionRow } from '../../components/ConnectionRow'
 import { Dialog } from '../../components/Dialog'
 import { FieldRow, Secret, Text } from '../../components/Field'
 import { IconAdd } from '../../components/glyphs'
 import { PickedBrand } from '../../components/PickedBrand'
 import { Empty } from '../../components/Shell'
 import { api, ApiError } from '../../lib/api'
+import { useConfirmWords } from '../../lib/confirmWords'
 import { errorText } from '../../lib/errorText'
 import { Badge } from '../../lib/glimstone/Badge'
 import { Button } from '../../lib/glimstone/Button'
@@ -176,6 +177,7 @@ function TunnelRow({
   onRemove: () => void
 }) {
   const { t } = useT()
+  const words = useConfirmWords()
   const [verdict, setVerdict] = useState<Verdict | null>(null)
   const [testing, setTesting] = useState(false)
   const status = STATUS[tunnel.status]
@@ -229,6 +231,7 @@ function TunnelRow({
       }}
       onEdit={onEdit}
       onRemove={onRemove}
+      removeAsk={{ text: words }}
       removeHint={t('vpn.removeStakes')}
     >
       {line}

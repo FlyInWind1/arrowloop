@@ -1,19 +1,20 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { watchButtonRowFit } from '@glimstone/core'
 import { SERVICE_MARKS } from '@glimstone/core/serviceMarks'
+import { ConnectionRow } from '@glimstone/react/ConnectionRow'
 import { PickerWindow, type PickerItem } from '@glimstone/react/PickerWindow'
 import { Selector } from '@glimstone/react/Selector'
 
 import { AskButton } from '../../components/AskButton'
 import { BRAND_TILES, IconShoutrrr } from '../../components/brandGlyphs'
 import { newOnMark, tileMark } from '../../components/brandMarks'
-import { ConnectionRow } from '../../components/ConnectionRow'
 import { Dialog } from '../../components/Dialog'
 import { Choice, FieldRow, Lines, NumberField, Text } from '../../components/Field'
 import { IconAdd, IconLink, IconMail } from '../../components/glyphs'
 import { ToggleRow } from '../../components/ToggleRow'
 import { Empty } from '../../components/Shell'
 import { api } from '../../lib/api'
+import { useConfirmWords } from '../../lib/confirmWords'
 import { errorText } from '../../lib/errorText'
 import { Button } from '../../lib/glimstone/Button'
 import { Card } from '../../lib/glimstone/Card'
@@ -279,6 +280,7 @@ function ChannelRow({
   onRemove: () => void
 }) {
   const { t } = useT()
+  const words = useConfirmWords()
   const test = useChannelTest(c)
 
   return (
@@ -292,6 +294,7 @@ function ChannelRow({
       onTest={switchedOn(c) ? test.send : undefined}
       onEdit={onEdit}
       onRemove={onRemove}
+      removeAsk={{ text: words }}
     >
       {test.reason && <p className="glim-connection-status">{test.reason}</p>}
       {editing && <ChannelWindow channel={c} label={label} hue={hue} hueIndex={hueIndex} jobs={jobs} onChange={onChange} onClose={onClose} />}
@@ -598,14 +601,9 @@ function WebhookFields({ channel: c, set }: { channel: Channel; set: (next: Part
   )
 }
 
-/** The span gives the button a box, which the row needs to measure what stands beside its field. */
 function RemoveEntry({ onRemove }: { onRemove: () => void }) {
   const { t } = useT()
-  return (
-    <span className="flex">
-      <AskButton label={t('edit.remove')} labelKey="edit.remove" verb="remove" onConfirm={onRemove} />
-    </span>
-  )
+  return <AskButton label={t('edit.remove')} labelKey="edit.remove" verb="remove" onConfirm={onRemove} />
 }
 
 /** A name, given by the row inside, and what belongs to it, which join the list together. */

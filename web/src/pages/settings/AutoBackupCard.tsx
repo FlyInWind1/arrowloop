@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { FolderPicker } from '../../components/FolderPicker'
 import { api, type AutoBackups, type Settings } from '../../lib/api'
 import { useT } from '../../lib/i18n'
+import { useAppKey } from '../Encryption'
 import { BackupRow } from './BackupRow'
 import { Reading, useEngineSettings } from './engineSettings'
 
@@ -31,6 +32,9 @@ export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
   const { t, lang, locale } = useT()
   const { loaded, draft, patch, error } = useEngineSettings()
   const [state, setState] = useState<AutoBackups | null>(null)
+  const [appKey] = useAppKey()
+  // Without a sign-in the password has a card of its own.
+  const ownPassword = appKey?.ownPassword === true
   // The engine turns down a folder it cannot write to, and says why under the field.
   const [folderError, setFolderError] = useState<string | null>(null)
   // The card waits on the folder picker's answer while it is open.
@@ -45,10 +49,10 @@ export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
   // ArrowLoop's own words, which say what its copies hold and which the
   // phone and the settings search share.
   const text = useMemo((): AutoBackupCardText => {
-    const words = componentText(lang).autoBackupCard
-    const withoutPassword = t('autoBackup.openLine', { page: t('settings.security') })
+    const words = componentText(lang)
     return {
-      ...words,
+      ...words.autoBackupCard,
+      ...(ownPassword && { passwordPlace: words.appPasswordCard.title }),
       title: t('autoBackup.title'),
       hint: t('autoBackup.hint'),
       on: t('autoBackup.on'),
@@ -69,14 +73,14 @@ export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
       atShort: t('autoBackup.atShort'),
       keepShort: t('autoBackup.keepShort'),
       folderShort: t('autoBackup.folderShort'),
-      sealed: t('autoBackup.sealedTitle'),
-      sealedHint: t('autoBackup.sealedLine'),
-      unlocked: t('key.off'),
-      unlockedHint: withoutPassword,
+      guarded: t('autoBackup.sealedTitle'),
+      carried: t('autoBackup.sealedLine'),
+      leftOut: t('autoBackup.sealedLine'),
+      open: t('key.off'),
+      openHint: t('autoBackup.openLine'),
       credentialsShort: t('autoBackup.signIns'),
-      credentialsUnlocked: withoutPassword,
     }
-  }, [t, lang])
+  }, [t, lang, ownPassword])
 
   if (!loaded) return <Reading title={t('autoBackup.title')} error={error} hueIndex={hueIndex} />
 
@@ -94,7 +98,7 @@ export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
           if (!folderUnsaved) setFolderError(null)
           patch({ autoBackup: changed(auto, next) }, folderUnsaved ? setFolderError : undefined)
         }}
-        sealed={state?.locked !== false}
+        locked={state?.locked !== false}
         credentials={auto.credentials ?? true}
         onCredentials={(on) => patch({ autoBackup: { ...auto, credentials: on } })}
         latest={latest ? new Date(latest.made) : null}

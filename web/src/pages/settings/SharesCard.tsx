@@ -1,12 +1,13 @@
+import { ConnectionRow } from '@glimstone/react/ConnectionRow'
 import { ListCard } from '@glimstone/react/ListCard'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 
-import { ConnectionRow } from '../../components/ConnectionRow'
 import { Dialog } from '../../components/Dialog'
 import { Choice, FieldRow, Text } from '../../components/Field'
 import { FolderPicker } from '../../components/FolderPicker'
 import { IconFolder } from '../../components/glyphs'
 import { api, type SharedFolder } from '../../lib/api'
+import { useConfirmWords } from '../../lib/confirmWords'
 import { errorText } from '../../lib/errorText'
 import { Button } from '../../lib/glimstone/Button'
 import { Card } from '../../lib/glimstone/Card'
@@ -133,6 +134,7 @@ export function SharesCard({ hueIndex }: { hueIndex: number }) {
 /** A shared folder among the targets: where it lies and who may change it. */
 export function ShareRow({ share, onEdit, onRemove }: { share: SharedFolder; onEdit: () => void; onRemove: () => void }) {
   const { t } = useT()
+  const words = useConfirmWords()
   return (
     <ConnectionRow
       name={shareName(share)}
@@ -142,6 +144,7 @@ export function ShareRow({ share, onEdit, onRemove }: { share: SharedFolder; onE
       labelKeys={{ edit: 'shares.edit', remove: 'edit.remove' }}
       onEdit={onEdit}
       onRemove={onRemove}
+      removeAsk={{ text: words }}
       removeHint={t('shares.removeStakes')}
     >
       <p className="glim-connection-status">{t(share.write ? 'shares.readWrite' : 'shares.readOnly')}</p>

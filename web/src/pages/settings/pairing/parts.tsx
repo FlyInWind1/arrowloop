@@ -1,9 +1,9 @@
 // The small pieces the pairing cards share.
 import { watchButtonRowFit, type InstanceKind } from '@glimstone/core'
+import { ConnectionRow, type ConnectionAction } from '@glimstone/react/ConnectionRow'
 import { KindGlyph } from '@glimstone/react/KindGlyph'
 import type { CSSProperties, ReactNode } from 'react'
 
-import { ConnectionRow, type ConnectionAction } from '../../../components/ConnectionRow'
 import { LogoMark } from '../../../components/LogoMark'
 import { Badge } from '../../../lib/glimstone/Badge'
 

@@ -117,7 +117,15 @@ function PasswordSection({ appKey, onKey, hue }: { appKey: AppKey; onKey: (key: 
           ) : null}
           {form === "set" ? (
             <>
-              <Field label={words.next} secret value={next} onChange={setNext} />
+              <Field
+                label={words.next}
+                secret
+                value={next}
+                onChange={(typed) => {
+                  setNext(typed);
+                  if (typed === "") setAgain("");
+                }}
+              />
               <Field
                 label={words.passwordField.confirm}
                 secret

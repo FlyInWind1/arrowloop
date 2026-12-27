@@ -11,6 +11,7 @@ vi.mock('../../lib/api', async (actual) => ({
     saveSettings: () => Promise.resolve({}),
     autoBackups: () => Promise.resolve({ on: false, folder: '', files: [], last: null }),
     capabilities: () => Promise.resolve({ window: true, vpn: false, version: 'test' }),
+    key: () => Promise.resolve({ sealed: false, readable: false, codes: 0, ownPassword: false }),
     systemLog: () => Promise.resolve([]),
   },
 }))

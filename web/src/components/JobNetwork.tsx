@@ -138,15 +138,13 @@ function WifiNames({ names, here, onChange }: { names: string[]; here: boolean; 
     <>
       {names.map((name) => (
         <FieldRow key={name} label={name}>
-          <span className="flex">
-            <AskButton
-              label={t('edit.remove')}
-              labelKey="edit.remove"
-              verb="remove"
-              aria-label={`${t('edit.remove')}: ${name}`}
-              onConfirm={() => onChange(names.filter((x) => x !== name))}
-            />
-          </span>
+          <AskButton
+            label={t('edit.remove')}
+            labelKey="edit.remove"
+            verb="remove"
+            aria-label={`${t('edit.remove')}: ${name}`}
+            onConfirm={() => onChange(names.filter((x) => x !== name))}
+          />
         </FieldRow>
       ))}
       {now?.denied && (

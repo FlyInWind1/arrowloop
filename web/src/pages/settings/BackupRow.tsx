@@ -1,7 +1,7 @@
+import { PasswordField } from '@glimstone/react/PasswordField'
 import { useEffect, useRef, useState } from 'react'
 
 import { Button } from '../../lib/glimstone/Button'
-import { PasswordField } from '../../lib/glimstone/PasswordField'
 import { ConfirmWindow } from '../../components/ConfirmWindow'
 import { FieldRow } from '../../components/Field'
 import { IconExport, IconImport } from '../../components/glyphs'

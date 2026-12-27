@@ -5,6 +5,7 @@ import { compareView, lineDiff, type Comparison } from "../../../web/src/lib/com
 import { newerSide } from "../../../web/src/lib/conflicts";
 import { api, EngineError, type Keep } from "../api";
 import { ButtonRow } from "../buttonRow";
+import { Selector } from "../choiceRow";
 import { fullClock } from "../clock";
 import { detailRows, phoneRows } from "../compareView";
 import { Glyph } from "../glyphs";
@@ -12,7 +13,7 @@ import { useT } from "../i18n";
 import type { ConflictsStack, Nav } from "../nav";
 import { mixHex, softOn, space, text } from "../theme";
 import { bytes } from "../../../web/src/lib/bytes";
-import { Badge, Body, Button, Caption, Card, Choice, InfoBubble, Mono, Pair, Press, useSideRoom, useTheme } from "../ui";
+import { Badge, Body, Button, Caption, Card, InfoBubble, Mono, Pair, Press, useSideRoom, useTheme } from "../ui";
 import { useWaiting } from "../waiting";
 
 type Side = "left" | "right";
@@ -161,7 +162,12 @@ function Pictures({ got, place, newer }: { got: Comparison; place: (side: Side) 
   const v = got[shown];
   return (
     <>
-      <Choice options={SIDES.map((side) => ({ value: side, label: place(side) }))} value={shown} onChange={setShown} />
+      <Selector
+        label={t("history.filterShow")}
+        options={SIDES.map((side) => ({ value: side, label: place(side) }))}
+        value={shown}
+        onChange={setShown}
+      />
       <Image
         source={{ uri: v.picture }}
         accessibilityLabel={place(shown)}

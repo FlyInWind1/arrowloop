@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { connectionPlace, copyText } from '@glimstone/core'
+import { ConnectionRow } from '@glimstone/react/ConnectionRow'
 import { Meter } from '@glimstone/react/Meter'
 import { Popover } from '@glimstone/react/Popover'
 
@@ -15,7 +16,6 @@ import { Badge } from '../lib/glimstone/Badge'
 import { SubCard } from '../lib/glimstone/SubCard'
 import { Button } from '../lib/glimstone/Button'
 import { AskButton } from '../components/AskButton'
-import { ConnectionRow } from '../components/ConnectionRow'
 import {
   IconCheck,
   IconCheckDraw,
@@ -45,6 +45,7 @@ import {
   type Volume,
 } from '../lib/api'
 import { bytes } from '../lib/bytes'
+import { useConfirmWords } from '../lib/confirmWords'
 import { groupStage } from '../lib/controls'
 import { isLocalTarget } from '../lib/localTarget'
 import { useT } from '../lib/i18n'
@@ -351,6 +352,7 @@ function RemoteRow({
   onChanged: () => void
 }) {
   const { t, lang } = useT()
+  const words = useConfirmWords()
   const [checking, setChecking] = useState(false)
   const [result, setResult] = useState<CheckAnswer | null>(null)
   const [asked, setAsked] = useState(false)
@@ -427,7 +429,7 @@ function RemoteRow({
           .then(onChanged)
           .catch((e: Error) => setNotDeleted(errorText(t, e)))
       }}
-      removeAsk={{ verb: 'delete' }}
+      removeAsk={{ verb: 'delete', text: words }}
       removeHint={t('confirm.deleteRemoteStakes', { name: label })}
     >
       {why && <p className="glim-connection-status">{why}</p>}

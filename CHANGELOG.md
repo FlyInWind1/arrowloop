@@ -75,7 +75,7 @@ Jobs have a new window, in the browser and on the phone: both sides stand at the
 - **You no longer need `ARROWLOOP_APP_KEY`.** ArrowLoop takes the key over at the first start and keeps it itself, so you can remove the variable. If you already use a password, sign in with it once after the update to encrypt everything.
 - **Pick the Shizuku you want.** The original app got its last update in May 2025. The Root card on the phone lists four forks beside it, and ArrowLoop works with whichever one you install.
 - **Sign-in services are gone from the Security page.** ArrowLoop has one account, so there is little to gain from one. If you already set one up, it keeps working and its card stays, so you can turn it off or remove it.
-- **GlimStone 5.4.2** in the web interface and the phone app.
+- **GlimStone 5.4.3** in the web interface and the phone app.
 
 ## 🐛 Fixed
 

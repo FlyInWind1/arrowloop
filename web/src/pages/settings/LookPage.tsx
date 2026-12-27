@@ -270,7 +270,6 @@ export function LookPage({
         <FieldRow label={t('look.tone')} hint={t('look.toneHint')}>
           <Selector<'one', ToneStrength>
             label={t('look.toneStrength')}
-            inline
             value={toneStrength}
             onChange={onToneStrength}
             items={TONE_STRENGTHS.map((s) => ({ id: s, label: t(toneKey[s]), glyph: toneGlyph[s] }))}

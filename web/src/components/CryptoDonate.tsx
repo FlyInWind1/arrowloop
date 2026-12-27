@@ -51,7 +51,7 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
         tile: coinTile(c.id),
         networks: c.networks.map((n) => ({ ...n, note: n.noteKey ? t(n.noteKey) : undefined })),
       }))}
-      coin={{ ...coin, tile: coinTile(coin.id) }}
+      coin={coin}
       network={{ ...network, note: network.noteKey ? t(network.noteKey) : undefined }}
       onPick={(nextCoin, nextNetwork) => {
         setCoin(CRYPTO_COINS.find((c) => c.id === nextCoin.id) ?? CRYPTO_COINS[0]!)

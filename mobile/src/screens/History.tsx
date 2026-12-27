@@ -25,7 +25,6 @@ import {
   Badge,
   Body,
   Caption,
-  Choice,
   Empty,
   ListEnd,
   ListPiece,
@@ -37,6 +36,7 @@ import {
   useTheme,
 } from "../ui";
 import { capitalized } from "../../../web/src/lib/capitalized";
+import { Selector } from "../choiceRow";
 import { clock } from "../clock";
 import { useFrame } from "../frame";
 import { FILE_COLUMNS, filesFit, RUN_COLUMNS, runsFit } from "../historyColumns";
@@ -349,7 +349,8 @@ function FileLog({ mode, onMode }: { mode: Mode; onMode: (next: Mode) => void })
       />
       <Sheet open={filtering} title={t("history.filter")} onClose={() => setFiltering(false)}>
         <AxisLabel>{t("history.files")}</AxisLabel>
-        <Choice<Show>
+        <Selector<Show>
+          label={t("history.files")}
           hue={1}
           value={show}
           onChange={setShow}
@@ -522,11 +523,9 @@ function RunLog({ mode, onMode }: { mode: Mode; onMode: (next: Mode) => void }) 
       />
       <Sheet open={filtering} title={t("history.filter")} onClose={() => setFiltering(false)}>
         <AxisLabel>{t("history.runs")}</AxisLabel>
-        {/* The middle choice never fits beside the other two at a phone's width,
-            so the three stand under each other rather than two and one. */}
-        <Choice<RunShow>
+        <Selector<RunShow>
+          label={t("history.runs")}
           hue={1}
-          perRow={1}
           value={show}
           onChange={setShow}
           options={(Object.keys(RUN_SHOW_LABEL) as RunShow[]).map((value) => ({
@@ -663,7 +662,8 @@ function FindingLog({ mode, onMode }: { mode: Mode; onMode: (next: Mode) => void
       />
       <Sheet open={filtering} title={t("history.filter")} onClose={() => setFiltering(false)}>
         <AxisLabel>{t("list.head.severity")}</AxisLabel>
-        <Choice<Severity | "">
+        <Selector<Severity | "">
+          label={t("list.head.severity")}
           hue={1}
           value={level}
           onChange={setLevel}
@@ -692,7 +692,8 @@ function Top({ mode, onMode, children }: { mode: Mode; onMode: (next: Mode) => v
   const { anomaliesOn } = useWaiting();
   return (
     <View style={styles.bar}>
-      <Choice<Mode>
+      <Selector<Mode>
+        label={t("history.filterShow")}
         hue={0}
         value={mode}
         onChange={onMode}

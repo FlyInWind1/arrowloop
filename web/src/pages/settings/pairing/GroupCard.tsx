@@ -1,10 +1,11 @@
 import { instanceKindOf, relayViaBadges } from '@glimstone/core'
+import type { ConnectionAction } from '@glimstone/react/ConnectionRow'
 import { Notice } from '@glimstone/react/Notice'
 import { useMemo, useState, type ReactNode } from 'react'
 
-import type { ConnectionAction } from '../../../components/ConnectionRow'
 import { IconClose, IconConfirm, IconKeyRevoke } from '../../../components/glyphs'
 import { api, type ConnectInfo, type GroupMember } from '../../../lib/api'
+import { useConfirmWords } from '../../../lib/confirmWords'
 import { Badge, type BadgeTone } from '../../../lib/glimstone/Badge'
 import { Card } from '../../../lib/glimstone/Card'
 import { SubCard } from '../../../lib/glimstone/SubCard'
@@ -38,6 +39,7 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh, childr
 }) {
   const { t, lang } = useT()
   const push = useToast()
+  const confirmWords = useConfirmWords()
   const [busy, setBusy] = useState(false)
   // The relay card's words, so a bar names a route as the card does.
   const words = useMemo(() => relayText(t), [t])
@@ -61,6 +63,7 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh, childr
     labelKey: 'pairing.remove',
     glyph: <IconKeyRevoke />,
     title: t('pairing.removeConfirm', { name }),
+    ask: { verb: 'remove', text: confirmWords },
     disabled: busy,
     onClick: () => run(() => api.removeMember(id)),
   })
@@ -95,7 +98,7 @@ export function GroupCard({ group, stage, joinedAgo, hueIndex, onRefresh, childr
                       label: t('pairing.refuse'),
                       labelKey: 'pairing.refuse',
                       glyph: <IconClose />,
-                      ask: { question: t('pairing.refuseTitle', { name: shownName(p.name) }) },
+                      ask: { question: t('pairing.refuseTitle', { name: shownName(p.name) }), text: confirmWords },
                       title: t('pairing.refuseConfirm', { name: shownName(p.name) }),
                       disabled: busy,
                       onClick: () => run(() => api.refuseMember(p.id)),

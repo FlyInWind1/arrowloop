@@ -1,9 +1,8 @@
-import { useMemo, useRef } from 'react'
+import { useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { componentText } from '@glimstone/core'
 
+import { useConfirmWords } from '../lib/confirmWords'
 import { ConfirmDialog, type ConfirmDialogProps } from '../lib/glimstone/ConfirmDialog'
-import { useT } from '../lib/i18n'
 import { useModal } from '../lib/modal'
 
 /**
@@ -17,8 +16,7 @@ export function ConfirmWindow(props: Omit<ConfirmDialogProps, 'ref'>) {
   const card = useRef<HTMLDivElement>(null)
   // Cancel has autofocus, which is where the focus has to start.
   useModal(card, props.onCancel, { focus: 'keep' })
-  const { lang } = useT()
-  const words = useMemo(() => componentText(lang).confirmButton, [lang])
+  const words = useConfirmWords()
   const ask = props.confirmAsk && { text: words, ...props.confirmAsk }
   return createPortal(<ConfirmDialog {...props} confirmAsk={ask} ref={card} />, document.body)
 }

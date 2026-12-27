@@ -30,7 +30,6 @@ import {
   useColorScheme,
   useWindowDimensions,
   View,
-  type DimensionValue,
   type FlatListProps,
   type GestureResponderEvent,
   type LayoutChangeEvent,
@@ -1918,8 +1917,9 @@ export function Toggle({
 }
 
 /**
- * The horizontal selector: a groove one surface deeper with equal segments,
- * where the chosen segment is filled with the accent. Under the rainbow the
+ * The segments of a selector, in a groove one surface deeper and always on one
+ * line, with the chosen one filled with the accent. ChoiceRow and Selector
+ * measure the labels and give it its width. Under the rainbow the
  * selectors on a screen count through the palette in the order they stand, so
  * `hue` is this one's place among them.
  */
@@ -1929,7 +1929,6 @@ export function Choice<T extends string>({
   onChange,
   hue,
   disabled,
-  perRow,
   byContent,
   style,
 }: {
@@ -1953,32 +1952,18 @@ export function Choice<T extends string>({
   hue?: number;
   /** Dimmed and shut, but still showing the value in force. */
   disabled?: boolean;
-  /**
-   * How many segments share a row, for more than one row holds: they wrap
-   * into even rows, each segment as wide as the others in its row. A segment
-   * is never narrower than its label, so a label too long for its share
-   * moves to the next row rather than breaking.
-   */
-  perRow?: number;
-  /**
-   * Each segment as wide as its label, all sharing what is left of the row,
-   * and a new row only where the labels do not fit side by side. For labels
-   * of very different lengths, which even shares would break onto two rows.
-   */
+  /** Each segment as wide as its label, for labels of very different lengths that even shares would cut short. */
   byContent?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   const { p, corners, selection } = useTheme();
   const chosen = selection(hue);
   const track = useContext(OnWell) ? p.surface3 : p.surface2;
-  // A share of the row that leaves room for the gaps; growing fills the rest.
-  const share: DimensionValue | undefined = perRow ? `${Math.floor(100 / perRow) - 4}%` : undefined;
   return (
     <View
       style={[
         styles.well,
         { backgroundColor: track, ...corners.pill },
-        share || byContent ? styles.wrapped : null,
         disabled ? styles.dimmed : null,
         style,
       ]}
@@ -1991,7 +1976,6 @@ export function Choice<T extends string>({
             option={option}
             on={on}
             chosen={chosen}
-            share={share}
             byContent={byContent}
             shut={disabled || option.disabled}
             onPress={() => onChange(option.value)}
@@ -2007,7 +1991,6 @@ function Segment({
   option,
   on,
   chosen,
-  share,
   byContent,
   shut = false,
   onPress,
@@ -2015,7 +1998,6 @@ function Segment({
   option: { label: string; hint?: string; mark?: (ink: string) => ReactNode; glyph?: string | ((ink: string) => ReactNode); disabled?: boolean };
   on: boolean;
   chosen: Selection;
-  share?: DimensionValue;
   byContent?: boolean;
   /** It cannot be chosen, by itself or because the whole selector is greyed. */
   shut?: boolean;
@@ -2041,7 +2023,7 @@ function Segment({
         styles.segment,
         option.hint || (glyph && word) ? styles.segmentRow : null,
         corners.pill,
-        share ? [styles.segmentWrapped, { minWidth: share }] : byContent ? styles.segmentWrapped : styles.segmentShared,
+        byContent ? styles.segmentOwn : styles.segmentShared,
         { opacity: press.dim, transform: [{ translateX: shaking.shift }, { scale: press.scale }] },
       ]}
     >
@@ -2692,10 +2674,7 @@ const styles = StyleSheet.create({
   knob: { width: 16, height: 16 },
   refusal: { fontSize: text.meta, paddingBottom: space.sm },
 
-  // The segments divide the card's width rather than sizing to their words,
-  // so none runs off the edge.
   well: { flexDirection: "row", padding: 2, gap: 2, alignSelf: "stretch" },
-  wrapped: { flexWrap: "wrap" },
   // Centred for when the groove stretches to a neighbouring button's height.
   segment: {
     paddingVertical: space.sm,
@@ -2705,7 +2684,7 @@ const styles = StyleSheet.create({
   },
   segmentShared: { flex: 1, minWidth: 0 },
   // Not `flex`, which would set the basis to zero and let a label be squeezed.
-  segmentWrapped: { flexGrow: 1, flexShrink: 0, flexBasis: "auto" },
+  segmentOwn: { flexGrow: 1, flexShrink: 0, flexBasis: "auto" },
   // 16 high in a 32 segment, 36 with the groove, as GlimStone pins it.
   segmentText: { fontSize: text.meta, lineHeight: 16, fontWeight: "500", flexShrink: 1 },
   chosenText: { fontWeight: "600" },

@@ -6,6 +6,7 @@ import type { AutoBackups, Settings } from '../../lib/api'
 
 const latest = { name: 'arrowloop-auto-20261107-120000.json', bytes: 120, made: '2026-11-07T12:00:00Z' }
 let state: AutoBackups
+let ownPassword = false
 let settings: Settings
 const saveSettings = vi.fn((s: Settings) => Promise.resolve({ ...settings, ...s }))
 const browse = vi.fn((path?: string) =>
@@ -23,6 +24,7 @@ vi.mock('../../lib/api', async (actual) => ({
     saveSettings: (s: Settings) => saveSettings(s),
     autoBackups: () => Promise.resolve(state),
     browse: (path?: string) => browse(path),
+    key: () => Promise.resolve({ sealed: state.locked, readable: false, codes: 0, ownPassword }),
   },
 }))
 vi.mock('../../lib/toast', () => ({ useToast: () => () => {} }))
@@ -31,6 +33,7 @@ const { AutoBackupCard } = await import('./AutoBackupCard')
 
 beforeEach(() => {
   settings = {}
+  ownPassword = false
   state = { on: true, folder: '/config/backups', files: [latest], last: null, locked: false }
   saveSettings.mockClear()
   browse.mockClear()
@@ -137,11 +140,20 @@ describe('the automatic backups card', () => {
     expect(await screen.findByText(/the disk is full/)).toBeTruthy()
   })
 
-  it('says where to set a password while the targets stay out', async () => {
+  it('names the sign-in card as the place to set a password while the targets stay out', async () => {
     render(<AutoBackupCard hueIndex={0} />)
     expect(await screen.findByText('Not encrypted')).toBeTruthy()
     const line = document.querySelector('.glim-backup-guard-line')
-    expect(line?.textContent).toBe('Set a password under Security, and your targets go into the backups too.')
+    expect(line?.textContent).toBe('Set a password on the “Sign-in” card, and your targets go into the backups too.')
+  })
+
+  it('names the password card in an app without a sign-in', async () => {
+    ownPassword = true
+    render(<AutoBackupCard hueIndex={0} />)
+    await screen.findByText('Not encrypted')
+    await waitFor(() =>
+      expect(document.querySelector('.glim-backup-guard-line')?.textContent).toBe('Set a password on the “Password” card, and your targets go into the backups too.'),
+    )
   })
 
   it('says the backups are locked with the password of the app', async () => {

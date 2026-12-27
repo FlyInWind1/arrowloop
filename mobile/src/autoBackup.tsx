@@ -59,13 +59,13 @@ export function AutoBackupSection({ hue }: { hue: number }) {
   const kept = Math.min(state?.files.length ?? 0, keep);
   const next = nextBackup(latest ? new Date(latest.made) : null, auto.everyDays ?? 1, auto.at ?? "03:00", new Date());
   const locked = !!state?.locked;
-  const withoutPassword = t("autoBackup.openLine", { page: t("settings.security") });
-  const carry = backupCredentialsRow(auto.credentials ?? true, { locked: false, passwordCall: false, sealed: locked }, {
+  const passwordPlace = shared.appPasswordCard.title;
+  const withoutPassword = t("autoBackup.openLine", { place: passwordPlace });
+  const carry = backupCredentialsRow(auto.credentials ?? true, { locked, sealed: false }, {
     ...words,
-    credentialsUnlocked: withoutPassword,
-    passwordField: shared.passwordField,
+    openHint: withoutPassword,
+    passwordPlace,
     timePicker: shared.timePicker,
-    confirmButton: shared.confirmButton,
   });
 
   return (

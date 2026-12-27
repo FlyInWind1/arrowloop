@@ -1,4 +1,4 @@
-import { useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useContext, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import {
   Modal,
   Pressable,
@@ -13,7 +13,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 
-import { besideWidth, choiceFit } from "./choiceFit";
+import { besideWidth, choiceFit, lineWidth } from "./choiceFit";
 import { FieldGroup, Group } from "./fieldGroup";
 import { FieldRow } from "./fieldRow";
 import { Glyph, GLYPH } from "./glyphs";
@@ -42,8 +42,8 @@ interface ChoiceRowProps<T extends string> {
 /**
  * A choice beside its name, as GlimStone's rule 35 places it: the segments
  * stand at the row's end where they fit there. Otherwise they go under the
- * name and over the whole line, and take the card's other fields under theirs.
- * Too many for a line, they become a list that opens.
+ * name and take the card's other fields under theirs. Too many for a line,
+ * they become a list that opens.
  */
 export function ChoiceRow<T extends string>(props: ChoiceRowProps<T>) {
   const row = <PlacedChoice {...props} />;
@@ -51,7 +51,6 @@ export function ChoiceRow<T extends string>(props: ChoiceRowProps<T>) {
 }
 
 function PlacedChoice<T extends string>({ label, hint, options, value, onChange, hue, disabled }: ChoiceRowProps<T>) {
-  const { labels } = useTheme();
   const { place } = useContext(Group)!;
   const row = useRef<View>(null);
   const line = useRef<View>(null);
@@ -65,6 +64,7 @@ function PlacedChoice<T extends string>({ label, hint, options, value, onChange,
 
   const fit = choiceFit(widths, room);
   const below = place({ room, name, box: fit.content, own: true }).below;
+  const width = below ? lineWidth(fit) : besideWidth(fit, room, name);
   const choice = (
     <Choice
       hue={hue}
@@ -72,8 +72,8 @@ function PlacedChoice<T extends string>({ label, hint, options, value, onChange,
       onChange={onChange}
       options={options}
       disabled={disabled}
-      byContent={below ? fit.shown === "content" : fit.content === besideWidth(fit, room, name)}
-      style={below ? null : { width: besideWidth(fit, room, name) }}
+      byContent={width === fit.content}
+      style={{ width }}
     />
   );
 
@@ -86,27 +86,7 @@ function PlacedChoice<T extends string>({ label, hint, options, value, onChange,
           </Text>
           {hint ? <View style={styles.bubble} /> : null}
         </View>
-        {options.map((o) => {
-          const face = segmentFace(o, labels);
-          return (
-            <View
-              key={o.value}
-              ref={(view) => {
-                if (view) segments.current.set(o.value, view);
-                else segments.current.delete(o.value);
-              }}
-              style={styles.rulerSegment}
-            >
-              {face.glyph ? <View style={styles.glyph} /> : null}
-              {face.word ? (
-                <Text style={styles.segmentText} numberOfLines={1}>
-                  {o.label}
-                </Text>
-              ) : null}
-              {o.hint ? <View style={styles.bubble} /> : null}
-            </View>
-          );
-        })}
+        <SegmentGauges options={options} views={segments} />
       </Ruler>
       {room > 0 && fit.shown === "list" ? (
         <SelectRow label={label} hint={hint} hue={hue} value={value} onChange={onChange} options={options} disabled={disabled} />
@@ -114,6 +94,71 @@ function PlacedChoice<T extends string>({ label, hint, options, value, onChange,
         <FieldRow label={label} hint={hint} own gauge={<View style={{ width: fit.content }} />}>
           {choice}
         </FieldRow>
+      )}
+    </View>
+  );
+}
+
+/** A selector's segments as wide as they need, for a ruler. */
+function SegmentGauges<T extends string>({ options, views }: { options: Option<T>[]; views: RefObject<Map<T, View>> }) {
+  const { labels } = useTheme();
+  return options.map((o) => {
+    const face = segmentFace(o, labels);
+    return (
+      <View
+        key={o.value}
+        ref={(view) => {
+          if (view) views.current.set(o.value, view);
+          else views.current.delete(o.value);
+        }}
+        style={styles.rulerSegment}
+      >
+        {face.glyph ? <View style={styles.glyph} /> : null}
+        {face.word ? (
+          <Text style={styles.segmentText} numberOfLines={1}>
+            {o.label}
+          </Text>
+        ) : null}
+        {o.hint ? <View style={styles.bubble} /> : null}
+      </View>
+    );
+  });
+}
+
+/**
+ * A choice without a name beside it, for one whose heading or card says what
+ * it is for. It ends where its segments do, and becomes a list that opens
+ * where they do not fit on the line. `label` is only read out, with the list.
+ */
+export function Selector<T extends string>({ label, options, value, onChange, hue, disabled }: Omit<ChoiceRowProps<T>, "hint">) {
+  const line = useRef<View>(null);
+  const segments = useRef(new Map<T, View>());
+  const [{ room, widths }, setSizes] = useState({ room: 0, widths: [0] });
+  const measure = () => {
+    const next = { room: widthOf(line.current), widths: options.map((o) => needOf(segments.current.get(o.value) ?? null)) };
+    if (next.room !== room || next.widths.join() !== widths.join()) setSizes(next);
+  };
+  useLayoutEffect(measure);
+
+  const fit = choiceFit(widths, room);
+  const width = lineWidth(fit);
+  return (
+    <View ref={line} onLayout={measure}>
+      <Ruler>
+        <SegmentGauges options={options} views={segments} />
+      </Ruler>
+      {room > 0 && fit.shown === "list" ? (
+        <Dropdown label={label} hue={hue} value={value} onChange={onChange} options={options} disabled={disabled} />
+      ) : (
+        <Choice
+          hue={hue}
+          value={value}
+          onChange={onChange}
+          options={options}
+          disabled={disabled}
+          byContent={width === fit.content}
+          style={{ width }}
+        />
       )}
     </View>
   );
@@ -226,7 +271,7 @@ export function Dropdown<T extends string>({
                     grey={o.disabled}
                     onPress={() => {
                       setAt(null);
-                      if (!on) onChange(o.value);
+                      onChange(o.value);
                     }}
                     style={[styles.option, on ? chosen.fill : null, corners.control, o.disabled ? styles.dimmed : null]}
                   >

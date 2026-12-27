@@ -784,12 +784,6 @@ body {
   }
 }
 
-/* GlimStone's floor for a button that asks also widens one that rests as its
-   glyph alone, which is a square like its neighbours. */
-.glim-confirm-button.glim-btn-icon {
-  min-width: var(--btn-h);
-}
-
 /* Below the phone width a window stands on the bottom edge as a sheet, its
    button row stuck to the bottom, so the answer stays under the thumb however
    long the content (GlimStone, "Narrow windows"). The confirmation is a
@@ -1136,12 +1130,6 @@ body {
 }
 .al-choice-list .glim-sel--chip .glim-sel-seg {
   justify-content: flex-start;
-}
-
-/* Local addition, bound for GlimStone: a closed select whose choice has no
-   glyph starts its words at the field's edge, though another choice has one. */
-.glim-select-trigger .glim-select-glyph:empty {
-  display: none;
 }
 
 /* A job in a group lies on the group's card one step lower, the compact row

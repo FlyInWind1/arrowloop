@@ -82,7 +82,7 @@ import { ColorPicker, EditableSwatch, ResetMark } from "../ColorPicker";
 import { CryptoDonate } from "../donate";
 import { Field } from "../fields";
 import { FolderPicker } from "../FolderPicker";
-import { ChoiceRow, DropButton } from "../choiceRow";
+import { ChoiceRow, DropButton, Selector } from "../choiceRow";
 import { useWaiting } from "../waiting";
 import { listOffered, shownJobView } from "../jobView";
 import { useOtherInstances } from "../otherInstances";
@@ -96,7 +96,6 @@ import {
   Body,
   Button,
   Caption,
-  Choice,
   ConfirmButton,
   Page,
   InfoBubble,
@@ -664,7 +663,8 @@ export function Settings() {
             <>
               {/* The way that works is marked until one is picked; a way that
                   cannot work here is dimmed, and the line below says why. */}
-              <Choice<AppDataWay>
+              <Selector<AppDataWay>
+                label={t("phone.appData")}
                 hue={0}
                 value={appDataWanted?.way ?? appData.way}
                 disabled={appDataWanted !== null}
@@ -1027,7 +1027,8 @@ export function Settings() {
           hint={reduced && look.motion !== "storm" ? `${t("look.motionHint")} ${t("phone.motionReduced")}` : t("look.motionHint")}
           hue={5}
         >
-          <Choice<MotionIntensity>
+          <Selector<MotionIntensity>
+            label={t("look.motion")}
             hue={6}
             value={look.motion}
             onChange={(motion) => {

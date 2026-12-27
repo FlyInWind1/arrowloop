@@ -135,7 +135,7 @@ export function Dialog({
       aria-modal
       aria-label={title}
       tabIndex={-1}
-      className={`glim-modal-card relative flex ${width === 'fit' ? 'w-auto' : 'w-full'} flex-col rounded-card bg-stone-surface shadow-2xl outline-none ${bounds}${hueIndex !== undefined ? ' glim-hue' : ''}${framed ? ' ring-4 ring-accent' : ''}`}
+      className={`glim-modal-card relative flex ${width === 'fit' ? 'w-auto' : 'w-full'} flex-col rounded-card bg-stone-surface shadow-2xl ${bounds}${hueIndex !== undefined ? ' glim-hue' : ''}${framed ? ' ring-4 ring-accent' : ''}`}
       style={{
         ...(hueIndex !== undefined ? (hueVars(hueIndex) as CSSProperties) : {}),
         ...(sized ? { width: `${size.w}px`, height: `${size.h}px` } : {}),

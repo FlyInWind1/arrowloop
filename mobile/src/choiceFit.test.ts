@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { besideWidth, choiceFit } from "./choiceFit.ts";
+import { besideWidth, choiceFit, lineWidth } from "./choiceFit.ts";
 import { fieldPlace } from "./layout.ts";
 
 test("segments share the line evenly while the widest fits every share", () => {
@@ -11,6 +11,11 @@ test("segments share the line evenly while the widest fits every share", () => {
 test("labels of very different lengths take their own widths before they give way to a list", () => {
   assert.equal(choiceFit([40, 160, 40], 300).shown, "content");
   assert.equal(choiceFit([140, 160, 140], 300).shown, "list");
+});
+
+test("on a line of its own a selector ends where its segments do", () => {
+  assert.equal(lineWidth(choiceFit([60, 80, 70], 300)), 248);
+  assert.equal(lineWidth(choiceFit([40, 160, 40], 300)), 248);
 });
 
 test("beside its name a selector shares evenly, then takes its labels' widths", () => {

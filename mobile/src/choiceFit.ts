@@ -18,6 +18,11 @@ export function choiceFit(segments: number[], room: number): ChoiceFit {
   return { shown: even <= room ? "even" : content <= room ? "content" : "list", even, content };
 }
 
+/** The width of a selector with the whole line to itself, which ends where its segments do. */
+export function lineWidth(fit: ChoiceFit): number {
+  return fit.shown === "even" ? fit.even : fit.content;
+}
+
 /** The width a selector takes beside its name, where at least its labels fit. */
 export function besideWidth(fit: ChoiceFit, room: number, name: number): number {
   return name + FIELD_GAP + fit.even <= room ? fit.even : fit.content;
