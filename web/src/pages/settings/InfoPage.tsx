@@ -30,7 +30,7 @@ const REFUSED: Record<string, TranslationKey> = {
 const GUIDE = `${MANUAL}installing/#updates`
 
 /** The commands that add the Flatpak repository a Flatpak updates from. */
-const FLATPAK_REPO = `${MANUAL}installing/#as-a-flatpak`
+const FLATPAK_REPO = `${MANUAL}installing/desktop/#flatpak`
 
 type Versions = Awaited<ReturnType<typeof api.versions>>
 

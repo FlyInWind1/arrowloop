@@ -38,7 +38,7 @@ export function PairedFilesNotice() {
       text={componentText(lang).notice}
       action={
         <a
-          href={`${MANUAL}installing/#between-paired-devices`}
+          href={`${MANUAL}devices/pairing/#share`}
           target="_blank"
           rel="noopener noreferrer"
           onClick={followExternal}

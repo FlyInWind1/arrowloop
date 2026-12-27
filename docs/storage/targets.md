@@ -1,0 +1,92 @@
+# Targets
+
+A target is storage outside the machine ArrowLoop runs on: a NAS, a server or a cloud. You set it up once, then every job can use it.
+
+![Three saved targets, each with its state, its free space where the server tells it, and its buttons.](../assets/screenshots/targets.webp)
+
+## Add a target {#add}
+
+1. Open **Settings > Targets**.
+2. Under **Add a target**, click **Cloud**, **Object storage** or **Server**.
+3. Pick the service. Typing in the search finds it by name.
+4. Fill in the form and give the target a **Name** you will recognise in a job.
+5. Click **Test connection**, then **Save**.
+
+In a job, the target then shows up in **Choose a folder**.
+
+## A NAS over SFTP or SMB {#nas}
+
+Click **Server**, then **SFTP** if the NAS offers SSH, or **SMB** for a shared folder.
+
+| Field | SFTP | SMB |
+|---|---|---|
+| **Server** | `nas.local` or `192.168.1.10` | `nas.local` or `192.168.1.10` |
+| **User name**, **Password** | Your account on the NAS | Your account on the NAS |
+| **Port** | Empty for 22 | Empty for 445 |
+| **Key file** | Instead of a password: the path of the private key on the machine ArrowLoop runs on | Not needed |
+| **Domain** | Not needed | Only in a company network |
+
+Enter the server without `http://` and without a folder. You pick the share or folder in the job.
+
+For SFTP, the test shows the **Server key**. ArrowLoop remembers it when you save and refuses the server if the key ever changes.
+
+![The form of an SFTP target with server, user name, password, port and key file.](../assets/screenshots/target-form.webp)
+
+## Nextcloud {#nextcloud}
+
+1. In Nextcloud, create an app password under **Settings > Security**.
+2. In ArrowLoop, click **Cloud**, then **Nextcloud**.
+3. **Address** is the full WebDAV address, such as `https://cloud.example.com/remote.php/webdav/`.
+4. **User name** is the name you sign in with, and **Password** is the app password.
+
+ownCloud and OpenCloud have tiles of their own. For any other WebDAV server, click **Server**, then **WebDAV**.
+
+## S3 {#s3}
+
+1. Click **Object storage**, then your service, such as **MinIO** or **Garage**. If it is not there, pick **S3 compatible**.
+2. Enter the **Access key** and the **Secret key** from the service.
+3. **Endpoint** is the address of your own server, such as `http://192.168.1.10:9000`. Leave it empty for Amazon.
+4. **Region** is the one the bucket is in. Your own server usually takes `us-east-1`.
+
+If the key may open only one bucket, enter its name in **Other settings** under **Bucket**.
+
+## Services that sign in through a browser {#browser-sign-in}
+
+Google Drive, OneDrive, Dropbox and some others want a token. You make it once with [rclone](https://rclone.org/downloads/) on a computer with a browser.
+
+1. Run this there, with the name the form shows for your service:
+
+    ```bash
+    rclone authorize "drive"
+    ```
+
+2. Sign in on the page that opens.
+3. Copy the whole line rclone prints and paste it into **Sign-in token**.
+
+Leave **Client ID** and **Client secret** empty, or fill in both if you registered your own application. If your account has several drives, the test asks which one to use.
+
+## Test the connection {#test}
+
+The Targets page tests every target when it opens. **Test connection** repeats it.
+
+- **Connected**: the target answers. If it reports its size, a bar shows how full it is.
+- **Not connected**: the reason stands below the name.
+- **Certificate not trusted**: normal for a server that made its own. Compare the fingerprint with the one on the server, then click **Trust this certificate**.
+
+!!! warning
+    If a certificate you already trusted changes and you did not replace it, do not trust the new one. Someone may be listening in.
+
+## Change or delete a target {#change}
+
+**Edit** opens the form. A stored password shows as **Saved**, and **Change** replaces it. You can rename a target freely, its jobs keep working.
+
+**Delete** is refused while a job still uses the target. The files on it stay where they are.
+
+## rclone flags {#flags}
+
+**Other settings** holds everything a service rarely needs. Its last field, **rclone flags**, takes network flags for this target alone:
+
+- `--disable-http2` often makes Koofr much faster.
+- `--tpslimit 4 --timeout 2m` helps with a service that slows you down.
+
+Flags that are not about the network are refused. The bandwidth limit is under **Settings > General**.

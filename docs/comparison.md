@@ -1,21 +1,12 @@
 # How it compares
 
-[GoodSync](https://www.goodsync.com) is the tool ArrowLoop was built to
-replace. [FreeFileSync](https://freefilesync.org),
-[Syncovery](https://www.syncovery.com) and
-[SyncBack](https://www.2brightsparks.com/syncback/) work the same way, a job you
-run or schedule, and are desktop programs first.
-[Syncthing](https://syncthing.net) and
-[Resilio Sync](https://www.resilio.com/sync/) keep folders identical between
-devices in real time, with nothing to review before it happens.
-[Unison](https://github.com/bcpierce00/unison) and
-[rclone bisync](https://rclone.org/bisync/) are two-way sync for the command
-line. [FolderSync](https://foldersync.io) is a sync app for Android that also
-comes as a desktop program, and
-[luckyBackup](https://luckybackup.sourceforge.net) is an rsync front end for
-backups on Linux. ArrowLoop takes GoodSync's way of working and rclone's reach,
-runs as a container or a desktop app, and keeps a record of what both sides
-last agreed on.
+How ArrowLoop stands next to other sync programs, feature by feature.
+
+- **Jobs you run or schedule**: [GoodSync](https://www.goodsync.com), [FreeFileSync](https://freefilesync.org), [Syncovery](https://www.syncovery.com) and [SyncBack](https://www.2brightsparks.com/syncback/).
+- **Always in step, without a preview**: [Syncthing](https://syncthing.net) and [Resilio Sync](https://www.resilio.com/sync/).
+- **For the command line**: [Unison](https://github.com/bcpierce00/unison) and [rclone bisync](https://rclone.org/bisync/).
+- **Android first**: [FolderSync](https://foldersync.io).
+- **Backups on Linux with rsync**: [luckyBackup](https://luckybackup.sourceforge.net).
 
 | | **ArrowLoop** | GoodSync | FreeFileSync | Syncthing | Resilio | bisync | Unison | Syncovery | SyncBack | FolderSync | luckyBackup |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
@@ -44,18 +35,8 @@ last agreed on.
 | Free, with every feature | ✅ | ❌ | ⚠️ | ✅ | ⚠️ | ✅ | ✅ | ❌ | ⚠️ | ⚠️ | ✅ |
 | Past 1.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
 
-✅ yes · ⚠️ with a catch: off by default, a paid edition, one platform only or a
-community build · ❌ no · ❓ undocumented.
+✅ yes · ⚠️ with a catch: off by default, a paid edition, one platform only or a community build · ❌ no · ❓ undocumented.
 
-Checked against each project's own documentation in September 2026,
-FolderSync and luckyBackup in November 2026.
+Checked against each project's own documentation in September 2026, FolderSync and luckyBackup in November 2026.
 
-ArrowLoop connects to a server or a cloud itself, so those files never go
-through a relay. Between [paired devices](installing.md#between-paired-devices)
-the files go directly when the two reach each other and through the relay of
-the pairing otherwise, sealed so that the relay cannot read them. Paired
-devices find each other through the relay of the pairing wherever they are. A
-server or share at home that is not a paired device needs both machines in one
-private network, as
-[Installing](installing.md#syncing-between-two-places-over-the-internet)
-describes.
+"Device to device" means [paired devices](devices/pairing.md). They connect directly where they can, and otherwise through a [relay](devices/pairing.md#relay) that cannot read your files.

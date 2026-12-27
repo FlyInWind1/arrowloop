@@ -150,12 +150,12 @@ The Android app syncs the folders on your phone by itself, with the same preview
 
 <p><a id="4-what-it-does" href="#4-what-it-does"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/sections/4-what-it-does-dark.svg"><img src=".github/assets/sections/4-what-it-does.svg" alt="4. What it does" width="100%"></picture></a></p>
 
-- **Two-way, with a memory.** A state database per job tells a new file from a deleted one, so nothing deleted comes back and nothing new disappears. [How it decides](https://junkerderprovinz.github.io/arrowloop/decisions/)
-- **A plan before every run.** The preview lists every copy, deletion and conflict. Untick a row and that file stays exactly as it is. [The interface](https://junkerderprovinz.github.io/arrowloop/interface/)
+- **Two-way, with a memory.** A state database per job tells a new file from a deleted one, so nothing deleted comes back and nothing new disappears. [How it decides](https://junkerderprovinz.github.io/arrowloop/reference/decisions/)
+- **A plan before every run.** The preview lists every copy, deletion and conflict. Untick a row and that file stays exactly as it is. [The preview](https://junkerderprovinz.github.io/arrowloop/jobs/preview/)
 - **Brakes instead of surprises.** Deletions go to a trash, and a job can wait until you confirm them. Switch on its brakes and a run stops when it would delete too much or finds a side suddenly empty. A crash at any step can be picked up again. [Safety](https://junkerderprovinz.github.io/arrowloop/safety/)
-- **Over 60 clouds and servers.** Every rclone backend is built in: SMB, SFTP, S3, WebDAV, Nextcloud, OneDrive, Google Drive and the rest. [Configuring a job](https://junkerderprovinz.github.io/arrowloop/configuration/)
-- **Runs on its own.** Schedules, real-time watching, notifications on as many channels as you like and a run log that writes down every run. [Configuring a job](https://junkerderprovinz.github.io/arrowloop/configuration/)
-- **Plays well with your other apps.** Pair your instances, or join a fortress with one phrase, and your other apps can see and start your jobs or back up the settings, each with a switch of its own. [Pairing](https://junkerderprovinz.github.io/arrowloop/interface/#pairing)
+- **Over 60 clouds and servers.** Every rclone backend is built in: SMB, SFTP, S3, WebDAV, Nextcloud, OneDrive, Google Drive and the rest. [Connecting storage](https://junkerderprovinz.github.io/arrowloop/storage/targets/)
+- **Runs on its own.** Schedules, real-time watching, notifications on as many channels as you like and a run log that writes down every run. [When a job runs](https://junkerderprovinz.github.io/arrowloop/jobs/schedule/)
+- **Plays well with your other apps.** Pair your instances, or join a fortress with one phrase, and your other apps can see and start your jobs or back up the settings, each with a switch of its own. [Pairing](https://junkerderprovinz.github.io/arrowloop/devices/pairing/)
 - **Wherever you need it.** A Docker container for your server or Unraid, a desktop app for Windows, macOS and Linux, and an Android app that runs the engine on the phone. [Installing](https://junkerderprovinz.github.io/arrowloop/installing/)
 
 <br>
@@ -204,7 +204,7 @@ Checked against each project's own documentation in September 2026, FolderSync a
 </details>
 <!-- /comparison-table -->
 
-ArrowLoop connects to a server or a cloud itself, so those files never go through a relay. Between paired devices the files go directly when the two reach each other and through the relay of the pairing otherwise, sealed so that the relay cannot read them. Paired devices find each other through the relay of the pairing wherever they are. A server or share at home that is not a paired device needs both machines in one private network, as [Installing](https://junkerderprovinz.github.io/arrowloop/installing/#syncing-between-two-places-over-the-internet) describes.
+ArrowLoop connects to a server or a cloud itself, so those files never go through a relay. Between paired devices the files go directly when the two reach each other and through the relay of the pairing otherwise, sealed so that the relay cannot read them. Paired devices find each other through the relay of the pairing wherever they are. A server or share at home that is not a paired device needs both machines in one private network, as [Sync between two places](https://junkerderprovinz.github.io/arrowloop/devices/pairing/#relay) describes.
 
 <br>
 
@@ -280,14 +280,17 @@ In the Docker app of UGOS Pro, open **Project** and click **Create**. Pick a fol
 
 The [documentation](https://junkerderprovinz.github.io/arrowloop/) has the details this page leaves out:
 
+- [Your first job](https://junkerderprovinz.github.io/arrowloop/first-job/): from the empty list to the first run, step by step
 - [Installing](https://junkerderprovinz.github.io/arrowloop/installing/): container, Unraid, desktop, Android and the single binary
-- [Configuring a job](https://junkerderprovinz.github.io/arrowloop/configuration/): every field of the job file, schedules, watching and notifications
-- [The interface](https://junkerderprovinz.github.io/arrowloop/interface/): the preview, editing jobs, history, conflicts and the trash
-- [Command line](https://junkerderprovinz.github.io/arrowloop/cli/): sync, jobs, web, daemon and service
-- [How it decides](https://junkerderprovinz.github.io/arrowloop/decisions/): the decision table, renames, case and Unicode
+- [Jobs](https://junkerderprovinz.github.io/arrowloop/jobs/list/): the preview, modes, schedules, patterns for files, conflicts, trash and history
+- [Storage](https://junkerderprovinz.github.io/arrowloop/storage/targets/): servers and clouds, encryption, drives you plug in and VPNs
+- [Your other devices](https://junkerderprovinz.github.io/arrowloop/devices/pairing/): pairing, remote control and the phone app
 - [Safety](https://junkerderprovinz.github.io/arrowloop/safety/): the trash, the brakes, half-written files and crashes
 - [How it compares](https://junkerderprovinz.github.io/arrowloop/comparison/): against GoodSync, FreeFileSync, Syncthing, rclone bisync and others
-- [How it is tested](https://junkerderprovinz.github.io/arrowloop/testing/): the convergence test, broken guards and CI on three systems
+- [Command line](https://junkerderprovinz.github.io/arrowloop/reference/cli/): sync, jobs, web, daemon and service
+- [The job file](https://junkerderprovinz.github.io/arrowloop/reference/job-file/): every field, for setups you write by hand
+- [How it decides](https://junkerderprovinz.github.io/arrowloop/reference/decisions/): the decision table, renames, case and Unicode
+- [How it is tested](https://junkerderprovinz.github.io/arrowloop/reference/testing/): the convergence test, broken guards and CI on three systems
 - [When something goes wrong](https://junkerderprovinz.github.io/arrowloop/troubleshooting/): refused runs, files that keep copying and a container that restarts
 
 <br>

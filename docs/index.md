@@ -1,24 +1,14 @@
 # ArrowLoop
 
-Two-way file synchronisation that shows you the plan before it moves anything.
+![The job list: five jobs with their two sides, their schedule and their last runs.](assets/screenshots/jobs.webp)
 
-Every other sync tool's main screen is a progress bar, which is a report on a
-decision somebody already made for you. Here you get the decision: every
-proposed change listed with its direction and the reason for it, each row
-unticked if you disagree, and nothing touched until you press the button.
+ArrowLoop keeps two folders in step: a NAS share and a laptop, a phone and a cloud, two servers in two houses. It runs as a container, as a desktop app and on Android.
 
-It is a self-hosted replacement for [GoodSync](https://www.goodsync.com). The
-engine is the part that can lose data, and it is proved on its own; the
-scheduler, the job file and the run log are built on top of it.
-[How it compares](comparison.md) sets it beside GoodSync and the other tools.
+The folders and files in these pictures are made up.
 
-## Download
+## Download {#download}
 
-Every link fetches the newest release. The
-[release notes](https://github.com/junkerderprovinz/arrowloop/releases/latest)
-say what changed, and the
-[releases page](https://github.com/junkerderprovinz/arrowloop/releases) keeps
-the older versions.
+Every link fetches the newest release. The [release notes](https://github.com/junkerderprovinz/arrowloop/releases/latest) say what changed.
 
 <div class="al-downloads">
   <div class="al-downloads__row">
@@ -91,55 +81,39 @@ the older versions.
   </div>
 </div>
 
-[Installing](installing.md) explains each one, including the warning Windows
-and macOS show on the first start.
+[Installing](installing.md) helps you choose.
 
-## The name
+## See the plan first {#preview}
 
-The name is a picture of how it works: two arrows closing a loop. What happens
-on one side arrives on the other and comes back, and between the two ends sits
-the record of what they last agreed on. That makes three pieces: the two ends,
-the state database, and the refusal to apply a reckoning that does not add up.
-The third is the one that matters when something goes wrong.
+![The preview of a job: every change with its direction and its reason, and a button that counts them.](assets/screenshots/preview.webp)
 
-## What makes it different
+The preview lists every change with its direction and its reason. Take the mark off what you don't want, then run it.
 
-It keeps a **per-file record of what both sides looked like the last time they
-agreed**. Without that third term, "the file is here but not there" is
-ambiguous: it means either "created over here" or "deleted over there", and
-those two call for opposite actions. Every two-way sync that loses data loses it
-there.
+[Your first job](first-job.md) · [The preview](jobs/preview.md)
 
-It **refuses** rather than guesses. A deletion goes to a trash instead of away.
-A run that would delete an implausible share of your files stops and says so. A
-side that lists nothing at all is never believed, because a disk that failed to
-mount looks exactly like a folder somebody emptied.
+## Five ways to sync {#modes}
 
-It reaches **local folders, network shares, SFTP, S3-compatible storage, WebDAV
-clouds such as Nextcloud and OpenCloud, and the other services rclone speaks**,
-and to the engine they are all the same thing. [rclone](https://rclone.org) is
-compiled in as a library rather than shelled out to, with every backend it
-ships, so there is no second executable to keep in step. Services that only
-sign in through a browser take a token made once with `rclone authorize`; see
-[Configuring a job](configuration.md#services-that-sign-in-through-a-browser).
+![The five modes as pictures: both ways, mirror, move, copy only and copy once.](assets/screenshots/tab-what.webp)
 
-## Where to go next
+Sync both ways, mirror a folder, move files off a phone, or only copy. A job can run on a schedule, on every change, or when you press the button.
 
-- [Installing](installing.md) as a container, a desktop app, an Android app, or
-  a single binary.
-- [Configuring a job](configuration.md), every setting and what it is for.
-- [The interface](interface.md), the preview and the pages around it.
-- [Command line](cli.md) for a machine nobody is looking at.
-- [How it decides](decisions.md), the table the whole engine rests on.
-- [Safety](safety.md), what stops it destroying anything.
-- [How it compares](comparison.md) with GoodSync, Syncthing and the rest.
-- [How it is tested](testing.md).
-- [When something goes wrong](troubleshooting.md).
+[What a job does](jobs/modes.md) · [When a job runs](jobs/schedule.md) · [Which files it takes](jobs/files.md)
 
-!!! warning "Without a password, anyone who reaches the interface can drive it"
-    A password is optional. Without one, everyone who reaches the port can do
-    everything you can, such as starting a job that deletes files, so keep the
-    port inside your own network. You don't have to open it for access from
-    outside, because [paired devices](installing.md#between-paired-devices)
-    find each other through the relay. If you like, set a password under
-    Settings, Security, or through `ARROWLOOP_PASSWORD_HASH`.
+## Your storage, whatever it is {#storage}
+
+![The Add a target card, with a tile for each kind of storage.](assets/screenshots/target-kinds.webp)
+
+Local folders, SFTP, SMB, WebDAV, S3, Nextcloud and the other services [rclone](https://rclone.org) speaks. Two paired devices find each other over the internet without an open port.
+
+[Add a target](storage/targets.md) · [Pair two devices](devices/pairing.md)
+
+## Nothing is lost {#safety}
+
+![The trash: files a job removed, each with a button that puts it back.](assets/screenshots/trash.webp)
+
+What a job deletes or overwrites goes into a trash. If both sides changed a file, you keep both versions until you decide.
+
+[What protects your files](safety.md) · [Conflicts](jobs/conflicts.md) · [Trash and old versions](jobs/trash.md)
+
+!!! warning "Without a password, everyone who reaches the interface can use it"
+    A password is optional. Without one, keep the port inside your own network, or [set a password](settings/security.md#password).

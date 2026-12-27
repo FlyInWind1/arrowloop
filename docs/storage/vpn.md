@@ -1,0 +1,61 @@
+# VPN and Tor
+
+A job can reach its target through a VPN while the rest of the machine keeps its normal connection. You install nothing for it.
+
+## Set up a VPN {#set-up}
+
+1. Open **Settings > Integrations** and click **Set up a VPN**.
+2. Pick your provider, or **WireGuard** for your own server, such as the router at home.
+3. Enter what the form asks for. Most providers give you a `.conf` file: choose it or paste its text. Others want an account number, a token or your login.
+4. Click **Save**, then **Test**. The test connects once and shows the address your traffic leaves from.
+
+![The window for choosing a VPN, with a tile for each provider.](../assets/screenshots/vpn.webp)
+
+## Send a job through it {#job}
+
+1. Open the job's **Edit** window and go to **Transfer**.
+2. Under **Network**, pick the VPN next to **VPN**.
+3. Click **Save**.
+
+The choice shows up once one side of the job is a target.
+
+Example: the job `Photos to NAS` uses your home WireGuard. On the road it reaches `192.168.1.10` as if you were at home.
+
+The VPN is only up while such a job runs, so **Off until a job needs it** is its normal state. If it does not connect within 45 seconds, the run fails and nothing is sent over your own connection.
+
+In the job file: `"vpn": "custom"`. See [Job file](../reference/job-file.md#fields).
+
+## What can go through a VPN {#support}
+
+| Target | Through the VPN |
+|---|---|
+| SFTP, FTP, SMB, WebDAV, Nextcloud, S3 | Yes |
+| Google Drive, OneDrive, Dropbox, pCloud, Box, B2, MEGA and most other clouds | Yes |
+| Azure, Proton Drive, Storj, Swift, HDFS, 1Fichier, IDrive e2, SharePoint | No |
+| [Targets on top of a target](layers.md), such as Encrypted | No |
+| SMB with Kerberos, SFTP with its own `ssh` command, SFTP or FTP with a SOCKS proxy | No |
+
+A job with a target that cannot use the VPN is refused before anything is sent.
+
+## Connect directly on your own wifi {#wifi}
+
+On the phone, a VPN can step aside at home.
+
+1. Open **Settings > Integrations** and tap **Wifi without VPN**, the symbol on the VPN's row.
+2. Tap **Add the current wifi**, or type the name exactly as the phone shows it.
+3. Allow location access. Android tells an app the name of the wifi only with it. For timed runs while the app is closed, allow it all the time.
+
+On any other network, and whenever the phone cannot tell where it is, the job uses the VPN.
+
+## Remove a VPN {#remove}
+
+**Remove** deletes the login. Jobs that use this VPN fail until you pick another one or **No VPN**. A [settings backup](../settings/backup.md) never contains VPN logins, so keep your `.conf` file.
+
+## Tor or another SOCKS proxy {#tor}
+
+An SFTP or FTP target can use a SOCKS5 proxy of its own.
+
+1. Open the target's form and **Other settings**.
+2. Enter the proxy under **SOCKS5 proxy**, as `host:port` or `user:password@host:port`.
+
+With Tor on the same machine, enter `127.0.0.1:9050` and use the server's `.onion` address as the **Server**.

@@ -1,0 +1,43 @@
+# Look and language
+
+Everything here is under **Settings > Look**. Each browser keeps its own choice, so the laptop can be dark and the tablet light.
+
+![The Look page with language, design, corners, motion and the job list.](../assets/screenshots/look.webp)
+
+## Change the language or the design {#design}
+
+| Setting | What it does |
+|---|---|
+| **Language** | The language of the interface. |
+| **Show speeds in** | MB/s or Mbit/s. |
+| **Interface size** | Makes everything larger or smaller. Only in the desktop app, a browser has its own zoom. |
+| **Design** | **Dark**, **Light** or **System**. |
+| **OLED** | True black in the dark design. |
+| **Corners**, **Lighting**, **Icons**, **Layout** | The shape and style of cards and buttons. |
+| **Job list** | **Detailed** or **Compact**. |
+| **Labels** | Text, symbols or both on buttons, sidebar and tabs. |
+| **Colours** | The accent colour, the ground tone and **Rainbow Mode**. |
+
+## Less animation {#motion}
+
+Set **Motion** to **Off** or **Gentle**. If your system asks for less motion, ArrowLoop follows that.
+
+## Choose what is in the sidebar {#sidebar}
+
+The **Sidebar** card has a switch for **Overview**, **Targets** and **Instances**. A page you switch off is still under **Settings**. Without the Overview, ArrowLoop opens on **Jobs**.
+
+Example: switch on **Targets** if you often check how full your NAS is.
+
+On the phone, **Overview on the bar** does the same for the bar.
+
+## Find a setting {#search}
+
+Press `/` or Ctrl+K in the settings and type a word, such as `retries`.
+
+You can drag the pages of the settings into your own order. **Reset** next to **Tile order** brings the first one back.
+
+## See what an update changed {#whats-new}
+
+A glowing dot marks each change on its page. Click it and it goes away.
+
+**What's new** under **Settings > Info** lists the changes per release. **Go there** opens the page of a change, and **Mark all as seen** hides every dot.

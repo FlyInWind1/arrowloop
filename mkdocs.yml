@@ -50,9 +50,15 @@ extra:
       text: ArrowLoop keeps two folders in step, say a NAS share and a laptop, or a phone and a WebDAV cloud. It remembers what both sides last agreed on, lists every change before a run, and stops rather than delete more than it should.
       buttons:
         - { text: Download, link: "#download", primary: true }
-        - { text: Get started, link: installing/ }
+        - { text: Get started, link: first-job/ }
         - { text: How it compares, link: comparison/ }
         - { text: Source code, link: "https://github.com/junkerderprovinz/arrowloop" }
+
+extra_javascript:
+  - assets/moved.js
+
+hooks:
+  - scripts/docs_hooks.py
 
 extra_css:
   - assets/downloads.css
@@ -73,12 +79,43 @@ markdown_extensions:
 
 nav:
   - Start here: index.md
-  - Installing: installing.md
-  - Configuring a job: configuration.md
-  - The interface: interface.md
-  - Command line: cli.md
-  - How it decides: decisions.md
+  - Your first job: first-job.md
+  - Installing:
+      - Which version: installing.md
+      - Container: installing/docker.md
+      - Windows, macOS, Linux: installing/desktop.md
+      - Android: installing/android.md
+  - Jobs:
+      - The job list: jobs/list.md
+      - The preview: jobs/preview.md
+      - What a job does: jobs/modes.md
+      - When a job runs: jobs/schedule.md
+      - Which files it takes: jobs/files.md
+      - Comparing and copying: jobs/transfer.md
+      - Conflicts: jobs/conflicts.md
+      - Trash and old versions: jobs/trash.md
+      - History: jobs/history.md
+  - Storage:
+      - Targets: storage/targets.md
+      - Encryption and other layers: storage/layers.md
+      - Drives: storage/drives.md
+      - VPN and proxy: storage/vpn.md
+  - Devices:
+      - Pairing: devices/pairing.md
+      - Jobs on other devices: devices/remote.md
+      - On the phone: devices/phone.md
+  - Settings:
+      - Notifications: settings/notifications.md
+      - Backup and moving over: settings/backup.md
+      - Password and access: settings/security.md
+      - Look and language: settings/look.md
   - Safety: safety.md
-  - How it compares: comparison.md
-  - How it is tested: testing.md
   - When something goes wrong: troubleshooting.md
+  - Reference:
+      - The job file: reference/job-file.md
+      - Commands around a run: reference/commands.md
+      - Other programs: reference/other-programs.md
+      - Command line: reference/cli.md
+      - How it decides: reference/decisions.md
+      - How it is tested: reference/testing.md
+  - How it compares: comparison.md

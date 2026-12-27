@@ -356,7 +356,7 @@ describe('the Info tile', () => {
     const open = vi.spyOn(window, 'open').mockReturnValue(null)
     render(<InfoPage version="v1.8.0" window={{ ...windowSettings, updatesFromStore: true }} onWindow={() => {}} />)
     await click(/Flatpak repository/)
-    expect(open.mock.calls[0]?.[0]).toBe('https://junkerderprovinz.github.io/arrowloop/installing/#as-a-flatpak')
+    expect(open.mock.calls[0]?.[0]).toBe('https://junkerderprovinz.github.io/arrowloop/installing/desktop/#flatpak')
   })
 
   it('offers the Flatpak repository only to a Flatpak', async () => {

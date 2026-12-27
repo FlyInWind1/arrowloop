@@ -1,0 +1,89 @@
+# Desktop app
+
+The desktop app runs on Windows, macOS and Linux. It opens in a window of its own and syncs for as long as it is running.
+
+## Windows {#windows}
+
+1. Download the [installer](https://github.com/junkerderprovinz/arrowloop/releases/latest/download/arrowloop-windows-amd64-installer.exe). For an ARM processor, such as a Snapdragon laptop, take the [ARM installer](https://github.com/junkerderprovinz/arrowloop/releases/latest/download/arrowloop-windows-arm64-installer.exe).
+2. Start it. If Windows shows a blue warning, click **More info**, then **Run anyway**. The warning comes because the file is not signed.
+3. Allow it to make changes when Windows asks. This needs an administrator.
+4. Pick the language, the folder and the shortcuts, then click **Install**.
+
+ArrowLoop is then there for everyone on the computer. Each person has their own jobs and settings, in `%APPDATA%\ArrowLoop`. Uninstalling leaves them in place.
+
+The [portable version](https://github.com/junkerderprovinz/arrowloop/releases/latest/download/arrowloop-windows-amd64-portable.exe) ([ARM](https://github.com/junkerderprovinz/arrowloop/releases/latest/download/arrowloop-windows-arm64-portable.exe)) needs no installation and runs from any folder.
+
+??? note "Install without a window"
+    `arrowloop-windows-amd64-installer.exe /S` installs silently. Add `/D=D:\Apps\ArrowLoop` to pick the folder.
+
+## macOS {#macos}
+
+1. Download the [disk image](https://github.com/junkerderprovinz/arrowloop/releases/latest/download/arrowloop-macos-universal.dmg). It fits Apple silicon and Intel.
+2. Open it and drag ArrowLoop into the Applications folder in the Finder.
+3. Open ArrowLoop. macOS blocks it, because the app is not signed by a registered developer.
+4. Open **System Settings > Privacy & Security**, scroll down and click **Open Anyway**. You do this once.
+
+## Linux {#linux}
+
+| Take | When | Get it |
+|---|---|---|
+| Installer | You want it in the app menu, for you alone | [Intel/AMD](https://github.com/junkerderprovinz/arrowloop/releases/latest/download/arrowloop-linux-amd64-installer), [ARM](https://github.com/junkerderprovinz/arrowloop/releases/latest/download/arrowloop-linux-arm64-installer) |
+| Flatpak | You want updates through your software centre | [See below](#flatpak) |
+| AppImage | You want one file that brings everything along | [Intel/AMD](https://github.com/junkerderprovinz/arrowloop/releases/latest/download/arrowloop-linux-amd64.AppImage), [ARM](https://github.com/junkerderprovinz/arrowloop/releases/latest/download/arrowloop-linux-arm64.AppImage) |
+| Single file | You want to start the bare program | [Intel/AMD](https://github.com/junkerderprovinz/arrowloop/releases/latest/download/arrowloop-linux-amd64), [ARM](https://github.com/junkerderprovinz/arrowloop/releases/latest/download/arrowloop-linux-arm64) |
+
+Make the file executable, then start it:
+
+```sh
+chmod +x arrowloop-linux-amd64-installer
+./arrowloop-linux-amd64-installer
+```
+
+The installer and the single file need WebKitGTK 4.1, on Debian and Ubuntu the package `libwebkit2gtk-4.1-0`. The AppImage starts on Ubuntu 22.04 and newer distributions. To uninstall, right-click ArrowLoop in the app menu.
+
+### Flatpak {#flatpak}
+
+```sh
+flatpak remote-add --user --if-not-exists junkerderprovinz https://junkerderprovinz.github.io/flatpak/junkerderprovinz.flatpakrepo
+flatpak install --user junkerderprovinz io.github.junkerderprovinz.arrowloop
+```
+
+The [Flatpak page](https://junkerderprovinz.github.io/flatpak/) has a button that does the same.
+
+ArrowLoop reaches your home folder, `/media`, `/run/media` and `/mnt`. Allow any other folder like this:
+
+```sh
+flatpak override --user --filesystem=/srv/data io.github.junkerderprovinz.arrowloop
+```
+
+[Commands before and after a run](../reference/commands.md) run inside the Flatpak and don't see the programs of your system.
+
+### Arch Linux and NixOS {#arch-nixos}
+
+- **Arch Linux:** install WebKitGTK with `sudo pacman -S webkit2gtk-4.1`, then use the installer or the single file.
+- **NixOS:** the single file does not start there. Add `services.flatpak.enable = true;` to your configuration, rebuild and use the Flatpak. The [container](docker.md) works too.
+
+## Keep it running for your schedules {#autostart}
+
+Closing the window quits ArrowLoop, and scheduled jobs then wait. To keep them running:
+
+1. Open **Settings > General** and go to **This computer**.
+2. Switch on **Start with the system**. ArrowLoop then starts in the notification area when you sign in.
+3. Switch on **Close to the notification area**. The X then only hides the window.
+
+To run a job as soon as ArrowLoop starts, see [When a job runs](../jobs/schedule.md#start).
+
+## The icon in the notification area {#tray}
+
+Click the icon to see what is running and the last runs. Double-click it to open ArrowLoop. A right click offers:
+
+| Entry | What it does |
+|---|---|
+| **Open** | Opens the window. |
+| **Force sync** | Starts every job that is not paused itself, even while sync is paused. |
+| **Pause sync** | Stops running jobs and holds scheduled ones until you click **Resume sync**, also after a restart. |
+| **Quit** | Ends ArrowLoop. |
+
+## Updates {#updates}
+
+ArrowLoop updates itself, except as a Flatpak. See [Updates](../installing.md#updates). If it closes with an error, the reason is in `errors.log` next to your settings.
