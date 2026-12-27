@@ -253,7 +253,8 @@ func (s *Server) shares(w http.ResponseWriter, _ *http.Request) {
 	reply(w, out)
 }
 
-// at opens the share and path a GET call names in its query.
+// at opens the share and path a GET call names in its query. ArrowLoop's own
+// files, which hold every login of this instance, are not there for a caller.
 func (s *Server) at(r *http.Request) (*os.Root, string, error) {
 	q := r.URL.Query()
 	rel, err := local(q.Get("path"))
@@ -261,6 +262,10 @@ func (s *Server) at(r *http.Request) (*os.Root, string, error) {
 		return nil, "", err
 	}
 	root, err := s.open(q.Get("share"), false)
+	if err == nil && ownfiles.Check(filepath.Join(root.Name(), rel)) != nil {
+		_ = root.Close()
+		return nil, "", errNotFound
+	}
 	return root, rel, err
 }
 
@@ -298,6 +303,10 @@ func (s *Server) listDir(w http.ResponseWriter, r *http.Request) {
 	for _, d := range found {
 		info, err := d.Info()
 		if err != nil || !listed(info) {
+			continue
+		}
+		path := filepath.Join(root.Name(), rel, d.Name())
+		if d.IsDir() && ownfiles.IsFolder(path) || !d.IsDir() && ownfiles.Check(path) != nil {
 			continue
 		}
 		out = append(out, entry(info))
@@ -533,6 +542,10 @@ func (s *Server) read(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer root.Close()
+	if ownfiles.Check(filepath.Join(root.Name(), rel)) != nil {
+		answer(w, errNotFound)
+		return
+	}
 	f, size, err := openPlain(root, rel)
 	if err != nil {
 		answer(w, err)

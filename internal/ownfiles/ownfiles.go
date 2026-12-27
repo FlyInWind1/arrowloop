@@ -1,6 +1,7 @@
 // Package ownfiles knows which files on this machine are ArrowLoop's own
 // configuration. The commands that jobs and targets run are read from there,
-// so a job may read those files but not change them.
+// so a job may read those files but not change them, and a shared folder hands
+// none of them out.
 package ownfiles
 
 import (
@@ -75,6 +76,18 @@ func Check(path string) error {
 		return fmt.Errorf("%s: %w", path, ErrOwn)
 	}
 	return nil
+}
+
+// IsFolder reports whether dir is the folder of the configuration under any
+// name. It asks for the configuration in dir first, since Check follows every
+// link above dir and takes too long for each folder of a long list.
+func IsFolder(dir string) bool {
+	p := own.Load()
+	if p == nil {
+		return false
+	}
+	_, err := os.Lstat(filepath.Join(dir, filepath.Base(p.file)))
+	return err == nil && Check(dir) != nil
 }
 
 func (p *place) owns(path string) bool {

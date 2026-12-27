@@ -300,11 +300,36 @@ func TestAShareAboveTheConfigurationLetsNobodyChangeIt(t *testing.T) {
 	if raw, err := os.ReadFile(filepath.Join(f.docs, filepath.FromSlash(own))); string(raw) != "own" {
 		t.Errorf("the configuration holds %q (%v)", raw, err)
 	}
-	if status, body := f.stream(t, shares.FilesPath+"docs/"+own); status != http.StatusOK || string(body) != "own" {
-		t.Errorf("reading the configuration = %d %s", status, body)
-	}
 	if status, _ := f.upload(t, shares.FilesPath+"docs/apps/other.txt", strings.NewReader("x"), 1); status != http.StatusOK {
 		t.Errorf("an upload beside the configuration folder = %d", status)
+	}
+}
+
+func TestAShareAboveTheConfigurationHandsNothingOfItOut(t *testing.T) {
+	f := newFixture(t)
+	write(t, f.docs, "apps/arrowloop/arrowloop.json", "own")
+	write(t, f.docs, "apps/arrowloop/keys/history.db", "own")
+	write(t, f.docs, "apps/other/notes.txt", "x")
+	if err := ownfiles.Keep(filepath.Join(f.docs, "apps", "arrowloop", "arrowloop.json")); err != nil {
+		t.Fatal(err)
+	}
+
+	if got := names(f.list(t, "docs", "apps")); got != "other/" {
+		t.Errorf("the folder above the configuration lists %q", got)
+	}
+	for _, path := range []string{"apps/arrowloop", "apps/arrowloop/arrowloop.json", "apps/arrowloop/keys/history.db"} {
+		q := "?" + url.Values{"share": {"docs"}, "path": {path}}.Encode()
+		for _, call := range []string{"list", "stat"} {
+			if status, body := f.call(t, http.MethodGet, shares.CallPath+call+q, nil); status != http.StatusNotFound {
+				t.Errorf("%s %s = %d %s, want 404", call, path, status, body)
+			}
+		}
+		if status, body := f.stream(t, shares.FilesPath+"docs/"+path); status != http.StatusNotFound {
+			t.Errorf("reading %s = %d %s, want 404", path, status, body)
+		}
+	}
+	if status, body := f.stream(t, shares.FilesPath+"docs/apps/other/notes.txt"); status != http.StatusOK || string(body) != "x" {
+		t.Errorf("reading a file beside the configuration folder = %d %s", status, body)
 	}
 }
 
