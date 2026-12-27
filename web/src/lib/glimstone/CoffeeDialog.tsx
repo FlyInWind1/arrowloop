@@ -6,8 +6,11 @@
 // BMAC offers there, card and wallet payments included. Mount the window only
 // while it is open, so nothing from BMAC loads before somebody asks for it.
 import type { Ref } from "react";
-import { Badge } from "./Badge.tsx";
+import { COFFEE_LOGO_SVG } from "@glimstone/core/appMarks";
 import { Button } from "./Button.tsx";
+import { IconClose } from "./glyphs.tsx";
+import { BrandMark } from "./ReadmeButton.tsx";
+import { WindowLead } from "./WindowLead.tsx";
 
 export interface CoffeeDialogProps {
   /** `https://buymeacoffee.com/widget/page/<handle>` with its query. */
@@ -43,19 +46,18 @@ export function CoffeeDialog({ widgetUrl, text, onClose, ref }: CoffeeDialogProp
         role="dialog"
         aria-modal="true"
         aria-labelledby="coffee-title"
-        className="glim-modal-card glim-modal-card--wide glim-modal-card--tall"
+        className="glim-modal-card glim-window glim-window--picture glim-modal-card--tall"
       >
-        <div className="glim-modal-head">
-          <h2 id="coffee-title" className="glim-modal-title">
-            <Badge tone="heading" size="heading" wrap>
-              {text.title}
-            </Badge>
-          </h2>
-        </div>
+        <WindowLead
+          id="coffee-title"
+          named
+          picture={<span className="glim-window-logo glim-window-logo--wordmark glim-tile-coffee"><BrandMark svg={COFFEE_LOGO_SVG} /></span>}
+          title={text.title}
+          sub={text.appeal}
+          hint={text.intro}
+        />
 
         <div className="glim-give-body">
-          <p className="glim-give-appeal">{text.appeal}</p>
-          <p className="glim-give-intro">{text.intro}</p>
           <div className="glim-give-frame">
             <iframe
               src={widgetUrl}
@@ -66,8 +68,8 @@ export function CoffeeDialog({ widgetUrl, text, onClose, ref }: CoffeeDialogProp
           </div>
         </div>
 
-        <div className="glim-give-foot">
-          <Button label={text.closeLabel} labelKey="common.close" tone="neutral" onClick={onClose} />
+        <div className="glim-modal-foot">
+          <Button label={text.closeLabel} labelKey="common.close" glyph={<IconClose />} tone="neutral" onClick={onClose} />
         </div>
       </div>
     </div>

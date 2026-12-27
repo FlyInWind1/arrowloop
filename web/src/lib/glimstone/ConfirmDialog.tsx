@@ -13,12 +13,15 @@ import { ConfirmButton } from "@glimstone/react/ConfirmButton";
 import { Badge } from "./Badge.tsx";
 import { Button } from "./Button.tsx";
 import { IconCancel, IconClose } from "./glyphs.tsx";
+import { WindowLead } from "./WindowLead.tsx";
 
 export interface ConfirmDialogProps {
   /** A generic title such as "Confirm"; the call site's own text is `message`. */
   title: string;
   /** The question or explanation, also the dialog's accessible description. */
   message: string;
+  /** What is about to happen, drawn on a band. The question then leads under it in place of the title, and what follows it is the quieter line. */
+  picture?: ReactNode;
   confirmLabel: string;
   /** Translation key behind `confirmLabel`, so the confirm button can pick
    *  a glyph. Optional: a caller passing a composed or data label has none. */
@@ -48,6 +51,7 @@ export interface ConfirmDialogProps {
 export function ConfirmDialog({
   title,
   message,
+  picture,
   confirmLabel,
   confirmLabelKey,
   confirmGlyph,
@@ -76,36 +80,45 @@ export function ConfirmDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirmdialog-title"
-        aria-describedby="confirmdialog-message"
-        className="glim-modal-card glim-window--small"
+        aria-describedby={picture && !detail ? undefined : "confirmdialog-message"}
+        className={`glim-modal-card ${picture ? "glim-window glim-window--picture" : "glim-window--small"}`}
       >
-        <div className="glim-modal-head">
-          {/* Rule 15: the title is a heading badge. It straddles the card's top
-              edge against the `relative` outer box, which does not scroll and
-              so does not clip it. */}
-          <h2 id="confirmdialog-title" className="glim-modal-title">
-            <Badge tone="heading" size="heading" wrap>{title}</Badge>
-          </h2>
-          {/* A Button, so the close control follows the label mode. */}
-          {closeLabel !== undefined && (
-            <Button
-              label={closeLabel}
-              labelKey="common.close"
-              glyph={<IconClose />}
-              tone="neutral"
-              onClick={onCancel}
-              className="glim-modal-close"
-            />
-          )}
-        </div>
+        {picture ? (
+          <>
+            <WindowLead id="confirmdialog-title" subId="confirmdialog-message" picture={picture} title={question} sub={detail} />
+            {extra !== undefined && <div className="glim-modal-body glim-window-body">{extra}</div>}
+          </>
+        ) : (
+          <>
+            <div className="glim-modal-head">
+              {/* Rule 15: the title is a heading badge. It straddles the card's top
+                  edge against the `relative` outer box, which does not scroll and
+                  so does not clip it. */}
+              <h2 id="confirmdialog-title" className="glim-modal-title">
+                <Badge tone="heading" size="heading" wrap>{title}</Badge>
+              </h2>
+              {/* A Button, so the close control follows the label mode. */}
+              {closeLabel !== undefined && (
+                <Button
+                  label={closeLabel}
+                  labelKey="common.close"
+                  glyph={<IconClose />}
+                  tone="neutral"
+                  onClick={onCancel}
+                  className="glim-modal-close"
+                />
+              )}
+            </div>
 
-        <div className="glim-modal-body">
-          <div id="confirmdialog-message">
-            <p className="glim-modal-question">{question}</p>
-            {detail && <p className="glim-modal-text">{detail}</p>}
-          </div>
-          {extra !== undefined && <div className="glim-modal-extra">{extra}</div>}
-        </div>
+            <div className="glim-modal-body">
+              <div id="confirmdialog-message">
+                <p className="glim-modal-question">{question}</p>
+                {detail && <p className="glim-modal-text">{detail}</p>}
+              </div>
+              {extra !== undefined && <div className="glim-modal-extra">{extra}</div>}
+            </div>
+          </>
+        )}
 
         <div className="glim-modal-foot">
           <div ref={watchButtonRowFit} className="glim-window-actions">

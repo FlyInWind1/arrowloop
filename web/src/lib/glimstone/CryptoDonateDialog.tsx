@@ -14,10 +14,11 @@ import type { CSSProperties, ReactNode, Ref } from "react";
 import { qrCode, type CryptoCoin, type CryptoNetwork, type TileMark } from "@glimstone/core";
 import { CRYPTO_MARKS } from "@glimstone/core/cryptoMarks";
 import { hueVars } from "../appearance.ts";
-import { Badge } from "./Badge.tsx";
 import { Button } from "./Button.tsx";
+import { IconClose } from "./glyphs.tsx";
 import { BrandMark } from "./ReadmeButton.tsx";
 import { useLabelMode } from "./useLabelMode.ts";
+import { WindowLead } from "./WindowLead.tsx";
 
 export type { CryptoCoin, CryptoNetwork } from "@glimstone/core";
 
@@ -73,6 +74,15 @@ function CoinMark({ coin, renderMark }: { coin: CryptoCoin; renderMark?: (coin: 
   return mark ? <BrandMark svg={mark.svg} hover={mark.hover} /> : null;
 }
 
+// The chosen coin at the head of the window, on a band in its own colour.
+function CoinLogo({ coin, renderMark }: { coin: CryptoCoin; renderMark?: (coin: CryptoCoin) => ReactNode }) {
+  return (
+    <span className="glim-window-logo" style={coin.tile && ({ "--tile": coin.tile.color, "--tile-ink": coin.tile.ink } as CSSProperties)}>
+      <CoinMark coin={coin} renderMark={renderMark} />
+    </span>
+  );
+}
+
 // A coin's rainbow position and its own colour, which its tile and its chosen chain both wear.
 function coinColour(coin: CryptoCoin, index: number): CSSProperties {
   return { ...hueVars(index), ...(coin.tile && { "--tile": coin.tile.color, "--tile-ink": coin.tile.ink }) } as CSSProperties;
@@ -111,22 +121,17 @@ export function CryptoDonateDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="cryptodonate-title"
-        className="glim-modal-card glim-modal-card--wide"
+        className="glim-modal-card glim-window glim-window--picture"
       >
-        {/* Rule 15: the title is a badge straddling the top edge. No corner X,
-            since the footer already closes the window. */}
-        <div className="glim-modal-head">
-          <h2 id="cryptodonate-title" className="glim-modal-title">
-            <Badge tone="heading" size="heading" wrap>
-              {text.title}
-            </Badge>
-          </h2>
-        </div>
+        <WindowLead
+          id="cryptodonate-title"
+          picture={<CoinLogo coin={coin} renderMark={renderMark} />}
+          title={text.title}
+          sub={text.appeal}
+          hint={text.intro}
+        />
 
         <div className="glim-give-body glim-give-body--scroll">
-          <p className="glim-give-appeal">{text.appeal}</p>
-          <p className="glim-give-intro">{text.intro}</p>
-
           <div className="glim-give-well">
             {renderQr ? renderQr(network.address) : <AddressQr value={network.address} />}
             {/* Never shortened, since an address is checked by eye before
@@ -199,8 +204,8 @@ export function CryptoDonateDialog({
 
         </div>
 
-        <div className="glim-give-foot">
-          <Button label={text.closeLabel} labelKey="common.close" tone="neutral" onClick={onClose} />
+        <div className="glim-modal-foot">
+          <Button label={text.closeLabel} labelKey="common.close" glyph={<IconClose />} tone="neutral" onClick={onClose} />
         </div>
       </div>
     </div>

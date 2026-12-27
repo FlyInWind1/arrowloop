@@ -146,7 +146,7 @@ describe('the coffee window', () => {
     const frame = document.querySelector('iframe')!
     expect(frame.src).toBe('https://buymeacoffee.com/widget/page/junkerderprovinz?description=&color=%23FFDD00')
     expect(frame.getAttribute('allow')).toBe('payment')
-    expect(screen.getByText('The payment runs through Buy Me a Coffee. You do not need an account.')).toBeTruthy()
+    expect(screen.getByRole('img', { name: 'The payment runs through Buy Me a Coffee. You do not need an account.' })).toBeTruthy()
     expect(scripts).toEqual([])
   })
 

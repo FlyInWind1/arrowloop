@@ -55,4 +55,15 @@ describe('the crypto window', () => {
     expect(tile.classList.contains('glim-give-coin--own')).toBe(true)
     expect(tile.style.getPropertyValue('--tile')).toBe(CRYPTO_MARKS.usdt.tile)
   })
+
+  it('heads the window with the chosen coin in its own colour', async () => {
+    render(<CryptoDonate onClose={() => {}} />)
+    const band = () => document.querySelector<HTMLElement>('.glim-window-logo')!.style.getPropertyValue('--tile')
+    expect(band()).toBe(CRYPTO_MARKS.btc.tile)
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('option', { name: 'USDT, Tether' }))
+    })
+    expect(band()).toBe(CRYPTO_MARKS.usdt.tile)
+  })
 })

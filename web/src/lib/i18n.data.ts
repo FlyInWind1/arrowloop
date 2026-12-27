@@ -4110,7 +4110,7 @@ export const de: Translations = {
   'look.toneFollow': 'Wie der Akzent',
   'look.toneStrength': 'Stärke',
   'look.toneNeutral': 'Neutral',
-  'look.toneSoft': 'Leise',
+  'look.toneSoft': 'Dezent',
   'look.toneStrong': 'Kräftig',
   'look.rainbowOn': 'Regenbogen-Modus',
   'look.rainbowReactive': 'Reaktiver Modus',

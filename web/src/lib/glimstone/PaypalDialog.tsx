@@ -9,8 +9,11 @@
 // selection, Escape and the portal, and passes its own horizontal selector in.
 import type { ReactNode, Ref, RefObject } from "react";
 import type { GiveFrequency } from "../paypal.ts";
-import { Badge } from "./Badge.tsx";
+import { PAYPAL_LOGO_SVG } from "@glimstone/core/appMarks";
 import { Button } from "./Button.tsx";
+import { IconClose } from "./glyphs.tsx";
+import { BrandMark } from "./ReadmeButton.tsx";
+import { WindowLead } from "./WindowLead.tsx";
 
 export interface PaypalSelectorProps {
   labelledBy: string;
@@ -92,20 +95,18 @@ export function PaypalDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="paypal-window-title"
-        className="glim-modal-card glim-modal-card--wide"
+        className="glim-modal-card glim-window glim-window--picture"
       >
-        <div className="glim-modal-head">
-          <h2 id="paypal-window-title" className="glim-modal-title">
-            <Badge tone="heading" size="heading" wrap>
-              {text.title}
-            </Badge>
-          </h2>
-        </div>
+        <WindowLead
+          id="paypal-window-title"
+          named
+          picture={<span className="glim-window-logo glim-window-logo--wordmark glim-tile-paypal-own"><BrandMark svg={PAYPAL_LOGO_SVG} /></span>}
+          title={text.title}
+          sub={text.appeal}
+          hint={text.intro}
+        />
 
         <div className="glim-give-body glim-give-body--scroll">
-          <p className="glim-give-appeal">{text.appeal}</p>
-          <p className="glim-give-intro">{text.intro}</p>
-
           <div className="glim-give-group">
             <span id="paypal-frequency" className="glim-eyebrow">
               {text.frequencyLabel}
@@ -157,8 +158,8 @@ export function PaypalDialog({
           {status === "failed" && <p className="glim-give-status glim-give-status--fail">{text.failed}</p>}
         </div>
 
-        <div className="glim-give-foot">
-          <Button label={text.closeLabel} labelKey="common.close" tone="neutral" onClick={onClose} />
+        <div className="glim-modal-foot">
+          <Button label={text.closeLabel} labelKey="common.close" glyph={<IconClose />} tone="neutral" onClick={onClose} />
         </div>
       </div>
     </div>

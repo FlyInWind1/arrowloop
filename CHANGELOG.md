@@ -40,6 +40,7 @@ Jobs have a new window, in the browser and on the phone: both sides stand at the
 - **A greyed control shakes when you press it,** so you can tell that ArrowLoop noticed.
 - **Long page titles wrap** in a narrow window and on the phone.
 - **Tiles show only a logo and a name** when you pick storage, a VPN or a folder. The (i) on a protocol such as SMB says what it is.
+- **The donation windows open with the service's logo.** It stands on a band in the service's own color, with the explanation behind an (i).
 - **Groups inside a card have a plain title** instead of a colored badge on their edge.
 - **Notification channels stand one below the other,** each as wide as the card.
 
