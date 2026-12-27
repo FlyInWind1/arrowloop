@@ -109,6 +109,10 @@ type Opts struct {
 	// the free space was not compared.
 	NoEstimate bool
 
+	// NoProbe leaves out the test file on the sides the job writes to. Making
+	// and removing it changes the times of the folder it goes into.
+	NoProbe bool
+
 	// ForceFree overrides what a side reports as its remaining room, in bytes,
 	// for tests.
 	ForceFree map[plan.Side]int64
@@ -225,6 +229,9 @@ func Check(ctx context.Context, j job.Job, opt Opts) Report {
 		if absent[side] {
 			// The local backend's Put creates missing parents, so a probe here
 			// would create the mistyped folder.
+			continue
+		}
+		if opt.NoProbe {
 			continue
 		}
 		had := hasMetaDir(ctx, f)

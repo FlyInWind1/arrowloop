@@ -18,9 +18,10 @@ var ErrNotEnoughSpace = errors.New("not enough room on the destination")
 // roomFor refuses an automatic run whose plan would not fit. A full destination
 // leaves a partial file behind and a state database that disagrees with the
 // disk. A job started by hand is not checked: the estimate can be wrong either
-// way, and a person will read the error.
+// way, and a person will read the error. The run finds out by itself whether it
+// may write.
 func (r *Runner) roomFor(ctx context.Context, j job.Job) error {
-	return refusalFrom(checkSpace(ctx, j, precheck.Opts{}))
+	return refusalFrom(checkSpace(ctx, j, precheck.Opts{NoProbe: true}))
 }
 
 // checkSpace is a variable so tests can make a destination look full, which

@@ -323,6 +323,48 @@ func TestAJobsOwnRunIsNoChangeThePhoneCannotPlace(t *testing.T) {
 	}
 }
 
+// A job that writes to the phone and deletes for good keeps no folder of
+// ArrowLoop's there, and its runs must not leave the phone's folder looking
+// changed either.
+func TestARunWithoutATrashIsNoChangeThePhoneCannotPlace(t *testing.T) {
+	var phone string
+	cfg, hist, _, _ := fixture(t, func(dir, left, right string) string {
+		phone = left
+		return fmt.Sprintf(`{"jobs":[{"name":"both","left":"%s","right":"%s","state":"%s","schedule":"0 * * * *","watch":true,"quietPeriod":"0s","noTrash":true}]}`,
+			jsonPath(left), jsonPath(right), jsonPath(filepath.Join(dir, "both.db")))
+	})
+	r := daemon.New(cfg, hist, nil)
+	r.RunDue(context.Background())
+	age(t, filepath.Dir(phone))
+	if due := r.RunChanged(context.Background(), daemon.Change{}); due.Ran != 1 || due.Failed != 0 {
+		t.Fatalf("the run with nothing to do ran %+v, want the job", due.Jobs)
+	}
+
+	if due := r.RunChanged(context.Background(), daemon.Change{Unresolved: true}); due.Ran != 0 {
+		t.Fatalf("a change in no watched folder after a run ran %v, want nothing", ranJobs(due))
+	}
+}
+
+// A file a job leaves out of every run says nothing about a deletion
+// elsewhere on the phone.
+func TestAFileLeftForLaterDoesNotDrawADeletionElsewhere(t *testing.T) {
+	r, camera, screens := phoneFoldersQuietFor(t, "1h")
+	if err := os.WriteFile(filepath.Join(screens, "shot.png"), []byte("just taken"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	r.RunChanged(context.Background(), daemon.Change{Paths: []string{filepath.Join(screens, "shot.png")}})
+	age(t, filepath.Dir(filepath.Dir(camera)))
+	if err := os.Remove(filepath.Join(camera, "Camera", "IMG_1.jpg")); err != nil {
+		t.Fatal(err)
+	}
+
+	due := r.RunChanged(context.Background(), daemon.Change{Unresolved: true})
+
+	if ran := ranJobs(due); len(ran) != 1 || ran[0] != "camera" {
+		t.Fatalf("a deletion in the camera folder ran %v, want camera alone", ran)
+	}
+}
+
 // Android tells of a photo more than once, and a photo the job's last run
 // already found is no news.
 func TestAChangeToAFileTheLastRunFoundRunsNothing(t *testing.T) {

@@ -294,9 +294,10 @@ func (r *Runner) runDue(ctx context.Context, change *Change) Due {
 
 // reached is the watching jobs a change on the phone reached: those with a
 // local folder holding one of its paths that changed since they last
-// succeeded and, when some of it could not be placed, those with a folder
-// that changed since then. Android tells of the same photo more than once,
-// and a later wake-up should not run a job again for what it already took.
+// succeeded, or that their last good run may have left for later, and, when
+// some of it could not be placed, those with a folder that changed since then.
+// Android tells of the same photo more than once, and a later wake-up should
+// not run a job again for what it already took.
 func (r *Runner) reached(ctx context.Context, c Change) []string {
 	cfg := r.config()
 	known := len(c.Paths) > 0 || c.Unresolved
@@ -315,10 +316,13 @@ func (r *Runner) reached(ctx context.Context, c Change) []string {
 			continue
 		}
 		held := heldBy(roots, c.Paths)
-		if !known || (len(held) > 0 || c.Unresolved) && r.changedSinceSuccess(ctx, j.Key(), func(since time.Time) bool {
-			return slices.ContainsFunc(held, func(p string) bool { return pathChangedSince(p, since) }) ||
-				c.Unresolved && slices.ContainsFunc(roots, func(root string) bool { return folderChangedSince(root, since) })
-		}) {
+		if known && len(held) == 0 && !c.Unresolved {
+			continue
+		}
+		since, left, ok := r.lastGoodRun(ctx, j.Key())
+		if !known || !ok ||
+			len(held) > 0 && (left || slices.ContainsFunc(held, func(p string) bool { return pathChangedSince(p, since) })) ||
+			c.Unresolved && slices.ContainsFunc(roots, func(root string) bool { return folderChangedSince(root, since) }) {
 			keys = append(keys, j.Key())
 		}
 	}
@@ -376,20 +380,19 @@ func foldedPath(p string) string {
 	return strings.ToLower(p)
 }
 
-// changedSinceSuccess asks changed whether something was written to after the
-// job's last good run began. The start rather than the end, so a change
-// during that run is not taken as one it saw. A job that never succeeded,
-// whose history cannot be read, or whose last good run left files for later
-// counts as changed, since a file left for later was not taken.
-func (r *Runner) changedSinceSuccess(ctx context.Context, key string, changed func(since time.Time) bool) bool {
+// lastGoodRun is when the job's last good run began, less coarseTimes, and
+// whether that run left files for later. The start rather than the end, so a
+// change during that run is not taken as one it saw. It is not ok for a job
+// that never succeeded or whose history cannot be read.
+func (r *Runner) lastGoodRun(ctx context.Context, key string) (began time.Time, left, ok bool) {
 	if r.hist == nil {
-		return true
+		return time.Time{}, false, false
 	}
 	runs, err := r.hist.Recent(ctx, key, history.ShowSucceeded, 1)
-	if err != nil || len(runs) == 0 || runs[0].Skipped > 0 {
-		return true
+	if err != nil || len(runs) == 0 {
+		return time.Time{}, false, false
 	}
-	return changed(runs[0].Started.Add(-coarseTimes))
+	return runs[0].Started.Add(-coarseTimes), runs[0].Skipped > 0, true
 }
 
 // coarseTimes is how far a folder's time may lag the clock. A FAT card keeps
