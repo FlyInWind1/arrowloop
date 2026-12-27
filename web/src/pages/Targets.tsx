@@ -1145,9 +1145,16 @@ function DriveRow({ volume, onChanged }: { volume: Volume; onChanged: () => void
       <span className="glim-row-glyph flex h-9 w-9 shrink-0 items-center justify-center rounded-control">
         <IconTabStorage />
       </span>
-      <span className="flex min-w-0 flex-1 items-center gap-2">
-        <span className="truncate text-body font-medium">{volume.label}</span>
-        <InfoBubble tip={volume.attached ? volume.mount : volume.path} />
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="truncate text-body font-medium">{volume.label}</span>
+          <InfoBubble tip={volume.attached ? volume.mount : volume.path} />
+        </span>
+        {!volume.attached && volume.lastSeen && (
+          <span className="text-subline text-stone-textMuted">
+            {t('targets.lastSeen')}: <Since when={volume.lastSeen} />
+          </span>
+        )}
       </span>
       <span className="glim-row-actions flex shrink-0 items-center gap-1.5">
         <IconAction
@@ -1178,11 +1185,6 @@ function DriveRow({ volume, onChanged }: { volume: Volume; onChanged: () => void
           }
         />
       </span>
-      {!volume.attached && volume.lastSeen && (
-        <span className="shrink-0 text-subline text-stone-textMuted max-sm:hidden">
-          {t('targets.lastSeen')}: <Since when={volume.lastSeen} />
-        </span>
-      )}
       {/* Not the accent: an attached drive is a state, not activity. */}
       <Badge tone={volume.attached ? 'ok' : 'neutral'}>{volume.attached ? t('targets.attached') : t('targets.absent')}</Badge>
     </li>

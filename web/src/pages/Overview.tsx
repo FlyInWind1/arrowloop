@@ -128,7 +128,7 @@ export function Overview({
         // Side by side where there is room, the jobs taking the larger part.
         <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:gap-6">
           <Card title={t('nav.jobs')} hueIndex={1}>
-            <ul className="-mx-2 flex flex-col">
+            <ul className="@container -mx-2 flex flex-col">
               {jobs.map((job) => (
                 <JobLine
                   key={job.name}
@@ -300,9 +300,9 @@ function JobLine({
       onClick={() => open(job.name)}
       className="glim-row flex cursor-pointer items-center gap-3 rounded-control px-2 py-2 hover:bg-hover"
     >
-      {/* On a phone the status goes under the name, so the name keeps its room. */}
-      <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
-        <span className="flex min-w-0 flex-col gap-0.5 sm:flex-1">
+      {/* In a narrow list the status goes under the name, so the name keeps its room. */}
+      <span className="flex min-w-0 flex-1 flex-col gap-1 @xl:flex-row @xl:items-center @xl:gap-3">
+        <span className="flex min-w-0 flex-col gap-0.5 @xl:flex-1">
           <Link
             to={`/jobs/${encodeURIComponent(job.name)}`}
             onClick={keepInLine}
@@ -317,12 +317,12 @@ function JobLine({
             </span>
           )}
         </span>
-        <span data-testid="job-status" className="flex shrink-0 sm:justify-end">
+        <span data-testid="job-status" className="flex shrink-0 @xl:justify-end">
           <JobStatusLine job={job} status={status} heldFinding={held?.id} noteFinding={note?.id} event={event} />
         </span>
       </span>
       <span className="flex shrink-0 items-center gap-1.5" onClick={keepInLine}>
-        <span className="me-2.5 hidden sm:flex">
+        <span className="me-2.5 hidden @md:flex">
           <RunStrip runs={jobRunMarks(job, !!held)} text={runsText} />
         </span>
         <Menu label={t('list.more')} labelKey="list.more" items={more} glyphOnly />
