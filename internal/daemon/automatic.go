@@ -2,7 +2,9 @@ package daemon
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"time"
 
 	"github.com/junkerderprovinz/arrowloop/internal/apply"
 	"github.com/junkerderprovinz/arrowloop/internal/history"
@@ -20,9 +22,14 @@ func (r *Runner) RunAutomatically(ctx context.Context, name string) (history.Run
 	}
 	if cond := r.condition(); cond != nil {
 		if err := cond(ctx, j); err != nil {
+			var hold job.NetworkHold
+			if errors.As(err, &hold) {
+				r.offNetwork.note(j.Key(), time.Now())
+			}
 			return history.Run{}, fmt.Errorf("%w: %w", ErrHeldBack, err)
 		}
 	}
+	r.offNetwork.clear(j.Key())
 	// A drive in a drawer is remembered rather than logged as a failure, so
 	// the interface can say it is waiting. A before command may be what
 	// mounts it, so such a job finds out from the run.

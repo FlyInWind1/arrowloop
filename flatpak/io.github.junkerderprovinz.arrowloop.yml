@@ -22,6 +22,8 @@ finish-args:
   - --talk-name=org.freedesktop.Notifications
   - --talk-name=org.kde.StatusNotifierWatcher
   - --talk-name=org.freedesktop.secrets
+  # A job can keep to certain wifis, and only NetworkManager names them.
+  - --system-talk-name=org.freedesktop.NetworkManager
 modules:
   - name: arrowloop
     buildsystem: simple

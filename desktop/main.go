@@ -45,6 +45,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/systemlog"
 	"github.com/junkerderprovinz/arrowloop/internal/vpnconn"
 	"github.com/junkerderprovinz/arrowloop/internal/web"
+	"github.com/junkerderprovinz/arrowloop/internal/wifi"
 	webui "github.com/junkerderprovinz/arrowloop/web"
 	"github.com/junkerderprovinz/parleyport/kit/sealedkey"
 )
@@ -294,6 +295,11 @@ func run() (err error) {
 		// The Version card's check asks where the updates come from.
 		Releases: updateAPI,
 	}
+	var onWifi daemon.Condition
+	if on := systemWifi(); on != nil {
+		server.Wifi = on
+		onWifi = wifi.Condition(on)
+	}
 	api = server.Handler()
 	server.StartPairing()
 	defer server.StopPairing()
@@ -307,9 +313,9 @@ func run() (err error) {
 		}
 	}
 
-	// The tray's pause first, then battery and metered connections where the
-	// platform can tell.
-	runner.SetCondition(pausable(window, powerCondition(window)))
+	// The tray's pause first, then battery, metered connections and the wifi
+	// where the platform can tell.
+	runner.SetCondition(pausable(window, powerCondition(window), onWifi))
 
 	// The schedules run for as long as the program does; running after it
 	// quits is what the daemon and the service files are for.

@@ -138,10 +138,10 @@ func (r *Runner) Retrying(ctx context.Context, now time.Time) []string {
 	return due
 }
 
-// catchUp runs the jobs whose drive is back, once each, for the turn they lost
-// while it was away; after that they keep to their schedule. A computer's
-// clock only fires on each job's own turns, so the scheduler asks this every
-// minute, which is how often a drive coming back is noticed.
+// catchUp runs the jobs whose drive is back, or that no network holds any
+// more, once each for the turn they lost; after that they keep to their
+// schedule. A computer's clock only fires on each job's own turns, so the
+// scheduler asks this every minute, which is how often either is noticed.
 func (r *Runner) catchUp(ctx context.Context) {
 	for _, key := range r.returned() {
 		if ctx.Err() != nil {
@@ -150,6 +150,34 @@ func (r *Runner) catchUp(ctx context.Context) {
 		r.log("%s: its drive is back, catching up the run it missed", r.nameOf(key))
 		r.runAndReport(ctx, key)
 	}
+	for _, key := range r.backOnNetwork(ctx) {
+		if ctx.Err() != nil {
+			return
+		}
+		r.log("%s: this machine is on a network it may use, catching up the run it missed", r.nameOf(key))
+		r.runAndReport(ctx, key)
+	}
+}
+
+// backOnNetwork is the jobs a network held that nothing holds any more. A
+// phone's wake-ups take up such a job themselves.
+func (r *Runner) backOnNetwork(ctx context.Context) []string {
+	cond := r.condition()
+	if cond == nil || r.retryAtWakeUps {
+		return nil
+	}
+	cfg := r.config()
+	running := r.Running()
+	var back []string
+	for _, j := range cfg.Jobs {
+		if _, held := r.offNetwork.Since(j.Key()); !held {
+			continue
+		}
+		if cfg.RunsOnItsOwn(j) && !running[j.Name] && cond(ctx, j) == nil {
+			back = append(back, j.Key())
+		}
+	}
+	return back
 }
 
 // returned is the jobs waiting for a drive that is there again. A job with a
@@ -622,7 +650,8 @@ func (r *Runner) lastOutOfReach(ctx context.Context, key string) bool {
 	return f != nil && (f.Code == failure.Unreachable || f.Code == failure.VPNDown)
 }
 
-// RetryOutOfReachAtWakeUps leaves a run that found its server out of reach to
-// the next wake-up instead of the minute check, for a phone, whose wake-up
-// would otherwise stay awake for the tries. Call it before Serve.
+// RetryOutOfReachAtWakeUps leaves a run that found its server out of reach, or
+// that a network held, to the next wake-up instead of the minute check, for a
+// phone, whose wake-up would otherwise stay awake for the tries. Call it before
+// Serve.
 func (r *Runner) RetryOutOfReachAtWakeUps() { r.retryAtWakeUps = true }

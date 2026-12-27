@@ -658,8 +658,9 @@ type Job struct {
 
 	// NoMobile and NoRoaming keep the automatic runs off mobile data, which a
 	// metered hotspot counts as, and off a foreign network. Wifis names the
-	// only wifis they use, empty for any. All three wait for what a phone
-	// reports, so they hold nothing on a server.
+	// only wifis they use, empty for any. The first two wait for what a phone
+	// reports, while the desktop app can tell the wifi as well. On a server
+	// none of them hold anything.
 	NoMobile  bool     `json:"noMobile,omitempty"`
 	NoRoaming bool     `json:"noRoaming,omitempty"`
 	Wifis     []string `json:"wifis,omitempty"`

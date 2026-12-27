@@ -70,8 +70,8 @@ var ErrHalfWritten = errors.New("this job has not been given both sides yet")
 // Runner executes jobs, one at a time by default.
 type Runner struct {
 	// cond is asked before every automatic run and never before a hand-started
-	// one. The desktop build sets it, since only it can tell battery and
-	// metered connections.
+	// one. The desktop and phone builds set it, since only they can tell the
+	// battery and the network.
 	condMu sync.Mutex
 	cond   Condition
 	// access is asked about the folders on this machine before a job opens
@@ -82,6 +82,8 @@ type Runner struct {
 	// waiting remembers the jobs whose drive was not attached, so the interface
 	// can say "waiting for a drive".
 	waiting waiting
+	// offNetwork remembers the jobs held for the network the machine was on.
+	offNetwork waiting
 
 	hist *history.DB
 	log  func(format string, args ...any)
@@ -503,8 +505,10 @@ func (r *Runner) runClaimed(ctx context.Context, ref string, auto bool, ans answ
 		}, err
 	}
 
-	// Whatever started it, a run that got this far found its drive.
+	// Whatever started it, a run that got this far found its drive and makes
+	// up for a turn the network cost it.
 	r.waiting.clear(key)
+	r.offNetwork.clear(key)
 	rec.Finished = time.Now()
 	// A run cancelled by hand, by Pause or by the program ending has done
 	// nothing wrong, whatever error its last step made of the cancel.

@@ -186,6 +186,11 @@ if (process.platform === 'win32') {
   rmSync(join(bin, 'ArrowLoop-arm64'))
   cpSync(join(desktop, 'build', 'darwin', 'icons.icns'), join(app, 'Resources', 'icons.icns'))
   cpSync(join(desktop, 'build', 'darwin', 'Info.plist'), join(app, 'Info.plist'))
+  // macOS names a wifi only to an app that may use the location, and shows
+  // this text when the app asks.
+  for (const key of ['NSLocationUsageDescription', 'NSLocationWhenInUseUsageDescription']) {
+    run('plutil', ['-replace', key, '-string', 'macOS shows the name of your wifi only to apps that may use your location. ArrowLoop needs it for jobs that run on certain wifis.', join(app, 'Info.plist')])
+  }
   cpSync(join(desktop, 'build', 'sounds', 'ArrowLoop.wav'), join(app, 'Library', 'Sounds', 'ArrowLoop.wav'))
   // An ad-hoc signature over the whole bundle, as Wails' own template does:
   // Apple Silicon refuses to start code that carries none.

@@ -42,6 +42,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/shares"
 	"github.com/junkerderprovinz/arrowloop/internal/systemlog"
 	"github.com/junkerderprovinz/arrowloop/internal/vpnconn"
+	"github.com/junkerderprovinz/arrowloop/internal/wifi"
 )
 
 // Server answers the browser. It holds no configuration of its own: the runner
@@ -91,6 +92,10 @@ type Server struct {
 	// and whether the connection is metered. A nil store leaves the routes
 	// unregistered.
 	Hold *hold.Store
+
+	// Wifi names the wifi this machine is on. Only the desktop app sets it, on
+	// a machine with a wifi adapter. Nil leaves the routes unregistered.
+	Wifi wifi.Reader
 
 	// SignIn is the kit's sign-in on signin.json: password, two-factor,
 	// passkeys, sessions, API tokens and sign-in services. Without it nobody
@@ -409,6 +414,11 @@ func (s *Server) routes() *http.ServeMux {
 		mux.HandleFunc("PUT /api/device", s.writeDevice)
 	}
 
+	if s.Wifi != nil {
+		mux.HandleFunc("GET /api/wifi", s.readWifi)
+		mux.HandleFunc("POST /api/wifi/access", s.askForWifi)
+	}
+
 	// A phone's wake-up runs whatever the schedule says is due.
 	mux.HandleFunc("POST /api/run-due", s.runDue)
 
@@ -475,7 +485,7 @@ type jobView struct {
 	// not there. It runs by itself once that is back.
 	Away *string `json:"away,omitempty"`
 	// Held is which of the job's network settings keeps its next run waiting
-	// on the network the phone is on.
+	// on the network this machine is on.
 	Held job.NetworkHold `json:"held,omitempty"`
 	// MinAgeDays is how old a file has to be before a one-way job sends it.
 	MinAgeDays int `json:"minAgeDays,omitempty"`
@@ -558,8 +568,13 @@ func (s *Server) listJobs(w http.ResponseWriter, r *http.Request) {
 			stamp := since.UTC().Format(time.RFC3339)
 			v.Away = &stamp
 		}
-		if s.Hold != nil && v.NextRun != nil && j.LimitsNetwork() {
-			errors.As(s.Hold.Condition()(r.Context(), j), &v.Held)
+		if v.NextRun != nil && j.LimitsNetwork() {
+			switch {
+			case s.Hold != nil:
+				errors.As(s.Hold.Condition()(r.Context(), j), &v.Held)
+			case s.Wifi != nil:
+				errors.As(wifi.Condition(s.Wifi)(r.Context(), j), &v.Held)
+			}
 		}
 		out = append(out, v)
 	}

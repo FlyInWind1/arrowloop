@@ -22,8 +22,8 @@ var ErrHeldBack = errors.New("held back by a condition on this machine")
 // Condition is asked before every automatic run, and never before a run
 // somebody started by hand. An error holds the run.
 //
-// It is a function because only the desktop build can ask Windows about the
-// battery or a metered connection; the container leaves it nil.
+// It is a function because only the app around the engine can tell the battery,
+// a metered connection or the wifi; the container leaves it nil.
 type Condition func(ctx context.Context, j job.Job) error
 
 // SetCondition installs the check. Passing nil removes it.
@@ -39,9 +39,9 @@ func (r *Runner) condition() Condition {
 	return r.cond
 }
 
-// waiting remembers the jobs whose drive was not attached last time, so the
-// interface can say "waiting for a drive" and the scheduler can run the job
-// once the drive is back.
+// waiting remembers the jobs that lost a turn to something that comes back, a
+// drive or a network, so the interface can say so and the scheduler can run
+// them once it is there.
 type waiting struct {
 	mu   sync.Mutex
 	when map[string]time.Time
@@ -77,7 +77,7 @@ func (w *waiting) clear(name string) {
 	delete(w.gone, name)
 }
 
-// Since reports how long a job has been waiting for its drive, if it is.
+// Since reports how long a job has been waiting, if it is.
 func (w *waiting) Since(name string) (time.Time, bool) {
 	w.mu.Lock()
 	defer w.mu.Unlock()

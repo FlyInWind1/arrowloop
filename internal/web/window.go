@@ -22,6 +22,8 @@ func (s *Server) capabilities(w http.ResponseWriter, r *http.Request) {
 		"window": s.Window != nil,
 		// Whether this is a phone, which reports its battery and its network.
 		"device": s.Deployment == "phone",
+		// Whether this machine can tell which wifi it is on.
+		"wifi": s.Wifi != nil,
 		// Whether anyone can sign in here. The desktop window has no sign-in,
 		// since nobody else reaches it.
 		"security": s.SignIn != nil,
