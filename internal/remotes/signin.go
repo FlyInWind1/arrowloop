@@ -26,10 +26,7 @@ import (
 // person can compare it with the one the provider publishes.
 func Try(ctx context.Context, name, backend string, form map[string]string) (Tried, error) {
 	// Checked before the setup, which may spend a login token that works once.
-	if _, err := parseFlags(form[FlagsKey]); err != nil {
-		return Tried{}, err
-	}
-	if err := checkCommands(name, form); err != nil {
+	if _, err := readForm(name, backend, form); err != nil {
 		return Tried{}, err
 	}
 	// Save receives the form, flag line and all, after the same setup, which
@@ -39,11 +36,18 @@ func Try(ctx context.Context, name, backend string, form map[string]string) (Tri
 		return Tried{Question: question}, err
 	}
 	key := formKey(backend, set)
-	if set, err = withFlags(set); err != nil {
+	// Once more, since the setup takes settings out of what was pasted as a
+	// token.
+	if set, err = readForm(name, backend, set); err != nil {
 		return Tried{}, err
 	}
 	settings := map[string]string{}
 	maps.Copy(settings, WithSavedSecrets(name, backend, set))
+	for k, v := range settings {
+		if !IsSecret(backend, k) && strings.Contains(v, Placeholder) {
+			return Tried{}, typeInFull(k)
+		}
+	}
 	for k, v := range tried.recall(key) {
 		settings[k] = typedForm(backend, k, v)
 	}
@@ -65,7 +69,7 @@ func Try(ctx context.Context, name, backend string, form map[string]string) (Tri
 	maps.Copy(learned, wrote)
 	if len(learned) > 0 {
 		tried.keep(key, learned)
-		carryBack(name, backend, set, learned)
+		carryBack(name, backend, untouched(config.LoadedData(), name, set), learned)
 	}
 	return Tried{HostKey: shown}, err
 }

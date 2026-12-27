@@ -151,20 +151,16 @@ func flagLine(flags map[string]string) string {
 	return strings.Join(words, " ")
 }
 
-// setFlags replaces every flag saved on a target with flags.
-func setFlags(data config.Storage, name string, flags map[string]string) {
+// dropFlags removes every flag saved on a target.
+func dropFlags(data config.Storage, name string) {
 	for _, key := range data.GetKeyList(name) {
 		if strings.HasPrefix(key, overridePrefix) {
 			data.DeleteKey(name, key)
 		}
 	}
-	for key, value := range flags {
-		data.SetValue(name, overridePrefix+key, value)
-	}
 }
 
-// withFlags turns a form's flag line into the override keys rclone reads, so a
-// test connects as the saved target will.
+// withFlags turns a form's flag line into the override keys rclone reads.
 func withFlags(form map[string]string) (map[string]string, error) {
 	line, ok := form[FlagsKey]
 	if !ok {

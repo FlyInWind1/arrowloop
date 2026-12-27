@@ -11,7 +11,10 @@ import (
 	"testing"
 
 	"github.com/pkg/sftp"
+	_ "github.com/rclone/rclone/backend/alias"
 	_ "github.com/rclone/rclone/backend/sftp"
+	rclonefs "github.com/rclone/rclone/fs"
+	"github.com/rclone/rclone/fs/cache"
 	"github.com/rclone/rclone/fs/config"
 	"github.com/rclone/rclone/fs/config/configfile"
 	"golang.org/x/crypto/ssh"
@@ -146,5 +149,66 @@ func TestAServerWithAnotherKeyIsRefused(t *testing.T) {
 	err := remotes.Check(context.Background(), "box")
 	if err == nil || !strings.Contains(err.Error(), "empty host_keys") {
 		t.Fatalf("a server with another key answered %v, want a refusal that says what to do", err)
+	}
+}
+
+func TestEveryWayIntoASavedTargetPinsItsServer(t *testing.T) {
+	ctx := context.Background()
+	for name, open := range map[string]func() error{
+		"a run": func() error {
+			_, err := rclonefs.NewFs(ctx, "box:")
+			return err
+		},
+		"a listing": func() error {
+			_, err := remotes.Folders(ctx, "box", "")
+			return err
+		},
+		"its room": func() error {
+			// This server has no shell to ask, which is known once signed in.
+			if _, err := remotes.About(ctx, "box"); err != nil && !strings.Contains(err.Error(), "shell type") {
+				return err
+			}
+			return nil
+		},
+		"a target on top": func() error { return remotes.Check(ctx, "top") },
+	} {
+		t.Run(name, func(t *testing.T) {
+			freshConfig(t)
+			form, _ := sftpServer(t)
+			if err := remotes.Save("box", "sftp", form); err != nil {
+				t.Fatal(err)
+			}
+			if err := remotes.Save("top", "alias", map[string]string{"remote": "box:"}); err != nil {
+				t.Fatal(err)
+			}
+			if err := open(); err != nil {
+				t.Fatal(err)
+			}
+			if savedPin("box") == "" {
+				t.Fatal("the server was reached without its key being kept")
+			}
+
+			other, _ := sftpServer(t)
+			config.LoadedData().SetValue("box", "port", other["port"])
+			cache.Clear()
+			if err := open(); err == nil || !strings.Contains(err.Error(), "host key") {
+				t.Errorf("a server with another key answered %v", err)
+			}
+		})
+	}
+}
+
+func TestATargetThatSaysHowToCheckItsServerIsNotPinned(t *testing.T) {
+	freshConfig(t)
+	form, _ := sftpServer(t)
+	form["known_hosts_file"] = "none"
+	if err := remotes.Save("box", "sftp", form); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := rclonefs.NewFs(context.Background(), "box:"); err != nil {
+		t.Fatal(err)
+	}
+	if pin := savedPin("box"); pin != "" {
+		t.Errorf("the target was pinned to %s", pin)
 	}
 }

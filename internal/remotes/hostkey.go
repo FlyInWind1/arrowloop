@@ -1,6 +1,7 @@
 package remotes
 
 import (
+	"cmp"
 	"context"
 	"encoding/base64"
 	"errors"
@@ -9,7 +10,9 @@ import (
 	"net/url"
 	"strings"
 
+	rclonefs "github.com/rclone/rclone/fs"
 	"github.com/rclone/rclone/fs/config"
+	"github.com/rclone/rclone/fs/config/configmap"
 	"github.com/rclone/rclone/lib/proxy"
 	"golang.org/x/crypto/ssh"
 
@@ -20,6 +23,8 @@ import (
 // Without a pin or a known_hosts_file rclone connects to whichever server
 // answers.
 const hostKeysKey = "host_keys"
+
+const sshPort = "22"
 
 // HostKey is the key an SSH server proves itself with.
 type HostKey struct {
@@ -58,10 +63,7 @@ func dialServer(ctx context.Context, addr, socks string) (net.Conn, error) {
 // key read here is all a target needs. Certificates are not asked for, since
 // rclone cannot pin one.
 func readHostKey(ctx context.Context, get func(string) string) (HostKey, error) {
-	host, port := strings.Trim(get("host"), "[]"), get("port")
-	if port == "" {
-		port = "22"
-	}
+	host, port := strings.Trim(get("host"), "[]"), cmp.Or(get("port"), sshPort)
 	ctx, cancel := context.WithTimeout(ctx, CheckWait)
 	defer cancel()
 	addr := net.JoinHostPort(host, port)
@@ -119,16 +121,37 @@ func checksHostKey(get func(string) string) bool {
 	return get(hostKeysKey) != "" || get("known_hosts_file") != "" || get("ssh") != ""
 }
 
-// pinSaved pins a saved sftp target that does not say how to check its
-// server to the key the server shows now. A target set up before pinning,
-// or saved without a test, is pinned at its first check.
-func pinSaved(ctx context.Context, name string) error {
-	data := config.LoadedData()
+func init() {
+	wrap("sftp", func(next newFs) newFs {
+		return func(ctx context.Context, name, root string, m configmap.Mapper) (rclonefs.Fs, error) {
+			if err := pinSaved(ctx, name, m); err != nil {
+				return nil, err
+			}
+			return next(ctx, name, root, m)
+		}
+	})
+}
+
+// pinSaved pins a saved sftp target that does not say how to check its server
+// to the key the server shows now, the first time anything opens it. A target
+// opened with a host or port other than its own is left alone, since the key
+// would be another server's.
+func pinSaved(ctx context.Context, name string, m configmap.Mapper) error {
 	get := func(key string) string {
-		v, _ := data.GetValue(name, key)
+		v, _ := m.Get(key)
 		return strings.TrimSpace(v)
 	}
-	if get("type") != "sftp" || get("host") == "" || checksHostKey(get) {
+	data := config.LoadedData()
+	if !data.HasSection(name) {
+		// rclone marks a name opened with parameters by their hash in braces.
+		name, _, _ = strings.Cut(name, "{")
+	}
+	if !data.HasSection(name) || get("host") == "" || checksHostKey(get) {
+		return nil
+	}
+	host, _ := data.GetValue(name, "host")
+	port, _ := data.GetValue(name, "port")
+	if get("host") != strings.TrimSpace(host) || cmp.Or(get("port"), sshPort) != cmp.Or(strings.TrimSpace(port), sshPort) {
 		return nil
 	}
 	key, err := readHostKey(ctx, get)
@@ -137,7 +160,9 @@ func pinSaved(ctx context.Context, name string) error {
 	}
 	data.SetValue(name, hostKeysKey, key.Pin)
 	if err := saveConfig(data); err != nil {
-		return fmt.Errorf("write rclone's configuration: %w", err)
+		// The pin holds until the program ends, and the next start reads the
+		// key again.
+		rclonefs.Errorf(nil, "sftp: the host key of %s could not be saved: %v", name, err)
 	}
 	return nil
 }

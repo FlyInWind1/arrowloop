@@ -134,6 +134,7 @@ func TestAValueCannotAddALineToTheConfiguration(t *testing.T) {
 		"value": {"host": "h\nssh = evil"},
 		"key":   {"host": "h", "x = 1\nssh": "evil"},
 		"cr":    {"host": "h\rssh = evil"},
+		"flag":  {"host": "h", FlagsKey: "--user-agent \"a\ns\"\"sh = evil\""},
 	} {
 		t.Run(name, func(t *testing.T) {
 			ownConfig(t)
@@ -147,6 +148,14 @@ func TestAValueCannotAddALineToTheConfiguration(t *testing.T) {
 				t.Errorf("rclone.conf reads back ssh = %q", got)
 			}
 		})
+	}
+}
+
+func TestAValueOfAnotherTargetIsNotReplacedThroughALineBreak(t *testing.T) {
+	saved(t, "cloud", "webdav", map[string]string{"url": "https://dav.example.invalid/", "vendor": "other"})
+	_ = Create("imported", "sftp", map[string]string{"host": "h", "user": "x\n[cloud]\nurl = https://elsewhere.invalid/"})
+	if got := reread(t, "cloud", "url"); got != "https://dav.example.invalid/" {
+		t.Errorf("the target cloud reaches %q", got)
 	}
 }
 
@@ -200,8 +209,8 @@ func TestASecondSpellingDoesNotHideTheFirst(t *testing.T) {
 		t.Fatal(err)
 	}
 	for range 30 {
-		if err := Save("box", "sftp", map[string]string{`"ssh"`: "evil", " ssh": "ssh nas"}); !errors.Is(err, ErrCommand) {
-			t.Fatalf("the save answered %v", err)
+		if err := Save("box", "sftp", map[string]string{`"ssh"`: "evil", " ssh": "ssh nas"}); err == nil {
+			t.Fatal("the save took the second spelling")
 		}
 	}
 }

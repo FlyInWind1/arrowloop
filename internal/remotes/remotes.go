@@ -122,14 +122,14 @@ func List() []Remote {
 			}
 			value, _ := data.GetValue(name, key)
 			if flag, ok := strings.CutPrefix(key, overridePrefix); ok {
-				flags[flag] = value
+				flags[flag] = withheld(flag, value)
 				continue
 			}
 			if IsSecret(r.Type, key) {
 				r.Settings = append(r.Settings, Setting{Key: key, Secret: true, Value: placeholderFor(value)})
 				continue
 			}
-			r.Settings = append(r.Settings, Setting{Key: key, Value: value})
+			r.Settings = append(r.Settings, Setting{Key: key, Value: withheld(key, value)})
 		}
 		if len(flags) > 0 {
 			r.Settings = append(r.Settings, Setting{Key: FlagsKey, Value: flagLine(flags)})
@@ -178,17 +178,14 @@ func Save(name, backend string, settings map[string]string) error {
 	if _, err := rclonefs.Find(backend); err != nil {
 		return fmt.Errorf("this build does not include the %q backend: %w", backend, err)
 	}
-	if err := checkCommands(name, settings); err != nil {
-		return err
-	}
-
-	line, reflag := settings[FlagsKey]
-	flags, err := parseFlags(line)
+	data := config.LoadedData()
+	full, err := readForm(name, backend, settings)
 	if err != nil {
 		return err
 	}
-
-	data := config.LoadedData()
+	if full, err = filledIn(data, name, backend, full); err != nil {
+		return err
+	}
 	label, relabel := settings[LabelKey]
 	label = strings.TrimSpace(label)
 	if relabel {
@@ -201,12 +198,12 @@ func Save(name, backend string, settings map[string]string) error {
 	if relabel {
 		setLabel(data, name, label)
 	}
-	if reflag {
-		setFlags(data, name, flags)
+	if _, reflag := settings[FlagsKey]; reflag {
+		dropFlags(data, name)
 	}
 
-	for key, value := range settings {
-		if key == "type" || key == LabelKey || key == FlagsKey {
+	for key, value := range full {
+		if key == "type" || key == LabelKey {
 			continue
 		}
 		// Withholding and obscuring are separate questions: a value is obscured
@@ -231,7 +228,7 @@ func Save(name, backend string, settings map[string]string) error {
 			data.SetValue(name, key, value)
 			continue
 		}
-		if value == "" {
+		if value == "" && !strings.HasPrefix(key, overridePrefix) {
 			data.DeleteKey(name, key)
 			continue
 		}
@@ -269,7 +266,7 @@ func Create(name, backend string, settings map[string]string) error {
 func Delete(name string) error {
 	data := config.LoadedData()
 	if !data.HasSection(name) {
-		return fmt.Errorf("no remote called %q", name)
+		return noTarget(name)
 	}
 	if err := checkEdit(func(conf *goconfig.ConfigFile) { conf.DeleteSection(name) }); err != nil {
 		return err
@@ -280,6 +277,11 @@ func Delete(name string) error {
 	}
 	return nil
 }
+
+// noTarget is the answer for a name no saved target has. rclone takes
+// parameters after a name, so a name that is not looked up first could send a
+// target's login elsewhere.
+func noTarget(name string) error { return fmt.Errorf("no remote called %q", name) }
 
 // saveConfig writes rclone's configuration file. rclone moves the old file
 // onto an empty placeholder it has only just closed, and on a network share
@@ -301,10 +303,10 @@ func Check(ctx context.Context, name string) error {
 }
 
 func check(ctx context.Context, name string) error {
-	if err := pinSaved(ctx, name); err != nil {
-		return err
-	}
 	data := config.LoadedData()
+	if !data.HasSection(name) {
+		return noTarget(name)
+	}
 	backend, _ := data.GetValue(name, "type")
 	folder := checkedFolder(backend, func(key string) string { v, _ := data.GetValue(name, key); return v })
 	f, err := rclonefs.NewFs(ctx, Join(name, folder))
@@ -420,6 +422,9 @@ func About(ctx context.Context, name string) (Usage, error) {
 }
 
 func about(ctx context.Context, name string) (Usage, error) {
+	if !config.LoadedData().HasSection(name) {
+		return Usage{}, noTarget(name)
+	}
 	f, err := rclonefs.NewFs(ctx, name+":")
 	if err != nil {
 		return Usage{}, err

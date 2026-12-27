@@ -26,15 +26,11 @@ func WithSavedSecrets(name, backend string, settings map[string]string) map[stri
 	if stored, _ := data.GetValue(name, "type"); stored != backend {
 		return settings
 	}
-	if !sameTarget(data, name, backend, settings) {
+	out := untouched(data, name, settings)
+	if !sameTarget(data, name, backend, out) {
 		return settings
 	}
 
-	// The caller's map came off a request body.
-	out := make(map[string]string, len(settings)+2)
-	for key, value := range settings {
-		out[key] = value
-	}
 	for _, key := range data.GetKeyList(name) {
 		if key == "type" || !IsSecret(backend, key) {
 			continue

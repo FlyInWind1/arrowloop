@@ -154,3 +154,52 @@ func TestAFolderBesideTheConfigurationTakesEveryChange(t *testing.T) {
 		t.Error(err)
 	}
 }
+
+func TestAKeptLinkLeadsNoChangeOutOfTheJobsFolder(t *testing.T) {
+	ctx := context.Background()
+	top := t.TempDir()
+	side, outside := filepath.Join(top, "side"), filepath.Join(top, "outside")
+	for _, d := range []string{side, outside} {
+		if err := os.Mkdir(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(outside, "keep"), []byte("own"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	ctx, ci := rclonefs.AddConfig(ctx)
+	ci.Links = true
+	f, err := rclonefs.NewFs(ctx, side)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := put(f, "d"+rclonefs.LinkSuffix, outside); err != nil {
+		t.Skipf("this system makes no links: %v", err)
+	}
+	if err := put(f, "own"+rclonefs.LinkSuffix, filepath.Join(outside, "keep")); err != nil {
+		t.Fatal(err)
+	}
+	if err := put(f, "a", "planted"); err != nil {
+		t.Fatal(err)
+	}
+	a, err := f.NewObject(ctx, "a")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	_ = put(f, "d/planted", "planted")
+	_ = put(f, "own", "planted")
+	_ = f.Mkdir(ctx, "d/planted")
+	_, _ = f.Features().Move(ctx, a, "d/keep")
+	if o, err := f.NewObject(ctx, "d/keep"); err == nil {
+		t.Error("a file outside the folder counts as one inside")
+		_ = o.Remove(ctx)
+	}
+	entries, err := os.ReadDir(outside)
+	if err != nil || len(entries) != 1 {
+		t.Errorf("the folder outside holds %v (%v)", entries, err)
+	}
+	if body, err := os.ReadFile(filepath.Join(outside, "keep")); err != nil || string(body) != "own" {
+		t.Errorf("the file outside holds %q (%v)", body, err)
+	}
+}

@@ -263,7 +263,7 @@ func TestATargetWithoutPasswordOrKeyIsNamedByItsLabel(t *testing.T) {
 	t.Setenv("SSH_AUTH_SOCK", "")
 	h := newHarness(t)
 	withRcloneConfig(t)
-	id, err := remotes.Add("deadnas", "sftp", map[string]string{"host": "127.0.0.1", "port": "1", "user": "demo"})
+	id, err := remotes.Add("deadnas", "sftp", map[string]string{"host": "127.0.0.1", "port": "1", "user": "demo", "known_hosts_file": "none"})
 	if err != nil {
 		t.Fatalf("save the target: %v", err)
 	}

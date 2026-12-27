@@ -14,6 +14,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
 	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
 	"github.com/junkerderprovinz/arrowloop/internal/remotes"
+	"github.com/junkerderprovinz/arrowloop/internal/scrub"
 	"github.com/junkerderprovinz/arrowloop/internal/volume"
 	"github.com/junkerderprovinz/arrowloop/internal/vpnconn"
 )
@@ -151,6 +152,10 @@ func (s *Server) saveRemote(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Query().Has("new") {
 		save = remotes.Create
 	}
+	if err := fromAfar(r, r.PathValue("name"), body.Type, body.Settings); err != nil {
+		writeError(w, http.StatusBadRequest, err)
+		return
+	}
 	settings, ok := setUp(w, r, body)
 	if !ok {
 		return
@@ -173,6 +178,10 @@ func (s *Server) addRemote(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, fmt.Errorf("read the request: %w", err))
 		return
 	}
+	if err := fromAfar(r, "", body.Type, body.Settings); err != nil {
+		writeError(w, http.StatusBadRequest, err)
+		return
+	}
 	settings, ok := setUp(w, r, body)
 	if !ok {
 		return
@@ -183,6 +192,15 @@ func (s *Server) addRemote(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"saved": id})
+}
+
+// fromAfar holds a target's form to what another instance's window may change;
+// see remotes.CheckFromAfar.
+func fromAfar(r *http.Request, name, backend string, settings map[string]string) error {
+	if !inWindow(r.Context()) {
+		return nil
+	}
+	return remotes.CheckFromAfar(name, backend, settings)
 }
 
 type targetBody struct {
@@ -196,7 +214,7 @@ type targetBody struct {
 func setUp(w http.ResponseWriter, r *http.Request, body targetBody) (map[string]string, bool) {
 	settings, question, err := remotes.Setup(r.Context(), body.Type, body.Settings)
 	if err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]any{"error": err.Error(), "failure": failure.OfError(err)})
+		writeJSON(w, http.StatusBadRequest, map[string]any{"error": scrub.Secrets(err.Error()), "failure": failure.OfError(err)})
 		return nil, false
 	}
 	if question != nil {
@@ -335,7 +353,7 @@ func relayOnly(ctx context.Context, target string) string {
 // the kind of failure where the page has a sentence for it, and a refused
 // certificate for the person to decide whether to trust it.
 func refused(err error) map[string]any {
-	answer := map[string]any{"ok": false, "reason": err.Error(), "failure": failure.OfError(err)}
+	answer := map[string]any{"ok": false, "reason": scrub.Secrets(err.Error()), "failure": failure.OfError(err)}
 	if cert, ok := certpin.Find(err); ok {
 		answer["certificate"] = cert
 	}
@@ -354,6 +372,10 @@ func (s *Server) tryRemote(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 		writeError(w, http.StatusBadRequest, fmt.Errorf("read the request: %w", err))
+		return
+	}
+	if err := fromAfar(r, body.Name, body.Type, body.Settings); err != nil {
+		writeJSON(w, http.StatusOK, refused(err))
 		return
 	}
 	ctx := r.Context()
@@ -393,7 +415,7 @@ func (s *Server) aboutRemote(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		// The reason tells an unreachable target from one that keeps no
 		// total; both are unsupported.
-		writeJSON(w, http.StatusOK, map[string]any{"supported": false, "reason": err.Error()})
+		writeJSON(w, http.StatusOK, map[string]any{"supported": false, "reason": scrub.Secrets(err.Error())})
 		return
 	}
 	writeJSON(w, http.StatusOK, usage)

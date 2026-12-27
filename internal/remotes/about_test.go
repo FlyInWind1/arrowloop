@@ -50,7 +50,7 @@ func TestABackendThatCannotSaySaysSo(t *testing.T) {
 		"endpoint":          "http://127.0.0.1:1", // Never connected to: About is refused before any request.
 	})
 
-	usage, err := About(context.Background(), "bucket:")
+	usage, err := About(context.Background(), "bucket")
 	if err != nil {
 		t.Fatalf("a backend without About reported an error: %v", err)
 	}

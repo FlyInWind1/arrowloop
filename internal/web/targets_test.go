@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	_ "github.com/rclone/rclone/backend/http"
 	_ "github.com/rclone/rclone/backend/jottacloud"
 	_ "github.com/rclone/rclone/backend/s3"
 	_ "github.com/rclone/rclone/backend/sftp"
@@ -483,5 +484,22 @@ func TestATargetFromTheInterfaceCannotSetACommand(t *testing.T) {
 	resp, said := h.put(t, "/api/remotes/box?new=1", `{"type":"sftp","settings":`+settings+`}`)
 	if resp.StatusCode != http.StatusBadRequest || !strings.Contains(said, remotes.ErrCommand.Error()) {
 		t.Errorf("the save answered %s %s", resp.Status, said)
+	}
+}
+
+// A provider that takes its key in the address has it quoted by every error
+// of the connection.
+func TestATestThatFailsQuotesNoKey(t *testing.T) {
+	h := newHarness(t)
+	resp := h.post(t, "/api/remotes-check", `{"type":"http","settings":{"url":"http://nowhere.invalid/?key=letmein"}}`)
+	defer resp.Body.Close()
+	var got struct {
+		Reason string `json:"reason"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&got); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(got.Reason, "nowhere.invalid") || strings.Contains(got.Reason, "letmein") {
+		t.Errorf("the test answered %q", got.Reason)
 	}
 }

@@ -85,12 +85,17 @@ func (s *Server) remoteUI() http.Handler {
 					"error": "this is not done from another instance; open ArrowLoop on its own address for it",
 				})
 			default:
-				mux.ServeHTTP(w, r)
+				mux.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), windowKey{}, true)))
 			}
 		})
 	})
 	return s.remoteMux
 }
+
+type windowKey struct{}
+
+// inWindow reports whether a request comes from another instance's window.
+func inWindow(ctx context.Context) bool { return ctx.Value(windowKey{}) != nil }
 
 // unguardedCaller reports whether a window comes from an instance anybody
 // reaches without signing in while this one has a sign-in, which the window

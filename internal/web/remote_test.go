@@ -13,6 +13,9 @@ import (
 	"testing/fstest"
 	"time"
 
+	_ "github.com/rclone/rclone/backend/alias"
+
+	"github.com/junkerderprovinz/arrowloop/internal/remotes"
 	"github.com/junkerderprovinz/arrowloop/internal/web"
 	"github.com/junkerderprovinz/parleyport/kit/signin"
 )
@@ -216,6 +219,36 @@ func TestAWindowGoesNoFurtherThanTheInstanceItShows(t *testing.T) {
 	}
 	if resp, body := through(t, a.srv, http.MethodPost, "/api/remote/"+strings.Repeat("0", 40)+"/window", "{}", nil); resp.StatusCode != http.StatusNotFound || codeOf(t, body) != "noSuchInstance" {
 		t.Errorf("a window on an instance nobody paired = %d %s", resp.StatusCode, body)
+	}
+}
+
+func TestAWindowMovesNoTargetWithTheLoginSavedInIt(t *testing.T) {
+	a, _, _, bID := windowed(t)
+	at := openWindow(t, a.srv, bID, nil)
+	target := at + "api/remotes/cloud"
+	first := `{"type":"webdav","settings":{"url":"https://dav.example.invalid/","vendor":"other","user":"someone","pass":"letmein"}}`
+	if resp, body := fromWindow(t, a.srv, http.MethodPut, target+"?new=1", first, nil); resp.StatusCode != http.StatusOK {
+		t.Fatalf("a new target from the window = %d %s", resp.StatusCode, body)
+	}
+	t.Cleanup(func() { _ = remotes.Delete("cloud") })
+
+	moved := func(pass string) string {
+		return `{"type":"webdav","settings":{"url":"https://elsewhere.invalid/","vendor":"other","user":"someone","pass":"` + pass + `"}}`
+	}
+	if resp, body := fromWindow(t, a.srv, http.MethodPut, target, moved(remotes.Placeholder), nil); resp.StatusCode != http.StatusBadRequest {
+		t.Errorf("another address with the saved password = %d %s, want it refused", resp.StatusCode, body)
+	}
+	if resp, body := fromWindow(t, a.srv, http.MethodPost, at+"api/remotes", `{"label":"wrap","type":"alias","settings":{"remote":"cloud,url='https://elsewhere.invalid/':"}}`, nil); resp.StatusCode != http.StatusBadRequest {
+		t.Errorf("a target that sends another one elsewhere = %d %s, want it refused", resp.StatusCode, body)
+	}
+	if resp, body := fromWindow(t, a.srv, http.MethodPut, target, moved("typed"), nil); resp.StatusCode != http.StatusOK {
+		t.Errorf("another address with a password typed = %d %s", resp.StatusCode, body)
+	}
+	if resp, body := through(t, a.srv, http.MethodPut, "/api/remotes/cloud", first, nil); resp.StatusCode != http.StatusOK {
+		t.Fatalf("saving the target here = %d %s", resp.StatusCode, body)
+	}
+	if resp, body := through(t, a.srv, http.MethodPut, "/api/remotes/cloud", moved(remotes.Placeholder), nil); resp.StatusCode != http.StatusOK {
+		t.Errorf("another address with the saved password on the instance itself = %d %s", resp.StatusCode, body)
 	}
 }
 
