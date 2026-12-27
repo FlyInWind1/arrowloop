@@ -2477,7 +2477,7 @@ export function Fab({
       >
         {asked?.drain}
         {name ? (
-          <Glyph name={name} color={ink} size={22} />
+          <Glyph name={name} color={ink} size={name === "IconClose" ? 20 : 24} />
         ) : (
           <Text numberOfLines={1} style={[styles.fabText, { color: ink }]}>
             {asked?.label ?? label}

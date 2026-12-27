@@ -12,7 +12,8 @@ import {
   type GestureResponderEvent,
 } from "react-native";
 import { api, type Config, type Job, type OtherInstance, type Remote, type Run } from "../api";
-import { CardMenu, FabMenu, type CardAction, type CardEntry } from "../CardMenu";
+import { CardMenu, type CardAction, type CardEntry } from "../CardMenu";
+import { FabMenu } from "../fabMenu";
 import { jobMenu } from "../jobMenu";
 import { ButtonRow } from "../buttonRow";
 import { clock, dayClockWithin } from "../clock";
@@ -486,10 +487,8 @@ export function Jobs() {
   };
 
   const addJob = () => nav.navigate("JobEdit", {});
-  // The menu grows up from the button, so the last entry is the nearest to the thumb.
-  const forAll: CardEntry[] = [
+  const forAll: CardAction[] = [
     ...runs.map((run) => ({ label: t(run.label), glyph: run.glyph, disabled: run.disabled, onPress: press[run.id] })),
-    "-",
     ...(listed ? [] : [{ label: t("groups.add"), glyph: "IconAdd", onPress: () => setEditing({ id: newGroupId(), name: "" }) }]),
     { label: t("edit.add"), glyph: "IconAdd", onPress: addJob },
   ];

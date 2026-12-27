@@ -47,5 +47,6 @@ test("the floating button offers a new job, a new group and what acts on every j
   assert.match(offered, /runs\.map/);
   assert.match(offered, /t\("groups\.add"\)/);
   assert.match(offered, /t\("edit\.add"\)/);
+  assert.doesNotMatch(offered, /"-"/);
   assert.doesNotMatch(between(screen, "ListFooterComponent={", "renderItem={"), /<Button\b/);
 });
