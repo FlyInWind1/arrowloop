@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"syscall"
 
@@ -19,6 +20,10 @@ import (
 // does not read. The desktop app has no console, and without CREATE_NO_WINDOW
 // cmd.exe would open a console window for the whole command.
 func shell(ctx context.Context, command string) (*exec.Cmd, func(), error) {
+	system, err := windows.GetSystemDirectory()
+	if err != nil {
+		return nil, nil, err
+	}
 	line, done := strings.TrimSpace(command), func() {}
 	if strings.ContainsAny(line, "\r\n") {
 		script, err := batch(line)
@@ -27,7 +32,7 @@ func shell(ctx context.Context, command string) (*exec.Cmd, func(), error) {
 		}
 		line, done = `"`+script+`"`, func() { os.Remove(script) }
 	}
-	cmd := exec.CommandContext(ctx, "cmd")
+	cmd := exec.CommandContext(ctx, filepath.Join(system, "cmd.exe"))
 	cmd.SysProcAttr = &syscall.SysProcAttr{
 		CmdLine:       `cmd /S /C "` + line + `"`,
 		CreationFlags: windows.CREATE_NO_WINDOW,

@@ -125,3 +125,21 @@ func TestAnInstallLiftsTheBlockOnTheAppAndNothingElse(t *testing.T) {
 		t.Fatalf("after the install the other rules are %q, want all three", got)
 	}
 }
+
+func TestTheSystemsProgramsAreFoundWithoutTheEnvironment(t *testing.T) {
+	t.Setenv("SystemRoot", t.TempDir())
+	if err := netsh("show rule name=all"); err != nil {
+		t.Error(err)
+	}
+	if err := unblock(filepath.Join(t.TempDir(), executable)); err != nil {
+		t.Error(err)
+	}
+}
+
+// PowerShell ends a string at a typographic quote as well, and folder names
+// may hold one.
+func TestAFolderNameIsNeverReadAsPowerShell(t *testing.T) {
+	if err := unblock(`D:\Tools’; throw 'read as code'; ‘\` + executable); err != nil {
+		t.Error(err)
+	}
+}

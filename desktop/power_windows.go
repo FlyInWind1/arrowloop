@@ -8,15 +8,17 @@ import (
 	"syscall"
 	"unsafe"
 
+	"golang.org/x/sys/windows"
+
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
 	"github.com/junkerderprovinz/arrowloop/internal/deskset"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
 )
 
 var (
-	kernel32              = syscall.NewLazyDLL("kernel32.dll")
+	kernel32              = windows.NewLazySystemDLL("kernel32.dll")
 	procGetSystemPowerSt  = kernel32.NewProc("GetSystemPowerStatus")
-	wininet               = syscall.NewLazyDLL("wininet.dll")
+	wininet               = windows.NewLazySystemDLL("wininet.dll")
 	procInternetGetConnSt = wininet.NewProc("InternetGetConnectedState")
 )
 

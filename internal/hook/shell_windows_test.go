@@ -144,3 +144,23 @@ func TestAnUnquotedPathCmdWouldSplitStopsTheCommand(t *testing.T) {
 		t.Errorf("got %v, want an error that asks for quotes around %%LEFT%%", err)
 	}
 }
+
+func TestTheShellIsTheOneWindowsCameWith(t *testing.T) {
+	system, err := windows.GetSystemDirectory()
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, err := os.ReadFile(filepath.Join(system, "hostname.exe"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "cmd.exe"), body, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+	got, err := runSeen(t, "echo here> SEEN")
+	if err != nil || got != "here" {
+		t.Errorf("the command wrote %q, %v", got, err)
+	}
+}

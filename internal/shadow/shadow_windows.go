@@ -3,8 +3,8 @@ package shadow
 import (
 	"context"
 	"fmt"
-	"os"
 	"os/exec"
+	"path/filepath"
 	"regexp"
 	"strings"
 
@@ -78,10 +78,17 @@ func alive(pid int) bool {
 
 // powershell runs a script and returns what it printed, or its error output
 // in the error. Values reach the script as environment variables, which it
-// reads as data, because -Command parses whatever follows it as code.
+// reads as data, because -Command parses whatever follows it as code. It gets
+// no other variable of the user's: this runs with administrator rights, and
+// they could name code for PowerShell to load.
 func powershell(ctx context.Context, script string, env ...string) (string, error) {
-	cmd := exec.CommandContext(ctx, "powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script)
-	cmd.Env = append(os.Environ(), env...)
+	system, err := windows.GetSystemDirectory()
+	if err != nil {
+		return "", err
+	}
+	home := filepath.Join(system, "WindowsPowerShell", "v1.0")
+	cmd := exec.CommandContext(ctx, filepath.Join(home, "powershell.exe"), "-NoProfile", "-NonInteractive", "-Command", script)
+	cmd.Env = append([]string{"SystemRoot=" + filepath.Dir(system), "PSModulePath=" + filepath.Join(home, "Modules")}, env...)
 	var stderr strings.Builder
 	cmd.Stderr = &stderr
 	out, err := cmd.Output()

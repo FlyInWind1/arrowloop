@@ -2,11 +2,12 @@ package main
 
 import (
 	"fmt"
-	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"syscall"
+
+	"golang.org/x/sys/windows"
 )
 
 // ruleName is what the rules go by in the firewall's list. A test build
@@ -53,25 +54,46 @@ func closeFirewall() error {
 // unblock removes the inbound block rules for exe and leaves every other
 // rule, which netsh cannot tell apart by their action. With no block rule at
 // all, the silenced "not found" still makes powershell exit 1, so the script
-// ends with exit 0 and only a terminating error fails it.
+// ends with exit 0 and only a terminating error fails it. The path goes in as a
+// variable, since PowerShell would read a quote in it as the end of a string.
 func unblock(exe string) error {
-	script := fmt.Sprintf(`$ErrorActionPreference = 'Stop'
-	$exe = '%s'
+	const script = `$ErrorActionPreference = 'Stop'
 	Get-NetFirewallRule -Direction Inbound -Action Block -ErrorAction SilentlyContinue |
-		Where-Object { [Environment]::ExpandEnvironmentVariables(($_ | Get-NetFirewallApplicationFilter).Program) -ieq $exe } |
+		Where-Object { [Environment]::ExpandEnvironmentVariables(($_ | Get-NetFirewallApplicationFilter).Program) -ieq $env:ARROWLOOP_EXE } |
 		Remove-NetFirewallRule
-	exit 0`, strings.ReplaceAll(exe, "'", "''"))
-	ps := filepath.Join(os.Getenv("SystemRoot"), "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
-	return run("powershell", exec.Command(ps, "-NoProfile", "-NonInteractive", "-Command", script)) //nolint:gosec // G204: PowerShell from System32
+	exit 0`
+	ps, err := systemProgram("WindowsPowerShell", "v1.0", "powershell.exe")
+	if err != nil {
+		return err
+	}
+	ps.Args = append(ps.Args, "-NoProfile", "-NonInteractive", "-Command", script)
+	ps.Env = append(ps.Env, "PSModulePath="+filepath.Join(filepath.Dir(ps.Path), "Modules"), "ARROWLOOP_EXE="+exe)
+	return run("powershell", ps)
 }
 
 // netsh runs one command of netsh advfirewall firewall. The command line is
 // passed as written, since netsh reads name="..." itself and would not take
 // the quoting Go gives an argument with spaces.
 func netsh(args string) error {
-	cmd := exec.Command(filepath.Join(os.Getenv("SystemRoot"), "System32", "netsh.exe")) //nolint:gosec // G204: netsh from System32
+	cmd, err := systemProgram("netsh.exe")
+	if err != nil {
+		return err
+	}
 	cmd.SysProcAttr = &syscall.SysProcAttr{CmdLine: `netsh advfirewall firewall ` + args}
 	return run("netsh "+strings.Fields(args)[0], cmd)
+}
+
+// systemProgram is a command for a program in the system folder. The installer
+// runs as an administrator, so neither the path nor the program's environment
+// comes from the user's variables.
+func systemProgram(path ...string) (*exec.Cmd, error) {
+	system, err := windows.GetSystemDirectory()
+	if err != nil {
+		return nil, err
+	}
+	cmd := exec.Command(filepath.Join(append([]string{system}, path...)...)) //nolint:gosec // G204: a program of Windows
+	cmd.Env = []string{"SystemRoot=" + filepath.Dir(system)}
+	return cmd, nil
 }
 
 // run runs cmd without a console window flashing up over the installer.
