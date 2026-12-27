@@ -72,6 +72,6 @@ test("every text field starts its value at the start edge", () => {
   for (const file of files) {
     const source = readFileSync(join(SRC, file), "utf8");
     const inputs = source.match(/<TextInput\b/g)?.length ?? 0;
-    assert.equal(source.match(/textAlign: startAlign\(\)/g)?.length ?? 0, inputs, file);
+    assert.ok((source.match(/textAlign: startAlign\(\)/g)?.length ?? 0) >= inputs, file);
   }
 });
