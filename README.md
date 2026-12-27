@@ -116,35 +116,26 @@ If it has earned a place on your server or computer, toss a coin to your knight:
 
 <p><a id="3-what-it-looks-like" href="#3-what-it-looks-like"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/sections/3-what-it-looks-like-dark.svg"><img src=".github/assets/sections/3-what-it-looks-like.svg" alt="3. What it looks like" width="100%"></picture></a></p>
 
-The files, folders and servers in these pictures are made up. The desktop app looks just like the web interface.
+The files, folders and servers in these pictures are made up.
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/arrowloop/main/.github/assets/screenshots/container.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/arrowloop/main/.github/assets/screenshots/container-light.png" alt="The web interface in a browser, listing four jobs with their last runs" width="100%"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/arrowloop/main/.github/assets/screenshots/container.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/arrowloop/main/.github/assets/screenshots/container-light.png" alt="The web interface in a browser, listing four jobs with their last runs" width="100%"></picture><br>
+  The container's web interface opens in any browser on your network and lists your jobs.
 </p>
 
-### Every job on one page
-
-See when each job runs next and how its last ten runs went. One click starts it right away.
-
-<br>
+<br><br>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/arrowloop/main/.github/assets/screenshots/desktop.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/arrowloop/main/.github/assets/screenshots/desktop-light.png" alt="The preview of a run: copies in both directions, a conflict and a deletion" width="100%"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/arrowloop/main/.github/assets/screenshots/desktop.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/arrowloop/main/.github/assets/screenshots/desktop-light.png" alt="The preview of a run: copies in both directions, a conflict and a deletion" width="100%"></picture><br>
+  The desktop app lists every copy, deletion and conflict of the next run before anything moves.
 </p>
 
-### See every move before it happens
-
-The preview puts both sides next to each other and shows for every file which way it goes. If a file changed on both sides, you choose which one stays, or keep both.
-
-<br>
+<br><br>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/arrowloop/main/.github/assets/screenshots/android.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/arrowloop/main/.github/assets/screenshots/android-light.png" alt="The Android app showing its jobs, the preview of a run and the storage targets" width="100%"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/arrowloop/main/.github/assets/screenshots/android.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/arrowloop/main/.github/assets/screenshots/android-light.png" alt="The Android app showing its jobs, the preview of a run and the storage targets" width="100%"></picture><br>
+  The Android app shows your jobs and runs the engine on the phone itself.
 </p>
-
-### The whole thing on your phone
-
-The Android app syncs the folders on your phone by itself, with the same preview and the same choice of clouds and servers.
 
 <br>
 
