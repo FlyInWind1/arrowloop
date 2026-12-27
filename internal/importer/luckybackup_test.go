@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/junkerderprovinz/arrowloop/internal/importer"
@@ -79,5 +80,34 @@ func TestAnOldBinaryProfileIsExplained(t *testing.T) {
 	}
 	if _, err := importer.Read(data); !errors.Is(err, importer.ErrOldProfile) {
 		t.Errorf("the binary profile gave %v", err)
+	}
+}
+
+func TestLuckyBackupTakesOnlyAFolderForThisComputer(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("testdata", "luckybackup.profile"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, key := range []string{"Source", "Destination"} {
+		for _, folder := range []string{":webdav,url=https://elsewhere.invalid:", "nas.example.lan:/etc", "//elsewhere.invalid/share"} {
+			lines := strings.Split(string(raw), "\n")
+			for i, line := range lines {
+				if strings.HasPrefix(line, key+"=") {
+					lines[i] = key + "=" + folder
+				}
+			}
+			p, err := importer.Read([]byte(strings.Join(lines, "\n")))
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, name := range names(p) {
+				if name != "Photos to NAS" || key == "Source" {
+					t.Errorf("%s %s became a side of %s", key, folder, name)
+				}
+			}
+			if !has(p.Skipped, "Documents", key+": "+folder) {
+				t.Errorf("%s %s is not listed in %+v", key, folder, p.Skipped)
+			}
+		}
 	}
 }

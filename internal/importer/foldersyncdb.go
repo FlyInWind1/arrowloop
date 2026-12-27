@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/ncruces/go-sqlite3"
 	"github.com/ncruces/go-sqlite3/driver"
 	"github.com/ncruces/go-sqlite3/ext/serdes"
 )
@@ -28,10 +29,24 @@ const (
 	fsEncrypted = "foldersync.db.enc"
 )
 
-// maxDatabase bounds what a zipped database may unpack to. The history of
-// every synced file lives in it too, so it gets far more room than a
-// configuration needs.
-const maxDatabase = 512 << 20
+// A zipped database may unpack to maxDatabase, since the history of every
+// synced file lives in it too. Past plainDatabase it may only be maxPacked
+// times its file's size, which no real history comes near.
+const (
+	maxDatabase   = 512 << 20
+	plainDatabase = 64 << 20
+	maxPacked     = 50
+)
+
+// maxValue bounds one value of the database and maxRows the rows of all the
+// tables read, both in bytes. The rows hold accounts and folder pairs, not the
+// history.
+const (
+	maxValue = 1 << 20
+	maxRows  = 16 << 20
+)
+
+var errLargeBackup = errors.New("this FolderSync backup unpacks to far more than its size allows, so it was not read")
 
 // readFolderSyncDatabase reads the backup FolderSync's Settings, Backup
 // database writes, zipped or as the bare database, into the shape of its
@@ -43,6 +58,8 @@ func readFolderSyncDatabase(data []byte) (fsFile, error) {
 		if data, err = unzipDatabase(data); err != nil {
 			return fsFile{}, err
 		}
+	} else {
+		data = bytes.Clone(data)
 	}
 	db, err := driver.Open(":memory:")
 	if err != nil {
@@ -60,18 +77,21 @@ func readFolderSyncDatabase(data []byte) (fsFile, error) {
 
 	// The header bytes for the write and read versions say 2 in WAL mode,
 	// which a database held in memory cannot open. 1 is the rollback journal.
-	image := bytes.Clone(data)
-	if len(image) > 19 && image[18] == 2 && image[19] == 2 {
-		image[18], image[19] = 1, 1
+	if len(data) > 19 && data[18] == 2 && data[19] == 2 {
+		data[18], data[19] = 1, 1
 	}
 	err = conn.Raw(func(driverConn any) error {
-		return serdes.Deserialize(driverConn.(driver.Conn).Raw(), "main", image)
+		c := driverConn.(driver.Conn).Raw()
+		// A column can be worked out while it is read, so the file's size
+		// alone bounds nothing.
+		c.Limit(sqlite3.LIMIT_LENGTH, maxValue)
+		return serdes.Deserialize(c, "main", data)
 	})
 	if err != nil {
 		return fsFile{}, fmt.Errorf("read the FolderSync database: %w", err)
 	}
 
-	r := fsReader{ctx: ctx, conn: conn}
+	r := fsReader{ctx: ctx, conn: conn, room: maxRows}
 	accounts := r.table("accounts")
 	if r.err == nil && accounts == nil {
 		return fsFile{}, ErrUnknown
@@ -169,12 +189,17 @@ func unzipDatabase(data []byte) ([]byte, error) {
 				return nil, fmt.Errorf("unzip the FolderSync backup: %w", err)
 			}
 			defer rc.Close()
-			db, err := io.ReadAll(io.LimitReader(rc, maxDatabase+1))
+			start := make([]byte, len(sqliteMagic))
+			if _, err := io.ReadFull(rc, start); err != nil || !bytes.Equal(start, sqliteMagic) {
+				return nil, ErrUnknown
+			}
+			limit := min(maxDatabase, max(plainDatabase, maxPacked*len(data)))
+			db, err := io.ReadAll(io.LimitReader(io.MultiReader(bytes.NewReader(start), rc), int64(limit)+1))
 			if err != nil {
 				return nil, fmt.Errorf("unzip the FolderSync backup: %w", err)
 			}
-			if len(db) > maxDatabase {
-				return nil, fmt.Errorf("the FolderSync database unpacks to more than %d MB", maxDatabase>>20)
+			if len(db) > limit {
+				return nil, errLargeBackup
 			}
 			return db, nil
 		}
@@ -187,6 +212,8 @@ func unzipDatabase(data []byte) ([]byte, error) {
 type fsReader struct {
 	ctx  context.Context
 	conn *sql.Conn
+	// room is how many bytes of rows may still be read.
+	room int
 	err  error
 }
 
@@ -231,6 +258,18 @@ func (r *fsReader) table(name string) []map[string]any {
 		row := make(map[string]any, len(columns))
 		for i, c := range columns {
 			row[c] = values[i]
+			// Every value takes its place in the map, an empty one too.
+			r.room -= 64
+			switch v := values[i].(type) {
+			case string:
+				r.room -= len(v)
+			case []byte:
+				r.room -= len(v)
+			}
+		}
+		if r.room < 0 {
+			r.err = errLargeBackup
+			return nil
 		}
 		out = append(out, row)
 	}

@@ -1,6 +1,7 @@
 package importer_test
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/junkerderprovinz/arrowloop/internal/importer"
@@ -153,5 +154,32 @@ func TestFolderSyncTwoWayWithoutDeletionsIsNamed(t *testing.T) {
 	}
 	if !has(p.Skipped, "Both", "syncDeletionEnabled: false") {
 		t.Errorf("the kept-back deletions are not listed: %+v", p.Skipped)
+	}
+}
+
+// A side of the phone itself is a folder there. An export that names anything
+// else in its place would have the job reach a target, or a server, that no
+// list of the import shows.
+func TestFolderSyncTakesOnlyAFolderForTheDevice(t *testing.T) {
+	for _, folder := range []string{
+		":webdav,url=https://elsewhere.invalid:", "nas:private", "nas,url=x:", "volume:abc", "//elsewhere.invalid/share",
+		`\\\\elsewhere.invalid\\share`, "content://com.android.externalstorage.documents/tree/primary%3ADCIM",
+	} {
+		p, err := importer.Read([]byte(`{"accounts": [
+			{"name": "NAS", "accountType": "SFTP", "importKey": "nas", "serverAddress": "nas.example.lan", "folderPairs": [
+				{"name": "One", "sdFolder": "` + folder + `", "remoteFolder": "/a", "syncType": "ToSdCard"}]},
+			{"name": "Device", "accountType": "LocalStorage", "importKey": "device"}],
+			"folderPairsV2": [{"name": "Two", "accountLeftKey": "device", "leftFolderId": "` + folder + `",
+				"accountRightKey": "nas", "rightFolderId": "/b", "syncDirection": "ToLeftFolder"}]}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(p.Jobs) != 0 {
+			t.Errorf("%s became a side of %v", folder, p.Jobs)
+		}
+		plain := strings.ReplaceAll(folder, `\\`, `\`)
+		if !has(p.Skipped, "One", "sdFolder: "+plain) || !has(p.Skipped, "Two", "leftFolderId: "+plain) {
+			t.Errorf("%s is not listed in %+v", folder, p.Skipped)
+		}
 	}
 }

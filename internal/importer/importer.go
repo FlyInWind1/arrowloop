@@ -14,6 +14,8 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/rclone/rclone/fs/fspath"
+
 	"github.com/junkerderprovinz/arrowloop/internal/filter"
 )
 
@@ -222,6 +224,14 @@ func cleanLocal(p string) string {
 		return strings.TrimRight(p, "/")
 	}
 	return p
+}
+
+// isFolder reports whether p names a folder on this machine. rclone reads what
+// stands before a colon as a target, and Windows signs in at the server a path
+// names that starts with two slashes.
+func isFolder(p string) bool {
+	parsed, err := fspath.Parse(p)
+	return err == nil && parsed.Name == "" && !strings.HasPrefix(strings.ReplaceAll(p, `\`, "/"), "//")
 }
 
 // onTarget writes a side on a target. rooted keeps a leading slash for the

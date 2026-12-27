@@ -238,3 +238,24 @@ func TestOtherSQLiteDatabaseIsUnknown(t *testing.T) {
 		t.Errorf("got %v, want ErrUnknown", err)
 	}
 }
+
+// A small file can claim far more than any backup holds, and a phone has no
+// memory to spare for it.
+func TestAFolderSyncBackupFarLargerThanItsFileIsRefused(t *testing.T) {
+	account := `INSERT INTO accounts (id, name, accountType) VALUES (1, 'NAS', 'SFTP')`
+	padded := append(folderSyncSchema, account, `CREATE TABLE history (data BLOB)`, `INSERT INTO history VALUES (zeroblob(70000000))`)
+	many := append(folderSyncSchema, `INSERT INTO accounts (name, accountType)
+		SELECT 'a', 'SFTP' FROM (WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i < 300000) SELECT i FROM n)`)
+	computed := append(folderSyncSchema, account, `ALTER TABLE accounts ADD COLUMN extra AS (zeroblob(5000000))`)
+	for name, data := range map[string][]byte{
+		"zeros in place of a database": zipped(t, map[string][]byte{"foldersync.db": make([]byte, 1<<20)}),
+		"a padded database":            zipped(t, map[string][]byte{"foldersync.db": folderSyncDatabase(t, padded...)}),
+		"rows without end":             folderSyncDatabase(t, many...),
+		"a column worked out on read":  folderSyncDatabase(t, computed...),
+	} {
+		_, err := importer.Read(data)
+		if err == nil || name == "zeros in place of a database" && !errors.Is(err, importer.ErrUnknown) {
+			t.Errorf("%s was answered with %v", name, err)
+		}
+	}
+}

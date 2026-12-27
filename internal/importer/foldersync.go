@@ -161,6 +161,11 @@ func (p *Plan) fsPairV1(a fsAccount, pair fsPair, target func() (string, bool)) 
 		p.skip(name, "syncType: %s", pair.SyncType)
 		return
 	}
+	near := readable(pair.SdFolder, pair.SdFolderReadable)
+	if !isFolder(near) {
+		p.skip(name, "sdFolder: %s", near)
+		return
+	}
 	remote, ok := target()
 	if !ok {
 		p.skip(name, "serverAddress: %s", a.ServerAddress)
@@ -179,7 +184,7 @@ func (p *Plan) fsPairV1(a fsAccount, pair fsPair, target func() (string, bool)) 
 			mode = "move"
 		}
 	}
-	j := newJob(name, cleanLocal(readable(pair.SdFolder, pair.SdFolderReadable)), far, direction, mode)
+	j := newJob(name, cleanLocal(near), far, direction, mode)
 
 	if every, ok := fsIntervals[pair.SyncInterval]; ok {
 		j["schedule"] = every
@@ -241,6 +246,10 @@ func (p *Plan) fsPairV2(accounts []fsAccount, byKey map[string]int, pair fsPairV
 		a := accounts[i]
 		folder := readable(id, display)
 		if a.AccountType == "LocalStorage" {
+			if !isFolder(folder) {
+				p.skip(name, "%sFolderId: %s", strings.ToLower(which), folder)
+				return "", false
+			}
 			return cleanLocal(folder), true
 		}
 		if !fsReachable(a.AccountType) {

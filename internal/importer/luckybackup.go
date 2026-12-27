@@ -77,6 +77,19 @@ func (p *Plan) lbTask(t lbTask, i int, targets map[string]string) {
 		p.skip(name, "RemoteModule")
 		return
 	}
+	near := []string{"Source", "Destination"}
+	if t.on("Remote") {
+		near = near[:1]
+		if t.on("RemoteSource") {
+			near = []string{"Destination"}
+		}
+	}
+	for _, key := range near {
+		if !isFolder(t.get(key)) {
+			p.skip(name, "%s: %s", key, t.get(key))
+			return
+		}
+	}
 
 	source := cleanLocal(t.get("Source"))
 	dest := cleanLocal(t.get("Destination"))
