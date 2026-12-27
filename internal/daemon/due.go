@@ -76,6 +76,10 @@ func (r *Runner) owed(ctx context.Context, j job.Job, now time.Time) bool {
 	return true
 }
 
+// outOfReachWait is how long a phone out of tries leaves a server it could not
+// reach alone. Each try keeps the phone awake for the connect timeout.
+const outOfReachWait = time.Hour
+
 // backingOff reports whether a job that is otherwise due should be left alone
 // because it has just failed: it is still inside the wait after a failure, or
 // out of attempts until its next scheduled time. A failed job stays owed until
@@ -97,7 +101,14 @@ func (r *Runner) backingOff(ctx context.Context, j job.Job, since time.Time, par
 	if fails > policy.AttemptCount() {
 		// Out of tries: a nightly job that failed tonight tries again
 		// tomorrow night.
-		return parsed.Next(lastFail).After(now)
+		next := parsed.Next(lastFail)
+		// A phone comes back to its server when it is carried home, and
+		// tomorrow night it may be away again.
+		soon := lastFail.Add(outOfReachWait)
+		if r.retryAtWakeUps && policy.AttemptCount() > 0 && soon.Before(next) && r.lastOutOfReach(ctx, j.Key()) {
+			next = soon
+		}
+		return next.After(now)
 	}
 	return lastFail.Add(policy.WaitFor(fails)).After(now)
 }

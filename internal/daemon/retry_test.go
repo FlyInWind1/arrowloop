@@ -117,6 +117,49 @@ func TestItStopsTryingAndWaitsForTheClock(t *testing.T) {
 	}
 }
 
+const noAnswer = "the server could not be reached: no answer within 30s"
+
+// A phone comes back into reach of its server when its owner comes home, which
+// is no turn of the job.
+func TestAPhoneOutOfTriesAsksAServerOutOfReachAgainEachHour(t *testing.T) {
+	r, hist := retrySandbox(t, 1, "5m")
+	r.RetryOutOfReachAtWakeUps()
+	first := time.Date(2026, 9, 12, 3, 0, 0, 0, time.Local)
+	record(t, hist, first, noAnswer)
+	last := first.Add(5 * time.Minute)
+	record(t, hist, last, noAnswer)
+
+	if isDue(t, r, last.Add(45*time.Minute)) {
+		t.Error("due again within the hour, want the phone left asleep")
+	}
+	if !isDue(t, r, last.Add(time.Hour)) {
+		t.Error("not due after an hour, want the server asked again before the next night")
+	}
+}
+
+func TestAPhoneOutOfTriesLeavesAnotherFailureToTheNextTurn(t *testing.T) {
+	r, hist := retrySandbox(t, 1, "5m")
+	r.RetryOutOfReachAtWakeUps()
+	first := time.Date(2026, 9, 12, 3, 0, 0, 0, time.Local)
+	record(t, hist, first, noAnswer)
+	record(t, hist, first.Add(5*time.Minute), "the disk is full")
+
+	if isDue(t, r, first.Add(6*time.Hour)) {
+		t.Error("due again before the next night, though waiting does not mend this failure")
+	}
+}
+
+func TestAPhoneWithRetriesOffLeavesAServerOutOfReachToTheNextTurn(t *testing.T) {
+	r, hist := retrySandbox(t, 0, "5m")
+	r.RetryOutOfReachAtWakeUps()
+	failed := time.Date(2026, 9, 12, 3, 0, 0, 0, time.Local)
+	record(t, hist, failed, noAnswer)
+
+	if isDue(t, r, failed.Add(6*time.Hour)) {
+		t.Error("due again before the next night with retries switched off")
+	}
+}
+
 func TestNoAttemptsMeansWaitForTheClock(t *testing.T) {
 	r, hist := retrySandbox(t, 0, "5m")
 	failed := time.Date(2026, 9, 12, 3, 0, 0, 0, time.Local)

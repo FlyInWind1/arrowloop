@@ -1,6 +1,8 @@
 package arrowloop.halleluja.design
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class VerdictTest {
@@ -24,5 +26,23 @@ class VerdictTest {
                 Device.Wifi("Home", listOf("192.168.1.23", "fe80::1")),
             ),
         )
+    }
+
+    @Test
+    fun `a VPN with no network under it leads nowhere`() {
+        val vpn = Route(vpn = true, internet = true)
+        val calls = Route(vpn = false, internet = false)
+
+        assertTrue(cutOff(vpn, listOf(vpn)))
+        assertTrue(cutOff(vpn, listOf(vpn, calls)))
+        assertFalse(cutOff(vpn, listOf(vpn, Route(vpn = false, internet = true))))
+    }
+
+    @Test
+    fun `a phone is cut off without an active network only`() {
+        val wifi = Route(vpn = false, internet = true)
+
+        assertTrue(cutOff(null, emptyList()))
+        assertFalse(cutOff(wifi, listOf(wifi)))
     }
 }

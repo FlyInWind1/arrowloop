@@ -189,7 +189,7 @@ Sie stehen ganz oben in der Datei, neben `jobs`.
 | `keepJobOrder` | `false` | Listet die Aufträge in der Reihenfolge der Datei statt nach Namen. |
 | `history` | `history.db` | Wo das Laufprotokoll liegt. Eine Änderung gilt ab dem nächsten Start. |
 | `historyKeep` | 90 Tage | Wie lange Läufe aufbewahrt werden, in Stunden: `720h` sind 30 Tage. `0` behält alle. |
-| `retry.attempts` | `3` | Weitere Versuche nach einem fehlgeschlagenen geplanten Lauf. |
+| `retry.attempts` | `3` | Weitere Versuche nach einem fehlgeschlagenen geplanten Lauf. Sind sie aufgebraucht, fragt ein Handy, das seinen Server nicht erreicht hat, jede Stunde wieder nach. |
 | `retry.wait` | `5m` | Die Wartezeit vor dem ersten weiteren Versuch. Sie verdoppelt sich jedes Mal, bis höchstens sechs Stunden. |
 | `notify.channels` | keine | Wohin Meldungen gehen. Siehe [Benachrichtigungen](../settings/notifications.md). |
 | `anomalies.off` | `false` | Schaltet die Hinweise und die Seite „Anomalien“ ab. |

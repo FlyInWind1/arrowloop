@@ -189,7 +189,7 @@ These stand at the top of the file, beside `jobs`.
 | `keepJobOrder` | `false` | Lists the jobs in the order of the file instead of by name. |
 | `history` | `history.db` | Where the run log lies. Changes at the next start. |
 | `historyKeep` | 90 days | How long runs are kept, in hours: `720h` is 30 days. `0` keeps all. |
-| `retry.attempts` | `3` | Further tries after a failed scheduled run. |
+| `retry.attempts` | `3` | Further tries after a failed scheduled run. When they are used up, a phone that could not reach its server asks again every hour. |
 | `retry.wait` | `5m` | The wait before the first further try. It doubles each time, up to six hours. |
 | `notify.channels` | none | Where messages go. See [Notifications](../settings/notifications.md). |
 | `anomalies.off` | `false` | Turns off the notes and the Anomalies page. |

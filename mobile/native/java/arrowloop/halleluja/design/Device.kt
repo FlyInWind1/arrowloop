@@ -195,9 +195,13 @@ object Device {
      * turns wifi off for the night. It is sent beside the reason rather than as
      * one, since only the jobs that reach a server need a network.
      */
+    @Suppress("DEPRECATION")
     fun offline(context: Context): Boolean {
         val manager = context.getSystemService(ConnectivityManager::class.java) ?: return false
-        return manager.activeNetwork == null
+        fun route(network: Network) = manager.getNetworkCapabilities(network)?.let {
+            Route(it.hasTransport(NetworkCapabilities.TRANSPORT_VPN), it.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET))
+        }
+        return cutOff(manager.activeNetwork?.let(::route), manager.allNetworks.mapNotNull(::route))
     }
 
     /** The wifi the phone's traffic leaves by: its name and the phone's addresses on it. */
@@ -473,6 +477,17 @@ internal fun ssidOf(raw: String): String? = when {
     raw.length >= 2 && raw.startsWith('"') && raw.endsWith('"') -> raw.substring(1, raw.length - 1).ifEmpty { null }
     else -> raw
 }
+
+/** What one of the phone's networks is: another app's VPN, and whether it is meant to reach the internet. */
+internal data class Route(val vpn: Boolean, val internet: Boolean)
+
+/**
+ * Reports whether nothing the phone sends gets out. A VPN or firewall app can
+ * keep its tunnel up with wifi and mobile data off, and Android then names the
+ * tunnel as the active network.
+ */
+internal fun cutOff(active: Route?, all: List<Route>): Boolean =
+    active == null || active.vpn && all.none { !it.vpn && it.internet }
 
 /** What the phone's network is to a job that uses only some of them. */
 internal data class Link(val offline: Boolean, val mobile: Boolean, val metered: Boolean, val roaming: Boolean)
