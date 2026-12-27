@@ -34,7 +34,7 @@ describe('the pairing note in the job editor', () => {
     vi.spyOn(api, 'connect').mockResolvedValue(group(1))
     render(<PairedFilesNotice />)
     expect(await screen.findByText(text)).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'How it works' }).getAttribute('href')).toContain('installing/#between-paired-devices')
+    expect(screen.getByRole('link', { name: 'How it works' }).getAttribute('href')).toContain('devices/pairing/#share')
   })
 
   it('says nothing on an instance without a group', async () => {
