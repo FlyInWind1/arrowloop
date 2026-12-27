@@ -475,6 +475,8 @@ function FilesCard({ job }: { job: Job }) {
   const { t } = useT()
   const tick = useLiveTick(job.running)
   const [touches, setTouches] = useState<Touch[] | null>(null)
+  // The job known to have files, which is when there is something to filter and search.
+  const [filled, setFilled] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [limit, setLimit] = useState(60)
   const [kind, setKind] = useState<TouchKind>('all')
@@ -499,6 +501,7 @@ function FilesCard({ job }: { job: Job }) {
         if (!live) return
         setError(null)
         setTouches(got)
+        if (got.length > 0) setFilled(job.name)
       })
       .catch((e: Error) => live && setError(e.message))
     return () => {
@@ -528,9 +531,9 @@ function FilesCard({ job }: { job: Job }) {
         style={columns.style}
         className="relative flex flex-col gap-2 outline-none"
       >
-        <ListSearch value={typed} onChange={setTyped} placeholder={t('history.pathHint')} area={area} />
+        {filled === job.name && <ListSearch value={typed} onChange={setTyped} placeholder={t('history.pathHint')} area={area} />}
         <ColumnScroll>
-          <ListHead heads={heads} page="job-files" search columns={columns} />
+          {filled === job.name && <ListHead heads={heads} page="job-files" search columns={columns} />}
           {error ? (
             <p className="text-subline text-statusFail">{error}</p>
           ) : !touches ? (

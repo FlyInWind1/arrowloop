@@ -60,6 +60,8 @@ globalThis.ResizeObserver ??= class {
 // jsdom does not lay out, so it has no scrolling to do either.
 Element.prototype.scrollIntoView ??= () => undefined
 
+const copied = { Run: 1, Job: 'photos', When: '2027-03-01T03:00:00Z', Seq: 0, Kind: 'copy', Side: 'right', Path: 'a/b.jpg', Note: '', Size: 18000 }
+
 function job(name: string): Job {
   const raw = pair().find((j) => j.name === name)!
   return {
@@ -102,6 +104,12 @@ describe('a job page', () => {
   it('says beside the next run which network the job waits for', async () => {
     page('photos', [], [], { nextRun: '2099-03-04T18:00:00Z', held: 'otherWifi' })
     expect((await screen.findByText(/next run/)).nextElementSibling?.textContent).toBe(en['jobs.held.otherWifi'])
+  })
+
+  it('offers no filter for the files while there are none', async () => {
+    page()
+    await waitFor(() => expect(screen.getAllByText(en['jobs.historyEmpty'])).toHaveLength(2))
+    expect(screen.queryByRole('button', { name: 'Filter by What happened' })).toBeNull()
   })
 
   it('opens with a flat head whose one filled button runs the job', async () => {
@@ -205,14 +213,11 @@ describe('a job page', () => {
   })
 
   it('lays every file line out on the columns of its head, with no job column of its own', async () => {
-    log.mockImplementation(() =>
-      Promise.resolve([{ Run: 1, Job: 'photos', When: '2027-03-01T03:00:00Z', Seq: 0, Kind: 'copy', Side: 'right', Path: 'a/b.jpg', Note: '', Size: 18000 }]),
-    )
+    log.mockResolvedValueOnce([copied])
     page()
     const row = (await screen.findByText('a/b.jpg')).closest('li') as HTMLElement
     expect([...row.children].map((c) => (c as HTMLElement).style.order)).toEqual(['0', '1', '2', '3'])
     expect(row.textContent).not.toContain('photos')
-    log.mockImplementation(() => Promise.resolve([]))
   })
 
   it('lays every run out on the columns of its head, with the bytes it sent', async () => {
@@ -235,9 +240,9 @@ describe('a job page', () => {
   })
 
   it('filters the files touched from the head of their list, with no buttons over it', async () => {
+    log.mockResolvedValueOnce([copied])
     page()
-    expect(await screen.findByRole('heading', { level: 2, name: /^Files/ })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Filter by What happened' })).toBeTruthy()
+    expect(await screen.findByRole('button', { name: 'Filter by What happened' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Filter' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Search' })).toBeNull()
   })
