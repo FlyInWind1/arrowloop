@@ -300,12 +300,16 @@ object AppData {
             appFolders.why = refusal
             return false
         }
-        return start(context, appFolders, port) {
+        val up = start(context, appFolders, port) {
             when (chosen) {
                 Way.SU -> withSu(context, port, folders(context, port, writes = true), writes = true)
                 Way.SHIZUKU -> withShizuku(context, port)
             }
         }
+        if (up || chosen != Way.SU) return up
+        // Root may have gone since su last answered, and Shizuku can take over then.
+        prefs(context).edit().remove(ROOT).apply()
+        return rootRefusal(context) != null && launchFolders(context, port)
     }
 
     /** Starts the Root target's server through su, since Shizuku's shell user cannot read /data. */
