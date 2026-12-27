@@ -18,9 +18,9 @@ A job takes every file in its folder unless you tell it otherwise. You do that o
 3. Click **Save**.
 4. Open the [preview](preview.md) to check that only these folders show up.
 
-The job takes the three folders at the top of the side with everything in them, and nothing else. Type the names as they are, with the same upper and lower case.
+The job takes these three folders with everything in them, and nothing else. They have to be directly in the folder you chose for the side. Type the names as they are, with the same upper and lower case.
 
-- A folder further down: `/Photos/2026/`
+- A folder inside another one: `/Photos/2026/`
 - One kind of file: `*.jpg` takes every JPG in every folder.
 
 What you do not include stays where it is on both sides. It is not deleted, even if it was synced before.
@@ -41,36 +41,34 @@ In the job file: `"exclude": ["*.tmp", "Cache/"]`
 
 ## Patterns {#patterns}
 
-A pattern says which files a line stands for. Inclusions, exclusions and shared lists all read patterns the same way. The rules are ArrowLoop's own, and this section has all of them. If you know `.gitignore`, see [what is different](#patterns-gitignore).
+A pattern is one line that stands for a file, a folder or many files at once. You write patterns into inclusions, exclusions and shared lists, and they work the same in all three. The rules are ArrowLoop's own, and this section has all of them. If you know `.gitignore`, see [what is different](#patterns-gitignore).
 
-| Pattern | Matches |
+| You write | You get |
 |---|---|
-| `/Folder1/` | The folder `Folder1` at the top, with everything in it |
-| `Folder1/` | Every folder called `Folder1`, at any depth, with everything in it |
-| `Folder1` | The same, and also every file called `Folder1` |
-| `/Photos/2026/` | The folder `2026` in the folder `Photos` at the top, with everything in it |
-| `cache*/` | Every folder whose name starts with `cache`, at any depth, with everything in it |
-| `/Folder1/*` | Only the files directly in `Folder1`, not its subfolders |
-| `/*` | Only the files at the top, no folders |
-| `/notes.txt` | The file `notes.txt` at the top |
-| `*.jpg` | Every file ending in `.jpg`, at any depth |
-| `photo-??.jpg` | `photo-01.jpg`, but not `photo-1.jpg` |
-| `/Docs/*.pdf` | Every PDF directly in `Docs` |
-| `/Docs/**/*.pdf` | Every PDF in `Docs` and all its subfolders |
-
-"At the top" means directly in the folder you chose for the side.
+| `/Folder1/` | Everything in the folder `Folder1`. The `/` in front means that it is directly in the folder you chose for the side. |
+| `Folder1/` | No `/` in front: everything in every folder called `Folder1`, even deep inside other folders |
+| `Folder1` | No `/` at all: the same, and also every file called `Folder1` |
+| `/Photos/2026/` | Everything in the folder `2026` that is inside `Photos` |
+| `cache*/` | Everything in every folder whose name starts with `cache` |
+| `/Folder1/*` | The files directly in `Folder1`. One `*` leaves out the subfolders. |
+| `/*` | The files directly in the folder you chose, without its subfolders |
+| `/notes.txt` | Only the `notes.txt` that is directly in the folder you chose |
+| `*.jpg` | All files that end in `.jpg`, in every folder |
+| `photo-??.jpg` | Each `?` stands for one character: `photo-01.jpg` matches, `photo-1.jpg` does not |
+| `/Docs/*.pdf` | The PDFs directly in `Docs` |
+| `/Docs/**/*.pdf` | All PDFs in `Docs`. Two `**` take the subfolders too. |
 
 ### Where a pattern looks {#patterns-place}
 
-The slashes decide this:
+That depends on where you put a `/`:
 
-| Slash | Where ArrowLoop looks | Example |
+| Where the `/` is | Where ArrowLoop looks | Example |
 |---|---|---|
-| None | At the name, in every folder | `notes.txt` |
-| Only at the end | At folders of that name, in every folder | `Cache/` |
-| At the start or in the middle | At the path, counted from the top | `/notes.txt`, `Docs/notes.txt` |
+| Nowhere | In every folder | `notes.txt` |
+| Only at the end | In every folder, for folders of that name | `Cache/` |
+| At the start or in the middle | From the folder you chose | `/notes.txt`, `Docs/notes.txt` |
 
-With a slash in the middle, the one at the start makes no difference: `Docs/notes.txt` and `/Docs/notes.txt` are the same.
+With a `/` in the middle, the one at the start makes no difference: `Docs/notes.txt` and `/Docs/notes.txt` are the same.
 
 ### What the characters mean {#patterns-characters}
 
@@ -87,7 +85,7 @@ Every other character stands for itself.
 - To match a folder by `*` or `?`, end the pattern with a slash. `cache*` finds files only, `cache*/` finds folders.
 - Use `/` on Windows too.
 - Spaces inside a name stay as you type them. The app drops empty lines and spaces at the start or end of a line.
-- The order of the lines does not matter. If a file is both included and excluded, it is left out.
+- The order of the lines does not matter. If a file matches an inclusion and an exclusion, it is not synced.
 
 ### Different from .gitignore {#patterns-gitignore}
 

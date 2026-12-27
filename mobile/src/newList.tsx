@@ -52,7 +52,7 @@ export function NewListWindow({
       <LinesField
         label={t("sets.patterns")}
         hint={t("sets.patternsHint")}
-        end={<PatternExamples small />}
+        end={<PatternExamples />}
         placeholder={LIST_EXAMPLE}
         value={patterns}
         onChange={setPatterns}

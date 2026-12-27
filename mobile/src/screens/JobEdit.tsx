@@ -423,7 +423,7 @@ export function JobEdit() {
         <LinesField
           label={t("edit.ownInclude")}
           hint={t("edit.includeHint")}
-          end={<PatternExamples small />}
+          end={<PatternExamples />}
           value={job.include ?? []}
           onChange={(list) => set({ include: list })}
           placeholder={"*.jpg\nDCIM/**"}
@@ -437,7 +437,7 @@ export function JobEdit() {
           <LinesField
             label={t("edit.ownExclude")}
             hint={t("edit.excludeHint")}
-            end={<PatternExamples small />}
+            end={<PatternExamples />}
             value={job.exclude ?? []}
             onChange={(list) => set({ exclude: list })}
             placeholder={"*.tmp\n.thumbnails/"}

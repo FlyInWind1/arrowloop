@@ -30,7 +30,7 @@ The trash is not emptied by itself.
 
 ## Where the files are {#where}
 
-Each side has a folder `.arrowloop/trash` at its top. ArrowLoop never syncs it. On a computer it is hidden, but in a cloud you can see it.
+Each side has its own trash, the folder `.arrowloop/trash`. ArrowLoop never syncs it. On a computer it is hidden, but in a cloud you can see it.
 
 ## Delete without a trash {#off}
 

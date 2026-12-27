@@ -18,9 +18,9 @@ Ein Auftrag nimmt jede Datei in seinem Ordner, außer du sagst ihm etwas anderes
 3. Klick auf **Speichern**.
 4. Öffne die [Vorschau](preview.md) und prüf, ob nur diese Ordner auftauchen.
 
-Der Auftrag nimmt die drei Ordner, die auf der Seite ganz oben liegen, mit allem darin und sonst nichts. Schreib die Namen genau so, wie sie sind, mit denselben Groß- und Kleinbuchstaben.
+Der Auftrag nimmt diese drei Ordner mit allem darin und sonst nichts. Sie müssen direkt in dem Ordner liegen, den du für die Seite gewählt hast. Schreib die Namen genau so, wie sie sind, mit denselben Groß- und Kleinbuchstaben.
 
-- Ein Ordner weiter unten: `/Photos/2026/`
+- Ein Ordner in einem anderen: `/Photos/2026/`
 - Eine Art von Datei: `*.jpg` nimmt jedes JPG in jedem Ordner.
 
 Was du nicht einschließt, bleibt auf beiden Seiten, wo es ist. Es wird nicht gelöscht, auch wenn es vorher abgeglichen wurde.
@@ -41,36 +41,34 @@ In der Auftragsdatei: `"exclude": ["*.tmp", "Cache/"]`
 
 ## Muster {#patterns}
 
-Ein Muster sagt, für welche Dateien eine Zeile steht. Einschlüsse, Ausschlüsse und gemeinsame Listen lesen Muster auf dieselbe Weise. Die Regeln sind ArrowLoops eigene, und hier stehen sie alle. Wenn du `.gitignore` kennst, schau dir an, [was anders ist](#patterns-gitignore).
+Ein Muster ist eine Zeile, die für eine Datei, einen Ordner oder viele Dateien auf einmal steht. Du schreibst Muster in Einschlüsse, Ausschlüsse und gemeinsame Listen, und überall funktionieren sie gleich. Die Regeln sind ArrowLoops eigene, und hier stehen sie alle. Wenn du `.gitignore` kennst, schau dir an, [was anders ist](#patterns-gitignore).
 
-| Muster | Passt auf |
+| Du schreibst | Du bekommst |
 |---|---|
-| `/Ordner1/` | Den Ordner `Ordner1` ganz oben, mit allem darin |
-| `Ordner1/` | Jeden Ordner namens `Ordner1`, egal wie tief, mit allem darin |
-| `Ordner1` | Dasselbe, und dazu jede Datei namens `Ordner1` |
-| `/Photos/2026/` | Den Ordner `2026` im Ordner `Photos` ganz oben, mit allem darin |
-| `cache*/` | Jeden Ordner, dessen Name mit `cache` anfängt, egal wie tief, mit allem darin |
-| `/Ordner1/*` | Nur die Dateien direkt in `Ordner1`, nicht seine Unterordner |
-| `/*` | Nur die Dateien ganz oben, keine Ordner |
-| `/notes.txt` | Die Datei `notes.txt` ganz oben |
-| `*.jpg` | Jede Datei mit der Endung `.jpg`, egal wie tief |
-| `photo-??.jpg` | `photo-01.jpg`, aber nicht `photo-1.jpg` |
-| `/Docs/*.pdf` | Jedes PDF direkt in `Docs` |
-| `/Docs/**/*.pdf` | Jedes PDF in `Docs` und allen Unterordnern |
-
-„Ganz oben“ heißt: direkt in dem Ordner, den du für die Seite gewählt hast.
+| `/Ordner1/` | Alles im Ordner `Ordner1`. Der `/` vorne heißt: Er liegt direkt in dem Ordner, den du für die Seite gewählt hast. |
+| `Ordner1/` | Ohne `/` vorne: alles in jedem Ordner, der `Ordner1` heißt, auch tief in anderen Ordnern |
+| `Ordner1` | Ganz ohne `/`: dasselbe, und dazu jede Datei, die `Ordner1` heißt |
+| `/Photos/2026/` | Alles im Ordner `2026`, der in `Photos` liegt |
+| `cache*/` | Alles in jedem Ordner, dessen Name mit `cache` anfängt |
+| `/Ordner1/*` | Die Dateien direkt in `Ordner1`. Ein `*` lässt die Unterordner aus. |
+| `/*` | Die Dateien direkt in dem Ordner, den du gewählt hast, ohne Unterordner |
+| `/notes.txt` | Nur die `notes.txt`, die direkt in dem Ordner liegt, den du gewählt hast |
+| `*.jpg` | Alle Dateien, die auf `.jpg` enden, in allen Ordnern |
+| `photo-??.jpg` | Jedes `?` steht für ein Zeichen: `photo-01.jpg` passt, `photo-1.jpg` nicht |
+| `/Docs/*.pdf` | Die PDFs direkt in `Docs` |
+| `/Docs/**/*.pdf` | Alle PDFs in `Docs`. Zwei `**` nehmen die Unterordner mit. |
 
 ### Wo ein Muster sucht {#patterns-place}
 
-Das bestimmen die Schrägstriche:
+Das hängt davon ab, wo du einen `/` setzt:
 
-| Schrägstrich | Wo ArrowLoop sucht | Beispiel |
+| Wo der `/` steht | Wo ArrowLoop sucht | Beispiel |
 |---|---|---|
-| Keiner | Beim Namen, in jedem Ordner | `notes.txt` |
-| Nur am Ende | Bei Ordnern mit diesem Namen, in jedem Ordner | `Cache/` |
-| Am Anfang oder in der Mitte | Beim Pfad, von ganz oben gezählt | `/notes.txt`, `Docs/notes.txt` |
+| Nirgends | In jedem Ordner | `notes.txt` |
+| Nur am Ende | In jedem Ordner, nach Ordnern mit diesem Namen | `Cache/` |
+| Am Anfang oder in der Mitte | Ab dem Ordner, den du gewählt hast | `/notes.txt`, `Docs/notes.txt` |
 
-Steht ein Schrägstrich in der Mitte, macht der am Anfang keinen Unterschied: `Docs/notes.txt` und `/Docs/notes.txt` sind gleich.
+Steht ein `/` in der Mitte, macht der am Anfang keinen Unterschied: `Docs/notes.txt` und `/Docs/notes.txt` sind gleich.
 
 ### Was die Zeichen bedeuten {#patterns-characters}
 
@@ -87,7 +85,7 @@ Jedes andere Zeichen steht für sich selbst.
 - Um einen Ordner mit `*` oder `?` zu treffen, muss das Muster mit einem Schrägstrich enden. `cache*` findet nur Dateien, `cache*/` findet Ordner.
 - Nimm auch unter Windows `/`.
 - Leerzeichen in einem Namen bleiben, wie du sie tippst. Leere Zeilen und Leerzeichen am Anfang oder Ende einer Zeile lässt die App weg.
-- Die Reihenfolge der Zeilen ist egal. Ist eine Datei eingeschlossen und ausgeschlossen, bleibt sie draußen.
+- Die Reihenfolge der Zeilen ist egal. Passt eine Datei auf einen Einschluss und einen Ausschluss, wird sie nicht abgeglichen.
 
 ### Anders als bei .gitignore {#patterns-gitignore}
 

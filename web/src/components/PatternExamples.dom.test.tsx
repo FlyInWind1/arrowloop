@@ -19,7 +19,7 @@ describe('PatternExamples', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Examples' }))
     const shown = within(screen.getByRole('dialog'))
     for (const { pattern } of PATTERN_EXAMPLES) expect(shown.getByText(pattern)).toBeTruthy()
-    expect(shown.getByText('Only the files directly in Photos, not its subfolders')).toBeTruthy()
+    expect(shown.getByText('The files directly in Photos. One * leaves out the subfolders.')).toBeTruthy()
   })
 
   it('leads to the rules in the manual', () => {

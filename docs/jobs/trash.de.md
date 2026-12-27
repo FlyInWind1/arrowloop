@@ -30,7 +30,7 @@ Der Papierkorb leert sich nicht von selbst.
 
 ## Wo die Dateien liegen {#where}
 
-Jede Seite hat ganz oben einen Ordner `.arrowloop/trash`. ArrowLoop gleicht ihn nie ab. Auf einem Computer ist er versteckt, in einer Cloud kannst du ihn sehen.
+Jede Seite hat ihren eigenen Papierkorb, den Ordner `.arrowloop/trash`. ArrowLoop gleicht ihn nie ab. Auf einem Computer ist er versteckt, in einer Cloud kannst du ihn sehen.
 
 ## Ohne Papierkorb löschen {#off}
 

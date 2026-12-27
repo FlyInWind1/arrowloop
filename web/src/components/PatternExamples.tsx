@@ -7,14 +7,16 @@ import { manualPage, PATTERNS_PAGE } from '../lib/handbook'
 import { useT } from '../lib/i18n'
 import { PATTERN_EXAMPLES } from '../lib/patternExamples'
 
-/** The button beside a pattern box, and the window with examples it opens. */
+/** The link beside a pattern box, and the window with examples it opens. */
 export function PatternExamples() {
   const { t, lang } = useT()
   const [open, setOpen] = useState(false)
   const close = () => setOpen(false)
   return (
     <>
-      <Button label={t('patterns.examples')} labelKey="patterns.examples" onClick={() => setOpen(true)} />
+      <button type="button" className="text-body text-accentInk underline-offset-4 hover:underline" onClick={() => setOpen(true)}>
+        {t('patterns.examples')}
+      </button>
       {open && (
         <Dialog
           title={t('patterns.examples')}

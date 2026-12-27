@@ -5,17 +5,19 @@ import { manualPage, PATTERNS_PAGE } from "../../web/src/lib/handbook";
 import { PATTERN_EXAMPLES } from "../../web/src/lib/patternExamples";
 import { useT } from "./i18n";
 import { space, startAlign, text } from "./theme";
-import { Button, Sheet, useTheme } from "./ui";
+import { Button, Press, Sheet, useTheme } from "./ui";
 
-/** The button beside a pattern box, and the window with examples it opens. */
-export function PatternExamples({ small }: { small?: boolean }) {
-  const { p } = useTheme();
+/** The link beside a pattern box, and the window with examples it opens. */
+export function PatternExamples() {
+  const { p, accentInk } = useTheme();
   const { t, lang } = useT();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   return (
     <>
-      <Button small={small} label={t("patterns.examples")} labelKey="patterns.examples" onPress={() => setOpen(true)} />
+      <Press onPress={() => setOpen(true)} hitSlop={12} accessibilityRole="button">
+        <Text style={[styles.says, { color: accentInk }]}>{t("patterns.examples")}</Text>
+      </Press>
       <Sheet
         open={open}
         centred

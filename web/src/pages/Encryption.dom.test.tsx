@@ -123,6 +123,7 @@ describe('the encryption card', () => {
 
   it('stands right under the sign-in card', async () => {
     await show('encryption')
+    await waitFor(() => expect(card('signIn')).not.toBeNull())
     expect([...document.querySelectorAll('[data-signin-card]')].map((el) => el.getAttribute('data-signin-card')).slice(0, 2)).toEqual(['signIn', 'encryption'])
   })
 
