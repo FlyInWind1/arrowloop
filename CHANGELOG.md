@@ -10,6 +10,10 @@ The full notes for each release are in
 
 ## Unreleased
 
+## 3.4.2 - 2026-12-27
+
+Jobs have a new window, in the browser and on the phone: both sides stand at the top, and five tabs hold the rest. A job can keep to the wifis you name, and the preview shows both sides of every file. Photos your phone receives are in its gallery right away. Your settings carry over by themselves. Please update all your devices, because remote control and the twelve words need the new version on both ends.
+
 ## ✨ Added
 
 - **Each job picks its own network on the phone.** Allow or refuse mobile data and roaming, and name the wifis a job may run on, such as the one at home. Its timed runs wait until the phone is on the right network, and the job says what it waits for. The three switches in the phone's settings are gone, and your jobs take over what you had set there. Thanks to @PankoPavel for the idea ([#406](https://github.com/junkerderprovinz/arrowloop/issues/406), [#407](https://github.com/junkerderprovinz/arrowloop/issues/407)).
@@ -21,7 +25,7 @@ The full notes for each release are in
 - **The preview shows both sides of every file.** Left and right each have their name, date and size, with the arrow between them, and what the run does stands on the side where it happens. New, changed and deleted are always a badge.
 - **The arrow decides the way.** Click it to send a file the other way. On the phone, tapping it once more leaves the file out of this run.
 - **The buttons stay at the bottom.** The ones for the whole list and Run are always in reach, however long the list is.
-- **The job window is a bridge.** In the browser and on the phone, both sides stand at the top with their logo and folder, and the direction joins them. Below that, five tabs hold everything else: what happens, when, which files, deleted files and transfer. Each tab says how it's set, so you can read a job without opening anything.
+- **The job window has a new layout.** In the browser and on the phone, both sides stand at the top with their logo and folder, and the direction joins them. Below that, five tabs hold everything else: what happens, when, which files, deleted files and transfer. Each tab says how it's set, so you can read a job without opening anything.
 - **Pick the mode from pictures.** Each one shows what a run does to your files on both sides, and a sentence below explains it. The mode used to hide in a group further down.
 - **"Transfer only when older than" is called "Hold back new files".** Its (i) explains it in plain words.
 - **The safety brakes moved into the job window.** You'll find them under Deleted files, in the browser and on the phone.

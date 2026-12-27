@@ -79,6 +79,12 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="3.4.2" date="2026-12-27">
+      <description>
+        <p>Jobs have a new window: both sides stand at the top, and five tabs hold the rest. A laptop can keep a job to the wifis you name, and the preview shows both sides of every file. The downloaded Flatpak file installs again. Please update all your devices, because remote control and the twelve words need the new version on both ends.</p>
+      </description>
+      <url type="details">https://github.com/junkerderprovinz/arrowloop/releases/tag/v3.4.2</url>
+    </release>
     <release version="3.4.1" date="2026-12-24">
       <description>
         <p>With a password, ArrowLoop encrypts everything it keeps, and five recovery codes open a copy of your settings on another machine. A one-way job can copy each file a single time, and an rclone.conf with a password of its own opens with one question. This version also closes a security hole, so please update soon.</p>
