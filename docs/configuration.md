@@ -298,7 +298,8 @@ well.
 | `Thumbs.db` | every file or folder called `Thumbs.db`, at any depth |
 | `Cache`, `Cache/`, `**/Cache/**` | every folder called `Cache` with all it holds, at any depth |
 | `My Photos/` | every folder called `My Photos`, spaces typed as they are |
-| `build/*` | what lies directly in the `build` folder at the root, not below it |
+| `build/*` | the files directly in the `build` folder at the root. Unlike gitignore, it leaves the subfolders alone |
+| `/build/` | the `build` folder at the root with all it holds |
 | `logs/*.log` | the `.log` files in the `logs` folder at the root |
 | `docs/**/draft.txt` | every `draft.txt` anywhere under `docs` at the root |
 | `photo-??.jpg` | `photo-01.jpg` but not `photo-1.jpg` |
@@ -318,11 +319,31 @@ them.
 
 ## Include patterns
 
-A job with include patterns takes only the files they match. They are written
-the way exclude patterns are, so `["*.tar.gz"]` keeps a job to backup archives
-and `["src/**"]` keeps it to one folder. An exclude still wins:
-`"include": ["*.tar.gz"], "exclude": ["old/**"]` leaves the archives under `old`
-alone.
+A job with include patterns takes only the files they match. To back up a few
+folders from the top of a side, write one line per folder, with a slash at the
+start and at the end:
+
+```
+/Folder1/
+/Folder2/
+/.folder3/
+```
+
+The job takes those three folders with everything inside them and nothing else.
+Upper and lower case have to match the folder's name.
+
+| Pattern | Takes |
+| --- | --- |
+| `/Folder1/` | the folder `Folder1` at the top, with all its subfolders |
+| `Folder1/` | every folder called `Folder1`, at any depth |
+| `Folder1/*` | only the files directly in `Folder1`, none from its subfolders |
+| `/*` | only the files directly at the top, no folders |
+| `/notes.txt` | the file `notes.txt` at the top |
+| `*.tar.gz` | every file ending in `.tar.gz`, at any depth |
+
+The rest works as in [Exclude patterns](#exclude-patterns). An exclude still
+wins: `"include": ["*.tar.gz"], "exclude": ["old/**"]` leaves the archives under
+`old` alone.
 
 A file no pattern matches is left out the same way an excluded one is. It stays
 where it is on both sides and never counts as deleted, so narrowing a job later

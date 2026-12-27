@@ -46,6 +46,7 @@ The full notes for each release are in
 - **The progress bar moves during a large file.** It counts the bytes already sent, so a single big video no longer sits at 0 % until the end.
 - **A run is green once you've settled its conflicts.** If you chose a side for each one in the preview, the history no longer marks that run orange.
 - **Two more settings on the phone.** You can change the brake's lower limit there and how many files move at once. Until now both were only in the browser.
+- **The manual shows how to sync only certain folders.** Write one line per folder, such as `/Photos/`, and the job takes each one with everything in it. A table explains what the other patterns take ([#414](https://github.com/junkerderprovinz/arrowloop/issues/414)).
 
 ## 🐛 Fixed
 
