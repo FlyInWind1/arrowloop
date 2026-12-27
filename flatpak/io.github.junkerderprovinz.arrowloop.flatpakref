@@ -1,0 +1,9 @@
+[Flatpak Ref]
+Name=io.github.junkerderprovinz.arrowloop
+Branch=master
+Title=ArrowLoop
+Url=https://junkerderprovinz.github.io/flatpak/repo/
+SuggestRemoteName=junkerderprovinz
+RuntimeRepo=https://dl.flathub.org/repo/flathub.flatpakrepo
+IsRuntime=false
+GPGKey=mDMEavR7mxYJKwYBBAHaRw8BAQdAHJ61okawFD/I1sIShmtMkLW7Pw6yOx2tn1x8iivUIYm0Gkp1bmtlciBkZXIgUHJvdmlueiBGbGF0cGFriJAEExYKADgWIQRIJ3owuEIO0eGiZjClxjV+fT8U8QUCavR7mwIbAwULCQgHAgYVCgkICwIEFgIDAQIeAQIXgAAKCRClxjV+fT8U8YpvAQD8HJcs1VpXF/8Jtih9fYek+2wgXNAYqG+hZz3L56CrVwD/aTPskjw6O4j0wjPZJhS+77x3IQEbn/arX+C0F2sGkA8=

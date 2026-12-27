@@ -60,13 +60,20 @@ jobs:
       # installed from the file finds its updates there. With a key in it,
       # Flatpak installs the bundle only when it is signed, and the repository's
       # own signing key is not here, so a key of this run alone signs it.
+      #
+      # The key comes from the .flatpakref in this repository, so nobody who can
+      # change the site decides which key an installed copy trusts. A site that
+      # moved on to another key would leave those copies without updates.
       - name: Bundle
         run: |
           set -eu
           app=io.github.junkerderprovinz.arrowloop
-          curl -fsSL https://junkerderprovinz.github.io/flatpak/junkerderprovinz.flatpakrepo \
-            | sed -n 's/^GPGKey=//p' | base64 -d > repo.gpg
-          test -s repo.gpg
+          curl -fsSL -o site.flatpakref "https://junkerderprovinz.github.io/flatpak/$app.flatpakref"
+          if [ "$(cat "flatpak/$app.flatpakref")" != "$(cat site.flatpakref)" ]; then
+            echo "::error::the Flatpak repository publishes another $app.flatpakref than the one in flatpak/. If its key or address changed on purpose, commit the new file." >&2
+            exit 1
+          fi
+          sed -n 's/^GPGKey=//p' "flatpak/$app.flatpakref" | base64 -d > repo.gpg
           GNUPGHOME=$(mktemp -d)
           export GNUPGHOME
           gpg --batch --passphrase '' --quick-generate-key "$app" ed25519 sign never

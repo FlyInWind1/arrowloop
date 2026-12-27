@@ -455,7 +455,7 @@ func TestTheReleasePublishesEveryAssetWithItsChecksum(t *testing.T) {
 			t.Errorf("AppImages[%q] = %s, which release.yml does not publish", target, name)
 		}
 	}
-	if !strings.Contains(yml, "(cd dist && sha256sum arrowloop-* > "+ChecksumsFile+")") {
+	if !strings.Contains(yml, "(cd dist && sha256sum arrowloop* > "+ChecksumsFile+")") {
 		t.Errorf("release.yml does not write dist/%s over the bare file names", ChecksumsFile)
 	}
 }

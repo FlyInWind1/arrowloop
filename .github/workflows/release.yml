@@ -120,7 +120,7 @@ jobs:
           cp bundles/arrowloop-linux-arm64-flatpak/arrowloop-linux-arm64.flatpak dist/arrowloop-linux-arm64.flatpak
           cp bundles/arrowloop-linux-amd64-appimage/*.AppImage dist/arrowloop-linux-amd64.AppImage
           cp bundles/arrowloop-linux-arm64-appimage/*.AppImage dist/arrowloop-linux-arm64.AppImage
-          curl -fsSL -o dist/arrowloop.flatpakref https://junkerderprovinz.github.io/flatpak/io.github.junkerderprovinz.arrowloop.flatpakref
+          cp flatpak/io.github.junkerderprovinz.arrowloop.flatpakref dist/arrowloop.flatpakref
           chmod +x dist/arrowloop-linux-amd64 dist/arrowloop-linux-arm64 dist/arrowloop-linux-*-installer dist/*.AppImage
           cp bundles/arrowloop-mobile/arrowloop-app-arm64-v8a-release.apk dist/arrowloop-android-arm64.apk
           cp bundles/arrowloop-mobile/arrowloop-app-armeabi-v7a-release.apk dist/arrowloop-android-armv7.apk
@@ -133,7 +133,7 @@ jobs:
       - name: Checksums
         run: |
           set -eu
-          (cd dist && sha256sum arrowloop-* > checksums.txt)
+          (cd dist && sha256sum arrowloop* > checksums.txt)
           cat dist/checksums.txt
 
       # Only from a pushed tag; a dispatched run stops after packaging. The
