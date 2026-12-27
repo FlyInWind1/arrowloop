@@ -116,11 +116,7 @@ body {
    once after the window has opened, each body grows out of the switch toward
    its side. Nothing moves while the window rests. */
 .al-way {
-  --way-grow: 0 1;
   --way-wait: 0s;
-}
-.al-way[data-stacked] {
-  --way-grow: 1 0;
 }
 .al-way[data-opening] {
   --way-wait: var(--motion-modal-dur, 0s);
@@ -131,10 +127,6 @@ body {
   height: 1.5rem;
   overflow: visible;
 }
-.al-way[data-stacked] .al-way-track {
-  width: 1.5rem;
-  height: 1.75rem;
-}
 .al-way-grow {
   transform-box: fill-box;
 }
@@ -143,12 +135,6 @@ body {
 }
 .al-way-track[data-side='right'] .al-way-grow {
   transform-origin: left center;
-}
-.al-way[data-stacked] .al-way-track[data-side='left'] .al-way-grow {
-  transform-origin: center bottom;
-}
-.al-way[data-stacked] .al-way-track[data-side='right'] .al-way-grow {
-  transform-origin: center top;
 }
 
 /* A job's head: its name as a title that can be typed over, and its colour as
@@ -284,11 +270,11 @@ body {
    and what a mirror deletes fades away. */
 .al-modes {
   display: grid;
-  flex: 1;
   grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
   gap: 0.75rem;
 }
 .al-mode {
+  aspect-ratio: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -391,7 +377,7 @@ body {
 }
 
 @keyframes al-way-grow {
-  from { scale: var(--way-grow); rotate: 1deg; }
+  from { scale: 0 1; rotate: 1deg; }
   to { scale: none; rotate: none; }
 }
 
@@ -484,9 +470,7 @@ body {
 /* The label stays in the accessibility tree and in the hover bubble; only the
    ink goes. */
 [data-labels-buttons='glyph'] .glim-btn-label,
-[data-labels-buttons='reactive'] .glim-btn-label,
-[data-labels-tabs='glyph'] .glim-tab-label,
-[data-labels-tabs='reactive'] .glim-tab-label {
+[data-labels-buttons='reactive'] .glim-btn-label {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -496,11 +480,9 @@ body {
 }
 
 /* A control with no glyph has only its words, so hiding them would leave an
-   empty box: the selectors in the settings are all words. */
+   empty box. */
 [data-labels-buttons='glyph'] .glim-btn-label:only-child,
-[data-labels-buttons='reactive'] .glim-btn-label:only-child,
-[data-labels-tabs='glyph'] .glim-tab-label:only-child,
-[data-labels-tabs='reactive'] .glim-tab-label:only-child {
+[data-labels-buttons='reactive'] .glim-btn-label:only-child {
   position: static;
   width: auto;
   height: auto;
@@ -511,30 +493,23 @@ body {
 /* A zero-width label is still a flex item, so the gap would push the glyph
    off-centre. */
 [data-labels-buttons='glyph'] .glim-btn,
-[data-labels-buttons='reactive'] .glim-btn,
-[data-labels-tabs='glyph'] .glim-tab,
-[data-labels-tabs='reactive'] .glim-tab {
+[data-labels-buttons='reactive'] .glim-btn {
   gap: 0;
 }
 
-[data-labels-buttons='text'] .glim-btn-glyph,
-[data-labels-tabs='text'] .glim-tab-glyph {
+[data-labels-buttons='text'] .glim-btn-glyph {
   display: none;
 }
 
 /* A control whose only child is its glyph, such as the direction switch, has
    no words to fall back to, so there the glyph is the label. */
-[data-labels-buttons='text'] .glim-btn-glyph:only-child,
-[data-labels-tabs='text'] .glim-tab-glyph:only-child {
+[data-labels-buttons='text'] .glim-btn-glyph:only-child {
   display: inline-flex;
 }
 
 /* Reactive brings the words back under the pointer and the keyboard. */
 [data-labels-buttons='reactive'] .glim-btn:hover .glim-btn-label,
-[data-labels-buttons='reactive'] .glim-btn:focus-visible .glim-btn-label,
-[data-labels-tabs='reactive'] .glim-tab:hover .glim-tab-label,
-[data-labels-tabs='reactive'] .glim-tab:focus-visible .glim-tab-label,
-[data-labels-tabs='reactive'] .glim-tab[aria-selected='true'] .glim-tab-label {
+[data-labels-buttons='reactive'] .glim-btn:focus-visible .glim-btn-label {
   position: static;
   width: auto;
   height: auto;
@@ -543,10 +518,7 @@ body {
 }
 
 [data-labels-buttons='reactive'] .glim-btn:hover,
-[data-labels-buttons='reactive'] .glim-btn:focus-visible,
-[data-labels-tabs='reactive'] .glim-tab:hover,
-[data-labels-tabs='reactive'] .glim-tab:focus-visible,
-[data-labels-tabs='reactive'] .glim-tab[aria-selected='true'] {
+[data-labels-buttons='reactive'] .glim-btn:focus-visible {
   gap: 0.375rem;
 }
 

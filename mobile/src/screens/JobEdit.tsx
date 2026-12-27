@@ -514,7 +514,6 @@ export function JobEdit() {
         <ChoiceRow
           label={t("engine.compareBy")}
           hint={t("engine.compareByHint")}
-          bar
           value={job.compareBy ?? "auto"}
           onChange={(by) => set({ compareBy: by === "auto" ? undefined : by }, true)}
           options={[
@@ -1285,9 +1284,9 @@ function problemOf(job: JobConfig, remotes: Remote[], taken: string[], t: T): { 
 export type SchedulePatch = { schedule: string; watch?: boolean; watchSettle?: string };
 
 /**
- * A schedule over the shared lib/schedule.data.ts model: its kinds as one bar
- * under `label`, then the fields of the chosen kind. An expression the fields
- * cannot say reads back as cron, so it stays editable.
+ * A schedule over the shared lib/schedule.data.ts model: its kinds as one
+ * choice named `label`, then the fields of the chosen kind. An expression the
+ * fields cannot say reads back as cron, so it stays editable.
  */
 export function Schedule({
   label,
@@ -1348,7 +1347,6 @@ export function Schedule({
     <View style={styles.stack}>
       <ChoiceRow<ScheduleMode>
         label={label}
-        full
         hue={2}
         value={state.mode}
         // Each kind shows different rows, so the change is animated.

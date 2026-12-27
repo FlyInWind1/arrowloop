@@ -1,8 +1,8 @@
 import { FIELD_GAP } from "./layout.ts";
 
 /** The groove of a selector, around its segments and between them. */
-export const WELL_PAD = 2;
-export const WELL_GAP = 2;
+const WELL_PAD = 2;
+const WELL_GAP = 2;
 
 /** How a selector holds its labels on one line: in even shares, each at its own width, or in a list that opens. */
 export interface ChoiceFit {

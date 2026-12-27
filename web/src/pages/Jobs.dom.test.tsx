@@ -572,7 +572,7 @@ describe('job groups', () => {
 describe('filtering and sorting the list', () => {
   const sortBy = (name: string) => {
     fireEvent.click(screen.getByRole('button', { name: 'Sort' }))
-    fireEvent.click(within(screen.getByRole('dialog', { name: 'Sort' })).getByRole('tab', { name }))
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Sort' })).getByRole('radio', { name }))
   }
   const filterBy = (text: string) => {
     fireEvent.click(screen.getByRole('button', { name: 'Filter' }))

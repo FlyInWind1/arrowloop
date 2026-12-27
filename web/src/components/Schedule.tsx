@@ -1,10 +1,10 @@
+import { Selector } from '@glimstone/react/Selector'
 import { UnitField } from '@glimstone/react/UnitField'
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 
 import { hueVars } from '../lib/appearance'
 
-import { Selector } from './Selector'
 import { FieldRow, Text } from './Field'
 import { QuietPeriod } from './QuietPeriod'
 import { InfoBubble } from '../lib/glimstone/InfoBubble'
@@ -107,19 +107,14 @@ export function useSchedule({
 
 export type ScheduleEditor = ReturnType<typeof useSchedule>
 
-/** The kinds as one bar, as wide as its segments, for the end of a settings row. */
-export function ScheduleKinds({ editor, hue }: { editor: ScheduleEditor; hue?: number }) {
+/** The kinds as one bar for the end of a settings row. */
+export function ScheduleKinds({ editor }: { editor: ScheduleEditor }) {
   const { t } = useT()
   return (
-    <Selector<ScheduleMode>
-      scale="small"
-      low
-      hug
-      hue={hue}
-      label={t('edit.schedule')}
+    <Selector<'one', ScheduleMode>
       value={editor.state.mode}
       onChange={editor.pick}
-      options={editor.kinds.map((m) => ({ value: m, label: t(`schedule.${m}` as const) }))}
+      items={editor.kinds.map((m) => ({ id: m, label: t(`schedule.${m}` as const) }))}
     />
   )
 }

@@ -25,17 +25,25 @@ test("a job card on a phone has Run now beside its schedule and status", () => {
 });
 
 test("Filter and Sort stand in the job list's title row on a phone", () => {
-  const screen = between(jobs, "export function Jobs()", "\nfunction JobsBar(");
+  const screen = between(jobs, "export function Jobs()", "\nfunction JobCard(");
   assert.match(screen, /<TitleBar title=\{t\("jobs\.title"\)\}>\{tools\}<\/TitleBar>/);
   assert.match(screen, /const tools = !listed && jobs\.length > 0 \? <JobListTools /);
 });
 
 test("in the title row Filter and Sort are glyphs without a ground, like the gear", () => {
-  const screen = between(jobs, "export function Jobs()", "\nfunction JobsBar(");
+  const screen = between(jobs, "export function Jobs()", "\nfunction JobCard(");
   assert.match(screen, /<JobListTools look=\{look\} colors=\{worn\} bare=\{!wide\} /);
   const tools = readFileSync(new URL("./jobListTools.tsx", import.meta.url), "utf8");
   assert.equal(tools.match(/<HeadIcon\b/g)?.length, 2);
   assert.match(readFileSync(new URL("./settingsGear.tsx", import.meta.url), "utf8"), /<HeadIcon glyph="IconGear"/);
   const icon = readFileSync(new URL("./headIcon.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(icon, /backgroundColor/);
+});
+
+test("a floating button adds a job, and what acts on every job stands under the list", () => {
+  const screen = between(jobs, "export function Jobs()", "\nfunction JobCard(");
+  assert.match(screen, /<Fab label=\{t\("edit\.add"\)\} labelKey="edit\.add" /);
+  const footer = between(screen, "ListFooterComponent={", "renderItem={");
+  assert.match(footer, /runs\.map/);
+  assert.match(footer, /t\("groups\.add"\)/);
 });

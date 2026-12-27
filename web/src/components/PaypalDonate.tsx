@@ -1,9 +1,9 @@
+import { Selector } from '@glimstone/react/Selector'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { PaypalDialog } from '../lib/glimstone/PaypalDialog'
 import { usePaypalButtons } from '../lib/glimstone/usePaypalButtons'
-import { Selector } from './Selector'
 import { PAYPAL_GIVING } from '../lib/donate'
 import { parseAmount, type GiveFrequency } from '../lib/paypal'
 import { useT } from '../lib/i18n'
@@ -85,10 +85,9 @@ export function PaypalDonate({ onClose }: { onClose: () => void }) {
       onTyped={setTyped}
       renderSelector={({ labelledBy, options, value, onChange }) => (
         <Selector
-          scale="small"
-          labelledBy={labelledBy}
-          options={options}
-          value={value ?? ''}
+          label={t(labelledBy === 'paypal-amount' ? 'about.paypalAmount' : 'about.paypalFrequency')}
+          items={options.map((o) => ({ id: o.value, label: o.label }))}
+          value={value}
           onChange={onChange}
           // The amounts continue the palette where the frequencies above end,
           // so the two strips do not repeat each other's colours.

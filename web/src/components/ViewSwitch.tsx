@@ -1,4 +1,5 @@
-import { Selector } from './Selector'
+import { Selector } from '@glimstone/react/Selector'
+
 import { useT } from '../lib/i18n'
 
 /** A log seen as its runs, as the files they touched, or as the findings closed lately. */
@@ -20,15 +21,14 @@ export function ViewSwitch({
 }) {
   const { t } = useT()
   return (
-    <Selector<LogView>
-      scale="small"
+    <Selector<'one', LogView>
       label={t('history.filterShow')}
       value={value}
       onChange={onChange}
-      options={[
-        { value: 'runs', label: t('history.runs') },
-        { value: 'files', label: t('history.files') },
-        ...(findings ? [{ value: 'findings' as const, label: t('history.findings') }] : []),
+      items={[
+        { id: 'runs', label: t('history.runs') },
+        { id: 'files', label: t('history.files') },
+        ...(findings ? [{ id: 'findings' as const, label: t('history.findings') }] : []),
       ]}
     />
   )

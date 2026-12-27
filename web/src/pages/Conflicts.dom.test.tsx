@@ -196,7 +196,7 @@ describe('the conflicts list', () => {
     )
     expect(screen.getAllByRole('button', { name: 'Filter by Job' })).toHaveLength(1)
     fireEvent.click(screen.getByRole('button', { name: 'Filter by Job' }))
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('tab', { name: 'photos' }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('radio', { name: 'photos' }))
     expect(screen.queryByText('a.txt', { selector: 'span' })).toBeNull()
     expect(screen.getAllByRole('button', { name: 'Filter by Job' })).toHaveLength(1)
   })

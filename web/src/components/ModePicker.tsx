@@ -1,14 +1,20 @@
-import type { CSSProperties } from 'react'
+import { useId, useState, type CSSProperties } from 'react'
 
 import type { Direction, Mode } from '../lib/api'
 import { useT } from '../lib/i18n'
 import { MODES } from '../lib/modes'
 import { rovingKeys } from '../lib/roving'
 
+type Picture = 'both' | Mode
+
+const PICTURES: Picture[] = ['both', ...MODES]
+
 /**
  * What a run does to the two sides, one tile with a picture for each choice. A
  * one-way mode needs a source, so a job that ran both ways takes its left side
- * for it, and the direction switch turns that around.
+ * for it, and the direction switch turns that around. The text below explains
+ * the tile being pointed at, or else the chosen one, since two of the modes
+ * delete files.
  */
 export function ModePicker({
   direction,
@@ -20,21 +26,33 @@ export function ModePicker({
   onChange: (direction: Direction, mode: Mode) => void
 }) {
   const { t } = useT()
-  const both = direction === 'both'
+  const id = useId()
+  const [pointed, setPointed] = useState<Picture | null>(null)
+  const chosen: Picture = direction === 'both' ? 'both' : mode
   return (
-    <div role="radiogroup" aria-label={t('mode.label')} data-new="copy-once" className="al-modes" onKeyDown={rovingKeys}>
-      <Tile picture="both" name={t('direction.both')} on={both} onPick={() => onChange('both', 'sync')} />
-      {MODES.map((m) => (
-        <Tile
-          key={m}
-          picture={m}
-          toLeft={direction === 'rightToLeft'}
-          name={t(`mode.${m}`)}
-          hint={t(`mode.${m}Hint`)}
-          on={!both && m === mode}
-          onPick={() => onChange(both ? 'leftToRight' : direction, m)}
-        />
-      ))}
+    <div className="flex flex-col gap-4">
+      <div role="radiogroup" aria-label={t('mode.label')} data-new="copy-once" className="al-modes" onKeyDown={rovingKeys}>
+        {PICTURES.map((picture) => (
+          <Tile
+            key={picture}
+            picture={picture}
+            toLeft={direction === 'rightToLeft'}
+            name={t(picture === 'both' ? 'direction.both' : `mode.${picture}`)}
+            describedBy={`${id}-${picture}`}
+            on={picture === chosen}
+            onPoint={(over) => setPointed(over ? picture : null)}
+            onPick={() => (picture === 'both' ? onChange('both', 'sync') : onChange(direction === 'both' ? 'leftToRight' : direction, picture))}
+          />
+        ))}
+      </div>
+      {/* All five lie on each other, so the longest sets the height and nothing below moves. */}
+      <div className="grid text-body text-stone-textSub">
+        {PICTURES.map((picture) => (
+          <p key={picture} id={`${id}-${picture}`} className={`[grid-area:1/1] ${picture === (pointed ?? chosen) ? '' : 'invisible'}`}>
+            {t(`mode.${picture}Text`)}
+          </p>
+        ))}
+      </div>
     </div>
   )
 }
@@ -58,21 +76,34 @@ function Tile({
   picture,
   toLeft = false,
   name,
-  hint,
+  describedBy,
   on,
+  onPoint,
   onPick,
 }: {
-  picture: Mode | 'both'
+  picture: Picture
   /** Draws the source on the right. */
   toLeft?: boolean
   name: string
-  hint?: string
+  describedBy: string
   on: boolean
+  /** Told when the pointer comes over the tile and when it leaves. */
+  onPoint: (over: boolean) => void
   onPick: () => void
 }) {
   const both = picture === 'both'
   return (
-    <button type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1} data-tip={hint} onClick={onPick} className="al-mode">
+    <button
+      type="button"
+      role="radio"
+      aria-checked={on}
+      aria-describedby={describedBy}
+      tabIndex={on ? 0 : -1}
+      onPointerEnter={() => onPoint(true)}
+      onPointerLeave={() => onPoint(false)}
+      onClick={onPick}
+      className="al-mode"
+    >
       <svg viewBox="0 0 120 63" aria-hidden="true" className="al-mode-art" transform={toLeft ? 'scale(-1 1)' : undefined}>
         <Files x={SOURCE_X} rows={[0, 1, 2]} look={picture === 'move' ? 'al-mode-gone' : 'al-mode-file'} />
         <Files x={TARGET_X} rows={picture === 'once' ? [0, 2] : [0, 1, 2]} look="al-mode-file al-mode-came" />

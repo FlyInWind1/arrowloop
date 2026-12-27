@@ -1,4 +1,5 @@
 import { Button } from '@glimstone/react/Button'
+import { Selector } from '@glimstone/react/Selector'
 import { useEffect, useRef, useState } from 'react'
 
 import { api, type RawJob } from '../lib/api'
@@ -9,7 +10,6 @@ import { tunnelName, vpnChoiceNote, type VpnState } from '../lib/vpn'
 import { AskButton } from './AskButton'
 import { Choice, FieldRow, Text } from './Field'
 import { PartGroup } from './JobParts'
-import { Selector } from './Selector'
 
 /** What this instance has to choose from: whether it is a phone, and its VPNs. */
 type Offers = { phone: boolean; vpn: boolean; state?: VpnState }
@@ -97,16 +97,12 @@ function Wifis({ names, onChange }: { names: string[]; onChange: (next: string[]
   return (
     <>
       <FieldRow label={t('edit.wifis')} hint={t('edit.wifisHint')}>
-        <Selector<'any' | 'some'>
-          scale="small"
-          low
-          hug
-          label={t('edit.wifis')}
+        <Selector<'one', 'any' | 'some'>
           value={some ? 'some' : 'any'}
           onChange={pick}
-          options={[
-            { value: 'any', label: t('edit.wifisAny') },
-            { value: 'some', label: t('edit.wifisSome') },
+          items={[
+            { id: 'any', label: t('edit.wifisAny') },
+            { id: 'some', label: t('edit.wifisSome') },
           ]}
         />
       </FieldRow>

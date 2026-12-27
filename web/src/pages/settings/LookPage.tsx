@@ -1,5 +1,6 @@
 import { componentText, dismissedNoticeCount, restoreNotices, settingsNavReordered, subscribeNotices } from '@glimstone/core'
 import { AccentChoice } from '@glimstone/react/AccentChoice'
+import { Selector } from '@glimstone/react/Selector'
 import { SpeedUnitChoice } from '@glimstone/react/SpeedUnitChoice'
 import { ToneChoice } from '@glimstone/react/ToneChoice'
 import { useRef, useState, useSyncExternalStore } from 'react'
@@ -39,7 +40,6 @@ import {
 } from '../../components/glyphs'
 import { useHueText } from '../../components/JobGroupWindow'
 import { useOtherInstances } from '../../components/OtherInstances'
-import { Selector } from '../../components/Selector'
 import { Stack } from '../../components/Shell'
 import { PaletteSwatches } from '../../components/Swatches'
 import { ToggleRow } from '../../components/ToggleRow'
@@ -58,7 +58,6 @@ import { setNavPin, useNavPins } from '../../lib/navPins'
 import { setSpeedUnit, useSpeedUnit } from '../../lib/speedUnit'
 import { applyOled, darkShowing, oledRefusal, storedOled, watchDarkShowing } from '../../lib/theme'
 import type { ThemeChoice } from '../../lib/themeSetting'
-import { counter } from './rows'
 import { setTileOrder, useTileOrder } from './tiles'
 
 /** The house accent, the first preset. */
@@ -232,7 +231,6 @@ export function LookPage({
   const byInstance = useOtherInstances()[0].some((other) => other.state === 'ok')
   const [jobView, setJobView] = useJobView(byInstance)
   const reordered = settingsNavReordered([{ items: pages }], useTileOrder())
-  const selectorHue = counter()
   // A switch that changes the rainbow wipes across the page. A colour dragged
   // in the picker does not, since it has to follow the pointer.
   const switchRainbow = (next: RainbowState) => {
@@ -258,100 +256,72 @@ export function LookPage({
         <ZoomRow lang={lang} />
 
         <FieldRow label={t('look.design')}>
-          <Selector<ThemeChoice>
-            scale="small"
-            low
-            hug
-            label={t('look.design')}
-            hue={selectorHue()}
+          <Selector<'one', ThemeChoice>
             value={theme}
             onChange={onTheme}
-            options={[
-              { value: 'dark', label: t('look.dark'), icon: <IconMoon /> },
-              { value: 'light', label: t('look.light'), icon: <IconSun /> },
-              { value: 'system', label: t('look.system'), icon: <IconThemeSystem /> },
+            items={[
+              { id: 'dark', label: t('look.dark'), glyph: <IconMoon /> },
+              { id: 'light', label: t('look.light'), glyph: <IconSun /> },
+              { id: 'system', label: t('look.system'), glyph: <IconThemeSystem /> },
             ]}
           />
         </FieldRow>
         <OledRow theme={theme} />
         <FieldRow label={t('look.tone')} hint={t('look.toneHint')}>
-          <Selector<ToneStrength>
-            scale="small"
-            low
-            hug
+          <Selector<'one', ToneStrength>
             label={t('look.toneStrength')}
-            hue={selectorHue()}
+            inline
             value={toneStrength}
             onChange={onToneStrength}
-            options={TONE_STRENGTHS.map((s) => ({ value: s, label: t(toneKey[s]), icon: toneGlyph[s] }))}
+            items={TONE_STRENGTHS.map((s) => ({ id: s, label: t(toneKey[s]), glyph: toneGlyph[s] }))}
           />
         </FieldRow>
 
         <FieldRow label={t('look.corners')}>
-          <Selector<Shape>
-            scale="small"
-            low
-            hug
-            label={t('look.corners')}
-            hue={selectorHue()}
+          <Selector<'one', Shape>
             value={shape}
             onChange={(next) => {
               onShape(next)
               leaf.click(next)
             }}
-            options={[
-              { value: 'round', label: t('look.round'), icon: <IconCornerRound /> },
-              { value: 'soft', label: t('look.soft'), icon: <IconCornerSoft /> },
-              { value: 'square', label: t('look.square'), icon: <IconCornerSquare /> },
-              ...(leaf.offered ? [{ value: 'leaf' as Shape, label: t('look.leaf'), icon: <IconCornerLeaf /> }] : []),
+            items={[
+              { id: 'round', label: t('look.round'), glyph: <IconCornerRound /> },
+              { id: 'soft', label: t('look.soft'), glyph: <IconCornerSoft /> },
+              { id: 'square', label: t('look.square'), glyph: <IconCornerSquare /> },
+              ...(leaf.offered ? [{ id: 'leaf' as Shape, label: t('look.leaf'), glyph: <IconCornerLeaf /> }] : []),
             ]}
           />
         </FieldRow>
 
         <FieldRow label={t('look.lighting')} hint={t('look.lightingHint')} data-new="look-light">
-          <Selector<Light>
-            scale="small"
-            low
-            hug
-            label={t('look.lighting')}
-            hue={selectorHue()}
+          <Selector<'one', Light>
             value={light}
             onChange={(next) => {
               onLight(next)
               stone.click(next)
             }}
-            options={[
-              ...LIGHT_LEVELS.map((l) => ({ value: l, label: t(lightKey[l]), icon: lightGlyph[l] })),
-              ...(stone.offered ? [{ value: 'stone' as Light, label: t(lightKey.stone), icon: lightGlyph.stone }] : []),
+            items={[
+              ...LIGHT_LEVELS.map((l) => ({ id: l, label: t(lightKey[l]), glyph: lightGlyph[l] })),
+              ...(stone.offered ? [{ id: 'stone' as Light, label: t(lightKey.stone), glyph: lightGlyph.stone }] : []),
             ]}
           />
         </FieldRow>
 
         <FieldRow label={t('look.glyphs')}>
-          <Selector<GlyphStyle>
-            scale="small"
-            low
-            hug
-            label={t('look.glyphs')}
-            hue={selectorHue()}
+          <Selector<'one', GlyphStyle>
             value={glyphs}
             onChange={onGlyphs}
-            options={GLYPH_STYLES.map((g) => ({ value: g, label: t(glyphsKey[g]), icon: glyphsGlyph[g] }))}
+            items={GLYPH_STYLES.map((g) => ({ id: g, label: t(glyphsKey[g]), glyph: glyphsGlyph[g] }))}
           />
         </FieldRow>
 
         <FieldRow label={t('look.layout')} hint={t('look.layoutHint')} data-new="look-layout">
-          <Selector<Layout>
-            scale="small"
-            low
-            hug
-            label={t('look.layout')}
-            hue={selectorHue()}
+          <Selector<'one', Layout>
             value={layout}
             onChange={onLayout}
-            options={[
-              { value: 'cards', label: t('look.layoutCards'), icon: <IconLayoutCards /> },
-              { value: 'flat', label: t('look.layoutFlat'), icon: <IconLayoutFlat /> },
+            items={[
+              { id: 'cards', label: t('look.layoutCards'), glyph: <IconLayoutCards /> },
+              { id: 'flat', label: t('look.layoutFlat'), glyph: <IconLayoutFlat /> },
             ]}
           />
         </FieldRow>
@@ -364,37 +334,27 @@ export function LookPage({
         )}
 
         <FieldRow label={t('look.motion')} hint={t('look.motionHint')}>
-          <Selector<MotionIntensity>
-            scale="small"
-            low
-            hug
-            label={t('look.motion')}
-            hue={selectorHue()}
+          <Selector<'one', MotionIntensity>
             value={motion}
             onChange={(next) => {
               onMotion(next)
               storm.click(next)
             }}
-            options={[
-              ...MOTION_INTENSITIES.map((m) => ({ value: m, label: t(motionKey[m]), icon: motionGlyph[m] })),
-              ...(storm.offered ? [{ value: 'storm' as MotionIntensity, label: t(motionKey.storm), icon: motionGlyph.storm }] : []),
+            items={[
+              ...MOTION_INTENSITIES.map((m) => ({ id: m, label: t(motionKey[m]), glyph: motionGlyph[m] })),
+              ...(storm.offered ? [{ id: 'storm' as MotionIntensity, label: t(motionKey.storm), glyph: motionGlyph.storm }] : []),
             ]}
           />
         </FieldRow>
 
         <FieldRow label={t('look.jobView')} data-new="jobs-view">
-          <Selector<JobView>
-            scale="small"
-            low
-            hug
-            label={t('look.jobView')}
-            hue={selectorHue()}
+          <Selector<'one', JobView>
             value={jobView}
             onChange={setJobView}
-            options={[
-              { value: 'cards', label: t('jobs.view.cards'), icon: <IconRowComfortable /> },
-              { value: 'compact', label: t('jobs.view.compact'), icon: <IconRowCompact /> },
-              ...(byInstance ? [{ value: 'list' as const, label: t('jobs.view.list'), icon: <IconServer /> }] : []),
+            items={[
+              { id: 'cards', label: t('jobs.view.cards'), glyph: <IconRowComfortable /> },
+              { id: 'compact', label: t('jobs.view.compact'), glyph: <IconRowCompact /> },
+              ...(byInstance ? [{ id: 'list' as const, label: t('jobs.view.list'), glyph: <IconServer /> }] : []),
             ]}
           />
         </FieldRow>
@@ -412,16 +372,10 @@ export function LookPage({
         <div data-new="label-glyphs" className="flex flex-col gap-4">
           {CONTROL_AXES.map((axis) => (
             <FieldRow key={axis} label={t(axisKey[axis])}>
-              <Selector<LabelMode>
-                scale="small"
-                low
-                hug
-                pairsOnPhone
-                label={t(axisKey[axis])}
-                hue={selectorHue()}
+              <Selector<'one', LabelMode>
                 value={labels[axis]}
                 onChange={(next) => onLabels(axis, next)}
-                options={LABEL_MODES.map((m) => ({ value: m, label: t(labelModeKey[m]), icon: labelModeGlyph[m] }))}
+                items={LABEL_MODES.map((m) => ({ id: m, label: t(labelModeKey[m]), glyph: labelModeGlyph[m] }))}
               />
             </FieldRow>
           ))}

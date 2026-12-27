@@ -13,7 +13,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 
-import { besideWidth, choiceFit, WELL_GAP, WELL_PAD } from "./choiceFit";
+import { besideWidth, choiceFit } from "./choiceFit";
 import { FieldGroup, Group } from "./fieldGroup";
 import { FieldRow } from "./fieldRow";
 import { Glyph, GLYPH } from "./glyphs";
@@ -21,8 +21,7 @@ import { menuPlace, menuRoom } from "./layout";
 import { needOf, Ruler, widthOf } from "./ruler";
 import { segmentFace } from "./segmentFace";
 import { endEdge, space, text, TOUCH } from "./theme";
-import { Choice, GreyPress, InfoBubble, OnWell, RowLabel, useTheme } from "./ui";
-import { perRowFor } from "../../web/src/lib/segmentLayout";
+import { Choice, GreyPress, InfoBubble, OnWell, useTheme } from "./ui";
 
 type Option<T extends string> = { value: T; label: string; hint?: string; glyph?: string; disabled?: boolean };
 
@@ -38,10 +37,6 @@ interface ChoiceRowProps<T extends string> {
   onChange: (next: T) => void;
   hue?: number;
   disabled?: boolean;
-  /** Keeps every segment in sight, in even rows where one line is too narrow, and never becomes a list. */
-  bar?: boolean;
-  /** Always under its name. */
-  full?: boolean;
 }
 
 /**
@@ -55,7 +50,7 @@ export function ChoiceRow<T extends string>(props: ChoiceRowProps<T>) {
   return useContext(Group) ? row : <FieldGroup>{row}</FieldGroup>;
 }
 
-function PlacedChoice<T extends string>({ label, hint, options, value, onChange, hue, disabled, bar, full }: ChoiceRowProps<T>) {
+function PlacedChoice<T extends string>({ label, hint, options, value, onChange, hue, disabled }: ChoiceRowProps<T>) {
   const { labels } = useTheme();
   const { place } = useContext(Group)!;
   const row = useRef<View>(null);
@@ -69,8 +64,7 @@ function PlacedChoice<T extends string>({ label, hint, options, value, onChange,
   useLayoutEffect(measure);
 
   const fit = choiceFit(widths, room);
-  const below = full || place({ room, name, box: fit.content, own: true }).below;
-  const perRow = perRowFor(options.length, room - 2 * WELL_PAD, Math.max(...widths), WELL_GAP);
+  const below = place({ room, name, box: fit.content, own: true }).below;
   const choice = (
     <Choice
       hue={hue}
@@ -79,7 +73,6 @@ function PlacedChoice<T extends string>({ label, hint, options, value, onChange,
       options={options}
       disabled={disabled}
       byContent={below ? fit.shown === "content" : fit.content === besideWidth(fit, room, name)}
-      perRow={below && fit.shown === "list" ? perRow : undefined}
       style={below ? null : { width: besideWidth(fit, room, name) }}
     />
   );
@@ -115,12 +108,7 @@ function PlacedChoice<T extends string>({ label, hint, options, value, onChange,
           );
         })}
       </Ruler>
-      {full ? (
-        <View style={styles.full}>
-          <RowLabel hint={hint}>{label}</RowLabel>
-          {choice}
-        </View>
-      ) : room > 0 && fit.shown === "list" && !bar ? (
+      {room > 0 && fit.shown === "list" ? (
         <SelectRow label={label} hint={hint} hue={hue} value={value} onChange={onChange} options={options} disabled={disabled} />
       ) : (
         <FieldRow label={label} hint={hint} own gauge={<View style={{ width: fit.content }} />}>
@@ -132,7 +120,7 @@ function PlacedChoice<T extends string>({ label, hint, options, value, onChange,
 }
 
 /** A list that opens, beside its name and as wide as the card's other fields. */
-export function SelectRow<T extends string>({ hint, ...props }: Omit<ChoiceRowProps<T>, "bar" | "full">) {
+export function SelectRow<T extends string>({ hint, ...props }: ChoiceRowProps<T>) {
   return (
     <FieldRow label={props.label} hint={hint} gauge={<DropGauge options={props.options} />}>
       <Dropdown {...props} />
@@ -324,7 +312,6 @@ const styles = StyleSheet.create({
   bubble: { width: BUBBLE, height: BUBBLE },
   glyph: { width: GLYPH, height: GLYPH },
 
-  full: { gap: space.xs },
   button: {
     flexDirection: "row",
     alignItems: "center",

@@ -474,7 +474,7 @@ describe('a job page', () => {
     expect(within(editor).queryByRole('switch', { name: 'Use global settings' })).toBeNull()
     expect(within(editor).queryByText('global')).toBeNull()
     expect(within(openPart('Deleted files')).getByRole('switch', { name: 'Keep a trash on each side' })).toBeTruthy()
-    const kinds = within(openPart('When')).getByRole('tablist', { name: 'Schedule' })
+    const kinds = within(openPart('When')).getByRole('tablist', { name: en['edit.when'] })
     expect(kinds.closest('[inert]')).toBeNull()
     fireEvent.click(within(kinds).getByRole('tab', { name: 'Every day' }))
     expect(within(kinds).getByRole('tab', { name: 'Every day' }).getAttribute('aria-selected')).toBe('true')
@@ -487,7 +487,7 @@ describe('a job page', () => {
     page()
     await openEditor()
     const editor = await screen.findByRole('dialog')
-    expect(within(within(openPart('When')).getByRole('tablist', { name: 'Schedule' })).getByRole('tab', { name: 'Every day' }).getAttribute('aria-selected')).toBe('true')
+    expect(within(within(openPart('When')).getByRole('tablist', { name: en['edit.when'] })).getByRole('tab', { name: 'Every day' }).getAttribute('aria-selected')).toBe('true')
     expect(within(openPart('Which files')).getByRole('switch', { name: en['edit.metadata'] }).getAttribute('aria-checked')).toBe('true')
     expect((within(openPart('Transfer')).getByRole('spinbutton', { name: en['engine.transfers'] }) as HTMLInputElement).value).toBe('8')
     fireEvent.click(within(editor).getByRole('button', { name: 'Save' }))
@@ -520,7 +520,7 @@ describe('a job page', () => {
     expect(Object.keys(photos)).toEqual(expect.not.arrayContaining(['noMobile', 'wifis', 'reconnectFor']))
     expect(music.noRoaming).toBe(false)
   })
-  it('stacks the two sides and turns the arrow once the window is narrow', async () => {
+  it('stacks the two sides around the turned switch alone once the window is narrow', async () => {
     const real = globalThis.ResizeObserver
     let width = 900
     globalThis.ResizeObserver = class {
@@ -537,6 +537,7 @@ describe('a job page', () => {
       let way = (await screen.findByRole('dialog')).querySelector('[data-new="job-window"]') as HTMLElement
       expect(way.hasAttribute('data-stacked')).toBe(false)
       expect(way.querySelector('[data-turned]')).toBeNull()
+      expect(way.querySelectorAll('.al-way-track')).toHaveLength(2)
       fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
 
       width = 500
@@ -544,6 +545,7 @@ describe('a job page', () => {
       way = (await screen.findByRole('dialog')).querySelector('[data-new="job-window"]') as HTMLElement
       expect(way.hasAttribute('data-stacked')).toBe(true)
       expect(way.querySelector('[data-turned]')).not.toBeNull()
+      expect(way.querySelector('.al-way-track')).toBeNull()
     } finally {
       globalThis.ResizeObserver = real
     }
@@ -653,6 +655,13 @@ describe('the minimum age in the job editor', () => {
 })
 
 describe("the link between a job's two sides", () => {
+  beforeEach(() => {
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(900)
+  })
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
   async function editor(direction: Direction) {
     config.mockImplementation(() => Promise.resolve({ jobs: [{ ...pair()[0]!, direction }, pair()[1]!] }))
     page()

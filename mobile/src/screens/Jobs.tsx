@@ -16,7 +16,7 @@ import { CardMenu, type CardAction, type CardEntry } from "../CardMenu";
 import { jobMenu } from "../jobMenu";
 import { ButtonRow } from "../buttonRow";
 import { clock, dayClockWithin } from "../clock";
-import { GLYPH, Glyph } from "../glyphs";
+import { Glyph } from "../glyphs";
 import { markForSide } from "../jobMark";
 import { groupFindings, shortLine, type Finding } from "../../../web/src/lib/anomalies";
 import { describeCadence, readCadence } from "../../../web/src/lib/cadence";
@@ -29,7 +29,7 @@ import { colorsInUse, filtering, listShown, NO_FILTER, type Facts } from "../../
 import { byJobOrder, stepJob } from "../../../web/src/lib/jobOrder";
 import { nextRunLine } from "../../../web/src/lib/timeLeft";
 import { mayRun, mayRunAll } from "../fileAccess";
-import { barFit, jobsBar, type BarButton } from "../jobsBar";
+import { listRuns, type ListRun } from "../listRuns";
 import { useT, type T } from "../i18n";
 import { GroupHead, GroupWindow, newGroupId, useFolded, type HeadMoving } from "../jobGroups";
 import { JobListNarrowed, JobListTools, SORT_NAME, useListLook } from "../jobListTools";
@@ -43,7 +43,7 @@ import { MoveScope, MovingCell, useHoldToMove } from "../reorder";
 import { useFrame } from "../frame";
 import { useOtherInstances, useRemoteRun } from "../otherInstances";
 import { kindName } from "../pairing";
-import { floatingInset, pageTop } from "../layout";
+import { pageTop } from "../layout";
 import { useAppearance, useEngineSettings } from "../settings";
 import { sidePair } from "../sides";
 import { SideRow, sideMark } from "../sideRow";
@@ -63,6 +63,7 @@ import {
   Card,
   CardHead,
   Empty,
+  Fab,
   FAB_ROOM,
   Floating,
   ListEnd,
@@ -72,7 +73,6 @@ import {
   Press,
   Tip,
   useHue,
-  useSideRoom,
   useTheme,
 } from "../ui";
 
@@ -473,17 +473,16 @@ export function Jobs() {
   };
   const runAll = async () => all((await mayRunAll(ready, t)).map((j) => api.run(j.name)));
   const paused = !!engine.settings?.pauseAutomatic;
-  const bar = jobsBar({
+  const runs = listRuns({
     ready: ready.length,
     running: running.length,
     paused,
     settingsLoaded: !!engine.settings,
   });
-  const press: Record<BarButton["id"], () => void> = {
+  const press: Record<ListRun["id"], () => void> = {
     automatic: () => void engine.update({ pauseAutomatic: !paused }),
     runAll: () => void runAll(),
     stopAll: () => void all(running.map((j) => api.stop(j.name))),
-    add: () => nav.navigate("JobEdit", {}),
   };
 
   const renderJob = ({ item, index, group }: { item: Job; index: number; group?: JobGroup }) => {
@@ -716,9 +715,21 @@ export function Jobs() {
             ListFooterComponent={
               <>
                 {listed ? <ListEnd /> : null}
-                {!listed && jobs.length > 0 ? (
+                {jobs.length > 0 ? (
                   <ButtonRow>
-                    <Button label={t("groups.add")} glyph="IconAdd" onPress={() => setEditing({ id: newGroupId(), name: "" })} />
+                    {runs.map((b) => (
+                      <Button
+                        key={b.id}
+                        label={t(b.label)}
+                        spoken={t(b.spoken)}
+                        glyph={b.glyph}
+                        disabled={b.disabled}
+                        onPress={press[b.id]}
+                      />
+                    ))}
+                    {listed ? null : (
+                      <Button label={t("groups.add")} glyph="IconAdd" onPress={() => setEditing({ id: newGroupId(), name: "" })} />
+                    )}
                   </ButtonRow>
                 ) : null}
                 {error ? <Caption>{error}</Caption> : null}
@@ -728,7 +739,7 @@ export function Jobs() {
           />
         </MoveScope>
       </View>
-      <JobsBar buttons={bar} onPress={(id) => press[id]()} />
+      <Fab label={t("edit.add")} labelKey="edit.add" onPress={() => nav.navigate("JobEdit", {})} />
       <Tip open={why !== ""} text={why} onClose={() => setWhy("")} />
       <RunSheet opened={opened} jobs={jobs} onClose={() => setOpened(null)} />
       {editing ? (
@@ -740,73 +751,6 @@ export function Jobs() {
         />
       ) : null}
     </Floating>
-  );
-}
-
-/**
- * The list's three actions side by side at the foot of the screen, equally
- * wide. Each word is measured at the buttons' type, so a long translation or
- * a large font turns the row into glyphs instead of cutting a word short.
- */
-function JobsBar({ buttons, onPress }: { buttons: BarButton[]; onPress: (id: BarButton["id"]) => void }) {
-  const { t } = useT();
-  const { p, labels } = useTheme();
-  const frame = useFrame();
-  const column = useSideRoom();
-  // Beside the side bar the row stands at the end of the page, as the web's
-  // page actions do, in the same place as every other floating page action.
-  const inset = floatingInset(frame);
-  const side = frame.wide ? inset.end : column;
-  const wide = frame.wide;
-  const [room, setRoom] = useState(0);
-  const [words, setWords] = useState<Record<string, number>>({});
-  const fit = barFit(
-    labels,
-    buttons.map((b) => words[t(b.label)]),
-    { room, gap: space.sm, pad: space.sm, glyph: GLYPH },
-  );
-  return (
-    <View style={[styles.bar, { paddingHorizontal: side, paddingBottom: inset.bottom, backgroundColor: p.background }]}>
-      <View
-        style={styles.barMeasure}
-        pointerEvents="none"
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      >
-        {buttons.map((b) => {
-          const word = t(b.label);
-          return (
-            <Text
-              key={b.id}
-              numberOfLines={1}
-              style={styles.barWord}
-              onLayout={(e) => {
-                const width = Math.ceil(e.nativeEvent.layout.width);
-                setWords((known) => (known[word] === width ? known : { ...known, [word]: width }));
-              }}
-            >
-              {word}
-            </Text>
-          );
-        })}
-      </View>
-      <View style={[styles.barRow, wide ? styles.barRowWide : null]} onLayout={(e) => setRoom(e.nativeEvent.layout.width)}>
-        {buttons.map((b) => (
-          <View key={b.id} style={styles.barSlot}>
-            <Button
-              label={t(b.label)}
-              spoken={t(b.spoken)}
-              glyph={fit === "words" ? undefined : b.glyph}
-              glyphOnly={fit === "glyphs"}
-              tone={b.tone}
-              disabled={b.disabled}
-              snug
-              onPress={() => onPress(b.id)}
-            />
-          </View>
-        ))}
-      </View>
-    </View>
   );
 }
 
@@ -1394,7 +1338,7 @@ const styles = StyleSheet.create({
   finding: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: 44 },
   findingText: { flex: 1, fontSize: text.subline, lineHeight: 18 },
   failure: { fontSize: text.subline, lineHeight: 18 },
-  // Room at the end so the bar at the foot does not cover the last card.
+  // Room at the end so the floating button does not cover the last row.
   list: { padding: space.lg, gap: space.md, paddingBottom: FAB_ROOM },
   status: { gap: space.sm, alignSelf: "stretch", alignItems: "flex-start" },
   // A touch target of its own, though the badge inside stays small.
@@ -1407,11 +1351,4 @@ const styles = StyleSheet.create({
   // under them.
   foot: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", columnGap: space.md, rowGap: space.sm },
   footText: { flexGrow: 1, flexShrink: 1, flexBasis: 120, minWidth: 0, gap: space.xs },
-  bar: { position: "absolute", left: 0, right: 0, bottom: 0, paddingTop: space.sm },
-  barRow: { flexDirection: "row", gap: space.sm },
-  barRowWide: { alignSelf: "flex-end", width: 480 },
-  barSlot: { flex: 1, minWidth: 0 },
-  // Invisible copies of the words at the buttons' type, for their one-line widths.
-  barMeasure: { position: "absolute", left: 0, top: 0, opacity: 0, alignItems: "flex-start" },
-  barWord: { fontSize: text.body, fontWeight: "600" },
 });

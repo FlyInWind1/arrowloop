@@ -5,6 +5,7 @@ import { byJobOrder } from '../lib/jobOrder'
 
 import { HueChoice } from '@glimstone/react/HueChoice'
 import { Popover } from '@glimstone/react/Popover'
+import { Selector } from '@glimstone/react/Selector'
 
 import { Choice, Field, FieldRow, Lines, NumberField } from '../components/Field'
 import { api, type Direction, type Mode, type RawJob, type Remote } from '../lib/api'
@@ -18,7 +19,6 @@ import { DurationField, QuietPeriod } from '../components/QuietPeriod'
 import { SharedListField } from '../components/SharedLists'
 import { placeOffers, type Known } from '../components/FolderPicker'
 import { ScheduleDetails, ScheduleKinds, useSchedule } from '../components/Schedule'
-import { HUE_OFFSET, Selector } from '../components/Selector'
 import { Toggle } from '../lib/glimstone/Toggle'
 import { describeCadence, readCadence } from '../lib/cadence'
 import { capitalized } from '../lib/capitalized'
@@ -464,15 +464,10 @@ export function JobForm({
         <QuietPeriod value={job.quietPeriod ?? ''} onChange={(v) => patch({ quietPeriod: v || '0s' })} />
       </FieldRow>
       <FieldRow label={t('edit.runAtStart')} data-new="at-start-due">
-        <Selector<AtStartChoice>
-          scale="small"
-          low
-          hug
-          label={t('edit.runAtStart')}
-          hueOffset={HUE_OFFSET.atStart}
+        <Selector<'one', AtStartChoice>
           value={atStartOf(job.runAtStart)}
           onChange={(v) => patch({ runAtStart: runAtStartFor(v) })}
-          options={AT_START.map((c) => ({ value: c, label: t(`atStart.${c}`), hint: t(`atStart.${c}Hint`) }))}
+          items={AT_START.map((c) => ({ id: c, label: t(`atStart.${c}`), hint: t(`atStart.${c}Hint`) }))}
         />
       </FieldRow>
       <FieldRow label={t('edit.then')} hint={t('edit.thenHint')} data-new="job-chain">
@@ -513,7 +508,7 @@ export function JobForm({
 
   const files = (
     <>
-      <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
+      <div className="flex flex-col gap-6">
         <PartGroup title={t('edit.inclusions')}>
           <Field label={t('engine.sets')} hint={t('edit.includeSetsHint')} plain>
             <SharedListField label={t('edit.inclusions')} job={job} way="include" lists={lists} onLists={setLists} onChange={patch} />
@@ -575,18 +570,14 @@ export function JobForm({
         <NumberField value={transfers} min={1} max={64} label={t('engine.transfers')} onChange={(v) => patch({ transfers: v })} />
       </FieldRow>
       <FieldRow label={t('engine.compareBy')} hint={t('engine.compareByHint')} data-new="compare-by">
-        <Selector<'auto' | 'size' | 'content' | 'name'>
-          scale="small"
-          low
-          hug
-          label={t('engine.compareBy')}
+        <Selector<'one', 'auto' | 'size' | 'content' | 'name'>
           value={job.compareBy ?? 'auto'}
           onChange={(next) => patch({ compareBy: next === 'auto' ? undefined : next })}
-          options={[
-            { value: 'auto', label: t('engine.compareAuto') },
-            { value: 'size', label: t('engine.compareSize') },
-            { value: 'content', label: t('engine.compareContent') },
-            { value: 'name', label: t('engine.compareName') },
+          items={[
+            { id: 'auto', label: t('engine.compareAuto') },
+            { id: 'size', label: t('engine.compareSize') },
+            { id: 'content', label: t('engine.compareContent') },
+            { id: 'name', label: t('engine.compareName') },
           ]}
         />
       </FieldRow>

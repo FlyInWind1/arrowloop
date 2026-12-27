@@ -116,6 +116,7 @@ export function JobWay({
  * The direction switch with a flat arrow body joining it to each side, ending
  * in a head where files arrive. Whenever the direction changes, and once as
  * the window opens, the bodies grow out of the switch (`.al-way` in index.css).
+ * Where the sides stack, the switch stands alone, as in the phone app.
  */
 function WayLink({ direction, onChange, stacked }: { direction: Direction; onChange: (next: Direction) => void; stacked: boolean }) {
   const [initial] = useState(direction)
@@ -123,48 +124,46 @@ function WayLink({ direction, onChange, stacked }: { direction: Direction; onCha
   if (direction !== initial) opening.current = false
   return (
     <div
-      className={`al-way glim-hue flex items-center justify-center ${stacked ? 'flex-col' : ''}`}
+      className={`al-way glim-hue flex items-center justify-center ${stacked ? 'my-3' : ''}`}
       data-way={direction}
-      data-stacked={stacked || undefined}
       data-opening={opening.current || undefined}
       style={hueVars(0) as CSSProperties}
     >
-      <Track side="left" direction={direction} stacked={stacked} />
+      {stacked ? null : <Track side="left" direction={direction} />}
       <DirectionSwitch direction={direction} onChange={onChange} vertical={stacked} />
-      <Track side="right" direction={direction} stacked={stacked} />
+      {stacked ? null : <Track side="right" direction={direction} />}
     </div>
   )
 }
 
-/** The outline of a body `long` units long and 24 across, as points along it
- *  from the switch and across it, with a head at the far end where files arrive. */
-function body(long: number, head: boolean): [along: number, across: number][] {
-  if (!head) return [[0, 8], [long, 8], [long, 16], [0, 16]]
-  return [[0, 8], [long - 12, 8], [long - 12, 2], [long, 12], [long - 12, 22], [long - 12, 16], [0, 16]]
+/** How long a body is, on a box 24 across. */
+const LONG = 52
+
+/** The outline of a body, as points along it from the switch and across it,
+ *  with a head at the far end where files arrive. */
+function body(head: boolean): [along: number, across: number][] {
+  if (!head) return [[0, 8], [LONG, 8], [LONG, 16], [0, 16]]
+  return [[0, 8], [LONG - 12, 8], [LONG - 12, 2], [LONG, 12], [LONG - 12, 22], [LONG - 12, 16], [0, 16]]
 }
 
 /**
  * The stretch of the link between the switch and one side, in the flat lit
  * style of the house pictures. It is keyed on the direction, so a change
- * grows it afresh. Where the sides stack it stands upright and shorter.
+ * grows it afresh.
  */
-function Track({ side, direction, stacked }: { side: Side; direction: Direction; stacked: boolean }) {
-  const long = stacked ? 28 : 52
+function Track({ side, direction }: { side: Side; direction: Direction }) {
   const head = arrivesAt(direction, side)
-  const points = body(long, head).map(([along, across]) => {
-    const at = side === 'left' ? long - along : along
-    return stacked ? `${across} ${at}` : `${at} ${across}`
-  })
+  const points = body(head).map(([along, across]) => `${side === 'left' ? LONG - along : along} ${across}`)
   return (
     <svg
-      viewBox={stacked ? `0 0 24 ${long}` : `0 0 ${long} 24`}
+      viewBox={`0 0 ${LONG} 24`}
       className="al-way-track glim-art"
       data-side={side}
       data-head={head || undefined}
       aria-hidden="true"
     >
       <g key={direction} className="al-way-grow">
-        <LitPath tone="accent" d={`M${points.join('L')}Z`} box={stacked ? [2, 0, 20, long] : [0, 2, long, 20]} />
+        <LitPath tone="accent" d={`M${points.join('L')}Z`} box={[0, 2, LONG, 20]} />
       </g>
     </svg>
   )

@@ -2,13 +2,13 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { createPortal } from 'react-dom'
 
 import { IconAction } from './IconAction'
-import { Selector, type Option } from './Selector'
 import { IconClose, IconExpand, IconMoveDown, IconMoveUp, IconSearch } from './glyphs'
 import { Badge } from '../lib/glimstone/Badge'
 import { Button } from '../lib/glimstone/Button'
 import { dropIndex } from '../lib/glimstone/dropIndex'
 import { usePortalHue } from '../lib/glimstone/portalHue'
 import { useDragArmed } from '../lib/glimstone/useDragArmed'
+import { hueVars } from '../lib/appearance'
 import type { Columns } from '../lib/columns'
 import { useT, type TranslationKey } from '../lib/i18n'
 import { firstVisit } from '../lib/listTips'
@@ -513,10 +513,7 @@ export function FilterPanel({
   )
 }
 
-/** From this many options a filter's choice draws its segments lower, so a long list stays short. */
-const DENSE_FROM = 8
-
-/** One choice inside a filter: its caption and the options as chips, side by side where they fit and under each other where not. */
+/** One choice inside a filter: its caption and the options as a list. */
 export function FilterChoice<T extends string>({
   label,
   options,
@@ -525,7 +522,7 @@ export function FilterChoice<T extends string>({
   titled = true,
 }: {
   label: string
-  options: Option<T>[]
+  options: { value: T; label: string }[]
   value: T
   onChange: (next: T) => void
   titled?: boolean
@@ -533,7 +530,21 @@ export function FilterChoice<T extends string>({
   return (
     <div className="al-choice-list flex flex-col gap-1.5">
       {titled && <span className="text-meta text-stone-textMuted">{label}</span>}
-      <Selector<T> label={label} options={options} value={value} onChange={onChange} scale="small" variant="chip" hug stack dense={options.length > DENSE_FROM} />
+      <div role="radiogroup" aria-label={label} className="glim-sel glim-sel--chip flex-col items-stretch contain-none">
+        {options.map((o, i) => (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={o.value === value}
+            onClick={() => onChange(o.value)}
+            className={`glim-hue glim-sel-seg h-7 px-3 text-meta${o.value === value ? ' glim-active' : ''}`}
+            style={hueVars(i) as CSSProperties}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }

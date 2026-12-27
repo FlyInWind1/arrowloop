@@ -75,7 +75,7 @@ export function BrakesCard({
   }
 
   return (
-    <div data-new="job-brakes" className="glim-settings-column">
+    <div data-new="job-brakes">
       <Card title={t('job.brakes')} hint={t('job.brakesHint')} hueIndex={hueIndex}>
         {BRAKES.map(({ setting, label, hint, max, share }) => {
           const value = typed[setting] ?? saved[setting] ?? config.newJob?.[setting] ?? 0

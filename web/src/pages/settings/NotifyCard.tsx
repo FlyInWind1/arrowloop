@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { watchButtonRowFit } from '@glimstone/core'
 import { SERVICE_MARKS } from '@glimstone/core/serviceMarks'
 import { PickerWindow, type PickerItem } from '@glimstone/react/PickerWindow'
+import { Selector } from '@glimstone/react/Selector'
 
 import { AskButton } from '../../components/AskButton'
 import { BRAND_TILES, IconShoutrrr } from '../../components/brandGlyphs'
@@ -10,7 +11,6 @@ import { ConnectionRow } from '../../components/ConnectionRow'
 import { Dialog } from '../../components/Dialog'
 import { Choice, FieldRow, Lines, NumberField, Text } from '../../components/Field'
 import { IconAdd, IconLink, IconMail } from '../../components/glyphs'
-import { Selector } from '../../components/Selector'
 import { ToggleRow } from '../../components/ToggleRow'
 import { Empty } from '../../components/Shell'
 import { api } from '../../lib/api'
@@ -346,17 +346,13 @@ function ChannelWindow({
             </FieldRow>
             {!check && (
               <FieldRow label={t('notify.when')} hint={t('notify.onHint')}>
-                <Selector<When>
-                  scale="small"
-                  low
-                  hug
-                  label={t('notify.when')}
+                <Selector<'one', When>
                   value={c.on ?? 'failure'}
                   onChange={(on) => set({ on })}
-                  options={[
-                    { value: 'never', label: t('notify.whenNever') },
-                    { value: 'failure', label: t('notify.whenFailure') },
-                    { value: 'always', label: t('notify.whenAlways') },
+                  items={[
+                    { id: 'never', label: t('notify.whenNever') },
+                    { id: 'failure', label: t('notify.whenFailure') },
+                    { id: 'always', label: t('notify.whenAlways') },
                   ]}
                 />
               </FieldRow>
@@ -512,17 +508,13 @@ function MailFields({ channel: c, set }: { channel: Channel; set: (next: Partial
         <Text value={s.host} onChange={(host) => setSmtp({ host })} placeholder="mail.example.org" label={t('notify.smtpHost')} mono />
       </FieldRow>
       <FieldRow label={t('notify.smtpTls')}>
-        <Selector<'starttls' | 'tls' | 'none'>
-          scale="small"
-          low
-          hug
-          label={t('notify.smtpTls')}
+        <Selector<'one', 'starttls' | 'tls' | 'none'>
           value={(s.tls as 'starttls' | 'tls' | 'none' | undefined) || 'starttls'}
           onChange={(tls) => setSmtp({ tls })}
-          options={[
-            { value: 'starttls', label: 'STARTTLS' },
-            { value: 'tls', label: 'TLS' },
-            { value: 'none', label: t('notify.tlsNone') },
+          items={[
+            { id: 'starttls', label: 'STARTTLS' },
+            { id: 'tls', label: 'TLS' },
+            { id: 'none', label: t('notify.tlsNone') },
           ]}
         />
       </FieldRow>
@@ -559,17 +551,13 @@ function WebhookFields({ channel: c, set }: { channel: Channel; set: (next: Part
     <>
       <SecretRow label={t('notify.address')} value={w.url} onChange={(url) => setHook({ url })} placeholder="https://hooks.example.org/in" />
       <FieldRow label={t('notify.method')}>
-        <Selector<'POST' | 'PUT' | 'GET'>
-          scale="small"
-          low
-          hug
-          label={t('notify.method')}
+        <Selector<'one', 'POST' | 'PUT' | 'GET'>
           value={(w.method?.toUpperCase() as 'POST' | 'PUT' | 'GET' | undefined) || 'POST'}
           onChange={(method) => setHook({ method })}
-          options={[
-            { value: 'POST', label: 'POST' },
-            { value: 'PUT', label: 'PUT' },
-            { value: 'GET', label: 'GET' },
+          items={[
+            { id: 'POST', label: 'POST' },
+            { id: 'PUT', label: 'PUT' },
+            { id: 'GET', label: 'GET' },
           ]}
         />
       </FieldRow>

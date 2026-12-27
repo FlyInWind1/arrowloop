@@ -1,7 +1,7 @@
+import { Selector } from '@glimstone/react/Selector'
 import { useState } from 'react'
 
 import { NumberField } from './Field'
-import { HUE_OFFSET, Selector } from './Selector'
 import { useT } from '../lib/i18n'
 import { FIRST_CUSTOM, MAX_MIN_AGE, MIN_AGE_PRESETS, minAgeChoice, minAgeDays, type MinAgeChoice } from '../lib/minAge.data'
 
@@ -13,26 +13,21 @@ export function MinAge({ value, onChange }: { value?: number; onChange: (days: n
   const { t } = useT()
   const [custom, setCustom] = useState(() => minAgeChoice(value, false) === 'custom')
   const choice = minAgeChoice(value, custom)
-  const options: { value: MinAgeChoice; label: string }[] = [
-    { value: 'off', label: t('edit.minAge.off') },
-    ...MIN_AGE_PRESETS.map((days) => ({ value: String(days) as MinAgeChoice, label: t('edit.minAge.days', { days }) })),
-    { value: 'custom', label: t('edit.minAge.custom') },
+  const items: { id: MinAgeChoice; label: string }[] = [
+    { id: 'off', label: t('edit.minAge.off') },
+    ...MIN_AGE_PRESETS.map((days) => ({ id: String(days) as MinAgeChoice, label: t('edit.minAge.days', { days }) })),
+    { id: 'custom', label: t('edit.minAge.custom') },
   ]
 
   return (
     <>
-      <Selector<MinAgeChoice>
-        scale="small"
-        low
-        hug
-        label={t('edit.minAge')}
-        hueOffset={HUE_OFFSET.minAge}
+      <Selector<'one', MinAgeChoice>
         value={choice}
         onChange={(next) => {
           setCustom(next === 'custom')
           onChange(minAgeDays(next, value ?? 0))
         }}
-        options={options}
+        items={items}
       />
       {choice === 'custom' && (
         <NumberField
