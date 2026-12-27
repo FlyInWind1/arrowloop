@@ -64,34 +64,27 @@ func issued(t *testing.T, ca *x509.Certificate, caKey *ecdsa.PrivateKey, host st
 	return c
 }
 
-func TestVerifyPassesAnAuthorityOrThePinAndNothingElse(t *testing.T) {
+func TestVerifyPassesThePinAndNothingElse(t *testing.T) {
 	ca, caKey := authority(t)
-	roots := x509.NewCertPool()
-	roots.AddCert(ca)
 	vouched := issued(t, ca, caKey, "dav.lan")
 	own := selfSigned(t, &x509.Certificate{DNSNames: []string{"dav.lan"}})
 	other := selfSigned(t, &x509.Certificate{DNSNames: []string{"dav.lan"}})
 
 	for _, tc := range []struct {
-		name  string
-		host  string
-		chain []*x509.Certificate
-		pin   string
-		roots *x509.CertPool
-		pass  bool
+		name string
+		leaf *x509.Certificate
+		pin  string
+		pass bool
 	}{
-		{"a certificate from a trusted authority for the host passes", "dav.lan", []*x509.Certificate{vouched}, "", roots, true},
-		{"the chain may carry its authority along", "dav.lan", []*x509.Certificate{vouched, ca}, "", roots, true},
-		{"a self-signed certificate passes with its own fingerprint", "dav.lan", []*x509.Certificate{own}, Fingerprint(own.Raw), nil, true},
-		{"the pin is matched however it was typed", "dav.lan", []*x509.Certificate{own}, "  " + strings.ToLower(strings.ReplaceAll(Fingerprint(own.Raw), ":", "")), nil, true},
-		{"a self-signed certificate without a pin is refused", "dav.lan", []*x509.Certificate{own}, "", nil, false},
-		{"another certificate's fingerprint is refused", "dav.lan", []*x509.Certificate{own}, Fingerprint(other.Raw), nil, false},
-		{"an empty pin matches nothing", "dav.lan", []*x509.Certificate{own}, "::", nil, false},
-		{"a trusted certificate for another host is refused", "files.lan", []*x509.Certificate{vouched}, "", roots, false},
+		{"a self-signed certificate passes with its own fingerprint", own, Fingerprint(own.Raw), true},
+		{"so does one from an authority", vouched, Fingerprint(vouched.Raw), true},
+		{"the pin is matched however it was typed", own, "  " + strings.ToLower(strings.ReplaceAll(Fingerprint(own.Raw), ":", "")), true},
+		{"another certificate's fingerprint is refused", own, Fingerprint(other.Raw), false},
+		{"a certificate from an authority is refused in place of the pinned one", vouched, Fingerprint(own.Raw), false},
+		{"an empty pin matches nothing", own, "::", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			s := &session{pin: tc.pin, roots: tc.roots}
-			err := s.verify(tc.host, tc.chain)
+			err := (&session{pin: tc.pin}).verify(tc.leaf)
 			if tc.pass {
 				if err != nil {
 					t.Fatalf("refused: %v", err)
@@ -102,7 +95,7 @@ func TestVerifyPassesAnAuthorityOrThePinAndNothingElse(t *testing.T) {
 			if !errors.As(err, &refused) {
 				t.Fatalf("got %v, want an *Untrusted", err)
 			}
-			if want := Fingerprint(tc.chain[0].Raw); refused.Fingerprint != want {
+			if want := Fingerprint(tc.leaf.Raw); refused.Fingerprint != want {
 				t.Fatalf("refusal names %s, want the leaf %s", refused.Fingerprint, want)
 			}
 		})

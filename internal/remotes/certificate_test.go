@@ -169,13 +169,24 @@ func TestACertificateAnAuthorityVouchesForNeedsNoTrust(t *testing.T) {
 	ctx, ci := rclonefs.AddConfig(context.Background())
 	ci.CaCert = []string{file}
 
-	for _, pin := range []string{"", certpin.Fingerprint(serverCert(t, nil).Leaf.Raw)} {
-		ownConfig(t)
-		form := davForm(url)
-		form[CertificateKey] = pin
-		if _, err := Try(ctx, "", "webdav", form); err != nil {
-			t.Fatalf("with the trusted fingerprint %q the valid certificate was refused: %v", pin, err)
-		}
+	ownConfig(t)
+	if _, err := Try(ctx, "", "webdav", davForm(url)); err != nil {
+		t.Fatalf("the valid certificate was refused: %v", err)
+	}
+}
+
+func TestATrustedCertificateIsNotReplacedByOneFromAnAuthority(t *testing.T) {
+	ca, file := authority(t)
+	cert := serverCert(t, &ca, net.IPv4(127, 0, 0, 1))
+	ctx, ci := rclonefs.AddConfig(context.Background())
+	ci.CaCert = []string{file}
+	ownConfig(t)
+	form := davForm(davServer(t, cert))
+	form[CertificateKey] = certpin.Fingerprint(serverCert(t, nil).Leaf.Raw)
+
+	_, err := Try(ctx, "", "webdav", form)
+	if got, ok := certpin.Find(err); !ok || !got.Changed || got.Fingerprint != certpin.Fingerprint(cert.Leaf.Raw) {
+		t.Fatalf("the test answered %v, want the new certificate refused as changed", err)
 	}
 }
 

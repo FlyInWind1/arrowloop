@@ -38,7 +38,7 @@ type relay struct {
 	caKey  crypto.Signer
 
 	mu       sync.Mutex
-	users    map[string]string // proxy user by pin and roots
+	users    map[string]string // proxy user by pin and the proxy behind it
 	sessions map[string]*session
 	leaves   map[string]*tls.Certificate // by host
 }
@@ -49,9 +49,6 @@ type session struct {
 	// via is the proxy the server is reached through, nil for a direct
 	// connection.
 	via *url.URL
-	// roots are the authorities a certificate may also come from, nil for the
-	// system's.
-	roots *x509.CertPool
 }
 
 // connectWait bounds everything before the traffic flows: the request, the
@@ -66,15 +63,14 @@ var shared struct {
 
 // Relay returns the proxy address that holds a connection to pin, and the
 // file with the authority the connection then has to trust in place of any
-// other. A certificate from one of the authorities in the roots files, or the
-// system's where there are none, still passes as it would without a pin.
-func Relay(pin string, roots []string, via string) (proxy, authority string, err error) {
+// other. via is the proxy the relay reaches the server through, or empty.
+func Relay(pin, via string) (proxy, authority string, err error) {
 	shared.once.Do(func() { shared.relay, shared.err = start() })
 	if shared.err != nil {
 		return "", "", fmt.Errorf("start the relay for trusted certificates: %w", shared.err)
 	}
 	r := shared.relay
-	user, err := r.session(pin, roots, via)
+	user, err := r.session(pin, via)
 	if err != nil {
 		return "", "", err
 	}
@@ -139,47 +135,27 @@ func serial() *big.Int {
 	return n
 }
 
-func (r *relay) session(pin string, roots []string, via string) (string, error) {
+func (r *relay) session(pin, via string) (string, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	key := pin + "\x00" + via + "\x00" + strings.Join(roots, "\x00")
+	key := pin + "\x00" + via
 	if user, ok := r.users[key]; ok {
 		return user, nil
-	}
-	pool, err := readRoots(roots)
-	if err != nil {
-		return "", err
 	}
 	raw := make([]byte, 16)
 	_, _ = rand.Read(raw)
 	user := hex.EncodeToString(raw)
-	s := &session{pin: pin, roots: pool}
+	s := &session{pin: pin}
 	if via != "" {
-		if s.via, err = url.Parse(via); err != nil {
+		u, err := url.Parse(via)
+		if err != nil {
 			return "", err
 		}
+		s.via = u
 	}
 	r.users[key] = user
 	r.sessions[user] = s
 	return user, nil
-}
-
-// readRoots reads authorities the way rclone reads its ca_cert files.
-func readRoots(files []string) (*x509.CertPool, error) {
-	if len(files) == 0 {
-		return nil, nil
-	}
-	pool := x509.NewCertPool()
-	for _, file := range files {
-		data, err := os.ReadFile(file)
-		if err != nil {
-			return nil, err
-		}
-		if !pool.AppendCertsFromPEM(data) {
-			return nil, fmt.Errorf("no certificates in %s", file)
-		}
-	}
-	return pool, nil
 }
 
 func (r *relay) serve(ln net.Listener) {
@@ -317,10 +293,10 @@ func (s *session) dial(ctx context.Context, addr, host string) (*tls.Conn, error
 		ServerName: host,
 		NextProtos: []string{"http/1.1"},
 		// The usual check would refuse the certificate the pin is for, so
-		// VerifyConnection does all of it, the usual check included.
+		// VerifyConnection holds the server to the pin instead.
 		InsecureSkipVerify: true,
 		VerifyConnection: func(state tls.ConnectionState) error {
-			return s.verify(host, state.PeerCertificates)
+			return s.verify(state.PeerCertificates[0])
 		},
 	})
 	if err := conn.HandshakeContext(ctx); err != nil {
@@ -344,17 +320,10 @@ func (s *session) reach(ctx context.Context, addr string) (net.Conn, error) {
 	return proxy.HTTPConnectDial("tcp", addr, s.via, &d)
 }
 
-// verify passes a certificate an authority vouches for, as the usual check
-// would, and otherwise only the pinned one, whatever host and dates it names.
-func (s *session) verify(host string, chain []*x509.Certificate) error {
-	leaf := chain[0]
-	intermediates := x509.NewCertPool()
-	for _, c := range chain[1:] {
-		intermediates.AddCert(c)
-	}
-	if _, err := leaf.Verify(x509.VerifyOptions{DNSName: host, Roots: s.roots, Intermediates: intermediates}); err == nil {
-		return nil
-	}
+// verify passes the pinned certificate, whatever host and dates it names, and
+// no other. One an authority vouches for is refused as well: whoever trusted a
+// certificate wants to be asked before another takes its place.
+func (s *session) verify(leaf *x509.Certificate) error {
 	if Same(Fingerprint(leaf.Raw), s.pin) {
 		return nil
 	}

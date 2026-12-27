@@ -12,8 +12,9 @@ import (
 )
 
 // CertificateKey is the setting that holds the fingerprint of the one
-// certificate a target trusts although no authority vouches for it, the way
-// a self-hosted Nextcloud's own certificate is trusted. rclone ignores it.
+// certificate a target trusts, the way a self-hosted Nextcloud's own
+// certificate is trusted although no authority vouches for it. rclone ignores
+// it.
 const CertificateKey = "trusted_certificate"
 
 // pinnable are the backends whose HTTP connections a pin can reach.
@@ -46,7 +47,7 @@ func throughPin(ctx context.Context, pin string) (context.Context, error) {
 	if pin == "" || ci.InsecureSkipVerify {
 		return ctx, nil
 	}
-	proxy, authority, err := certpin.Relay(pin, ci.CaCert, vpnconn.ProxyOf(ctx))
+	proxy, authority, err := certpin.Relay(pin, vpnconn.ProxyOf(ctx))
 	if err != nil {
 		return nil, err
 	}
