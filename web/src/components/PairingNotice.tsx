@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 
 import { api } from '../lib/api'
 import { followExternal } from '../lib/external'
-import { MANUAL } from '../lib/handbook'
+import { manualPage } from '../lib/handbook'
 import { useT } from '../lib/i18n'
 import { hasPartners } from '../lib/pairing'
 
@@ -38,7 +38,7 @@ export function PairedFilesNotice() {
       text={componentText(lang).notice}
       action={
         <a
-          href={`${MANUAL}devices/pairing/#share`}
+          href={manualPage(lang, 'devices/pairing/#share')}
           target="_blank"
           rel="noopener noreferrer"
           onClick={followExternal}

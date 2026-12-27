@@ -9,7 +9,7 @@ import { hasPartners } from "./pairing";
 import { appearance, setAppearance, useAppearance } from "./settings";
 import { softOn, space, text } from "./theme";
 import { Button, Press, useTheme } from "./ui";
-import { MANUAL } from "../../web/src/lib/handbook";
+import { manualPage } from "../../web/src/lib/handbook";
 
 export function closeNotice(id: string): void {
   const closed = appearance().closedNotices;
@@ -47,7 +47,7 @@ export function Notice({ id, action, onClose, children }: { id: string; action?:
  * people who just paired two devices look for the other one among the sides.
  */
 export function PairedFilesNotice() {
-  const { t } = useT();
+  const { t, lang } = useT();
   const [paired, setPaired] = useState(false);
   useEffect(() => {
     let live = true;
@@ -67,7 +67,7 @@ export function PairedFilesNotice() {
         <Button
           label={t("job.pairedFilesHow")}
           labelKey="job.pairedFilesHow"
-          onPress={() => void Linking.openURL(`${MANUAL}devices/pairing/#share`)}
+          onPress={() => void Linking.openURL(manualPage(lang, "devices/pairing/#share"))}
         />
       }
     >

@@ -14,6 +14,7 @@ import { openExternal } from '../../lib/external'
 import { InfoComponentsCard, InfoVersionCard } from '../../lib/glimstone/InfoTile'
 import { Card } from '../../lib/glimstone/Card'
 import { BrandMark, ReadmeButton } from '../../lib/glimstone/ReadmeButton'
+import { manualPage } from '../../lib/handbook'
 import { useT, type TranslationKey } from '../../lib/i18n'
 import { shownVersion } from '../../lib/infoTile'
 import { useToast } from '../../lib/toast'
@@ -231,7 +232,7 @@ export function InfoPage({
           {/* The README's docs button, its book and its yellow. */}
           <ReadmeButton
             brand="docs"
-            parts={[{ name: t('info.manual'), sub: t('settings.open'), onClick: () => openExternal(MANUAL) }]}
+            parts={[{ name: t('info.manual'), sub: t('settings.open'), onClick: () => openExternal(manualPage(lang)) }]}
             mark={<BrandMark svg={MANUAL_SVG} />}
             markClass="glim-docs-mark"
           />

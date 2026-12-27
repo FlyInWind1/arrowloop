@@ -3,6 +3,7 @@ import { useState } from "react";
 import { addList, LIST_EXAMPLE } from "../../web/src/lib/sharedLists";
 import { Field, LinesField, Refusal } from "./fields";
 import { useT } from "./i18n";
+import { PatternExamples } from "./patternExamples";
 import { Button, Sheet } from "./ui";
 
 type Lists = Record<string, string[]>;
@@ -51,6 +52,7 @@ export function NewListWindow({
       <LinesField
         label={t("sets.patterns")}
         hint={t("sets.patternsHint")}
+        end={<PatternExamples small />}
         placeholder={LIST_EXAMPLE}
         value={patterns}
         onChange={setPatterns}

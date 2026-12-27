@@ -17,6 +17,7 @@ import { JobWay } from '../components/JobWay'
 import { MinAge } from '../components/MinAge'
 import { ModePicker } from '../components/ModePicker'
 import { DurationField, QuietPeriod } from '../components/QuietPeriod'
+import { PatternExamples } from '../components/PatternExamples'
 import { SharedListField } from '../components/SharedLists'
 import { placeOffers, type Known } from '../components/FolderPicker'
 import { ScheduleDetails, ScheduleKinds, useSchedule } from '../components/Schedule'
@@ -504,16 +505,16 @@ export function JobForm({
             <SharedListField label={t('edit.inclusions')} job={job} way="include" lists={lists} onLists={setLists} onChange={patch} />
             {takesNothing(job, emptySets) && <p className="text-subline text-statusWarn">{t('edit.includesNothing')}</p>}
           </Field>
-          <Field label={t('edit.ownInclude')} hint={t('edit.includeHint')}>
-            <Lines value={job.include ?? []} onChange={(v) => patch({ include: v })} placeholder={'*.tar.gz\nsrc/**'} />
+          <Field label={t('edit.ownInclude')} hint={t('edit.includeHint')} end={<PatternExamples />} plain>
+            <Lines label={t('edit.ownInclude')} value={job.include ?? []} onChange={(v) => patch({ include: v })} placeholder={'*.tar.gz\nsrc/**'} />
           </Field>
         </PartGroup>
         <PartGroup title={t('edit.exclude')}>
           <Field label={t('engine.sets')} hint={t('edit.excludeSetsHint')} plain>
             <SharedListField label={t('edit.exclude')} job={job} way="exclude" lists={lists} onLists={setLists} onChange={patch} />
           </Field>
-          <Field label={t('edit.ownExclude')} hint={t('edit.excludeHint')}>
-            <Lines value={job.exclude ?? []} onChange={(v) => patch({ exclude: v })} placeholder={'*.tmp\n**/node_modules/**'} />
+          <Field label={t('edit.ownExclude')} hint={t('edit.excludeHint')} end={<PatternExamples />} plain>
+            <Lines label={t('edit.ownExclude')} value={job.exclude ?? []} onChange={(v) => patch({ exclude: v })} placeholder={'*.tmp\n**/node_modules/**'} />
           </Field>
         </PartGroup>
       </div>

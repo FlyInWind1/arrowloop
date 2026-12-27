@@ -66,7 +66,7 @@ import { toneChecked, toneChoices, toneOwn } from "@glimstone/core/toneChoice";
 import { TONE_STRENGTHS, type ToneStrength } from "../../../web/src/lib/appearance";
 import { ComponentsSection, VersionSection } from "../infoCards";
 import { updatesFrom } from "../store";
-import { MANUAL, PRIVACY } from "../../../web/src/lib/handbook";
+import { manualPage, PRIVACY } from "../../../web/src/lib/handbook";
 import { reopenNotices } from "../notice";
 import { accentName } from "../../../web/src/lib/accentName";
 import { stopEvery } from "../../../web/src/lib/stopEvery";
@@ -1356,7 +1356,7 @@ export function Settings() {
               sub={t("action.open")}
               tile={TILE.docs}
               mark={(lit, ink) => <ManualMark open={lit} ink={lit ? ink : BRAND[scheme].docs} />}
-              onPress={() => Linking.openURL(MANUAL)}
+              onPress={() => Linking.openURL(manualPage(lang))}
             />
             {/* The report goes with an issue on GitHub, so it lights up beside
                 it. It is the engine's zip, the file the web's Bug report downloads. */}

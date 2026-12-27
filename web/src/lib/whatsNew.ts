@@ -101,6 +101,15 @@ export const RELEASES: Release[] = [
         names: { network: 'edit.network' },
       },
       {
+        id: 'pattern-examples',
+        at: ['/jobs/:name'],
+        via: 'edit-job',
+        go: '/jobs',
+        where: ['nav.jobs', 'new.where.jobPage'],
+        text: 'new.change.patternExamples',
+        names: { examples: 'patterns.examples' },
+      },
+      {
         id: 'reconnect-for',
         at: ['/jobs/:name'],
         via: 'edit-job',

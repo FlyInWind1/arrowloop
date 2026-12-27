@@ -15,11 +15,14 @@ import { IconEye, IconEyeOff } from './glyphs'
 export function Field({
   label,
   hint,
+  end,
   plain = false,
   children,
 }: {
   label: string
   hint?: string
+  /** What belongs to the field, such as a button, at the end of its name's line. */
+  end?: ReactNode
   /** For content that is no single control: a label around a button would rename it. */
   plain?: boolean
   children: ReactNode
@@ -30,6 +33,7 @@ export function Field({
       <span className="glim-eyebrow flex items-center gap-1.5">
         {label}
         {hint && <InfoBubble tip={hint} />}
+        {end && <span className="ms-auto">{end}</span>}
       </span>
       {children}
     </Box>

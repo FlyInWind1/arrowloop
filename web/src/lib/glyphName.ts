@@ -22,7 +22,8 @@ const RULES: Rule[] = [
   [/^version\.check$/i, 'IconSync'],
   [/^version\.update$/i, 'IconDownload'],
   [/^version\.restart$/i, 'IconRefresh'],
-  [/^version\.guide$/i, 'IconManual'],
+  [/^(version\.guide|info\.manual)$/i, 'IconManual'],
+  [/^patterns\.examples$/i, 'IconEye'],
   [/^version\.plugins$/i, 'IconPlug'],
   [/^components\.update$/i, 'IconDownload'],
 

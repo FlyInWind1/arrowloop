@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { componentText, watchButtonRowFit } from '@glimstone/core'
 import { ConfirmButton } from '@glimstone/react/ConfirmButton'
 import { MultiSelect } from '@glimstone/react/MultiSelect'
@@ -6,6 +6,7 @@ import { MultiSelect } from '@glimstone/react/MultiSelect'
 import { Dialog } from './Dialog'
 import { Field, FieldRow, Lines, Text } from './Field'
 import { IconTrash } from './glyphs'
+import { PatternExamples } from './PatternExamples'
 import { Empty } from './Shell'
 import { api } from '../lib/api'
 import { Button } from '../lib/glimstone/Button'
@@ -110,6 +111,7 @@ export function SharedListEditor({
           </SubCard>
         ))}
       <div className="glim-empty-foot">
+        <PatternExamples />
         <Button label={t('sets.new')} labelKey="sets.new" onClick={() => setAdding(true)} />
       </div>
       {adding && (
@@ -171,7 +173,7 @@ function NewListWindow({
         <FieldRow label={t('edit.name')}>
           <Text value={typed} onChange={setTyped} label={t('edit.name')} mono />
         </FieldRow>
-        <Patterns name={t('sets.patterns')} value={patterns} rows={6} onChange={setPatterns} />
+        <Patterns name={t('sets.patterns')} value={patterns} rows={6} onChange={setPatterns} end={<PatternExamples />} />
         {refused && <p className="text-subline text-statusFail">{refused}</p>}
       </form>
     </Dialog>
@@ -514,10 +516,22 @@ function NumberedText({
 }
 
 /** A list's box under a line that says what goes into it. */
-function Patterns({ name, value, rows, onChange }: { name: string; value: string[]; rows: number; onChange: (next: string[]) => void }) {
+function Patterns({
+  name,
+  value,
+  rows,
+  onChange,
+  end,
+}: {
+  name: string
+  value: string[]
+  rows: number
+  onChange: (next: string[]) => void
+  end?: ReactNode
+}) {
   const { t } = useT()
   return (
-    <Field plain label={t('sets.patterns')} hint={t('sets.patternsHint')}>
+    <Field plain label={t('sets.patterns')} hint={t('sets.patternsHint')} end={end}>
       <Lines label={name} value={value} rows={rows} placeholder={LIST_EXAMPLE} onChange={onChange} />
     </Field>
   )

@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 
 import { ButtonRow } from "../buttonRow";
 import { NewListWindow } from "../newList";
+import { PatternExamples } from "../patternExamples";
 import { SettingsBack } from "../settingsNav";
 import { heldKey } from "../deviceConditions";
 import { engine, type DeviceConditions, type DevicePolicy } from "../engine";
@@ -238,6 +239,7 @@ function SharedListsSection({ hue }: { hue: number }) {
       {told ? <Caption>{told}</Caption> : null}
       {refused ? <Refusal text={refused} /> : null}
       <ButtonRow centred={none}>
+        <PatternExamples />
         <Button label={t("sets.new")} labelKey="sets.new" onPress={() => setNaming(true)} />
       </ButtonRow>
       {naming ? (
