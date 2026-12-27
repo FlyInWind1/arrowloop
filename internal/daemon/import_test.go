@@ -391,15 +391,16 @@ func TestAnImportRefusesADatabaseThatIsNotOneOfArrowLoops(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	job := func(state string) string {
+	keeping := func(state string) string {
 		return fmt.Sprintf(`{"jobs":[{"name":"photos","left":"","right":"","state":%q}]}`, filepath.ToSlash(state))
 	}
 	for what, config := range map[string]string{
-		"a state outside the folder":      job(outside),
-		"a state climbing out":            job("../letter.db"),
-		"the history as a state":          job("history.db"),
-		"the history in another spelling": job("state/../History.db"),
-		"another of ArrowLoop's files":    job("key.json"),
+		"a state outside the folder":      keeping(outside),
+		"a state climbing out":            keeping("../letter.db"),
+		"a state climbing far out":        keeping("../../letter.db"),
+		"the history as a state":          keeping("history.db"),
+		"the history in another spelling": keeping("state/../History.db"),
+		"another of ArrowLoop's files":    keeping("key.json"),
 		"a history outside the folder":    fmt.Sprintf(`{"history":%q,"jobs":[]}`, filepath.ToSlash(outside)),
 	} {
 		raw := tarOf(t, map[string]string{"arrowloop.json": config, "state/letter.db": "evil", "history.db": "evil", "key.json": "evil"})
@@ -413,6 +414,9 @@ func TestAnImportRefusesADatabaseThatIsNotOneOfArrowLoops(t *testing.T) {
 		}
 		if len(r.Config().Jobs) != 2 {
 			t.Fatalf("%s replaced the configuration", what)
+		}
+		if onDisk, err := job.Load(filepath.Join(dir, "arrowloop.json")); err != nil || len(onDisk.Jobs) != 2 {
+			t.Fatalf("%s left the configuration file with %v, %v", what, onDisk, err)
 		}
 	}
 }

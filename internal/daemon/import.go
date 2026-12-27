@@ -58,9 +58,6 @@ func (r *Runner) Import(ctx context.Context, backup io.Reader, n int64, by strin
 	if err != nil {
 		return fmt.Errorf("%w: %w", ErrBadBackup, err)
 	}
-	if err := checkDatabases(cfg, checked); err != nil {
-		return fmt.Errorf("%w: %w", ErrBadBackup, err)
-	}
 
 	keys := jobKeys(cfg, checked)
 	if !r.claimAll(keys) {
@@ -76,12 +73,20 @@ func (r *Runner) Import(ctx context.Context, backup io.Reader, n int64, by strin
 	if err != nil {
 		return fmt.Errorf("%w: %w", ErrBadBackup, err)
 	}
+	putBack := func() {
+		if back, err := next.Replace(cfg.Raw()); err == nil {
+			r.Reload(back)
+		}
+	}
+	// Only the file in its place says where its relative paths lead.
+	if err := checkDatabases(cfg, next); err != nil {
+		putBack()
+		return fmt.Errorf("%w: %w", ErrBadBackup, err)
+	}
 	moved, err := placeDatabases(next, files)
 	if err != nil {
 		moved.undo()
-		if back, rerr := next.Replace(cfg.Raw()); rerr == nil {
-			r.Reload(back)
-		}
+		putBack()
 		return err
 	}
 	moved.done()
@@ -94,33 +99,23 @@ func (r *Runner) Import(ctx context.Context, backup io.Reader, n int64, by strin
 // which is neither in ArrowLoop's folder nor in use as that already. The import
 // writes to those files, and whoever sent it may not own them.
 func checkDatabases(cfg, next *job.Config) error {
-	history, ok := databasePlace(cfg, next, next.History)
-	if !ok && !samePath(next.History, cfg.History) {
+	if !isDatabaseIn(cfg.Dir(), next.History) && !samePath(next.History, cfg.History) {
 		return fmt.Errorf("its history is %s, which is no database in ArrowLoop's folder", next.History)
 	}
 	for _, j := range next.Jobs {
 		if slices.ContainsFunc(cfg.Jobs, func(here job.Job) bool { return samePath(here.State, j.State) }) {
 			continue
 		}
-		state, ok := databasePlace(cfg, next, j.State)
-		if !ok || samePath(state, history) || samePath(state, cfg.History) {
+		if !isDatabaseIn(cfg.Dir(), j.State) || samePath(j.State, next.History) || samePath(j.State, cfg.History) {
 			return fmt.Errorf("job %q keeps its record in %s, which is no database of its own in ArrowLoop's folder", j.Name, j.State)
 		}
 	}
 	return nil
 }
 
-// databasePlace returns where the import puts the database at path, and false
-// when that is outside ArrowLoop's folder. A relative path of next, which is
-// still in the stage, leads there.
-func databasePlace(cfg, next *job.Config, path string) (string, bool) {
-	for _, dir := range []string{next.Dir(), cfg.Dir()} {
-		rel, err := filepath.Rel(dir, path)
-		if err == nil && filepath.IsLocal(rel) && strings.EqualFold(filepath.Ext(rel), ".db") {
-			return filepath.Join(cfg.Dir(), rel), true
-		}
-	}
-	return "", false
+func isDatabaseIn(dir, path string) bool {
+	rel, err := filepath.Rel(dir, path)
+	return err == nil && filepath.IsLocal(rel) && strings.EqualFold(filepath.Ext(rel), ".db")
 }
 
 func samePath(a, b string) bool {
