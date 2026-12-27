@@ -123,3 +123,11 @@ func TestAnOrdinaryLogLineIsNotShown(t *testing.T) {
 		t.Errorf("an ordinary line was shown: %v", err)
 	}
 }
+
+func TestAFileNameInTheLogIsNotTakenForAWebView2Error(t *testing.T) {
+	dir := t.TempDir()
+	log.New(failuresIn(t, dir), "", log.LstdFlags).Print("Photos: comparing [WebView2 Error] call me.txt\n[WebView2 Error] and me.txt")
+	if _, err := os.Stat(filepath.Join(dir, "shown.txt")); !os.IsNotExist(err) {
+		t.Errorf("a file name was shown as an error: %v", err)
+	}
+}

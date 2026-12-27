@@ -5,6 +5,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime/debug"
 	"strings"
 
@@ -63,11 +64,16 @@ func (f *failures) end(err error) {
 	f.show(text)
 }
 
+// webView2Failed is how Wails starts such a line, after the log's date and
+// time. Further on the same words may be part of a file's name.
+var webView2Failed = regexp.MustCompile(`^[0-9/]+ [0-9:]+ \[WebView2 Error\] `)
+
 // Write takes the lines of the standard log. A window that gets no WebView2
 // forgets the ErrorHandler before it ends the process, and gives the reason
 // only there.
 func (f *failures) Write(p []byte) (int, error) {
-	if _, reason, found := strings.Cut(string(p), "[WebView2 Error] "); found {
+	if at := webView2Failed.FindIndex(p); at != nil {
+		reason := string(p[at[1]:])
 		f.end(errors.New("WebView2: " + strings.TrimSpace(reason)))
 	}
 	return len(p), nil
