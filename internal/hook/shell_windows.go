@@ -55,6 +55,55 @@ func batch(lines string) (string, error) {
 	return f.Name(), nil
 }
 
+// cmd puts a variable's value into the line before it reads the line, so a
+// quote or a line break in the value would end the string it stands in.
+var unquote = strings.NewReplacer(`"`, "'", "\r\n", " ", "\r", " ", "\n", " ")
+
+const cmdSyntax = "&|<>^"
+
+var plain = strings.NewReplacer("&", "_", "|", "_", "<", "_", ">", "_", "^", "_", "%", "_", "!", "_")
+
+// Text makes s, whose words may come from a file name or a server, safe to
+// stand anywhere in a command.
+func Text(s string) string { return plain.Replace(unquote.Replace(s)) }
+
+// checkValues returns env without the characters that end a string, and an
+// error where the command uses a value with cmd's own syntax outside quotes.
+func checkValues(command string, env map[string]string) (map[string]string, error) {
+	safe := make(map[string]string, len(env))
+	for name, value := range env {
+		value = unquote.Replace(value)
+		if strings.ContainsAny(value, cmdSyntax) && usedUnquoted(command, name) {
+			return nil, fmt.Errorf(`%s holds one of %s, so it has to stand in quotes in the command: "%%%s%%"`, name, cmdSyntax, name)
+		}
+		safe[name] = value
+	}
+	return safe, nil
+}
+
+// usedUnquoted reports whether a line of command uses the variable outside
+// quotes.
+func usedUnquoted(command, name string) bool {
+	use := "%" + strings.ToUpper(name)
+	for line := range strings.Lines(strings.ToUpper(command)) {
+		quoted, escaped := false, false
+		for i, c := range line {
+			switch {
+			case escaped:
+				escaped = false
+			case c == '"':
+				quoted = !quoted
+			case c == '^' && !quoted:
+				escaped = true
+			}
+			if !quoted && strings.HasPrefix(line[i:], use) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 var resumeProcess = windows.NewLazySystemDLL("ntdll.dll").NewProc("NtResumeProcess")
 
 // run puts the shell in a job object, which every process it starts joins, so

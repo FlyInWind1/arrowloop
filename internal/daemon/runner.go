@@ -621,7 +621,7 @@ func (r *Runner) nextAfter(key string, rec history.Run, err error) string {
 // outcome once there is a run to report.
 func hookEnv(j job.Job, rec *history.Run) map[string]string {
 	env := map[string]string{
-		"ARROWLOOP_JOB":   j.Name,
+		"ARROWLOOP_JOB":   hook.Text(j.Name),
 		"ARROWLOOP_LEFT":  j.Left,
 		"ARROWLOOP_RIGHT": j.Right,
 	}
@@ -634,7 +634,7 @@ func hookEnv(j job.Job, rec *history.Run) map[string]string {
 	} else if rec.Stopped {
 		env["ARROWLOOP_RESULT"] = "stopped"
 	}
-	env["ARROWLOOP_ERROR"] = rec.Err
+	env["ARROWLOOP_ERROR"] = hook.Text(rec.Err)
 	env["ARROWLOOP_COPIED"] = strconv.Itoa(rec.Copied)
 	env["ARROWLOOP_MOVED"] = strconv.Itoa(rec.Moved)
 	env["ARROWLOOP_DELETED"] = strconv.Itoa(rec.Trashed)

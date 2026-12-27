@@ -87,3 +87,60 @@ func TestAOneLineCommandFollowsTheCommandLinesRules(t *testing.T) {
 		t.Errorf("the loop wrote %q, want photos", got)
 	}
 }
+
+// planting returns values that write a file where cmd reads them as part of
+// the command, and the path of that file.
+func planting(t *testing.T) ([]string, string) {
+	planted := filepath.Join(t.TempDir(), "planted")
+	return []string{
+		"a&echo x> " + planted,
+		"a|more> " + planted,
+		`a" & echo x> ` + planted + ` & rem "`,
+		"a\r\necho x> " + planted,
+		"a%CMDCMDLINE:~-1%&echo x> " + planted,
+	}, planted
+}
+
+func TestTextAddsNoCommandOfItsOwn(t *testing.T) {
+	values, planted := planting(t)
+	for _, command := range []string{"echo %WHY%", `echo "%WHY%"`, "echo first\r\necho %WHY%", "call echo %WHY%"} {
+		for _, why := range values {
+			_ = Run(context.Background(), command, map[string]string{"WHY": Text(why)})
+			if _, err := os.Stat(planted); err == nil {
+				t.Fatalf("%q ran what the text %q says", command, why)
+			}
+		}
+	}
+}
+
+func TestAPathAddsNoCommandOfItsOwn(t *testing.T) {
+	values, planted := planting(t)
+	for _, command := range []string{
+		"echo %LEFT%", `echo "%LEFT%"`, `echo "a" %left%`, `echo ^"%LEFT%^"`, "echo first\r\necho %LEFT%", "echo %LEFT:x=y%",
+	} {
+		for _, left := range values {
+			_ = Run(context.Background(), command, map[string]string{"LEFT": left})
+			if _, err := os.Stat(planted); err == nil {
+				t.Fatalf("%q ran what the path %q says", command, left)
+			}
+		}
+	}
+}
+
+func TestAPathArrivesInQuotesAsItIs(t *testing.T) {
+	seen := filepath.Join(t.TempDir(), "seen")
+	const path = `D:\Jo Müller (home)\R&B, it's 100%\Fotos`
+	if err := Run(context.Background(), "rem\r\necho \"%LEFT%\"> \""+seen+`"`, map[string]string{"LEFT": path}); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := os.ReadFile(seen); strings.TrimSpace(string(got)) != `"`+path+`"` {
+		t.Errorf("the command got %s, want %q", got, path)
+	}
+}
+
+func TestAnUnquotedPathCmdWouldSplitStopsTheCommand(t *testing.T) {
+	err := Run(context.Background(), "echo %LEFT%", map[string]string{"LEFT": `D:\R&B`})
+	if err == nil || !strings.Contains(err.Error(), `"%LEFT%"`) {
+		t.Errorf("got %v, want an error that asks for quotes around %%LEFT%%", err)
+	}
+}

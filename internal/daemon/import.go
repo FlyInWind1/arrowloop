@@ -8,7 +8,9 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/junkerderprovinz/arrowloop/internal/dbfile"
@@ -56,6 +58,9 @@ func (r *Runner) Import(ctx context.Context, backup io.Reader, n int64, by strin
 	if err != nil {
 		return fmt.Errorf("%w: %w", ErrBadBackup, err)
 	}
+	if err := checkDatabases(cfg, checked); err != nil {
+		return fmt.Errorf("%w: %w", ErrBadBackup, err)
+	}
 
 	keys := jobKeys(cfg, checked)
 	if !r.claimAll(keys) {
@@ -83,6 +88,46 @@ func (r *Runner) Import(ctx context.Context, backup io.Reader, n int64, by strin
 	r.Reload(next)
 	r.log("put back the backup from %s: %d jobs", by, len(next.Jobs))
 	return nil
+}
+
+// checkDatabases refuses a configuration that names a file as its database
+// which is neither in ArrowLoop's folder nor in use as that already. The import
+// writes to those files, and whoever sent it may not own them.
+func checkDatabases(cfg, next *job.Config) error {
+	history, ok := databasePlace(cfg, next, next.History)
+	if !ok && !samePath(next.History, cfg.History) {
+		return fmt.Errorf("its history is %s, which is no database in ArrowLoop's folder", next.History)
+	}
+	for _, j := range next.Jobs {
+		if slices.ContainsFunc(cfg.Jobs, func(here job.Job) bool { return samePath(here.State, j.State) }) {
+			continue
+		}
+		state, ok := databasePlace(cfg, next, j.State)
+		if !ok || samePath(state, history) || samePath(state, cfg.History) {
+			return fmt.Errorf("job %q keeps its record in %s, which is no database of its own in ArrowLoop's folder", j.Name, j.State)
+		}
+	}
+	return nil
+}
+
+// databasePlace returns where the import puts the database at path, and false
+// when that is outside ArrowLoop's folder. A relative path of next, which is
+// still in the stage, leads there.
+func databasePlace(cfg, next *job.Config, path string) (string, bool) {
+	for _, dir := range []string{next.Dir(), cfg.Dir()} {
+		rel, err := filepath.Rel(dir, path)
+		if err == nil && filepath.IsLocal(rel) && strings.EqualFold(filepath.Ext(rel), ".db") {
+			return filepath.Join(cfg.Dir(), rel), true
+		}
+	}
+	return "", false
+}
+
+func samePath(a, b string) bool {
+	if runtime.GOOS == "windows" {
+		return strings.EqualFold(filepath.Clean(a), filepath.Clean(b))
+	}
+	return filepath.Clean(a) == filepath.Clean(b)
 }
 
 func configName(cfg *job.Config) string {

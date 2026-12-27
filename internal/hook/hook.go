@@ -41,6 +41,10 @@ func Run(ctx context.Context, command string, env map[string]string) error {
 	ctx, cancel := context.WithTimeout(ctx, Timeout)
 	defer cancel()
 
+	env, err := checkValues(command, env)
+	if err != nil {
+		return err
+	}
 	cmd, done, err := shell(ctx, command)
 	if err != nil {
 		return err

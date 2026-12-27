@@ -380,3 +380,66 @@ func TestAnImportLeavesNoOldWriteAheadLogToReplay(t *testing.T) {
 		t.Error("the imported state of photos is not the one in the backup")
 	}
 }
+
+func TestAnImportRefusesADatabaseThatIsNotOneOfArrowLoops(t *testing.T) {
+	r, _, dir := imported(t)
+	outside := filepath.Join(t.TempDir(), "letter.db")
+	history := filepath.Join(dir, "history.db")
+	key := filepath.Join(dir, "key.json")
+	for _, p := range []string{outside, history, key} {
+		if err := os.WriteFile(p, []byte("mine"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	job := func(state string) string {
+		return fmt.Sprintf(`{"jobs":[{"name":"photos","left":"","right":"","state":%q}]}`, filepath.ToSlash(state))
+	}
+	for what, config := range map[string]string{
+		"a state outside the folder":      job(outside),
+		"a state climbing out":            job("../letter.db"),
+		"the history as a state":          job("history.db"),
+		"the history in another spelling": job("state/../History.db"),
+		"another of ArrowLoop's files":    job("key.json"),
+		"a history outside the folder":    fmt.Sprintf(`{"history":%q,"jobs":[]}`, filepath.ToSlash(outside)),
+	} {
+		raw := tarOf(t, map[string]string{"arrowloop.json": config, "state/letter.db": "evil", "history.db": "evil", "key.json": "evil"})
+		if err := r.Import(context.Background(), bytes.NewReader(raw), int64(len(raw)), "the vault"); !errors.Is(err, daemon.ErrBadBackup) {
+			t.Errorf("%s: %v, want ErrBadBackup", what, err)
+		}
+		for _, p := range []string{outside, history, key} {
+			if got, _ := os.ReadFile(p); string(got) != "mine" {
+				t.Fatalf("%s: %s holds %q", what, p, got)
+			}
+		}
+		if len(r.Config().Jobs) != 2 {
+			t.Fatalf("%s replaced the configuration", what)
+		}
+	}
+}
+
+func TestAnImportPutsBackADatabaseAJobHereKeepsElsewhere(t *testing.T) {
+	elsewhere := filepath.Join(t.TempDir(), "photos.db")
+	cfg, hist, left, _ := fixture(t, func(_, left, right string) string {
+		return fmt.Sprintf(`{"jobs":[{"name":"photos","left":"%s","right":"%s","state":"%s","quietPeriod":"0s"}]}`, jsonPath(left), jsonPath(right), jsonPath(elsewhere))
+	})
+	r := daemon.New(cfg, hist, nil)
+	for _, name := range []string{"a.jpg", "b.jpg"} {
+		if err := os.WriteFile(filepath.Join(left, name), []byte(name), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := r.Run(context.Background(), "photos"); err != nil {
+			t.Fatal(err)
+		}
+		if name == "a.jpg" {
+			backup := exported(t, r)
+			defer func() {
+				if err := r.Import(context.Background(), bytes.NewReader(backup), int64(len(backup)), "the vault"); err != nil {
+					t.Fatal(err)
+				}
+				if !knows(t, elsewhere, "a.jpg") || knows(t, elsewhere, "b.jpg") {
+					t.Error("the state of photos is not the one in the backup")
+				}
+			}()
+		}
+	}
+}

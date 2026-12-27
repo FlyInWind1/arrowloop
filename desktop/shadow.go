@@ -3,7 +3,9 @@ package main
 import (
 	"context"
 	"encoding/xml"
+	"errors"
 	"io"
+	"strings"
 
 	"github.com/junkerderprovinz/arrowloop/internal/shadow"
 )
@@ -32,6 +34,17 @@ func userPipe(sid string) string { return shadow.PipePrefix + sid + "-" }
 
 func helperArgs(pipe, sid string) string {
 	return "--shadow-helper --pipe " + pipe + " --client " + sid
+}
+
+// readHelperArgs reads what helperArgs wrote. It takes nothing else: a user
+// starts their task with words of their own in the pipe's place, and it runs
+// as the system.
+func readHelperArgs(args []string) (pipe, client string, err error) {
+	if len(args) != 5 || args[1] != "--pipe" || args[3] != "--client" ||
+		!strings.HasPrefix(args[2], userPipe(args[4])) {
+		return "", "", errors.New("the shadow copy helper takes --pipe with a pipe of the user and --client with their SID, and nothing else")
+	}
+	return args[2], args[4], nil
 }
 
 // helperStarter starts the helper for the user with this SID, through the

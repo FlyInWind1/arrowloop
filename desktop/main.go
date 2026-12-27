@@ -67,22 +67,24 @@ func main() {
 }
 
 func run() (err error) {
+	if len(os.Args) > 1 && os.Args[1] == "--shadow-helper" {
+		pipe, client, err := readHelperArgs(os.Args[1:])
+		if err != nil {
+			return err
+		}
+		return runShadowHelper(pipe, client)
+	}
 	custom := flag.String("config", "", "the configuration file to use instead of the one in the user's configuration directory")
 	scheduled := flag.Bool("update", false, "update the copy installed for all users and exit, as the installer's scheduled task does")
 	now := flag.Bool("now", false, "with --update, update even while Update automatically is off, as Update now does")
 	after := flag.Int("after", 0, "wait for the process with this id to end first, as a restart does")
 	startInTray := flag.Bool(autostart.Flag, false, "start in the notification area, as the program does when it starts with the session")
-	shadowHelper := flag.Bool("shadow-helper", false, "take shadow copies for the app as an administrator, as the app starts it when a file is held open")
-	pipe := flag.String("pipe", "", "with --shadow-helper, the pipe to listen on")
-	client := flag.String("client", "", "with --shadow-helper or --shadow-always, the SID of the user the helper serves")
+	client := flag.String("client", "", "with --shadow-always, the SID of the user the helper serves")
 	always := flag.String("shadow-always", "", `"on" or "off": set up or remove the task that starts the shadow copy helper without asking`)
 	flag.Parse()
 
 	if *scheduled {
 		return updateInstalled(*now)
-	}
-	if *shadowHelper {
-		return runShadowHelper(*pipe, *client)
 	}
 	if *always != "" {
 		return setShadowAlways(*always, *client)

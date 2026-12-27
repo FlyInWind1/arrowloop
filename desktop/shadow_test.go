@@ -214,3 +214,27 @@ func TestTheTaskRunsTheHelperAsTheSystemForOneUserOnRequest(t *testing.T) {
 		t.Errorf("the task starts on its own: %s", task.Triggers.Inner)
 	}
 }
+
+func TestTheHelpersCommandLineNamesAPipeAndAUser(t *testing.T) {
+	pipe := shadow.PipePrefix + someone + "-0000000000000001"
+	args := strings.Fields(helperArgs(pipe, someone))
+	if got, client, err := readHelperArgs(args); err != nil || got != pipe || client != someone {
+		t.Errorf("read %q, %q, %v from %q", got, client, err, args)
+	}
+}
+
+// The user the task is set up for starts it with words of their own in the
+// pipe's place, and it runs as the system.
+func TestTheHelpersCommandLineTakesNoFurtherFlags(t *testing.T) {
+	for _, pipe := range []string{
+		"x --shadow-helper=false --config evil.json",
+		"--shadow-helper=false",
+		"x --client " + someone,
+		"",
+	} {
+		args := strings.Fields(helperArgs(pipe, someone))
+		if got, _, err := readHelperArgs(args); err == nil {
+			t.Errorf("%q was read as a helper on the pipe %q", args, got)
+		}
+	}
+}

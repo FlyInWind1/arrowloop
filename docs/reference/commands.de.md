@@ -54,6 +54,8 @@ ArrowLoop gibt dem Befehl Angaben zum Lauf in Variablen mit. Wo der Name des Auf
 
 `before` kennt nur `ARROWLOOP_JOB`, `ARROWLOOP_LEFT` und `ARROWLOOP_RIGHT`.
 
+Unter Windows gehört ein Ordner in Anführungszeichen, also `"%ARROWLOOP_LEFT%"`. Ohne sie bricht der Befehl ab, wenn im Ordnernamen ein `&` steht. Im Namen des Auftrags und im Grund kommen Zeichen wie `&`, `|` und `%` als `_` an.
+
 ## Gut zu wissen {#limits}
 
 - Ein Auftrag, den du in der Oberfläche duplizierst, beginnt ohne Befehle.
