@@ -25,7 +25,9 @@ export function SideRow({ path, mark }: { path: string; mark?: string }) {
         // Keeps the two paths aligned.
         <View style={styles.blank} />
       )}
-      <Body>{labelledSide(path)}</Body>
+      <View style={styles.path}>
+        <Body>{labelledSide(path)}</Body>
+      </View>
     </View>
   );
 }
@@ -42,4 +44,6 @@ export function sideMark(side: string, remotes: Remote[]): string | undefined {
 const styles = StyleSheet.create({
   side: { flexDirection: "row", alignItems: "flex-start", gap: space.sm },
   blank: { width: 18 },
+  // A long path wraps inside the card.
+  path: { flex: 1, minWidth: 0 },
 });

@@ -60,3 +60,12 @@ test("a target heads the way under the name the picker shows for it", () => {
   ]);
   assert.deepEqual(crumbsOf("", ""), []);
 });
+
+test("a way from the server's root keeps its slash", () => {
+  assert.deepEqual(crumbsOf("eb7ff8a8837b:/", "Home NAS: /"), [{ label: "Home NAS: /", path: "eb7ff8a8837b:/" }]);
+  assert.deepEqual(crumbsOf("eb7ff8a8837b:/srv/media", "Home NAS: /srv/media"), [
+    { label: "Home NAS: /", path: "eb7ff8a8837b:/" },
+    { label: "srv", path: "eb7ff8a8837b:/srv" },
+    { label: "media", path: "eb7ff8a8837b:/srv/media" },
+  ]);
+});

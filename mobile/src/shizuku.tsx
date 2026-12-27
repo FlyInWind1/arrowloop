@@ -131,6 +131,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
+    // Keeps a single line level with the arrow beside it.
+    alignContent: "center",
     justifyContent: "flex-end",
     columnGap: space.md,
     rowGap: space.xs,

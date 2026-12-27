@@ -167,6 +167,15 @@ func TestGoingUpFromALoginsHomeReachesTheServersRoot(t *testing.T) {
 	}
 }
 
+func TestAServerOnThePhoneHasNothingAboveItsTop(t *testing.T) {
+	for _, marker := range []string{AndroidDataMarker, RootMarker, SharedFoldersMarker} {
+		configured(t, "Android", "sftp", map[string]string{"host": "127.0.0.1", "description": marker})
+		if got := Parent("Android", ""); got != "" {
+			t.Errorf("%s: going up from the top leads to %q", marker, got)
+		}
+	}
+}
+
 func TestGoingUpATargetEndsAtTheRoots(t *testing.T) {
 	cases := map[string]string{
 		"Photos/2024": "box:Photos",

@@ -62,10 +62,13 @@ func Parent(name, dir string) string {
 }
 
 // startsAtHome reports whether a path on the target without a leading slash
-// starts in the login's home rather than at the server's root.
+// starts in the login's home rather than at the server's root. On the phone's
+// own servers the two are the same folder.
 func startsAtHome(name string) bool {
-	backend, _ := config.LoadedData().GetValue(name, "type")
-	return backend == "sftp" || backend == "ftp"
+	data := config.LoadedData()
+	backend, _ := data.GetValue(name, "type")
+	about, _ := data.GetValue(name, "description")
+	return (backend == "sftp" || backend == "ftp") && !linked(about)
 }
 
 // Folders lists the folders directly inside dir on a target, sorted without

@@ -1,5 +1,5 @@
 import { targetId } from "../../web/src/lib/outOfReach.ts";
-import { labelledSide, targetLabel } from "../../web/src/lib/targetLabels.ts";
+import { labelledSide } from "../../web/src/lib/targetLabels.ts";
 
 /** The target that did not answer and the folder that was asked for on it. */
 export type Silent = { id: string; path: string } | null;
@@ -43,18 +43,18 @@ export interface Crumb {
  */
 export function crumbsOf(at: string, shown: string): Crumb[] {
   const volume = /^(volume:[^/]+\/)([\s\S]*)$/.exec(at);
-  const target = volume ? null : /^([^:/\\]{2,}:)([\s\S]*)$/.exec(at);
+  const target = volume ? null : /^([^:/\\]{2,}:\/?)([\s\S]*)$/.exec(at);
   const local = volume || target ? null : /^([A-Za-z]:[\\/]?|[\\/]{1,2})?([\s\S]*)$/.exec(at);
   const [, head = "", rest = ""] = volume ?? target ?? local ?? [];
   const sep = local && rest.includes("\\") ? "\\" : "/";
   const names = rest.split(/[\\/]/).filter(Boolean);
 
-  let headLabel = target ? `${targetLabel(head.slice(0, -1))}:` : head;
+  let headLabel = target ? labelledSide(head) : head;
   const tail = names.join("/");
   if (shown && (!tail || shown.endsWith(tail))) {
     headLabel = shown.slice(0, shown.length - tail.length).trimEnd();
-    if (target && !headLabel.endsWith(":")) headLabel += ":";
   }
+  if (target && !/[:/]$/.test(headLabel)) headLabel += ":";
 
   const crumbs: Crumb[] = head ? [{ label: headLabel, path: head }] : [];
   names.forEach((name, index) => crumbs.push({ label: name, path: head + names.slice(0, index + 1).join(sep) }));

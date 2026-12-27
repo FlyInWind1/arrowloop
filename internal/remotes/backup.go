@@ -20,11 +20,11 @@ const (
 	SharedFoldersMarker = "Folders other apps share with ArrowLoop on this phone"
 )
 
-// linked reports whether section is one of the targets linked on every start.
-// Their port and password end with the engine that drew them, so a backup
-// neither keeps nor restores them.
-func linked(section map[string]string) bool {
-	switch section["description"] {
+// linked reports whether a target with this description is one of those linked
+// on every start. Their port and password end with the engine that drew them,
+// so a backup neither keeps nor restores them.
+func linked(description string) bool {
+	switch description {
 	case AndroidDataMarker, RootMarker, SharedFoldersMarker:
 		return true
 	}
@@ -41,7 +41,7 @@ func Sections() map[string]map[string]string {
 		for _, key := range data.GetKeyList(name) {
 			section[key], _ = data.GetValue(name, key)
 		}
-		if !linked(section) {
+		if !linked(section["description"]) {
 			out[name] = section
 		}
 	}
@@ -109,7 +109,7 @@ func TakeFromBackup(doc []byte, password string) ([]byte, map[string]map[string]
 		return nil, nil, fmt.Errorf("the targets in the backup are damaged: %w", err)
 	}
 	for name, section := range sections {
-		if linked(section) {
+		if linked(section["description"]) {
 			delete(sections, name)
 			continue
 		}
