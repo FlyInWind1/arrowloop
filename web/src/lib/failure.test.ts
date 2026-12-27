@@ -39,9 +39,16 @@ describe('a failed run in words', () => {
     )
   })
 
-  it('tells what to do about an FTP server out of logins', () => {
-    const failure = { code: 'tooManyLogins' }
-    expect(sayFailure('421 "Maximum login limit has been reached."', failure, tIn(en), 'en').said).toContain('lower concurrency')
+  it('names the field to lower for an FTP server out of logins as the target form does', () => {
+    const locales = import.meta.glob<{ default: Translations }>('./locales/*.ts', { eager: true })
+    for (const table of [en, de, ...Object.values(locales).map((m) => m.default)]) {
+      for (const params of [undefined, { side: 'left' }, { side: 'right' }]) {
+        const failure = { code: 'tooManyLogins', params }
+        expect(sayFailure('421 "Maximum login limit has been reached."', failure, tIn(table), 'en').said).toContain(
+          table['opt.connections'],
+        )
+      }
+    }
   })
 
   it('says a sign-in rclone cannot make by itself needs the password again', () => {
