@@ -966,6 +966,7 @@ export const RELEASES: Release[] = [
       {
         id: 'job-brakes',
         at: ['/jobs/:name'],
+        via: 'edit-job',
         go: '/jobs',
         where: ['nav.jobs', 'new.where.jobPage'],
         text: 'new.change.jobBrakes',

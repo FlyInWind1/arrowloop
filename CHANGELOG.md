@@ -23,6 +23,7 @@ The full notes for each release are in
 - **The job window is a bridge.** In the browser and on the phone, both sides stand at the top with their logo and folder, and the direction joins them. Below that, five tabs hold everything else: what happens, when, which files, deleted files and transfer. Each tab says how it's set, so you can read a job without opening anything.
 - **Pick the mode from pictures.** Each one shows what a run does to your files on both sides, and a sentence below explains it. The mode used to hide in a group further down.
 - **"Transfer only when older than" is called "Hold back new files".** Its (i) explains it in plain words.
+- **The safety brakes moved into the job window.** You'll find them under Deleted files, in the browser and on the phone.
 - **A row of choices stays on one line.** Where it doesn't fit, it turns into a list, on the phone and in a narrow window.
 - **The phone adds a job with a floating button.** Pausing, starting and stopping all jobs moved to the end of the list.
 - **The VPN choice only shows once you have set up a VPN** ([#408](https://github.com/junkerderprovinz/arrowloop/issues/408), [#409](https://github.com/junkerderprovinz/arrowloop/issues/409), [#410](https://github.com/junkerderprovinz/arrowloop/issues/410)).

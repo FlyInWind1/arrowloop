@@ -10,6 +10,7 @@ import { Selector } from '@glimstone/react/Selector'
 import { Choice, Field, FieldRow, Lines, NumberField } from '../components/Field'
 import { api, type Direction, type Mode, type RawJob, type Remote } from '../lib/api'
 import { IconAdd, IconFilter, IconSchedules, IconSync, IconTransfer, IconTrash } from '../components/glyphs'
+import { JobBrakes } from '../components/JobBrakes'
 import { JobNetwork } from '../components/JobNetwork'
 import { JobParts, PartGroup } from '../components/JobParts'
 import { JobWay } from '../components/JobWay'
@@ -253,20 +254,6 @@ export function useJobConfig(onSaved: () => void) {
   )
 
   /**
-   * Changes fields of a saved job that are set outside its form, such as its
-   * brakes, and writes them straight away the way setDisabled does, so a later
-   * save of the form keeps them.
-   */
-  const amend = useCallback(
-    async (name: string, change: (job: RawJob) => RawJob) => {
-      setSaved(false)
-      const apply = (list: RawJob[]) => list.map((j) => (j.name === name ? change(j) : j))
-      if (await writeOne(apply)) setJobs((prev) => prev && apply(prev))
-    },
-    [writeOne],
-  )
-
-  /**
    * Writes the order somebody gave the jobs. This tab's list follows it, or
    * its next save would put the jobs back where they were.
    */
@@ -356,7 +343,7 @@ export function useJobConfig(onSaved: () => void) {
     [jobs, t],
   )
 
-  return { jobs, groups, known, remotes, newJob, error, saved, busy, patch, replace, save, add, remove, setDisabled, amend, duplicate, reorder, regroup, addGroup }
+  return { jobs, groups, known, remotes, newJob, error, saved, busy, patch, replace, save, add, remove, setDisabled, duplicate, reorder, regroup, addGroup }
 }
 
 /**
@@ -410,6 +397,7 @@ export function JobForm({
   groups = [],
   onAddGroup,
   remotes,
+  newJob,
   patch,
 }: {
   job: RawJob
@@ -422,6 +410,8 @@ export function JobForm({
   /** Writes a group made here, which the job then joins. Without it no group can be made here. */
   onAddGroup?: (group: JobGroup) => Promise<boolean>
   remotes: Remote[]
+  /** What a new job starts with. */
+  newJob?: Partial<RawJob>
   patch: (next: Partial<RawJob>) => void
 }) {
   const { t, lang } = useT()
@@ -561,6 +551,7 @@ export function JobForm({
           <MinAge value={job.minAgeDays} onChange={(days) => patch({ minAgeDays: days })} />
         </FieldRow>
       )}
+      <JobBrakes job={job} defaults={newJob} patch={patch} />
     </>
   )
 

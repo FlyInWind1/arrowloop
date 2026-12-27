@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { Direction, Mode } from '../lib/api'
+import { en } from '../lib/i18n.data'
 import { ModePicker } from './ModePicker'
 
 afterEach(cleanup)
@@ -13,6 +14,7 @@ function picker(direction: Direction, mode: Mode = 'sync') {
   return onChange
 }
 
+const ALL = ['both', 'sync', 'once', 'mirror', 'move'] as const
 const tile = (name: string) => screen.getByRole('radio', { name })
 const chosen = () => screen.getAllByRole('radio').filter((el) => el.getAttribute('aria-checked') === 'true').map((el) => el.textContent)
 
@@ -34,6 +36,14 @@ describe('what a run does', () => {
     expect(chosen()).toEqual(['Move'])
     fireEvent.click(tile('Copy once'))
     expect(onChange).toHaveBeenCalledWith('rightToLeft', 'once')
+  })
+
+  it('explains the chosen mode, whatever the pointer is over', () => {
+    picker('leftToRight', 'sync')
+    const told = () => ALL.filter((m) => !screen.getByText(en[`mode.${m}Text`]).classList.contains('invisible'))
+    expect(told()).toEqual(['sync'])
+    fireEvent.pointerEnter(tile('Mirror'))
+    expect(told()).toEqual(['sync'])
   })
 
   it('goes back to both ways', () => {

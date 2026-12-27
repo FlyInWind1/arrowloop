@@ -28,8 +28,8 @@ this too. Such a job either gets `noTrash` or a side one folder further down.
 
 ## Confirming deletions
 
-**Confirm deletions first**, in a job's **Safety brakes** card, lets every
-deletion wait for you. A run carries over everything else and leaves the files
+**Confirm deletions first**, under **Safety brakes** in a job's settings, lets
+every deletion wait for you. A run carries over everything else and leaves the files
 and empty folders it would delete where they are. The job gets a note that
 counts and names them, and the preview lists them without a tick. Tick the ones
 that should go ahead and press **Run**. On a two-way job you can also turn a

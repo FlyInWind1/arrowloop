@@ -70,7 +70,6 @@ test("one card holds the name, the group with the colour, the two sides with the
     at("onChange={(right) => setSide({ right })}", card),
     at("<JobParts", card),
     at("</Section>", card),
-    at('<Disclosure label={t("job.brakes")}'),
     at("<UsualSection"),
   ]);
   at('<Disclosure label={t("job.usual")}');
@@ -149,8 +148,9 @@ test("the timestamp tolerance shows only for a job that has one of its own", () 
   assert.match(form, /\{showsTolerance\.current \? \(\s*<View ref=\{modWindowRef\}/);
 });
 
-test("the brakes start shut for a new job and open for a saved one", () => {
-  assert.match(form, /useState\(\{ brakes: Boolean\(editing\), usual: Boolean\(editing\) \}\)/);
+test("the brakes are a group among the deleted files", () => {
+  const deleted = form.slice(at("const deleted = ("), at("const transfer = ("));
+  assert.match(deleted, /<PartGroup title=\{t\("job\.brakes"\)\}>\s*\{BRAKES\.map/);
 });
 
 test("a refusal opens the tab that holds its field before pointing there", () => {

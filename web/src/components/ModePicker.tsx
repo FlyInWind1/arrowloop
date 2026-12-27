@@ -1,4 +1,4 @@
-import { useId, useState, type CSSProperties } from 'react'
+import { useId, type CSSProperties } from 'react'
 
 import type { Direction, Mode } from '../lib/api'
 import { useT } from '../lib/i18n'
@@ -13,8 +13,7 @@ const PICTURES: Picture[] = ['both', ...MODES]
  * What a run does to the two sides, one tile with a picture for each choice. A
  * one-way mode needs a source, so a job that ran both ways takes its left side
  * for it, and the direction switch turns that around. The text below explains
- * the tile being pointed at, or else the chosen one, since two of the modes
- * delete files.
+ * the chosen one, since two of the modes delete files.
  */
 export function ModePicker({
   direction,
@@ -27,7 +26,6 @@ export function ModePicker({
 }) {
   const { t } = useT()
   const id = useId()
-  const [pointed, setPointed] = useState<Picture | null>(null)
   const chosen: Picture = direction === 'both' ? 'both' : mode
   return (
     <div className="flex flex-col gap-4">
@@ -40,7 +38,6 @@ export function ModePicker({
             name={t(picture === 'both' ? 'direction.both' : `mode.${picture}`)}
             describedBy={`${id}-${picture}`}
             on={picture === chosen}
-            onPoint={(over) => setPointed(over ? picture : null)}
             onPick={() => (picture === 'both' ? onChange('both', 'sync') : onChange(direction === 'both' ? 'leftToRight' : direction, picture))}
           />
         ))}
@@ -48,7 +45,7 @@ export function ModePicker({
       {/* All five lie on each other, so the longest sets the height and nothing below moves. */}
       <div className="grid text-body text-stone-textSub">
         {PICTURES.map((picture) => (
-          <p key={picture} id={`${id}-${picture}`} className={`[grid-area:1/1] ${picture === (pointed ?? chosen) ? '' : 'invisible'}`}>
+          <p key={picture} id={`${id}-${picture}`} className={`[grid-area:1/1] ${picture === chosen ? '' : 'invisible'}`}>
             {t(`mode.${picture}Text`)}
           </p>
         ))}
@@ -78,7 +75,6 @@ function Tile({
   name,
   describedBy,
   on,
-  onPoint,
   onPick,
 }: {
   picture: Picture
@@ -87,8 +83,6 @@ function Tile({
   name: string
   describedBy: string
   on: boolean
-  /** Told when the pointer comes over the tile and when it leaves. */
-  onPoint: (over: boolean) => void
   onPick: () => void
 }) {
   const both = picture === 'both'
@@ -99,8 +93,6 @@ function Tile({
       aria-checked={on}
       aria-describedby={describedBy}
       tabIndex={on ? 0 : -1}
-      onPointerEnter={() => onPoint(true)}
-      onPointerLeave={() => onPoint(false)}
       onClick={onPick}
       className="al-mode"
     >

@@ -1,21 +1,15 @@
 import { NumberField } from '@glimstone/react/NumberField'
-import { useEffect, useRef, useState } from 'react'
 
 import { FieldRow } from './Field'
+import { PartGroup } from './JobParts'
 import { ToggleRow } from './ToggleRow'
-import { Card } from '../lib/glimstone/Card'
+import { globalBrakes } from '../lib/anomalies'
 import type { RawJob } from '../lib/api'
 import { useT } from '../lib/i18n'
-import type { useJobConfig } from '../pages/Editor'
 import { wholeNumber } from '../pages/settings/rows'
 
-/** How long a typed brake value waits before it is saved, as on the settings page. */
-const SETTLE_MS = 700
-
-type Brake = 'brakePercent' | 'changePercent' | 'brakeFloor'
-
 const BRAKES: {
-  setting: Brake
+  setting: 'brakePercent' | 'changePercent' | 'brakeFloor'
   label: 'engine.brakePercent' | 'engine.changePercent' | 'engine.brakeFloor'
   hint: 'engine.brakePercentHint' | 'engine.changePercentHint' | 'engine.brakeFloorHint'
   max: number
@@ -28,94 +22,63 @@ const BRAKES: {
 ]
 
 /**
- * What keeps a run of this job from doing too much: the switch that lets
- * deletions wait for a tick, and the brakes that hold a run. They work whether
- * or not the anomaly notes are on, and are written through the page's own copy
- * of the configuration, so editing the job afterwards keeps them.
+ * What keeps a run of this job from doing too much: the brakes that hold a run
+ * and the switch that lets deletions wait for a tick. They work whether or not
+ * the anomaly notes are on.
  */
-export function BrakesCard({
+export function JobBrakes({
   job,
-  config,
-  hueIndex,
+  defaults,
+  patch,
 }: {
-  job: string
-  config: ReturnType<typeof useJobConfig>
-  hueIndex: number
+  job: RawJob
+  /** What a new job starts with, for a job that says nothing itself. */
+  defaults?: Partial<RawJob>
+  patch: (next: Partial<RawJob>) => void
 }) {
   const { t } = useT()
-  const saved: RawJob = config.jobs?.find((j) => j.name === job) ?? {}
-  // What is typed shows at once; the file gets it once the typing settles,
-  // since every save makes the engine reload.
-  const [typed, setTyped] = useState<Partial<Record<Brake, number>>>({})
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const pending = useRef<(() => void) | null>(null)
-
-  const write = (change: Partial<RawJob>) => void config.amend(job, (raw) => ({ ...raw, ...change }))
-
-  // Leaving the page sends a value still waiting to settle.
-  useEffect(
-    () => () => {
-      if (timer.current) clearTimeout(timer.current)
-      pending.current?.()
-    },
-    [],
-  )
-
-  const type = (setting: Brake, value: number) => {
-    const next = { ...typed, [setting]: value }
-    setTyped(next)
-    if (timer.current) clearTimeout(timer.current)
-    pending.current = () => write(next)
-    timer.current = setTimeout(() => {
-      timer.current = null
-      pending.current = null
-      write(next)
-      setTyped({})
-    }, SETTLE_MS)
-  }
-
+  const usual = globalBrakes(defaults)
   return (
-    <div data-new="job-brakes">
-      <Card title={t('job.brakes')} hint={t('job.brakesHint')} hueIndex={hueIndex}>
-        {BRAKES.map(({ setting, label, hint, max, share }) => {
-          const value = typed[setting] ?? saved[setting] ?? config.newJob?.[setting] ?? 0
-          // The engine leaves a brake on deletions out while they wait to be confirmed.
-          const rests = setting === 'brakePercent' && (saved.confirmDeletes ?? false)
-          return (
-            <FieldRow
-              key={setting}
-              label={t(label)}
-              hint={t(hint)}
-              rests={rests ? t('engine.brakeRests', { option: t('job.confirmDeletes') }) : share && value === 0 ? t('engine.off') : undefined}
-            >
-              <NumberField
-                value={value}
-                min={0}
-                max={max}
-                aria-label={t(label)}
-                unit={share ? '%' : undefined}
-                disabled={rests}
-                onChange={(e) => {
-                  const v = wholeNumber(e.currentTarget.value)
-                  if (v !== null) type(setting, v)
-                }}
-              />
-            </FieldRow>
-          )
-        })}
-        <ToggleRow
-          label={t('job.confirmDeletes')}
-          hint={t('job.confirmDeletesHint')}
-          checked={saved.confirmDeletes ?? false}
-          onChange={(confirmDeletes) => write({ confirmDeletes })}
-        />
-        <ToggleRow
-          label={t('engine.emptyGuard')}
-          hint={t('engine.emptyGuardHint')}
-          checked={saved.emptyGuard ?? true}
-          onChange={(emptyGuard) => write({ emptyGuard })}
-        />
-      </Card>
-    </div>
+    <PartGroup title={t('job.brakes')} data-new="job-brakes">
+      {BRAKES.map(({ setting, label, hint, max, share }) => {
+        const value = job[setting] ?? usual[setting]
+        // The engine leaves a brake on deletions out while they wait to be confirmed.
+        const rests = setting === 'brakePercent' && (job.confirmDeletes ?? false)
+        return (
+          <FieldRow
+            key={setting}
+            label={t(label)}
+            hint={t(hint)}
+            aside={share && value === 0 ? t('engine.off') : undefined}
+            rests={rests ? t('engine.brakeRests', { option: t('job.confirmDeletes') }) : undefined}
+          >
+            <NumberField
+              value={value}
+              min={0}
+              max={max}
+              aria-label={t(label)}
+              unit={share ? '%' : undefined}
+              disabled={rests}
+              onChange={(e) => {
+                const v = wholeNumber(e.currentTarget.value)
+                if (v !== null) patch({ [setting]: v })
+              }}
+            />
+          </FieldRow>
+        )
+      })}
+      <ToggleRow
+        label={t('job.confirmDeletes')}
+        hint={t('job.confirmDeletesHint')}
+        checked={job.confirmDeletes ?? false}
+        onChange={(confirmDeletes) => patch({ confirmDeletes })}
+      />
+      <ToggleRow
+        label={t('engine.emptyGuard')}
+        hint={t('engine.emptyGuardHint')}
+        checked={job.emptyGuard ?? true}
+        onChange={(emptyGuard) => patch({ emptyGuard })}
+      />
+    </PartGroup>
   )
 }

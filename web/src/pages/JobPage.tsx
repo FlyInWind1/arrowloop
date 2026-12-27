@@ -9,7 +9,6 @@ import { FindingCard } from '../components/FindingCard'
 import { HeadIcon } from '../components/HeadIcon'
 import { IconAction } from '../components/IconAction'
 import { IconBack, IconPreview } from '../components/glyphs'
-import { BrakesCard } from '../components/JobBrakes'
 import { JobEditor, RemoveJobDialog, useConfigErrors } from '../components/JobEditor'
 import { JobProgress } from '../components/JobProgress'
 import { HeldBadge, JobStatusLine } from '../components/JobStatusLine'
@@ -168,7 +167,6 @@ export function JobPage({ name }: { name: string }) {
           <DupesPanel job={name} />
         </Card>
       </section>
-      {at !== -1 && <BrakesCard job={name} config={config} hueIndex={5} />}
       {anomalies !== false && <UsualCard job={name} lastRun={job.recent[0]?.ID} />}
 
       {editing && config.jobs?.[editing.at] && (

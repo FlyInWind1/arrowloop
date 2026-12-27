@@ -45,25 +45,32 @@ export function Field({
 export function FieldRow({
   label,
   hint,
+  aside,
   off = false,
   rests,
   ...rest
 }: Omit<FieldRowProps, 'drawn'> & {
+  /** A quiet word beside the name. */
+  aside?: string
   /** Draws the name as that of a control that does nothing right now. */
   off?: boolean
   /** Why the setting has no effect right now, under its name. */
   rests?: string
 }) {
-  const drawn = (off || rests) && (
+  const drawn = off || rests ? (
     <span className="text-off">
       {label}
       {rests && <span className="block text-subline text-stone-textSub">{rests}</span>}
     </span>
-  )
+  ) : aside ? (
+    <>
+      {label} <small>{aside}</small>
+    </>
+  ) : undefined
   // The package names its own controls after the row, and this the copied ones.
   return (
     <FieldRowContext value={label}>
-      <Row data-glim-label={label} label={label} drawn={drawn || undefined} hint={hint} {...rest} />
+      <Row data-glim-label={label} label={label} drawn={drawn} hint={hint} {...rest} />
     </FieldRowContext>
   )
 }

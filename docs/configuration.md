@@ -695,7 +695,7 @@ A run a brake refuses holds its job until somebody answers it; see
 themselves are set per job, with `brakePercent`, `changePercent`, `brakeFloor`
 and `emptyGuard`, because what is implausible depends on the folder: a download
 folder is emptied on purpose, a photo archive is not. In the interface they are
-on the job's page, in its **Safety brakes** card.
+in the job's settings, under **Safety brakes** on the **Deleted files** tab.
 
 `anomalies` sets the notes that hold nothing. `failingAfter` is how many
 failed runs in a row make one, and `overdueDays` how many days late a scheduled

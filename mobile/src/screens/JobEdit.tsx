@@ -285,9 +285,7 @@ export function JobEdit() {
   if (ownTolerance(job?.modWindow)) showsTolerance.current = true;
 
   const [part, setPart] = useState<Part>("happens");
-  // A new job keeps the brakes shut, which it needs no word on to run.
-  const [opened, setOpened] = useState({ brakes: Boolean(editing), usual: Boolean(editing) });
-  const toggle = (fold: "brakes" | "usual") => (open: boolean) => setOpened((o) => ({ ...o, [fold]: open }));
+  const [usualOpen, setUsualOpen] = useState(true);
   const [coloring, setColoring] = useState(false);
   // The name follows the chosen folders until somebody types one.
   const named = useRef(Boolean(editing));
@@ -497,6 +495,40 @@ export function JobEdit() {
       ) : (
         <MinAgeField value={job.minAgeDays} onChange={(days, now) => set({ minAgeDays: days }, now)} />
       )}
+      <PartGroup title={t("job.brakes")}>
+        {BRAKES.map(({ setting, label, hint, max, share }) => {
+          const value = job[setting] ?? brakes[setting];
+          // The engine leaves a brake on deletions out while they wait to be confirmed.
+          const rests = setting === "brakePercent" && Boolean(job.confirmDeletes);
+          return (
+            <NumberField
+              key={setting}
+              label={t(label)}
+              hint={t(hint)}
+              unit={share ? "%" : undefined}
+              rests={rests ? t("engine.brakeRests", { option: t("job.confirmDeletes") }) : undefined}
+              end={share && value === 0 && !rests ? <Caption>{t("engine.off")}</Caption> : null}
+              value={String(value)}
+              onChange={(v) => {
+                const count = Number(v.replace(/[^\d]/g, ""));
+                if (!Number.isNaN(count)) set({ [setting]: Math.min(max, count) });
+              }}
+            />
+          );
+        })}
+        <Toggle
+          label={t("job.confirmDeletes")}
+          hint={t("job.confirmDeletesHint")}
+          value={Boolean(job.confirmDeletes)}
+          onChange={(confirmDeletes) => set({ confirmDeletes }, true)}
+        />
+        <Toggle
+          label={t("engine.emptyGuard")}
+          hint={t("engine.emptyGuardHint")}
+          value={job.emptyGuard ?? true}
+          onChange={(emptyGuard) => set({ emptyGuard }, true)}
+        />
+      </PartGroup>
     </>
   );
 
@@ -689,45 +721,7 @@ export function JobEdit() {
         />
       </Section>
 
-      {/* The brakes hold a run whether or not the anomaly notes are on, so
-          they are the job's own setting rather than the Anomalies screen's. */}
-      <Disclosure label={t("job.brakes")} hint={t("job.brakesHint")} open={opened.brakes} onToggle={toggle("brakes")}>
-        <Card>
-          {BRAKES.map(({ setting, label, hint, max, share }) => {
-            const value = job[setting] ?? brakes[setting];
-            // The engine leaves a brake on deletions out while they wait to be confirmed.
-            const rests = setting === "brakePercent" && Boolean(job.confirmDeletes);
-            return (
-              <NumberField
-                key={setting}
-                label={t(label)}
-                hint={t(hint)}
-                unit={share ? "%" : undefined}
-                rests={rests ? t("engine.brakeRests", { option: t("job.confirmDeletes") }) : undefined}
-                end={share && value === 0 && !rests ? <Caption>{t("engine.off")}</Caption> : null}
-                value={String(value)}
-                onChange={(v) => {
-                  const count = Number(v.replace(/[^\d]/g, ""));
-                  if (!Number.isNaN(count)) set({ [setting]: Math.min(max, count) });
-                }}
-              />
-            );
-          })}
-          <Toggle
-            label={t("job.confirmDeletes")}
-            hint={t("job.confirmDeletesHint")}
-            value={Boolean(job.confirmDeletes)}
-            onChange={(confirmDeletes) => set({ confirmDeletes }, true)}
-          />
-          <Toggle
-            label={t("engine.emptyGuard")}
-            hint={t("engine.emptyGuardHint")}
-            value={job.emptyGuard ?? true}
-            onChange={(emptyGuard) => set({ emptyGuard }, true)}
-          />
-        </Card>
-      </Disclosure>
-      {editing ? <UsualSection job={editing} open={opened.usual} onToggle={toggle("usual")} /> : null}
+      {editing ? <UsualSection job={editing} open={usualOpen} onToggle={setUsualOpen} /> : null}
 
       {making ? (
         <GroupWindow

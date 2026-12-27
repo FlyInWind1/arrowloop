@@ -149,10 +149,9 @@ Back works as well.
 
 Under it, one card for each thing to see or do: **Runs**, where a click opens a
 run's details; **Files touched**, newest first (History searches across every
-job); **Preview**; **Check**; **Duplicates**; **Safety brakes**, with the
-switch that lets deletions wait for you and the job's own brakes; and, once
-the job's runs are learned, **Usual run**, with how many files a run usually
-deletes and copies and how long it takes.
+job); **Preview**; **Check**; **Duplicates**; and, once the job's runs are
+learned, **Usual run**, with how many files a run usually deletes and copies and
+how long it takes.
 
 ## The preview
 
@@ -205,14 +204,15 @@ set:
 - **Which files** has what the job includes and what it leaves out, each with
   its shared lists and the job's own patterns, and then empty folders, links and
   permissions.
-- **Deleted files** has the trash, and the conflict rule or the age a file
-  needs.
+- **Deleted files** has the trash, the conflict rule or the age a file needs,
+  and the **Safety brakes**: the job's own brakes and the switch that lets
+  deletions wait for you.
 - **Transfer** has how many files are copied at once, how they are compared, how
   long a run waits for a lost connection and the VPN, once one is set up.
 
-A new job starts from the engine's own values. On the phone, **Safety brakes**
-and, once a job has learned it, its **Usual run** follow. Each job keeps all of
-its values, so changing one job never changes another.
+A new job starts from the engine's own values. On the phone, a job's **Usual
+run** follows once it has learned it. Each job keeps all of its values, so
+changing one job never changes another.
 
 It writes the same configuration file a person can still open in an editor,
 and it validates through the same function that guards it there. A refused edit
