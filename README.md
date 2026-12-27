@@ -117,18 +117,22 @@ If it has earned a place on your server or computer, toss a coin to your knight:
 <p><a id="3-what-it-looks-like" href="#3-what-it-looks-like"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/sections/3-what-it-looks-like-dark.svg"><img src=".github/assets/sections/3-what-it-looks-like.svg" alt="3. What it looks like" width="100%"></picture></a></p>
 
 <p align="center">
-  <img src=".github/assets/screenshots/container.png" alt="The web interface of the container in a browser, listing four jobs" width="100%">
-  <br><em>The container's web interface, in any browser on your network</em>
+  <img src=".github/assets/screenshots/container.png" alt="The web interface of the container in a browser, listing four jobs" width="100%"><br>
+  The container's web interface opens in any browser on your network and lists your jobs.
 </p>
 
-<p align="center">
-  <img src=".github/assets/screenshots/desktop.png" alt="The desktop app showing the preview of a run: copies in both directions, a conflict and a deletion" width="100%">
-  <br><em>The same interface as a desktop app: every copy, deletion and conflict of the next run, before anything moves</em>
-</p>
+<br><br>
 
 <p align="center">
-  <img src=".github/assets/screenshots/android.png" alt="The Android app showing its jobs, the preview of a run and the storage targets" width="100%">
-  <br><em>The Android app, with the engine running on the phone</em>
+  <img src=".github/assets/screenshots/desktop.png" alt="The desktop app showing the preview of a run: copies in both directions, a conflict and a deletion" width="100%"><br>
+  The desktop app lists every copy, deletion and conflict of the next run before anything moves.
+</p>
+
+<br><br>
+
+<p align="center">
+  <img src=".github/assets/screenshots/android.png" alt="The Android app showing its jobs, the preview of a run and the storage targets" width="100%"><br>
+  The Android app shows your jobs and runs the engine on the phone itself.
 </p>
 
 <br>
