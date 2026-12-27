@@ -1,6 +1,6 @@
 # Befehlszeile
 
-Starte Aufträge aus einem Terminal, einem Skript oder einem Timer. Das Programm `arrowloop`, der Container und die Desktop-App kennen dieselben Befehle.
+Starte Aufträge aus einem Terminal, einem Skript oder einem Timer. Der Container, die Desktop-App und das [einzelne Programm](../installing.md#binary) `arrowloop` kennen dieselben Befehle.
 
 | Befehl | Was er macht |
 |---|---|
@@ -13,7 +13,7 @@ Starte Aufträge aus einem Terminal, einem Skript oder einem Timer. Das Programm
 | [`hash-password`](#hash-password), [`allow-host`](#allow-host), [`unseal`](#unseal) | Passwort, Hostnamen und verschlüsselte Dateien. |
 | `version` | Zeigt die Version. |
 
-`-config` nennt die [Auftragsdatei](job-file.md). Ohne die Option nimmt `arrowloop` die `arrowloop.json` im aktuellen Ordner und die Desktop-App ihre eigene. Mit `-h` erklärt jeder Befehl seine Optionen.
+Mit `-h` dahinter erklärt jeder Befehl seine Optionen.
 
 ## Wo du sie aufrufst {#where}
 
@@ -24,15 +24,20 @@ Starte Aufträge aus einem Terminal, einem Skript oder einem Timer. Das Programm
 | Linux-App | `~/.local/share/com.junkerderprovinz.arrowloop/ArrowLoop jobs` |
 | Flatpak | `flatpak run io.github.junkerderprovinz.arrowloop jobs` |
 | macOS-App | `/Applications/ArrowLoop.app/Contents/MacOS/ArrowLoop jobs` |
+| Einzelnes Programm, selbst gebaut | `./arrowloop jobs -config arrowloop.json` |
 
-??? note "Windows wartet nicht auf die App"
-    Die Eingabeaufforderung kommt sofort zurück. Um auf das Ergebnis zu warten, nimm in cmd `start /wait "" "C:\Program Files\ArrowLoop\ArrowLoop.exe" jobs`. In PowerShell häng `| Out-Host` an.
+In den Beispielen weiter unten steht nur `arrowloop`. Ersetz das durch den Aufruf deiner Installation, im Container also durch `docker exec arrowloop arrowloop`. Fragt ein Befehl nach einem Passwort, schreib `docker exec -it arrowloop arrowloop`, damit du es eintippen kannst. Bei der portablen Version und dem AppImage nimmst du den Pfad der Datei.
 
-Ein Auftrag mit einem [gekoppelten Gerät](../devices/pairing.md) auf einer Seite läuft nur in der offenen App, der Weboberfläche oder dem Container.
+`-config` sagt, welche [Auftragsdatei](job-file.md#where) gilt. Im Container schreibst du immer `-config /config/arrowloop.json`. Die Desktop-App findet ihre Datei selbst, dort lässt du `-config` weg.
+
+??? note "Windows: PowerShell und das Warten auf ein Ergebnis"
+    Der Aufruf in der Tabelle ist für die Eingabeaufforderung (cmd), und die wartet nicht auf das Ergebnis. Soll sie warten, nimm `start /wait "" "C:\Program Files\ArrowLoop\ArrowLoop.exe" jobs`. In PowerShell schreibst du `& "C:\Program Files\ArrowLoop\ArrowLoop.exe" jobs | Out-Host`.
+
+Ein Auftrag mit einem [gekoppelten Gerät](../devices/pairing.md) auf einer Seite läuft nicht über die Befehlszeile. Der Container, die Desktop-App und die Handy-App führen ihn aus.
 
 ## run {#run}
 
-Führt einen Auftrag sofort aus, egal was sein Zeitplan sagt.
+Führt einen Auftrag sofort aus, egal was sein Zeitplan sagt. Ein Name mit Leerzeichen steht in Anführungszeichen, etwa `"Photos to NAS"`.
 
 ```bash
 arrowloop run -config arrowloop.json Photos
@@ -40,15 +45,17 @@ arrowloop run -config arrowloop.json Photos
 
 ## run-due {#run-due}
 
-Führt alle Aufträge aus, die an der Reihe sind, einen nach dem anderen. Nimm das, wenn cron oder ein Timer ArrowLoop startet und es nicht dauerhaft offen ist.
+Führt alle Aufträge aus, die an der Reihe sind, einen nach dem anderen. Nimm das, wenn ArrowLoop nicht dauerhaft offen ist und dein System es zu festen Zeiten starten soll.
 
 ```bash
 arrowloop run-due -config arrowloop.json
 ```
 
-Pausierte Aufträge, Aufträge ohne Zeitplan und Aufträge, die schon laufen, lässt der Befehl aus. Starte ihn mindestens so oft wie deinen häufigsten Auftrag.
+Pausierte Aufträge, Aufträge ohne Zeitplan und Aufträge, die schon laufen, lässt der Befehl aus. Die Beispiele starten ihn alle 15 Minuten. Soll ein Auftrag öfter laufen, starte auch den Befehl öfter.
 
 === "cron"
+
+    Öffne unter Linux die Liste der Zeitaufgaben mit `crontab -e` und füg diese Zeile hinzu:
 
     ```sh
     */15 * * * * $HOME/.local/share/com.junkerderprovinz.arrowloop/ArrowLoop run-due
@@ -56,11 +63,15 @@ Pausierte Aufträge, Aufträge ohne Zeitplan und Aufträge, die schon laufen, l�
 
 === "Windows-Aufgabenplanung"
 
+    Führ das einmal in der Eingabeaufforderung aus:
+
     ```bat
     schtasks /Create /TN "ArrowLoop run-due" /SC MINUTE /MO 15 /TR "\"C:\Program Files\ArrowLoop\ArrowLoop.exe\" run-due"
     ```
 
 === "systemd"
+
+    Leg diese zwei Dateien an:
 
     `~/.config/systemd/user/arrowloop-run-due.service`:
 
@@ -82,6 +93,8 @@ Pausierte Aufträge, Aufträge ohne Zeitplan und Aufträge, die schon laufen, l�
     ```
 
     Schalte ihn mit `systemctl --user enable --now arrowloop-run-due.timer` ein.
+
+Der Befehl endet mit einer Zahl, an der ein Skript erkennt, wie es ausging:
 
 | Exit-Code | Bedeutung |
 |---|---|
@@ -114,14 +127,14 @@ Gleicht zwei Ordner in beide Richtungen ab, ohne Auftrag. Mit `-dry-run` zeigt d
 arrowloop sync -left /data/Photos -right nas:backup/Photos -state photos.db -dry-run
 ```
 
-Heb die Datei aus `-state` für das nächste Mal auf. Darin steht, worauf sich beide Seiten zuletzt geeinigt haben.
+Heb die Datei aus `-state` für das nächste Mal auf. Im Container legst du sie nach `/config`, also `-state /config/photos.db`, sonst ist sie nach dem nächsten Update weg. Darin steht, worauf sich beide Seiten zuletzt geeinigt haben.
 
 | Option | Vorgabe | Was sie macht |
 |---|---|---|
 | `-include`, `-exclude` | keine | Ein [Muster](../jobs/files.md) für das, was mitkommt oder wegbleibt. Mehrfach möglich. |
 | `-no-default-excludes` | aus | Nimmt auch [halb geschriebene Dateien](../safety.md#default-excludes) mit. |
-| `-brake-percent`, `-change-percent` | `50` | Stoppen einen Lauf, der mehr als diesen Anteil löschen oder überschreiben würde. `0` schaltet das aus. |
-| `-brake-floor` | `10` | Unter so vielen Dateien keine Bremse. |
+| `-brake-percent`, `-change-percent` | `50` | Stoppen einen Lauf, der mehr als so viel Prozent der Dateien löschen oder überschreiben würde. `0` schaltet das aus. |
+| `-brake-floor` | `10` | So viele Dateien darf der Lauf immer löschen oder überschreiben. |
 | `-quiet-period` | `5s` | Wie lange eine Datei unverändert bleiben muss. |
 | `-compare-by` | `auto` | `auto`, `size`, `content` oder `name`. |
 | `-mod-window` | `2s` | Wie weit Dateizeiten auseinanderliegen dürfen. |
@@ -150,11 +163,14 @@ Ohne `-addr` erreicht nur dieser Rechner die Oberfläche, unter `http://127.0.0.
 
 ## service {#service}
 
-Zeigt die Datei und den Befehl, mit denen ArrowLoop zusammen mit Linux, macOS oder Windows startet. Installiert wird dabei nichts.
+Zeigt, wie du ArrowLoop als Dienst einrichtest, der mit dem System startet. Der Befehl selbst ändert nichts.
 
 ```bash
 arrowloop service -config /etc/arrowloop/arrowloop.json
 ```
+
+1. Speicher den angezeigten Text als Datei an dem Ort, der darüber steht. Unter Windows entfällt das.
+2. Führ den Befehl aus, der unter `Then run:` steht, unter Windows als Administrator.
 
 - **Linux**: Führ `sudo loginctl enable-linger $USER` aus, sonst stoppt der Dienst, wenn du dich abmeldest.
 - **macOS**: Erlaub den Zugriff auf deine Ordner, wenn macOS danach fragt, sonst schlagen die Aufträge fehl.
@@ -165,7 +181,7 @@ arrowloop service -config /etc/arrowloop/arrowloop.json
 
 ## hash-password {#hash-password}
 
-Fragt nach einem Passwort und gibt den Wert für die Variable `ARROWLOOP_PASSWORD_HASH` aus, die das Passwort von außen setzt. Siehe [Sicherheit](../settings/security.md#password).
+Fragt nach einem Passwort und gibt den Wert für die Variable `ARROWLOOP_PASSWORD_HASH` aus, die du [in den Einstellungen des Containers](../installing/docker.md#password) einträgst.
 
 ```bash
 arrowloop hash-password -config /config/arrowloop.json
@@ -181,13 +197,15 @@ arrowloop allow-host -config /config/arrowloop.json files.example.com
 
 ## unseal {#unseal}
 
-Solange ein Passwort gesetzt ist, verschlüsselt ArrowLoop seine Dateien. Dieser Befehl gibt eine davon lesbar aus und lässt das Original verschlüsselt.
+Solange ein Passwort gesetzt ist, verschlüsselt ArrowLoop seine Dateien. Dieser Befehl gibt die Auftragsdatei lesbar aus und lässt das Original verschlüsselt. Mit `> readable.json` speicherst du die Ausgabe als Datei.
 
 ```bash
 arrowloop unseal -config /config/arrowloop.json > readable.json
 ```
 
-Auf einem anderen Rechner fragt er nach dem Passwort oder einem Wiederherstellungscode. Ein Wiederherstellungscode gilt nur einmal.
+Den fertigen Befehl für jede Installation findest du unter [Auftragsdatei](job-file.md#readable).
+
+Auf einem anderen Rechner fragt er nach dem Passwort oder einem der fünf Codes aus der Karte [Verschlüsselung](../settings/security.md#encryption). So ein Code gilt nur einmal.
 
 !!! warning
     In der lesbaren Datei können Passwörter und Tokens stehen. Lösch sie, wenn du fertig bist.

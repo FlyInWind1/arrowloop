@@ -4,24 +4,45 @@ Every job and every setting is stored in one file, `arrowloop.json`. You rarely 
 
 ## Where the file lies {#where}
 
-| System | File |
+| Installation | File |
 |---|---|
-| Container | `/config/arrowloop.json` |
+| Container | `/config/arrowloop.json`. On the server it is in the folder you mounted as `/config`, on Unraid in `/mnt/user/appdata/arrowloop`. |
 | Windows | `%APPDATA%\ArrowLoop\arrowloop.json` |
 | Linux | `~/.config/ArrowLoop/arrowloop.json` |
 | Flatpak | `~/.var/app/io.github.junkerderprovinz.arrowloop/config/ArrowLoop/arrowloop.json` |
 | macOS | `~/Library/Application Support/ArrowLoop/arrowloop.json` |
+| Single program, built yourself | The file you name with `-config` when you start it. |
 | Android | Inside the app, out of reach. Change jobs in the app. |
+
+`~` stands for your home folder. You can paste the Windows path into the address bar of File Explorer as it is written here.
+
+## A readable copy when a password is set {#readable}
+
+With a password, the file is encrypted. In a terminal, run the command for your installation. It uses [`unseal`](cli.md#unseal). The container has to be running for this.
+
+| Installation | Command |
+|---|---|
+| Container | `docker exec arrowloop arrowloop unseal -config /config/arrowloop.json > readable.json` |
+| Windows | `"C:\Program Files\ArrowLoop\ArrowLoop.exe" unseal > readable.json` |
+| Linux | `~/.local/share/com.junkerderprovinz.arrowloop/ArrowLoop unseal > readable.json` |
+| Flatpak | `flatpak run io.github.junkerderprovinz.arrowloop unseal > readable.json` |
+| macOS | `/Applications/ArrowLoop.app/Contents/MacOS/ArrowLoop unseal > readable.json` |
+
+The copy `readable.json` is in the folder the terminal is in. On Windows, use the Command Prompt, because Windows PowerShell saves the copy in a format ArrowLoop cannot read.
+
+The copy can hold passwords. Delete it when you no longer need it.
 
 ## Edit the file {#edit}
 
-1. Stop ArrowLoop and make a copy of the file.
-2. Open it in a text editor and make your change.
-3. Start ArrowLoop. It checks the file and names the first mistake it finds.
+1. If a password is set, get the [readable copy](#readable) first.
+2. Quit ArrowLoop, in the tray too. Stop the container with `docker stop arrowloop`.
+3. Make a backup copy of `arrowloop.json`.
+4. Open `arrowloop.json` in a text editor and make your change. With a password, change `readable.json` instead and replace `arrowloop.json` with it.
+5. Start ArrowLoop. It checks the file. If there is a mistake, it does not start and names the first one: in the container in the log (`docker logs arrowloop`), on the desktop in `errors.log` beside the job file, on Windows also in a window. With a password, it encrypts the file again.
 
-While a password is set, the file is encrypted. Print it readable first with [`arrowloop unseal`](cli.md#unseal), change that copy and put it in place of the encrypted file. ArrowLoop encrypts it again at the next start.
+Mind the commas and quotation marks. Comments are not allowed.
 
-Paths in the file are relative to the folder the file is in. JSON has no comments, and on Windows a path is written with `/`, as in `D:/Photos`.
+Write folders on the computer with their full path, on Windows with `/`, as in `D:/Photos`. In a container, use the path inside it, so `/data/Photos` and not `/mnt/user/Photos`. Only `state`, `history` and the backup folder can have a short path such as `state/photos.db`. It counts from the folder the job file is in.
 
 ## A complete example {#example}
 
@@ -84,15 +105,15 @@ A longer one is [arrowloop.example.json](https://github.com/junkerderprovinz/arr
 
 Only `name`, `left`, `right` and `state` are required. Leave out what you do not need.
 
-Times are written as `30s`, `5m` or `10h`. There is no unit for days.
+Times are written in quotes as `"30s"`, `"5m"` or `"10h"`, for example `"quietPeriod": "30s"`. There is no unit for days.
 
 ### Name and sides {#sides}
 
 | Field | Default | What it does |
 |---|---|---|
 | `name` | required | The name in every list. Two jobs cannot share one. |
-| `left`, `right` | required | The two sides: a folder, or `target:folder` for a side on a [target](../storage/targets.md). The target's id is its section in `rclone.conf`. |
-| `state` | required | The database with what both sides last agreed on. Each job needs its own. |
+| `left`, `right` | required | The two sides: a folder, or `ID:folder` for a side on a [target](../storage/targets.md), such as `nas:backup/Photos`. To see the ID, open **Settings > Targets** and click **Edit** on the target. It is called **rclone remote ID** there. |
+| `state` | required | The database that holds how both sides looked after the last sync. Each job needs its own. |
 | `id` | given by ArrowLoop | Links the job to its history. Leave it as it is. |
 | `created` | given by ArrowLoop | When the job was made. |
 | `disabled` | `false` | Pauses the job. You can still start it by hand. |
@@ -103,15 +124,15 @@ Times are written as `30s`, `5m` or `10h`. There is no unit for days.
 
 | Field | Default | What it does |
 |---|---|---|
-| `direction` | `both` | `both`, `leftToRight` or `rightToLeft`. Any other value counts as `both`. |
-| `mode` | `sync` | `sync` (Copy only), `once`, `mirror` or `move`. All but `sync` need a one-way direction. See [Direction and mode](../jobs/modes.md). |
+| `direction` | `both` | `both` (Both ways), `leftToRight` (Only to the right) or `rightToLeft` (Only to the left). Any other value counts as `both`. |
+| `mode` | `sync` | What a one-way job does: `sync` (Copy only), `once` (Copy once), `mirror` (Mirror) or `move` (Move). With `both`, leave the field out. See [Direction and mode](../jobs/modes.md). |
 | `minAgeDays` | `0` | Holds back files younger than this many days. Only for one-way jobs. See [Hold back new files](../jobs/modes.md#hold-back). |
 
 ### When it runs {#when}
 
 | Field | Default | What it does |
 |---|---|---|
-| `schedule` | none | A cron expression such as `0 3 * * *`, or `@daily` or `@every 2h`. Without one, the job runs only when you start it. |
+| `schedule` | none | A cron expression (minute, hour, day, month, weekday): `0 3 * * *` means every day at 03:00. Or `@daily` or `@every 2h`. Without a schedule, the job runs only when you start it. |
 | `watch` | `false` | Runs the job when a local side changes. Needs a `schedule` too. See [Real time](../jobs/schedule.md#watch). |
 | `watchSettle` | `2s` | How long nothing may change before a watched run starts. |
 | `quietPeriod` | `5s` | How long a file must stay unchanged before it is copied. `0s` is off. |
@@ -140,9 +161,9 @@ Times are written as `30s`, `5m` or `10h`. There is no unit for days.
 | `keepVersions` | `0` | Keeps this many old versions of a file that a run overwrites. File only. See [Old versions](../jobs/trash.md#versions). |
 | `newerWins` | `false` | The newer version wins a conflict and the other goes to the trash. |
 | `confirmDeletes` | `false` | Deletions wait for your mark in the preview. See [Confirm deletions](../safety.md#confirm). |
-| `brakePercent` | `50` | Stops a run that would delete more than this share. `0` is off. |
-| `changePercent` | `50` | Stops a run that would overwrite more than this share. `0` is off. |
-| `brakeFloor` | `10` | Both brakes stay quiet below this many files. |
+| `brakePercent` | `50` | Stops a run that would delete more than this percentage of the files. `0` is off. |
+| `changePercent` | `50` | Stops a run that would overwrite more than this percentage of the files. `0` is off. |
+| `brakeFloor` | `10` | A run may always delete or overwrite this many files. The percentages count only above that. |
 | `emptyGuard` | `true` | Stops a run when a side is empty that held files before. |
 
 !!! warning "Brakes start differently in the interface"
@@ -177,12 +198,12 @@ Times are written as `30s`, `5m` or `10h`. There is no unit for days.
 
 ## Fields for all jobs {#global}
 
-These stand at the top of the file, beside `jobs`.
+These stand beside `jobs`, outside the single jobs. A dot in a name means the second field sits inside the first: `retry.attempts` is written as `"retry": { "attempts": 3 }`.
 
 | Field | Default | What it does |
 |---|---|---|
 | `parallelJobs` | `1` | How many jobs run at the same time. |
-| `bwlimit` | none | Speed limit for all jobs together: `1M`, or a timetable such as `08:00,512k 19:00,off`. |
+| `bwlimit` | none | Speed limit for all jobs together: `1M` for one megabyte per second, or a timetable such as `08:00,512k 19:00,off`. |
 | `pauseAutomatic` | `false` | Pauses every automatic run. |
 | `groups` | none | The groups, each with `id`, `name` and `color`. |
 | `excludeSets` | none | The shared lists, each a name with its patterns. Jobs include or exclude them. |

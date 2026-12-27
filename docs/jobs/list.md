@@ -11,8 +11,8 @@ Each card shows one status. Click **Held**, **Conflict waiting** or **Needs a lo
 | Status | What it means |
 |---|---|
 | Green dot and a time | The last run worked. |
-| **Running** | A run is going. **Waiting its turn** means another job goes first. |
-| **Held** | A safety brake stopped the job until you [decide](../safety.md#findings). |
+| **Running** | A run is going. **Waiting its turn** means another job has to finish first. |
+| **Held** | ArrowLoop stopped to be safe, for example because the run would have deleted a great many files. Click it and [decide](../safety.md#held) whether it should run anyway. |
 | **Failed** | The last run failed. The reason stands on the card. |
 | **Conflict waiting** | A file changed on both sides, see [Conflicts](conflicts.md). |
 | **Needs a look** | There is a note about the job. |
@@ -31,7 +31,7 @@ Each card shows one status. Click **Held**, **Conflict waiting** or **Needs a lo
 
 ![The More menu of a job with Pause, Edit, Duplicate, Run log, Preview and the other entries.](../assets/screenshots/job-menu.webp)
 
-- **Duplicate** opens a copy with the same two folders. It starts paused, so change a side before you resume it.
+- **Duplicate** opens a copy with the same two folders. It starts paused, so that two jobs do not do the same work. Pick another folder for one of its sides, then click **More > Resume**.
 - **Remove** takes the job out of ArrowLoop. Your files stay on both sides.
 
 ## Pause {#pause}
@@ -55,13 +55,13 @@ Hold a job until it lifts and drag it, or press Alt and an arrow key. **Filter**
 
 ![A group's card with its jobs and the open menu: Edit group, Delete group, Move up, Move down.](../assets/screenshots/group-menu.webp)
 
-**Run group** runs the jobs one after another and stops at the first one that fails. Paused jobs are left out. **Delete group** keeps the jobs.
+The **Run group** button at the top right of the group's card runs its jobs one after another. If one fails, the rest do not start. Paused jobs are left out. **Delete group** keeps the jobs.
 
 A job takes its group's colour unless you give it one of its own, next to its name in the job window.
 
 ## Open a job's page {#page}
 
-Click a card. The page shows the job's **Runs**, its **Files**, the [**Preview**](preview.md), **Check**, **Duplicates** and, after ten good runs, **Usual run**.
+Click a card. The page shows the job's **Runs**, its **Files**, the [**Preview**](preview.md), **Check** and **Duplicates**. After ten good runs, **Usual run** joins them: how many files a run of this job usually copies and deletes and how long it takes.
 
 ![A job's page: its name and sides at the top, below them the list of its runs.](../assets/screenshots/job-page.webp)
 

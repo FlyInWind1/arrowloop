@@ -8,13 +8,13 @@ Das gilt für jeden Auftrag von Anfang an:
 
 - **Papierkorb**: Eine gelöschte Datei kommt auf ihrer eigenen Seite nach `.arrowloop/trash`, und du kannst sie [zurückholen](jobs/trash.md).
 - **Konflikte behalten beides**: Eine Datei, die sich auf beiden Seiten geändert hat, bleibt in [beiden Fassungen](jobs/conflicts.md) erhalten.
-- **Der erste Lauf fügt nur hinzu**: Ein Auftrag in beide Richtungen ohne Verlauf kopiert auf jede Seite, was dort fehlt, und löscht nichts.
+- **Der erste Lauf mit „Beide Wege“ fügt nur hinzu**: Er kopiert auf jede Seite, was dort fehlt, und löscht nichts. **Spiegeln** löscht schon beim ersten Lauf, siehe [Modi](jobs/modes.md#mirror).
 - **Ausschließen löscht nie**: Eine Datei, die du [ausschließt](jobs/files.md#exclude), bleibt auf beiden Seiten, wo sie ist.
 - **Halb geschriebene Dateien warten**: Eine Datei ist bereit, wenn sie sich 5 Sekunden lang nicht geändert hat.
 - **Der Platz wird geprüft**: Ein geplanter Lauf, der nicht hineinpassen würde, stoppt vor der ersten Kopie.
 
 !!! warning
-    Ist **Auf jeder Seite einen Papierkorb führen** ausgeschaltet, ist eine gelöschte Datei endgültig weg. Dasselbe gilt für die Fassung, die bei einem Konflikt verliert.
+    Ist **Auf jeder Seite einen Papierkorb führen** ausgeschaltet, ist eine gelöschte Datei endgültig weg. Dasselbe gilt für die ältere Fassung, wenn der Auftrag bei einem Konflikt [die neuere gewinnen lässt](jobs/conflicts.md#newer).
 
 ## Die Sicherheitsbremsen einschalten {#brakes}
 
@@ -33,14 +33,14 @@ Eine Bremse stoppt einen Lauf, der viel zu viel tun würde, und fragt dich zuers
 | **Massenänderungs-Bremse** | mehr als diesen Anteil überschreiben würde, etwa nachdem etwas deine Dateien verschlüsselt hat. |
 | **Schutz der leeren Seite** | eine Seite leer vorfindet, auf der vorher Dateien lagen. |
 
-Unter 10 Dateien greifen beide Prozentwerte nicht. Diese Zahl änderst du mit **Unter so vielen Dateien keine Bremse**.
+Will ein Lauf höchstens 10 Dateien löschen, hält ihn die Massenlösch-Bremse nie an. Für das Überschreiben und die Massenänderungs-Bremse gilt dasselbe. Die Zahl 10 änderst du mit **Unter so vielen Dateien keine Bremse**.
 
 !!! tip "Schalte den Schutz bei Laufwerken und Netzwerkfreigaben ein"
     Ein abgezogenes Laufwerk kann wie ein leerer Ordner aussehen. Ohne den Schutz könnte ein Lauf auf der anderen Seite alles löschen.
 
 Beispiel: Ein Auftrag kennt 1.000 Fotos, und seine Massenlösch-Bremse steht auf 50 %. Ein Lauf, der 600 löschen würde, stoppt. Einer, der 40 löschen würde, läuft durch.
 
-In der Auftragsdatei: `"brakePercent": 50`, `"changePercent": 50`, `"brakeFloor": 10`, `"emptyGuard": true`. Ein von Hand geschriebener Auftrag, der sie weglässt, hat genau diese Werte. Siehe [Die Auftragsdatei](reference/job-file.md#fields).
+Nur wenn du Aufträge [als Datei](reference/job-file.md#fields) schreibst: `"brakePercent": 50`, `"changePercent": 50`, `"brakeFloor": 10`, `"emptyGuard": true`. Lässt du sie weg, gelten genau diese Werte.
 
 ## Einen angehaltenen Auftrag beantworten {#held}
 
@@ -52,7 +52,7 @@ Eine Bremse hält den Auftrag an, bis du antwortest. Deine anderen Aufträge lau
 | Antwort | Was passiert |
 |---|---|
 | **Trotzdem ausführen** | Die Änderung läuft wie gezeigt. Hat sich seither mehr geändert, wird der Auftrag wieder angehalten. |
-| **Zurückholen** | Die Dateien werden von der anderen Seite zurückkopiert. Gelöscht wird nichts, und ersetzter Inhalt bleibt als Version erhalten. |
+| **Zurückholen** | Die Dateien werden von der anderen Seite zurückkopiert. Gelöscht wird nichts. Was dabei überschrieben wird, liegt danach als [alte Fassung](jobs/trash.md#versions) im Ordner `.arrowloop/versions`. |
 
 Verschwindet die Ursache, weil du zum Beispiel ein Laufwerk wieder ansteckst, macht der Auftrag von selbst weiter.
 
@@ -65,11 +65,11 @@ Keine Löschung läuft, bevor du zustimmst. Alles andere läuft wie gewohnt.
 
 1. Öffne in den Einstellungen des Auftrags **Gelöschtes** und schalte **Löschungen erst nach Bestätigung** ein.
 2. Bekommt der Auftrag den Hinweis, dass Löschungen warten, öffne seine [Vorschau](jobs/preview.md).
-3. Hak die Löschungen an, die ausgeführt werden sollen, und klick auf **… von … ausführen**.
+3. Hak die Löschungen an, die ausgeführt werden sollen, und klick auf den Knopf zum Ausführen. Er zählt mit und heißt zum Beispiel **3 von 5 ausführen**.
 
-Was du nicht anhakst, wartet weiter. Dateien, die ein Auftrag im Modus [Verschieben](jobs/modes.md#move) von seiner Quelle nimmt, warten nicht. Die Massenlösch-Bremse ist währenddessen aus.
+Was du nicht anhakst, wartet weiter. Dateien, die ein Auftrag im Modus [Verschieben](jobs/modes.md#move) von seiner Quelle nimmt, warten nicht. Solange **Löschungen erst nach Bestätigung** eingeschaltet ist, ist die Massenlösch-Bremse aus.
 
-In der Auftragsdatei: `"confirmDeletes": true`.
+Nur wenn du Aufträge [als Datei](reference/job-file.md#fields) schreibst: `"confirmDeletes": true`
 
 ## Die Seite Anomalien lesen {#findings}
 
@@ -100,16 +100,16 @@ Kein Auftrag nimmt halb geschriebene Dateien oder den eigenen Papierkorb von And
 ~$*   .~lock.*#   *.tmp   *.temp   *.part   *.partial   *.crdownload   *.download   .pending-*   .trashed-*
 ```
 
-Willst du sie trotzdem abgleichen, setz beim Auftrag `"noDefaultExcludes": true` in der [Auftragsdatei](reference/job-file.md).
+Willst du sie trotzdem abgleichen, [bearbeite die Auftragsdatei](reference/job-file.md#edit) und füg direkt unter dem `name` des Auftrags die Zeile `"noDefaultExcludes": true,` ein.
 
 ## Wenn etwas unterbrochen wird {#interrupted}
 
 - **ArrowLoop oder der Rechner geht aus**: Fertige Dateien sind vermerkt, und der nächste Lauf erledigt den Rest.
 - **Eine Datei scheitert**: Der Lauf geht weiter, und der nächste versucht die Datei noch einmal.
 - **Die Verbindung bricht ab**: Der Lauf wartet und macht dort weiter, wo er aufgehört hat, siehe [Verbindung verloren](jobs/transfer.md#connection).
-- **Eine Datei ist unter Windows in einem anderen Programm offen**: ArrowLoop kopiert sie aus einer Schattenkopie. Die Desktop-App fragt einmal je Lauf nach Administratorrechten oder gar nicht, wenn unter **Einstellungen > Allgemein** der Schalter **Geöffnete Dateien ohne Rückfrage kopieren** an ist.
+- **Eine Datei ist unter Windows in einem anderen Programm offen**: ArrowLoop kopiert sie aus einer Schattenkopie, einer Momentaufnahme des Laufwerks, die Windows dafür anlegt. Die Desktop-App fragt einmal je Lauf nach Administratorrechten oder gar nicht, wenn unter **Einstellungen > Allgemein** der Schalter **Geöffnete Dateien ohne Rückfrage kopieren** an ist.
 
 !!! note "Datenbanken"
-    Die Kopie einer geöffneten Datenbank kann unvollständig sein. Lass einen [Befehl vor dem Lauf](reference/commands.md) einen Dump schreiben und gleiche den ab.
+    Die Kopie einer geöffneten Datenbank kann unvollständig sein. Lass einen [Befehl vor dem Lauf](reference/commands.md) die Datenbank in eine eigene Datei sichern und gleiche diese Datei ab.
 
 Willst du wissen, ob beide Seiten wirklich übereinstimmen, klick auf **Mehr > Auftrag prüfen**. Das ändert nichts.

@@ -13,15 +13,15 @@ Ein Auftrag läuft, wenn du auf **Jetzt ausführen** klickst, nach einem Zeitpla
 | Läuft | Was es tut | Beispiel |
 |---|---|---|
 | **Manuell** | Nur, wenn du ihn startest. | Ein USB-Laufwerk, das du von Hand ansteckst |
-| **Alle N** | Alle paar Minuten, Stunden, Tage oder Wochen. | Alle 6 Stunden |
+| **Alle N** | In festem Abstand. Du wählst die Zahl (N) und dazu Minuten, Stunden, Tage oder Wochen. | Alle 6 Stunden |
 | **Täglich** | Einmal am Tag zu einer Uhrzeit. | Täglich um 03:00 Uhr |
 | **Wochentags** | An den Tagen, die du wählst, zu einer Uhrzeit. | Mo und Fr um 04:15 Uhr |
 | **Echtzeit** | Wenn sich eine Datei ändert, siehe unten. | Dokumente, an denen du arbeitest |
-| **Cron** | Ein Cron-Ausdruck, den du eintippst. | `0 */6 * * *` |
+| **Cron** | Für Fortgeschrittene: ein Zeitplan in der Kurzschrift Cron, die von Linux-Servern bekannt ist. | `0 */6 * * *` heißt alle 6 Stunden |
 
-Die Zeiten richten sich nach der Uhr des Rechners, auf dem ArrowLoop läuft. Im Container legt die Variable `TZ` sie fest. Die Handy-App wacht etwa alle fünfzehn Minuten auf, öfter läuft ein Auftrag dort also nicht.
+Die Zeiten richten sich nach der Uhr des Rechners, auf dem ArrowLoop läuft. Im Container legt die Variable `TZ` sie fest. Ist die Handy-App geschlossen, wacht sie etwa alle fünfzehn Minuten auf, öfter läuft ein Zeitplan dort also nicht. Nur ein neues Foto oder Video startet einen Auftrag mit **Echtzeit** schon kurz danach.
 
-In der Auftragsdatei: `"schedule": "0 3 * * *"`. Siehe [Auftragsdatei](../reference/job-file.md#fields).
+Nur wenn du Aufträge [als Datei](../reference/job-file.md#fields) schreibst: `"schedule": "0 3 * * *"`
 
 ## Laufen, sobald sich etwas ändert {#watch}
 
@@ -35,7 +35,7 @@ Beobachten lässt sich nur ein Ordner auf dem Rechner, auf dem ArrowLoop läuft.
 ??? note "Unter Windows ist ein beobachteter Ordner in Benutzung"
     Die Ordner darüber kannst du nicht umbenennen oder verschieben, solange der Auftrag beobachtet. Wähl vorher einen anderen Zeitplan oder schließ ArrowLoop. **Hardware sicher entfernen** funktioniert weiterhin.
 
-In der Auftragsdatei: `"watch": true` zusammen mit einem `schedule`
+Nur wenn du Aufträge [als Datei](../reference/job-file.md#fields) schreibst: `"watch": true` zusammen mit einem `schedule`
 
 ## Beim Programmstart laufen {#start}
 
@@ -49,7 +49,7 @@ Ein Computer, der nachts aus war, hat seinen Lauf verpasst. **Beim Programmstart
 
 Bei mehreren langen Aufträgen wählst du am besten **Wenn fällig**. Aufträge, die so starten, laufen nacheinander. Die Handy-App holt Verpasstes von selbst nach und hat keine solche Einstellung.
 
-In der Auftragsdatei: `"runAtStart": true` oder `"runAtStart": "due"`
+Nur wenn du Aufträge [als Datei](../reference/job-file.md#fields) schreibst: `"runAtStart": true` oder `"runAtStart": "due"`
 
 ## Einen Auftrag nach dem anderen starten {#chain}
 
@@ -61,11 +61,11 @@ Der nächste Auftrag startet nur, wenn der Lauf gut endet. Nach einem fehlgeschl
 
 Willst du mehrere Aufträge von Hand starten, nimm [Gruppe starten](list.md#groups).
 
-In der Auftragsdatei: `"then": "HDD to cloud"`
+Nur wenn du Aufträge [als Datei](../reference/job-file.md#fields) schreibst: `"then": "HDD to cloud"`
 
 ## Nur in bestimmten Netzen laufen {#network}
 
-Das gilt für Aufträge mit einer Seite in einer Cloud oder auf einem Server, in der Handy-App und in der Desktop-App auf einem Laptop.
+Diese Einstellung gibt es in der Handy-App und in der Desktop-App auf einem Laptop. Eine Seite des Auftrags muss dafür in einer Cloud oder auf einem Server liegen.
 
 1. Öffne den Reiter **Übertragung** und geh zu **Netz**.
 2. Wähl unter **WLANs** die Option **Nur bestimmte**.
@@ -73,9 +73,9 @@ Das gilt für Aufträge mit einer Seite in einer Cloud oder auf einem Server, in
 
 Auf dem Handy kannst du außerdem **Mobile Daten** und **Roaming** ausschalten. Diese Einstellungen halten nur zeitgesteuerte Läufe zurück. Ein Lauf, den du selbst startest, läuft trotzdem.
 
-Sind bestimmte WLANs eingetragen, wartet ein Laptop am Netzwerkkabel. Um den Namen des WLANs zu sehen, braucht ArrowLoop Zugriff auf den Standort.
+Hast du bestimmte WLANs eingetragen, startet auf einem Laptop kein zeitgesteuerter Lauf, solange er nur per Netzwerkkabel verbunden ist. Um den Namen des WLANs zu sehen, braucht ArrowLoop Zugriff auf den Standort.
 
-In der Auftragsdatei: `"wifis": ["Home"]`, `"noMobile": true`, `"noRoaming": true`
+Nur wenn du Aufträge [als Datei](../reference/job-file.md#fields) schreibst: `"wifis": ["Home"]`, `"noMobile": true`, `"noRoaming": true`
 
 ## Was nach einem Fehler passiert {#failure}
 

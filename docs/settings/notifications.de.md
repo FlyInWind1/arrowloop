@@ -22,12 +22,12 @@ Beispiel: ntfy auf deinem Handy. Denk dir ein Thema aus, das niemand errät, abo
 
 | Kanal | Was du eingibst |
 |---|---|
-| **Discord**, **Slack** | Die Webhook-Adresse des Kanals. |
+| **Discord**, **Slack** | Die Webhook-Adresse des Kanals. Du erstellst sie in Discord oder Slack, und was dorthin geht, erscheint im Kanal. |
 | **ntfy** | Die Adresse des Themas. Ein Token nur, wenn das Thema eines verlangt. |
 | **Gotify** | Die Adresse deines Servers und ein App-Token. |
 | **Matrix** | Den Heimserver, den Raum und ein Zugangstoken. Das Konto muss im Raum sein. |
 | **Apprise** | Die Adresse eines Apprise-API-Servers, den du betreibst. |
-| **Shoutrrr** | Eine Adresse je Dienst, zum Beispiel `telegram://token@telegram?chats=@channel`. Damit erreichst du Telegram, Pushover, Teams und über zwanzig weitere, ohne einen Server. |
+| **Shoutrrr** | Eine Adresse je Dienst, zum Beispiel `telegram://token@telegram?chats=@channel`. Damit erreichst du Telegram, Pushover, Teams und über zwanzig weitere, ohne einen Server. Wie die Adresse für einen Dienst aussieht, steht in der [Dokumentation von Shoutrrr](https://shoutrrr.nickfedor.com/). |
 | **Healthchecks.io** | Die Adresse eines Checks. Siehe unten. |
 | **E-Mail** | Mailserver, Port, Verschlüsselung, Anmeldung, Absender und Empfänger. |
 | **Webhook** | Eine beliebige Adresse mit der Methode, den Headern und dem Inhalt, die du festlegst. |
@@ -39,7 +39,7 @@ Die eigenen Benachrichtigungen von Unraid fehlen in der Liste, weil ein Containe
 | **Nachricht senden** | Du erfährst von |
 |---|---|
 | **Nie** | Nichts. Der Kanal behält seine Einstellungen. |
-| **Wenn ein Lauf scheitert** | Gescheiterten Läufen und Aufträgen, die eine [Bremse](../safety.md#brakes) anhält. |
+| **Wenn ein Lauf scheitert** | Gescheiterten Läufen und Aufträgen, die eine [Bremse](../safety.md#brakes) zur Sicherheit angehalten hat, etwa weil zu viel gelöscht würde. |
 | **Nach jedem Lauf** | Jedem Lauf, ob gut oder schlecht. |
 
 Zwei Schalter in der Karte **Anomalien** unter **Einstellungen > Sicherheitsnetz** ändern das für alle Kanäle:
@@ -49,13 +49,13 @@ Zwei Schalter in der Karte **Anomalien** unter **Einstellungen > Sicherheitsnetz
 
 ## Merken, wenn gar nichts läuft {#healthchecks}
 
-Ist der Server aus, kann er keine Nachricht senden. Ein Check bei Healthchecks.io merkt es, weil der Ping ausbleibt, auf den er wartet.
+Ist der Server aus, kann er keine Nachricht senden. Der Dienst Healthchecks.io merkt es trotzdem. Er erwartet zu jedem Lauf ein kurzes Lebenszeichen, einen Ping, und warnt dich, wenn es ausbleibt.
 
-1. Leg dort einen Check mit demselben Zeitplan wie dein Auftrag an.
-2. Füg den Kanal **Healthchecks.io** hinzu und gib die Ping-Adresse unter **Check für jeden Auftrag** ein.
-3. Soll ein Auftrag einen eigenen Check haben, wähl ihn unter **Ein eigener Check** und gib eine andere Adresse ein.
+1. Leg dort eine Überwachung an, einen Check. Gib ihm den Zeitplan deines Auftrags, bei mehreren den des Auftrags, der am häufigsten läuft.
+2. Füg den Kanal **Healthchecks.io** hinzu und gib die Ping-Adresse unter **Check für jeden Auftrag** ein. Unter **Nachricht senden** passt alles außer **Nie**, denn der Ping geht bei jedem Lauf hinaus.
+3. Soll ein Auftrag einen eigenen Check haben, wähl unter **Ein eigener Check** den Auftrag und gib die Adresse seines Checks ein.
 
-Ein angehaltener Auftrag zählt als gescheitert. Benennst du einen Auftrag um, trag seinen eigenen Check noch einmal ein.
+Ein angehaltener Auftrag zählt als gescheitert.
 
 ## Einen Kanal pausieren oder entfernen {#pause}
 
@@ -63,4 +63,4 @@ Klick auf **Bearbeiten** und schalte **Hierhin senden** aus. Der Kanal bleibt, s
 
 Die Handy-App nutzt diese Kanäle nicht. Sie meldet ihre Läufe als Benachrichtigungen von Android.
 
-In der Auftragsdatei: `"notify": {"channels": [...]}`. Siehe [Auftragsdatei](../reference/job-file.md).
+Nur wenn du Aufträge [als Datei](../reference/job-file.md) schreibst: `"notify": {"channels": [...]}`

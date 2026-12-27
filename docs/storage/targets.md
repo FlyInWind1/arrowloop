@@ -16,7 +16,7 @@ In a job, the target then shows up in **Choose a folder**.
 
 ## A NAS over SFTP or SMB {#nas}
 
-Click **Server**, then **SFTP** if the NAS offers SSH, or **SMB** for a shared folder.
+Click **Server**, then **SMB** if you want to use a shared folder. Pick **SFTP** if the SFTP or SSH service is switched on in the settings of the NAS.
 
 | Field | SFTP | SMB |
 |---|---|---|
@@ -28,7 +28,7 @@ Click **Server**, then **SFTP** if the NAS offers SSH, or **SMB** for a shared f
 
 Enter the server without `http://` and without a folder. You pick the share or folder in the job.
 
-For SFTP, the test shows the **Server key**. ArrowLoop remembers it when you save and refuses the server if the key ever changes.
+For SFTP, the test shows the **Server key**. ArrowLoop remembers it when you save and refuses the server if the key ever changes. If you reinstalled the server yourself, open the target, empty **Pinned host keys** under **Other settings**, test it again and save.
 
 ![The form of an SFTP target with server, user name, password, port and key file.](../assets/screenshots/target-form.webp)
 
@@ -36,7 +36,7 @@ For SFTP, the test shows the **Server key**. ArrowLoop remembers it when you sav
 
 1. In Nextcloud, create an app password under **Settings > Security**.
 2. In ArrowLoop, click **Cloud**, then **Nextcloud**.
-3. **Address** is the full WebDAV address, such as `https://cloud.example.com/remote.php/webdav/`.
+3. **Address** is the one you open Nextcloud with in the browser, plus `/remote.php/webdav/`, such as `https://cloud.example.com/remote.php/webdav/`.
 4. **User name** is the name you sign in with, and **Password** is the app password.
 
 ownCloud and OpenCloud have tiles of their own. For any other WebDAV server, click **Server**, then **WebDAV**.
@@ -46,22 +46,24 @@ ownCloud and OpenCloud have tiles of their own. For any other WebDAV server, cli
 1. Click **Object storage**, then your service, such as **MinIO** or **Garage**. If it is not there, pick **S3 compatible**.
 2. Enter the **Access key** and the **Secret key** from the service.
 3. **Endpoint** is the address of your own server, such as `http://192.168.1.10:9000`. Leave it empty for Amazon.
-4. **Region** is the one the bucket is in. Your own server usually takes `us-east-1`.
+4. **Region** is the one your bucket is in. That is what S3 calls the topmost folder. Your own server usually takes `us-east-1`.
 
 If the key may open only one bucket, enter its name in **Other settings** under **Bucket**.
 
 ## Services that sign in through a browser {#browser-sign-in}
 
-Google Drive, OneDrive, Dropbox and some others want a token. You make it once with [rclone](https://rclone.org/downloads/) on a computer with a browser.
+Google Drive, OneDrive, Dropbox and some others want a token, a long sign-in code, instead of your password. You make it once with the free program rclone on a computer with a browser.
 
-1. Run this there, with the name the form shows for your service:
+1. Download [rclone](https://rclone.org/downloads/) there and unzip it.
+2. Open the unzipped folder in a terminal. On Windows 11, right-click inside the folder and pick **Open in Terminal**.
+3. Enter this command. In place of `drive`, use the name the form shows for your service:
 
     ```bash
-    rclone authorize "drive"
+    ./rclone authorize "drive"
     ```
 
-2. Sign in on the page that opens.
-3. Copy the whole line rclone prints and paste it into **Sign-in token**.
+4. Sign in on the page that opens.
+5. Copy the whole line rclone prints and paste it into **Sign-in token** in ArrowLoop.
 
 Leave **Client ID** and **Client secret** empty, or fill in both if you registered your own application. If your account has several drives, the test asks which one to use.
 
@@ -71,7 +73,7 @@ The Targets page tests every target when it opens. **Test connection** repeats i
 
 - **Connected**: the target answers. If it reports its size, a bar shows how full it is.
 - **Not connected**: the reason stands below the name.
-- **Certificate not trusted**: normal for a server that made its own. Compare the fingerprint with the one on the server, then click **Trust this certificate**.
+- **Certificate not trusted**: normal for a server that made its own. [Compare the fingerprint](../troubleshooting.md#certificate) with your server's, then click **Trust this certificate**.
 
 !!! warning
     If a certificate you already trusted changes and you did not replace it, do not trust the new one. Someone may be listening in.

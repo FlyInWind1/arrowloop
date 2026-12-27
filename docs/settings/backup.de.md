@@ -14,7 +14,7 @@ Was hineinkommt, hängt von deinem [Passwort](security.md#password) ab:
 | | Mit Passwort | Ohne Passwort |
 |---|---|---|
 | Aufträge und Einstellungen | Ja | Ja |
-| Ziele mit ihren Anmeldungen | Ja, außer **Zugangsdaten** ist aus (**Zugangsdaten mitsichern** auf dem Handy) | Nein |
+| Ziele mit ihren Anmeldungen | Ja, solange in der Karte **Automatische Sicherungen** der Schalter **Zugangsdaten** an ist (auf dem Handy **Zugangsdaten mitsichern**) | Nein |
 | Die Datei | Verschlüsselt | Klartext |
 
 !!! warning
@@ -24,15 +24,15 @@ Das Passwort selbst, die Zwei-Faktor-Authentifizierung, Passkeys, API-Tokens und
 
 ## Einstellungen wiederherstellen {#restore}
 
-1. Öffne **Einstellungen > Allgemein** und klick auf **Einstellungen importieren**.
+1. Öffne **Einstellungen > Allgemein** und klick auf **Einstellungen importieren**. Auf dem Handy heißt der Knopf **Datei zum Importieren wählen**.
 2. Wähl die Datei.
 3. Ist sie verschlüsselt, gib das Passwort ein, das beim Erstellen der Datei galt.
 4. Bestätige.
 
 !!! warning "Das ersetzt alle Aufträge und Einstellungen"
-    Vorher legt ArrowLoop eine Kopie der aktuellen Einrichtung in den Sicherungsordner. Exportier sie auch selbst, wenn du sie noch brauchst.
+    Brauchst du die aktuelle Einrichtung noch, exportier sie vor dem Import. Ist **Automatisch sichern** an, legt ArrowLoop auch selbst eine Kopie in den Sicherungsordner. Neuere Kopien verdrängen sie dort mit der Zeit.
 
-Ziele aus der Datei ersetzen die mit demselben Namen. Deine anderen Ziele bleiben. Befehle vor und nach einem Lauf bleiben nur bei Aufträgen erhalten, die sie auf diesem Rechner schon haben.
+Ziele aus der Datei ersetzen die mit demselben Namen. Deine anderen Ziele bleiben. In einer Datei ohne Passwort stehen keine Ziele. Auf einem neuen Rechner legst du sie unter **Einstellungen > Ziele** mit denselben Namen neu an. Bis dahin schlagen ihre Aufträge fehl. Befehle vor und nach einem Lauf kommen nie aus der Datei. Aufträge, die es auf diesem Rechner schon gibt, behalten ihre.
 
 ## Automatische Sicherungen {#automatic}
 
@@ -43,13 +43,15 @@ Sie sind von Anfang an eingeschaltet. Jede Nacht um 03:00 Uhr macht ArrowLoop ei
 | **Abstand** | 1 Tag |
 | **Um** | 03:00 |
 | **Behalten** | 7 Sicherungen |
-| **Ordner** | `backups` neben den Einstellungen |
+| **Ordner** | `backups` im [Einstellungsordner](../reference/job-file.md#where), im Container `/config/backups` |
 
-Beispiel: Gib einen Ordner auf deinem NAS an, der auf diesem Rechner eingebunden ist, dann überstehen die Kopien eine kaputte Festplatte.
+Beispiel: Gib einen Ordner auf deinem NAS an, den dieser Rechner als Laufwerk sieht, etwa `N:\ArrowLoop`. Dann überstehen die Kopien eine kaputte Festplatte.
 
-War der Rechner aus, entsteht die Sicherung, sobald er wieder da ist. Um eine Kopie wiederherzustellen, wähl sie mit **Einstellungen importieren** aus.
+War der Rechner aus, entsteht die Sicherung, sobald er wieder da ist.
 
-Auf dem Handy bleiben die Kopien in der App und sind weg, wenn du sie deinstallierst. Wähl einen Ordner in Download oder Documents, um sie zu behalten.
+Um eine Kopie wiederherzustellen, klick auf **Einstellungen importieren** und wähl sie in diesem Ordner aus. Ihr Name beginnt mit `arrowloop-auto-`, dann folgen Datum und Uhrzeit. Läuft ArrowLoop auf einem Server, kopier die Datei zuerst auf den Rechner, an dem du sitzt.
+
+Auf dem Handy bleiben die Kopien in der App. Dort kannst du sie nicht zum Importieren auswählen, und sie sind weg, wenn du die App deinstallierst. Wähl deshalb einen Ordner in Download oder Documents.
 
 ## Von FolderSync oder luckyBackup umziehen {#import}
 

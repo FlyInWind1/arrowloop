@@ -24,11 +24,11 @@ Runs that changed nothing are folded into one row per day. **Show** opens it. Fi
 
 Example: type `budget` to see when `Budget.xlsx` was copied, replaced or moved to the trash, and by which job.
 
-**Findings** next to it lists the [notes and held runs](../safety.md#findings) closed in the last thirty days.
+Next to **Files** is **Findings**. It lists the [notes and held runs](../safety.md#findings) closed in the last thirty days.
 
 ## Sort, filter and search {#lists}
 
-The lists in **History**, **Trash**, **Conflicts** and **Anomalies** and on a job's page work the same way.
+The lists in **History**, **Trash**, **Conflicts** and **Anomalies** and on a job's page work the same way. Only the runs and files in **History** cannot be sorted, since the newest always comes first there.
 
 | You want to | Do this |
 |---|---|
@@ -37,7 +37,6 @@ The lists in **History**, **Trash**, **Conflicts** and **Anomalies** and on a jo
 | Search | Start typing, or press Ctrl+F. Escape closes the search. |
 | See everything again | Click **Show everything**. |
 
-- **History** always stays newest first, so its headings only filter.
 - Example: to see only failed runs, click the ▾ beside **State** and pick **Only errors**.
 - In the **Files** list and on a job's page, drag a heading to move its column and drag its edge to change the width.
 - On a touch screen, the magnifier beside the headings opens the search.

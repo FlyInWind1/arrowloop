@@ -24,17 +24,17 @@ Stell **Bewegung** auf **Aus** oder **Sanft**. Verlangt dein System weniger Bewe
 
 ## Festlegen, was in der Seitenleiste steht {#sidebar}
 
-Die Karte **Seitenleiste** hat je einen Schalter für **Übersicht**, **Ziele** und **Instanzen**. Eine Seite, die du ausschaltest, findest du weiter unter **Einstellungen**. Ohne die Übersicht öffnet ArrowLoop mit **Aufträge**.
+Die Karte **Seitenleiste** hat je einen Schalter für **Übersicht**, **Ziele** und **Instanzen**. Eine ausgeschaltete Seite erreichst du immer noch über **Einstellungen**. Ohne die Übersicht öffnet ArrowLoop mit **Aufträge**.
 
 Beispiel: Schalte **Ziele** ein, wenn du oft nachsiehst, wie voll dein NAS ist.
 
-Auf dem Handy macht **Übersicht in der Leiste** dasselbe für die Leiste.
+In der Handy-App gibt es dafür unter **Einstellungen > Aussehen** den Schalter **Übersicht in der Leiste**. Er blendet die Übersicht in der Leiste unten ein oder aus.
 
 ## Eine Einstellung finden {#search}
 
 Drück in den Einstellungen `/` oder Strg+K und tipp ein Wort, zum Beispiel `Wiederholungen`.
 
-Die Seiten der Einstellungen kannst du in deine eigene Reihenfolge ziehen. **Zurücksetzen** neben **Reihenfolge der Kacheln** bringt die erste zurück.
+Die Seiten der Einstellungen kannst du in deine eigene Reihenfolge ziehen. **Zurücksetzen** neben **Reihenfolge der Kacheln** stellt die ursprüngliche Reihenfolge wieder her.
 
 ## Sehen, was ein Update geändert hat {#whats-new}
 

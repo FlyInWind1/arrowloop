@@ -11,7 +11,7 @@ The preview lists everything a run would do before it does it. Use it before a j
 
 ![The preview of a job: one row per file with both sides, the arrow between them and what will happen.](../assets/screenshots/preview.webp)
 
-Nothing changes until you click **Run**. If a file changes while you read, the run leaves it for the next one.
+Nothing changes until you click **Run 12 of 14**. If a file changes while you read, the run leaves it for the next one.
 
 A row you left out comes back with the next run. To keep a file out for good, [exclude it](files.md#exclude).
 
@@ -30,7 +30,7 @@ On a job that runs both ways, click the arrow of a row to turn it around.
 
 ![The preview with one row turned around, so a new file goes to the trash.](../assets/screenshots/preview-turned.webp)
 
-For all rows at once, use the two buttons at the bottom, such as **NAS wins for all**. Conflicts keep their own answer.
+For all rows at once, use the two buttons at the bottom, such as **NAS wins for all**. These buttons do not change conflicts. What you picked below such a row still counts.
 
 !!! warning
     An edit you turn around is gone, unless the job [keeps old versions](trash.md#versions).

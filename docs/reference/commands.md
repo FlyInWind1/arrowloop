@@ -1,12 +1,12 @@
 # Commands before and after a run
 
-A job can run a command before it starts and another one when it is done. Use this to write a database dump, stop a service or mount a drive.
+A job can run a command before it starts and another one when it is done. Use this to save a database to a file first, stop a service or mount a drive.
 
 ## Add a command {#add}
 
 Commands can only be written in the [job file](job-file.md#edit). The interface shows them on the job's **When** tab and keeps them as they are.
 
-1. Stop ArrowLoop and open `arrowloop.json`.
+1. Stop ArrowLoop and open `arrowloop.json`. With a password set, the file is encrypted: get the [readable copy](job-file.md#readable) before you stop it.
 2. Add `before`, `after` or both to the job:
 
     ```json
@@ -22,6 +22,8 @@ Commands can only be written in the [job file](job-file.md#edit). The interface 
 
 3. Start ArrowLoop.
 
+In the example, `before` saves a PostgreSQL database into the folder the job copies.
+
 !!! warning
     A command runs with all the rights ArrowLoop has. Let nobody else write to `arrowloop.json`.
 
@@ -33,11 +35,13 @@ Commands can only be written in the [job file](job-file.md#edit). The interface 
 | If it fails | the run does not start | the run counts as failed |
 | Time limit | 15 minutes | 15 minutes |
 
-The run shows the last lines a failed command printed. Commands run through `sh -c`, or `cmd /C` on Windows. In a container they run inside the container.
+The run shows the last lines a failed command printed. Commands run through `sh -c`, or `cmd /C` on Windows. In a container they run inside the container. There you only have the basic tools of Debian, so no `pg_dump` and no `docker`. The example above is for ArrowLoop as a single program on the server.
 
-On Windows, a command with several lines follows the rules of a `.cmd` file, so a `for` variable is written `%%i`.
+On Windows, a command with several lines follows the rules of a `.cmd` file, so a `for` variable is written `%%i`. In the job file, write every `\` twice, as in `D:\\Tools\\done.cmd`.
 
 ## What a command knows {#variables}
+
+ArrowLoop hands the command details of the run in variables. Write `$ARROWLOOP_JOB`, or `%ARROWLOOP_JOB%` on Windows, where the job's name should go.
 
 | Variable | What it holds |
 |---|---|
@@ -48,7 +52,7 @@ On Windows, a command with several lines follows the rules of a `.cmd` file, so 
 | `ARROWLOOP_COPIED`, `ARROWLOOP_MOVED`, `ARROWLOOP_DELETED` | Number of files |
 | `ARROWLOOP_CONFLICTS`, `ARROWLOOP_SKIPPED` | Conflicts, and files left for later |
 
-`before` knows only the first three.
+`before` knows only `ARROWLOOP_JOB`, `ARROWLOOP_LEFT` and `ARROWLOOP_RIGHT`.
 
 ## Keep in mind {#limits}
 

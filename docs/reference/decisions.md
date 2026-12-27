@@ -1,6 +1,6 @@
 # How a run decides
 
-A run compares three things: the left side, the right side, and what both sides last agreed on. This page shows what it does with the result in a job that runs both ways.
+A run compares three things: the left side, the right side, and how both sides looked after the last sync. This page shows what it does with the result in a job that runs both ways.
 
 ## What happens to a file {#table}
 
@@ -28,7 +28,7 @@ One-way jobs follow their [mode](../jobs/modes.md).
 
 ## Renamed files {#renames}
 
-A file you rename or move to another folder is renamed on the other side too, without copying it again. This needs a checksum on that storage. Where there is none, the file is copied under its new name and the old one is deleted. The result is the same and takes longer.
+A file you rename or move to another folder is renamed on the other side too, without copying it again. ArrowLoop recognizes it by its MD5 checksum, a short fingerprint of its content. The storage where you renamed it has to provide that. A folder on the computer, S3 and Google Drive do, SMB, FTP and Dropbox do not. Without a checksum, the file is copied under its new name and the old one is deleted. The result is the same and takes longer.
 
 ## Two names for one file {#names}
 
@@ -44,4 +44,4 @@ A file you rename or move to another folder is renamed on the other side too, wi
 | Hard links | Each name arrives as a file of its own. |
 | Empty folders | They stay behind unless **Carry empty folders** is on. |
 
-S3 and other bucket storage has no real folders, so empty folders are never carried there. For S3, the target's option `directory_markers=true` changes that.
+S3 and other bucket storage has no real folders, so empty folders are never carried there. For S3 you can change that: open **Settings > Targets**, click **Edit** on the target and turn on **Mark empty folders** under **Other settings**.

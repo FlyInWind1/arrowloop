@@ -2,7 +2,7 @@
 
 Ein Konflikt ist eine Datei, die sich auf beiden Seiten geändert hat, bevor ein Lauf eine der Änderungen übertragen konnte. Das gibt es nur bei Aufträgen mit **Beide Wege**, und keine Fassung geht verloren.
 
-Ein Lauf behält beide Fassungen auf beiden Seiten. Die neuere behält ihren Namen, die ältere liegt daneben und heißt dann zum Beispiel `Budget.conflict-right-20261012-223200.xlsx`.
+Ein Lauf behält beide Fassungen auf beiden Seiten. Die neuere behält ihren Namen, die ältere liegt daneben und heißt dann zum Beispiel `Budget.conflict-right-20261012-223200.xlsx`. `right` heißt, dass sie von der rechten Seite stammt. Dahinter stehen Datum und Uhrzeit des Laufs (UTC).
 
 ## Einen Konflikt klären {#settle}
 
@@ -26,8 +26,8 @@ Die Fassung, die du behältst, bekommt auf beiden Seiten den schlichten Namen. D
 
 Wenn du immer die neueste Fassung willst, kann ArrowLoop für dich entscheiden.
 
-1. Öffne im Auftragsfenster **Gelöschtes**.
-2. Schalte **Bei einem Konflikt gewinnt die neuere Fassung** ein.
+1. Klick unter **Aufträge** beim Auftrag auf **Mehr > Bearbeiten**.
+2. Schalte im Reiter **Gelöschtes** den Schalter **Bei einem Konflikt gewinnt die neuere Fassung** ein und klick auf **Speichern**.
 
 Dann bleibt die Fassung, die zuletzt gespeichert wurde, und die andere kommt in den Papierkorb.
 
@@ -36,16 +36,22 @@ Dann bleibt die Fassung, die zuletzt gespeichert wurde, und die andere kommt in 
 
 Zwei Fassungen, die innerhalb von etwa zwei Sekunden gespeichert wurden, werden trotzdem ein Konflikt.
 
-In der Auftragsdatei: `"newerWins": true`. Siehe [Auftragsdatei](../reference/job-file.md#fields).
+Nur wenn du Aufträge [als Datei](../reference/job-file.md#fields) schreibst: `"newerWins": true`
 
 ## Groß- und Kleinschreibung {#case}
 
-Für Windows sind `Photo.jpg` und `photo.jpg` eine Datei. Für Linux sind es zwei. ArrowLoop findet heraus, was jede Seite kann, und behandelt sie als eine Datei, wenn eine der Seiten sie nicht unterscheiden kann.
+Für Windows sind `Photo.jpg` und `photo.jpg` eine Datei. Für Linux sind es zwei. ArrowLoop findet heraus, was jede Seite kann, und behandelt sie als eine Datei, wenn eine der Seiten sie nicht unterscheiden kann. Das klappt auch bei einer Windows-Freigabe, die unter Linux eingebunden ist.
 
-Manchmal liegt eine Seite falsch, etwa eine Windows-Freigabe, die unter Linux eingebunden ist. Du merkst es daran, dass jeder Lauf eine weitere Kopie einer Datei anlegt. Leg es dann in der Auftragsdatei fest:
+Legt trotzdem jeder Lauf eine weitere Kopie einer Datei an, hat ArrowLoop eine Seite falsch eingeschätzt. Dagegen hilft eine Zeile in der Datei `arrowloop.json`:
 
-```json
-"foldCase": true
-```
+1. Beende ArrowLoop und [öffne die Datei](../reference/job-file.md#edit). [Hier steht, wo sie liegt](../reference/job-file.md#where).
+2. Setz die Zeile mit `foldCase` direkt unter den Namen deines Auftrags, mit dem Komma am Ende:
 
-`true` heißt eine Datei, `false` heißt zwei. Im Auftragsfenster gibt es dafür keinen Schalter.
+    ```json
+    "name": "Photos to NAS",
+    "foldCase": true,
+    ```
+
+3. Speichere die Datei und starte ArrowLoop.
+
+Mit `true` gelten beide Schreibweisen als eine Datei, mit `false` als zwei.

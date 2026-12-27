@@ -13,15 +13,15 @@ A job runs when you click **Run now**, on a schedule, or as soon as a file chang
 | Runs | What it does | Example |
 |---|---|---|
 | **Manual** | Only when you start it. | A USB drive you plug in by hand |
-| **Every N** | Every so many minutes, hours, days or weeks. | Every 6 hours |
+| **Every N** | At a fixed interval. You pick the number (N) and minutes, hours, days or weeks. | Every 6 hours |
 | **Every day** | Once a day at a time. | Daily at 03:00 |
 | **Weekdays** | On the days you pick, at a time. | Mon and Fri at 04:15 |
 | **Real time** | When a file changes, see below. | Documents you work on |
-| **Cron** | A cron expression you type. | `0 */6 * * *` |
+| **Cron** | For advanced users: a schedule in cron, a shorthand known from Linux servers. | `0 */6 * * *` means every 6 hours |
 
-Times follow the clock of the machine ArrowLoop runs on. In the container, the `TZ` variable sets it. The phone app wakes about every fifteen minutes, so a job there runs no more often than that.
+Times follow the clock of the machine ArrowLoop runs on. In the container, the `TZ` variable sets it. While the phone app is closed, it wakes about every fifteen minutes, so a schedule there runs no more often than that. Only a new photo or video starts a **Real time** job shortly after it appears.
 
-In the job file: `"schedule": "0 3 * * *"`. See [Job file](../reference/job-file.md#fields).
+Only if you write jobs [as a file](../reference/job-file.md#fields): `"schedule": "0 3 * * *"`
 
 ## Run as soon as something changes {#watch}
 
@@ -35,7 +35,7 @@ Only a folder on the machine ArrowLoop runs on can be watched. A change on a clo
 ??? note "On Windows, a watched folder is in use"
     You cannot rename or move the folders above it while the job watches. Pick another schedule first or close ArrowLoop. **Safely Remove Hardware** still works.
 
-In the job file: `"watch": true` together with a `schedule`
+Only if you write jobs [as a file](../reference/job-file.md#fields): `"watch": true` together with a `schedule`
 
 ## Run at program start {#start}
 
@@ -49,7 +49,7 @@ A computer that was off at night missed its run. **At program start** makes up f
 
 With several long jobs, pick **When due**. Jobs that start this way run one after another. The phone app catches up by itself and has no such setting.
 
-In the job file: `"runAtStart": true` or `"runAtStart": "due"`
+Only if you write jobs [as a file](../reference/job-file.md#fields): `"runAtStart": true` or `"runAtStart": "due"`
 
 ## Start one job after another {#chain}
 
@@ -61,11 +61,11 @@ The next job starts only if the run ends well. After a failed or stopped run, or
 
 To start several jobs by hand, use [Run group](list.md#groups).
 
-In the job file: `"then": "HDD to cloud"`
+Only if you write jobs [as a file](../reference/job-file.md#fields): `"then": "HDD to cloud"`
 
 ## Run only on certain networks {#network}
 
-This is for jobs with a side on a cloud or server, in the phone app and in the desktop app on a laptop.
+The phone app and the desktop app on a laptop have this setting. One side of the job has to be on a cloud or a server.
 
 1. Open the **Transfer** tab and go to **Network**.
 2. Under **Wifis**, pick **Only certain ones**.
@@ -73,9 +73,9 @@ This is for jobs with a side on a cloud or server, in the phone app and in the d
 
 On the phone you can also switch off **Mobile data** and **Roaming**. These settings hold back timed runs only. A run you start yourself goes ahead.
 
-With certain wifis set, a laptop on a network cable waits. ArrowLoop needs location access to see the wifi's name.
+If you named certain wifis, a laptop starts no timed run while it is connected by network cable only. ArrowLoop needs location access to see the wifi's name.
 
-In the job file: `"wifis": ["Home"]`, `"noMobile": true`, `"noRoaming": true`
+Only if you write jobs [as a file](../reference/job-file.md#fields): `"wifis": ["Home"]`, `"noMobile": true`, `"noRoaming": true`
 
 ## What happens after a failure {#failure}
 

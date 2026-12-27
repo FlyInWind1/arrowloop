@@ -8,16 +8,16 @@ A safety brake stopped a run that would delete or overwrite too much, or that fo
 
 1. Open **Anomalies** and read which files are affected.
 2. For **Empty side**, check that the drive is plugged in or the share is mounted. Once it is back, the job carries on by itself.
-3. Otherwise click **Run anyway** or **Take back**. See [Answer a held job](safety.md#held).
+3. If you want the changes, click **Run anyway**. If the files should be as they were before, click **Take back**. See [Answer a held job](safety.md#held).
 
-The command `arrowloop sync` has nobody to ask. If the change is right, run it once with `-brake-percent 0` or `-change-percent 0`.
+Only if you sync in a terminal with the command [`arrowloop sync`](reference/cli.md#sync): it cannot ask you and stops. If the change is right, run it once with `-brake-percent 0` when it would delete too much, or with `-change-percent 0` when it would overwrite too much.
 
 ## A side does not exist {#missing}
 
 The path is wrong, or a drive or share is not connected.
 
 1. Plug in the drive or mount the share.
-2. Check the folder in the job's settings.
+2. On **Jobs**, click **More > Edit** on the job and check the folder.
 3. Click **Run now**.
 
 A target folder that does not exist yet is fine. The first run creates it.
@@ -29,7 +29,7 @@ Open the run and look for **Left for later**. Each file has its reason there.
 | Reason | What to do |
 |---|---|
 | It changed in the last few seconds | Wait for the next run. |
-| ArrowLoop may not read it | Give ArrowLoop read access, for example with `chmod u+r`. In a container, see [permissions](installing/docker.md#permissions). |
+| ArrowLoop may not read it | Give ArrowLoop read access, for example with `chmod u+r`. The container runs as root and can read everything on the server's own disks. If it still fails there, the folder is a network share: check the rights of its user. |
 | Another program holds it open | Close the program, or allow administrator rights when Windows asks. |
 | Two names differ only in case | Rename one of them. See [Upper and lower case](jobs/conflicts.md#case). |
 
@@ -37,7 +37,7 @@ Open the run and look for **Left for later**. Each file has its reason there.
 
 Some servers take no files directly in their topmost folder, such as an SFTP login that owns only its home folder. The run stops before it changes anything.
 
-1. In the job's settings, pick a folder one level further down.
+1. Click **More > Edit** on the job and pick a folder one level further down.
 2. Click **Run now**.
 
 ## A run fails because a file was left twice {#left-twice}
@@ -62,20 +62,20 @@ The job leaves the file out.
 
 One side reports times that change by themselves, or rounds them.
 
-1. Open the job's settings and go to **Transfer**.
+1. Click **More > Edit** on the job and go to **Transfer**.
 2. Set **Compare files** to **Size only** or **Content only**. See [Comparing](jobs/transfer.md#compare).
 
-If the times are only a few seconds apart, a wider tolerance in the job file is enough: `"modWindow": "5s"`.
+If the times are only a few seconds apart, a wider tolerance is enough. Add `"modWindow": "5s"` to the job in the [job file](reference/job-file.md#edit).
 
-If the number of files grows with every run, one side may not tell upper from lower case although it says so. A Windows share mounted on Linux does that. Set `"foldCase": true` in the [job file](reference/job-file.md#fields).
+If the number of files grows with every run, one side may not tell upper from lower case, and ArrowLoop has not noticed. [Upper and lower case](jobs/conflicts.md#case) says how to fix it.
 
 ## A job has not run for days {#idle}
 
 Its runs fail, or nothing starts it.
 
 1. Open the job. If its last runs failed, follow the reason shown there.
-2. Check that the job is not paused, and that **Pause automatic runs** is off under **Settings > Sync**.
-3. Check the schedule. In a container it follows the container's time zone, so set `TZ`, for example `TZ=Europe/Berlin`.
+2. If the job is paused, click **More > Resume** on it. The switch **Pause automatic runs** under **Settings > Sync** has to be off too.
+3. Check the schedule. If ArrowLoop runs in a container, the container's time zone counts. If it is wrong, give the container the [variable](installing/docker.md#variables) `TZ`, for example with the value `Europe/Berlin`, and create it anew. With Docker Compose, `docker compose up -d` does that.
 4. If the job is limited to certain wifis, check them under **Network** on the **Transfer** tab.
 
 ## The FTP server says too many logins {#ftp}
@@ -93,17 +93,17 @@ Your server uses a certificate that no known authority signed, which is common f
 For a WebDAV target such as Nextcloud:
 
 1. Open the target and test it. ArrowLoop shows the certificate's **SHA-256 fingerprint**.
-2. Compare it with your server's, for example with `openssl x509 -noout -fingerprint -sha256 -in cert.pem`.
+2. Compare it with your server's. The easiest way is to open the server's address in a browser, click the symbol left of the address and look at the certificate. Or run `openssl x509 -noout -fingerprint -sha256 -in cert.pem` on the server, where `cert.pem` is its certificate file.
 3. If they match, click **Trust this certificate** and save.
 
 !!! warning
     If the fingerprint differs from your server's, do not trust it. Someone may be listening in between.
 
-For any other target, install the certificate of your own authority on the machine that runs ArrowLoop:
+For any other target, the machine that runs ArrowLoop has to trust the certificate. Download it as a file from your server, where it is usually in the settings under "Certificate". If you signed it with a certificate authority (CA) of your own, take the certificate of that authority. Then install the file like this:
 
 === "Container"
 
-    Mount a folder with the certificate and name it in `SSL_CERT_DIR`, then restart the container:
+    Mount a folder with the certificate, name it in `SSL_CERT_DIR` and create the container again. This is how it looks with `docker run`. In the `compose.yaml`, the first part goes under `volumes:` and the second under `environment:`, on Unraid you add them in the template as a path and a variable.
 
     ```bash
     -v /mnt/user/appdata/certs:/certs:ro -e SSL_CERT_DIR=/certs
@@ -132,7 +132,7 @@ Your `rclone.conf` is locked with a password of its own, set with `rclone config
 1. Enter that password once. ArrowLoop keeps it encrypted and your jobs start.
 2. If you would rather not have it kept, set the variable `RCLONE_CONFIG_PASS` instead.
 
-To make ArrowLoop forget the password, delete the file `rclone-password` beside `arrowloop.json`.
+To make ArrowLoop forget the password, stop it and delete the file `rclone-password`. It is [in the same folder as `arrowloop.json`](reference/job-file.md#where). Delete nothing else there, because `rclone.conf` holds your targets. At the next start ArrowLoop asks for the password again.
 
 ## The container restarts over and over {#restarts}
 
@@ -170,11 +170,17 @@ If that helps, please [open an issue](https://github.com/junkerderprovinz/arrowl
 
 ## Start a job over {#start-over}
 
-Each job keeps a record of what both sides last agreed on. Without it, the next run treats every file as new: it copies what differs and carries over no earlier deletion.
+Each job remembers how both sides looked after the last sync. A copy has the same settings but none of that memory. So replace the job with its copy.
 
-1. Pause the job and stop ArrowLoop.
-2. Delete the job's database. Its path is in the job's `state` field, usually `state/<id>.db` beside `arrowloop.json`.
-3. Start ArrowLoop and open the job's [preview](jobs/preview.md) before you run it.
+1. On **Jobs**, click **More > Duplicate** on the job and save the copy. It starts out paused.
+2. Open the copy's [preview](jobs/preview.md) and check what its first run would do.
+3. On the old job, click **More > Remove**, or **Delete** on the phone. Your files stay on both sides.
+4. On the copy, click **More > Resume**.
+
+!!! warning
+    To the first run every file is new. With **Both ways**, a file you deleted on only one side since the last run therefore comes back. A file that differs between the two sides becomes a [conflict](jobs/conflicts.md).
+
+The copy does not take over [commands before and after the run](reference/commands.md). If another job starts the old one, pick the copy there under [**Then start**](jobs/schedule.md#chain).
 
 ## Still stuck? {#report}
 

@@ -1,16 +1,19 @@
 # Other programs
 
-A script or a file manager can add jobs, and a dashboard can show how your jobs are doing. Each signs in with a token.
+A script or a file manager can add jobs, and a dashboard can show how your jobs are doing.
 
 ## Let another program add jobs {#jobs}
 
-This works in the container and with the `arrowloop` command, for example for [CannonCommander](https://github.com/junkerderprovinz/cannoncommander).
+Another program such as [CannonCommander](https://github.com/junkerderprovinz/cannoncommander) can add jobs when ArrowLoop runs as a container or as the [single program](../installing.md#binary). It does not work with the desktop app.
 
 1. Make a long random token, for example with `openssl rand -hex 32`.
-2. Set it as the variable `ARROWLOOP_API_TOKEN` and restart ArrowLoop.
+2. Give it to ArrowLoop as the environment variable `ARROWLOOP_API_TOKEN` and restart:
+    - Compose: the line `ARROWLOOP_API_TOKEN: "your-token"` under `environment:`, then `docker compose up -d`
+    - Unraid: the field in the advanced view of the template
+    - Single program: `export ARROWLOOP_API_TOKEN=your-token` in the terminal first
 3. Enter the same token in the other program.
 
-A script sends the token in the header `X-ArrowLoop-Token`. In the examples on this page it is in the variable `TOKEN`:
+A script sends the token in the header `X-ArrowLoop-Token`. The examples here are for a terminal on Linux or macOS. Store the token first with `TOKEN=your-token` and replace `nas.local` with the address of your ArrowLoop:
 
 ```bash
 curl -X POST http://nas.local:8422/api/jobs \
@@ -45,7 +48,7 @@ Send it as `Authorization: Bearer <token>`. **Revoke** ends it.
 
 ## Show the status on a dashboard {#status}
 
-Homepage, Homarr and similar dashboards read two addresses:
+Homepage, Homarr and similar dashboards can read two addresses. Add them to that of your ArrowLoop, as in the example below the table:
 
 | Address | What it gives |
 |---|---|
@@ -56,11 +59,13 @@ Homepage, Homarr and similar dashboards read two addresses:
 curl -H "Authorization: Bearer $TOKEN" http://nas.local:8422/api/fortress/v1/status
 ```
 
-Without a password in ArrowLoop, both addresses need no token. The log comes in pages with `?after=CURSOR&limit=50`, and `?lang=de` sets the language.
+You need the header only when ArrowLoop has a password. `TOKEN` then holds an [API token](#token) and not the `ARROWLOOP_API_TOKEN` from above.
+
+The log comes in pages of 50 entries, or up to 200 with `?limit=200`. At the end, `next` holds a value such as `120.4`. `?after=120.4` gets the entries after it. `?lang=de` sets the language.
 
 ## Change the speed limit from a script {#speed}
 
-With a token for **Everything**, this sets upload and download until ArrowLoop restarts or you change the limit in the settings:
+You need a token for **Everything**. The first number is the upload, the second the download. `1M` is one megabyte per second, `512k` half of that. The limit holds until ArrowLoop restarts, you change it in the settings, or a timetable there switches to its next step:
 
 ```bash
 curl -X POST http://nas.local:8422/api/bwlimit \

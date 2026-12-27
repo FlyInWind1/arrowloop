@@ -14,7 +14,7 @@ What goes in depends on your [password](security.md#password):
 | | With a password | Without a password |
 |---|---|---|
 | Jobs and settings | Yes | Yes |
-| Targets with their logins | Yes, unless **Sign-ins** is off (**Include credentials** on the phone) | No |
+| Targets with their logins | Yes, while the switch **Sign-ins** on the **Automatic backups** card is on (**Include credentials** on the phone) | No |
 | The file | Encrypted | Plain text |
 
 !!! warning
@@ -24,15 +24,15 @@ The password itself, two-factor authentication, passkeys, API tokens and VPN log
 
 ## Restore the settings {#restore}
 
-1. Open **Settings > General** and click **Import settings**.
+1. Open **Settings > General** and click **Import settings**. On the phone the button is **Choose a file to import**.
 2. Choose the file.
 3. If it is encrypted, enter the password that was set when the file was made.
 4. Confirm.
 
 !!! warning "This replaces all jobs and settings"
-    ArrowLoop puts a copy of the current setup into the backup folder first. Export it yourself too if you still need it.
+    If you still need the current setup, export it before the import. While **Back up automatically** is on, ArrowLoop also puts a copy into the backup folder itself. Newer copies push it out in time.
 
-Targets from the file replace those with the same name. Your other targets stay. Commands before and after a run are kept only for jobs that already have them on this machine.
+Targets from the file replace those with the same name. Your other targets stay. A file made without a password holds no targets. On a new machine, create them again under **Settings > Targets** with the same names. Until then, their jobs fail. Commands before and after a run never come from the file. Jobs that already exist on this machine keep theirs.
 
 ## Automatic backups {#automatic}
 
@@ -43,13 +43,15 @@ They are on from the start. Every night at 03:00, ArrowLoop makes a copy if some
 | **Interval** | 1 day |
 | **At** | 03:00 |
 | **Keep** | 7 backups |
-| **Folder** | `backups` next to the settings |
+| **Folder** | `backups` in the [settings folder](../reference/job-file.md#where), in a container `/config/backups` |
 
-Example: enter a folder on your NAS that is mounted on this machine, and the copies survive a broken disk.
+Example: enter a folder on your NAS that this machine sees as a drive, such as `N:\ArrowLoop`. The copies then survive a broken disk.
 
-If the machine was off, the backup is made as soon as it is back. To restore a copy, choose it with **Import settings**.
+If the machine was off, the backup is made as soon as it is back.
 
-On the phone the copies stay inside the app and are gone when you uninstall it. Choose a folder in Download or Documents to keep them.
+To restore a copy, click **Import settings** and choose it in this folder. Its name starts with `arrowloop-auto-`, followed by the date and time. If ArrowLoop runs on a server, first copy the file to the computer you sit at.
+
+On the phone the copies stay inside the app. You cannot choose them there for an import, and they are gone when you uninstall the app. So choose a folder in Download or Documents.
 
 ## Move over from FolderSync or luckyBackup {#import}
 

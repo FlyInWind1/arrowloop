@@ -11,8 +11,8 @@ Jede Karte zeigt einen Status. Klick auf **Angehalten**, **Konflikt wartet** ode
 | Status | Was er bedeutet |
 |---|---|
 | Grüner Punkt und eine Uhrzeit | Der letzte Lauf hat geklappt. |
-| **Läuft** | Ein Lauf ist unterwegs. **Wartet, bis er dran ist** heißt, dass ein anderer Auftrag vorgeht. |
-| **Angehalten** | Eine Sicherheitsbremse hat den Auftrag gestoppt, bis du [entscheidest](../safety.md#findings). |
+| **Läuft** | Ein Lauf ist unterwegs. **Wartet, bis er dran ist** heißt, dass zuerst ein anderer Auftrag fertig werden muss. |
+| **Angehalten** | ArrowLoop hat vorsichtshalber gestoppt, zum Beispiel weil der Lauf sehr viele Dateien gelöscht hätte. Klick darauf und [entscheide](../safety.md#held), ob er trotzdem laufen soll. |
 | **Fehlgeschlagen** | Der letzte Lauf ist fehlgeschlagen. Der Grund steht auf der Karte. |
 | **Konflikt wartet** | Eine Datei hat sich auf beiden Seiten geändert, siehe [Konflikte](conflicts.md). |
 | **Bitte ansehen** | Es gibt einen Hinweis zum Auftrag. |
@@ -31,7 +31,7 @@ Alles Weitere steckt hinter **Mehr**, dem Knopf mit den drei Punkten auf der Kar
 
 ![Das Menü Mehr eines Auftrags mit Pausieren, Bearbeiten, Duplizieren, Laufprotokoll, Vorschau und den übrigen Einträgen.](../assets/screenshots/job-menu.webp)
 
-- **Duplizieren** öffnet eine Kopie mit denselben beiden Ordnern. Sie ist zuerst pausiert, also ändere eine Seite, bevor du sie fortsetzt.
+- **Duplizieren** öffnet eine Kopie mit denselben beiden Ordnern. Sie ist zuerst pausiert, damit nicht zwei Aufträge dasselbe tun. Wähl darin für eine der Seiten einen anderen Ordner und klick dann auf **Mehr > Fortsetzen**.
 - **Entfernen** nimmt den Auftrag aus ArrowLoop heraus. Deine Dateien bleiben auf beiden Seiten.
 
 ## Pausieren {#pause}
@@ -55,13 +55,13 @@ Unter **Einstellungen > Aussehen > Auftragsliste** wechselst du zwischen **Ausf�
 
 ![Die Karte einer Gruppe mit ihren Aufträgen und dem offenen Menü: Gruppe bearbeiten, Gruppe löschen, Nach oben, Nach unten.](../assets/screenshots/group-menu.webp)
 
-**Gruppe starten** führt die Aufträge nacheinander aus und hält beim ersten an, der fehlschlägt. Pausierte Aufträge bleiben außen vor. Bei **Gruppe löschen** bleiben die Aufträge erhalten.
+Der Knopf **Gruppe starten** oben rechts auf der Karte der Gruppe führt ihre Aufträge nacheinander aus. Schlägt einer fehl, starten die übrigen nicht mehr. Pausierte Aufträge bleiben außen vor. Bei **Gruppe löschen** bleiben die Aufträge erhalten.
 
 Ein Auftrag bekommt die Farbe seiner Gruppe, außer du gibst ihm im Auftragsfenster neben seinem Namen eine eigene.
 
 ## Die Seite eines Auftrags öffnen {#page}
 
-Klick auf eine Karte. Die Seite zeigt die **Läufe** des Auftrags, seine **Dateien**, die [**Vorschau**](preview.md), **Prüfung**, **Duplikate** und nach zehn guten Läufen **Üblicher Lauf**.
+Klick auf eine Karte. Die Seite zeigt die **Läufe** des Auftrags, seine **Dateien**, die [**Vorschau**](preview.md), **Prüfung** und **Duplikate**. Nach zehn guten Läufen kommt **Üblicher Lauf** dazu: wie viele Dateien ein Lauf dieses Auftrags sonst kopiert und löscht und wie lange er dauert.
 
 ![Die Seite eines Auftrags: oben sein Name und seine Seiten, darunter die Liste seiner Läufe.](../assets/screenshots/job-page.webp)
 

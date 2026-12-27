@@ -28,7 +28,7 @@ Einseitige Aufträge folgen ihrem [Modus](../jobs/modes.md).
 
 ## Umbenannte Dateien {#renames}
 
-Benennst du eine Datei um oder verschiebst sie in einen anderen Ordner, wird sie auf der anderen Seite ebenfalls umbenannt und nicht noch einmal kopiert. Dafür braucht der Speicher dort eine Prüfsumme. Fehlt sie, wird die Datei unter dem neuen Namen kopiert und die alte gelöscht. Das Ergebnis ist dasselbe und dauert länger.
+Benennst du eine Datei um oder verschiebst sie in einen anderen Ordner, wird sie auf der anderen Seite ebenfalls umbenannt und nicht noch einmal kopiert. ArrowLoop erkennt sie an der MD5-Prüfsumme wieder, einem kurzen Fingerabdruck ihres Inhalts. Den muss der Speicher liefern, auf dem du sie umbenannt hast. Ein Ordner auf dem Rechner, S3 und Google Drive tun das, SMB, FTP und Dropbox nicht. Ohne Prüfsumme wird die Datei unter dem neuen Namen kopiert und die alte gelöscht. Das Ergebnis ist dasselbe und dauert länger.
 
 ## Zwei Namen für eine Datei {#names}
 
@@ -44,4 +44,4 @@ Benennst du eine Datei um oder verschiebst sie in einen anderen Ordner, wird sie
 | Harte Links | Jeder Name kommt als eigene Datei an. |
 | Leere Ordner | Sie bleiben zurück, außer **Leere Ordner mitnehmen** ist eingeschaltet. |
 
-S3 und andere Bucket-Speicher haben keine echten Ordner, deshalb kommen leere Ordner dort nie an. Bei S3 ändert das die Option `directory_markers=true` des Ziels.
+S3 und andere Bucket-Speicher haben keine echten Ordner, deshalb kommen leere Ordner dort nie an. Bei S3 kannst du das ändern: Öffne **Einstellungen > Ziele**, klick beim Ziel auf **Bearbeiten** und schalte unter **Weitere Einstellungen** den Schalter **Leere Ordner markieren** ein.

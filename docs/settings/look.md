@@ -24,17 +24,17 @@ Set **Motion** to **Off** or **Gentle**. If your system asks for less motion, Ar
 
 ## Choose what is in the sidebar {#sidebar}
 
-The **Sidebar** card has a switch for **Overview**, **Targets** and **Instances**. A page you switch off is still under **Settings**. Without the Overview, ArrowLoop opens on **Jobs**.
+The **Sidebar** card has a switch for **Overview**, **Targets** and **Instances**. You can still reach a page you switched off through **Settings**. Without the Overview, ArrowLoop opens on **Jobs**.
 
 Example: switch on **Targets** if you often check how full your NAS is.
 
-On the phone, **Overview on the bar** does the same for the bar.
+The phone app has the switch **Overview on the bar** for this, under **Settings > Look**. It shows or hides the overview in the bar at the bottom.
 
 ## Find a setting {#search}
 
 Press `/` or Ctrl+K in the settings and type a word, such as `retries`.
 
-You can drag the pages of the settings into your own order. **Reset** next to **Tile order** brings the first one back.
+You can drag the pages of the settings into your own order. **Reset** next to **Tile order** restores the original order.
 
 ## See what an update changed {#whats-new}
 

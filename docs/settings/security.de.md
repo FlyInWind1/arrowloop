@@ -11,7 +11,7 @@ Leg fest, wer ArrowLoop öffnen kann und ob verschlüsselt ist, was es speichert
 2. Klick in der Karte **Anmeldung** auf **Passwort setzen**.
 3. Tipp es zweimal ein und klick auf **Passwort speichern**.
 
-Jede Länge geht, 12 Zeichen oder mehr sind sicherer. Ab dann fragt ArrowLoop danach. Eine Anmeldung hält 30 Tage oder 7 Tage ohne Besuch.
+Jede Länge geht, 12 Zeichen oder mehr sind sicherer. Ab dann fragt ArrowLoop danach. Du bleibst höchstens 30 Tage angemeldet. Warst du 7 Tage nicht da, endet die Anmeldung schon früher.
 
 ![Die Karte Anmeldung vor dem ersten Passwort: Passwort setzen, Zwei-Faktor-Authentifizierung und Passkeys.](../assets/screenshots/security.webp)
 
@@ -27,32 +27,32 @@ Die Desktop-App und die Handy-App haben keine Anmeldung. Ein Passwort verschlüs
 2. Lies den Code im Log des Containers. Auf Unraid klickst du auf den Container und wählst **Logs**. Sonst führst du `docker logs arrowloop` aus.
 3. Gib innerhalb von zehn Minuten den Code und ein neues Passwort ein.
 
-Das Zurücksetzen beendet jede Sitzung und entfernt Zwei-Faktor-Authentifizierung, Passkeys und API-Tokens. Jeder, der das Log lesen kann, kann das tun. Stört dich das, setz das Passwort [von außen](../installing/docker.md#password).
+Das Zurücksetzen beendet jede Sitzung und entfernt Zwei-Faktor-Authentifizierung, Passkeys und API-Tokens. Jeder, der das Log lesen kann, kann das tun. Stört dich das, leg das Passwort [in den Einstellungen des Containers](../installing/docker.md#password) fest. Dann gibt es **Passwort vergessen?** nicht.
 
 ??? note "Auch an das Log kommst du nicht heran"
-    Stopp den Container, lösch `signin.json` und `security.json` in `/config` und starte ihn wieder. ArrowLoop öffnet sich dann ohne Passwort.
+    Stopp den Container, lösch `signin.json` und `security.json` in `/config` und starte ihn wieder. ArrowLoop öffnet sich dann ohne Passwort. Deine Aufträge und Ziele sind noch da, denn `key.json` öffnet sie. Lass diese Datei liegen und setz gleich ein neues Passwort.
 
 ## Verschlüsselung {#encryption}
 
 Solange ein Passwort gesetzt ist, verschlüsselt ArrowLoop seine Aufträge, Ziele, Einstellungen und den Verlauf, dazu seine Sicherungen. Deine abgeglichenen Dateien bleiben, wie sie sind. Willst du die verschlüsseln, lies [Verschlüsselte Ziele](../storage/layers.md#encryption).
 
-Geplante Aufträge starten nach einem Neustart, ohne dass sich jemand anmeldet. Auf einem neuen Rechner fragt ArrowLoop einmal nach dem Passwort oder einem Wiederherstellungscode.
+Geplante Aufträge starten nach einem Neustart, ohne dass sich jemand anmeldet. Ziehst du mit dem Einstellungsordner auf einen neuen Rechner um (im Container `/config`), fragt ArrowLoop dort einmal nach dem Passwort oder einem der fünf Codes aus der Karte **Verschlüsselung**.
 
-Klick in der Karte **Verschlüsselung** auf **Codes erstellen** und bewahr die fünf Codes sicher auf. Du siehst sie nur einmal, und jeder gilt einmal.
+Klick in dieser Karte auf **Codes erstellen** und bewahr die Codes sicher auf. Du siehst sie nur einmal, und jeder gilt einmal. Eine [Sicherungsdatei](backup.md) öffnen sie nicht, dafür brauchst du das Passwort.
 
-Steht in der Karte **Der Schlüssel liegt offen**, kann jemand mit einer Kopie des Ordners ihn trotzdem lesen.
+In dem Ordner liegt auch der Schlüssel. Steht in der Karte **Der Schlüssel liegt offen**, kann ArrowLoop ihn auf diesem Gerät nicht sperren. Wer den Ordner kopiert, kann dann trotz Passwort lesen, was ArrowLoop dort speichert. Bewahr Kopien davon also nur dort auf, wo du allein herankommst.
 
 ## Zwei-Faktor-Authentifizierung {#two-factor}
 
 1. Klick auf **Zwei-Faktor-Authentifizierung einrichten**.
 2. Scann den QR-Code mit einer Authenticator-App, gib die sechs Ziffern ein und klick auf **Einschalten**.
-3. Sicher die zehn Wiederherstellungscodes. Jeder meldet dich einmal an, falls das Handy weg ist.
+3. Sicher die zehn Wiederherstellungscodes. Jeder meldet dich einmal an, falls das Handy weg ist. Mit den fünf Codes der Verschlüsselung haben sie nichts zu tun.
 
 ## Passkeys {#passkeys}
 
-Ein Passkey meldet dich mit deinem Fingerabdruck, deinem Gesicht oder einer PIN an. Er braucht eine https-Adresse mit einem vertrauenswürdigen Zertifikat.
+Ein Passkey meldet dich mit deinem Fingerabdruck, deinem Gesicht oder einer PIN an. Er braucht eine https-Adresse mit einem vertrauenswürdigen Zertifikat. Die bekommst du über einen [Reverse Proxy](#proxy).
 
-1. Setz `ARROWLOOP_PUBLIC_URL` auf diese Adresse, zum Beispiel `https://arrowloop.example.com`, und starte den Container neu.
+1. Trag diese Adresse, zum Beispiel `https://arrowloop.example.com`, in den Einstellungen des Containers als [Variable](../installing/docker.md#variables) `ARROWLOOP_PUBLIC_URL` ein und starte ihn neu.
 2. Öffne ArrowLoop dort und klick auf **Passkey hinzufügen**.
 
 ## Tokens für Skripte und Dashboards {#tokens}
@@ -73,8 +73,8 @@ Erreichst du es nur über einen Proxy, führ `docker exec arrowloop arrowloop al
 
 [Gekoppelte Geräte](../devices/pairing.md) finden sich ohne offenen Port. Soll die Oberfläche selbst ins Internet:
 
-- Setz ein Passwort und stell einen Reverse Proxy mit https davor. Über reines http geht deine Anmeldung unverschlüsselt.
-- Setz `ARROWLOOP_TRUSTED_PROXIES` auf die Adresse des Proxys. Falsche Passwörter bremsen dann den, der rät, statt alle.
+- Setz ein Passwort und stell einen Reverse Proxy davor. Dieses Programm nimmt Anfragen aus dem Internet verschlüsselt über https an und reicht sie an ArrowLoop weiter. Über reines http geht deine Anmeldung unverschlüsselt.
+- Trag die Adresse des Proxys als [Variable](../installing/docker.md#variables) `ARROWLOOP_TRUSTED_PROXIES` ein. Falsche Passwörter bremsen dann den, der rät, statt alle.
 - Lass den Proxy den Namen weitergeben, in nginx mit `proxy_set_header Host $host;`.
 
 !!! warning

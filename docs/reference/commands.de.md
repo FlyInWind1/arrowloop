@@ -1,12 +1,12 @@
 # Befehle vor und nach einem Lauf
 
-Ein Auftrag kann einen Befehl ausführen, bevor er startet, und einen weiteren, wenn er fertig ist. So schreibst du einen Datenbank-Dump, hältst einen Dienst an oder bindest ein Laufwerk ein.
+Ein Auftrag kann einen Befehl ausführen, bevor er startet, und einen weiteren, wenn er fertig ist. So sicherst du zum Beispiel eine Datenbank vorher in eine Datei, hältst einen Dienst an oder bindest ein Laufwerk ein.
 
 ## Einen Befehl hinzufügen {#add}
 
 Befehle lassen sich nur in die [Auftragsdatei](job-file.md#edit) schreiben. Die Oberfläche zeigt sie im Reiter **Wann** des Auftrags und lässt sie, wie sie sind.
 
-1. Beende ArrowLoop und öffne `arrowloop.json`.
+1. Beende ArrowLoop und öffne `arrowloop.json`. Mit einem Passwort ist die Datei verschlüsselt: Hol dir dann vor dem Beenden die [lesbare Kopie](job-file.md#readable).
 2. Trag beim Auftrag `before`, `after` oder beides ein:
 
     ```json
@@ -22,6 +22,8 @@ Befehle lassen sich nur in die [Auftragsdatei](job-file.md#edit) schreiben. Die 
 
 3. Starte ArrowLoop.
 
+Im Beispiel speichert `before` eine PostgreSQL-Datenbank in den Ordner, den der Auftrag kopiert.
+
 !!! warning
     Ein Befehl läuft mit allen Rechten, die ArrowLoop hat. Lass niemand anderen in `arrowloop.json` schreiben.
 
@@ -33,11 +35,13 @@ Befehle lassen sich nur in die [Auftragsdatei](job-file.md#edit) schreiben. Die 
 | Wenn er fehlschlägt | startet der Lauf nicht | zählt der Lauf als fehlgeschlagen |
 | Zeitlimit | 15 Minuten | 15 Minuten |
 
-Der Lauf zeigt die letzten Zeilen, die ein fehlgeschlagener Befehl ausgegeben hat. Befehle laufen über `sh -c`, unter Windows über `cmd /C`. Im Container laufen sie innerhalb des Containers.
+Der Lauf zeigt die letzten Zeilen, die ein fehlgeschlagener Befehl ausgegeben hat. Befehle laufen über `sh -c`, unter Windows über `cmd /C`. Im Container laufen sie innerhalb des Containers. Dort gibt es nur die Grundwerkzeuge von Debian, also kein `pg_dump` und kein `docker`. Das Beispiel oben gilt für ArrowLoop als einzelnes Programm auf dem Server.
 
-Unter Windows folgt ein Befehl mit mehreren Zeilen den Regeln einer `.cmd`-Datei. Eine Variable für `for` schreibst du deshalb `%%i`.
+Unter Windows folgt ein Befehl mit mehreren Zeilen den Regeln einer `.cmd`-Datei. Eine Variable für `for` schreibst du deshalb `%%i`. In der Auftragsdatei steht jeder `\` doppelt, etwa `D:\\Tools\\fertig.cmd`.
 
 ## Was ein Befehl weiß {#variables}
+
+ArrowLoop gibt dem Befehl Angaben zum Lauf in Variablen mit. Wo der Name des Auftrags stehen soll, schreibst du `$ARROWLOOP_JOB`, unter Windows `%ARROWLOOP_JOB%`.
 
 | Variable | Was drinsteht |
 |---|---|
@@ -48,7 +52,7 @@ Unter Windows folgt ein Befehl mit mehreren Zeilen den Regeln einer `.cmd`-Datei
 | `ARROWLOOP_COPIED`, `ARROWLOOP_MOVED`, `ARROWLOOP_DELETED` | Anzahl der Dateien |
 | `ARROWLOOP_CONFLICTS`, `ARROWLOOP_SKIPPED` | Konflikte und zurückgestellte Dateien |
 
-`before` kennt nur die ersten drei.
+`before` kennt nur `ARROWLOOP_JOB`, `ARROWLOOP_LEFT` und `ARROWLOOP_RIGHT`.
 
 ## Gut zu wissen {#limits}
 

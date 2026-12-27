@@ -12,7 +12,7 @@ Was ein Auftrag löscht, kommt zuerst in einen Papierkorb, auf jeder Seite einen
 
 Die Datei kommt an ihren alten Platz zurück. Gibt es dort wieder eine Datei mit diesem Namen, lehnt ArrowLoop ab und ändert nichts.
 
-Bei einem Auftrag mit **Spiegeln** löscht der nächste Lauf die Datei am Zielort wieder, solange die Quelle sie nicht hat.
+Bei einem Auftrag mit **Spiegeln** kopier eine Datei, die du am Zielort zurückgelegt hast, vor dem nächsten Lauf auch in die Quelle. Sonst löscht der Lauf sie am Zielort wieder.
 
 ## Platz schaffen {#empty}
 
@@ -34,23 +34,29 @@ Jede Seite hat ihren eigenen Papierkorb, den Ordner `.arrowloop/trash`. ArrowLoo
 
 ## Ohne Papierkorb löschen {#off}
 
-Öffne im Auftragsfenster **Gelöschtes** und schalte **Auf jeder Seite einen Papierkorb führen** aus.
+Klick unter **Aufträge** beim Auftrag auf **Mehr > Bearbeiten** und schalte im Reiter **Gelöschtes** den Schalter **Auf jeder Seite einen Papierkorb führen** aus.
 
 ![Der Reiter Gelöschtes mit Auf jeder Seite einen Papierkorb führen, Neue Dateien zurückhalten und den Sicherheitsbremsen.](../assets/screenshots/tab-deleted.webp)
 
 !!! warning
     Löschungen sind dann endgültig. Das gilt auch für die Fassung, die einen Konflikt verliert.
 
-In der Auftragsdatei: `"noTrash": true`. Siehe [Auftragsdatei](../reference/job-file.md#fields).
+Nur wenn du Aufträge [als Datei](../reference/job-file.md#fields) schreibst: `"noTrash": true`
 
 ## Alte Fassungen behalten {#versions}
 
-Im Papierkorb liegen gelöschte Dateien. Den alten Inhalt einer Datei, die ein Lauf überschreibt, enthält er nicht. Um auch den zu behalten, trag diese Zeile beim Auftrag in `arrowloop.json` ein:
+Im Papierkorb liegen gelöschte Dateien. Den alten Inhalt einer Datei, die ein Lauf überschreibt, enthält er nicht. Um auch den zu behalten, trägst du eine Zeile in die Datei `arrowloop.json` ein. Im Auftragsfenster gibt es dafür keine Einstellung.
 
-```json
-"keepVersions": 5
-```
+1. [Öffne die Auftragsdatei](../reference/job-file.md#edit). Dort steht auch, was du tust, wenn sie mit deinem Passwort verschlüsselt ist.
+2. Setz die Zeile mit `keepVersions` direkt unter den Namen deines Auftrags, mit dem Komma am Ende:
 
-ArrowLoop behält dann die letzten fünf Fassungen jeder Datei, und zwar auf der Seite, auf der sie überschrieben wurde. Im Auftragsfenster gibt es dafür keine Einstellung.
+    ```json
+    "name": "Photos to NAS",
+    "keepVersions": 5,
+    ```
 
-Um eine zurückzuholen, öffne auf dieser Seite den Ordner `.arrowloop/versions` mit einem Dateimanager. Die Fassungen von `Letters/offer.docx` liegen in `.arrowloop/versions/Letters/offer.docx/`, jede benannt nach der Zeit des Laufs. Kopier die gewünschte zurück an ihren Platz.
+3. Speichere die Datei und starte ArrowLoop.
+
+ArrowLoop behält dann die letzten fünf Fassungen jeder Datei, und zwar auf der Seite, auf der sie überschrieben wurde.
+
+Um eine zurückzuholen, blende im Dateimanager die versteckten Dateien ein und öffne auf dieser Seite den Ordner `.arrowloop/versions`. Die Fassungen von `Letters/offer.docx` liegen in `.arrowloop/versions/Letters/offer.docx/`, jede benannt nach der Zeit des Laufs. Kopier die gewünschte zurück an ihren Platz.

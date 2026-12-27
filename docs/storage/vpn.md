@@ -6,7 +6,7 @@ A job can reach its target through a VPN while the rest of the machine keeps its
 
 1. Open **Settings > Integrations** and click **Set up a VPN**.
 2. Pick your provider, or **WireGuard** for your own server, such as the router at home.
-3. Enter what the form asks for. Most providers give you a `.conf` file: choose it or paste its text. Others want an account number, a token or your login.
+3. Enter what the form asks for. Most providers give you a `.conf` file: choose it or paste its text. At home, your router creates it when you add a device under WireGuard or VPN in its settings. Others want an account number, a token or your login.
 4. Click **Save**, then **Test**. The test connects once and shows the address your traffic leaves from.
 
 ![The window for choosing a VPN, with a tile for each provider.](../assets/screenshots/vpn.webp)
@@ -14,16 +14,16 @@ A job can reach its target through a VPN while the rest of the machine keeps its
 ## Send a job through it {#job}
 
 1. Open the job's **Edit** window and go to **Transfer**.
-2. Under **Network**, pick the VPN next to **VPN**.
+2. Find the **Network** group and pick the VPN you set up in the **VPN** field.
 3. Click **Save**.
 
-The choice shows up once one side of the job is a target.
+The field shows up once one side of the job is a target.
 
 Example: the job `Photos to NAS` uses your home WireGuard. On the road it reaches `192.168.1.10` as if you were at home.
 
-The VPN is only up while such a job runs, so **Off until a job needs it** is its normal state. If it does not connect within 45 seconds, the run fails and nothing is sent over your own connection.
+The VPN is only up while such a job runs. The rest of the time its row under **Settings > Integrations** says "Off until a job needs it", and that is fine. If it does not connect within 45 seconds, the run fails and nothing is sent over your own connection.
 
-In the job file: `"vpn": "custom"`. See [Job file](../reference/job-file.md#fields).
+Only if you write jobs [as a file](../reference/job-file.md#fields): `"vpn": "custom"`
 
 ## What can go through a VPN {#support}
 
@@ -39,11 +39,11 @@ A job with a target that cannot use the VPN is refused before anything is sent.
 
 ## Connect directly on your own wifi {#wifi}
 
-On the phone, a VPN can step aside at home.
+On the phone, you can have jobs connect without the VPN while you are on your wifi at home.
 
 1. Open **Settings > Integrations** and tap **Wifi without VPN**, the symbol on the VPN's row.
 2. Tap **Add the current wifi**, or type the name exactly as the phone shows it.
-3. Allow location access. Android tells an app the name of the wifi only with it. For timed runs while the app is closed, allow it all the time.
+3. Allow location access. Android tells an app the name of the wifi only with it. If runs should also start on schedule while the app is closed, choose **Allow all the time**.
 
 On any other network, and whenever the phone cannot tell where it is, the job uses the VPN.
 
@@ -53,7 +53,7 @@ On any other network, and whenever the phone cannot tell where it is, the job us
 
 ## Tor or another SOCKS proxy {#tor}
 
-An SFTP or FTP target can use a SOCKS5 proxy of its own.
+An SFTP or FTP target can connect through a server in between, a SOCKS5 proxy. This is also how you reach Tor, a network that hides where you connect from.
 
 1. Open the target's form and **Other settings**.
 2. Enter the proxy under **SOCKS5 proxy**, as `host:port` or `user:password@host:port`.

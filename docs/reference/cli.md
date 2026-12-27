@@ -1,6 +1,6 @@
 # Command line
 
-Run jobs from a terminal, a script or a timer. The `arrowloop` program, the container and the desktop app know the same commands.
+Run jobs from a terminal, a script or a timer. The container, the desktop app and the [single program](../installing.md#binary) `arrowloop` know the same commands.
 
 | Command | What it does |
 |---|---|
@@ -13,7 +13,7 @@ Run jobs from a terminal, a script or a timer. The `arrowloop` program, the cont
 | [`hash-password`](#hash-password), [`allow-host`](#allow-host), [`unseal`](#unseal) | Password, host names and encrypted files. |
 | `version` | Prints the version. |
 
-`-config` names the [job file](job-file.md). Without it, `arrowloop` takes `arrowloop.json` in the current folder, and the desktop app takes its own. Every command explains its options with `-h`.
+Add `-h` to a command and it explains its options.
 
 ## Where to run it {#where}
 
@@ -24,15 +24,20 @@ Run jobs from a terminal, a script or a timer. The `arrowloop` program, the cont
 | Linux app | `~/.local/share/com.junkerderprovinz.arrowloop/ArrowLoop jobs` |
 | Flatpak | `flatpak run io.github.junkerderprovinz.arrowloop jobs` |
 | macOS app | `/Applications/ArrowLoop.app/Contents/MacOS/ArrowLoop jobs` |
+| Single program, built yourself | `./arrowloop jobs -config arrowloop.json` |
 
-??? note "Windows does not wait for the app"
-    The prompt comes back at once. To wait for the result, use `start /wait "" "C:\Program Files\ArrowLoop\ArrowLoop.exe" jobs` in cmd. In PowerShell, add `| Out-Host`.
+The examples further down only say `arrowloop`. Replace that with the way your installation is run, so in the container with `docker exec arrowloop arrowloop`. If a command asks for a password, write `docker exec -it arrowloop arrowloop` so you can type it. For the portable version and the AppImage, use the path of the file.
 
-A job with a [paired device](../devices/pairing.md) on one side runs only in the open app, the web interface or the container.
+`-config` says which [job file](job-file.md#where) to use. In the container, always write `-config /config/arrowloop.json`. The desktop app finds its own file, so leave `-config` out there.
+
+??? note "Windows: PowerShell and waiting for a result"
+    The line in the table is for the Command Prompt (cmd), which does not wait for the result. To make it wait, use `start /wait "" "C:\Program Files\ArrowLoop\ArrowLoop.exe" jobs`. In PowerShell, write `& "C:\Program Files\ArrowLoop\ArrowLoop.exe" jobs | Out-Host`.
+
+A job with a [paired device](../devices/pairing.md) on one side does not run from the command line. The container, the desktop app and the phone app run it.
 
 ## run {#run}
 
-Runs one job at once, whatever its schedule says.
+Runs one job at once, whatever its schedule says. A name with spaces goes in quotation marks, such as `"Photos to NAS"`.
 
 ```bash
 arrowloop run -config arrowloop.json Photos
@@ -40,15 +45,17 @@ arrowloop run -config arrowloop.json Photos
 
 ## run-due {#run-due}
 
-Runs every job whose turn has come, one after another. Use it when cron or a timer starts ArrowLoop instead of leaving it open.
+Runs every job whose turn has come, one after another. Use it when ArrowLoop is not open all the time and your system should start it at set times.
 
 ```bash
 arrowloop run-due -config arrowloop.json
 ```
 
-It leaves out paused jobs, jobs without a schedule and jobs that are running already. Start it at least as often as your most frequent job.
+It leaves out paused jobs, jobs without a schedule and jobs that are running already. The examples start it every 15 minutes. If a job has to run more often, start the command more often too.
 
 === "cron"
+
+    On Linux, open the list of timed tasks with `crontab -e` and add this line:
 
     ```sh
     */15 * * * * $HOME/.local/share/com.junkerderprovinz.arrowloop/ArrowLoop run-due
@@ -56,11 +63,15 @@ It leaves out paused jobs, jobs without a schedule and jobs that are running alr
 
 === "Windows Task Scheduler"
 
+    Run this once in the Command Prompt:
+
     ```bat
     schtasks /Create /TN "ArrowLoop run-due" /SC MINUTE /MO 15 /TR "\"C:\Program Files\ArrowLoop\ArrowLoop.exe\" run-due"
     ```
 
 === "systemd"
+
+    Create these two files:
 
     `~/.config/systemd/user/arrowloop-run-due.service`:
 
@@ -82,6 +93,8 @@ It leaves out paused jobs, jobs without a schedule and jobs that are running alr
     ```
 
     Switch it on with `systemctl --user enable --now arrowloop-run-due.timer`.
+
+The command ends with a number that tells a script how it went:
 
 | Exit code | Meaning |
 |---|---|
@@ -114,14 +127,14 @@ Syncs two folders in both directions, without a job. With `-dry-run` it only sho
 arrowloop sync -left /data/Photos -right nas:backup/Photos -state photos.db -dry-run
 ```
 
-Keep the `-state` file for the next time. It holds what both sides last agreed on.
+Keep the `-state` file for the next time. In a container, put it in `/config`, as in `-state /config/photos.db`, or it is gone after the next update. It holds how both sides looked after the last sync.
 
 | Option | Default | What it does |
 |---|---|---|
 | `-include`, `-exclude` | none | A [pattern](../jobs/files.md) to take or leave out. Can be repeated. |
 | `-no-default-excludes` | off | Takes [half-written files](../safety.md#default-excludes) too. |
-| `-brake-percent`, `-change-percent` | `50` | Stop a run that would delete or overwrite more than this share. `0` is off. |
-| `-brake-floor` | `10` | No brake below this many files. |
+| `-brake-percent`, `-change-percent` | `50` | Stop a run that would delete or overwrite more than this percentage of the files. `0` is off. |
+| `-brake-floor` | `10` | The run may always delete or overwrite this many files. |
 | `-quiet-period` | `5s` | How long a file must stay unchanged. |
 | `-compare-by` | `auto` | `auto`, `size`, `content` or `name`. |
 | `-mod-window` | `2s` | How far file times may differ. |
@@ -150,11 +163,14 @@ Without `-addr`, only this computer reaches the interface, at `http://127.0.0.1:
 
 ## service {#service}
 
-Prints the file and the command that start ArrowLoop with Linux, macOS or Windows. It installs nothing.
+Shows how to set up ArrowLoop as a service that starts with the system. The command itself changes nothing.
 
 ```bash
 arrowloop service -config /etc/arrowloop/arrowloop.json
 ```
+
+1. Save the text it prints as a file in the place named above it. On Windows there is no file.
+2. Run the command printed under `Then run:`, on Windows as administrator.
 
 - **Linux**: run `sudo loginctl enable-linger $USER`, or the service stops when you log out.
 - **macOS**: allow access to your folders when macOS asks, or the jobs fail.
@@ -165,7 +181,7 @@ arrowloop service -config /etc/arrowloop/arrowloop.json
 
 ## hash-password {#hash-password}
 
-Asks for a password and prints the value for the variable `ARROWLOOP_PASSWORD_HASH`, which sets the password from outside. See [Security](../settings/security.md#password).
+Asks for a password and prints the value for the variable `ARROWLOOP_PASSWORD_HASH`, which you enter in the [container's settings](../installing/docker.md#password).
 
 ```bash
 arrowloop hash-password -config /config/arrowloop.json
@@ -181,13 +197,15 @@ arrowloop allow-host -config /config/arrowloop.json files.example.com
 
 ## unseal {#unseal}
 
-While a password is set, ArrowLoop encrypts its files. This prints one readable and leaves the original encrypted.
+While a password is set, ArrowLoop encrypts its files. This prints the job file readable and leaves the original encrypted. `> readable.json` saves what it prints as a file.
 
 ```bash
 arrowloop unseal -config /config/arrowloop.json > readable.json
 ```
 
-On another computer it asks for the password or a recovery code. A recovery code works only once.
+The command for each installation is under [job file](job-file.md#readable).
+
+On another computer it asks for the password or one of the five codes from the [Encryption card](../settings/security.md#encryption). Such a code works only once.
 
 !!! warning
     The readable file can hold passwords and tokens. Delete it when you are done.

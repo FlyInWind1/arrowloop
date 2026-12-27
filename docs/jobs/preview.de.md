@@ -30,7 +30,7 @@ Bei einem Auftrag in beide Richtungen drehst du eine Zeile um, indem du auf ihre
 
 ![Die Vorschau mit einer umgedrehten Zeile, sodass eine neue Datei in den Papierkorb kommt.](../assets/screenshots/preview-turned.webp)
 
-Für alle Zeilen auf einmal nimmst du die beiden Knöpfe unten, zum Beispiel **NAS gewinnt bei allen**. Konflikte behalten ihre eigene Antwort.
+Für alle Zeilen auf einmal nimmst du die beiden Knöpfe unten, zum Beispiel **NAS gewinnt bei allen**. Bei Konflikten ändern diese Knöpfe nichts. Dort gilt weiter, was du unter der Zeile gewählt hast.
 
 !!! warning
     Eine Bearbeitung, die du umdrehst, ist weg, außer der Auftrag [behält alte Fassungen](trash.md#versions).

@@ -21,11 +21,11 @@ A job takes every file in its folder unless you tell it otherwise. You do that o
 The job takes these three folders with everything in them, and nothing else. They have to be directly in the folder you chose for the side. Type the names as they are, with the same upper and lower case.
 
 - A folder inside another one: `/Photos/2026/`
-- One kind of file: `*.jpg` takes every JPG in every folder.
+- One kind of file: `*.jpg` takes everything that ends in `.jpg`, in every folder. Cameras often write `.JPG`, so add a second line `*.JPG`.
 
 What you do not include stays where it is on both sides. It is not deleted, even if it was synced before.
 
-In the job file: `"include": ["/Folder1/", "/Folder2/"]`. See [Job file](../reference/job-file.md#fields).
+Only if you write jobs [as a file](../reference/job-file.md#fields): `"include": ["/Folder1/", "/Folder2/"]`
 
 ## Leave files out {#exclude}
 
@@ -37,7 +37,7 @@ Excluding a file never deletes it. It stays on both sides, and ArrowLoop leaves 
 
 A new job already has some exclusions, such as `Thumbs.db`, `.DS_Store` and the folders `node_modules` and `.git`. Remove a line to sync those too. Half-written files such as `*.part` are always left out, see [Safety](../safety.md#default-excludes).
 
-In the job file: `"exclude": ["*.tmp", "Cache/"]`
+Only if you write jobs [as a file](../reference/job-file.md#fields): `"exclude": ["*.tmp", "Cache/"]`
 
 ## Patterns {#patterns}
 
@@ -82,7 +82,7 @@ With a `/` in the middle, the one at the start makes no difference: `Docs/notes.
 Every other character stands for itself.
 
 - Upper and lower case count: `*.jpg` does not match `PHOTO.JPG`. Write a second line for it.
-- To match a folder by `*` or `?`, end the pattern with a slash. `cache*` finds files only, `cache*/` finds folders.
+- If a pattern with `*` or `?` should find folders, it has to end with a `/`. `cache*` finds files only, `cache*/` finds folders.
 - Use `/` on Windows too.
 - Spaces inside a name stay as you type them. The app drops empty lines and spaces at the start or end of a line.
 - The order of the lines does not matter. If a file matches an inclusion and an exclusion, it is not synced.
@@ -110,7 +110,7 @@ Example: one job includes `photos`, another excludes it. The first takes the pho
 
 A change to the list counts for every job that uses it. If you delete a list, its jobs keep the patterns as their own.
 
-In the job file: `"includeSets": ["photos"]`, `"excludeSets": ["junk"]`
+Only if you write jobs [as a file](../reference/job-file.md#fields): `"includeSets": ["photos"]`, `"excludeSets": ["junk"]`
 
 ??? note "Lists from files"
     Every `.txt` file in the `lists` folder next to `arrowloop.json` is a shared list too. In the container that is `/config/lists`. `lists/junk.txt` becomes the list `junk`.
@@ -121,11 +121,13 @@ In the job file: `"includeSets": ["photos"]`, `"excludeSets": ["junk"]`
 
 ## Empty folders {#empty-folders}
 
-ArrowLoop makes folders as files need them. Switch on **Carry empty folders** to sync folders without files too.
+ArrowLoop makes folders as files need them. To sync folders without files too, switch on **Carry empty folders** at the bottom of the **Which files** tab.
 
-In the job file: `"emptyDirs": true`
+Only if you write jobs [as a file](../reference/job-file.md#fields): `"emptyDirs": true`
 
 ## Symbolic links {#links}
+
+A symbolic link is a pointer to a file or folder in another place. The switch **Keep symbolic links** at the bottom of the **Which files** tab sets what happens to it.
 
 | **Keep symbolic links** | A link in a local folder | A link on an SFTP server |
 |---|---|---|
@@ -134,20 +136,20 @@ In the job file: `"emptyDirs": true`
 
 The path in the link stays exactly as it is. A link that points outside the folder points there on the other side too. Clouds and other targets store it as a small `.rclonelink` file.
 
-In the job file: `"links": true`
+Only if you write jobs [as a file](../reference/job-file.md#fields): `"links": true`
 
 ## Permissions and owners {#permissions}
 
-**Carry permissions and ownership** takes them along where both sides can store them, usually between Linux servers or NAS devices.
+They say who a file belongs to and who may read or change it. **Carry permissions and ownership**, also at the bottom of the **Which files** tab, takes them along where both sides can store them, usually between Linux servers or NAS devices.
 
-In the job file: `"metadata": true`
+Only if you write jobs [as a file](../reference/job-file.md#fields): `"metadata": true`
 
 ## Files ArrowLoop may not read {#no-access}
 
-ArrowLoop leaves such a file for later. If that happens twice in a row, the run counts as failed. You can:
+ArrowLoop leaves such a file for later. If the next run cannot read it either, that run counts as failed. You can:
 
 - give ArrowLoop access to the file,
 - exclude it, or
 - switch on **Ignore files ArrowLoop may not access** on the **Transfer** tab. The run still lists the file but does not fail because of it.
 
-In the job file: `"ignoreDenied": true`
+Only if you write jobs [as a file](../reference/job-file.md#fields): `"ignoreDenied": true`

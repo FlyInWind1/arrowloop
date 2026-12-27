@@ -4,24 +4,45 @@ Alle Aufträge und Einstellungen stehen in einer Datei, `arrowloop.json`. Du mus
 
 ## Wo die Datei liegt {#where}
 
-| System | Datei |
+| Installation | Datei |
 |---|---|
-| Container | `/config/arrowloop.json` |
+| Container | `/config/arrowloop.json`. Auf dem Server liegt sie in dem Ordner, den du als `/config` eingebunden hast, auf Unraid in `/mnt/user/appdata/arrowloop`. |
 | Windows | `%APPDATA%\ArrowLoop\arrowloop.json` |
 | Linux | `~/.config/ArrowLoop/arrowloop.json` |
 | Flatpak | `~/.var/app/io.github.junkerderprovinz.arrowloop/config/ArrowLoop/arrowloop.json` |
 | macOS | `~/Library/Application Support/ArrowLoop/arrowloop.json` |
+| Einzelnes Programm, selbst gebaut | Die Datei, die du beim Start mit `-config` angibst. |
 | Android | In der App und von außen nicht erreichbar. Ändere Aufträge in der App. |
+
+`~` steht für deinen persönlichen Ordner. Den Windows-Pfad kannst du so, wie er hier steht, in die Adresszeile des Explorers einfügen.
+
+## Eine lesbare Kopie, wenn ein Passwort gesetzt ist {#readable}
+
+Mit einem Passwort ist die Datei verschlüsselt. Führ in einem Terminal den Befehl für deine Installation aus. Er nutzt [`unseal`](cli.md#unseal). Der Container muss dabei laufen.
+
+| Installation | Befehl |
+|---|---|
+| Container | `docker exec arrowloop arrowloop unseal -config /config/arrowloop.json > readable.json` |
+| Windows | `"C:\Program Files\ArrowLoop\ArrowLoop.exe" unseal > readable.json` |
+| Linux | `~/.local/share/com.junkerderprovinz.arrowloop/ArrowLoop unseal > readable.json` |
+| Flatpak | `flatpak run io.github.junkerderprovinz.arrowloop unseal > readable.json` |
+| macOS | `/Applications/ArrowLoop.app/Contents/MacOS/ArrowLoop unseal > readable.json` |
+
+Die Kopie `readable.json` liegt in dem Ordner, in dem das Terminal gerade steht. Nimm unter Windows die Eingabeaufforderung, denn Windows PowerShell speichert die Kopie in einem Format, das ArrowLoop nicht liest.
+
+In der Kopie können Passwörter stehen. Lösch sie, wenn du sie nicht mehr brauchst.
 
 ## Die Datei bearbeiten {#edit}
 
-1. Beende ArrowLoop und leg eine Kopie der Datei an.
-2. Öffne sie in einem Texteditor und nimm deine Änderung vor.
-3. Starte ArrowLoop. Es prüft die Datei und nennt den ersten Fehler, den es findet.
+1. Ist ein Passwort gesetzt, hol dir zuerst die [lesbare Kopie](#readable).
+2. Beende ArrowLoop, auch im Infobereich. Den Container stoppst du mit `docker stop arrowloop`.
+3. Leg eine Sicherungskopie von `arrowloop.json` an.
+4. Öffne `arrowloop.json` in einem Texteditor und nimm deine Änderung vor. Mit Passwort änderst du stattdessen `readable.json` und ersetzt damit die `arrowloop.json`.
+5. Starte ArrowLoop. Es prüft die Datei. Ist ein Fehler darin, startet es nicht und nennt den ersten: im Container im Log (`docker logs arrowloop`), auf dem Desktop in `errors.log` neben der Auftragsdatei, unter Windows auch in einem Fenster. Mit Passwort verschlüsselt es sie wieder.
 
-Solange ein Passwort gesetzt ist, ist die Datei verschlüsselt. Gib sie zuerst mit [`arrowloop unseal`](cli.md#unseal) lesbar aus, ändere diese Kopie und leg sie an die Stelle der verschlüsselten Datei. Beim nächsten Start verschlüsselt ArrowLoop sie wieder.
+Achte auf die Kommas und Anführungszeichen. Kommentare sind nicht erlaubt.
 
-Pfade in der Datei gelten ab dem Ordner, in dem die Datei liegt. JSON kennt keine Kommentare, und unter Windows schreibst du Pfade mit `/`, etwa `D:/Photos`.
+Ordner auf dem Rechner schreibst du mit dem ganzen Pfad, unter Windows mit `/`, etwa `D:/Photos`. Im Container gilt der Pfad innerhalb des Containers, also `/data/Photos` und nicht `/mnt/user/Photos`. Nur bei `state`, `history` und dem Sicherungsordner reicht ein kurzer Pfad wie `state/photos.db`. Er zählt ab dem Ordner, in dem die Auftragsdatei liegt.
 
 ## Ein vollständiges Beispiel {#example}
 
@@ -84,14 +105,14 @@ Ein längeres Beispiel ist [arrowloop.example.json](https://github.com/junkerder
 
 Pflicht sind nur `name`, `left`, `right` und `state`. Was du nicht brauchst, lässt du weg.
 
-Zeiten schreibst du als `30s`, `5m` oder `10h`. Eine Einheit für Tage gibt es nicht.
+Zeiten schreibst du in Anführungszeichen als `"30s"`, `"5m"` oder `"10h"`, zum Beispiel `"quietPeriod": "30s"`. Eine Einheit für Tage gibt es nicht.
 
 ### Name und Seiten {#sides}
 
 | Feld | Vorgabe | Was es macht |
 |---|---|---|
 | `name` | Pflicht | Der Name in jeder Liste. Zwei Aufträge können nicht denselben haben. |
-| `left`, `right` | Pflicht | Die beiden Seiten: ein Ordner, oder `target:folder` für eine Seite auf einem [Ziel](../storage/targets.md). Die ID des Ziels ist sein Abschnitt in `rclone.conf`. |
+| `left`, `right` | Pflicht | Die beiden Seiten: ein Ordner, oder `ID:Ordner` für eine Seite auf einem [Ziel](../storage/targets.md), etwa `nas:backup/Photos`. Die ID steht unter **Einstellungen > Ziele**, wenn du beim Ziel auf **Bearbeiten** klickst, und heißt dort **rclone-Remote-ID**. |
 | `state` | Pflicht | Die Datenbank mit dem, worauf sich beide Seiten zuletzt geeinigt haben. Jeder Auftrag braucht seine eigene. |
 | `id` | vergibt ArrowLoop | Verbindet den Auftrag mit seinem Verlauf. Lass sie, wie sie ist. |
 | `created` | vergibt ArrowLoop | Wann der Auftrag angelegt wurde. |
@@ -103,15 +124,15 @@ Zeiten schreibst du als `30s`, `5m` oder `10h`. Eine Einheit für Tage gibt es n
 
 | Feld | Vorgabe | Was es macht |
 |---|---|---|
-| `direction` | `both` | `both`, `leftToRight` oder `rightToLeft`. Jeder andere Wert zählt als `both`. |
-| `mode` | `sync` | `sync` (Nur kopieren), `once`, `mirror` oder `move`. Alle außer `sync` brauchen eine einseitige Richtung. Siehe [Richtung und Modus](../jobs/modes.md). |
+| `direction` | `both` | `both` (Beide Wege), `leftToRight` (Nur nach rechts) oder `rightToLeft` (Nur nach links). Jeder andere Wert zählt als `both`. |
+| `mode` | `sync` | Was ein einseitiger Auftrag tut: `sync` (Nur kopieren), `once` (Einmal kopieren), `mirror` (Spiegeln) oder `move` (Verschieben). Bei `both` lässt du das Feld weg. Siehe [Richtung und Modus](../jobs/modes.md). |
 | `minAgeDays` | `0` | Hält Dateien zurück, die jünger als so viele Tage sind. Nur für einseitige Aufträge. Siehe [Neue Dateien zurückhalten](../jobs/modes.md#hold-back). |
 
 ### Wann er läuft {#when}
 
 | Feld | Vorgabe | Was es macht |
 |---|---|---|
-| `schedule` | keine | Ein Cron-Ausdruck wie `0 3 * * *`, oder `@daily` oder `@every 2h`. Ohne Zeitplan läuft der Auftrag nur, wenn du ihn startest. |
+| `schedule` | keine | Ein Cron-Ausdruck (Minute, Stunde, Tag, Monat, Wochentag): `0 3 * * *` heißt täglich um 03:00 Uhr. Oder `@daily` oder `@every 2h`. Ohne Zeitplan läuft der Auftrag nur, wenn du ihn startest. |
 | `watch` | `false` | Startet den Auftrag, wenn sich eine lokale Seite ändert. Braucht zusätzlich ein `schedule`. Siehe [Echtzeit](../jobs/schedule.md#watch). |
 | `watchSettle` | `2s` | Wie lange sich nichts ändern darf, bevor ein solcher Lauf startet. |
 | `quietPeriod` | `5s` | Wie lange eine Datei unverändert bleiben muss, bevor sie kopiert wird. `0s` schaltet das aus. |
@@ -140,9 +161,9 @@ Zeiten schreibst du als `30s`, `5m` oder `10h`. Eine Einheit für Tage gibt es n
 | `keepVersions` | `0` | Behält so viele alte Versionen einer Datei, die ein Lauf überschreibt. Nur in der Datei. Siehe [Alte Versionen](../jobs/trash.md#versions). |
 | `newerWins` | `false` | Bei einem Konflikt gewinnt die neuere Fassung, die andere geht in den Papierkorb. |
 | `confirmDeletes` | `false` | Löschungen warten auf dein Häkchen in der Vorschau. Siehe [Löschungen bestätigen](../safety.md#confirm). |
-| `brakePercent` | `50` | Stoppt einen Lauf, der mehr als diesen Anteil löschen würde. `0` schaltet das aus. |
-| `changePercent` | `50` | Stoppt einen Lauf, der mehr als diesen Anteil überschreiben würde. `0` schaltet das aus. |
-| `brakeFloor` | `10` | Unter so vielen Dateien greift keine der beiden Bremsen. |
+| `brakePercent` | `50` | Stoppt einen Lauf, der mehr als so viel Prozent der Dateien löschen würde. `0` schaltet das aus. |
+| `changePercent` | `50` | Stoppt einen Lauf, der mehr als so viel Prozent der Dateien überschreiben würde. `0` schaltet das aus. |
+| `brakeFloor` | `10` | So viele Dateien darf ein Lauf immer löschen oder überschreiben. Erst darüber zählen die Prozentwerte. |
 | `emptyGuard` | `true` | Stoppt einen Lauf, wenn eine Seite leer ist, auf der vorher Dateien lagen. |
 
 !!! warning "In der Oberfläche starten die Bremsen anders"
@@ -177,12 +198,12 @@ Zeiten schreibst du als `30s`, `5m` oder `10h`. Eine Einheit für Tage gibt es n
 
 ## Felder für alle Aufträge {#global}
 
-Sie stehen ganz oben in der Datei, neben `jobs`.
+Sie stehen neben `jobs`, außerhalb der einzelnen Aufträge. Ein Punkt im Namen heißt, dass das zweite Feld im ersten steckt: `retry.attempts` schreibst du als `"retry": { "attempts": 3 }`.
 
 | Feld | Vorgabe | Was es macht |
 |---|---|---|
 | `parallelJobs` | `1` | Wie viele Aufträge gleichzeitig laufen. |
-| `bwlimit` | keine | Bandbreitenlimit für alle Aufträge zusammen: `1M`, oder ein Tagesplan wie `08:00,512k 19:00,off`. |
+| `bwlimit` | keine | Bandbreitenlimit für alle Aufträge zusammen: `1M` für ein Megabyte pro Sekunde, oder ein Tagesplan wie `08:00,512k 19:00,off`. |
 | `pauseAutomatic` | `false` | Pausiert alle automatischen Läufe. |
 | `groups` | keine | Die Gruppen, jede mit `id`, `name` und `color`. |
 | `excludeSets` | keine | Die gemeinsamen Listen, jede ein Name mit seinen Mustern. Aufträge schließen sie ein oder aus. |

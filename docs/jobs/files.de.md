@@ -21,11 +21,11 @@ Ein Auftrag nimmt jede Datei in seinem Ordner, außer du sagst ihm etwas anderes
 Der Auftrag nimmt diese drei Ordner mit allem darin und sonst nichts. Sie müssen direkt in dem Ordner liegen, den du für die Seite gewählt hast. Schreib die Namen genau so, wie sie sind, mit denselben Groß- und Kleinbuchstaben.
 
 - Ein Ordner in einem anderen: `/Photos/2026/`
-- Eine Art von Datei: `*.jpg` nimmt jedes JPG in jedem Ordner.
+- Eine Art von Datei: `*.jpg` nimmt in jedem Ordner alles, was auf `.jpg` endet. Kameras schreiben oft `.JPG`, dafür brauchst du eine zweite Zeile `*.JPG`.
 
 Was du nicht einschließt, bleibt auf beiden Seiten, wo es ist. Es wird nicht gelöscht, auch wenn es vorher abgeglichen wurde.
 
-In der Auftragsdatei: `"include": ["/Ordner1/", "/Ordner2/"]`. Siehe [Auftragsdatei](../reference/job-file.md#fields).
+Nur wenn du Aufträge [als Datei](../reference/job-file.md#fields) schreibst: `"include": ["/Ordner1/", "/Ordner2/"]`
 
 ## Dateien auslassen {#exclude}
 
@@ -37,7 +37,7 @@ Wenn du eine Datei ausschließt, wird sie nie gelöscht. Sie bleibt auf beiden S
 
 Ein neuer Auftrag hat schon einige Ausschlüsse, zum Beispiel `Thumbs.db`, `.DS_Store` und die Ordner `node_modules` und `.git`. Entfern eine Zeile, um auch diese abzugleichen. Halb geschriebene Dateien wie `*.part` bleiben immer außen vor, siehe [Sicherheit](../safety.md#default-excludes).
 
-In der Auftragsdatei: `"exclude": ["*.tmp", "Cache/"]`
+Nur wenn du Aufträge [als Datei](../reference/job-file.md#fields) schreibst: `"exclude": ["*.tmp", "Cache/"]`
 
 ## Muster {#patterns}
 
@@ -82,7 +82,7 @@ Steht ein `/` in der Mitte, macht der am Anfang keinen Unterschied: `Docs/notes.
 Jedes andere Zeichen steht für sich selbst.
 
 - Groß- und Kleinschreibung zählt: `*.jpg` passt nicht auf `PHOTO.JPG`. Dafür schreibst du eine zweite Zeile.
-- Um einen Ordner mit `*` oder `?` zu treffen, muss das Muster mit einem Schrägstrich enden. `cache*` findet nur Dateien, `cache*/` findet Ordner.
+- Soll ein Muster mit `*` oder `?` Ordner finden, muss am Ende ein `/` stehen. `cache*` findet nur Dateien, `cache*/` findet Ordner.
 - Nimm auch unter Windows `/`.
 - Leerzeichen in einem Namen bleiben, wie du sie tippst. Leere Zeilen und Leerzeichen am Anfang oder Ende einer Zeile lässt die App weg.
 - Die Reihenfolge der Zeilen ist egal. Passt eine Datei auf einen Einschluss und einen Ausschluss, wird sie nicht abgeglichen.
@@ -110,7 +110,7 @@ Beispiel: Ein Auftrag schließt `photos` ein, ein anderer schließt es aus. Der 
 
 Eine Änderung an der Liste gilt für jeden Auftrag, der sie nutzt. Löschst du eine Liste, behalten ihre Aufträge die Muster als eigene.
 
-In der Auftragsdatei: `"includeSets": ["photos"]`, `"excludeSets": ["junk"]`
+Nur wenn du Aufträge [als Datei](../reference/job-file.md#fields) schreibst: `"includeSets": ["photos"]`, `"excludeSets": ["junk"]`
 
 ??? note "Listen aus Dateien"
     Jede `.txt`-Datei im Ordner `lists` neben `arrowloop.json` ist ebenfalls eine gemeinsame Liste. Im Container ist das `/config/lists`. Aus `lists/junk.txt` wird die Liste `junk`.
@@ -121,11 +121,13 @@ In der Auftragsdatei: `"includeSets": ["photos"]`, `"excludeSets": ["junk"]`
 
 ## Leere Ordner {#empty-folders}
 
-ArrowLoop legt Ordner an, wenn Dateien sie brauchen. Schalte **Leere Ordner mitnehmen** ein, um auch Ordner ohne Dateien abzugleichen.
+ArrowLoop legt Ordner an, wenn Dateien sie brauchen. Um auch Ordner ohne Dateien abzugleichen, schalte unten im Reiter **Welche Dateien** den Schalter **Leere Ordner mitnehmen** ein.
 
-In der Auftragsdatei: `"emptyDirs": true`
+Nur wenn du Aufträge [als Datei](../reference/job-file.md#fields) schreibst: `"emptyDirs": true`
 
 ## Symbolische Links {#links}
+
+Ein symbolischer Link ist ein Verweis auf eine Datei oder einen Ordner an einer anderen Stelle. Was mit ihm passiert, legt der Schalter **Symbolische Links behalten** unten im Reiter **Welche Dateien** fest.
 
 | **Symbolische Links behalten** | Ein Link in einem lokalen Ordner | Ein Link auf einem SFTP-Server |
 |---|---|---|
@@ -134,20 +136,20 @@ In der Auftragsdatei: `"emptyDirs": true`
 
 Der Pfad im Link bleibt genau so, wie er ist. Ein Link, der aus dem Ordner hinaus zeigt, zeigt auch auf der anderen Seite dorthin. Clouds und andere Ziele speichern ihn als kleine `.rclonelink`-Datei.
 
-In der Auftragsdatei: `"links": true`
+Nur wenn du Aufträge [als Datei](../reference/job-file.md#fields) schreibst: `"links": true`
 
 ## Rechte und Eigentümer {#permissions}
 
-**Rechte und Eigentümer mitnehmen** überträgt sie, wo beide Seiten sie speichern können, meist zwischen Linux-Servern oder NAS-Geräten.
+Sie legen fest, wem eine Datei gehört und wer sie lesen oder ändern darf. **Rechte und Eigentümer mitnehmen**, ebenfalls unten im Reiter **Welche Dateien**, überträgt sie, wo beide Seiten sie speichern können, meist zwischen Linux-Servern oder NAS-Geräten.
 
-In der Auftragsdatei: `"metadata": true`
+Nur wenn du Aufträge [als Datei](../reference/job-file.md#fields) schreibst: `"metadata": true`
 
 ## Dateien, die ArrowLoop nicht lesen darf {#no-access}
 
-ArrowLoop lässt so eine Datei für später liegen. Passiert das zweimal hintereinander, gilt der Lauf als fehlgeschlagen. Du kannst:
+ArrowLoop lässt so eine Datei für später liegen. Kann auch der nächste Lauf sie nicht lesen, gilt er als fehlgeschlagen. Du kannst:
 
 - ArrowLoop Zugriff auf die Datei geben,
 - sie ausschließen oder
 - im Reiter **Übertragung** die Option **Dateien ohne Zugriffsrecht übergehen** einschalten. Der Lauf führt die Datei dann weiterhin auf, schlägt ihretwegen aber nicht fehl.
 
-In der Auftragsdatei: `"ignoreDenied": true`
+Nur wenn du Aufträge [als Datei](../reference/job-file.md#fields) schreibst: `"ignoreDenied": true`

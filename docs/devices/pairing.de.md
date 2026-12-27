@@ -11,7 +11,7 @@ Gekoppelte ArrowLoops sehen gegenseitig ihre Aufträge und können Ordner mitein
 2. Öffne auf dem anderen Gerät dieselbe Seite, klick auf **Phrase eingeben** und füg die Wörter ein.
 3. Klick auf **Koppeln**. Die Geräte finden sich in ein paar Sekunden.
 
-Bei einem Handy scannst du den QR-Code neben den Wörtern mit der Kamera des Handys, kopierst die Wörter und fügst sie in der App ein.
+Ist das andere Gerät ein Handy, musst du die Wörter nicht abtippen. Scann den QR-Code neben den Wörtern mit der Kamera des Handys und kopier den Text, der erscheint. Öffne dann in ArrowLoop **Einstellungen > Kopplung**, tipp auf **Phrase eingeben**, füg ihn ein und tipp auf **Koppeln**.
 
 ![Die Seite Kopplung: drei Schritte, die alles erklären, und darunter Phrase erstellen und Phrase eingeben.](../assets/screenshots/pairing.webp)
 
@@ -20,7 +20,7 @@ Bei einem Handy scannst du den QR-Code neben den Wörtern mit der Kamera des Han
 Jedes weitere Gerät kommt mit denselben Wörtern dazu. **Phrase zeigen** zeigt sie noch einmal.
 
 !!! warning
-    Wer die zwölf Wörter hat, kommt in deine Gruppe. Bewahr sie so sicher auf wie ein Passwort. Auf einem Server [setzt du auch ein Passwort](../settings/security.md#password), sonst kann sie jeder lesen, der die Seite öffnet.
+    Wer die zwölf Wörter hat, kommt in deine Gruppe. Bewahr sie so sicher auf wie ein Passwort. Läuft ArrowLoop auf einem Server oder NAS, [setz dort ein Passwort](../settings/security.md#password). Sonst kann jeder die Wörter lesen, der die Seite öffnet.
 
 Zeigt ein Gerät **Noch nicht erreicht**, prüf beide Uhren. Sie dürfen höchstens zwei Minuten auseinanderliegen.
 
@@ -36,7 +36,7 @@ Beispiel: Der Laptop sichert `Documents` auf den Desktop-Rechner.
     | **Nur lesen** | Dateien aus dem Ordner kopieren. |
     | **Lesen und schreiben** | Darin auch Dateien anlegen, ändern und löschen. |
 
-3. Öffne auf dem Laptop **Einstellungen > Ziele**, klick auf **Server** und dann auf **Gekoppeltes Gerät**.
+3. Öffne auf dem Laptop **Einstellungen > Ziele**, klick auf **Server**, denn dort stehen auch die gekoppelten Geräte, und dann auf **Gekoppeltes Gerät**.
 4. Wähl das Gerät, dann unter **Freigegebener Ordner** den Ordner, und klick auf **Speichern**.
 5. Leg einen Auftrag an, mit `Documents` auf der einen Seite und diesem Ziel auf der anderen.
 
@@ -45,16 +45,16 @@ Ist das andere Gerät aus, schlägt der Lauf fehl und sagt das auch. Der nächst
 **Entfernen** beim freigegebenen Ordner beendet den Zugriff sofort. Die Dateien darin bleiben.
 
 !!! note
-    So ein Auftrag braucht die offene App oder die Weboberfläche. Über die [Befehlszeile](../reference/cli.md) läuft er nicht.
+    So ein Auftrag läuft auch nach Zeitplan, solange ArrowLoop auf beiden Geräten läuft. Der Browser darf dabei zu sein. Über die [Befehlszeile](../reference/cli.md) läuft er nicht.
 
 ## Zwischen zwei Orten abgleichen {#relay}
 
-Gekoppelte Geräte finden sich im Internet über ein Relay. Einrichten musst du nichts: ParleyPort, das kostenlose Relay des Projekts, ist von Anfang an eingeschaltet.
+Gekoppelte Geräte finden sich im Internet über ein Relay, einen Server, der Nachrichten zwischen ihnen weiterreicht. Einrichten musst du nichts: ParleyPort, das kostenlose Relay des Projekts, ist von Anfang an eingeschaltet.
 
 Dateien nehmen den ersten Weg, der klappt:
 
 1. direkt im selben Netz,
-2. direkt zwischen den beiden Orten über eine verschlüsselte Yggdrasil-Verbindung,
+2. direkt zwischen den beiden Orten über eine verschlüsselte Verbindung, die ArrowLoop selbst aufbaut (Yggdrasil),
 3. über das Relay.
 
 ParleyPort überträgt bis zu 5 MB/s und 2 GB am Tag für alle deine Geräte zusammen. Dateien, die direkt gehen, zählen nicht mit.
@@ -77,7 +77,7 @@ Dein eigenes Relay hat kein Limit. Du wählst es in der Karte **Relay** unter **
 
 ## Ein Gerät entfernen {#remove}
 
-Klick in der Karte **Instanzen** neben dem Gerät auf **Entfernen**. Es verliert auf jedem Gerät den Zugang und vergisst die Wörter. Deine Dateien bleiben.
+Öffne **Einstellungen > Kopplung** und klick in der Karte **Instanzen** neben dem Gerät auf **Entfernen**. Es verliert auf jedem Gerät den Zugang und vergisst die Wörter. Deine Dateien bleiben.
 
 Wer die Wörter noch kennt, kann wieder beitreten. Ist ein Gerät verloren gegangen oder gestohlen worden, klick auf allen anderen auf **Gruppe verlassen**, erstell eine neue Phrase und kopple sie noch einmal.
 
@@ -89,7 +89,7 @@ BombVault, KnightLoader und andere Apps derselben Familie können sich mit Arrow
 
 - **Andere Apps der Festung zeigen** listet sie auf, mit einem Schalter je Berechtigung: Aufträge sehen und starten, einen Auftrag anlegen, eine Sicherung holen und so weiter.
 - Am Anfang ist alles erlaubt, außer eine Sicherung zurückzuspielen. Das ersetzt deine Einstellungen, deshalb schaltest du es selbst ein.
-- **Festung verlassen** nimmt ArrowLoop heraus. Deine Kopplung bleibt.
-- **Festung beitreten** bringt ein ArrowLoop samt seinen gekoppelten Geräten in eine Festung, die eine andere Phrase hat.
+- **Festung beitreten** erscheint, solange ArrowLoop nicht gekoppelt ist. Gib dort die zwölf Wörter ein, die dir eine App der Festung zeigt. Ist ArrowLoop schon gekoppelt, klick vorher auf **Gruppe verlassen**.
+- **Festung verlassen** nimmt ArrowLoop heraus. Deine Kopplung bleibt, außer du bist über **Festung beitreten** hineingekommen.
 
 Das alles findest du in der Karte **Festung** unter **Einstellungen > Kopplung**, auf dem Handy unter **Einstellungen > Anbindungen**.

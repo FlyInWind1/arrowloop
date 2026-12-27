@@ -48,7 +48,7 @@ extra:
     hero:
       claim: Two-way file sync
       accent: that shows you the plan before it moves anything.
-      text: ArrowLoop keeps two folders in step, say a NAS share and a laptop, or a phone and a WebDAV cloud. It remembers what both sides last agreed on, lists every change before a run, and moves deleted files into a trash.
+      text: ArrowLoop keeps two folders in step, say a NAS share and a laptop, or a phone and a WebDAV cloud. It remembers how both folders looked after the last sync, lists every change before a run, and moves deleted files into a trash.
       buttons:
         - { text: Download, link: "#download", primary: true }
         - { text: Get started, link: first-job/ }

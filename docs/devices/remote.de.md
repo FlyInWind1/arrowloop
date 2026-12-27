@@ -18,25 +18,25 @@ Soll die Seite in der Seitenleiste stehen, schalte in der Karte **Seitenleiste**
 
 Klick auf der Karte auf **Öffnen**. Ein Fenster zeigt die Oberfläche des Geräts, als säßest du davor, mit Vorschau, Papierkorb und Einstellungen.
 
-Hat das andere Gerät ein Passwort, braucht deines auch eins. Sonst öffnet sich das Fenster nicht und sagt dir das.
+Hat das andere Gerät ein Passwort, braucht deines auch eins. [Setz es](../settings/security.md#password) auf deinem Gerät, es darf ein anderes sein. Ohne Passwort öffnet sich das Fenster nicht und sagt dir das.
 
 ## Einen Auftrag auf einem anderen Gerät bearbeiten {#edit}
 
 Im Browser und in der Desktop-App kannst du einen Auftrag bearbeiten, ohne das Gerät zu öffnen:
 
-1. Klick auf der Karte auf den Namen des Auftrags. Auf seiner Seite steht **Auf** und der Name des Geräts.
+1. Klick auf der Karte auf den Namen des Auftrags. Auf seiner Seite steht, zu welchem Gerät er gehört, zum Beispiel „Auf Laptop“.
 2. Klick auf **Mehr > Bearbeiten**, ändere ihn und klick auf **Speichern**. **Pausieren** steht im selben Menü.
 
 ![Die Seite eines Auftrags auf einem anderen Gerät mit seinen letzten Läufen und dem Namen des Geräts, zu dem er gehört.](../assets/screenshots/remote-job.webp)
 
-Hier wählst du aus den Zielen des Geräts, seinen angemeldeten Datenträgern und den Ordnern, die seine Aufträge schon nutzen. Für jeden anderen Ordner, einen neuen Auftrag, die Vorschau oder den Papierkorb nimmst du **Öffnen**.
+Hier wählst du aus den Zielen des Geräts, den [Datenträgern](../storage/drives.md), die dort angemeldet sind, und den Ordnern, die seine Aufträge schon nutzen. Für jeden anderen Ordner, einen neuen Auftrag, die Vorschau oder den Papierkorb nimmst du **Öffnen**.
 
-Ein Auftrag mit Befehlen vor oder nach einem Lauf behält seinen Namen und seine Seiten. Die änderst du auf dem Gerät selbst.
+Startet ein Auftrag Befehle vor oder nach einem Lauf, kannst du seinen Namen und seine Seiten nur auf dem Gerät selbst ändern.
 
 ## Wenn ein Gerät nicht antwortet {#away}
 
 | Dort steht | Was du tun kannst |
 |---|---|
 | **Nicht erreichbar** | Schalte es ein und prüf seine Verbindung. |
-| **Wartet auf Freigabe** | Auf ihm läuft eine ältere Version. Klick auf beiden Geräten unter **Einstellungen > Kopplung** auf **Freigeben**. |
-| Auf ihm läuft ein älteres ArrowLoop | Aktualisier es, siehe [Updates](../installing.md#updates). |
+| **Wartet auf Freigabe** | Klick auf beiden Geräten unter **Einstellungen > Kopplung** auf **Freigeben**. Das ist nur nötig, wenn eines davon eine ältere Version hat. |
+| „Auf dieser Instanz läuft ein älteres ArrowLoop“, nachdem du auf **Öffnen** geklickt hast | Freigeben musst du hier nichts. Aktualisier das andere Gerät, siehe [Updates](../installing.md#updates). |

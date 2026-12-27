@@ -2,7 +2,7 @@
 hero:
   claim: Ordner in beide Richtungen abgleichen
   accent: und den Plan sehen, bevor sich etwas bewegt.
-  text: ArrowLoop hält zwei Ordner gleich, etwa eine NAS-Freigabe und einen Laptop oder ein Handy und eine WebDAV-Cloud. Es merkt sich, worauf sich beide Seiten zuletzt geeinigt haben, listet vor einem Lauf jede Änderung auf und legt gelöschte Dateien in einen Papierkorb.
+  text: ArrowLoop hält zwei Ordner gleich, etwa eine NAS-Freigabe und einen Laptop oder ein Handy und eine WebDAV-Cloud. Es merkt sich, wie beide Ordner nach dem letzten Abgleich aussahen, listet vor einem Lauf jede Änderung auf und legt gelöschte Dateien in einen Papierkorb.
   buttons:
     - { text: Herunterladen, link: "#download", primary: true }
     - { text: Loslegen, link: first-job/ }
@@ -61,7 +61,7 @@ Jeder Link holt die neueste Version. Was sich geändert hat, steht in den [Relea
       <a class="md-button" href="https://play.google.com/store/apps/details?id=arrowloop.halleluja.design">Google Play</a>
       <a class="md-button" href="https://f-droid.org/packages/arrowloop.halleluja.design/">F-Droid</a>
     </div>
-    <p class="al-downloads__note">Ältere Handys mit 32 Bit:
+    <p class="al-downloads__note">Eine APK ist die Installationsdatei für Android. Ältere Handys mit 32 Bit:
       <a href="https://github.com/junkerderprovinz/arrowloop/releases/latest/download/arrowloop-android-armv7.apk" aria-label="APK für Android auf ARM mit 32 Bit">armv7-APK</a>.
       Chromebooks mit Intel oder AMD:
       <a href="https://github.com/junkerderprovinz/arrowloop/releases/latest/download/arrowloop-android-x86_64.apk" aria-label="APK für Android auf x86_64">x86_64-APK</a>.</p>
@@ -82,7 +82,7 @@ Jeder Link holt die neueste Version. Was sich geändert hat, steht in den [Relea
     </div>
   </div>
   <div class="al-downloads__row">
-    <p class="al-downloads__platform">App-Stores</p>
+    <p class="al-downloads__platform">NAS-Systeme</p>
     <div class="al-downloads__links">
       <a class="md-button" href="https://mos-official.net/apps.html?search=ArrowLoop">MOS</a>
       <a class="md-button" href="https://apps.truenas.com/catalog/arrowloop_community/">TrueNAS</a>
@@ -92,7 +92,7 @@ Jeder Link holt die neueste Version. Was sich geändert hat, steht in den [Relea
   </div>
 </div>
 
-[Installieren](installing.md) hilft dir beim Auswählen.
+Welche Version zu dir passt, steht unter [Installieren](installing.md).
 
 ## Zuerst den Plan sehen {#preview}
 
@@ -106,7 +106,7 @@ Die Vorschau listet jede Änderung mit Richtung und Grund auf. Nimm das Häkchen
 
 ![Die fünf Modi als Bilder: Beide Wege, Spiegeln, Verschieben, Nur kopieren und Einmal kopieren.](assets/screenshots/tab-what.webp)
 
-Gleich in beide Richtungen ab, spiegle einen Ordner, verschieb Dateien vom Handy oder kopier nur. Ein Auftrag läuft nach Zeitplan, bei jeder Änderung oder wenn du auf den Knopf drückst.
+Ein Auftrag kann in beide Richtungen abgleichen, einen Ordner spiegeln, Dateien vom Handy verschieben oder nur kopieren. Er läuft nach Zeitplan, bei jeder Änderung oder wenn du auf den Knopf drückst.
 
 [Richtung und Modus](jobs/modes.md) · [Zeitplan](jobs/schedule.md) · [Welche Dateien er nimmt](jobs/files.md)
 
@@ -127,4 +127,4 @@ Was ein Auftrag löscht, kommt in einen Papierkorb. Haben beide Seiten eine Date
 [Was deine Dateien schützt](safety.md) · [Konflikte](jobs/conflicts.md) · [Papierkorb und alte Fassungen](jobs/trash.md)
 
 !!! warning "Ohne Passwort kann jeder die Oberfläche benutzen, der sie erreicht"
-    Ein Passwort ist freiwillig. Ohne Passwort lass den Port in deinem eigenen Netz, oder [leg eines fest](settings/security.md#password).
+    Ein Passwort ist freiwillig. Ohne Passwort sollte ArrowLoop nur in deinem Heimnetz erreichbar sein. Richte im Router also keine Portfreigabe dafür ein, oder [leg ein Passwort fest](settings/security.md#password).

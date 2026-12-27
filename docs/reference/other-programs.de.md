@@ -1,16 +1,19 @@
 # Andere Programme
 
-Ein Skript oder ein Dateimanager kann Aufträge anlegen, und ein Dashboard kann zeigen, wie es deinen Aufträgen geht. Jedes davon meldet sich mit einem Token an.
+Ein Skript oder ein Dateimanager kann Aufträge anlegen, und ein Dashboard kann zeigen, wie es deinen Aufträgen geht.
 
 ## Ein anderes Programm Aufträge anlegen lassen {#jobs}
 
-Das geht im Container und mit dem Befehl `arrowloop`, zum Beispiel für [CannonCommander](https://github.com/junkerderprovinz/cannoncommander).
+Ein anderes Programm wie [CannonCommander](https://github.com/junkerderprovinz/cannoncommander) kann Aufträge anlegen, wenn ArrowLoop als Container oder als [einzelnes Programm](../installing.md#binary) läuft. Mit der Desktop-App geht es nicht.
 
 1. Erzeug ein langes zufälliges Token, zum Beispiel mit `openssl rand -hex 32`.
-2. Setz es als Variable `ARROWLOOP_API_TOKEN` und starte ArrowLoop neu.
+2. Gib es ArrowLoop als Umgebungsvariable `ARROWLOOP_API_TOKEN` und starte neu:
+    - Compose: unter `environment:` die Zeile `ARROWLOOP_API_TOKEN: "dein-token"`, dann `docker compose up -d`
+    - Unraid: das Feld in der erweiterten Ansicht der Vorlage
+    - Einzelnes Programm: vorher im Terminal `export ARROWLOOP_API_TOKEN=dein-token`
 3. Trag dasselbe Token im anderen Programm ein.
 
-Ein Skript schickt das Token im Header `X-ArrowLoop-Token`. In den Beispielen auf dieser Seite steht es in der Variable `TOKEN`:
+Ein Skript schickt das Token im Header `X-ArrowLoop-Token`. Die Beispiele hier sind für ein Terminal unter Linux oder macOS. Leg das Token vorher mit `TOKEN=dein-token` ab und ersetz `nas.local` durch die Adresse deines ArrowLoop:
 
 ```bash
 curl -X POST http://nas.local:8422/api/jobs \
@@ -45,7 +48,7 @@ Schick es als `Authorization: Bearer <token>`. **Widerrufen** beendet es.
 
 ## Den Status auf einem Dashboard zeigen {#status}
 
-Homepage, Homarr und ähnliche Dashboards lesen zwei Adressen:
+Homepage, Homarr und ähnliche Dashboards können zwei Adressen lesen. Häng sie an die deines ArrowLoop an, wie im Beispiel unter der Tabelle:
 
 | Adresse | Was sie liefert |
 |---|---|
@@ -56,11 +59,13 @@ Homepage, Homarr und ähnliche Dashboards lesen zwei Adressen:
 curl -H "Authorization: Bearer $TOKEN" http://nas.local:8422/api/fortress/v1/status
 ```
 
-Hat ArrowLoop kein Passwort, brauchen beide Adressen kein Token. Das Log kommt seitenweise mit `?after=CURSOR&limit=50`, und `?lang=de` legt die Sprache fest.
+Den Header brauchst du nur, wenn ArrowLoop ein Passwort hat. In `TOKEN` steht dann ein [API-Token](#token) und nicht das `ARROWLOOP_API_TOKEN` von oben.
+
+Das Log kommt in Seiten mit 50 Einträgen, mit `?limit=200` sind es bis zu 200. Am Ende steht unter `next` ein Wert, etwa `120.4`. Mit `?after=120.4` bekommst du die Einträge danach. `?lang=de` legt die Sprache fest.
 
 ## Das Bandbreitenlimit per Skript ändern {#speed}
 
-Mit einem Token für **Alles** setzt du so Upload und Download, bis ArrowLoop neu startet oder du das Limit in den Einstellungen änderst:
+Dafür brauchst du ein Token für **Alles**. Die erste Zahl ist der Upload, die zweite der Download. `1M` ist ein Megabyte pro Sekunde, `512k` die Hälfte davon. Das Limit gilt, bis ArrowLoop neu startet, du es in den Einstellungen änderst oder dort ein Tagesplan umschaltet:
 
 ```bash
 curl -X POST http://nas.local:8422/api/bwlimit \

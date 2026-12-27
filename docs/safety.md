@@ -8,13 +8,13 @@ These hold for every job from the start:
 
 - **Trash**: a deleted file moves to `.arrowloop/trash` on its own side, and you can [bring it back](jobs/trash.md).
 - **Conflicts keep both**: a file changed on both sides stays in [both versions](jobs/conflicts.md).
-- **The first run only adds**: a two-way job with no history copies what is missing on each side and deletes nothing.
+- **The first run of a two-way job only adds**: it copies what is missing on each side and deletes nothing. **Mirror** deletes from the first run on, see [Modes](jobs/modes.md#mirror).
 - **Excluding never deletes**: a file you [exclude](jobs/files.md#exclude) stays where it is on both sides.
 - **Half-written files wait**: a file is ready after 5 seconds without a change.
 - **Room is checked**: a scheduled run that would not fit stops before the first copy.
 
 !!! warning
-    With **Keep a trash on each side** switched off, a deleted file is gone for good. So is the version that loses a conflict.
+    With **Keep a trash on each side** switched off, a deleted file is gone for good. So is the older version if the job [lets the newer one win a conflict](jobs/conflicts.md#newer).
 
 ## Switch on the safety brakes {#brakes}
 
@@ -33,14 +33,14 @@ A brake stops a run that would do far too much and asks you first. A new job sta
 | **Mass-change brake** | would overwrite more than this share, as after something encrypted your files. |
 | **Guard against an empty side** | finds a side empty that held files before. |
 
-Below 10 files both percentages stay quiet. **Below this many files, no brake** changes that number.
+A run that would delete 10 files or fewer is never stopped by the mass-delete brake. The same goes for overwriting and the mass-change brake. **Below this many files, no brake** changes the number 10.
 
 !!! tip "Switch on the guard for drives and network shares"
     An unplugged drive can look like an empty folder. Without the guard, a run could delete everything on the other side.
 
 Example: a job knows 1,000 photos and its mass-delete brake is at 50 %. A run that would delete 600 stops, one that would delete 40 goes through.
 
-In the job file: `"brakePercent": 50`, `"changePercent": 50`, `"brakeFloor": 10`, `"emptyGuard": true`. A job written by hand that leaves them out has these values. See [The job file](reference/job-file.md#fields).
+Only if you write jobs [as a file](reference/job-file.md#fields): `"brakePercent": 50`, `"changePercent": 50`, `"brakeFloor": 10`, `"emptyGuard": true`. If you leave them out, these values apply.
 
 ## Answer a held job {#held}
 
@@ -52,7 +52,7 @@ A brake holds the job until you answer. Your other jobs keep running.
 | Answer | What happens |
 |---|---|
 | **Run anyway** | The change runs as shown. If more has changed since, the job is held again. |
-| **Take back** | The files are copied back from the other side. Nothing is deleted, and replaced content is kept as a version. |
+| **Take back** | The files are copied back from the other side. Nothing is deleted. Whatever gets overwritten is kept as an [old version](jobs/trash.md#versions) in the folder `.arrowloop/versions`. |
 
 If the cause goes away, such as a drive you plug in again, the job carries on by itself.
 
@@ -65,11 +65,11 @@ No deletion runs until you say so. Everything else runs as usual.
 
 1. In the job's settings, open **Deleted files** and switch on **Confirm deletions first**.
 2. When the job gets a note that deletions wait, open its [preview](jobs/preview.md).
-3. Mark the deletions that should go ahead and click **Run**.
+3. Tick the deletions that should go ahead and click the run button. It keeps count and reads, for example, **Run 3 of 5**.
 
-What you leave unmarked keeps waiting. Files that a [Move](jobs/modes.md#move) job takes off its source do not wait. The mass-delete brake is off meanwhile.
+What you leave unticked keeps waiting. Files that a [Move](jobs/modes.md#move) job takes off its source do not wait. While **Confirm deletions first** is on, the mass-delete brake is off.
 
-In the job file: `"confirmDeletes": true`.
+Only if you write jobs [as a file](reference/job-file.md#fields): `"confirmDeletes": true`
 
 ## Read the Anomalies page {#findings}
 
@@ -100,16 +100,16 @@ No job takes half-written files or Android's own trash:
 ~$*   .~lock.*#   *.tmp   *.temp   *.part   *.partial   *.crdownload   *.download   .pending-*   .trashed-*
 ```
 
-To sync them anyway, add `"noDefaultExcludes": true` to the job in the [job file](reference/job-file.md).
+To sync them anyway, [edit the job file](reference/job-file.md#edit) and add the line `"noDefaultExcludes": true,` right below the job's `name`.
 
 ## When something is interrupted {#interrupted}
 
 - **ArrowLoop or the computer stops**: finished files are noted, and the next run does the rest.
 - **One file fails**: the run goes on, and the next run tries the file again.
 - **The connection drops**: the run waits and picks up where it stopped, see [Lost connection](jobs/transfer.md#connection).
-- **A file is open in another program on Windows**: ArrowLoop copies it from a shadow copy. The desktop app asks for administrator rights once per run, or not at all with **Copy open files without asking** under **Settings > General**.
+- **A file is open in another program on Windows**: ArrowLoop copies it from a shadow copy, a snapshot of the drive that Windows makes for this. The desktop app asks for administrator rights once per run, or not at all with **Copy open files without asking** under **Settings > General**.
 
 !!! note "Databases"
-    A copy of an open database can be incomplete. Let a [command before the run](reference/commands.md) write a dump and sync that.
+    A copy of an open database can be incomplete. Let a [command before the run](reference/commands.md) save the database to a file of its own and sync that file.
 
 To see whether both sides really match, click **More > Check this job**. It changes nothing.

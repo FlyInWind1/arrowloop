@@ -24,11 +24,11 @@ Läufe, die nichts geändert haben, sind zu einer Zeile pro Tag zusammengefasst.
 
 Beispiel: Tipp `budget`, um zu sehen, wann `Budget.xlsx` kopiert, ersetzt oder in den Papierkorb verschoben wurde und von welchem Auftrag.
 
-**Funde** daneben listet die [Hinweise und angehaltenen Läufe](../safety.md#findings) auf, die in den letzten dreißig Tagen abgeschlossen wurden.
+Neben **Dateien** steht **Funde**. Dort findest du die [Hinweise und angehaltenen Läufe](../safety.md#findings), die in den letzten dreißig Tagen abgeschlossen wurden.
 
 ## Sortieren, filtern und suchen {#lists}
 
-Die Listen in **Verlauf**, **Papierkorb**, **Konflikte** und **Anomalien** und auf der Seite eines Auftrags funktionieren alle gleich.
+Die Listen in **Verlauf**, **Papierkorb**, **Konflikte** und **Anomalien** und auf der Seite eines Auftrags bedienst du alle gleich. Nur sortieren lassen sich die Läufe und Dateien im **Verlauf** nicht, dort steht immer das Neueste zuerst.
 
 | Du willst | So geht es |
 |---|---|
@@ -37,7 +37,6 @@ Die Listen in **Verlauf**, **Papierkorb**, **Konflikte** und **Anomalien** und a
 | Suchen | Tipp los oder drück Strg+F. Escape schließt die Suche. |
 | Wieder alles sehen | Klick auf **Alles zeigen**. |
 
-- Im **Verlauf** steht immer das Neueste zuerst, deshalb filtern seine Überschriften nur.
 - Beispiel: Um nur fehlgeschlagene Läufe zu sehen, klick auf das ▾ neben **Zustand** und wähl **Nur Fehler**.
 - In der Liste **Dateien** und auf der Seite eines Auftrags ziehst du an einer Überschrift, um ihre Spalte zu verschieben, und an ihrer Kante, um die Breite zu ändern.
 - Auf einem Touchscreen öffnet die Lupe neben den Überschriften die Suche.

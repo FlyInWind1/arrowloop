@@ -8,7 +8,7 @@ Die Android-App führt die Aufträge auf dem Handy selbst aus. Das meiste funkti
 
 ## Aufträge im Hintergrund laufen lassen {#background}
 
-Android legt Apps schlafen. Zwei Schalter halten deine Aufträge pünktlich:
+Android legt Apps schlafen. So bleiben deine Aufträge pünktlich:
 
 1. Tipp auf das Zahnrad und dann auf **Allgemein**.
 2. Schalte unter **Dieses Telefon** die **Hintergrundaktivität** ein. Das schaltet die Akkuoptimierung für ArrowLoop aus.
@@ -43,16 +43,16 @@ Die Einstellungen erscheinen, wenn eine Seite des Auftrags ein Ziel ist.
 ## Deine Fotos sichern {#photos}
 
 1. Tipp unter **Aufträge** auf den Plus-Knopf und leg einen Auftrag an.
-2. Wähl für die eine Seite `DCIM/Camera` auf dem Handy und für die andere dein NAS oder deine Cloud.
-3. Stell die Richtung zum NAS hin ein, dann kommt nichts auf das Handy zurück.
+2. Wähl für die eine Seite `DCIM/Camera` auf dem Handy und für die andere dein NAS oder deine Cloud. Fehlt es in der Auswahl, füg es zuerst über das Zahnrad unter **Ziele** [hinzu](../storage/targets.md).
+3. Tipp auf den Pfeil zwischen den beiden Ordnern, bis er zum NAS zeigt. Dann kommt nichts auf das Handy zurück. Lass **Nur kopieren** im Reiter **Was passiert** stehen: Fotos, die du auf dem Handy löschst, bleiben dann auf dem NAS.
 4. Wähl im Reiter **Wann** die **Echtzeit**. Dann startet ein neues Foto den Auftrag, auch bei geschlossener App.
 
-Willst du Platz schaffen, nimm **Verschieben** und halt neue Fotos eine Weile zurück, siehe [Modi](../jobs/modes.md#move).
+Willst du Platz schaffen, nimm im Reiter **Was passiert** stattdessen **Verschieben**. Frei wird der Platz, sobald du den Papierkorb von ArrowLoop auf dem Handy leerst. Mit **Neue Dateien zurückhalten** im Reiter **Gelöschtes** bleiben neue Fotos noch eine Weile auf dem Handy, siehe [Modi](../jobs/modes.md#move).
 
 ## Ordner anderer Apps {#apps}
 
 - **Ordner aus einer App hinzufügen** unter **Einstellungen > Allgemein** nimmt Ordner, die andere Apps in der Dateiauswahl von Android anbieten. Sie erscheinen in einem Ziel namens **Apps**.
-- Ordner in `Android/data` brauchen Root oder Shizuku. Beides richtest du in der Karte **Root und Shizuku** ein. Danach findest du die Ordner in einem Ziel namens **Android**. Mit Shizuku kann ArrowLoop sie nur lesen.
+- Ordner in `Android/data` sperrt Android für andere Apps. ArrowLoop kommt nur auf zwei Wegen hinein: mit Root, wenn dein Handy für vollen Zugriff freigeschaltet ist, oder mit der Zusatz-App Shizuku, dann nur zum Lesen. Beides richtest du dort in der Karte **Root und Shizuku** ein. Danach findest du die Ordner in einem Ziel namens **Android**.
 
 ## Tasker und MacroDroid {#tasker}
 
@@ -60,6 +60,8 @@ Eine Automatisierungs-App kann einen Auftrag starten, zum Beispiel wenn du nach 
 
 1. Füg in **MacroDroid** die Aktion **Tasker/Locale Plugin** hinzu und wähl ArrowLoop. In **Tasker** fügst du die Aktion **Plugin** hinzu, wählst ArrowLoop und tippst auf den Stift.
 2. Tipp auf einen Auftrag oder auf **Alle Aufträge**.
+
+So sieht es in MacroDroid aus, wenn `Photos` starten soll, sobald das Handy im WLAN „Home“ ist und lädt:
 
 ```text
 Trigger      Wifi SSID transition: connected to "Home"

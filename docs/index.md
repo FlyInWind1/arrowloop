@@ -50,7 +50,7 @@ Every link fetches the newest release. The [release notes](https://github.com/ju
       <a class="md-button" href="https://play.google.com/store/apps/details?id=arrowloop.halleluja.design">Google Play</a>
       <a class="md-button" href="https://f-droid.org/packages/arrowloop.halleluja.design/">F-Droid</a>
     </div>
-    <p class="al-downloads__note">Older 32-bit phones:
+    <p class="al-downloads__note">An APK is the install file for Android. Older 32-bit phones:
       <a href="https://github.com/junkerderprovinz/arrowloop/releases/latest/download/arrowloop-android-armv7.apk" aria-label="Android APK for 32-bit ARM">armv7 APK</a>.
       Chromebooks with Intel or AMD:
       <a href="https://github.com/junkerderprovinz/arrowloop/releases/latest/download/arrowloop-android-x86_64.apk" aria-label="Android APK for x86_64">x86_64 APK</a>.</p>
@@ -71,7 +71,7 @@ Every link fetches the newest release. The [release notes](https://github.com/ju
     </div>
   </div>
   <div class="al-downloads__row">
-    <p class="al-downloads__platform">App stores</p>
+    <p class="al-downloads__platform">NAS systems</p>
     <div class="al-downloads__links">
       <a class="md-button" href="https://mos-official.net/apps.html?search=ArrowLoop">MOS</a>
       <a class="md-button" href="https://apps.truenas.com/catalog/arrowloop_community/">TrueNAS</a>
@@ -81,7 +81,7 @@ Every link fetches the newest release. The [release notes](https://github.com/ju
   </div>
 </div>
 
-[Installing](installing.md) helps you choose.
+To see which version fits you, go to [Installing](installing.md).
 
 ## See the plan first {#preview}
 
@@ -95,7 +95,7 @@ The preview lists every change with its direction and its reason. Take the mark 
 
 ![The five modes as pictures: both ways, mirror, move, copy only and copy once.](assets/screenshots/tab-what.webp)
 
-Sync both ways, mirror a folder, move files off a phone, or only copy. A job can run on a schedule, on every change, or when you press the button.
+A job can sync both ways, mirror a folder, move files off a phone, or only copy. It runs on a schedule, on every change, or when you press the button.
 
 [What a job does](jobs/modes.md) · [When a job runs](jobs/schedule.md) · [Which files it takes](jobs/files.md)
 
@@ -116,4 +116,4 @@ What a job deletes goes into a trash. If both sides changed a file, you keep bot
 [What protects your files](safety.md) · [Conflicts](jobs/conflicts.md) · [Trash and old versions](jobs/trash.md)
 
 !!! warning "Without a password, everyone who reaches the interface can use it"
-    A password is optional. Without one, keep the port inside your own network, or [set a password](settings/security.md#password).
+    A password is optional. Without one, ArrowLoop should be reachable only in your home network. So don't set up port forwarding for it in your router, or [set a password](settings/security.md#password).

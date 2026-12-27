@@ -22,13 +22,13 @@ The container runs around the clock on a server or a NAS, and you open it in a b
     ```
 
 2. Replace `/srv/files` with the folder that holds your files, and `TZ` with your time zone.
-3. Start it with `docker compose up -d`.
+3. Open a terminal on the server, go to the folder with the `compose.yaml` and enter `docker compose up -d`. This starts the container.
 4. Open `http://192.168.1.10:8422` with the address of your server.
 
 In ArrowLoop your files are under `/data`, so `/srv/files/Photos` is `/data/Photos`. Don't mount the folder read-only, or every job that writes to it fails.
 
 !!! warning "Keep /config"
-    It holds your jobs and the record of what both sides last agreed on. Without that record, a job treats every file as new and copies far more than it needs to.
+    It holds your jobs and the record of how both folders looked after the last sync. Without that record, a job treats every file as new and copies far more than it needs to.
 
 ??? note "The same with docker run"
     ```bash
@@ -55,7 +55,7 @@ Open **Apps**, then **Discover Apps**, search for ArrowLoop and install it. It i
 
 | System | How |
 |---|---|
-| Synology (DSM 7.2 or newer) | Container Manager, **Project > Create**, upload the [compose file](https://raw.githubusercontent.com/junkerderprovinz/arrowloop/main/compose.yaml). Create its folders in File Station first. |
+| Synology (DSM 7.2 or newer) | Container Manager, **Project > Create**, upload the [compose file](https://raw.githubusercontent.com/junkerderprovinz/arrowloop/main/compose.yaml). Before that, open it in a text editor, put your own folders left of the colon under `volumes:`, such as `/volume1/Photos`, and create the missing ones in File Station. |
 | QNAP | Container Station, **Applications > Create**, paste the compose file. Point the folders at a share, such as `/share/Container/arrowloop`. |
 | UGREEN | Docker app, **Project > Create**, paste the compose file. |
 | MOS | [MOS Hub](https://mos-official.net/apps.html?search=ArrowLoop) |
@@ -77,10 +77,11 @@ Most people [set the password in the interface](../settings/security.md#password
     docker exec -it arrowloop arrowloop hash-password -config /config/arrowloop.json
     ```
 
-2. Put the line it prints into `ARROWLOOP_PASSWORD_HASH`. In a Compose file, write every `$` as `$$`. On the command line, put the hash in single quotes.
-3. Recreate the container and sign in once. ArrowLoop encrypts its settings from then on.
+2. The command prints the hash. In the `compose.yaml`, add the line `ARROWLOOP_PASSWORD_HASH: "your hash"` under `environment:` and write every `$` in it as `$$`. With `docker run`, add `-e ARROWLOOP_PASSWORD_HASH='your hash'` to the other options, in single quotes. On Unraid, paste the hash as it is into the field **Password hash** of the template.
+3. Recreate the container. With Compose, enter `docker compose up -d` again in the same folder.
+4. Sign in once. ArrowLoop encrypts its settings from then on.
 
-This password wins over one set in the interface. It can't be changed there, and **Forgot password?** is gone. A new hash signs out every browser.
+This password replaces one you set in the interface. It can't be changed there, and **Forgot password?** is gone. A new hash signs out every browser.
 
 The hash fits only the installation that made it.
 

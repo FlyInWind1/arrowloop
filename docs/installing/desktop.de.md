@@ -32,14 +32,14 @@ Die [portable Version](https://github.com/junkerderprovinz/arrowloop/releases/la
 | AppImage | Du willst eine Datei, die alles mitbringt | [Intel/AMD](https://github.com/junkerderprovinz/arrowloop/releases/latest/download/arrowloop-linux-amd64.AppImage), [ARM](https://github.com/junkerderprovinz/arrowloop/releases/latest/download/arrowloop-linux-arm64.AppImage) |
 | Einzelne Datei | Du willst das bloße Programm starten | [Intel/AMD](https://github.com/junkerderprovinz/arrowloop/releases/latest/download/arrowloop-linux-amd64), [ARM](https://github.com/junkerderprovinz/arrowloop/releases/latest/download/arrowloop-linux-arm64) |
 
-Mach die Datei ausführbar und starte sie:
+Öffne ein Terminal in dem Ordner, in dem die heruntergeladene Datei liegt. Gib dort diese zwei Zeilen ein, mit dem Namen deiner Datei. Die erste macht die Datei ausführbar, die zweite startet sie:
 
 ```sh
 chmod +x arrowloop-linux-amd64-installer
 ./arrowloop-linux-amd64-installer
 ```
 
-Der Installer und die einzelne Datei brauchen WebKitGTK 4.1, unter Debian und Ubuntu das Paket `libwebkit2gtk-4.1-0`. Das AppImage startet unter Ubuntu 22.04 und neueren Distributionen. Zum Deinstallieren klickst du im App-Menü mit der rechten Maustaste auf ArrowLoop.
+Der Installer und die einzelne Datei brauchen WebKitGTK 4.1, unter Debian und Ubuntu das Paket `libwebkit2gtk-4.1-0`. Das AppImage startet unter Ubuntu 22.04 und neueren Distributionen. Hast du den Installer genommen, klickst du zum Entfernen im App-Menü mit der rechten Maustaste auf ArrowLoop und wählst **Deinstallieren**.
 
 ### Flatpak {#flatpak}
 
@@ -68,10 +68,10 @@ flatpak override --user --filesystem=/srv/data io.github.junkerderprovinz.arrowl
 Schließt du das Fenster, beendet sich ArrowLoop, und Aufträge mit Zeitplan warten. So laufen sie weiter:
 
 1. Öffne **Einstellungen > Allgemein** und geh zu **Dieser Rechner**.
-2. Schalte **Mit dem System starten** ein. ArrowLoop startet dann im Infobereich, sobald du dich anmeldest.
+2. Schalte **Mit dem System starten** ein. ArrowLoop startet dann ohne Fenster, sobald du dich anmeldest. Du findest es als kleines [Symbol neben der Uhr](#tray), im Infobereich.
 3. Schalte **In den Infobereich schließen** ein. Das X blendet das Fenster dann nur aus.
 
-Wie ein Auftrag läuft, sobald ArrowLoop startet, steht unter [Zeitplan](../jobs/schedule.md#start).
+Wie du einen Auftrag gleich beim Start von ArrowLoop laufen lässt, steht unter [Zeitplan](../jobs/schedule.md#start).
 
 ## Das Symbol im Infobereich {#tray}
 
@@ -80,7 +80,7 @@ Klick auf das Symbol, um zu sehen, was gerade läuft und wie die letzten Läufe 
 | Eintrag | Was er tut |
 |---|---|
 | **Öffnen** | Öffnet das Fenster. |
-| **Sync erzwingen** | Startet jeden Auftrag, der nicht selbst pausiert ist, auch während der Sync pausiert. |
+| **Sync erzwingen** | Startet alle Aufträge sofort, auch nach **Sync pausieren**. Nur Aufträge, die du einzeln pausiert hast, bleiben aus. |
 | **Sync pausieren** | Stoppt laufende Aufträge und hält geplante zurück, bis du auf **Sync fortsetzen** klickst, auch nach einem Neustart. |
 | **Beenden** | Beendet ArrowLoop. |
 

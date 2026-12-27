@@ -18,25 +18,25 @@ To have the page in the sidebar, switch on **Instances** on the **Sidebar** card
 
 Click **Open** on the card. A window shows that device's interface as if you sat in front of it, with its preview, trash and settings.
 
-If the other device has a password, yours needs one too. Otherwise the window does not open and says so.
+If the other device has a password, yours needs one too. [Set it](../settings/security.md#password) on your device, it can be a different one. Without it, the window does not open and says so.
 
 ## Edit a job on another device {#edit}
 
 In the browser and the desktop app you can edit a job without opening the device:
 
-1. Click the job's name on the card. Its page is marked **On** and the name of the device.
+1. Click the job's name on the card. Its page says which device it belongs to, for example "On Laptop".
 2. Click **More > Edit**, change it and click **Save**. **Pause** is in the same menu.
 
 ![The page of a job on another device, with its last runs and the name of the device it belongs to.](../assets/screenshots/remote-job.webp)
 
-Here you can pick that device's targets, its registered drives and the folders its jobs already use. For any other folder, a new job, the preview or the trash, use **Open**.
+Here you can pick that device's targets, the [drives](../storage/drives.md) registered there and the folders its jobs already use. For any other folder, a new job, the preview or the trash, use **Open**.
 
-A job with commands before or after a run keeps its name and its sides. You change those on the device itself.
+If a job runs commands before or after a run, you can change its name and its sides only on the device itself.
 
 ## When a device does not answer {#away}
 
 | It says | What to do |
 |---|---|
 | **Not reachable** | Switch it on and check its connection. |
-| **Waiting for approval** | It runs an older version. Click **Approve** under **Settings > Pairing**, on both devices. |
-| It runs an older ArrowLoop | Update it, see [Updates](../installing.md#updates). |
+| **Waiting for approval** | Click **Approve** under **Settings > Pairing**, on both devices. This is only needed when one of them has an older version. |
+| "This instance runs an older ArrowLoop", after you click **Open** | There is nothing to approve here. Update the other device, see [Updates](../installing.md#updates). |

@@ -16,7 +16,7 @@ In einem Auftrag steht das Ziel danach unter **Ordner wählen**.
 
 ## Ein NAS über SFTP oder SMB {#nas}
 
-Klick auf **Server** und dann auf **SFTP**, wenn das NAS SSH anbietet, oder auf **SMB** für einen freigegebenen Ordner.
+Klick auf **Server** und dann auf **SMB**, wenn du einen freigegebenen Ordner nutzen willst. **SFTP** nimmst du, wenn in den Einstellungen des NAS der Dienst SFTP oder SSH eingeschaltet ist.
 
 | Feld | SFTP | SMB |
 |---|---|---|
@@ -28,7 +28,7 @@ Klick auf **Server** und dann auf **SFTP**, wenn das NAS SSH anbietet, oder auf 
 
 Gib den Server ohne `http://` und ohne Ordner ein. Die Freigabe oder den Ordner wählst du im Auftrag.
 
-Bei SFTP zeigt der Test den **Serverschlüssel**. ArrowLoop merkt ihn sich beim Speichern und lehnt den Server ab, falls sich der Schlüssel einmal ändert.
+Bei SFTP zeigt der Test den **Serverschlüssel**. ArrowLoop merkt ihn sich beim Speichern und lehnt den Server ab, falls sich der Schlüssel einmal ändert. Hast du den Server selbst neu aufgesetzt, öffne das Ziel, leere unter **Weitere Einstellungen** das Feld **Festgelegte Host-Schlüssel**, teste noch einmal und speichere.
 
 ![Das Formular eines SFTP-Ziels mit Server, Benutzername, Passwort, Port und Schlüsseldatei.](../assets/screenshots/target-form.webp)
 
@@ -36,7 +36,7 @@ Bei SFTP zeigt der Test den **Serverschlüssel**. ArrowLoop merkt ihn sich beim 
 
 1. Erstell in Nextcloud unter **Einstellungen > Sicherheit** ein App-Passwort.
 2. Klick in ArrowLoop auf **Cloud** und dann auf **Nextcloud**.
-3. Die **Adresse** ist die vollständige WebDAV-Adresse, zum Beispiel `https://cloud.example.com/remote.php/webdav/`.
+3. Die **Adresse** ist die, mit der du Nextcloud im Browser öffnest, mit `/remote.php/webdav/` am Ende, zum Beispiel `https://cloud.example.com/remote.php/webdav/`.
 4. Der **Benutzername** ist der Name, mit dem du dich anmeldest, und das **Passwort** ist das App-Passwort.
 
 ownCloud und OpenCloud haben eigene Kacheln. Für jeden anderen WebDAV-Server klickst du auf **Server** und dann auf **WebDAV**.
@@ -46,22 +46,24 @@ ownCloud und OpenCloud haben eigene Kacheln. Für jeden anderen WebDAV-Server kl
 1. Klick auf **Objektspeicher** und dann auf deinen Dienst, zum Beispiel **MinIO** oder **Garage**. Fehlt er, nimm **S3-kompatibel**.
 2. Füll **Zugriffsschlüssel** und **Geheimer Schlüssel** mit den Angaben des Dienstes aus.
 3. Der **Endpunkt** ist die Adresse deines eigenen Servers, zum Beispiel `http://192.168.1.10:9000`. Für Amazon lässt du ihn leer.
-4. Die **Region** ist die, in der der Bucket liegt. Dein eigener Server nimmt meist `us-east-1`.
+4. Die **Region** ist die, in der dein Bucket liegt. So heißt bei S3 der oberste Ordner. Dein eigener Server nimmt meist `us-east-1`.
 
 Darf der Schlüssel nur einen Bucket öffnen, trag dessen Namen in **Weitere Einstellungen** unter **Bucket** ein.
 
 ## Dienste mit Anmeldung im Browser {#browser-sign-in}
 
-Google Drive, OneDrive, Dropbox und einige andere wollen ein Token. Du erstellst es einmal mit [rclone](https://rclone.org/downloads/) auf einem Rechner mit Browser.
+Google Drive, OneDrive, Dropbox und einige andere wollen statt deines Passworts ein Token, einen langen Anmelde-Code. Du erstellst es einmal mit dem kostenlosen Programm rclone auf einem Rechner mit Browser.
 
-1. Führ dort diesen Befehl aus, mit dem Namen, den das Formular für deinen Dienst zeigt:
+1. Lade dort [rclone](https://rclone.org/downloads/) herunter und entpack es.
+2. Öffne den entpackten Ordner in einem Terminal. Unter Windows 11 klickst du dafür mit der rechten Maustaste in den Ordner und dann auf **In Terminal öffnen**.
+3. Gib diesen Befehl ein. Statt `drive` nimmst du den Namen, den das Formular für deinen Dienst zeigt:
 
     ```bash
-    rclone authorize "drive"
+    ./rclone authorize "drive"
     ```
 
-2. Melde dich auf der Seite an, die sich öffnet.
-3. Kopier die ganze Zeile, die rclone ausgibt, und füg sie bei **Anmelde-Token** ein.
+4. Melde dich auf der Seite an, die sich öffnet.
+5. Kopier die ganze Zeile, die rclone ausgibt, und füg sie in ArrowLoop bei **Anmelde-Token** ein.
 
 Lass **Client-ID** und **Client-Geheimnis** leer, oder füll beide aus, wenn du eine eigene Anwendung registriert hast. Hat dein Konto mehrere Laufwerke, fragt der Test, welches du nehmen willst.
 
@@ -71,7 +73,7 @@ Die Seite Ziele testet beim Öffnen jedes Ziel. **Verbindung testen** wiederholt
 
 - **Verbunden**: Das Ziel antwortet. Meldet es seine Größe, zeigt ein Balken, wie voll es ist.
 - **Nicht verbunden**: Der Grund steht unter dem Namen.
-- **Unbekanntes Zertifikat**: Das ist normal bei einem Server, der seines selbst erstellt hat. Vergleich den Fingerabdruck mit dem auf dem Server und klick dann auf **Diesem Zertifikat vertrauen**.
+- **Unbekanntes Zertifikat**: Das ist normal bei einem Server, der seines selbst erstellt hat. [Vergleich den Fingerabdruck](../troubleshooting.md#certificate) mit dem deines Servers und klick dann auf **Diesem Zertifikat vertrauen**.
 
 !!! warning
     Ändert sich ein Zertifikat, dem du schon vertraut hast, und du hast es nicht ausgetauscht, vertrau dem neuen nicht. Vielleicht hört jemand mit.

@@ -32,14 +32,14 @@ The [portable version](https://github.com/junkerderprovinz/arrowloop/releases/la
 | AppImage | You want one file that brings everything along | [Intel/AMD](https://github.com/junkerderprovinz/arrowloop/releases/latest/download/arrowloop-linux-amd64.AppImage), [ARM](https://github.com/junkerderprovinz/arrowloop/releases/latest/download/arrowloop-linux-arm64.AppImage) |
 | Single file | You want to start the bare program | [Intel/AMD](https://github.com/junkerderprovinz/arrowloop/releases/latest/download/arrowloop-linux-amd64), [ARM](https://github.com/junkerderprovinz/arrowloop/releases/latest/download/arrowloop-linux-arm64) |
 
-Make the file executable, then start it:
+Open a terminal in the folder with the downloaded file. Enter these two lines there, with the name of your file. The first makes the file executable, the second starts it:
 
 ```sh
 chmod +x arrowloop-linux-amd64-installer
 ./arrowloop-linux-amd64-installer
 ```
 
-The installer and the single file need WebKitGTK 4.1, on Debian and Ubuntu the package `libwebkit2gtk-4.1-0`. The AppImage starts on Ubuntu 22.04 and newer distributions. To uninstall, right-click ArrowLoop in the app menu.
+The installer and the single file need WebKitGTK 4.1, on Debian and Ubuntu the package `libwebkit2gtk-4.1-0`. The AppImage starts on Ubuntu 22.04 and newer distributions. If you used the installer, remove ArrowLoop by right-clicking it in the app menu and choosing **Uninstall**.
 
 ### Flatpak {#flatpak}
 
@@ -68,7 +68,7 @@ flatpak override --user --filesystem=/srv/data io.github.junkerderprovinz.arrowl
 Closing the window quits ArrowLoop, and scheduled jobs then wait. To keep them running:
 
 1. Open **Settings > General** and go to **This computer**.
-2. Switch on **Start with the system**. ArrowLoop then starts in the notification area when you sign in.
+2. Switch on **Start with the system**. ArrowLoop then starts without a window when you sign in. You find it as a small [icon beside the clock](#tray), in the notification area.
 3. Switch on **Close to the notification area**. The X then only hides the window.
 
 To run a job as soon as ArrowLoop starts, see [When a job runs](../jobs/schedule.md#start).
@@ -80,7 +80,7 @@ Click the icon to see what is running and the last runs. Double-click it to open
 | Entry | What it does |
 |---|---|
 | **Open** | Opens the window. |
-| **Force sync** | Starts every job that is not paused itself, even while sync is paused. |
+| **Force sync** | Starts all jobs right away, even after **Pause sync**. Only jobs you paused one by one stay off. |
 | **Pause sync** | Stops running jobs and holds scheduled ones until you click **Resume sync**, also after a restart. |
 | **Quit** | Ends ArrowLoop. |
 

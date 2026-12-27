@@ -7,7 +7,7 @@ Some targets store nothing themselves. They add something to a target you alread
 File names and contents are encrypted before they leave your machine. The provider sees neither.
 
 1. [Add the cloud](targets.md#add) as a target first.
-2. Under **Settings > Targets**, click **Server**, then **Encrypted**.
+2. Under **Settings > Targets**, click **Server**. In that window, **Encrypted** is in the group **On another target**. Click it.
 3. **Target to wrap**: pick the cloud.
 4. **Folder in it**: a folder for the encrypted files, such as `encrypted`. It does not have to exist.
 5. Enter a **Password**, name the target, for example `Cloud encrypted`, and click **Save**.
@@ -28,13 +28,13 @@ You add them the same way.
 |---|---|
 | **Compressed** | Compresses what goes into the target. |
 | **Split into pieces** | Cuts large files up for a service that limits the file size. |
-| **Checksums** | Keeps checksums for a service that has none. |
-| **Merged targets** | Shows the contents of several targets as one. |
-| **Combined targets** | Shows several targets as folders of one. You name each folder under **Shown as**. |
+| **Checksums** | Remembers a checksum for each file if the service does not. This fingerprint shows whether a file has changed. |
+| **Merged targets** | Mixes the files of several targets in one shared folder. |
+| **Combined targets** | Shows each target as a folder of its own in one shared target. You name the folder under **Shown as**. |
 | **Alias** | A second name for a target or a folder in it. |
 | **Archive files** | Reads zip and squashfs files without unpacking them. |
 | **Cache** | Keeps a local copy of what the target holds. rclone does not develop it any further. |
 
-For merged and combined targets, **Add a target** adds the next row.
+The form for merged and combined targets has its own **Add a target** button. It adds a row where you pick another of your targets.
 
 A target on top of another one cannot go [through a VPN](vpn.md).
