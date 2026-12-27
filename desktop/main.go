@@ -100,6 +100,12 @@ func run() (err error) {
 	// The bug report carries the recent log, which the app shows nowhere
 	// else.
 	log.SetOutput(logring.Default.Tee(log.Writer()))
+	// A folder the user picked may be shared with somebody on purpose.
+	if *custom == "" {
+		if err := privateFolder(filepath.Dir(configPath)); err != nil {
+			log.Printf("other accounts may be able to read %s: %v", filepath.Dir(configPath), err)
+		}
+	}
 	failed := openFailures(filepath.Dir(configPath))
 	defer func() {
 		if err != nil {
@@ -419,6 +425,15 @@ func linuxOptions() application.LinuxOptions {
 		opts.ProgramName = id
 	}
 	return opts
+}
+
+// privateFolder makes dir the user's alone. Without a password the files in it
+// hold the keys of notification services readable.
+func privateFolder(dir string) error {
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return err
+	}
+	return os.Chmod(dir, 0o700)
 }
 
 const starterConfig = `{
