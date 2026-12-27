@@ -102,6 +102,8 @@ describe('the tray window', () => {
     await screen.findAllByText('file 20.jpg', { exact: false })
     expect(screen.queryAllByText('file 21.jpg', { exact: false })).toHaveLength(0)
 
+    // The rows stand before the effect that watches the end has run.
+    await waitFor(() => expect(seen).not.toBeNull())
     act(() => seen?.())
     await screen.findAllByText('file 25.jpg', { exact: false })
     expect(log).toHaveBeenLastCalledWith('', [], '', 40)
