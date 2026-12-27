@@ -343,16 +343,31 @@ func TestNetworkSettingsHoldOnlyJobsThatNeedANetwork(t *testing.T) {
 	}
 }
 
-// A server reports no network, and neither does an app that was killed.
-func TestNetworkSettingsAskForAFreshReport(t *testing.T) {
-	s, now := at(time.Now())
+// A server reports no network, so what a job says about networks holds nothing
+// there.
+func TestNetworkSettingsHoldNothingWhereNoNetworkIsReported(t *testing.T) {
+	s, _ := at(time.Now())
 	j := overNetwork(t, job.Job{NoMobile: true, Wifis: []string{"Home"}})
 	if err := s.Condition()(context.Background(), j); err != nil {
 		t.Errorf("with nothing reported the job was held: %v", err)
 	}
-	s.Report(Device{Mobile: true})
+}
+
+func TestAJobWithNamedWifisWaitsForAFreshReport(t *testing.T) {
+	s, now := at(time.Now())
+	leavingFrom(s, "192.168.1.23")
+	held := func(j job.Job) error { return s.Condition()(context.Background(), overNetwork(t, j)) }
+	home(s)
 	*now = now.Add(Stale + time.Minute)
-	if err := s.Condition()(context.Background(), j); err != nil {
-		t.Errorf("a stale report held the job: %v", err)
+
+	if err := held(job.Job{Wifis: []string{"Home"}}); !errors.Is(err, job.HeldUnknownWifi) {
+		t.Errorf("with a stale report the job came to %v, want HeldUnknownWifi", err)
+	}
+	if err := held(job.Job{NoMobile: true, NoRoaming: true}); err != nil {
+		t.Errorf("a stale report held a job that names no wifi: %v", err)
+	}
+	home(s)
+	if err := held(job.Job{Wifis: []string{"Home"}}); err != nil {
+		t.Errorf("with a fresh report the job was held: %v", err)
 	}
 }

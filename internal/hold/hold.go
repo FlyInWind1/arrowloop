@@ -23,7 +23,8 @@ import (
 // killed, and a hold that never expired would block every scheduled run from
 // then on. The app reports a change as it happens and renews its report every
 // few minutes, so ten minutes is generous. An expired report lets runs
-// through, like a failing power API on the desktop.
+// through, like a failing power API on the desktop, apart from the jobs that
+// name the wifis they start on, which wait until one is reported.
 const Stale = 10 * time.Minute
 
 // State is what was last reported, and when.
@@ -186,7 +187,8 @@ func (s *Store) Condition() func(context.Context, job.Job) error {
 	return func(_ context.Context, j job.Job) error {
 		s.mu.RLock()
 		d, routed := s.last, s.routed
-		known := !s.at.IsZero() && !s.stale()
+		reports := !s.at.IsZero()
+		known := reports && !s.stale()
 		if !known {
 			d = Device{}
 		}
@@ -202,6 +204,9 @@ func (s *Store) Condition() func(context.Context, job.Job) error {
 		}
 		if known && j.LimitsNetwork() {
 			return s.wrongNetwork(d, j)
+		}
+		if reports && len(j.Wifis) > 0 {
+			return job.HeldUnknownWifi
 		}
 		return nil
 	}
