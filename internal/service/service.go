@@ -9,6 +9,7 @@ package service
 import (
 	"fmt"
 	"html"
+	"os"
 	"runtime"
 	"strings"
 )
@@ -33,7 +34,7 @@ func For(goos, exe, config string) (Definition, error) {
 	case "linux":
 		return linux(exe, config), nil
 	case "darwin":
-		return darwin(exe, config), nil
+		return darwin(exe, config)
 	case "windows":
 		return windows(exe, config), nil
 	}
@@ -87,7 +88,13 @@ func systemdWord(s string) string {
 	return `"` + strings.NewReplacer(`\`, `\\`, `"`, `\"`, "%", "%%").Replace(s) + `"`
 }
 
-func darwin(exe, config string) Definition {
+func darwin(exe, config string) (Definition, error) {
+	// launchd takes no ~ in a path.
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return Definition{}, fmt.Errorf("find the folder for the log: %w", err)
+	}
+	log := html.EscapeString(home + "/Library/Logs/arrowloop.log")
 	plist := fmt.Sprintf(`<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -109,12 +116,12 @@ func darwin(exe, config string) Definition {
 		<false/>
 	</dict>
 	<key>StandardOutPath</key>
-	<string>/tmp/arrowloop.log</string>
+	<string>%s</string>
 	<key>StandardErrorPath</key>
-	<string>/tmp/arrowloop.log</string>
+	<string>%s</string>
 </dict>
 </plist>
-`, html.EscapeString(exe), html.EscapeString(config))
+`, html.EscapeString(exe), html.EscapeString(config), log, log)
 
 	return Definition{
 		Path:    "~/Library/LaunchAgents/com.junkerderprovinz.arrowloop.plist",
@@ -124,7 +131,7 @@ func darwin(exe, config string) Definition {
 			"macOS asks for permission the first time the agent touches Desktop, Documents or Downloads. Until that is granted the job fails with an ordinary permission error, which looks like a bug and is not one.",
 			"To stop it: launchctl bootout gui/$(id -u)/com.junkerderprovinz.arrowloop",
 		},
-	}
+	}, nil
 }
 
 func windows(exe, config string) Definition {

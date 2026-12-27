@@ -40,3 +40,24 @@ func TestTheMacAgentIsValidXMLWithThePathsAsTheyAre(t *testing.T) {
 		t.Errorf("ProgramArguments = %q, want %q", plist.Strings, want)
 	}
 }
+
+func TestTheMacAgentLogsInTheUsersOwnFolder(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	d, err := service.For("darwin", exe, config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var plist struct {
+		Strings []string `xml:"dict>string"`
+	}
+	if err := xml.Unmarshal([]byte(d.Content), &plist); err != nil {
+		t.Fatal(err)
+	}
+	// The label, then standard output and standard error.
+	log := home + "/Library/Logs/arrowloop.log"
+	if len(plist.Strings) != 3 || plist.Strings[1] != log || plist.Strings[2] != log {
+		t.Errorf("the agent has %q, want both logs at %s", plist.Strings, log)
+	}
+}
