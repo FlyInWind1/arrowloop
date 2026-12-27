@@ -67,3 +67,28 @@ func TestAStoppedRunIsNeitherASuccessNorAFailure(t *testing.T) {
 		t.Errorf("the runs after the start read back as %+v (%v), want the newer one stopped", after, err)
 	}
 }
+
+// A clock that ticks every few milliseconds gives a queued run the time the
+// run before it ended at.
+func TestAFailureThatStartsAsTheGoodRunEndsCounts(t *testing.T) {
+	ctx := context.Background()
+	db, err := Open(ctx, filepath.Join(t.TempDir(), "history.db"))
+	if err != nil {
+		t.Fatalf("open: %v", err)
+	}
+	defer db.Close()
+	began := time.Date(2026, 3, 1, 9, 0, 0, 0, time.Local)
+	ended := began.Add(time.Minute)
+	for _, r := range []Run{
+		{Job: "test", Started: began, Finished: ended},
+		{Job: "test", Started: ended, Finished: ended, Err: "the server is away"},
+	} {
+		if err := db.Record(ctx, r, nil); err != nil {
+			t.Fatalf("record: %v", err)
+		}
+	}
+
+	if fails, _, err := db.FailuresSince(ctx, "test", ended); err != nil || fails != 1 {
+		t.Errorf("counted %d failures since the good run (%v), want 1", fails, err)
+	}
+}

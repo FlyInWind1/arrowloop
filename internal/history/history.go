@@ -890,9 +890,10 @@ func (d *DB) lastFinished(ctx context.Context, job, where string) (time.Time, bo
 	return time.Unix(0, finished), true, nil
 }
 
-// FailuresSince counts the runs of one job that ended badly after a given
-// moment, and reports when the last of them finished. Passed the job's last
-// success, it counts the failures in a row; the zero time counts them all.
+// FailuresSince counts the runs of one job that began at or after a given
+// moment and ended badly, and reports when the last of them finished. Passed
+// the job's last success, it counts the failures in a row; the zero time
+// counts them all.
 func (d *DB) FailuresSince(ctx context.Context, job string, since time.Time) (int, time.Time, error) {
 	// UnixNano is undefined for the zero time.
 	cut := int64(math.MinInt64)
@@ -902,7 +903,7 @@ func (d *DB) FailuresSince(ctx context.Context, job string, since time.Time) (in
 	var count int
 	var last sql.NullInt64
 	err := d.sql.QueryRowContext(ctx,
-		`SELECT COUNT(*), MAX(finished) FROM runs WHERE job_id = ? AND err != '' AND started > ?`,
+		`SELECT COUNT(*), MAX(finished) FROM runs WHERE job_id = ? AND err != '' AND started >= ?`,
 		job, cut).Scan(&count, &last)
 	if err != nil {
 		return 0, time.Time{}, fmt.Errorf("failures for %q: %w", job, err)
