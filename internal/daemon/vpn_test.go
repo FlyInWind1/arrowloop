@@ -5,9 +5,13 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -436,6 +440,69 @@ func TestAWifiOnlyAnotherVPNTrustsKeepsTheJobOnItsOwn(t *testing.T) {
 	}
 }
 
+// onUpload points the job through the VPN at a share the machine reaches
+// directly from the wifi at home, and calls during once a file is on its way
+// there.
+func (s *vpnSetup) onUpload(t *testing.T, during func(r *http.Request)) {
+	t.Helper()
+	dav := &webdav.Handler{FileSystem: webdav.Dir(s.shared), LockSystem: webdav.NewMemLS()}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPut {
+			_, _ = io.Copy(io.Discard, r.Body)
+			during(r)
+		}
+		dav.ServeHTTP(w, r)
+	}))
+	t.Cleanup(srv.Close)
+	s.r.Config().Jobs[0].Right = ":webdav,url='" + srv.URL + "',vendor=other:"
+	if _, err := s.vpn.TrustWifi(vpnconn.Custom, []string{"Home"}); err != nil {
+		t.Fatal(err)
+	}
+	was := wifiPoll
+	wifiPoll = 20 * time.Millisecond
+	t.Cleanup(func() { wifiPoll = was })
+}
+
+func TestARunThatWentDirectStopsOnceTheDeviceLeavesTheWifi(t *testing.T) {
+	s := newVPNRunner(t)
+	var wifi atomic.Value
+	wifi.Store("Home")
+	s.r.SetWifi(func() string { return wifi.Load().(string) })
+	s.onUpload(t, func(r *http.Request) {
+		wifi.Store("Café")
+		select {
+		case <-r.Context().Done():
+		case <-time.After(5 * time.Second):
+		}
+	})
+
+	rec, err := s.r.Run(context.Background(), "through")
+	if !errors.Is(err, ErrLeftWifi) || rec.Stopped || !strings.Contains(rec.Err, ErrLeftWifi.Error()) {
+		t.Fatalf("off the wifi the run ended with %v, recorded as %+v", err, rec)
+	}
+}
+
+func TestARunThatWentDirectOutlastsAMomentWithoutANetwork(t *testing.T) {
+	s := newVPNRunner(t)
+	var away atomic.Bool
+	s.r.routed = func() bool { return !away.Load() }
+	s.r.SetWifi(func() string {
+		if away.Load() {
+			return ""
+		}
+		return "Home"
+	})
+	s.onUpload(t, func(*http.Request) {
+		away.Store(true)
+		time.Sleep(10 * wifiPoll)
+		away.Store(false)
+	})
+
+	if rec, err := s.r.Run(context.Background(), "through"); err != nil {
+		t.Fatalf("the run ended with %v (%s)", err, rec.Err)
+	}
+}
+
 func TestALookAtAJobOnATrustedWifiNeedsNoTunnel(t *testing.T) {
 	s := newVPNRunner(t)
 	if _, err := s.vpn.TrustWifi(vpnconn.Custom, []string{"Home"}); err != nil {
@@ -444,12 +511,12 @@ func TestALookAtAJobOnATrustedWifiNeedsNoTunnel(t *testing.T) {
 	s.onWifi("Home")
 	j, _ := s.r.Config().Find("through")
 	ctx := context.Background()
-	if got, done, err := s.r.JoinVPN(ctx, j); err != nil || got != ctx {
+	if got, done, err := s.r.JoinVPN(ctx, j); err != nil || vpnconn.ProxyOf(got) != "" {
 		t.Errorf("joining on the wifi at home = %v", err)
 	} else {
 		done()
 	}
-	if got, done, err := s.r.ThroughVPN(ctx, j); err != nil || got != ctx {
+	if got, done, err := s.r.ThroughVPN(ctx, j); err != nil || vpnconn.ProxyOf(got) != "" {
 		t.Errorf("a look on the wifi at home = %v", err)
 	} else {
 		done()

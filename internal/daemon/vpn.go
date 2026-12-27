@@ -5,7 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"time"
 
+	"github.com/junkerderprovinz/arrowloop/internal/hold"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
 	"github.com/junkerderprovinz/arrowloop/internal/volume"
 	"github.com/junkerderprovinz/arrowloop/internal/vpnconn"
@@ -26,6 +28,13 @@ var ErrNoVPN = errors.New("this job goes through the VPN, and ArrowLoop has no b
 // ErrVPNRefused is a job that goes through the VPN with a side whose
 // connections the VPN cannot carry.
 var ErrVPNRefused = errors.New("this job goes through the VPN, but one of its sides cannot")
+
+// ErrLeftWifi is a run that went direct on a wifi its job's VPN trusts and
+// was stopped when the device left that wifi.
+var ErrLeftWifi = errors.New("the device left the wifi that lets this job go without its VPN, so the run stopped and the next one goes through the VPN")
+
+// wifiPoll is how often a run that goes direct looks whether it still may.
+var wifiPoll = time.Second
 
 // SetVPN gives the runner the built-in VPN for the jobs that go through it.
 // Without one, every run of such a job fails with ErrNoVPN. A job of a file
@@ -63,6 +72,32 @@ func (r *Runner) trustedWifi(m *vpnconn.Manager, j job.Job) string {
 		return name
 	}
 	return ""
+}
+
+// whileTrusted is ctx for connections that go past j's VPN on a wifi it
+// trusts. It ends with ErrLeftWifi once the machine is on any other network. A
+// moment without a network leaves it be, since nothing goes out then.
+func (r *Runner) whileTrusted(ctx context.Context, m *vpnconn.Manager, j job.Job) (_ context.Context, done func()) {
+	ctx, stop := context.WithCancelCause(ctx)
+	routed := r.routed
+	if routed == nil {
+		routed = hold.Routed
+	}
+	go func() {
+		look := time.NewTicker(wifiPoll)
+		defer look.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-look.C:
+				if r.trustedWifi(m, j) == "" && routed() {
+					stop(ErrLeftWifi)
+				}
+			}
+		}
+	}()
+	return ctx, func() { stop(nil) }
 }
 
 func (r *Runner) adoptFormerVPN(tunnel string) {
@@ -123,7 +158,8 @@ func (r *Runner) through(ctx context.Context, j job.Job, down error) (_ context.
 	}
 	if wifi := r.trustedWifi(m, j); wifi != "" {
 		r.log("%s: on the wifi %s, which its VPN trusts, so it connects directly", j.Name, wifi)
-		return ctx, func() {}, nil
+		ctx, done := r.whileTrusted(ctx, m, j)
+		return ctx, done, nil
 	}
 	lease, err := m.Acquire(ctx, r.tunnelOf(m, j), j.Key())
 	if err != nil {
@@ -146,7 +182,8 @@ func (r *Runner) JoinVPN(ctx context.Context, j job.Job) (_ context.Context, don
 		return nil, nil, ErrNoVPN
 	}
 	if r.trustedWifi(m, j) != "" {
-		return ctx, func() {}, nil
+		ctx, done := r.whileTrusted(ctx, m, j)
+		return ctx, done, nil
 	}
 	lease, err := m.Join(r.tunnelOf(m, j), j.Key())
 	if err != nil {

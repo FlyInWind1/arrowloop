@@ -30,10 +30,10 @@ Nur wenn du Aufträge [als Datei](../reference/job-file.md#fields) schreibst: `"
 | Ziel | Durch das VPN |
 |---|---|
 | SFTP, FTP, SMB, WebDAV, Nextcloud, S3 | Ja |
-| Google Drive, OneDrive, Dropbox, pCloud, Box, B2, MEGA und die meisten anderen Clouds | Ja |
-| Azure, Proton Drive, Storj, Swift, HDFS, 1Fichier, IDrive e2, SharePoint | Nein |
+| Google Drive, OneDrive, Dropbox, pCloud, Box, B2 und die meisten anderen Clouds | Ja |
+| Azure, MEGA, Proton Drive, Storj, Swift, HDFS, 1Fichier, IDrive e2, SharePoint | Nein |
 | [Ziele auf einem anderen Ziel](layers.md), etwa Verschlüsselt | Nein |
-| SMB mit Kerberos, SFTP mit eigenem `ssh`-Befehl, SFTP oder FTP mit SOCKS-Proxy | Nein |
+| SMB mit Kerberos, SFTP mit eigenem `ssh`-Befehl, SFTP oder FTP mit SOCKS-Proxy, Google Drive mit `env_auth` und ohne Dienstkonto | Nein |
 
 Ein Auftrag mit einem Ziel, das nicht durch das VPN kann, wird abgelehnt, bevor etwas gesendet wird.
 
@@ -45,7 +45,9 @@ Auf dem Handy kannst du festlegen, dass Aufträge in deinem WLAN zu Hause ohne V
 2. Tipp auf **Aktuelles WLAN hinzufügen** oder gib den Namen genau so ein, wie das Handy ihn zeigt.
 3. Erlaub den Standortzugriff. Nur damit verrät Android einer App den Namen des WLANs. Sollen Läufe auch bei geschlossener App nach Zeitplan starten, wähl dabei **Immer erlauben**.
 
-In jedem anderen Netz nutzt der Auftrag das VPN, und auch dann, wenn das Handy nicht feststellen kann, wo es ist.
+In jedem anderen Netz nutzt der Auftrag das VPN, und auch dann, wenn das Handy nicht feststellen kann, wo es ist. Verlässt es dein WLAN während eines Laufs, stoppt dieser Lauf, und der nächste nutzt das VPN.
+
+ArrowLoop erkennt das WLAN nur an seinem Namen. Ein fremdes Netz mit demselben Namen gilt also auch als deins.
 
 ## Ein VPN entfernen {#remove}
 

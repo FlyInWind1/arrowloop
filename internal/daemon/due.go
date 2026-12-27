@@ -583,8 +583,12 @@ func (r *Runner) noNetwork(ctx context.Context, key string) bool {
 }
 
 // outOfReach reports whether a run failed for want of a way to its server,
-// the failure a notification words as a server that could not be reached.
+// the failure a notification words as a server that could not be reached. One
+// that stopped because the device left a trusted wifi is on its way too.
 func outOfReach(err error) bool {
+	if errors.Is(err, ErrLeftWifi) {
+		return true
+	}
 	f := failure.OfError(err)
 	if errors.Is(err, ErrVPNDown) {
 		// A tunnel that gets no handshake is mostly a network without

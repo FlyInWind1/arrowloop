@@ -30,10 +30,10 @@ Only if you write jobs [as a file](../reference/job-file.md#fields): `"vpn": "cu
 | Target | Through the VPN |
 |---|---|
 | SFTP, FTP, SMB, WebDAV, Nextcloud, S3 | Yes |
-| Google Drive, OneDrive, Dropbox, pCloud, Box, B2, MEGA and most other clouds | Yes |
-| Azure, Proton Drive, Storj, Swift, HDFS, 1Fichier, IDrive e2, SharePoint | No |
+| Google Drive, OneDrive, Dropbox, pCloud, Box, B2 and most other clouds | Yes |
+| Azure, MEGA, Proton Drive, Storj, Swift, HDFS, 1Fichier, IDrive e2, SharePoint | No |
 | [Targets on top of a target](layers.md), such as Encrypted | No |
-| SMB with Kerberos, SFTP with its own `ssh` command, SFTP or FTP with a SOCKS proxy | No |
+| SMB with Kerberos, SFTP with its own `ssh` command, SFTP or FTP with a SOCKS proxy, Google Drive with `env_auth` and no service account | No |
 
 A job with a target that cannot use the VPN is refused before anything is sent.
 
@@ -45,7 +45,9 @@ On the phone, you can have jobs connect without the VPN while you are on your wi
 2. Tap **Add the current wifi**, or type the name exactly as the phone shows it.
 3. Allow location access. Android tells an app the name of the wifi only with it. If runs should also start on schedule while the app is closed, choose **Allow all the time**.
 
-On any other network, and whenever the phone cannot tell where it is, the job uses the VPN.
+On any other network, and whenever the phone cannot tell where it is, the job uses the VPN. If the phone leaves your wifi during a run, that run stops and the next one goes through the VPN.
+
+ArrowLoop recognises the wifi by its name alone, so another network with the same name counts as yours too.
 
 ## Remove a VPN {#remove}
 

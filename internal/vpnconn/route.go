@@ -58,7 +58,7 @@ var routable = []string{
 	"filefabric", "filelu", "filescom", "ftp", "gofile", "googlecloudstorage",
 	"googlephotos", "hidrive", "http", "huaweidrive", "iclouddrive",
 	"internetarchive", "internxt", "jottacloud", "kdrive", "koofr", "linkbox",
-	"mailru", "mega", "netstorage", "onedrive", "opendrive",
+	"mailru", "netstorage", "onedrive", "opendrive",
 	"oracleobjectstorage", "pcloud", "pikpak", "pixeldrain", "premiumizeme",
 	"putio", "qingstor", "quatrix", "s3", "seafile", "sftp", "shade",
 	"sharefile", "sia", "smb", "sugarsync", "ulozto", "webdav", "yandex",
@@ -94,6 +94,12 @@ func Unroutable(remote string) error {
 		return strings.TrimSpace(v)
 	}
 	switch info.Name {
+	case "drive":
+		// Google's library signs in with a client of its own when the login
+		// comes from the environment and no service account is named.
+		if b, _ := strconv.ParseBool(get("env_auth")); b && get("service_account_file") == "" && get("service_account_credentials") == "" {
+			return fmt.Errorf("a Google Drive target that signs in with the login of this computer (env_auth) cannot go through the VPN")
+		}
 	case "sftp":
 		// An outside ssh command and a SOCKS proxy both dial for
 		// themselves; rclone takes either before an HTTP proxy.

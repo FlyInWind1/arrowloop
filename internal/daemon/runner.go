@@ -134,6 +134,9 @@ type Runner struct {
 	// wifi names the wifi this machine is on, or "" when that is not known;
 	// nil where nothing can tell.
 	wifi func() string
+	// routed reports whether the machine has a network at all, swapped in
+	// tests. Nil means hold.Routed.
+	routed func() bool
 	// inflight holds, per running job, the way to stop it. This map and the
 	// others below are keyed by the job's Key, so a job renamed while it runs
 	// is still the job that runs.
@@ -452,6 +455,9 @@ func (r *Runner) runClaimed(ctx context.Context, ref string, auto bool, ans answ
 		if err = verr; err == nil {
 			res, p, err = do(context.WithValue(runCtx, runNotes{}, &notes), j, live)
 			done()
+			if err != nil && errors.Is(context.Cause(runCtx), ErrLeftWifi) {
+				err = ErrLeftWifi
+			}
 			err = awayFrom(err)
 		}
 	}
