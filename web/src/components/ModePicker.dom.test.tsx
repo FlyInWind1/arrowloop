@@ -21,7 +21,7 @@ const chosen = () => screen.getAllByRole('radio').filter((el) => el.getAttribute
 describe('what a run does', () => {
   it('offers both ways and every one-way mode, with one of them chosen', () => {
     picker('both')
-    expect(screen.getAllByRole('radio').map((el) => el.textContent)).toEqual(['Both ways', 'Copy only', 'Copy once', 'Mirror', 'Move'])
+    expect(screen.getAllByRole('radio').map((el) => el.textContent)).toEqual(['Both ways', 'Mirror', 'Move', 'Copy only', 'Copy once'])
     expect(chosen()).toEqual(['Both ways'])
   })
 

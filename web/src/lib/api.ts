@@ -1005,6 +1005,11 @@ export type PhraseProblem = 'word_count' | 'unknown_word' | 'checksum'
  */
 export type HistoryShow = 'all' | 'changed' | 'failed'
 
+export interface WifiState {
+  name: string
+  denied: boolean
+}
+
 export const api = {
   jobs: () => request<Job[]>('/api/jobs'),
   /** The runs under way with how far each has got, for a page that opened during one. */
@@ -1312,7 +1317,13 @@ export const api = {
 
   /** What this build can do. Every build answers, so asking never fails. */
   capabilities: () =>
-    request<{ window: boolean; security?: boolean; passwordFromEnv?: boolean; ownPassword?: boolean; pairing?: boolean; vpn?: boolean; device?: boolean; version: string }>('/api/capabilities'),
+    request<{ window: boolean; security?: boolean; passwordFromEnv?: boolean; ownPassword?: boolean; pairing?: boolean; vpn?: boolean; device?: boolean; wifi?: boolean; version: string }>('/api/capabilities'),
+
+  /** The wifi a laptop is on, or none, and whether the system keeps its name back. */
+  wifi: () => request<WifiState>('/api/wifi'),
+
+  /** Opens the place in the system where access to the wifi's name is granted. */
+  askWifiAccess: () => send('/api/wifi/access', 'POST'),
 
   /**
    * The versions this build is made of, for the Info tile. `newRelease` is the

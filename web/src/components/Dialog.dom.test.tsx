@@ -88,6 +88,18 @@ describe('a window', () => {
   })
 })
 
+describe('a window without a heading', () => {
+  it('keeps its title as the name screen readers read', () => {
+    render(
+      <Dialog title="Edit Photos" heading="none" onClose={() => undefined}>
+        <p>Body</p>
+      </Dialog>,
+    )
+    expect(screen.getByRole('dialog', { name: 'Edit Photos' })).toBeTruthy()
+    expect(screen.queryByText('Edit Photos')).toBeNull()
+  })
+})
+
 describe('a window that can be resized', () => {
   afterEach(() => localStorage.clear())
 

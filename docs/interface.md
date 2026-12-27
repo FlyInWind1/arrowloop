@@ -208,7 +208,13 @@ set:
   and the **Safety brakes**: the job's own brakes and the switch that lets
   deletions wait for you.
 - **Transfer** has how many files are copied at once, how they are compared, how
-  long a run waits for a lost connection and the VPN, once one is set up.
+  long a run waits for a lost connection and the VPN, once one is set up. A job
+  with a side on a target also has **Network** there, on the phone and on a
+  laptop with the desktop app. Under **Wifis**, **Only certain ones** keeps its timed
+  runs to the networks you name, and on a network cable they wait. The phone
+  adds switches for mobile data and roaming. Windows and macOS tell an app the
+  name of the wifi only with location access, and **Allow access** opens that
+  setting.
 
 A new job starts from the engine's own values. On the phone, a job's **Usual
 run** follows once it has learned it. Each job keeps all of its values, so
@@ -409,7 +415,7 @@ A job's direction is an arrow, in the list and in the editor: both ways, left
 to right, or right to left. A one-way job rebuilds the changes that point the
 wrong way instead of dropping them, so it converges on the source rather than
 drifting; see [Configuring a job](configuration.md#per-job). What it does beyond
-copying is its **Mode**: **Copy only**, **Copy once**, **Mirror** or **Move**,
+copying is its **Mode**: **Mirror**, **Move**, **Copy only** or **Copy once**,
 explained in
 [Copy only, copy once, mirror or move](configuration.md#copy-only-mirror-or-move).
 
@@ -913,8 +919,8 @@ starts: every job that is not paused or already running. A single job starts
 even while paused, as **Run now** does.
 
 A start from an automation app counts as one you made yourself, so **Only
-while charging**, **Only over wifi** and the other conditions under This phone
-do not hold it back. The automation's own triggers and constraints decide
+while charging**, a job's **Wifis** and the other conditions do not hold it
+back. The automation's own triggers and constraints decide
 instead. A macro that runs a large two-way sync only at home on the charger
 could look like this in MacroDroid:
 

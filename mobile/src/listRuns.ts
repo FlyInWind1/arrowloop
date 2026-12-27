@@ -2,16 +2,13 @@ import type { TranslationKey } from "./i18n";
 
 export interface ListRun {
   id: "automatic" | "runAll" | "stopAll";
-  /** The short word the button shows. */
   label: TranslationKey;
-  /** The whole sentence a screen reader says. */
-  spoken: TranslationKey;
   glyph: string;
   disabled?: boolean;
 }
 
 /**
- * Returns the buttons under the job list that act on all its jobs. Stop all
+ * Returns what the job list's floating button offers for all its jobs. Stop all
  * takes Run all's place while anything runs, as on the web's overview.
  */
 export function listRuns({
@@ -29,25 +26,22 @@ export function listRuns({
     paused
       ? {
           id: "automatic",
-          label: "phone.autoOn",
-          spoken: "automatic.resume",
+          label: "automatic.resume",
           // Run all beside it already wears the play mark.
           glyph: "IconSchedules",
           disabled: !settingsLoaded,
         }
       : {
           id: "automatic",
-          label: "phone.autoOff",
-          spoken: "automatic.pause",
+          label: "automatic.pause",
           glyph: "IconPause",
           disabled: !settingsLoaded,
         },
     running > 0
-      ? { id: "stopAll", label: "phone.stop", spoken: "phone.stopAll", glyph: "IconStop" }
+      ? { id: "stopAll", label: "phone.stopAll", glyph: "IconStop" }
       : {
           id: "runAll",
           label: "phone.runAll",
-          spoken: "phone.runAll",
           glyph: "IconPlay",
           disabled: ready === 0,
         },

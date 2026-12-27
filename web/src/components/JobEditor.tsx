@@ -101,6 +101,7 @@ export function JobEditor({
       onClose={cancel}
       closeOnBackdrop={false}
       width="widest"
+      heading={host.name ? 'text' : 'none'}
       footer={
         <>
           <Button label={t('confirm.cancel')} labelKey="confirm.cancel" glyph={<IconClose />} onClick={cancel} />

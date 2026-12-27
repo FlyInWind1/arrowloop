@@ -40,10 +40,12 @@ test("in the title row Filter and Sort are glyphs without a ground, like the gea
   assert.doesNotMatch(icon, /backgroundColor/);
 });
 
-test("a floating button adds a job, and what acts on every job stands under the list", () => {
+test("the floating button offers a new job, a new group and what acts on every job", () => {
   const screen = between(jobs, "export function Jobs()", "\nfunction JobCard(");
-  assert.match(screen, /<Fab label=\{t\("edit\.add"\)\} labelKey="edit\.add" /);
-  const footer = between(screen, "ListFooterComponent={", "renderItem={");
-  assert.match(footer, /runs\.map/);
-  assert.match(footer, /t\("groups\.add"\)/);
+  assert.match(screen, /jobs\.length > 0 \? <FabMenu items=\{forAll\} \/> : <Fab label=\{t\("edit\.add"\)\}/);
+  const offered = between(screen, "const forAll", "];");
+  assert.match(offered, /runs\.map/);
+  assert.match(offered, /t\("groups\.add"\)/);
+  assert.match(offered, /t\("edit\.add"\)/);
+  assert.doesNotMatch(between(screen, "ListFooterComponent={", "renderItem={"), /<Button\b/);
 });

@@ -13,6 +13,7 @@ The full notes for each release are in
 ## ✨ Added
 
 - **Each job picks its own network on the phone.** Allow or refuse mobile data and roaming, and name the wifis a job may run on, such as the one at home. Its timed runs wait until the phone is on the right network, and the job says what it waits for. The three switches in the phone's settings are gone, and your jobs take over what you had set there. Thanks to @PankoPavel for the idea ([#406](https://github.com/junkerderprovinz/arrowloop/issues/406), [#407](https://github.com/junkerderprovinz/arrowloop/issues/407)).
+- **A laptop can keep a job to certain wifis too.** In the desktop app, open a job that syncs with a target, go to Transfer and pick Only certain ones under Wifis. One click adds the wifi you are on. Its timed runs wait on any other network, and on a network cable. Windows and macOS only give an app the wifi's name with location access, and ArrowLoop takes you to that setting.
 - **Speeds in MB/s or Mbit/s.** Choose the unit next to the language.
 
 ## 🎨 Design
@@ -25,7 +26,7 @@ The full notes for each release are in
 - **"Transfer only when older than" is called "Hold back new files".** Its (i) explains it in plain words.
 - **The safety brakes moved into the job window.** You'll find them under Deleted files, in the browser and on the phone.
 - **A row of choices stays on one line.** Where it doesn't fit, it turns into a list, on the phone and in a narrow window.
-- **The phone adds a job with a floating button.** Pausing, starting and stopping all jobs moved to the end of the list.
+- **One floating button on the phone holds everything for the whole job list.** Tap it to add a job or a group, or to pause, start or stop all jobs.
 - **The VPN choice only shows once you have set up a VPN** ([#408](https://github.com/junkerderprovinz/arrowloop/issues/408), [#409](https://github.com/junkerderprovinz/arrowloop/issues/409), [#410](https://github.com/junkerderprovinz/arrowloop/issues/410)).
 - **Deleting asks on the button itself.** The first click turns it red, the second one deletes, and no extra window opens for a plain question.
 - **The phone's navigation bar follows the theme.** Its buttons stay readable when ArrowLoop and your phone don't use the same one.

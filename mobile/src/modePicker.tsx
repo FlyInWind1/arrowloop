@@ -9,7 +9,7 @@ import { space, text } from "./theme";
 import { Body, Press, useTheme } from "./ui";
 import type { Way } from "./way";
 
-const MODES = ["sync", "once", "mirror", "move"] as const;
+const MODES = ["mirror", "move", "sync", "once"] as const;
 export type Mode = (typeof MODES)[number];
 
 /**

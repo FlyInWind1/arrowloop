@@ -3,18 +3,22 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { RawJob } from '../lib/api'
+import type { RawJob, WifiState } from '../lib/api'
 import { VPN_PROVIDERS, type VpnTunnelState } from '../lib/vpn'
 import { pick } from '../testPick'
 
 let offered = true
 let phone = false
+let wifi: WifiState | null = null
+const askWifiAccess = vi.fn(() => Promise.resolve())
 let tunnels: VpnTunnelState[] = []
 
 vi.mock('../lib/api', async (actual) => ({
   ...(await actual<typeof import('../lib/api')>()),
   api: {
-    capabilities: () => Promise.resolve({ window: false, vpn: offered, device: phone, version: 'test' }),
+    capabilities: () => Promise.resolve({ window: false, vpn: offered, device: phone, wifi: wifi !== null, version: 'test' }),
+    wifi: () => Promise.resolve(wifi),
+    askWifiAccess: () => askWifiAccess(),
     vpn: () =>
       Promise.resolve({ tunnels, providers: VPN_PROVIDERS.map((p) => ({ id: p.id, name: p.name, fields: [...p.fields] })) }),
   },
@@ -31,6 +35,8 @@ afterEach(() => {
   cleanup()
   offered = true
   phone = false
+  wifi = null
+  askWifiAccess.mockClear()
   tunnels = []
 })
 
@@ -82,11 +88,11 @@ describe('the networks a job on a phone uses', () => {
     expect(job.noRoaming).toBeUndefined()
   })
 
-  it('are named one by one under "Only these", which without a name says nothing', async () => {
+  it('are named one by one under "Only certain ones", which without a name says nothing', async () => {
     phone = true
     render(<Job />)
     await screen.findByRole('region', { name: 'Network' })
-    fireEvent.click(wifis('Only these'))
+    fireEvent.click(wifis('Only certain ones'))
     expect(job.wifis).toBeUndefined()
     const field = screen.getByRole('textbox', { name: 'Wifi name' })
     fireEvent.change(field, { target: { value: ' Home ' } })
@@ -99,7 +105,7 @@ describe('the networks a job on a phone uses', () => {
     expect((screen.getByRole('button', { name: 'Add' }) as HTMLButtonElement).disabled).toBe(true)
   })
 
-  it('lose a name on the second press, and the last one leaves "Only these" open for another', async () => {
+  it('lose a name on the second press, and the last one leaves "Only certain ones" open for another', async () => {
     phone = true
     render(<Job start={{ wifis: ['Home'] }} />)
     const remove = await screen.findByRole('button', { name: 'Remove: Home' })
@@ -107,7 +113,7 @@ describe('the networks a job on a phone uses', () => {
     expect(job.wifis).toEqual(['Home'])
     fireEvent.click(remove)
     await waitFor(() => expect(job.wifis).toBeUndefined())
-    expect(wifis('Only these').getAttribute('aria-selected')).toBe('true')
+    expect(wifis('Only certain ones').getAttribute('aria-selected')).toBe('true')
   })
 
   it('come back by name when "Any" was only a detour', async () => {
@@ -116,7 +122,7 @@ describe('the networks a job on a phone uses', () => {
     await screen.findByRole('region', { name: 'Network' })
     fireEvent.click(wifis('Any'))
     expect(job.wifis).toBeUndefined()
-    fireEvent.click(wifis('Only these'))
+    fireEvent.click(wifis('Only certain ones'))
     expect(job.wifis).toEqual(['Home'])
   })
 })
@@ -174,5 +180,43 @@ describe('the VPN a job goes through', () => {
     expect(await screen.findByText(/no built-in VPN on this device/)).toBeTruthy()
     await pick(document.body, 'VPN', 'No VPN')
     await waitFor(() => expect(job.vpn).toBeUndefined())
+  })
+})
+
+describe('the wifis a job on a laptop starts on', () => {
+  it('stand without the switches for mobile data', async () => {
+    wifi = { name: 'Home', denied: false }
+    render(<Job />)
+    await screen.findByRole('region', { name: 'Network' })
+    expect(wifis('Any').getAttribute('aria-selected')).toBe('true')
+    expect(screen.queryByRole('switch')).toBeNull()
+  })
+
+  it('take the one the laptop is on with a click', async () => {
+    wifi = { name: 'Home', denied: false }
+    render(<Job />)
+    await screen.findByRole('region', { name: 'Network' })
+    fireEvent.click(wifis('Only certain ones'))
+    fireEvent.click(await screen.findByRole('button', { name: 'Add the current wifi' }))
+    expect(job.wifis).toEqual(['Home'])
+    expect(screen.queryByRole('button', { name: 'Add the current wifi' })).toBeNull()
+  })
+
+  it('ask for access where the system keeps the name back', async () => {
+    wifi = { name: '', denied: true }
+    render(<Job start={{ wifis: ['Home'] }} />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Allow access' }))
+    expect(askWifiAccess).toHaveBeenCalledOnce()
+    wifi = { name: 'Office', denied: false }
+    fireEvent.focus(window)
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Allow access' })).toBeNull())
+    expect(screen.getByRole('button', { name: 'Add the current wifi' })).toBeTruthy()
+  })
+
+  it('are left out for folders on the laptop itself', async () => {
+    wifi = { name: 'Home', denied: false }
+    render(<Job across={false} />)
+    await settle()
+    nothing()
   })
 })

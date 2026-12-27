@@ -59,7 +59,7 @@ const at = (marker: string, from = 0) => {
 const ascending = (order: number[]) => assert.deepEqual(order, [...order].sort((a, b) => a - b));
 
 test("one card holds the name, the group with the colour, the two sides with the direction between them, and the parts", () => {
-  const card = at('<Section title={t("phone.job")}');
+  const card = at("<Card>", at("<PairedFilesNotice"));
   ascending([
     card,
     at("<NameField", card),
@@ -69,7 +69,7 @@ test("one card holds the name, the group with the colour, the two sides with the
     at("<WayButton", card),
     at("onChange={(right) => setSide({ right })}", card),
     at("<JobParts", card),
-    at("</Section>", card),
+    at("</Card>", card),
     at("<UsualSection"),
   ]);
   at('<Disclosure label={t("job.usual")}');
@@ -102,7 +102,7 @@ test("the parts stand in the web's order, and each tab says how its part is set"
     parts,
     ...["happens", "when", "files", "deleted", "transfer"].flatMap((id) => [at(`id: "${id}"`, parts), at(`label: t("edit.part.${id}")`, parts)]),
   ]);
-  assert.equal(form.slice(parts, at("</Section>", parts)).match(/^ {14}value: /gm)?.length, 5);
+  assert.equal(form.slice(parts, at("</Card>", parts)).match(/^ {14}value: /gm)?.length, 5);
 });
 
 /** Fails unless every marker stands inside the panel called `name`, in the order given. */

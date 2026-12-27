@@ -1266,6 +1266,7 @@ export function Button({
   disabled,
   wide,
   snug,
+  small,
   shake,
   confirm,
   glyph: named,
@@ -1300,6 +1301,8 @@ export function Button({
   wide?: boolean;
   /** Half the side padding, for a row that shares a narrow screen between several buttons. */
   snug?: boolean;
+  /** Flatter, for a button beside a field inside a card. A finger still has the full height. */
+  small?: boolean;
   /** Increment to shake once. */
   shake?: number;
   /** Increment to swell once, when what the button did has landed. */
@@ -1417,8 +1420,10 @@ export function Button({
       accessibilityLabel={spoken ?? label}
       accessibilityState={{ selected, disabled: off }}
       android_ripple={disabled ? undefined : { color: p.hover }}
+      hitSlop={small ? SMALL_SLOP : undefined}
       style={[
         styles.button,
+        small ? styles.smallButton : null,
         {
           backgroundColor: ground,
           boxShadow: tone === "accent" && !paint ? accentLight(light, fill) : undefined,
@@ -2428,13 +2433,16 @@ export function Fab({
   label,
   labelKey,
   ask,
+  spot,
   onPress,
 }: {
   label: string;
-  /** The translation key behind `label`, which picks the glyph. */
+  /** The translation key that picks the glyph. */
   labelKey?: string;
   /** Asks for a second press, for what cannot be undone. */
   ask?: ConfirmVerb;
+  /** Where it stands, for a menu that opens beside it. */
+  spot?: RefObject<View | null>;
   onPress: () => void;
 }) {
   const { p, corners, accent } = useTheme();
@@ -2445,7 +2453,7 @@ export function Fab({
   const name = labelKey && !asked ? glyphNameForKey(labelKey) : undefined;
 
   return (
-    <View style={[styles.fabSpot, { right: inset.end, bottom: inset.bottom }]} pointerEvents="box-none">
+    <View ref={spot} collapsable={false} style={[styles.fabSpot, { right: inset.end, bottom: inset.bottom }]} pointerEvents="box-none">
       <AnimatedPressable
         onPress={ask ? confirm : onPress}
         onPressIn={press.onPressIn}
@@ -2487,6 +2495,9 @@ export function Fab({
 export function Floating({ children }: { children: ReactNode }) {
   return <View style={styles.screen}>{children}</View>;
 }
+
+const SMALL_BUTTON = 36;
+const SMALL_SLOP = { top: (TOUCH - SMALL_BUTTON) / 2, bottom: (TOUCH - SMALL_BUTTON) / 2 };
 
 const NOTCH_LIFT = {
   elevation: 3,
@@ -2638,6 +2649,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     paddingVertical: space.md,
   },
+  smallButton: { minHeight: SMALL_BUTTON, paddingVertical: space.xs },
   buttonText: { fontSize: text.body, fontWeight: "600", flexShrink: 1 },
   buttonAsks: { textAlign: "center" },
   covered: { display: "none" },

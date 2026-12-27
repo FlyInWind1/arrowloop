@@ -12,7 +12,7 @@ import {
   type GestureResponderEvent,
 } from "react-native";
 import { api, type Config, type Job, type OtherInstance, type Remote, type Run } from "../api";
-import { CardMenu, type CardAction, type CardEntry } from "../CardMenu";
+import { CardMenu, FabMenu, type CardAction, type CardEntry } from "../CardMenu";
 import { jobMenu } from "../jobMenu";
 import { ButtonRow } from "../buttonRow";
 import { clock, dayClockWithin } from "../clock";
@@ -485,6 +485,15 @@ export function Jobs() {
     stopAll: () => void all(running.map((j) => api.stop(j.name))),
   };
 
+  const addJob = () => nav.navigate("JobEdit", {});
+  // The menu grows up from the button, so the last entry is the nearest to the thumb.
+  const forAll: CardEntry[] = [
+    ...runs.map((run) => ({ label: t(run.label), glyph: run.glyph, disabled: run.disabled, onPress: press[run.id] })),
+    "-",
+    ...(listed ? [] : [{ label: t("groups.add"), glyph: "IconAdd", onPress: () => setEditing({ id: newGroupId(), name: "" }) }]),
+    { label: t("edit.add"), glyph: "IconAdd", onPress: addJob },
+  ];
+
   const renderJob = ({ item, index, group }: { item: Job; index: number; group?: JobGroup }) => {
     const waits = {
       held: findings.some((f) => f.held && f.job === item.name),
@@ -715,23 +724,6 @@ export function Jobs() {
             ListFooterComponent={
               <>
                 {listed ? <ListEnd /> : null}
-                {jobs.length > 0 ? (
-                  <ButtonRow>
-                    {runs.map((b) => (
-                      <Button
-                        key={b.id}
-                        label={t(b.label)}
-                        spoken={t(b.spoken)}
-                        glyph={b.glyph}
-                        disabled={b.disabled}
-                        onPress={press[b.id]}
-                      />
-                    ))}
-                    {listed ? null : (
-                      <Button label={t("groups.add")} glyph="IconAdd" onPress={() => setEditing({ id: newGroupId(), name: "" })} />
-                    )}
-                  </ButtonRow>
-                ) : null}
                 {error ? <Caption>{error}</Caption> : null}
               </>
             }
@@ -739,7 +731,7 @@ export function Jobs() {
           />
         </MoveScope>
       </View>
-      <Fab label={t("edit.add")} labelKey="edit.add" onPress={() => nav.navigate("JobEdit", {})} />
+      {jobs.length > 0 ? <FabMenu items={forAll} /> : <Fab label={t("edit.add")} labelKey="edit.add" onPress={addJob} />}
       <Tip open={why !== ""} text={why} onClose={() => setWhy("")} />
       <RunSheet opened={opened} jobs={jobs} onClose={() => setOpened(null)} />
       {editing ? (

@@ -19,8 +19,8 @@ test("run all stays in its place but is off when no job is ready", () => {
 test("automatic runs read as paused or running", () => {
   const [going] = listRuns(idle);
   const [paused, run] = listRuns({ ...idle, paused: true });
-  assert.equal(going.spoken, "automatic.pause");
-  assert.equal(paused.spoken, "automatic.resume");
+  assert.equal(going.label, "automatic.pause");
+  assert.equal(paused.label, "automatic.resume");
   assert.notEqual(paused.glyph, run.glyph);
 });
 

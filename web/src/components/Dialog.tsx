@@ -61,6 +61,7 @@ export function Dialog({
   width = 'normal',
   sizeKey,
   framed = false,
+  heading = framed ? 'text' : 'badge',
   children,
 }: {
   title: string
@@ -99,6 +100,8 @@ export function Dialog({
    * taken for this one, and heads it with plain text rather than a badge.
    */
   framed?: boolean
+  /** `none` leaves the title to screen readers, for a window whose first field already says what it is about. */
+  heading?: 'badge' | 'text' | 'none'
   children: ReactNode
 }) {
   const { t } = useT()
@@ -138,29 +141,31 @@ export function Dialog({
         ...(sized ? { width: `${size.w}px`, height: `${size.h}px` } : {}),
       }}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 px-5 pb-2 pt-5">
-        {framed ? (
-          <h2 className="text-body font-semibold text-stone-text">{title}</h2>
-        ) : (
-          <h2 className="flex items-center">
-            <Badge tone="heading" size="heading" wrap hueIndex={hueIndex}>
-              {title}
-              {hint && <InfoBubble tip={hint} onAccent />}
-            </Badge>
-          </h2>
-        )}
-        {full && (
-          <IconAction title={t('common.close')} labelKey="common.close" onClick={onClose}>
-            <IconClose />
-          </IconAction>
-        )}
-      </div>
+      {heading !== 'none' && (
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 pb-2 pt-5">
+          {heading === 'text' ? (
+            <h2 className="text-body font-semibold text-stone-text">{title}</h2>
+          ) : (
+            <h2 className="flex items-center">
+              <Badge tone="heading" size="heading" wrap hueIndex={hueIndex}>
+                {title}
+                {hint && <InfoBubble tip={hint} onAccent />}
+              </Badge>
+            </h2>
+          )}
+          {full && (
+            <IconAction title={t('common.close')} labelKey="common.close" onClick={onClose}>
+              <IconClose />
+            </IconAction>
+          )}
+        </div>
+      )}
       {bar && <div className="px-5 pb-2 pt-1">{bar}</div>}
       {full ? (
         <div className="flex min-h-0 flex-1 flex-col px-5 pb-5 pt-2">{children}</div>
       ) : (
         <>
-          <div className="min-h-0 flex-1 overflow-y-auto px-5 py-2">{children}</div>
+          <div className={`min-h-0 flex-1 overflow-y-auto px-5 pb-2 ${heading === 'none' ? 'pt-5' : 'pt-2'}`}>{children}</div>
           <div ref={watchButtonRowFit} className="glim-button-row glim-modal-foot gap-2 px-5 py-4">
             {footer ?? <Button label={t('common.close')} labelKey="common.close" glyph={<IconClose />} onClick={onClose} />}
           </div>

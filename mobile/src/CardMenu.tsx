@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode, type RefObject } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -7,7 +7,7 @@ import { useT } from "./i18n";
 import type { CardAction, CardEntry } from "./jobMenu";
 import { menuPlace, menuRoom } from "./layout";
 import { endEdge, softOn, space, text, TOUCH } from "./theme";
-import { Button, ConfirmButton, GreyPress, InfoBubble, useAsking, useTheme } from "./ui";
+import { Button, ConfirmButton, Fab, GreyPress, InfoBubble, useAsking, useTheme } from "./ui";
 
 export type { CardAction, CardEntry } from "./jobMenu";
 
@@ -32,31 +32,10 @@ export function CardMenu({
   snug?: boolean;
 }) {
   const { t } = useT();
-  const { p, corners } = useTheme();
-  const screen = useWindowDimensions();
-  const inset = useSafeAreaInsets();
-  const button = useRef<View>(null);
-  const [at, setAt] = useState<{ top: number; maxHeight: number; edge: { left?: number; right?: number }; room: number } | null>(null);
+  const menu = useMenu(items, note);
 
   // A single action stands as a plain button, since a menu would only hide it.
   const only = items.length === 1 && items[0] !== "-" ? items[0] : undefined;
-  const rows = items.filter((item) => item !== "-").length;
-  const lines = items.length - rows;
-
-  // The menu opens only once the button is measured, so it never paints at
-  // the top left for a frame.
-  const open = () => {
-    button.current?.measureInWindow((x, y, w, h) => {
-      const height =
-        rows * TOUCH + lines * SEPARATOR + space.sm * 2 + (note ? NOTE_HEIGHT : 0);
-      const edge = endEdge(x, w, screen.width);
-      setAt({
-        ...menuPlace({ y, height: h }, height, screen.height, inset),
-        edge,
-        room: menuRoom(screen.width, edge.left ?? edge.right ?? 0, space.lg),
-      });
-    });
-  };
 
   if (only?.ask) {
     return <ConfirmButton label={only.label} glyph={only.glyph} glyphOnly={glyphOnly} verb={only.ask} hint={glyphOnly ? undefined : only.hint} disabled={only.disabled} onConfirm={only.onPress} />;
@@ -77,46 +56,89 @@ export function CardMenu({
   return (
     <>
       {/* Measured through this view, since the button does not hand out its own. */}
-      <View ref={button} collapsable={false}>
-        <Button label={t("more.title")} glyph="IconMore" glyphOnly snug={snug} onPress={open} />
+      <View ref={menu.button} collapsable={false}>
+        <Button label={t("more.title")} glyph="IconMore" glyphOnly snug={snug} onPress={menu.open} />
       </View>
-      <Modal
-        visible={at !== null}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setAt(null)}
-      >
-        <Pressable style={[styles.ground, { backgroundColor: p.scrim }]} onPress={() => setAt(null)}>
-          <Pressable
-            style={[
-              styles.sheet,
-              { backgroundColor: p.surface, ...corners.card, top: at?.top, maxHeight: at?.maxHeight, ...at?.edge, maxWidth: at?.room },
-            ]}
-            onPress={() => {}}
-          >
-            <ScrollView keyboardShouldPersistTaps="handled">
-              {note ? <Text style={[styles.note, { color: p.textMuted }]}>{note}</Text> : null}
-              {items.map((item, i) =>
-                item === "-" ? (
-                  <View key={`-${i}`} style={[styles.separator, { backgroundColor: softOn(p.text, 0.14) }]} />
-                ) : (
-                  <MenuRow
-                    key={item.label}
-                    item={item}
-                    onAct={() => {
-                      // Closed first, so what it opens does not stand behind the sheet.
-                      setAt(null);
-                      item.onPress();
-                    }}
-                  />
-                ),
-              )}
-            </ScrollView>
-          </Pressable>
-        </Pressable>
-      </Modal>
+      {menu.sheet}
     </>
   );
+}
+
+/** A page's floating button that opens a menu above itself, for all that acts on the whole list. */
+export function FabMenu({ items }: { items: CardEntry[] }) {
+  const { t } = useT();
+  const menu = useMenu(items);
+  return (
+    <>
+      <Fab label={t("more.title")} labelKey="edit.add" spot={menu.button} onPress={menu.open} />
+      {menu.sheet}
+    </>
+  );
+}
+
+/** A menu that opens next to the button `button` is given to. */
+function useMenu(items: CardEntry[], note?: string): { button: RefObject<View | null>; open: () => void; sheet: ReactNode } {
+  const { p, corners } = useTheme();
+  const screen = useWindowDimensions();
+  const inset = useSafeAreaInsets();
+  const button = useRef<View>(null);
+  const [at, setAt] = useState<{ top: number; maxHeight: number; edge: { left?: number; right?: number }; room: number } | null>(null);
+  const rows = items.filter((item) => item !== "-").length;
+  const lines = items.length - rows;
+
+  // The menu opens only once the button is measured, so it never paints at
+  // the top left for a frame.
+  const open = () => {
+    button.current?.measureInWindow((x, y, w, h) => {
+      const height =
+        rows * TOUCH + lines * SEPARATOR + space.sm * 2 + (note ? NOTE_HEIGHT : 0);
+      const edge = endEdge(x, w, screen.width);
+      setAt({
+        ...menuPlace({ y, height: h }, height, screen.height, inset),
+        edge,
+        room: menuRoom(screen.width, edge.left ?? edge.right ?? 0, space.lg),
+      });
+    });
+  };
+
+  const sheet = (
+    <Modal
+      visible={at !== null}
+      transparent
+      animationType="fade"
+      onRequestClose={() => setAt(null)}
+    >
+      <Pressable style={[styles.ground, { backgroundColor: p.scrim }]} onPress={() => setAt(null)}>
+        <Pressable
+          style={[
+            styles.sheet,
+            { backgroundColor: p.surface, ...corners.card, top: at?.top, maxHeight: at?.maxHeight, ...at?.edge, maxWidth: at?.room },
+          ]}
+          onPress={() => {}}
+        >
+          <ScrollView keyboardShouldPersistTaps="handled">
+            {note ? <Text style={[styles.note, { color: p.textMuted }]}>{note}</Text> : null}
+            {items.map((item, i) =>
+              item === "-" ? (
+                <View key={`-${i}`} style={[styles.separator, { backgroundColor: softOn(p.text, 0.14) }]} />
+              ) : (
+                <MenuRow
+                  key={item.label}
+                  item={item}
+                  onAct={() => {
+                    // Closed first, so what it opens does not stand behind the sheet.
+                    setAt(null);
+                    item.onPress();
+                  }}
+                />
+              ),
+            )}
+          </ScrollView>
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+  return { button, open, sheet };
 }
 
 /** A row of the menu. One that asks turns into its question and acts on the second press. */

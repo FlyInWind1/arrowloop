@@ -77,8 +77,7 @@ manager happened to start the process in.
 | `modWindow` | `2s` | How far modification times may differ and still count as equal. Only applies where a side cannot produce a hash. Where a side keeps no modification times at all, as MEGA, a copy there is checked by its size. |
 | `compareBy` | `auto` | What tells a job that a file changed: `auto`, `size`, `content` or `name`; see [Comparing files](#comparing-files). |
 | `transfers` | `4` | How many files may be copied at once. |
-| `reconnectTries` | `6` | How many times a run tries again once the connection to a side is lost, from 1 to 100. See [When the connection drops](#when-the-connection-drops). |
-| `reconnectPause` | `1m` | The longest pause between two of those tries, from `5s` to `1h`. |
+| `reconnectFor` | `3m` | How long a run waits for a lost connection to a side before it stops, from `5s` to `100h`. See [When the connection drops](#when-the-connection-drops). |
 | `emptyDirs` | `false` | Carry folders that hold no files. |
 | `metadata` | `false` | Carry permissions, ownership and extended attributes where both sides can. |
 | `links` | `false` | Keep symbolic links as links in local folders and on SFTP servers, also between two SFTP servers. A link arrives pointing to the same path, kept exactly as written, so a link to an absolute path or outside the folder points there on the other side too. Other targets store it as a small `.rclonelink` file holding that path. Switched off, a link in a local folder is reported and left alone, and one on an SFTP server arrives as a copy of the file it points to. |
@@ -94,6 +93,9 @@ manager happened to start the process in.
 | `changePercent` | `50` | Hold a run overwriting more than this share of known files. `0` switches the brake off. A new job starts with `0`. |
 | `brakeFloor` | `10` | Never trip either brake below this many deletions or overwrites. |
 | `emptyGuard` | `true` | Hold a run when a side lists nothing although it held files. A new job starts with `false`. |
+| `wifis` | none | Names of the only wifi networks the job's timed runs start on. It counts on the phone and in the desktop app, for a job with a side on a target. |
+| `noMobile` | `false` | Keep the job's timed runs off mobile data. It counts on the phone. |
+| `noRoaming` | `false` | Keep the job's timed runs from starting while roaming. It counts on the phone. |
 | `vpn` | none | The VPN of the settings every connection of the job's runs goes through, by its id; see [Through a VPN](#through-a-vpn). |
 | `before` | none | A shell command run before every run. If it fails, the run does not start. See below. |
 | `after` | none | A shell command run after every run, successful or not. If it fails, the run is marked failed. |
@@ -184,23 +186,22 @@ automatic turn of a job that only reports are not checked.
 A run that loses the connection to a side does not fail every file in turn.
 The other transfers hold while one tries again, and once the connection is
 back the run picks up where it broke off. The first pause is 5 seconds, and
-each one after it is longer: 10 and 20 seconds, then 30 seconds, 1, 2, 5, 10,
-20 and 30 minutes and an hour, but never longer than `reconnectPause`, which
-also fills every try past the end of that list. After `reconnectTries` tries
-without the connection the run stops, and its list says so with the job's
-limit.
+each one after it is longer: 10, 20 and 30 seconds, then a minute and more. Past
+a minute no pause takes more than a tenth of `reconnectFor`, so a connection that
+comes back is not left waiting long. Once `reconnectFor` is up without the
+connection the run stops, and its list says so.
 
-The job form offers both under **Transfer** as **Tries after a lost
-connection** and **Longest pause between tries**. The defaults, 6 tries up to
-a minute apart, wait about three minutes in all, long enough for a phone to
-move from one network into another. A line that drops for hours wants more
-tries and a longer pause, such as 30 tries up to 10 minutes apart, and a job
-that should give up quickly wants 2 or 3 tries.
+The job form has it under **Transfer** as **Wait after a lost connection**. The
+default, three minutes, is long enough for a phone to move from one network into
+another. A line that drops for hours wants a longer wait, such as `10h`.
+
+A file from an older version that still sets `reconnectTries` and
+`reconnectPause` is converted to the wait they added up to.
 
 ## Copy only, copy once, mirror or move {#copy-only-mirror-or-move}
 
 `mode` says what a one-way job does beyond copying. The job form offers it as
-**Mode**, with **Copy only**, **Copy once**, **Mirror** and **Move**.
+**Mode**, with **Mirror**, **Move**, **Copy only** and **Copy once**.
 
 `sync`, the default and **Copy only** in the interface, copies what the source
 has and removes nothing. A file only the destination has stays there, and a
@@ -240,7 +241,7 @@ must not quietly run as a plain copy.
 ## Waiting until a file is old enough
 
 `minAgeDays` keeps a file on the source of a one-way job until it is that many
-days old. The job form offers it as **Transfer only when older than**, with
+days old. The job form offers it as **Hold back new files**, with
 **Off**, 7, 30, 60 and 120 days and a number of your own. It is what rclone's
 `--min-age` does, and the reason to want it is a phone: a job that moves the
 camera folder to a server with `"minAgeDays": 30` leaves last month's photos
@@ -462,8 +463,7 @@ A backend can be wrong about itself. A Windows share mounted on Linux reports
 itself case-sensitive and is not, and the pair then grows by one file per run.
 `"foldCase": true` makes the job treat names that differ only in case as one
 file, and `false` as two, whatever the backends say. Leaving it out asks the
-backends. The job form calls it **Upper and lower case**, with **Ask the
-sides**, **Always one file** and **Always two**.
+backends. The job form does not show it, so it is set in the file.
 
 ## Comparing files
 

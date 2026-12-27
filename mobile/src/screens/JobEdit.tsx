@@ -609,7 +609,7 @@ export function JobEdit() {
       ) : null}
       <PairedFilesNotice />
 
-      <Section title={t("phone.job")} hue={0}>
+      <Card>
         <View ref={nameRef} collapsable={false}>
           <NameField
             value={job.name}
@@ -719,7 +719,7 @@ export function JobEdit() {
             },
           ]}
         />
-      </Section>
+      </Card>
 
       {editing ? <UsualSection job={editing} open={usualOpen} onToggle={setUsualOpen} /> : null}
 
@@ -1044,8 +1044,8 @@ function SharedListPicker({
       ))}
       {refused ? <Refusal text={refused} /> : null}
       <ButtonRow>
-        <Button label={t("edit.pickLists")} glyph="IconPencil" onPress={() => setOpen(true)} />
-        <Button label={t("sets.manage")} labelKey="sets.manage" glyph="IconGear" onPress={onManage} />
+        <Button small label={t("edit.pickLists")} glyph="IconPencil" onPress={() => setOpen(true)} />
+        <Button small label={t("sets.manage")} labelKey="sets.manage" glyph="IconGear" onPress={onManage} />
       </ButtonRow>
       <Sheet open={open} title={way === "include" ? t("edit.inclusions") : t("edit.exclude")} onClose={() => setOpen(false)}>
         {offered(Object.keys(lists).sort(), job, way).map((name) => {
@@ -1100,6 +1100,7 @@ function ListPatterns({
           <Caption>{t("sets.usedBy", { count: jobs })}</Caption>
           <ButtonRow>
             <Button
+              small
               label={t("sets.saveList")}
               labelKey="sets.saveList"
               onPress={() => void onSave(draft!).then((ok) => ok && setDraft(null))}
