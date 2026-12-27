@@ -6,6 +6,7 @@ Run: uv run --no-project --with playwright --with pillow python scripts/docs_scr
 """
 import io
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -60,6 +61,7 @@ def main_area(page, bottom=None):
 
 
 def dialog(page):
+    page.add_style_tag(content="#root { visibility: hidden }")
     b = box(page, "[role=dialog]")
     top = page.evaluate(
         "() => Math.min(...[...document.querySelectorAll('[role=dialog] .glim-badge')].map((e) => e.getBoundingClientRect().top))"
@@ -267,8 +269,9 @@ SHOTS = {
 
 
 def clip(b):
-    x, y = max(0, b["x"]), max(0, b["y"])
-    return {"x": x, "y": y, "width": min(WIDTH, b["x"] + b["width"]) - x, "height": min(HEIGHT, b["y"] + b["height"]) - y}
+    x, y = math.ceil(max(0, b["x"])), math.ceil(max(0, b["y"]))
+    right, bottom = min(WIDTH, b["x"] + b["width"]), min(HEIGHT, b["y"] + b["height"])
+    return {"x": x, "y": y, "width": math.floor(right) - x, "height": math.floor(bottom) - y}
 
 
 def shoot(browser, names, scheme):

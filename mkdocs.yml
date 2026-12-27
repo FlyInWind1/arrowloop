@@ -1,5 +1,5 @@
 site_name: ArrowLoop
-site_description: Two-way file synchronisation with a per-file state database, a trash, and brakes that refuse an implausible deletion.
+site_description: Two-way file sync that lists every change before a run, keeps deleted files in a trash and has brakes against mass deletions.
 site_url: https://junkerderprovinz.github.io/arrowloop/
 site_author: Junker der Provinz
 
@@ -47,7 +47,7 @@ extra:
     hero:
       claim: Two-way file sync
       accent: that shows you the plan before it moves anything.
-      text: ArrowLoop keeps two folders in step, say a NAS share and a laptop, or a phone and a WebDAV cloud. It remembers what both sides last agreed on, lists every change before a run, and stops rather than delete more than it should.
+      text: ArrowLoop keeps two folders in step, say a NAS share and a laptop, or a phone and a WebDAV cloud. It remembers what both sides last agreed on, lists every change before a run, and moves deleted files into a trash.
       buttons:
         - { text: Download, link: "#download", primary: true }
         - { text: Get started, link: first-job/ }
