@@ -52,7 +52,7 @@ Willst du Platz schaffen, nimm **Verschieben** und halt neue Fotos eine Weile zu
 ## Ordner anderer Apps {#apps}
 
 - **Ordner aus einer App hinzufügen** unter **Einstellungen > Allgemein** nimmt Ordner, die andere Apps in der Dateiauswahl von Android anbieten. Sie erscheinen in einem Ziel namens **Apps**.
-- Ordner in `Android/data` brauchen Root oder Shizuku. Beides richtest du in der Karte **Root und Shizuku** ein. Mit Shizuku kann ArrowLoop sie nur lesen.
+- Ordner in `Android/data` brauchen Root oder Shizuku. Beides richtest du in der Karte **Root und Shizuku** ein. Danach findest du die Ordner in einem Ziel namens **Android**. Mit Shizuku kann ArrowLoop sie nur lesen.
 
 ## Tasker und MacroDroid {#tasker}
 

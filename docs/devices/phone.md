@@ -52,7 +52,7 @@ To free up space, use **Move** and hold back new photos for a while, see [Modes]
 ## Folders of other apps {#apps}
 
 - **Add a folder from an app**, under **Settings > General**, takes folders other apps offer in Android's file picker. They appear in a target called **Apps**.
-- Folders in `Android/data` need root or Shizuku. You set both up on the **Root and Shizuku** card. With Shizuku, ArrowLoop can only read them.
+- Folders in `Android/data` need root or Shizuku. You set both up on the **Root and Shizuku** card. The folders then appear in a target called **Android**. With Shizuku, ArrowLoop can only read them.
 
 ## Tasker and MacroDroid {#tasker}
 

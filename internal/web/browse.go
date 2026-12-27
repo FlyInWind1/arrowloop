@@ -9,6 +9,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"sort"
 	"strings"
@@ -77,6 +78,7 @@ func (s *Server) folderListing(ctx context.Context, at string, hidden bool) (bro
 	if strings.HasPrefix(at, volume.Prefix) {
 		return volumeListing(at, hidden)
 	}
+	at = onAndroidTarget(at)
 
 	if name, dir, ok := remotes.Split(at); ok {
 		ctx, err := s.targetVPN(ctx, name, true)
@@ -119,6 +121,21 @@ func (s *Server) folderListing(ctx context.Context, at string, hidden bool) (bro
 		out = append(out, browseEntry{Name: name, Path: filepath.Join(at, name)})
 	}
 	return browseAnswer{Path: at, Parent: parentOf(at), Entries: out}, nil
+}
+
+// internalAndroidData matches Android/data on a phone's internal storage and
+// the folders in it, the ones the phone app's root or Shizuku server serves.
+var internalAndroidData = regexp.MustCompile(`^/storage/emulated/\d+/Android/data(?:/(.*))?$`)
+
+// onAndroidTarget turns a folder in Android/data into the same folder on the
+// Android target while that is set up, since Android refuses the folder to the
+// engine itself. Any other path comes back unchanged.
+func onAndroidTarget(at string) string {
+	m := internalAndroidData.FindStringSubmatch(at)
+	if m == nil || !appdata.AndroidData.Holds(appdata.AndroidData.Name+":") {
+		return at
+	}
+	return remotes.Join(appdata.AndroidData.Name, m[1])
 }
 
 // shownOn is how a path on the target name reads for a person: by the

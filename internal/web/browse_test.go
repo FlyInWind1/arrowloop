@@ -117,6 +117,59 @@ func TestANewFolderLandsOnTheTarget(t *testing.T) {
 	}
 }
 
+// androidTarget saves the target the phone app serves Android/data on, as a
+// folder on this machine.
+func androidTarget(t *testing.T, marker string) {
+	t.Helper()
+	withRcloneConfig(t)
+	root := t.TempDir()
+	if err := remotes.Save(appdata.AndroidData.Name, "alias", map[string]string{"remote": root, "description": marker}); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(root, "com.example", "files"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestAndroidDataOpensOnTheTargetThatServesIt(t *testing.T) {
+	h := newHarness(t)
+	androidTarget(t, appdata.AndroidData.Marker)
+
+	for at, want := range map[string]struct{ path, entry string }{
+		"/storage/emulated/0/Android/data":              {"Android:", "Android:com.example"},
+		"/storage/emulated/0/Android/data/":             {"Android:", "Android:com.example"},
+		"/storage/emulated/10/Android/data/com.example": {"Android:com.example", "Android:com.example/files"},
+	} {
+		var got browseAnswer
+		h.get(t, "/api/browse?path="+url.QueryEscape(at), &got)
+		if got.Path != want.path || len(got.Entries) != 1 || got.Entries[0].Path != want.entry {
+			t.Errorf("%s answers %q with %+v, want %q with %s", at, got.Path, got.Entries, want.path, want.entry)
+		}
+	}
+}
+
+func TestOnlyTheServedAndroidDataOpensOnTheTarget(t *testing.T) {
+	const own = "/storage/emulated/0/Android/data"
+	for name, c := range map[string]struct{ marker, at string }{
+		"a target a person called Android": {"", own},
+		"Android/data on a card":           {appdata.AndroidData.Marker, "/storage/1A2B-3C4D/Android/data"},
+		"a folder whose name starts alike": {appdata.AndroidData.Marker, own + "base"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			h := newHarness(t)
+			androidTarget(t, c.marker)
+			resp, err := h.srv.Client().Get(h.srv.URL + "/api/browse?path=" + url.QueryEscape(c.at))
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer resp.Body.Close()
+			if resp.StatusCode != http.StatusBadRequest {
+				t.Errorf("%s answered %s", c.at, resp.Status)
+			}
+		})
+	}
+}
+
 func TestNoFolderIsMadeOnTheRootTarget(t *testing.T) {
 	h := newHarness(t)
 	withRcloneConfig(t)
