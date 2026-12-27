@@ -3,6 +3,8 @@ package scrub
 import (
 	"strings"
 	"testing"
+
+	"github.com/junkerderprovinz/arrowloop/internal/hook"
 )
 
 func TestAConnectionStringLosesItsParameters(t *testing.T) {
@@ -86,5 +88,19 @@ func TestWhatAHookPrintedIsLeftOut(t *testing.T) {
 	got := Text("photos: the command before the run failed, so the run did not start: exit status 3: HOOKSECRET")
 	if strings.Contains(got, "HOOKSECRET") || !strings.Contains(got, "exit status 3") {
 		t.Errorf("Text kept the output or lost the status: %q", got)
+	}
+}
+
+func TestTheOwnersOwnViewLosesOnlySecrets(t *testing.T) {
+	for in, want := range map[string]string{
+		"open /home/bob/Pictures/a.jpg: access denied":                                "open /home/bob/Pictures/a.jpg: access denied",
+		hook.BeforeFailed + ": exit status 1: mount: no such disk":                    hook.BeforeFailed + ": exit status 1: mount: no such disk",
+		`Get "https://filelu.com/rclone/folder/list?folder_path=%2F&key=abc123": EOF`: `Get "https://filelu.com/rclone/folder/list?folder_path=%2F&key=***": EOF`,
+		"PROPFIND https://bob:hunter2@dav.example.org/: 401":                          "PROPFIND https://bob:***@dav.example.org/: 401",
+		"open nas,user=bob,pass=hunter2:share: refused":                               "open nas:share: refused",
+	} {
+		if got := Secrets(in); got != want {
+			t.Errorf("Secrets(%q) = %q, want %q", in, got, want)
+		}
 	}
 }

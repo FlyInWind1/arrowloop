@@ -87,6 +87,31 @@ func TestAnEntryOfARunCutOffKeepsItsReasonCodeAndValues(t *testing.T) {
 	}
 }
 
+func TestAnOlderRunIsReadWithoutTheSecretItsErrorQuoted(t *testing.T) {
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), "runs.db")
+	oldLayout(t, path, time.Now().Add(-time.Hour))
+	raw, err := sql.Open("sqlite3", "file:"+filepath.ToSlash(path))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = raw.ExecContext(ctx, `UPDATE runs SET err = 'Get "https://files.example.org/list?key=letmein": EOF'`)
+	raw.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	db := openAt(t, path)
+	defer db.Close()
+	runs, err := db.Recent(ctx, "", ShowAll, 10)
+	if err != nil || len(runs) == 0 {
+		t.Fatalf("recent: %v, %d runs", err, len(runs))
+	}
+	if strings.Contains(runs[0].Err, "letmein") || !strings.Contains(runs[0].Err, "files.example.org") {
+		t.Errorf("the older run reads %q", runs[0].Err)
+	}
+}
+
 func TestAnEntryFromBeforeReasonCodesKeepsItsNote(t *testing.T) {
 	ctx := context.Background()
 	path := filepath.Join(t.TempDir(), "runs.db")

@@ -33,6 +33,7 @@ import (
 	alnotify "github.com/junkerderprovinz/arrowloop/internal/notify"
 	"github.com/junkerderprovinz/arrowloop/internal/plan"
 	"github.com/junkerderprovinz/arrowloop/internal/scan"
+	"github.com/junkerderprovinz/arrowloop/internal/scrub"
 	"github.com/junkerderprovinz/arrowloop/internal/shadow"
 	"github.com/junkerderprovinz/arrowloop/internal/state"
 	"github.com/junkerderprovinz/arrowloop/internal/systemlog"
@@ -498,7 +499,7 @@ func (r *Runner) runClaimed(ctx context.Context, ref string, auto bool, ans answ
 		if errors.Is(err, ErrVolumeMissing) {
 			r.waitForDrive(key, err)
 		}
-		ended = Event{Job: name, JobID: key, Phase: "finished", Error: err.Error(), Held: errors.Is(err, ErrHeld)}
+		ended = Event{Job: name, JobID: key, Phase: "finished", Error: scrub.Secrets(err.Error()), Held: errors.Is(err, ErrHeld)}
 		return history.Run{}, func() {
 			noted()
 			checkOut(notify.PingFail, err.Error())
@@ -517,7 +518,7 @@ func (r *Runner) runClaimed(ctx context.Context, ref string, auto bool, ans answ
 		rec.StopReason = stopReason(ctx)
 	}
 	if err != nil && !rec.Stopped {
-		rec.Err = failure.Reason(err)
+		rec.Err = scrub.Secrets(failure.Reason(err))
 	}
 	if p != nil {
 		rec.Unchanged = p.Unchanged + len(p.Agreed)
@@ -561,7 +562,7 @@ func (r *Runner) runClaimed(ctx context.Context, ref string, auto bool, ans answ
 	r.noteUnreached(rec)
 	ended = Event{Job: name, JobID: key, Phase: "finished", Run: &rec}
 	if rec.Failed() {
-		ended.Error = err.Error()
+		ended.Error = scrub.Secrets(err.Error())
 	}
 	return rec, func() {
 		noted()

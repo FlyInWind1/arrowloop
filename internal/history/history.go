@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"math"
 	"strings"
 	"time"
@@ -14,6 +15,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/dbfile"
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
 	"github.com/junkerderprovinz/arrowloop/internal/jobid"
+	"github.com/junkerderprovinz/arrowloop/internal/scrub"
 	"github.com/junkerderprovinz/arrowloop/internal/sealed"
 	"github.com/junkerderprovinz/parleyport/kit/sealeddb"
 )
@@ -163,7 +165,23 @@ func (c varsColumn) Scan(src any) error {
 	if text == "" {
 		return nil
 	}
-	return json.Unmarshal([]byte(text), c.to)
+	if err := json.Unmarshal([]byte(text), c.to); err != nil {
+		return err
+	}
+	*c.to = withoutSecrets(*c.to)
+	return nil
+}
+
+// withoutSecrets is vars with the error they hold, if any, as proseColumn
+// reads one. The other values are names and numbers.
+func withoutSecrets(vars map[string]string) map[string]string {
+	text, ok := vars["error"]
+	if !ok {
+		return vars
+	}
+	out := maps.Clone(vars)
+	out["error"] = scrub.Secrets(text)
+	return out
 }
 
 // twiceColumn reads a run's stored Twice back, kept as JSON like an entry's
@@ -176,6 +194,16 @@ func (c twiceColumn) Scan(src any) error {
 		return nil
 	}
 	return json.Unmarshal([]byte(text), c.to)
+}
+
+// proseColumn reads an error's words without the secrets it may quote, which
+// runs from before the log left them out still hold.
+type proseColumn struct{ to *string }
+
+func (c proseColumn) Scan(src any) error {
+	text, _ := src.(string)
+	*c.to = scrub.Secrets(text)
+	return nil
 }
 
 func storedTwice(t *failure.Twice) string {
@@ -534,7 +562,7 @@ func scanEntries(rows *sql.Rows) ([]Entry, error) {
 	for rows.Next() {
 		var e Entry
 		var at int64
-		if err := rows.Scan(&e.Kind, &e.Side, &e.Path, &e.Note, &e.Size, &e.Code, varsColumn{&e.Vars}, &at); err != nil {
+		if err := rows.Scan(&e.Kind, &e.Side, &e.Path, proseColumn{&e.Note}, &e.Size, &e.Code, varsColumn{&e.Vars}, &at); err != nil {
 			return nil, fmt.Errorf("scan entry: %w", err)
 		}
 		e.At = readAt(at)
@@ -628,7 +656,7 @@ func (d *DB) Log(ctx context.Context, f Filter) ([]Touch, error) {
 	for rows.Next() {
 		var t Touch
 		var started, at int64
-		if err := rows.Scan(&t.Run, &t.Job, &t.JobID, &started, &t.Seq, &t.Kind, &t.Side, &t.Path, &t.Note, &t.Size, &t.Code, varsColumn{&t.Vars}, &at); err != nil {
+		if err := rows.Scan(&t.Run, &t.Job, &t.JobID, &started, &t.Seq, &t.Kind, &t.Side, &t.Path, proseColumn{&t.Note}, &t.Size, &t.Code, varsColumn{&t.Vars}, &at); err != nil {
 			return nil, fmt.Errorf("scan touch: %w", err)
 		}
 		t.When, t.At = time.Unix(0, started), readAt(at)
@@ -746,7 +774,7 @@ func (d *DB) between(ctx context.Context, job string, show Show, since, until ti
 		var r Run
 		var started, finished int64
 		if err := rows.Scan(&r.ID, &r.Job, &r.JobID, &started, &finished, &r.Copied, &r.Moved, &r.Trashed,
-			&r.Conflicts, &r.DirsMade, &r.DirsRemoved, &r.Unchanged, &r.Skipped, &r.Err, &r.Answered, &r.NoTrash, &r.Stopped, &r.StopReason, twiceColumn{&r.Twice}, &r.Offline, &r.Bytes, &r.Undecided); err != nil {
+			&r.Conflicts, &r.DirsMade, &r.DirsRemoved, &r.Unchanged, &r.Skipped, proseColumn{&r.Err}, &r.Answered, &r.NoTrash, &r.Stopped, &r.StopReason, twiceColumn{&r.Twice}, &r.Offline, &r.Bytes, &r.Undecided); err != nil {
 			return nil, fmt.Errorf("scan run: %w", err)
 		}
 		r.Started = time.Unix(0, started)
@@ -773,7 +801,7 @@ func (d *DB) After(ctx context.Context, after int64, limit int) ([]Run, error) {
 		var r Run
 		var started, finished int64
 		if err := rows.Scan(&r.ID, &r.Job, &r.JobID, &started, &finished, &r.Copied, &r.Moved, &r.Trashed,
-			&r.Conflicts, &r.DirsMade, &r.DirsRemoved, &r.Unchanged, &r.Skipped, &r.Err, &r.Answered, &r.Stopped, &r.StopReason, twiceColumn{&r.Twice}, &r.Offline, &r.Bytes, &r.Undecided); err != nil {
+			&r.Conflicts, &r.DirsMade, &r.DirsRemoved, &r.Unchanged, &r.Skipped, proseColumn{&r.Err}, &r.Answered, &r.Stopped, &r.StopReason, twiceColumn{&r.Twice}, &r.Offline, &r.Bytes, &r.Undecided); err != nil {
 			return nil, fmt.Errorf("scan run: %w", err)
 		}
 		r.Started = time.Unix(0, started)
@@ -811,7 +839,7 @@ func (d *DB) Latest(ctx context.Context, since time.Time) ([]Latest, error) {
 		var l Latest
 		var started, finished int64
 		if err := rows.Scan(&l.ID, &l.Job, &l.JobID, &started, &finished, &l.Copied, &l.Moved, &l.Trashed,
-			&l.Conflicts, &l.DirsMade, &l.DirsRemoved, &l.Unchanged, &l.Skipped, &l.Err, &l.NoTrash, &l.Stopped, twiceColumn{&l.Twice}, &l.Offline, &l.Bytes, &l.Undecided, &l.Since); err != nil {
+			&l.Conflicts, &l.DirsMade, &l.DirsRemoved, &l.Unchanged, &l.Skipped, proseColumn{&l.Err}, &l.NoTrash, &l.Stopped, twiceColumn{&l.Twice}, &l.Offline, &l.Bytes, &l.Undecided, &l.Since); err != nil {
 			return nil, fmt.Errorf("scan run: %w", err)
 		}
 		l.Started = time.Unix(0, started)

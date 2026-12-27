@@ -15,7 +15,11 @@ import (
 )
 
 // Text scrubs a text without knowing the jobs it may quote.
-func Text(text string) string {
+func Text(text string) string { return Home(withoutHookOutput(Secrets(text))) }
+
+// Secrets takes only the passwords and keys out of a text, for the log and the
+// pages of the person whose machine it is.
+func Secrets(text string) string {
 	text = quotedText.ReplaceAllStringFunc(text, func(q string) string {
 		plain, err := strconv.Unquote(q)
 		if err != nil {
@@ -32,8 +36,7 @@ func Text(text string) string {
 	text = secretValue.ReplaceAllString(text, "$1=***")
 	text = secretField.ReplaceAllString(text, `$1"***"`)
 	text = authorization.ReplaceAllString(text, "$1***")
-	text = bearer.ReplaceAllString(text, "$1***")
-	return Home(withoutHookOutput(text))
+	return bearer.ReplaceAllString(text, "$1***")
 }
 
 // secretValue is a secret given as a value in an address or a form, as a

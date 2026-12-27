@@ -7,6 +7,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/junkerderprovinz/arrowloop/internal/scrub"
 )
 
 // Live is a run that is still going: its record so far and every line it has
@@ -56,6 +58,7 @@ func (l *Live) Add(e Entry) {
 		// Without the monotonic reading, so the line equals itself once read back.
 		e.At = time.Now().Round(0)
 	}
+	e.Note, e.Vars = scrub.Secrets(e.Note), withoutSecrets(e.Vars)
 	l.db.liveMu.Lock()
 	defer l.db.liveMu.Unlock()
 	l.entries = append(l.entries, e)
