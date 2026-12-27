@@ -35,7 +35,7 @@ Ein Zielordner, den es noch nicht gibt, ist in Ordnung. Der erste Lauf legt ihn 
 
 ## Der Papierkorb lässt sich nicht anlegen {#no-trash}
 
-Manche Server nehmen ganz oben keine Dateien an, etwa ein SFTP-Zugang, dem nur sein Home-Ordner gehört. Der Lauf stoppt, bevor er etwas ändert.
+Manche Server nehmen direkt in ihrem obersten Ordner keine Dateien an, etwa ein SFTP-Zugang, dem nur sein Home-Ordner gehört. Der Lauf stoppt, bevor er etwas ändert.
 
 1. Wähl in den Einstellungen des Auftrags einen Ordner eine Ebene tiefer.
 2. Klick auf **Jetzt ausführen**.
@@ -153,6 +153,20 @@ Ein gelungener Start endet mit einer grünen Zeile, in der `IS READY` steht.
     ```
 
 3. Kommt keine Antwort, sieh im Log des Containers oder des Dienstes nach.
+
+## Das Fenster der Linux-App bleibt leer {#linux-window}
+
+Das kann mit einer NVIDIA-Grafikkarte passieren. Starte die App dann so im Terminal. Das Fenster ist damit langsamer, aber es zeigt etwas an.
+
+- Flatpak:
+
+    ```bash
+    flatpak run --env=WEBKIT_DISABLE_DMABUF_RENDERER=1 io.github.junkerderprovinz.arrowloop
+    ```
+
+- Jede andere Installation: Schreib `WEBKIT_DISABLE_DMABUF_RENDERER=1` vor den Befehl, der ArrowLoop startet.
+
+Hilft das, [öffne bitte ein Issue](https://github.com/junkerderprovinz/arrowloop/issues/new/choose) und nenn deine Grafikkarte.
 
 ## Einen Auftrag von vorn beginnen {#start-over}
 

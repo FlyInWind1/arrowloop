@@ -35,7 +35,7 @@ Open the run and look for **Left for later**. Each file has its reason there.
 
 ## The trash cannot be created {#no-trash}
 
-Some servers take no files at the top, such as an SFTP login that owns only its home folder. The run stops before it changes anything.
+Some servers take no files directly in their topmost folder, such as an SFTP login that owns only its home folder. The run stops before it changes anything.
 
 1. In the job's settings, pick a folder one level further down.
 2. Click **Run now**.
@@ -153,6 +153,20 @@ A start that worked ends with a green line that contains `IS READY`.
     ```
 
 3. If nothing answers, look at the log of the container or the service.
+
+## The Linux app's window stays empty {#linux-window}
+
+This can happen with an NVIDIA graphics card. Start the app from a terminal like this. The window is slower then, but it shows up.
+
+- Flatpak:
+
+    ```bash
+    flatpak run --env=WEBKIT_DISABLE_DMABUF_RENDERER=1 io.github.junkerderprovinz.arrowloop
+    ```
+
+- Any other install: put `WEBKIT_DISABLE_DMABUF_RENDERER=1` in front of the command that starts ArrowLoop.
+
+If that helps, please [open an issue](https://github.com/junkerderprovinz/arrowloop/issues/new/choose) and name your graphics card.
 
 ## Start a job over {#start-over}
 

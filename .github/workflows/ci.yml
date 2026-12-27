@@ -71,8 +71,9 @@ jobs:
       # A bumped dependency without fresh offline sources would only fail when
       # a release builds the Flatpak, and a server field set after its routes
       # are built only when someone presses the button it serves. A Wails update
-      # could stop passing on the error that ends a start.
-      - run: go test -tags gtk3 -count=1 -run 'Flatpak|Routes|Wails|WebView2|Failure' .
+      # could stop passing on the error that ends a start, and the wrong WebKit
+      # variable leaves the window blank or slow on NVIDIA.
+      - run: go test -tags gtk3 -count=1 -run 'Flatpak|Routes|Wails|WebView2|WebKit|Failure' .
         working-directory: desktop
 
   # The desktop app replaces itself differently on each system, and only that
