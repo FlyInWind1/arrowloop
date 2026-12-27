@@ -48,6 +48,7 @@ The full notes for each release are in
 ## 🐛 Fixed
 
 - **Synced photos and videos show up in your gallery right away** ([#412](https://github.com/junkerderprovinz/arrowloop/issues/412)). Android hid them from other apps until it scanned them by itself, hours later or after a restart. ArrowLoop asks for that scan as soon as the files are there. Thanks to @TingleCowboy for the report!
+- **The downloaded Flatpak file installs again.** Flatpak turned down the `.flatpak` files of a release because they carried no signature. Installing from the Flatpak repository always worked.
 - **Changing the password of your `rclone.conf` while ArrowLoop runs no longer closes it.** It keeps working with the targets it knows and asks for the new password at the next start.
 - **New recovery codes ask for your password where nobody signs in.** The phone app and the desktop window handed them out without it, and with the sign-in switched off you couldn't make any.
 - **ArrowLoop asks for your password again after you sign out your other devices.** Doing that, changing the password or switching two-factor sign-in used to count as signing in anew, so the next protected step went through without the question.

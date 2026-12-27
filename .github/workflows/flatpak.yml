@@ -57,16 +57,31 @@ jobs:
 
       # The runtime comes from Flathub, which the bundle names, so installing
       # the file pulls it in. The repository and its key go in too, so a copy
-      # installed from the file finds its updates there.
+      # installed from the file finds its updates there. With a key in it,
+      # Flatpak installs the bundle only when it is signed, and the repository's
+      # own signing key is not here, so a key of this run alone signs it.
       - name: Bundle
         run: |
           set -eu
+          app=io.github.junkerderprovinz.arrowloop
           curl -fsSL https://junkerderprovinz.github.io/flatpak/junkerderprovinz.flatpakrepo \
             | sed -n 's/^GPGKey=//p' | base64 -d > repo.gpg
           test -s repo.gpg
+          GNUPGHOME=$(mktemp -d)
+          export GNUPGHOME
+          gpg --batch --passphrase '' --quick-generate-key "$app" ed25519 sign never
+          gpg --batch --export >> repo.gpg
+          key=$(gpg --batch --list-keys --with-colons | awk -F: '$1 == "fpr" { print $10; exit }')
+          flatpak build-sign --gpg-sign="$key" flatpak/.repo "$app"
           flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo \
             --repo-url=https://junkerderprovinz.github.io/flatpak/repo/ --gpg-keys=repo.gpg \
-            flatpak/.repo arrowloop-${{ matrix.slug }}.flatpak io.github.junkerderprovinz.arrowloop
+            flatpak/.repo arrowloop-${{ matrix.slug }}.flatpak "$app"
+
+      - name: Install and start it
+        run: |
+          set -eu
+          flatpak install --user --noninteractive --bundle arrowloop-${{ matrix.slug }}.flatpak
+          flatpak run --user io.github.junkerderprovinz.arrowloop version
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
