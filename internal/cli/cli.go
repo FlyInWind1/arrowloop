@@ -89,7 +89,7 @@ func (o Options) box(configPath string) (*lockbox.Box, error) {
 type command func(o Options, ctx context.Context, args []string) error
 
 var commands = map[string]command{
-	"sync":          func(_ Options, ctx context.Context, args []string) error { return cmdSync(ctx, args) },
+	"sync":          Options.cmdSync,
 	"run":           Options.cmdRun,
 	"run-due":       Options.cmdRunDue,
 	"web":           Options.cmdWeb,

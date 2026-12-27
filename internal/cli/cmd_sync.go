@@ -5,19 +5,26 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io"
+	"os"
+	"strconv"
+	"strings"
+	"unicode/utf8"
 
 	"github.com/rclone/rclone/fs"
+	"github.com/rclone/rclone/fs/config"
 
 	"github.com/junkerderprovinz/arrowloop/internal/apply"
 	"github.com/junkerderprovinz/arrowloop/internal/engine"
 	"github.com/junkerderprovinz/arrowloop/internal/filter"
+	"github.com/junkerderprovinz/arrowloop/internal/ownfiles"
 	"github.com/junkerderprovinz/arrowloop/internal/plan"
 	"github.com/junkerderprovinz/arrowloop/internal/state"
 )
 
 // cmdSync runs one pair of paths once, entirely from flags, with -dry-run to
 // see the plan first.
-func cmdSync(ctx context.Context, args []string) error {
+func (o Options) cmdSync(ctx context.Context, args []string) error {
 	defaults := plan.DefaultOptions()
 	fset := flag.NewFlagSet("sync", flag.ExitOnError)
 	var excludes, includes repeatable
@@ -70,6 +77,9 @@ func cmdSync(ctx context.Context, args []string) error {
 	}
 
 	quieten(ctx, *verbose)
+	if err := o.keepConfiguration(); err != nil {
+		return err
+	}
 
 	opt := engine.Options{
 		Compare: plan.Options{
@@ -113,12 +123,12 @@ func cmdSync(ctx context.Context, args []string) error {
 		return err
 	}
 
-	report(p)
+	report(o.Stdout, p)
 	if len(p.Actions) == 0 && len(p.Agreed) == 0 && len(p.Forget) == 0 && !hasDirWork(p) {
 		return nil
 	}
 	if *dryRun {
-		fmt.Printf("dry run, nothing changed (%d unchanged)\n", p.Unchanged)
+		fmt.Fprintf(o.Stdout, "dry run, nothing changed (%d unchanged)\n", p.Unchanged)
 		return nil
 	}
 
@@ -126,49 +136,79 @@ func cmdSync(ctx context.Context, args []string) error {
 	if err != nil {
 		return err
 	}
-	fmt.Printf("done: %d copied, %d moved, %d trashed, %d conflicts, %d folders made, %d folders removed, %d unchanged, %d left for later\n",
+	fmt.Fprintf(o.Stdout, "done: %d copied, %d moved, %d trashed, %d conflicts, %d folders made, %d folders removed, %d unchanged, %d left for later\n",
 		res.Copied, res.Moved, res.Trashed, res.Conflicts, res.DirsMade, res.DirsRemoved, p.Unchanged, len(res.Skipped))
 	for _, s := range res.Skipped {
-		fmt.Printf("  later    %s (%s)\n", s.Path, s.Reason)
+		printLine(o.Stdout, "  later    %s (%s)", s.Path, s.Reason)
 	}
 	return nil
 }
 
-func report(p *plan.Plan) {
+// keepConfiguration guards the configuration of this install from the sync,
+// which may well cover the folder it is in. Where there is none, rclone.conf is
+// guarded alone, since the folder a command happens to run in is no
+// configuration folder.
+func (o Options) keepConfiguration() error {
+	for _, path := range []string{o.Config, containerConfig, config.GetConfigPath()} {
+		if _, err := os.Stat(path); err == nil {
+			return ownfiles.Keep(path)
+		}
+	}
+	return nil
+}
+
+// printLine prints one line in which a file name cannot move the cursor, start
+// another line or turn the text around.
+func printLine(w io.Writer, format string, args ...any) {
+	line := fmt.Sprintf(format, args...)
+	var b strings.Builder
+	for len(line) > 0 {
+		r, size := utf8.DecodeRuneInString(line)
+		if char := line[:size]; strconv.IsGraphic(r) && (r != utf8.RuneError || size > 1) {
+			b.WriteString(char)
+		} else {
+			b.WriteString(strings.Trim(strconv.Quote(char), `"`))
+		}
+		line = line[size:]
+	}
+	fmt.Fprintln(w, b.String())
+}
+
+func report(w io.Writer, p *plan.Plan) {
 	for _, act := range p.Actions {
 		switch act.Kind {
 		case plan.Move:
-			fmt.Printf("  move     %s: %s -> %s (%s)\n", act.Dst, act.OldDstPath, act.DstPath, act.Reason)
+			printLine(w, "  move     %s: %s -> %s (%s)", act.Dst, act.OldDstPath, act.DstPath, act.Reason)
 		case plan.Copy:
-			fmt.Printf("  copy     %s -> %s: %s (%s)\n", act.Src, act.Dst, act.DstPath, act.Reason)
+			printLine(w, "  copy     %s -> %s: %s (%s)", act.Src, act.Dst, act.DstPath, act.Reason)
 		case plan.Relocate:
 			if act.Arrived {
-				fmt.Printf("  move     %s: %s, already on %s (%s)\n", act.Src, act.SrcPath, act.Dst, act.Reason)
+				printLine(w, "  move     %s: %s, already on %s (%s)", act.Src, act.SrcPath, act.Dst, act.Reason)
 				break
 			}
-			fmt.Printf("  move     %s -> %s: %s, then gone from %s (%s)\n",
+			printLine(w, "  move     %s -> %s: %s, then gone from %s (%s)",
 				act.Src, act.Dst, act.DstPath, act.Src, act.Reason)
 		case plan.Delete:
-			fmt.Printf("  trash    %s: %s (%s)\n", act.Dst, act.Path, act.Reason)
+			printLine(w, "  trash    %s: %s (%s)", act.Dst, act.Path, act.Reason)
 		case plan.Conflict:
-			fmt.Printf("  conflict %s (%s), keeping both\n", act.Path, act.Reason)
+			printLine(w, "  conflict %s (%s), keeping both", act.Path, act.Reason)
 		}
 	}
 	for _, d := range p.Dirs {
 		switch d.Kind {
 		case plan.MakeDir:
-			fmt.Printf("  mkdir    %s: %s (%s)\n", d.Dst, d.DstPath, d.Reason)
+			printLine(w, "  mkdir    %s: %s (%s)", d.Dst, d.DstPath, d.Reason)
 		case plan.RemoveDir:
 			if d.DstPath != "" {
-				fmt.Printf("  rmdir    %s: %s (%s)\n", d.Dst, d.DstPath, d.Reason)
+				printLine(w, "  rmdir    %s: %s (%s)", d.Dst, d.DstPath, d.Reason)
 			}
 		}
 	}
 	for _, s := range p.Skipped {
-		fmt.Printf("  later    %s (%s)\n", s.Path, s.Reason)
+		printLine(w, "  later    %s (%s)", s.Path, s.Reason)
 	}
 	if len(p.Actions) == 0 && len(p.Agreed) == 0 && len(p.Skipped) == 0 && !hasDirWork(p) {
-		fmt.Println("nothing to do")
+		fmt.Fprintln(w, "nothing to do")
 	}
 }
 
