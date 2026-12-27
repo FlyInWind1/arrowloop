@@ -66,7 +66,7 @@ const OVERVIEW: TranslationKey[] = ['nav.overview']
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
-    after: '3.4.1',
+    after: '3.4.0',
     changes: [
       {
         id: 'preview-sides',
@@ -117,11 +117,6 @@ export const RELEASES: Release[] = [
         where: ['nav.jobs', 'new.where.jobPage'],
         text: 'new.change.jobGroups',
       },
-    ],
-  },
-  {
-    after: '3.4.0',
-    changes: [
       {
         id: 'one-password',
         at: ['/settings/security'],

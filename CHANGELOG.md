@@ -10,15 +10,23 @@ The full notes for each release are in
 
 ## Unreleased
 
-## 3.4.2 - 2026-12-27
+## 3.5.0 - 2026-12-27
 
-Jobs have a new window, in the browser and on the phone: both sides stand at the top, and five tabs hold the rest. A job can keep to the wifis you name, and the preview shows both sides of every file. Photos your phone receives are in its gallery right away. Your settings carry over by themselves. Please update all your devices, because remote control and the twelve words need the new version on both ends.
+Jobs have a new window, in the browser and on the phone: both sides stand at the top, and five tabs hold the rest. A job can keep to the wifis you name, and the preview shows both sides of every file. Photos your phone receives are in its gallery right away. One password encrypts everything ArrowLoop keeps. Your settings carry over by themselves. This version also closes a security hole, so please update all your devices soon. Remote control and the twelve words need the new version on both ends.
 
 ## ✨ Added
 
 - **Each job picks its own network on the phone.** Allow or refuse mobile data and roaming, and name the wifis a job may run on, such as the one at home. Its timed runs wait until the phone is on the right network, and the job says what it waits for. The three switches in the phone's settings are gone, and your jobs take over what you had set there. Thanks to @PankoPavel for the idea ([#406](https://github.com/junkerderprovinz/arrowloop/issues/406), [#407](https://github.com/junkerderprovinz/arrowloop/issues/407)).
 - **A laptop can keep a job to certain wifis too.** In the desktop app, open a job that syncs with a target, go to Transfer and pick Only certain ones under Wifis. One click adds the wifi you are on. Its timed runs wait on any other network, and on a network cable. Windows and macOS only give an app the wifi's name with location access, and ArrowLoop takes you to that setting.
 - **Speeds in MB/s or Mbit/s.** Choose the unit next to the language.
+- **One password protects everything.** While a password is set, ArrowLoop encrypts its jobs, targets, settings, history and backups, so nobody can read a copy of its folder. Your own machine still opens it without asking, and scheduled jobs run after a restart as usual. The desktop and phone apps have a password for this too. The separate password for backups is gone, and older backups still open with theirs.
+- **Recovery codes for your settings.** The Encryption card creates five codes. Where nobody signs in, it asks for your password first. If you lose the password, each of them opens a copy of your settings on another machine once.
+- **A switch for the sign-in.** Turn off "Require sign-in" and everyone on your network opens ArrowLoop without a password, while everything it keeps stays encrypted. You can still change the password then.
+- **`arrowloop unseal`** prints an encrypted file readable, the configuration for example.
+- **Copy once.** A one-way job can send each file across a single time. What you then delete, move or edit on the destination stays that way, and a file goes again only after it changes on the source. Thanks to @PankoPavel for the idea ([#402](https://github.com/junkerderprovinz/arrowloop/issues/402)).
+- **Choose how a job compares files.** "Compare files" in a job has four choices. Automatic works as before. Size only takes no notice of the file times, which helps when a storage makes them up and every run copies the same files again. Content only compares what is in the files and takes the longest. Name only leaves a file alone once both sides have it. Thanks to @cpumask for the report ([#404](https://github.com/junkerderprovinz/arrowloop/issues/404)).
+- **A locked rclone configuration opens with one question.** If your `rclone.conf` has a password of its own, ArrowLoop asks for it once and keeps it sealed, on the desktop and in the web interface. You no longer need to set `RCLONE_CONFIG_PASS`. Thanks to @TingleCowboy for the idea ([#401](https://github.com/junkerderprovinz/arrowloop/issues/401)).
+- **A way to your phone's own background rules.** Phones from Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung and Asus have rules of their own for apps in the background, and a scheduled job may not start because of them. A new button in the phone app opens the page where you allow ArrowLoop.
 
 ## 🎨 Design
 
@@ -43,6 +51,17 @@ Jobs have a new window, in the browser and on the phone: both sides stand at the
 - **The donation windows open with the service's logo.** It stands on a band in the service's own color, with the explanation behind an (i).
 - **Groups inside a card have a plain title** instead of a colored badge on their edge.
 - **Notification channels stand one below the other,** each as wide as the card.
+- **The (i) goes along with your look.** On the web and on the phone it is filled when the glyphs are filled and a ring when they are lines, and its outline follows the shape you picked.
+- **Fewer info signs.** About thirty settings on the web and the phone had an (i) that only repeated their name. It is gone there.
+- **Icons keep your accent colour clean on the light theme.** They used to turn darker there, which made gold look olive.
+- **Instance cards look the same on the web and on the phone.** Your accent colour runs down the side with the ArrowLoop logo on it.
+- **The settings open from the top corner.** On the phone and in a narrow browser window, a gear beside the page title replaces More. Anomalies and Trash come first in there.
+- **Fewer cards in the settings.** The retries moved into Automatic runs, and this instance's name into Instances. A shared list gets its name after you press New list, and its field says what goes in and shows an example.
+- **An empty history stays empty.** The search and the filters appear with the first run.
+- **Each of the latest runs starts with a coloured tile.** It shows whether the run worked, left conflicts, failed or was stopped, and its corners follow the shape you picked. A run with conflicts used to be as green as one that worked.
+- **The Overview sums up your paired instances.** It says how many are connected and names any that are not, with the reason. Their cards are on the Instances page. The sign in front of the summary follows the shape you picked.
+- **The unit is part of the field.** For a quiet period, a pause, an interval or the timestamp tolerance you type the number and pick its unit right beside it, in the same field.
+- **Fields line up on the phone.** Every value starts on the same side, and a field sits beside its name when both fit in one row.
 
 ## ⚡ Improved
 
@@ -52,9 +71,16 @@ Jobs have a new window, in the browser and on the phone: both sides stand at the
 - **A run is green once you've settled its conflicts.** If you chose a side for each one in the preview, the history no longer marks that run orange.
 - **Two more settings on the phone.** You can change the brake's lower limit there and how many files move at once. Until now both were only in the browser.
 - **The manual is new, in English and German.** Short pages with pictures and examples take you from the first job to a sync between two places. One of them shows how to sync only certain folders ([#414](https://github.com/junkerderprovinz/arrowloop/issues/414)). Old links lead to the matching new page.
+- **You no longer need `ARROWLOOP_APP_KEY`.** ArrowLoop takes the key over at the first start and keeps it itself, so you can remove the variable. If you already use a password, sign in with it once after the update to encrypt everything.
+- **Pick the Shizuku you want.** The original app got its last update in May 2025. The Root card on the phone lists four forks beside it, and ArrowLoop works with whichever one you install.
+- **Sign-in services are gone from the Security page.** ArrowLoop has one account, so there is little to gain from one. If you already set one up, it keeps working and its card stays, so you can turn it off or remove it.
+- **GlimStone 5.4.2** in the web interface and the phone app.
 
 ## 🐛 Fixed
 
+- **A target can't start a program on your machine.** Anyone who could open ArrowLoop's interface could give a target an option that makes rclone run a command. ArrowLoop takes such options only from `rclone.conf` or an `RCLONE_` variable, so a target you set up there by hand keeps working. Jobs can't write to `rclone.conf` or to the folder of `arrowloop.json` either, so keep that folder apart from the data you sync. Thanks to @Pv0t and Ugur Celik for reporting it privately.
+- **ArrowLoop asks once about a host name it doesn't know.** While nobody has to sign in, it opens under its IP address and under names from your home network. Under any other name, such as `files.example.com`, you allow it once with a click. That way no website can reach ArrowLoop through your browser under a name of its own. With a password nothing changes. Thanks to @Pv0t for reporting this one privately too.
+- **An address with escaped slashes needs a sign-in too.** Such a request got past the check, though every route it could reach only answered with an error.
 - **Synced photos and videos show up in your gallery right away** ([#412](https://github.com/junkerderprovinz/arrowloop/issues/412), [#413](https://github.com/junkerderprovinz/arrowloop/issues/413)). Android hid them from other apps until it scanned them by itself, hours later or after a restart. ArrowLoop asks for that scan as soon as the files are there. Thanks to @TingleCowboy and @mnstrkm for the reports!
 - **Deleting a photo only starts the jobs of its folder** ([#400](https://github.com/junkerderprovinz/arrowloop/issues/400)). Android doesn't say where a deleted file was, so ArrowLoop looks for the folder that changed. Jobs without a trash, jobs that had left a file for later and jobs that had just brought files to the phone looked changed too, and ran along. Thanks to @kdqic3 for trying it again and telling me!
 - **A phone catches up soon after it can reach its server again** ([#262](https://github.com/junkerderprovinz/arrowloop/issues/262)). Once its tries were used up, a job waited for its next turn, which for a daily job could mean a whole day. The phone asks the server again every hour instead. With wifi and mobile data off, the job waits without a failed run, even when a VPN or firewall app keeps its tunnel open. Thanks to @kdqic3 for watching this so closely!
@@ -63,7 +89,6 @@ Jobs have a new window, in the browser and on the phone: both sides stand at the
 - **Long folder paths wrap on the phone's job cards.** They ran out of the card and lost their end.
 - **The downloaded Flatpak file installs again.** Flatpak turned down the `.flatpak` files of a release because they carried no signature. Installing from the Flatpak repository always worked.
 - **Changing the password of your `rclone.conf` while ArrowLoop runs no longer closes it.** It keeps working with the targets it knows and asks for the new password at the next start.
-- **New recovery codes ask for your password where nobody signs in.** The phone app and the desktop window handed them out without it, and with the sign-in switched off you couldn't make any.
 - **ArrowLoop asks for your password again after you sign out your other devices.** Doing that, changing the password or switching two-factor sign-in used to count as signing in anew, so the next protected step went through without the question.
 - **A stranger can't get in the way of your password reset.** Every reset code in the log stays valid for its ten minutes, even when someone asks for another one, and wrong codes only slow down the address they come from.
 - **File sizes are written the same way everywhere.** The preview counts in KB and MB too, and every size carries your language's decimal mark.
@@ -86,48 +111,6 @@ Jobs have a new window, in the browser and on the phone: both sides stand at the
 - **Adding a passkey on a device that already has one says so.**
 - **Two-factor sign-in can be turned off with a recovery code.** The field has room for one, and its label says you can use it.
 - **The icon under the pointer stands out in the light theme** with every accent color, and so does the one under your finger on the phone.
-
-## 3.4.1 - 2026-12-24
-
-ArrowLoop 3.4.1 closes a security hole, so please update soon. One password now encrypts everything ArrowLoop keeps, a job can copy each file a single time, and the phone app opens your phone's own background rules.
-
-## ✨ Added
-
-- **One password protects everything.** While a password is set, ArrowLoop encrypts its jobs, targets, settings, history and backups, so nobody can read a copy of its folder. Your own machine still opens it without asking, and scheduled jobs run after a restart as usual. The desktop and phone apps have a password for this too. The separate password for backups is gone, and older backups still open with theirs.
-- **Recovery codes for your settings.** The Encryption card creates five codes. If you lose the password, each of them opens a copy of your settings on another machine once.
-- **A switch for the sign-in.** Turn off "Require sign-in" and everyone on your network opens ArrowLoop without a password, while everything it keeps stays encrypted. You can still change the password then.
-- **`arrowloop unseal`** prints an encrypted file readable, the configuration for example.
-- **Copy once.** A one-way job can send each file across a single time. What you then delete, move or edit on the destination stays that way, and a file goes again only after it changes on the source. Thanks to @PankoPavel for the idea ([#402](https://github.com/junkerderprovinz/arrowloop/issues/402)).
-- **Choose how a job compares files.** "Compare files" in a job has four choices. Automatic works as before. Size only takes no notice of the file times, which helps when a storage makes them up and every run copies the same files again. Content only compares what is in the files and takes the longest. Name only leaves a file alone once both sides have it. Thanks to @cpumask for the report ([#404](https://github.com/junkerderprovinz/arrowloop/issues/404)).
-- **A locked rclone configuration opens with one question.** If your `rclone.conf` has a password of its own, ArrowLoop asks for it once and keeps it sealed, on the desktop and in the web interface. You no longer need to set `RCLONE_CONFIG_PASS`. Thanks to @TingleCowboy for the idea ([#401](https://github.com/junkerderprovinz/arrowloop/issues/401)).
-- **A way to your phone's own background rules.** Phones from Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung and Asus have rules of their own for apps in the background, and a scheduled job may not start because of them. A new button in the phone app opens the page where you allow ArrowLoop.
-
-## 🎨 Design
-
-- **The (i) goes along with your look.** On the web and on the phone it is filled when the glyphs are filled and a ring when they are lines, and its outline follows the shape you picked.
-- **Fewer info signs.** About thirty settings on the web and the phone had an (i) that only repeated their name. It is gone there.
-- **Icons keep your accent colour clean on the light theme.** They used to turn darker there, which made gold look olive.
-- **Instance cards look the same on the web and on the phone.** Your accent colour runs down the side with the ArrowLoop logo on it.
-- **The settings open from the top corner.** On the phone and in a narrow browser window, a gear beside the page title replaces More. Anomalies and Trash come first in there.
-- **Fewer cards in the settings.** The retries moved into Automatic runs, and this instance's name into Instances. A shared list gets its name after you press New list, and its field says what goes in and shows an example.
-- **An empty history stays empty.** The search and the filters appear with the first run.
-- **Each of the latest runs starts with a coloured tile.** It shows whether the run worked, left conflicts, failed or was stopped, and its corners follow the shape you picked. A run with conflicts used to be as green as one that worked.
-- **The Overview sums up your paired instances.** It says how many are connected and names any that are not, with the reason. Their cards are on the Instances page. The sign in front of the summary follows the shape you picked.
-- **The unit is part of the field.** For a quiet period, a pause, an interval or the timestamp tolerance you type the number and pick its unit right beside it, in the same field.
-- **Fields line up on the phone.** Every value starts on the same side, and a field sits beside its name when both fit in one row.
-
-## ⚡ Improved
-
-- **You no longer need `ARROWLOOP_APP_KEY`.** ArrowLoop takes the key over at the first start and keeps it itself, so you can remove the variable. If you already use a password, sign in with it once after the update to encrypt everything.
-- **Pick the Shizuku you want.** The original app got its last update in May 2025. The Root card on the phone lists four forks beside it, and ArrowLoop works with whichever one you install.
-- **Sign-in services are gone from the Security page.** ArrowLoop has one account, so there is little to gain from one. If you already set one up, it keeps working and its card stays, so you can turn it off or remove it.
-- **GlimStone 5.3.5** in the web interface and the phone app.
-
-## 🐛 Fixed
-
-- **A target can't start a program on your machine.** Anyone who could open ArrowLoop's interface could give a target an option that makes rclone run a command. ArrowLoop takes such options only from `rclone.conf` or an `RCLONE_` variable, so a target you set up there by hand keeps working. Jobs can't write to `rclone.conf` or to the folder of `arrowloop.json` either, so keep that folder apart from the data you sync. Thanks to @Pv0t and Ugur Celik for reporting it privately.
-- **ArrowLoop asks once about a host name it doesn't know.** While nobody has to sign in, it opens under its IP address and under names from your home network. Under any other name, such as `files.example.com`, you allow it once with a click. That way no website can reach ArrowLoop through your browser under a name of its own. With a password nothing changes. Thanks to @Pv0t for reporting this one privately too.
-- **An address with escaped slashes needs a sign-in too.** Such a request got past the check, though every route it could reach only answered with an error.
 - **Long words fit on the phone's cards.** In languages with long words, a button no longer squeezes the text beside it, a card title keeps its (i) inside, and the times of the automatic backups stay on one line. An instance card is as tall as what it holds. Thanks to @PONYATIN for the screenshots ([#403](https://github.com/junkerderprovinz/arrowloop/issues/403)).
 - **Remote control on older Android phones.** On a phone whose Android System WebView is older than version 99, the window showed bare text without any design. Older browsers get a stylesheet of their own that they can read. Update the instance you open in the window too, because the page comes from there. Thanks to @PONYATIN for the report and the screenshot ([#393](https://github.com/junkerderprovinz/arrowloop/issues/393)).
 - **Saving on Windows waits for a virus scanner.** If a scanner was still reading a file ArrowLoop had just written, saving your settings could fail with "The process cannot access the file". ArrowLoop tries again for up to three seconds.
@@ -140,7 +123,7 @@ ArrowLoop 3.4.1 closes a security hole, so please update soon. One password now 
 - **The field you type in stays visible in light mode.** On the web it turned white and vanished on a white card, and on the phone nothing showed which field had the keyboard. The field takes a hint of your accent colour instead.
 - **A card keeps its distance from the title once it fills up.** In Safari and in the desktop app on Linux and macOS, the first entry of an empty card sat too close to the title.
 - **Some routers kept a processor core busy.** When a router opened a port for zero seconds, ArrowLoop asked again without a pause. It waits at least a minute now.
-- **An instance that finds itself on the network stops after one probe.** A container with a published port could keep answering its own probe, which kept the processor busy. This comes with ParleyPort 1.6.2.
+- **An instance that finds itself on the network stops after one probe.** A container with a published port could keep answering its own probe, which kept the processor busy. This comes with ParleyPort 1.6.4.
 - **Paired devices reach each other directly sooner.** After a start, it could take up to 30 seconds until one device knew the other's Yggdrasil address.
 
 ## 3.4.0 - 2026-12-22
