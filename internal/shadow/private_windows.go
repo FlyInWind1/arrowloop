@@ -36,37 +36,17 @@ func PrivateDir(dir string) error {
 	if !errors.Is(err, windows.ERROR_ALREADY_EXISTS) {
 		return fmt.Errorf("create %s: %w", dir, err)
 	}
-	return closeOff(dir, path, sd)
+	return closeOff(dir, sd)
 }
 
 // closeOff takes over a directory that exists, unless a user could have put it
 // there: a junction, or one an account without administrator rights owns.
-func closeOff(dir string, path *uint16, sd *windows.SECURITY_DESCRIPTOR) error {
-	h, err := windows.CreateFile(path, windows.READ_CONTROL|windows.WRITE_DAC|windows.FILE_READ_ATTRIBUTES,
-		windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE|windows.FILE_SHARE_DELETE, nil, windows.OPEN_EXISTING,
-		windows.FILE_FLAG_BACKUP_SEMANTICS|windows.FILE_FLAG_OPEN_REPARSE_POINT, 0)
+func closeOff(dir string, sd *windows.SECURITY_DESCRIPTOR) error {
+	h, err := openAdminsOwn(dir, windows.WRITE_DAC)
 	if err != nil {
-		return fmt.Errorf("open %s: %w", dir, err)
+		return err
 	}
 	defer windows.CloseHandle(h)
-	var info windows.ByHandleFileInformation
-	if err := windows.GetFileInformationByHandle(h, &info); err != nil {
-		return fmt.Errorf("look at %s: %w", dir, err)
-	}
-	if info.FileAttributes&windows.FILE_ATTRIBUTE_REPARSE_POINT != 0 || info.FileAttributes&windows.FILE_ATTRIBUTE_DIRECTORY == 0 {
-		return fmt.Errorf("%s is not a plain directory", dir)
-	}
-	got, err := windows.GetSecurityInfo(h, windows.SE_FILE_OBJECT, windows.OWNER_SECURITY_INFORMATION)
-	if err != nil {
-		return fmt.Errorf("read the owner of %s: %w", dir, err)
-	}
-	owner, _, err := got.Owner()
-	if err != nil {
-		return fmt.Errorf("read the owner of %s: %w", dir, err)
-	}
-	if !owner.IsWellKnown(windows.WinLocalSystemSid) && !owner.IsWellKnown(windows.WinBuiltinAdministratorsSid) {
-		return fmt.Errorf("%s belongs to %s, an owner without administrator rights", dir, owner)
-	}
 	dacl, _, err := sd.DACL()
 	if err != nil {
 		return err
@@ -76,4 +56,52 @@ func closeOff(dir string, path *uint16, sd *windows.SECURITY_DESCRIPTOR) error {
 		return fmt.Errorf("close %s to everyone but the administrators: %w", dir, err)
 	}
 	return nil
+}
+
+// AdminsOwn returns an error unless dir is a plain directory that belongs to
+// the system or the administrators. Whoever owns another could put a junction
+// in its place while a process with more rights writes there.
+func AdminsOwn(dir string) error {
+	h, err := openAdminsOwn(dir, 0)
+	if err != nil {
+		return err
+	}
+	return windows.CloseHandle(h)
+}
+
+func openAdminsOwn(dir string, access uint32) (_ windows.Handle, err error) {
+	path, err := windows.UTF16PtrFromString(dir)
+	if err != nil {
+		return 0, err
+	}
+	h, err := windows.CreateFile(path, access|windows.READ_CONTROL|windows.FILE_READ_ATTRIBUTES,
+		windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE|windows.FILE_SHARE_DELETE, nil, windows.OPEN_EXISTING,
+		windows.FILE_FLAG_BACKUP_SEMANTICS|windows.FILE_FLAG_OPEN_REPARSE_POINT, 0)
+	if err != nil {
+		return 0, fmt.Errorf("open %s: %w", dir, err)
+	}
+	defer func() {
+		if err != nil {
+			windows.CloseHandle(h)
+		}
+	}()
+	var info windows.ByHandleFileInformation
+	if err := windows.GetFileInformationByHandle(h, &info); err != nil {
+		return 0, fmt.Errorf("look at %s: %w", dir, err)
+	}
+	if info.FileAttributes&windows.FILE_ATTRIBUTE_REPARSE_POINT != 0 || info.FileAttributes&windows.FILE_ATTRIBUTE_DIRECTORY == 0 {
+		return 0, fmt.Errorf("%s is not a plain directory", dir)
+	}
+	got, err := windows.GetSecurityInfo(h, windows.SE_FILE_OBJECT, windows.OWNER_SECURITY_INFORMATION)
+	if err != nil {
+		return 0, fmt.Errorf("read the owner of %s: %w", dir, err)
+	}
+	owner, _, err := got.Owner()
+	if err != nil {
+		return 0, fmt.Errorf("read the owner of %s: %w", dir, err)
+	}
+	if !owner.IsWellKnown(windows.WinLocalSystemSid) && !owner.IsWellKnown(windows.WinBuiltinAdministratorsSid) {
+		return 0, fmt.Errorf("%s belongs to %s, an owner without administrator rights", dir, owner)
+	}
+	return h, nil
 }

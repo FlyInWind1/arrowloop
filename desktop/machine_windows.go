@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"log"
 	"os"
 	"path/filepath"
 	"strings"
@@ -13,6 +14,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/desktop/update"
 	"github.com/junkerderprovinz/arrowloop/internal/boot"
 	"github.com/junkerderprovinz/arrowloop/internal/deskset"
+	"github.com/junkerderprovinz/arrowloop/internal/shadow"
 )
 
 // isInstalled reports whether this program is the copy the installer put in
@@ -76,6 +78,21 @@ func installerChoices() (string, error) {
 	return filepath.Join(dir, machineSettingsFile), nil
 }
 
+// updateLog is the update task's log in the folder machineData names.
+const updateLog = "update.log"
+
+// openMachineLog opens the log in dir. An update by an administrator runs even
+// where the installer could not make dir safe, and a junction somebody else put
+// there would choose the file it writes to.
+func openMachineLog(dir string) *log.Logger {
+	if err := shadow.AdminsOwn(dir); err != nil {
+		logger := log.New(os.Stderr, "", log.LstdFlags)
+		logger.Printf("update: keeping no log: %v", err)
+		return logger
+	}
+	return openUpdateLog(filepath.Join(dir, updateLog))
+}
+
 // updateInstalled is what the scheduled task runs as the system account, which
 // may write to Program Files: one update of the installed copy, without a
 // window, logged beside the switch it obeys. "Update now" updates whatever the
@@ -86,10 +103,10 @@ func updateInstalled(now bool) error {
 	if err != nil {
 		return err
 	}
-	logFile, switchFile := filepath.Join(dir, "update.log"), filepath.Join(dir, machineSettingsFile)
+	logFile, switchFile := filepath.Join(dir, updateLog), filepath.Join(dir, machineSettingsFile)
 	// Before the log is opened, which may empty it, or written to.
 	asked := requested(switchFile, logFile, time.Now())
-	logger := openUpdateLog(logFile)
+	logger := openMachineLog(dir)
 	if asked {
 		logger.Printf("update: Update now asked for this run")
 	}

@@ -100,3 +100,26 @@ func TestADirectoryAUserOwnsIsNeverTakenForAPrivateDirectory(t *testing.T) {
 		t.Errorf("got %v, want the directory refused for its owner", err)
 	}
 }
+
+func TestTheAdministratorsOwnWhatWindowsMadeForEveryone(t *testing.T) {
+	dir, err := windows.KnownFolderPath(windows.FOLDERID_ProgramData, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := AdminsOwn(dir); err != nil {
+		t.Error(err)
+	}
+}
+
+func TestTheAdministratorsOwnNoJunctionAndNoMissingFolder(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "data")
+	if err := AdminsOwn(dir); err == nil {
+		t.Error("took a missing folder for one of the administrators'")
+	}
+	if out, err := exec.Command("cmd", "/c", "mklink", "/J", dir, os.Getenv("ProgramData")).CombinedOutput(); err != nil {
+		t.Fatalf("make a junction: %v: %s", err, out)
+	}
+	if err := AdminsOwn(dir); err == nil {
+		t.Error("took a junction for a folder of the administrators")
+	}
+}
