@@ -41,22 +41,64 @@ In the job file: `"exclude": ["*.tmp", "Cache/"]`
 
 ## Patterns {#patterns}
 
-The same patterns work for including and excluding.
+A pattern says which files a line stands for. Inclusions, exclusions and shared lists all read patterns the same way. The rules are ArrowLoop's own, and this section has all of them. If you know `.gitignore`, see [what is different](#patterns-gitignore).
 
 | Pattern | Matches |
 |---|---|
 | `/Folder1/` | The folder `Folder1` at the top, with everything in it |
-| `Folder1/` | Every folder called `Folder1`, at any depth |
+| `Folder1/` | Every folder called `Folder1`, at any depth, with everything in it |
+| `Folder1` | The same, and also every file called `Folder1` |
+| `/Photos/2026/` | The folder `2026` in the folder `Photos` at the top, with everything in it |
+| `cache*/` | Every folder whose name starts with `cache`, at any depth, with everything in it |
 | `/Folder1/*` | Only the files directly in `Folder1`, not its subfolders |
 | `/*` | Only the files at the top, no folders |
 | `/notes.txt` | The file `notes.txt` at the top |
 | `*.jpg` | Every file ending in `.jpg`, at any depth |
 | `photo-??.jpg` | `photo-01.jpg`, but not `photo-1.jpg` |
-| `/Docs/**/draft.txt` | Every `draft.txt` anywhere in `Docs` |
+| `/Docs/*.pdf` | Every PDF directly in `Docs` |
+| `/Docs/**/*.pdf` | Every PDF in `Docs` and all its subfolders |
 
-- `*` stands for any characters in a name, `?` for one, `**` for any folders in between.
-- Use `/` on Windows too. Type spaces as they are.
-- There are no comments. A line with `#` at the start is a pattern.
+"At the top" means directly in the folder you chose for the side.
+
+### Where a pattern looks {#patterns-place}
+
+The slashes decide this:
+
+| Slash | Where ArrowLoop looks | Example |
+|---|---|---|
+| None | At the name, in every folder | `notes.txt` |
+| Only at the end | At folders of that name, in every folder | `Cache/` |
+| At the start or in the middle | At the path, counted from the top | `/notes.txt`, `Docs/notes.txt` |
+
+With a slash in the middle, the one at the start makes no difference: `Docs/notes.txt` and `/Docs/notes.txt` are the same.
+
+### What the characters mean {#patterns-characters}
+
+| Character | Stands for |
+|---|---|
+| `*` | Any number of characters in one name, or none. It stops at a `/`. |
+| `?` | Exactly one character, but no `/` |
+| `**` | Any number of characters, `/` included |
+| `**/` | Any number of folders, or none |
+
+Every other character stands for itself.
+
+- Upper and lower case count: `*.jpg` does not match `PHOTO.JPG`. Write a second line for it.
+- To match a folder by `*` or `?`, end the pattern with a slash. `cache*` finds files only, `cache*/` finds folders.
+- Use `/` on Windows too.
+- Spaces inside a name stay as you type them. The app drops empty lines and spaces at the start or end of a line.
+- The order of the lines does not matter. If a file is both included and excluded, it is left out.
+
+### Different from .gitignore {#patterns-gitignore}
+
+| You write | `.gitignore` | ArrowLoop |
+|---|---|---|
+| `!notes.txt` | Takes `notes.txt` back in | A file called `!notes.txt`. No line can undo another one. |
+| `# photos` | A comment | A file or folder called `# photos` |
+| `[ab].txt` | `a.txt` and `b.txt` | A file called `[ab].txt` |
+| `\` | Takes away the meaning of the next character | A backslash |
+| `/Folder1/*` | Everything in `Folder1`, subfolders too | Only the files directly in `Folder1` |
+| `*.tmp` | Files and folders | Files only |
 
 ## Use one list in several jobs {#shared-lists}
 

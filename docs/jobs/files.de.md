@@ -41,22 +41,64 @@ In der Auftragsdatei: `"exclude": ["*.tmp", "Cache/"]`
 
 ## Muster {#patterns}
 
-Für Einschlüsse und Ausschlüsse gelten dieselben Muster.
+Ein Muster sagt, für welche Dateien eine Zeile steht. Einschlüsse, Ausschlüsse und gemeinsame Listen lesen Muster auf dieselbe Weise. Die Regeln sind ArrowLoops eigene, und hier stehen sie alle. Wenn du `.gitignore` kennst, schau dir an, [was anders ist](#patterns-gitignore).
 
 | Muster | Passt auf |
 |---|---|
 | `/Ordner1/` | Den Ordner `Ordner1` ganz oben, mit allem darin |
-| `Ordner1/` | Jeden Ordner namens `Ordner1`, egal wie tief |
+| `Ordner1/` | Jeden Ordner namens `Ordner1`, egal wie tief, mit allem darin |
+| `Ordner1` | Dasselbe, und dazu jede Datei namens `Ordner1` |
+| `/Photos/2026/` | Den Ordner `2026` im Ordner `Photos` ganz oben, mit allem darin |
+| `cache*/` | Jeden Ordner, dessen Name mit `cache` anfängt, egal wie tief, mit allem darin |
 | `/Ordner1/*` | Nur die Dateien direkt in `Ordner1`, nicht seine Unterordner |
 | `/*` | Nur die Dateien ganz oben, keine Ordner |
 | `/notes.txt` | Die Datei `notes.txt` ganz oben |
 | `*.jpg` | Jede Datei mit der Endung `.jpg`, egal wie tief |
 | `photo-??.jpg` | `photo-01.jpg`, aber nicht `photo-1.jpg` |
-| `/Docs/**/draft.txt` | Jede `draft.txt` irgendwo in `Docs` |
+| `/Docs/*.pdf` | Jedes PDF direkt in `Docs` |
+| `/Docs/**/*.pdf` | Jedes PDF in `Docs` und allen Unterordnern |
 
-- `*` steht für beliebige Zeichen in einem Namen, `?` für eines, `**` für beliebige Ordner dazwischen.
-- Nimm auch unter Windows `/`. Leerzeichen tippst du so, wie sie sind.
-- Kommentare gibt es nicht. Eine Zeile mit `#` am Anfang ist ein Muster.
+„Ganz oben“ heißt: direkt in dem Ordner, den du für die Seite gewählt hast.
+
+### Wo ein Muster sucht {#patterns-place}
+
+Das bestimmen die Schrägstriche:
+
+| Schrägstrich | Wo ArrowLoop sucht | Beispiel |
+|---|---|---|
+| Keiner | Beim Namen, in jedem Ordner | `notes.txt` |
+| Nur am Ende | Bei Ordnern mit diesem Namen, in jedem Ordner | `Cache/` |
+| Am Anfang oder in der Mitte | Beim Pfad, von ganz oben gezählt | `/notes.txt`, `Docs/notes.txt` |
+
+Steht ein Schrägstrich in der Mitte, macht der am Anfang keinen Unterschied: `Docs/notes.txt` und `/Docs/notes.txt` sind gleich.
+
+### Was die Zeichen bedeuten {#patterns-characters}
+
+| Zeichen | Steht für |
+|---|---|
+| `*` | Beliebig viele Zeichen in einem Namen, auch keines. An einem `/` ist Schluss. |
+| `?` | Genau ein Zeichen, aber kein `/` |
+| `**` | Beliebig viele Zeichen, auch `/` |
+| `**/` | Beliebig viele Ordner, auch keiner |
+
+Jedes andere Zeichen steht für sich selbst.
+
+- Groß- und Kleinschreibung zählt: `*.jpg` passt nicht auf `PHOTO.JPG`. Dafür schreibst du eine zweite Zeile.
+- Um einen Ordner mit `*` oder `?` zu treffen, muss das Muster mit einem Schrägstrich enden. `cache*` findet nur Dateien, `cache*/` findet Ordner.
+- Nimm auch unter Windows `/`.
+- Leerzeichen in einem Namen bleiben, wie du sie tippst. Leere Zeilen und Leerzeichen am Anfang oder Ende einer Zeile lässt die App weg.
+- Die Reihenfolge der Zeilen ist egal. Ist eine Datei eingeschlossen und ausgeschlossen, bleibt sie draußen.
+
+### Anders als bei .gitignore {#patterns-gitignore}
+
+| Du schreibst | `.gitignore` | ArrowLoop |
+|---|---|---|
+| `!notes.txt` | Nimmt `notes.txt` wieder dazu | Eine Datei namens `!notes.txt`. Keine Zeile hebt eine andere auf. |
+| `# photos` | Ein Kommentar | Eine Datei oder ein Ordner namens `# photos` |
+| `[ab].txt` | `a.txt` und `b.txt` | Eine Datei namens `[ab].txt` |
+| `\` | Nimmt dem nächsten Zeichen seine Bedeutung | Ein Backslash |
+| `/Ordner1/*` | Alles in `Ordner1`, auch Unterordner | Nur die Dateien direkt in `Ordner1` |
+| `*.tmp` | Dateien und Ordner | Nur Dateien |
 
 ## Eine Liste in mehreren Aufträgen nutzen {#shared-lists}
 
