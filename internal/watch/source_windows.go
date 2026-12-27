@@ -273,9 +273,8 @@ func (t *subtrees) read(s *subtree, r *reader) {
 		err = windows.GetOverlappedResult(r.dirH, &r.ov, &n, false)
 		switch {
 		case err == windows.ERROR_NOTIFY_ENUM_DIR || (err == nil && n == 0):
-			// More changed than the buffer holds. The run lists the whole
-			// tree anyway, so one change at the root says enough.
-			if !t.send(r, fsnotify.Event{Name: r.dir, Op: fsnotify.Write}) {
+			// More changed than the buffer holds.
+			if !t.sendRoot(r) {
 				return
 			}
 		case err != nil:
@@ -314,10 +313,23 @@ func (t *subtrees) drop(s *subtree, r *reader) {
 	close(r.ended)
 }
 
-// report turns the records the system wrote into events.
+// recordHead is where the name starts in a record.
+const recordHead = uint32(unsafe.Offsetof(windows.FileNotifyInformation{}.FileName))
+
+// report turns the records the system wrote into events. On a network share
+// the file server fills them in, so one that does not fit into the n bytes
+// counts as a change at the root.
 func (t *subtrees) report(r *reader, n uint32) bool {
-	for off := uint32(0); off < n; {
+	for off := uint32(0); ; {
+		left := n - off
+		if left < recordHead {
+			return t.sendRoot(r)
+		}
 		info := (*windows.FileNotifyInformation)(unsafe.Pointer(&r.buf[off]))
+		next := info.NextEntryOffset
+		if info.FileNameLength > left-recordHead || next != 0 && (next < recordHead || next > left) {
+			return t.sendRoot(r)
+		}
 		name := windows.UTF16ToString(unsafe.Slice(&info.FileName, info.FileNameLength/2))
 		ev := fsnotify.Event{Name: filepath.Join(r.dir, name)}
 		switch info.Action {
@@ -333,12 +345,17 @@ func (t *subtrees) report(r *reader, n uint32) bool {
 		if !t.send(r, ev) {
 			return false
 		}
-		if info.NextEntryOffset == 0 {
-			break
+		if next == 0 {
+			return true
 		}
-		off += info.NextEntryOffset
+		off += next
 	}
-	return true
+}
+
+// sendRoot reports one change at the root. The run lists the whole tree
+// anyway, so that says enough.
+func (t *subtrees) sendRoot(r *reader) bool {
+	return t.send(r, fsnotify.Event{Name: r.dir, Op: fsnotify.Write})
 }
 
 // send hands one event on, and reports false once the watcher is closing or
