@@ -345,6 +345,89 @@ func TestARunWithoutATrashIsNoChangeThePhoneCannotPlace(t *testing.T) {
 	}
 }
 
+// bothWays is one job that keeps a phone folder and another folder alike, and
+// step makes a change on the other side and has the job take it over.
+func bothWays(t *testing.T) (r *daemon.Runner, phone string, step func(what string, change func(other string) error)) {
+	t.Helper()
+	cfg, hist, left, right := fixture(t, func(dir, left, right string) string {
+		return fmt.Sprintf(`{"jobs":[{"name":"both","left":"%s","right":"%s","state":"%s","schedule":"0 * * * *","watch":true,"quietPeriod":"0s","brakePercent":100}]}`,
+			jsonPath(left), jsonPath(right), jsonPath(filepath.Join(dir, "both.db")))
+	})
+	r = daemon.New(cfg, hist, nil)
+	r.RunDue(context.Background())
+	return r, left, func(what string, change func(string) error) {
+		t.Helper()
+		if err := change(right); err != nil {
+			t.Fatal(err)
+		}
+		age(t, filepath.Dir(left))
+		if due := r.RunChanged(context.Background(), daemon.Change{}); due.Ran != 1 || due.Failed != 0 {
+			t.Fatalf("the run after %s ran %+v, want the job", what, due.Jobs)
+		}
+	}
+}
+
+// oldFile writes a file that was last changed two hours ago.
+func oldFile(path string) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+	if err := os.WriteFile(path, []byte(filepath.Base(path)), 0o644); err != nil {
+		return err
+	}
+	then := time.Now().Add(-2 * time.Hour)
+	return os.Chtimes(path, then, then)
+}
+
+func TestWhatAJobItselfWroteIsNoChangeThePhoneCannotPlace(t *testing.T) {
+	r, phone, step := bothWays(t)
+	for _, c := range []struct {
+		what   string
+		change func(other string) error
+	}{
+		{"new files", func(other string) error {
+			return errors.Join(oldFile(filepath.Join(other, "trip", "IMG_1.jpg")), oldFile(filepath.Join(other, "trip", "IMG_2.jpg")))
+		}},
+		{"a file moved to another folder", func(other string) error {
+			if err := os.Mkdir(filepath.Join(other, "best"), 0o755); err != nil {
+				return err
+			}
+			return os.Rename(filepath.Join(other, "trip", "IMG_1.jpg"), filepath.Join(other, "best", "IMG_1.jpg"))
+		}},
+		{"a file changed on both sides", func(other string) error {
+			return errors.Join(
+				os.WriteFile(filepath.Join(phone, "best", "IMG_1.jpg"), []byte("cropped"), 0o644),
+				os.WriteFile(filepath.Join(other, "best", "IMG_1.jpg"), []byte("brightened"), 0o644))
+		}},
+		{"a deleted file", func(other string) error { return os.Remove(filepath.Join(other, "trip", "IMG_2.jpg")) }},
+	} {
+		step(c.what, c.change)
+		if due := r.RunChanged(context.Background(), daemon.Change{Unresolved: true}); due.Ran != 0 {
+			t.Errorf("a deletion elsewhere after %s ran %v, want nothing", c.what, ranJobs(due))
+		}
+	}
+
+	time.Sleep(50 * time.Millisecond)
+	if err := os.Remove(filepath.Join(phone, "best", "IMG_1.jpg")); err != nil {
+		t.Fatal(err)
+	}
+	if due := r.RunChanged(context.Background(), daemon.Change{Unresolved: true}); due.Ran != 1 {
+		t.Errorf("a deletion in a folder the job wrote to ran %v, want the job", ranJobs(due))
+	}
+}
+
+// Android tells of a file once it is scanned, also of one a job brought.
+func TestAFileTheJobItselfBroughtRunsNothing(t *testing.T) {
+	r, phone, step := bothWays(t)
+	step("a new file", func(other string) error { return oldFile(filepath.Join(other, "IMG_1.jpg")) })
+
+	due := r.RunChanged(context.Background(), daemon.Change{Paths: []string{filepath.Join(phone, "IMG_1.jpg")}})
+
+	if due.Ran != 0 {
+		t.Fatalf("the file the job brought ran %v, want nothing", ranJobs(due))
+	}
+}
+
 // A file a job leaves out of every run says nothing about a deletion
 // elsewhere on the phone.
 func TestAFileLeftForLaterDoesNotDrawADeletionElsewhere(t *testing.T) {

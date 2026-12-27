@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -13,6 +14,7 @@ import (
 
 	"github.com/robfig/cron/v3"
 
+	"github.com/junkerderprovinz/arrowloop/internal/apply"
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
 	"github.com/junkerderprovinz/arrowloop/internal/history"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
@@ -334,23 +336,28 @@ func (r *Runner) reached(ctx context.Context, c Change) []string {
 		if !cfg.RunsOnItsOwn(j) || !j.Watch {
 			continue
 		}
-		var roots []string
+		sides := map[string]string{}
 		for _, s := range localSides(j) {
-			if s.root != "" {
-				roots = append(roots, s.root)
+			switch {
+			case s.root == "":
+			case s.side == j.Left:
+				sides["left"] = s.root
+			default:
+				sides["right"] = s.root
 			}
 		}
-		if len(roots) == 0 {
+		if len(sides) == 0 {
 			continue
 		}
+		roots := slices.Collect(maps.Values(sides))
 		held := heldBy(roots, c.Paths)
 		if known && len(held) == 0 && !c.Unresolved {
 			continue
 		}
-		since, left, ok := r.lastGoodRun(ctx, j.Key())
+		last, ok := r.lastGoodRun(ctx, j.Key(), sides)
 		if !known || !ok ||
-			len(held) > 0 && (left || slices.ContainsFunc(held, func(p string) bool { return pathChangedSince(p, since) })) ||
-			c.Unresolved && slices.ContainsFunc(roots, func(root string) bool { return folderChangedSince(root, since) }) {
+			len(held) > 0 && (last.left || slices.ContainsFunc(held, last.missedPath)) ||
+			c.Unresolved && slices.ContainsFunc(roots, last.missedBelow) {
 			keys = append(keys, j.Key())
 		}
 	}
@@ -374,23 +381,27 @@ func heldBy(roots, paths []string) []string {
 	return held
 }
 
-// pathChangedSince reports whether a file was written to after since, or
-// came into its folder then: a photo moved in keeps its old time, but the
-// folder it lands in does not. A folder counts when something below it
-// changed, and a path that cannot be read counts as changed.
-func pathChangedSince(p string, since time.Time) bool {
+// missedPath reports whether a file was written to since the run, or came
+// into its folder then: a photo moved in keeps its old time, but the folder it
+// lands in does not. A folder counts when something below it changed, and a
+// path that cannot be read counts as changed.
+func (l lastRun) missedPath(p string) bool {
 	info, err := os.Lstat(p)
 	if err != nil {
 		return true
 	}
 	if info.IsDir() {
-		return folderChangedSince(p, since)
-	}
-	if info.ModTime().After(since) {
-		return true
+		return l.missedBelow(p)
 	}
 	folder, err := os.Lstat(filepath.Dir(p))
-	return err != nil || folder.ModTime().After(since)
+	if err != nil {
+		return true
+	}
+	file := foldedPath(p)
+	if _, own := l.wrote[file]; own {
+		return l.missed(file, info.ModTime()) || l.missed(filepath.Dir(file), folder.ModTime())
+	}
+	return info.ModTime().After(l.began) || folder.ModTime().After(l.began)
 }
 
 // foldedPath is a path cleaned, with its links followed, since a job may name
@@ -408,31 +419,94 @@ func foldedPath(p string) string {
 	return strings.ToLower(p)
 }
 
-// lastGoodRun is when the job's last good run began, less coarseTimes, and
-// whether that run left files for later. The start rather than the end, so a
-// change during that run is not taken as one it saw. It is not ok for a job
-// that never succeeded or whose history cannot be read.
-func (r *Runner) lastGoodRun(ctx context.Context, key string) (began time.Time, left, ok bool) {
+// lastRun is what a later change is held against.
+type lastRun struct {
+	// began is the start less coarseTimes, and not the end, since a change
+	// during the run is one it may not have seen.
+	began time.Time
+	left  bool // whether it left files for later
+	// wrote is when the run last wrote to each local path, by foldedPath.
+	wrote map[string]time.Time
+}
+
+// missed reports whether a path written to at that time was changed after the
+// run began by anyone but the run itself.
+func (l lastRun) missed(folded string, at time.Time) bool {
+	return at.After(l.began) && at.After(l.wrote[folded])
+}
+
+// lastGoodRun is the job's last good run, with sides as its local folders by
+// "left" and "right". It is not ok for a job that never succeeded or whose
+// history cannot be read.
+func (r *Runner) lastGoodRun(ctx context.Context, key string, sides map[string]string) (lastRun, bool) {
 	if r.hist == nil {
-		return time.Time{}, false, false
+		return lastRun{}, false
 	}
 	runs, err := r.hist.Recent(ctx, key, history.ShowSucceeded, 1)
 	if err != nil || len(runs) == 0 {
-		return time.Time{}, false, false
+		return lastRun{}, false
 	}
-	return runs[0].Started.Add(-coarseTimes), runs[0].Skipped > 0, true
+	entries, err := r.hist.Entries(ctx, runs[0].ID)
+	if err != nil {
+		return lastRun{}, false
+	}
+	return lastRun{
+		began: runs[0].Started.Add(-coarseTimes),
+		left:  runs[0].Skipped > 0,
+		wrote: writtenBy(entries, runs[0].Finished, sides),
+	}, true
+}
+
+// writtenBy is when a run last wrote to each file and folder below sides. A
+// conflict is recorded before it is settled, so it counts up to the run's end.
+func writtenBy(entries []history.Entry, finished time.Time, sides map[string]string) map[string]time.Time {
+	folded := map[string]string{}
+	for side, root := range sides {
+		folded[side] = foldedPath(root)
+	}
+	wrote := map[string]time.Time{}
+	mark := func(side, path string, at time.Time) {
+		root, local := folded[side]
+		if !local {
+			return
+		}
+		// A copy also makes the folders missing above it, and the first file
+		// put in the bin brings ArrowLoop's own folder.
+		for p := filepath.Join(root, strings.ToLower(filepath.FromSlash(path))); ; p = filepath.Dir(p) {
+			if at.After(wrote[p]) {
+				wrote[p] = at
+			}
+			if len(p) <= len(root) {
+				break
+			}
+		}
+	}
+	for _, e := range entries {
+		switch e.Kind {
+		case "copy", "move", "trash", "mkdir", "rmdir":
+			mark(e.Side, e.Path, e.At)
+			if e.Kind == "move" && e.Note != apply.NoteRelocated {
+				mark(e.Side, e.Note, e.At)
+			}
+		case "conflict":
+			mark("left", e.Path, finished)
+			mark("right", e.Path, finished)
+		}
+	}
+	return wrote
 }
 
 // coarseTimes is how far a folder's time may lag the clock. A FAT card keeps
 // times to two seconds, rounded down.
 const coarseTimes = 2 * time.Second
 
-// folderChangedSince reports whether root or a folder below it, other than
-// ArrowLoop's own, was written to after since. Adding, deleting or renaming a
-// file touches the folder holding it, so this finds a deletion without
-// reading a file. A folder that cannot
-// be read counts as changed, which leaves the verdict to the job's run.
-func folderChangedSince(root string, since time.Time) bool {
+// missedBelow reports whether root or a folder below it, other than
+// ArrowLoop's own, changed since the run. Adding, deleting or renaming a file
+// touches the folder holding it, so this finds a deletion without reading a
+// file. A folder that cannot be read counts as changed.
+func (l lastRun) missedBelow(root string) bool {
+	root = filepath.Clean(root)
+	folded := foldedPath(root)
 	changed := false
 	filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
@@ -449,7 +523,7 @@ func folderChangedSince(root string, since time.Time) bool {
 		// On Windows d.Info comes from the parent's listing, which a
 		// network drive answers from a cache.
 		info, err := os.Lstat(p)
-		if err != nil || info.ModTime().After(since) {
+		if err != nil || l.missed(filepath.Join(folded, strings.ToLower(strings.TrimPrefix(p, root))), info.ModTime()) {
 			changed = true
 			return filepath.SkipAll
 		}
