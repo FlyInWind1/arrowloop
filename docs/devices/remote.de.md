@@ -1,0 +1,42 @@
+# Andere Geräte von hier aus
+
+Nach dem [Koppeln](pairing.md) siehst du die Aufträge deiner anderen Geräte, startest sie und öffnest ihre ganze Oberfläche.
+
+## Aufträge eines anderen Geräts sehen und starten {#jobs}
+
+1. Öffne **Einstellungen > Instanzen**. Jedes gekoppelte Gerät hat eine Karte. Darauf steht, wie viele Aufträge es hat, wie viele davon laufen und wann der nächste startet.
+2. Klapp auf einer Karte **Aufträge** auf.
+3. Klick bei einem Auftrag auf **Jetzt ausführen**. Solange er läuft, heißt derselbe Knopf **Lauf abbrechen**.
+
+![Die Seite Instanzen: zuerst dieses Gerät, dann der gekoppelte Laptop mit seinem Zustand und seinen Aufträgen.](../assets/screenshots/instances.webp)
+
+Beispiel: Du bist mit dem Laptop unterwegs und startest `Photos` auf dem Server zu Hause.
+
+Soll die Seite in der Seitenleiste stehen, schalte in der Karte **Seitenleiste** unter **Einstellungen > Aussehen** den Schalter **Instanzen** ein.
+
+## Das ganze Gerät öffnen {#open}
+
+Klick auf der Karte auf **Öffnen**. Ein Fenster zeigt die Oberfläche des Geräts, als säßest du davor, mit Vorschau, Papierkorb und Einstellungen.
+
+Hat das andere Gerät ein Passwort, braucht deines auch eins. Sonst öffnet sich das Fenster nicht und sagt dir das.
+
+## Einen Auftrag auf einem anderen Gerät bearbeiten {#edit}
+
+Im Browser und in der Desktop-App kannst du einen Auftrag bearbeiten, ohne das Gerät zu öffnen:
+
+1. Klick auf der Karte auf den Namen des Auftrags. Auf seiner Seite steht **Auf** und der Name des Geräts.
+2. Klick auf **Mehr > Bearbeiten**, ändere ihn und klick auf **Speichern**. **Pausieren** steht im selben Menü.
+
+![Die Seite eines Auftrags auf einem anderen Gerät mit seinen letzten Läufen und dem Namen des Geräts, zu dem er gehört.](../assets/screenshots/remote-job.webp)
+
+Hier wählst du aus den Zielen des Geräts, seinen angemeldeten Datenträgern und den Ordnern, die seine Aufträge schon nutzen. Für jeden anderen Ordner, einen neuen Auftrag, die Vorschau oder den Papierkorb nimmst du **Öffnen**.
+
+Ein Auftrag mit Befehlen vor oder nach einem Lauf behält seinen Namen und seine Seiten. Die änderst du auf dem Gerät selbst.
+
+## Wenn ein Gerät nicht antwortet {#away}
+
+| Dort steht | Was du tun kannst |
+|---|---|
+| **Nicht erreichbar** | Schalte es ein und prüf seine Verbindung. |
+| **Wartet auf Freigabe** | Auf ihm läuft eine ältere Version. Klick auf beiden Geräten unter **Einstellungen > Kopplung** auf **Freigeben**. |
+| Auf ihm läuft ein älteres ArrowLoop | Aktualisier es, siehe [Updates](../installing.md#updates). |

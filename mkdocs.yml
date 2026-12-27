@@ -35,7 +35,7 @@ theme:
         icon: material/weather-night
         name: Switch to dark mode
   features:
-    - navigation.instant
+    # Without navigation.instant, which mkdocs-static-i18n does not support.
     - navigation.sections
     - navigation.top
     - content.code.copy
@@ -44,6 +44,7 @@ theme:
 extra:
   docs_theme:
     accent: "#FCC419"
+    flags: true
     hero:
       claim: Two-way file sync
       accent: that shows you the plan before it moves anything.
@@ -62,6 +63,63 @@ hooks:
 
 extra_css:
   - assets/downloads.css
+  - assets/flags.css
+
+plugins:
+  - search
+  # A page has its German text beside it: files.md and files.de.md. The same
+  # goes for pictures.
+  - i18n:
+      docs_structure: suffix
+      fallback_to_default: true
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: en
+          name: English
+          default: true
+        - locale: de
+          name: Deutsch
+          site_description: Dateiabgleich in beide Richtungen, der vor jedem Lauf jede Änderung auflistet, Gelöschtes in einem Papierkorb behält und Massenlöschungen bremst.
+          nav_translations:
+            Start here: Start
+            Your first job: Dein erster Auftrag
+            Installing: Installieren
+            Which version: Welche Version
+            Jobs: Aufträge
+            The job list: Die Auftragsliste
+            The preview: Die Vorschau
+            What a job does: Was ein Auftrag tut
+            When a job runs: Wann ein Auftrag läuft
+            Which files it takes: Welche Dateien er nimmt
+            Comparing and copying: Vergleichen und kopieren
+            Conflicts: Konflikte
+            Trash and old versions: Papierkorb und alte Fassungen
+            History: Verlauf
+            Storage: Speicher
+            Targets: Ziele
+            Encryption and other layers: Verschlüsselung und andere Schichten
+            Drives: Datenträger
+            VPN and proxy: VPN und Proxy
+            Devices: Geräte
+            Pairing: Koppeln
+            Jobs on other devices: Aufträge auf anderen Geräten
+            On the phone: Auf dem Handy
+            Settings: Einstellungen
+            Notifications: Benachrichtigungen
+            Backup and moving over: Sicherung und Umzug
+            Password and access: Passwort und Zugang
+            Look and language: Aussehen und Sprache
+            Safety: Sicherheit
+            When something goes wrong: Wenn etwas nicht klappt
+            Reference: Referenz
+            The job file: Die Auftragsdatei
+            Commands around a run: Befehle vor und nach einem Lauf
+            Other programs: Andere Programme
+            Command line: Befehlszeile
+            How it decides: Wie ein Lauf entscheidet
+            How it is tested: Wie getestet wird
+            How it compares: Im Vergleich
 
 markdown_extensions:
   - admonition

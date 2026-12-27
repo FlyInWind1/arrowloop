@@ -50,7 +50,7 @@ Jobs have a new window, in the browser and on the phone: both sides stand at the
 - **The progress bar moves during a large file.** It counts the bytes already sent, so a single big video no longer sits at 0 % until the end.
 - **A run is green once you've settled its conflicts.** If you chose a side for each one in the preview, the history no longer marks that run orange.
 - **Two more settings on the phone.** You can change the brake's lower limit there and how many files move at once. Until now both were only in the browser.
-- **The manual is new.** Short pages with pictures and examples take you from the first job to a sync between two places. One of them shows how to sync only certain folders ([#414](https://github.com/junkerderprovinz/arrowloop/issues/414)). Old links lead to the matching new page.
+- **The manual is new, in English and German.** Short pages with pictures and examples take you from the first job to a sync between two places. One of them shows how to sync only certain folders ([#414](https://github.com/junkerderprovinz/arrowloop/issues/414)). Old links lead to the matching new page.
 
 ## 🐛 Fixed
 
@@ -75,6 +75,8 @@ Jobs have a new window, in the browser and on the phone: both sides stand at the
 - **"Add the current wifi" works as soon as the phone has joined it.** If the phone connected while the page was already open, the button stayed greyed out.
 - **The bar above a remote control window takes the colors of the app.** On the phone it was plain gray whatever your ground tone, and so was the list where Tasker and other apps pick a job.
 - **The time left until the next run stays together on a job card.** On a narrow phone, the "h" of "in 8.3 h" could end up alone on the next line.
+- **Names keep their room in the overview and under Drives.** In German and other languages with long words, the status squeezed a job's name onto several lines or pushed a drive's name out of view.
+- **The hint about too many logins on an FTP server names the right field.** It sent you to "concurrency", but the target calls it Simultaneous connections.
 - **Cancel in the password question closes it without an error.**
 - **Adding a passkey on a device that already has one says so.**
 - **Two-factor sign-in can be turned off with a recovery code.** The field has room for one, and its label says you can use it.

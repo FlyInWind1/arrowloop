@@ -1,0 +1,18 @@
+.fi {
+  display: inline-block;
+  width: 1.333333em;
+  line-height: 1em;
+  background: 50% / contain no-repeat;
+}
+
+.fi::before {
+  content: "\00a0";
+}
+
+.fi-gb {
+  background-image: url(flags/gb.svg);
+}
+
+.fi-de {
+  background-image: url(flags/de.svg);
+}

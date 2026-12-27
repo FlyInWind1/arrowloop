@@ -111,7 +111,7 @@ Local folders, SFTP, SMB, WebDAV, S3, Nextcloud and the other services [rclone](
 
 ![The trash: files a job removed, each with a button that puts it back.](assets/screenshots/trash.webp)
 
-What a job deletes or overwrites goes into a trash. If both sides changed a file, you keep both versions until you decide.
+What a job deletes goes into a trash. If both sides changed a file, you keep both versions until you decide.
 
 [What protects your files](safety.md) · [Conflicts](jobs/conflicts.md) · [Trash and old versions](jobs/trash.md)
 

@@ -84,7 +84,7 @@ The server lets only a few logins in at once, so the connection test works and a
 
 1. Close other programs that are connected to the server.
 2. Raise the limit in the server app, if it has one.
-3. Open the target, go to **Other settings** and set **concurrency** to `2`.
+3. Open the target, go to **Other settings** and set **Simultaneous connections** to `2`.
 
 ## The certificate is not trusted {#certificate}
 

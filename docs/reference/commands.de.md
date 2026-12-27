@@ -1,0 +1,56 @@
+# Befehle vor und nach einem Lauf
+
+Ein Auftrag kann einen Befehl ausführen, bevor er startet, und einen weiteren, wenn er fertig ist. So schreibst du einen Datenbank-Dump, hältst einen Dienst an oder bindest ein Laufwerk ein.
+
+## Einen Befehl hinzufügen {#add}
+
+Befehle lassen sich nur in die [Auftragsdatei](job-file.md#edit) schreiben. Die Oberfläche zeigt sie im Reiter **Wann** des Auftrags und lässt sie, wie sie sind.
+
+1. Beende ArrowLoop und öffne `arrowloop.json`.
+2. Trag beim Auftrag `before`, `after` oder beides ein:
+
+    ```json
+    {
+      "name": "Database",
+      "left": "/srv/dump",
+      "right": "nas:backup/dump",
+      "state": "state/database.db",
+      "before": "pg_dump -U app app > /srv/dump/app.sql",
+      "after": "/usr/local/bin/report.sh"
+    }
+    ```
+
+3. Starte ArrowLoop.
+
+!!! warning
+    Ein Befehl läuft mit allen Rechten, die ArrowLoop hat. Lass niemand anderen in `arrowloop.json` schreiben.
+
+## Was wann passiert {#when}
+
+| | `before` | `after` |
+|---|---|---|
+| Läuft | bevor die beiden Seiten verglichen werden | nach jedem Lauf, ob gut oder schlecht |
+| Wenn er fehlschlägt | startet der Lauf nicht | zählt der Lauf als fehlgeschlagen |
+| Zeitlimit | 15 Minuten | 15 Minuten |
+
+Der Lauf zeigt die letzten Zeilen, die ein fehlgeschlagener Befehl ausgegeben hat. Befehle laufen über `sh -c`, unter Windows über `cmd /C`. Im Container laufen sie innerhalb des Containers.
+
+Unter Windows folgt ein Befehl mit mehreren Zeilen den Regeln einer `.cmd`-Datei. Eine Variable für `for` schreibst du deshalb `%%i`.
+
+## Was ein Befehl weiß {#variables}
+
+| Variable | Was drinsteht |
+|---|---|
+| `ARROWLOOP_JOB` | Der Name des Auftrags |
+| `ARROWLOOP_LEFT`, `ARROWLOOP_RIGHT` | Die beiden Seiten |
+| `ARROWLOOP_RESULT` | `ok`, `failed` oder `stopped` |
+| `ARROWLOOP_ERROR` | Warum der Lauf fehlgeschlagen ist |
+| `ARROWLOOP_COPIED`, `ARROWLOOP_MOVED`, `ARROWLOOP_DELETED` | Anzahl der Dateien |
+| `ARROWLOOP_CONFLICTS`, `ARROWLOOP_SKIPPED` | Konflikte und zurückgestellte Dateien |
+
+`before` kennt nur die ersten drei.
+
+## Gut zu wissen {#limits}
+
+- Ein Auftrag, den du in der Oberfläche duplizierst, beginnt ohne Befehle.
+- Beim Import einer Einstellungssicherung behalten Aufträge, die es auf diesem Rechner schon gibt, ihre Befehle. Alle anderen Befehle fallen weg.

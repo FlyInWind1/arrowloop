@@ -1,0 +1,56 @@
+# Papierkorb und alte Fassungen
+
+Was ein Auftrag löscht, kommt zuerst in einen Papierkorb, auf jeder Seite einen. Mit einem Klick holst du es zurück.
+
+## Eine Datei zurückholen {#restore}
+
+1. Öffne **Papierkorb**.
+2. Such die Datei. Tipp los, um zu suchen, oder klick auf eine Kachel, um nur eine Seite zu sehen.
+3. Klick auf **Diese Datei zurücklegen**.
+
+![Der Papierkorb: eine Karte je Auftrag mit den Dateien beider Seiten, ihrer Größe und ihrem Alter und den Knöpfen zum Zurücklegen oder Löschen.](../assets/screenshots/trash.webp)
+
+Die Datei kommt an ihren alten Platz zurück. Gibt es dort wieder eine Datei mit diesem Namen, lehnt ArrowLoop ab und ändert nichts.
+
+Bei einem Auftrag mit **Spiegeln** löscht der nächste Lauf die Datei am Zielort wieder, solange die Quelle sie nicht hat.
+
+## Platz schaffen {#empty}
+
+Der Papierkorb leert sich nicht von selbst.
+
+| Knopf | Was er endgültig löscht |
+|---|---|
+| **Endgültig löschen** | Eine Datei |
+| **Diese Seite leeren** | Eine Seite eines Auftrags |
+| **Alte Einträge löschen** | Alles, was älter ist als die Zahl an Tagen, die du eingibst |
+| **Papierkorb leeren** | Alles, was angezeigt wird |
+
+!!! warning
+    Im Papierkorb liegt die letzte Kopie. Was du hier löschst, lässt sich nicht zurückholen.
+
+## Wo die Dateien liegen {#where}
+
+Jede Seite hat ganz oben einen Ordner `.arrowloop/trash`. ArrowLoop gleicht ihn nie ab. Auf einem Computer ist er versteckt, in einer Cloud kannst du ihn sehen.
+
+## Ohne Papierkorb löschen {#off}
+
+Öffne im Auftragsfenster **Gelöschtes** und schalte **Auf jeder Seite einen Papierkorb führen** aus.
+
+![Der Reiter Gelöschtes mit Auf jeder Seite einen Papierkorb führen, Neue Dateien zurückhalten und den Sicherheitsbremsen.](../assets/screenshots/tab-deleted.webp)
+
+!!! warning
+    Löschungen sind dann endgültig. Das gilt auch für die Fassung, die einen Konflikt verliert.
+
+In der Auftragsdatei: `"noTrash": true`. Siehe [Auftragsdatei](../reference/job-file.md#fields).
+
+## Alte Fassungen behalten {#versions}
+
+Im Papierkorb liegen gelöschte Dateien. Den alten Inhalt einer Datei, die ein Lauf überschreibt, enthält er nicht. Um auch den zu behalten, trag diese Zeile beim Auftrag in `arrowloop.json` ein:
+
+```json
+"keepVersions": 5
+```
+
+ArrowLoop behält dann die letzten fünf Fassungen jeder Datei, und zwar auf der Seite, auf der sie überschrieben wurde. Im Auftragsfenster gibt es dafür keine Einstellung.
+
+Um eine zurückzuholen, öffne auf dieser Seite den Ordner `.arrowloop/versions` mit einem Dateimanager. Die Fassungen von `Letters/offer.docx` liegen in `.arrowloop/versions/Letters/offer.docx/`, jede benannt nach der Zeit des Laufs. Kopier die gewünschte zurück an ihren Platz.

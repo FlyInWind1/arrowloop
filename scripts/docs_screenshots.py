@@ -2,7 +2,7 @@
 
 The instance needs made-up data: a few jobs, three targets, one open conflict and something in the trash.
 
-Run: uv run --no-project --with playwright --with pillow python scripts/docs_screenshots.py URL [name ...]
+Run: uv run --no-project --with playwright --with pillow python scripts/docs_screenshots.py URL en|de [name ...]
 """
 import io
 import json
@@ -16,6 +16,45 @@ from playwright.sync_api import sync_playwright
 
 OUT = Path(__file__).resolve().parent.parent / "docs" / "assets" / "screenshots"
 WIDTH, HEIGHT, SCALE = 1280, 1000, 2
+GERMAN = {
+    "More": "Mehr",
+    "Edit": "Bearbeiten",
+    "Jobs": "Aufträge",
+    "What happens": "Was passiert",
+    "When": "Wann",
+    "Which files": "Welche Dateien",
+    "Deleted files": "Gelöschtes",
+    "Transfer": "Übertragung",
+    "Preview": "Vorschau",
+    "Show what would happen": "Zeigen, was passieren würde",
+    "Run 5 of 5": "5 von 5 ausführen",
+    "Turn Recipes/Gingerbread.md around": "Recipes/Gingerbread.md umdrehen",
+    "Include Letters/Moving checklist.md": "Letters/Moving checklist.md einbeziehen",
+    "Today, 01:00 PM": "Heute, 13:00 Uhr",
+    "Your targets": "Deine Ziele",
+    "Add a target": "Ziel hinzufügen",
+    "Drives": "Datenträger",
+    "Automatic backups": "Automatische Sicherungen",
+    "Appearance": "Erscheinungsbild",
+    "Notifications": "Benachrichtigungen",
+    "Add a channel": "Kanal hinzufügen",
+    "Shared lists": "Gemeinsame Listen",
+    "Automatic runs": "Automatische Läufe",
+    "Anomalies": "Anomalien",
+    "Sign-in": "Anmeldung",
+    "Set up a VPN": "VPN einrichten",
+    "Show phrase": "Phrase zeigen",
+    "Help": "Hilfe",
+    "/Folder1/\n/Folder2/\n/.folder3/": "/Ordner1/\n/Ordner2/\n/.ordner3/",
+    "Backup disk": "Sicherungsplatte",
+    "Travel stick": "Reisestick",
+    "one two three four five six seven eight nine ten eleven twelve":
+        "eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf",
+}
+
+
+def say(text):
+    return GERMAN.get(text, text) if LANG == "de" else text
 
 
 def visit(page, path, height=HEIGHT):
@@ -39,7 +78,7 @@ def answer(page, path, change):
 
 
 def press(page, name, nth=0, exact=True):
-    page.get_by_role("button", name=name, exact=exact).nth(nth).click()
+    page.get_by_role("button", name=say(name), exact=exact).nth(nth).click()
     page.wait_for_timeout(700)
 
 
@@ -71,7 +110,7 @@ def dialog(page):
 
 
 def menu(page, item):
-    page.get_by_role("menuitem", name=item, exact=True).click()
+    page.get_by_role("menuitem", name=say(item), exact=True).click()
     page.wait_for_timeout(900)
 
 
@@ -81,10 +120,10 @@ def job_window(tab=None):
         press(page, "More")
         menu(page, "Edit")
         if tab:
-            page.get_by_role("tab", name=tab).click()
+            page.get_by_role("tab", name=say(tab)).click()
             page.wait_for_timeout(700)
         if tab == "Which files":
-            page.locator("[role=dialog] textarea").first.fill("/Folder1/\n/Folder2/\n/.folder3/")
+            page.locator("[role=dialog] textarea").first.fill(say("/Folder1/\n/Folder2/\n/.folder3/"))
         return dialog(page)
 
     return take
@@ -111,7 +150,7 @@ def card(path, badge):
 
 
 def card_at(page, badge):
-    found = page.locator(".glim-notch-card").filter(has=page.locator(".glim-badge", has_text=re.compile(f"^{badge}", re.I))).first
+    found = page.locator(".glim-notch-card").filter(has=page.locator(".glim-badge", has_text=re.compile(f"^{say(badge)}", re.I))).first
     found.scroll_into_view_if_needed()
     page.wait_for_timeout(500)
     b = found.bounding_box()
@@ -124,7 +163,7 @@ def opened(path, *steps):
     def take(page):
         visit(page, path)
         for step in steps:
-            page.get_by_role("button", name=step).last.click()
+            page.get_by_role("button", name=say(step)).last.click()
             page.wait_for_timeout(800)
         return dialog(page)
 
@@ -141,7 +180,7 @@ def job_menu(page):
 
 def group_menu(page):
     visit(page, "/jobs", 900)
-    page.locator(".glim-list-group-head").get_by_role("button", name="More", exact=True).first.click()
+    page.locator(".glim-list-group-head").get_by_role("button", name=say("More"), exact=True).first.click()
     page.wait_for_timeout(700)
     return main_area(page)
 
@@ -155,15 +194,15 @@ def welcome(page):
 
 def drives(page):
     volumes = [
-        {"id": "a", "label": "Backup disk", "mount": "E:\\", "attached": True, "lastSeen": None, "path": ""},
-        {"id": "b", "label": "Travel stick", "mount": "", "attached": False, "lastSeen": "2026-12-20T17:40:00Z", "path": ""},
+        {"id": "a", "label": say("Backup disk"), "mount": "E:\\", "attached": True, "lastSeen": None, "path": ""},
+        {"id": "b", "label": say("Travel stick"), "mount": "", "attached": False, "lastSeen": "2026-12-20T17:40:00Z", "path": ""},
     ]
     answer(page, "volumes", lambda _: {"volumes": volumes, "registering": True, "letters": True})
     return card("/settings/targets", "Drives")(page)
 
 
 def words(page):
-    made_up = "one two three four five six seven eight nine ten eleven twelve"
+    made_up = say("one two three four five six seven eight nine ten eleven twelve")
     answer(page, "connect/reveal", lambda _: {"phrase": made_up, "code": made_up})
     visit(page, "/settings/pairing")
     press(page, "Show phrase")
@@ -173,7 +212,7 @@ def words(page):
 
 def instances(page):
     visit(page, "/settings/instances")
-    page.locator("main").get_by_role("button", name="Jobs", exact=True).last.click()
+    page.locator("main").get_by_role("button", name=say("Jobs"), exact=True).last.click()
     page.wait_for_timeout(900)
     return main_area(page)
 
@@ -205,13 +244,13 @@ def preview(turned=False):
     def take(page):
         visit(page, "/jobs/Documents")
         press(page, "Show what would happen")
-        page.get_by_role("button", name="Run 5 of 5").wait_for()
+        page.get_by_role("button", name=say("Run 5 of 5")).wait_for()
         page.wait_for_timeout(1200)
         if turned:
-            page.get_by_label("Turn Recipes/Gingerbread.md around").click()
-            page.get_by_label("Include Letters/Moving checklist.md").click()
+            page.get_by_label(say("Turn Recipes/Gingerbread.md around")).click()
+            page.get_by_label(say("Include Letters/Moving checklist.md")).click()
             page.wait_for_timeout(900)
-        found = page.locator(".glim-notch-card").filter(has=page.locator(".glim-badge", has_text="Preview")).first
+        found = page.locator(".glim-notch-card").filter(has=page.locator(".glim-badge", has_text=say("Preview"))).first
         found.evaluate("(e) => e.scrollIntoView({ block: 'start' })")
         page.wait_for_timeout(700)
         b = found.bounding_box()
@@ -222,13 +261,13 @@ def preview(turned=False):
 
 def run_details(page):
     visit(page, "/jobs/Documents")
-    page.get_by_text("Today, 01:00 PM", exact=True).first.click()
+    page.get_by_text(say("Today, 01:00 PM"), exact=True).first.click()
     page.wait_for_timeout(1200)
     return dialog(page)
 
 
 SHOTS = {
-    "overview": plain("/dashboard"),
+    "overview": plain("/dashboard", height=980),
     "jobs": plain("/jobs"),
     "job-menu": job_menu,
     "group-menu": group_menu,
@@ -280,7 +319,7 @@ def shoot(browser, names, scheme):
         device_scale_factor=SCALE,
         color_scheme=scheme,
         reduced_motion="reduce",
-        locale="en-US",
+        locale={"en": "en-US", "de": "de-DE"}[LANG],
         timezone_id="Europe/Berlin",
     )
     page = context.new_page()
@@ -295,7 +334,7 @@ def shoot(browser, names, scheme):
         except Exception as err:
             print("FAILED", name, scheme, str(err).splitlines()[0])
             continue
-        suffix = "" if scheme == "dark" else "-light"
+        suffix = ("" if scheme == "dark" else "-light") + ("" if LANG == "en" else f".{LANG}")
         picture = Image.open(io.BytesIO(raw)).convert("RGB")
         picture.save(OUT / f"{name}{suffix}.webp", quality=86, method=6)
         print(name, scheme, picture.size)
@@ -309,7 +348,8 @@ localStorage.setItem('glim-notice-paired-files', '1')""" % json.dumps(json.dumps
 if __name__ == "__main__":
     URL = sys.argv[1].rstrip("/")
     OUT.mkdir(parents=True, exist_ok=True)
-    wanted = sys.argv[2:] or list(SHOTS)
+    LANG = sys.argv[2]
+    wanted = sys.argv[3:] or list(SHOTS)
     with sync_playwright() as p:
         firefox = p.firefox.launch()
         for scheme in SCHEMES:
