@@ -14,7 +14,7 @@ export function PatternExamples() {
   const close = () => setOpen(false)
   return (
     <>
-      <button type="button" className="text-body text-accentInk underline-offset-4 hover:underline" onClick={() => setOpen(true)}>
+      <button type="button" className="text-body font-normal text-accentInk underline-offset-4 hover:underline" onClick={() => setOpen(true)}>
         {t('patterns.examples')}
       </button>
       {open && (

@@ -236,7 +236,7 @@ function TunnelRow({
         <span data-glim-label={t('vpn.jobs')} className="shrink-0 text-stone-textMuted">
           {t('vpn.jobs')}
         </span>
-        <InfoBubble tip={t('vpn.jobsHint')} />
+        <InfoBubble tip={t('vpn.jobsHint', { transfer: t('edit.part.transfer') })} />
         <span className="min-w-0 truncate">{jobs.length > 0 ? jobs.join(', ') : t('vpn.jobsNone')}</span>
       </span>
     </ConnectionRow>

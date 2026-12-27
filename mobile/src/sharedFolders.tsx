@@ -103,7 +103,7 @@ export function PeerField({
     <View style={styles.group}>
       <ChoiceRow
         label={optionLabel("member", t, PEER)}
-        hint={bare ? t("targets.peer.noShares", { pairing }) : undefined}
+        hint={bare ? t("targets.peer.noShares", { targets: t("nav.targets") }) : undefined}
         value={member}
         onChange={(next) => onChange({ member: next, share: "" })}
         options={[{ value: "", label: t("targets.peer.pickDevice") }, ...deviceOptions]}

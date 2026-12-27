@@ -86,7 +86,7 @@ export function PeerPick({
 
   return (
     <>
-      <FieldRow label={optionLabel('member', t, PEER)} hint={bare ? t('targets.peer.noShares', { pairing }) : undefined}>
+      <FieldRow label={optionLabel('member', t, PEER)} hint={bare ? t('targets.peer.noShares', { targets: t('nav.targets') }) : undefined}>
         <Choice
           value={member}
           onChange={(next) => onChange({ member: next, share: '' })}

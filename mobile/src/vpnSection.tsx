@@ -166,7 +166,7 @@ function TunnelRow({
       </View>
       <View style={styles.jobs}>
         <Text style={[styles.jobsLabel, { color: p.textMuted }]}>{t("vpn.jobs")}</Text>
-        <InfoBubble tip={t("vpn.jobsHint")} />
+        <InfoBubble tip={t("vpn.jobsHint", { transfer: t("edit.part.transfer") })} />
         <Text style={[styles.jobsNames, { color: p.textSub }]} numberOfLines={1}>
           {jobs.length > 0 ? jobs.join(", ") : t("vpn.jobsNone")}
         </Text>
