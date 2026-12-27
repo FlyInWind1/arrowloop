@@ -18,6 +18,7 @@
 // build leaves the tree as it found it.
 
 import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -80,10 +81,38 @@ function buildInstaller(exe, name, { goos, cgo, tags, ldflags = '' }) {
   }
 }
 
+// What an AppImage is packed with, by architecture. Wails and linuxdeploy would
+// each download whatever their projects' rolling releases hold that day.
+const linuxdeploy = {
+  // renovate: datasource=github-release-attachments depName=linuxdeploy/linuxdeploy versioning=regex:^(?<major>1)-alpha-(?<minor>\d+)-(?<patch>\d+)$
+  amd64: ['https://github.com/linuxdeploy/linuxdeploy/releases/download/1-alpha-20251107-1/linuxdeploy-x86_64.AppImage', 'c20cd71e3a4e3b80c3483cef793cda3f4e990aca14014d23c544ca3ce1270b4d'],
+  // renovate: datasource=github-release-attachments depName=linuxdeploy/linuxdeploy versioning=regex:^(?<major>1)-alpha-(?<minor>\d+)-(?<patch>\d+)$
+  arm64: ['https://github.com/linuxdeploy/linuxdeploy/releases/download/1-alpha-20251107-1/linuxdeploy-aarch64.AppImage', '620095110d693282b8ebeb244a95b5e911cf8f65f76c88b4b47d16ae6346fcff'],
+}
+const appImageRuntime = {
+  // renovate: datasource=github-release-attachments depName=AppImage/type2-runtime versioning=regex:^(?<major>20)(?<minor>\d{6})$
+  amd64: ['https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64', '2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d'],
+  // renovate: datasource=github-release-attachments depName=AppImage/type2-runtime versioning=regex:^(?<major>20)(?<minor>\d{6})$
+  arm64: ['https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-aarch64', '00cbdfcf917cc6c0ff6d3347d59e0ca1f7f45a6df1a428a0d6d8a78664d87444'],
+}
+
+// download puts the file at url into dir under its own name, if it has the
+// SHA-256 given.
+async function download([url, sha256], dir) {
+  const res = await fetch(url)
+  if (!res.ok) throw new Error(`${url} answered ${res.status}`)
+  const body = Buffer.from(await res.arrayBuffer())
+  const got = createHash('sha256').update(body).digest('hex')
+  if (got !== sha256) throw new Error(`${url} has the SHA-256 ${got}, not ${sha256}`)
+  const path = join(dir, basename(url))
+  writeFileSync(path, body)
+  return path
+}
+
 // buildAppImage packs the program at exe with the GTK and WebKitGTK it links
 // against into desktop/build/bin, through Wails and linuxdeploy, and removes the
 // bare program so the artifact holds the AppImage alone.
-function buildAppImage(exe) {
+async function buildAppImage(exe) {
   const dir = join(desktop, 'build', 'appimage')
   rmSync(dir, { recursive: true, force: true })
   mkdirSync(dir, { recursive: true })
@@ -104,10 +133,16 @@ function buildAppImage(exe) {
     'StartupNotify=true',
     '',
   ].join('\n'))
+  // Wails takes a linuxdeploy that lies in its build folder instead of
+  // downloading one.
+  const build = join(dir, 'build')
+  mkdirSync(build)
+  await download(linuxdeploy[arch], build)
+  const runtime = await download(appImageRuntime[arch], dir)
   run('wails3', [
     'generate', 'appimage', '-binary', exe, '-icon', icon, '-desktopfile', entry,
-    '-outputdir', bin, '-builddir', join(dir, 'build'),
-  ])
+    '-outputdir', bin, '-builddir', build,
+  ], { env: { LDAI_RUNTIME_FILE: runtime } })
   rmSync(exe)
   rmSync(dir, { recursive: true, force: true })
 }
@@ -203,7 +238,7 @@ if (process.platform === 'win32') {
     buildInstaller(join(bin, 'ArrowLoop'), `ArrowLoop-${arch}-installer`, { goos: 'linux', cgo: '1', tags: 'gtk3' })
   }
   if (appimage) {
-    buildAppImage(join(bin, 'ArrowLoop'))
+    await buildAppImage(join(bin, 'ArrowLoop'))
   }
 }
 

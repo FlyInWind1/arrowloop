@@ -4,6 +4,26 @@
     "local>junkerderprovinz/junkerderprovinz//renovate/base",
     "local>junkerderprovinz/junkerderprovinz//renovate/components"
   ],
+  "pip-compile": {
+    "managerFilePatterns": [
+      "/(^|/)docs-requirements\\.txt$/"
+    ]
+  },
+  "pip_requirements": {
+    "enabled": false
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The tools scripts/desktop.mjs packs an AppImage with, each a release file and its SHA-256",
+      "managerFilePatterns": [
+        "/^scripts/desktop\\.mjs$/"
+      ],
+      "matchStrings": [
+        "// renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+) versioning=(?<versioning>\\S+)\\n.*/download/(?<currentValue>[^/]+)/.*'(?<currentDigest>[a-f0-9]{64})'"
+      ]
+    }
+  ],
   "packageRules": [
     {
       "description": "The Expo SDK decides React, React Native and the native modules in mobile/; npx expo install --fix moves them with an SDK upgrade",
