@@ -39,8 +39,8 @@ describe("a job card's line on its next run", () => {
     en[key].replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name]))
   const when = () => 'Today, 12:30'
 
-  it('gives the time of the run and how long until it', () => {
-    expect(nextRunLine({ nextRun: after(150), disabled: false }, when, t, 'en', now)).toBe('next run Today, 12:30 (in 2.5 h)')
+  it('gives the time of the run and how long until it, which stays on one line', () => {
+    expect(nextRunLine({ nextRun: after(150), disabled: false }, when, t, 'en', now)).toBe('next run Today, 12:30 (in\u00a02.5\u00a0h)')
   })
 
   it('leaves the time left out once the run is due', () => {

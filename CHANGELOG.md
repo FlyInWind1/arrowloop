@@ -70,6 +70,7 @@ The full notes for each release are in
 - **A lost connection shows up once in the run's log.** With several files on their way, ArrowLoop could report the same outage twice and wait again although the connection was already back.
 - **"Add the current wifi" works as soon as the phone has joined it.** If the phone connected while the page was already open, the button stayed greyed out.
 - **The bar above a remote control window takes the colors of the app.** On the phone it was plain gray whatever your ground tone, and so was the list where Tasker and other apps pick a job.
+- **The time left until the next run stays together on a job card.** On a narrow phone, the "h" of "in 8.3 h" could end up alone on the next line.
 - **Cancel in the password question closes it without an error.**
 - **Adding a passkey on a device that already has one says so.**
 - **Two-factor sign-in can be turned off with a recovery code.** The field has room for one, and its label says you can use it.

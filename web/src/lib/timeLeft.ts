@@ -35,5 +35,7 @@ export function nextRunLine(
   if (!job.nextRun || job.disabled) return ''
   const line = t('jobs.fact.next', { when: when(job.nextRun) })
   const left = timeLeft(job.nextRun, locale, now)
-  return left ? `${line} (${t(`jobs.fact.left.${left.unit}`, { n: left.n })})` : line
+  if (!left) return line
+  // Hard spaces, or a narrow card leaves the unit alone on a line.
+  return `${line} (${t(`jobs.fact.left.${left.unit}`, { n: left.n }).replaceAll(' ', '\u00a0')})`
 }
