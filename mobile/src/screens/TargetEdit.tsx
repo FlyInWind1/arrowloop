@@ -10,6 +10,7 @@ import type { Nav, MoreStack } from "../nav";
 import { PEER, PeerField } from "../sharedFolders";
 import { saveTarget } from "../targetSave";
 import { CERTIFICATE_KEY, trusting } from "../../../web/src/lib/certificate";
+import { serverIn } from "../../../web/src/lib/hostKey";
 import { unpairedClient } from "../../../web/src/lib/clientPair";
 import { FLAGS_KEY } from "../../../web/src/lib/rcloneFlags";
 import { failureLine } from "../../../web/src/lib/failure";
@@ -117,7 +118,7 @@ export function TargetEdit() {
   // The connection test's state. These hooks have to stay above the early
   // return, or the hook count changes between renders.
   const [trying, setTrying] = useState(false);
-  const [tried, setTried] = useState<TryAnswer | null>(null);
+  const [tried, setTried] = useState<(TryAnswer & { server?: string }) | null>(null);
   // A counter rather than a flag, so every failed attempt shakes the button.
   const [refused, setRefused] = useState(0);
   // What rclone's setup left to choose at the last test.
@@ -129,9 +130,9 @@ export function TargetEdit() {
     return <Empty title={t("targets.addStorage")} detail={error || t("history.working")} />;
   }
 
-  const answered = (answer: TryAnswer) => {
+  const answered = (answer: TryAnswer, server?: string) => {
     if (answer.question) setQuestion(answer.question);
-    setTried(answer.question ? { ok: false, reason: t(questionHint(answer.question)) } : answer);
+    setTried(answer.question ? { ok: false, reason: t(questionHint(answer.question)) } : { ...answer, server });
     if (!answer.ok) setRefused((n) => n + 1);
   };
 
@@ -146,6 +147,7 @@ export function TargetEdit() {
           // Lets the engine fill in the withheld secrets of a saved target.
           editing,
         ),
+        serverIn(sent),
       );
     } catch (e) {
       answered({ ok: false, reason: (e as Error).message });
@@ -380,7 +382,7 @@ export function TargetEdit() {
       {/* Only the reason: the button itself shows the verdict. Kept mounted,
           since TalkBack announces a live region when its text changes. */}
       <View accessibilityLiveRegion="polite">{reason ? <Body>{reason}</Body> : null}</View>
-      {tried?.hostKey ? (
+      {tried?.hostKey && tried.server === serverIn(values) ? (
         <Section title={t("targets.hostKey")} hint={t("targets.hostKeyHint")}>
           <Body>{tried.hostKey}</Body>
         </Section>

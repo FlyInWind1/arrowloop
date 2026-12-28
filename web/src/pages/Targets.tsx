@@ -64,6 +64,7 @@ import { SecretRow } from './settings/rows'
 import { ShareRow, useSharedFoldersHere } from './settings/SharesCard'
 import { failureLine, type Failure } from '../lib/failure'
 import { CERTIFICATE_KEY, trusting, type RefusedCertificate } from '../lib/certificate'
+import { serverIn } from '../lib/hostKey'
 import { FLAGS_KEY } from '../lib/rcloneFlags'
 import { anySaved } from '../lib/savedSettings'
 import { checkWord, relayOnlyWhy } from '../lib/targetCheck'
@@ -329,9 +330,6 @@ function AddTarget({
     />
   )
 }
-
-/** The server a form names. The key a test showed belongs to it and to no other. */
-const serverIn = (values: Record<string, string>) => `${(values.host ?? '').trim()}:${(values.port ?? '').trim() || '22'}`
 
 /** The settings that name where a target leads, in the order they are looked for. */
 const PLACE_KEYS = ['host', 'url', 'endpoint', 'server']
