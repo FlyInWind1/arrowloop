@@ -246,6 +246,9 @@ type Updates interface {
 	Restart()
 }
 
+// UpdateUnsigned is the FailedCode of a release without a valid signature.
+const UpdateUnsigned = "unsigned"
+
 // UpdateStatus is where the desktop app's own update stands.
 type UpdateStatus struct {
 	// Ready is the version in place for the next start.
@@ -256,6 +259,8 @@ type UpdateStatus struct {
 	Percent int `json:"percent"`
 	// Failed says why the last update started by hand did not happen.
 	Failed string `json:"failed,omitempty"`
+	// FailedCode names a reason the page says in the reader's language, or "".
+	FailedCode string `json:"failedCode,omitempty"`
 	// Current is true when the last update started by hand found no newer
 	// release.
 	Current bool `json:"current,omitempty"`

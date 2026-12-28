@@ -25,6 +25,7 @@ import (
 // scheduled task has put in place.
 var (
 	updateAPI   = "https://api.github.com"
+	updateKeys  = update.ReleaseKeys
 	firstCheck  = time.Minute
 	followEvery = 10 * time.Minute
 	// inPlaceEvery is how often Update now looks for the version an
@@ -76,6 +77,7 @@ func newUpdater(settings *deskset.Store, logger *log.Logger, announce func(versi
 		Repo:    update.Repo,
 		Version: boot.Version,
 		Assets:  update.Assets,
+		Keys:    updateKeys,
 		API:     updateAPI,
 		// Long enough for the program on a slow line, short enough that a
 		// connection that stalls does not hold up every later check.
@@ -264,6 +266,9 @@ func (up *updater) Start() {
 		switch {
 		case err != nil:
 			up.status.Failed = err.Error()
+			if errors.Is(err, update.ErrSignature) {
+				up.status.FailedCode = web.UpdateUnsigned
+			}
 		case version == "":
 			up.status.Current = true
 		default:
@@ -306,6 +311,10 @@ func (up *updater) installedNow(ctx context.Context) (string, error) {
 	rel, err := up.u.Check(ctx)
 	if err != nil || rel == nil {
 		return "", err
+	}
+	// The task refuses an unsigned release too, but only its log would say why.
+	if err := up.u.Verify(ctx, rel); err != nil {
+		return "", fmt.Errorf("not updating to %s: %w", rel.Version, err)
 	}
 	err = up.settings.RequestUpdate(time.Now())
 	if err == nil {

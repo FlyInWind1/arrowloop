@@ -1,8 +1,11 @@
 package main
 
 import (
+	"bytes"
 	"context"
+	"crypto/ed25519"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -22,15 +25,26 @@ import (
 	"github.com/junkerderprovinz/arrowloop/desktop/update"
 	"github.com/junkerderprovinz/arrowloop/internal/boot"
 	"github.com/junkerderprovinz/arrowloop/internal/deskset"
+	"github.com/junkerderprovinz/arrowloop/internal/web"
 )
+
+// releaseKey signs the releases releaseServer offers.
+var releaseKey = ed25519.NewKeyFromSeed(bytes.Repeat([]byte{1}, ed25519.SeedSize))
 
 // releaseServer stands in for GitHub with tag as the latest release, whose
 // file for this platform holds "program " and the tag.
 func releaseServer(t *testing.T, tag string) *httptest.Server {
+	return releaseServerSignedFor(t, tag, tag)
+}
+
+// releaseServerSignedFor is releaseServer whose signature is one for signed.
+func releaseServerSignedFor(t *testing.T, tag, signed string) *httptest.Server {
 	t.Helper()
 	asset := update.Assets[runtime.GOOS+"/"+runtime.GOARCH]
 	body := []byte("program " + tag)
 	sum := sha256.Sum256(body)
+	sums := fmt.Appendf(nil, "%s  %s\n", hex.EncodeToString(sum[:]), asset)
+	sig := ed25519.Sign(releaseKey, update.SignedMessage(update.Repo, strings.TrimPrefix(signed, "v"), sums))
 	var srv *httptest.Server
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /repos/"+update.Repo+"/releases/latest", func(w http.ResponseWriter, r *http.Request) {
@@ -43,12 +57,14 @@ func releaseServer(t *testing.T, tag string) *httptest.Server {
 			"assets": []file{
 				{asset, srv.URL + "/download/" + asset},
 				{update.ChecksumsFile, srv.URL + "/download/" + update.ChecksumsFile},
+				{update.SignatureFile, srv.URL + "/download/" + update.SignatureFile},
 			},
 		})
 	})
 	mux.HandleFunc("GET /download/"+asset, func(w http.ResponseWriter, r *http.Request) { w.Write(body) })
-	mux.HandleFunc("GET /download/"+update.ChecksumsFile, func(w http.ResponseWriter, r *http.Request) {
-		fmt.Fprintf(w, "%s  %s\n", hex.EncodeToString(sum[:]), asset)
+	mux.HandleFunc("GET /download/"+update.ChecksumsFile, func(w http.ResponseWriter, r *http.Request) { w.Write(sums) })
+	mux.HandleFunc("GET /download/"+update.SignatureFile, func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprintln(w, base64.StdEncoding.EncodeToString(sig))
 	})
 	srv = httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
@@ -95,6 +111,7 @@ func testUpdater(t *testing.T, srv *httptest.Server) (*updater, *restarts) {
 
 	up := newUpdater(deskset.Open(filepath.Join(t.TempDir(), "arrowloop.json")), log.New(io.Discard, "", 0), func(string) {})
 	up.u.API = srv.URL
+	up.u.Keys = []string{base64.StdEncoding.EncodeToString(releaseKey.Public().(ed25519.PublicKey))}
 	up.u.Client = srv.Client()
 	up.u.Path = filepath.Join(t.TempDir(), "ArrowLoop.exe")
 	if err := os.WriteFile(up.u.Path, []byte("program v3.0.1"), 0o755); err != nil {
@@ -195,6 +212,28 @@ func TestAFailedUpdateNowSaysWhyAndKeepsRunning(t *testing.T) {
 
 	if got.Restarts != 0 || got.Failed == "" || got.Current {
 		t.Errorf("status %+v after GitHub failed", got)
+	}
+}
+
+func TestUpdateNowRefusesAReleaseSignedForAnotherVersion(t *testing.T) {
+	for _, installed := range []bool{false, true} {
+		up, r := testUpdater(t, releaseServerSignedFor(t, "v3.0.2", "v3.0.0"))
+		if installed {
+			installedAt(t, up, "3.0.1")
+		}
+
+		up.Start()
+		got := settled(t, up, r)
+
+		if got.Restarts != 0 || got.Ready != "" || got.Failed == "" {
+			t.Errorf("installed %v: status %+v, want a refusal", installed, got)
+		}
+		if code := up.Status().FailedCode; code != web.UpdateUnsigned {
+			t.Errorf("installed %v: code %q, want %q", installed, code, web.UpdateUnsigned)
+		}
+		if data, _ := os.ReadFile(up.u.Path); string(data) != "program v3.0.1" {
+			t.Errorf("installed %v: the program holds %q", installed, data)
+		}
 	}
 }
 

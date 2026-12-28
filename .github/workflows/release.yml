@@ -6,9 +6,10 @@ name: Release
 # The README's download buttons point at /releases/latest/download/<name>, and a
 # release is "latest" from the moment it is published, so the release is created
 # last, with all files at once, once every build is done. A failed build leaves
-# no release; re-running the failed jobs finishes it. The image's `latest` tag
-# follows the same rule, so the badge, the buttons and `docker pull` name the
-# same version.
+# no release; re-running the failed jobs finishes it. Before that the checksums
+# are signed, which waits for a click on "Review deployments" in the run. The
+# image's `latest` tag follows the same rule, so the badge, the buttons and
+# `docker pull` name the same version.
 on:
   push:
     tags:
@@ -48,6 +49,17 @@ jobs:
             exit 1
           fi
 
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        with:
+          go-version-file: desktop/go.mod
+          cache: false
+
+      - name: Check that the app knows a signing key
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        working-directory: desktop
+        run: go run ./update/sign keys
+
   desktop:
     needs: notes
     uses: ./.github/workflows/desktop.yml
@@ -77,15 +89,14 @@ jobs:
     secrets: inherit
 
   # The README offers the image too, so a release waits for it as well.
-  publish:
+  package:
     needs: [desktop, flatpak, mobile, container]
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    permissions:
-      contents: write
     outputs:
-      # Decided once, by publish-release.sh.
-      latest: ${{ steps.publish.outputs.latest }}
+      # Handed to the signing job as an output, since any job of the run can
+      # replace an artifact.
+      checksums: ${{ steps.checksums.outputs.checksums }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -131,16 +142,117 @@ jobs:
       # inside dist/ so the entries are bare file names, which is what both
       # desktop/update and a manual `sha256sum -c` expect.
       - name: Checksums
+        id: checksums
         run: |
           set -eu
           (cd dist && sha256sum arrowloop* > checksums.txt)
           cat dist/checksums.txt
+          {
+            echo "checksums<<END_OF_LIST"
+            cat dist/checksums.txt
+            echo "END_OF_LIST"
+          } >> "$GITHUB_OUTPUT"
 
-      # Only from a pushed tag; a dispatched run stops after packaging. The
-      # checks before publishing, and the rule for "Latest", are in the script.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release-files
+          path: dist/*
+          if-no-files-found: error
+          # Programs and packages, which hardly shrink any further.
+          compression-level: 0
+
+      - name: Say that a trial run ends here
+        if: github.event_name != 'push' || github.ref_type != 'tag'
+        run: echo "::notice::Only a pushed version tag is signed and published, so this run stops after packaging."
+
+  # The desktop app updates only to a release whose checksums are signed. The
+  # key belongs to the release-signing environment, so no other job can read it
+  # and this one starts only once the owner approves it. It takes in nothing
+  # but the list and this commit's signing program, which needs Go's standard
+  # library alone; GOPROXY=off keeps it that way. No cache, since other
+  # workflows can write to it.
+  sign:
+    needs: package
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release-signing
+    permissions:
+      contents: read
+    outputs:
+      signature: ${{ steps.sign.outputs.signature }}
+    env:
+      GOPROXY: "off"
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: desktop/go.mod
+          cache: false
+
+      # Built before the key is there, so the compiler never sees it.
+      - name: Build the signing program
+        working-directory: desktop
+        run: go build -o "$RUNNER_TEMP/sign" ./update/sign
+
+      - name: Sign the checksums
+        id: sign
+        env:
+          CHECKSUMS: ${{ needs.package.outputs.checksums }}
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP"
+          printf '%s\n' "$CHECKSUMS" > checksums.txt
+          ./sign checksums "$GITHUB_REF_NAME" checksums.txt
+          {
+            echo "signature<<END_OF_SIGNATURE"
+            cat checksums.txt.sig
+            echo "END_OF_SIGNATURE"
+          } >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: sign
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    outputs:
+      # Decided once, by publish-release.sh.
+      latest: ${{ steps.publish.outputs.latest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: desktop/go.mod
+          cache: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release-files
+          path: dist
+
+      # Exactly the files the signed list names go out, checked with the keys
+      # the released app has in it.
+      - name: Check the files against the signed list
+        env:
+          SIGNATURE: ${{ needs.sign.outputs.signature }}
+        run: |
+          set -eu
+          printf '%s\n' "$SIGNATURE" > dist/checksums.txt.sig
+          cd desktop
+          go run ./update/sign verify "$GITHUB_REF_NAME" ../dist
+
+      # The checks before publishing, and the rule for "Latest", are in the
+      # script.
       - name: Publish
         id: publish
-        if: github.event_name == 'push' && github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash .github/scripts/publish-release.sh dist/*

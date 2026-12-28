@@ -2,6 +2,7 @@ package update
 
 import (
 	"context"
+	"crypto/ed25519"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -24,8 +25,8 @@ type fakeRelease struct {
 	files      map[string][]byte
 }
 
-// withSums adds a checksums.txt holding the real hash of every file, then
-// applies edit to it.
+// withSums adds a checksums.txt holding the real hash of every file, applies
+// edit to it and signs the result.
 func (r fakeRelease) withSums(edit func(string) string) fakeRelease {
 	var b strings.Builder
 	for name, data := range r.files {
@@ -33,6 +34,12 @@ func (r fakeRelease) withSums(edit func(string) string) fakeRelease {
 		fmt.Fprintf(&b, "%s  %s\n", hex.EncodeToString(sum[:]), name)
 	}
 	r.files[ChecksumsFile] = []byte(edit(b.String()))
+	return r.signedAs(r.tag, testKey)
+}
+
+// signedAs signs checksums.txt as it stands for the release tagged tag.
+func (r fakeRelease) signedAs(tag string, by ...ed25519.PrivateKey) fakeRelease {
+	r.files[SignatureFile] = signatures(strings.TrimPrefix(tag, "v"), r.files[ChecksumsFile], by...)
 	return r
 }
 
@@ -107,6 +114,7 @@ func newUpdater(t *testing.T, srv *httptest.Server, version string) *Updater {
 		Repo:    "owner/prog",
 		Version: version,
 		Assets:  map[string]string{runtime.GOOS + "/" + runtime.GOARCH: assetName},
+		Keys:    []string{publicKey(testKey)},
 		API:     srv.URL,
 		Web:     srv.URL,
 		Client:  srv.Client(),
@@ -453,6 +461,11 @@ func TestTheReleasePublishesEveryAssetWithItsChecksum(t *testing.T) {
 	for target, name := range AppImages {
 		if !published[name] {
 			t.Errorf("AppImages[%q] = %s, which release.yml does not publish", target, name)
+		}
+	}
+	for _, file := range []string{ChecksumsFile, SignatureFile} {
+		if !strings.Contains(yml, "dist/"+file) {
+			t.Errorf("release.yml does not put %s beside the downloads", file)
 		}
 	}
 	if !strings.Contains(yml, "(cd dist && sha256sum arrowloop* > "+ChecksumsFile+")") {
