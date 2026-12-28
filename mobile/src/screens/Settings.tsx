@@ -288,14 +288,13 @@ export function Settings() {
       } else if (plan.jobs.length === 0 && plan.targets.length === 0) {
         setBackupSaid([t("import.nothing"), sections].filter(Boolean).join("\n\n"));
       } else {
-        Alert.alert(
-          t("import.title", { source: plan.source }),
-          `${t("import.confirm", { file: name })}\n\n${sections}`,
-          [
-            { text: t("confirm.cancel"), style: "cancel" },
-            { text: t("import.add"), onPress: () => void addImported(file) },
-          ],
-        );
+        confirm.ask({
+          title: t("import.title", { source: plan.source }),
+          message: `${t("import.confirm", { file: name })}\n\n${sections}`,
+          confirmLabel: t("import.add"),
+          confirmLabelKey: "import.add",
+          onConfirm: () => void addImported(file),
+        });
       }
     } catch (e) {
       setBackupSaid(errorText(t, e));
@@ -605,15 +604,12 @@ export function Settings() {
             value={look.lock}
             disabled={!lockable}
             onChange={(on) => {
-              // The lock is tried before it is switched on, so it cannot lock
-              // somebody out.
-              if (!on) {
-                setAppearance({ lock: false });
-                return;
-              }
+              // Tried before it is switched on, so it cannot lock somebody
+              // out, and asked for before it is off, so nobody who was handed
+              // the open app removes it.
               engine
                 .confirmDeviceLock(t("settings.lock"), t("settings.lockHint"))
-                .then((ok) => ok && setAppearance({ lock: true }))
+                .then((ok) => ok && setAppearance({ lock: on }))
                 .catch(() => {});
             }}
           />
