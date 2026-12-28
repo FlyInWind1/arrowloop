@@ -87,6 +87,7 @@ func TestASavedSecretIsNotMovedToAnotherServer(t *testing.T) {
 		"mail user":         func(c []Channel) { c[6].SMTP.Username = "someone" },
 		"mail encryption":   func(c []Channel) { c[6].SMTP.TLS = "none" },
 		"ntfy topic":        func(c []Channel) { c[4].Ntfy.URL = "https://elsewhere.example/topic" },
+		"apprise server":    func(c []Channel) { c[7].Apprise.URL = "https://elsewhere.example/notify" },
 		"webhook address":   func(c []Channel) { c[0].Webhook.URL = "https://elsewhere.example/in" },
 		"another kind":      func(c []Channel) { c[5].Kind = kit.KindSlack; c[5].Slack = &kit.Slack{URL: Placeholder} },
 		"apprise to shoutrrr": func(c []Channel) {

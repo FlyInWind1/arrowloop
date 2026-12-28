@@ -78,7 +78,9 @@ func Merge(next, prev []Channel) ([]Channel, error) {
 				*a = *have[j]
 			}
 		}
-		if c.Apprise != nil && p.Apprise != nil && masked(c.Apprise.URLs) {
+		// The keys go to the Apprise server, so they stay with the one they
+		// were saved for.
+		if c.Apprise != nil && p.Apprise != nil && masked(c.Apprise.URLs) && c.Apprise.URL == p.Apprise.URL {
 			c.Apprise.URLs = append([]string(nil), p.Apprise.URLs...)
 		}
 		// The kit compares the server and the login. The encryption counts
@@ -177,7 +179,7 @@ func lost(sent, merged *Channel) string {
 			return "address"
 		}
 	}
-	if sent.Apprise != nil && masked(sent.Apprise.URLs) && (len(merged.Apprise.URLs) == 0 || masked(merged.Apprise.URLs)) {
+	if sent.Apprise != nil && masked(sent.Apprise.URLs) && gone(Placeholder, strings.Join(merged.Apprise.URLs, "")) {
 		return "address"
 	}
 	if sent.Shoutrrr != nil && masked(sent.Shoutrrr.URLs) && (len(merged.Shoutrrr.URLs) == 0 || masked(merged.Shoutrrr.URLs)) {
