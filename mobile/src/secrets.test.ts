@@ -18,3 +18,9 @@ test("both phrases ask for the device lock before they are shown", () => {
   assert.match(pairing, /const reveal = \(\) =>\s+run\(async \(\) => \{\s+if \(!\(await unlocked\(t\("pairing\.phraseTitle"\)/);
   assert.match(pairing, /void unlocked\(text\.phraseTitle, text\.phraseBody\)/);
 });
+
+test("no other app draws over the list that hands out the right to start a job", () => {
+  assert.match(kotlin("StartJobActivity"), /VERSION_CODES\.S\) window\.setHideOverlayWindows\(true\)/);
+  const { expo } = JSON.parse(read("../app.json"));
+  assert.ok(expo.android.permissions.includes("android.permission.HIDE_OVERLAY_WINDOWS"));
+});

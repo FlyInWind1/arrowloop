@@ -30,6 +30,7 @@
         "android.permission.POST_NOTIFICATIONS",
         "android.permission.RECEIVE_BOOT_COMPLETED",
         "android.permission.WAKE_LOCK",
+        "android.permission.HIDE_OVERLAY_WINDOWS",
         "android.permission.MANAGE_EXTERNAL_STORAGE",
         "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
       ],
