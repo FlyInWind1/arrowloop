@@ -86,18 +86,17 @@ func TestAPasswordSealsWhatLiesBesideTheConfiguration(t *testing.T) {
 		t.Fatalf("a new install has sealed its configuration: %+v", a.State())
 	}
 	a.set(t, "owner", "open sesame")
-	a.set(t, "anna", "mine")
 	if a.inClear(t) {
 		t.Error("with a password the configuration is still readable")
 	}
-	if err := a.RemovePassword("owner"); err != nil {
+	if err := a.RemovePassword("anna"); err != nil {
 		t.Fatal(err)
 	}
 	a.Wait()
 	if a.inClear(t) {
-		t.Error("the password of one account took the seal of the other away")
+		t.Error("an account without a password took the seal of the other away")
 	}
-	if err := a.RemovePassword("anna"); err != nil {
+	if err := a.RemovePassword("owner"); err != nil {
 		t.Fatal(err)
 	}
 	a.Wait()
@@ -128,6 +127,76 @@ func TestTheBackupsFollowThePasswords(t *testing.T) {
 	}
 	if a.runner.Backups().Locked {
 		t.Error("without a password the next backup is locked")
+	}
+}
+
+// backup is the newest automatic backup of a, made at the time given.
+func (a app) backup(t *testing.T, at time.Time) []byte {
+	t.Helper()
+	if err := a.runner.BackUp(at); err != nil {
+		t.Fatal(err)
+	}
+	dir := a.runner.Config().BackupDir()
+	files, err := autobackup.List(dir)
+	if err != nil || len(files) == 0 {
+		t.Fatalf("%d backups, %v", len(files), err)
+	}
+	doc, err := autobackup.Read(dir, files[0].Name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return doc
+}
+
+func TestAPasswordFromBeforeAMoveOpensNothingAfterANewOne(t *testing.T) {
+	for _, c := range []struct{ from, to string }{{AppAccount, "owner"}, {"owner", AppAccount}} {
+		a := start(t, t.TempDir())
+		a.set(t, c.from, "open sesame")
+		a.set(t, c.to, "open barley")
+		doc := a.backup(t, time.Now())
+		if _, err := security.OpenBackup(doc, "open sesame"); err == nil {
+			t.Errorf("from %s to %s the former password opens a new backup", c.from, c.to)
+		}
+		if _, err := security.OpenBackup(doc, "open barley"); err != nil {
+			t.Errorf("from %s to %s the password does not open the backup: %v", c.from, c.to, err)
+		}
+
+		dir := t.TempDir()
+		body, err := os.ReadFile(filepath.Join(filepath.Dir(a.path), security.KeyFileName))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, security.KeyFileName), body, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		b, err := Open(filepath.Join(dir, "arrowloop.json"), keyStore(2), t.Logf)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := b.Unlock("open sesame"); !errors.Is(err, sealedkey.ErrWrong) {
+			t.Errorf("from %s to %s the former password on a copied folder = %v", c.from, c.to, err)
+		}
+		if err := b.Unlock("open barley"); err != nil {
+			t.Errorf("from %s to %s the password on a copied folder: %v", c.from, c.to, err)
+		}
+	}
+}
+
+func TestTheAppAsksForThePasswordItsFolderBroughtAlong(t *testing.T) {
+	a := start(t, t.TempDir())
+	a.set(t, "owner", "open sesame")
+	if err := a.ChangeAppPassword("", "open barley"); !errors.Is(err, ErrWrongPassword) {
+		t.Errorf("changing it without the password = %v", err)
+	}
+	if err := a.ChangeAppPassword("open sesame", ""); err != nil {
+		t.Fatal(err)
+	}
+	a.Wait()
+	if a.State().Recoverable || !a.inClear(t) {
+		t.Error("the removed password still opens the key")
+	}
+	if a.runner.Backups().Locked {
+		t.Error("the removed password still locks the backups")
 	}
 }
 

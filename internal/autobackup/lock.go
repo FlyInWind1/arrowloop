@@ -103,18 +103,20 @@ func (l *Lock) Remove(account string) error {
 	return l.write(f)
 }
 
-// Fits reports whether password is the last one Set for account, as any is
-// while there is none.
-func (l *Lock) Fits(account, password string) bool {
+// Accounts are the accounts with a lock.
+func (l *Lock) Accounts() ([]string, error) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	f, err := l.read()
-	have, ok := f.Locks[account]
-	return err == nil && (!ok || have.Fits(password))
+	if err != nil {
+		return nil, err
+	}
+	delete(f.Locks, ownPassword)
+	return slices.Sorted(maps.Keys(f.Locks)), nil
 }
 
-// Is reports whether password is the last one Set for account. Unlike Fits it
-// is false for an account that never set one.
+// Is reports whether password is the last one Set for account, which is false
+// for an account that never set one.
 func (l *Lock) Is(account, password string) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()

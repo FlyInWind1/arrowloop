@@ -4,12 +4,15 @@ import (
 	"bytes"
 	"crypto/rand"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 
 	"github.com/gofrs/flock"
@@ -209,6 +212,23 @@ func peekKey(path string) (sealedkey.State, error) {
 		return sealedkey.State{}, err
 	}
 	return box.State(), nil
+}
+
+// PasswordAccounts are the accounts whose passwords open the key beside the
+// configuration at configPath.
+func PasswordAccounts(configPath string) ([]string, error) {
+	path := filepath.Join(filepath.Dir(configPath), KeyFileName)
+	body, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	var kept struct {
+		Passwords map[string]json.RawMessage `json:"passwords"`
+	}
+	if err := json.Unmarshal(body, &kept); err != nil {
+		return nil, fmt.Errorf("%s is damaged: %w", path, err)
+	}
+	return slices.Sorted(maps.Keys(kept.Passwords)), nil
 }
 
 // lockKey keeps every other start away from the key until unlock is called.

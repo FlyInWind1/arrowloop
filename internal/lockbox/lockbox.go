@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"path/filepath"
+	"slices"
 	"sync"
 
 	"github.com/junkerderprovinz/arrowloop/internal/autobackup"
@@ -126,8 +127,9 @@ func (b *Box) follow() {
 	}()
 }
 
-// SetPassword lets the password of account open the key and the next backups.
-// It is called with every password somebody sets or signs in with.
+// SetPassword lets the password of account open the key and the next backups,
+// and no other password. It is called with every password somebody sets or
+// signs in with.
 func (b *Box) SetPassword(account, password string) error {
 	was := b.key.State().Recoverable
 	if err := b.key.SetPassword(account, password); err != nil {
@@ -142,6 +144,32 @@ func (b *Box) SetPassword(account, password string) error {
 	}
 	if !was {
 		b.follow()
+	}
+	return errors.Join(err, b.removeOthers(account))
+}
+
+// accounts are all whose password opens the key or the next backups.
+func (b *Box) accounts() ([]string, error) {
+	opens, err := security.PasswordAccounts(b.config)
+	if err != nil {
+		return nil, err
+	}
+	locks, err := b.lock.Accounts()
+	if err != nil {
+		return nil, err
+	}
+	return slices.Compact(slices.Sorted(slices.Values(slices.Concat(opens, locks)))), nil
+}
+
+// removeOthers ends the passwords of every account but the given one. An
+// install has one password, and a settings folder that moved between the app
+// and a server brings the one it had there under another account.
+func (b *Box) removeOthers(account string) error {
+	accounts, err := b.accounts()
+	for _, other := range accounts {
+		if other != account {
+			err = errors.Join(err, b.RemovePassword(other))
+		}
 	}
 	return err
 }
@@ -172,14 +200,24 @@ func (b *Box) ChangeAppPassword(current, next string) error {
 		return ErrWrongPassword
 	}
 	if next == "" {
-		return b.RemovePassword(AppAccount)
+		return errors.Join(b.removeOthers(AppAccount), b.RemovePassword(AppAccount))
 	}
 	return b.SetPassword(AppAccount, next)
 }
 
 // AppPasswordFits reports whether password is the one of an app without a
-// sign-in, as any is while there is none.
-func (b *Box) AppPasswordFits(password string) bool { return b.lock.Fits(AppAccount, password) }
+// sign-in, as any is while there is none. In a settings folder that came from
+// a server it is the one from there until the app sets its own.
+func (b *Box) AppPasswordFits(password string) bool {
+	accounts, err := b.lock.Accounts()
+	if err != nil {
+		return false
+	}
+	if slices.Contains(accounts, AppAccount) {
+		accounts = []string{AppAccount}
+	}
+	return len(accounts) == 0 || slices.ContainsFunc(accounts, func(a string) bool { return b.lock.Is(a, password) })
+}
 
 // Knows reports whether password is the one account set or signed in with last.
 func (b *Box) Knows(account, password string) bool { return b.lock.Is(account, password) }
