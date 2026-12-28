@@ -53,6 +53,8 @@ describe('the names of the kinds', () => {
     expect(kindName(t, 'phone')).toBe('Phone app')
     expect(kindName(t, 'android')).toBe('Phone app')
     expect(kindName(t, 'robot')).toBe('')
+    expect(kindName(t, '__proto__')).toBe('')
+    expect(kindName(t, 'constructor')).toBe('')
   })
 })
 

@@ -29,17 +29,18 @@ export function hasPartners(g: Pick<ConnectInfo, 'members' | 'away'>): boolean {
   return g.members.length > 0 || g.away.length > 0
 }
 
-export const KIND: Record<Deployment, TranslationKey> = {
-  container: 'instances.kind.container',
-  server: 'instances.kind.server',
-  desktop: 'instances.kind.desktop',
-  phone: 'instances.kind.phone',
-  android: 'instances.kind.phone',
-}
+const KIND = new Map<string, TranslationKey>([
+  ['container', 'instances.kind.container'],
+  ['server', 'instances.kind.server'],
+  ['desktop', 'instances.kind.desktop'],
+  ['phone', 'instances.kind.phone'],
+  ['android', 'instances.kind.phone'],
+] satisfies [Deployment, TranslationKey][])
 
 /** The kind an instance announced, in the reader's words, or nothing for one it did not. */
 export function kindName(t: Translate, deployment: string): string {
-  return deployment in KIND ? t(KIND[deployment as Deployment]) : ''
+  const kind = KIND.get(deployment)
+  return kind ? t(kind) : ''
 }
 
 /** The line under a member that the relay lists but that has not called yet. */
