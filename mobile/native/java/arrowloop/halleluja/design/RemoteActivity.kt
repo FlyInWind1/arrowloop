@@ -8,6 +8,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
@@ -33,6 +34,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 class RemoteActivity : Activity() {
 
     private lateinit var web: WebView
+    private var leftAt = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -120,6 +122,7 @@ class RemoteActivity : Activity() {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { back() }
         }
 
+        leftAt = savedInstanceState?.getLong(LEFT_AT) ?: 0L
         // A view that comes back goes on from where it was, unless the engine
         // that opened it is gone. The window went with it, and any app may
         // listen on its port since.
@@ -130,8 +133,21 @@ class RemoteActivity : Activity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        // This window lies over the app's own lock screen.
+        val away = leftAt != 0L && SystemClock.elapsedRealtime() - leftAt > StartJobActivity.AWAY_MS
+        if (away && StartJobActivity.Look.of(this).lock) finish()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        leftAt = SystemClock.elapsedRealtime()
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        outState.putLong(LEFT_AT, SystemClock.elapsedRealtime())
         web.saveState(outState)
     }
 
@@ -155,6 +171,7 @@ class RemoteActivity : Activity() {
         const val EXTRA_TITLE = "title"
         const val EXTRA_CLOSE = "close"
 
+        private const val LEFT_AT = "leftAt"
         private const val TITLE_SP = 16f
         private const val BODY_SP = 14f
         private const val TOUCH_DP = 48

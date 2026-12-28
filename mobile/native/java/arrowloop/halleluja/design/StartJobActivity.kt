@@ -116,6 +116,8 @@ class StartJobActivity : Activity() {
         } catch (_: Exception) {
             // A host's broken bundle only means nothing is marked as chosen.
             null
+        } catch (_: StackOverflowError) {
+            null
         }
         // The configuration is read off the main thread, as it can be large.
         Thread {
@@ -284,7 +286,7 @@ class StartJobActivity : Activity() {
         private const val ASKING = "asking"
 
         /** Time away before the lock closes again, as in App.tsx. */
-        private const val AWAY_MS = 60_000L
+        internal const val AWAY_MS = 60_000L
 
         /** Where EngineModule.setLook keeps what the app hands over. */
         const val PREFS = "look"
