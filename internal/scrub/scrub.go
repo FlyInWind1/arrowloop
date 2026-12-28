@@ -17,8 +17,8 @@ import (
 // Text scrubs a text without knowing the jobs it may quote.
 func Text(text string) string { return Home(withoutHookOutput(Secrets(text))) }
 
-// Secrets takes only the passwords and keys out of a text, for the log and the
-// pages of the person whose machine it is.
+// Secrets takes out the parameters and passwords alone, for a text that stays
+// on the machine.
 func Secrets(text string) string {
 	text = quotedText.ReplaceAllStringFunc(text, func(q string) string {
 		plain, err := strconv.Unquote(q)
@@ -88,7 +88,17 @@ var userinfo = regexp.MustCompile(`([a-zA-Z][a-zA-Z0-9+.-]*://[^/\s:@]*):[^/\s@]
 // What follows it is the command's own output.
 var hookStatus = regexp.MustCompile(`^(exit status -?\d+|gave no answer within \S+)`)
 
+// withoutHookOutput goes line by line, since a log holds the failures of many
+// runs.
 func withoutHookOutput(text string) string {
+	lines := strings.Split(text, "\n")
+	for i, line := range lines {
+		lines[i] = withoutOutput(line)
+	}
+	return strings.Join(lines, "\n")
+}
+
+func withoutOutput(text string) string {
 	for _, failed := range []string{hook.BeforeFailed, hook.AfterFailed} {
 		at := strings.Index(text, failed)
 		if at < 0 {
@@ -111,10 +121,16 @@ func withoutHookOutput(text string) string {
 // homeFolder is a user's own folder, which is usually named after the person.
 // Windows allows spaces in the name, so it ends only at a separator, a quote,
 // a colon or the end of a line.
-var homeFolder = regexp.MustCompile(`(?i)(^|[\s"'(=:,])(?:[a-z]:)?[\\/]+(?:home|users)[\\/]+[^\\/"'\n:]+`)
+var homeFolder = regexp.MustCompile(`(?i)(^|[\s"'(=:,])(?:[a-z]:)?[\\/]+(?:var[\\/]+)?(?:home|users)[\\/]+[^\\/"'\n:]+`)
 
-// Home writes every home folder in s as "~".
-func Home(s string) string { return homeFolder.ReplaceAllString(s, "${1}~") }
+// ownMedia is where a Linux desktop mounts the drives of the person at it.
+var ownMedia = regexp.MustCompile(`(^|[\s"'(=,])/+(?:run/+)?media/+[^/"'\n:]+`)
+
+// Home writes every home folder in s, and every folder for a person's own
+// drives, as "~".
+func Home(s string) string {
+	return ownMedia.ReplaceAllString(homeFolder.ReplaceAllString(s, "${1}~"), "${1}~")
+}
 
 // WithoutParameters drops the parameters of an rclone connection string, such
 // as ":s3,access_key_id=X,secret_access_key=Y:bucket", which can hold a key.

@@ -14,6 +14,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode"
 
 	"github.com/junkerderprovinz/parleyport/kit/notify"
 	rclonefs "github.com/rclone/rclone/fs"
@@ -155,12 +156,26 @@ type Runner struct {
 	groups map[string]bool
 }
 
+// logLine keeps a password in a side out of the log, which on a container is
+// stored outside the settings folder, and a line break in the name of a file
+// from starting a line that reads like one of ours.
+func logLine(text string) string {
+	return strings.Map(func(c rune) rune {
+		if unicode.IsControl(c) || c == '\u2028' || c == '\u2029' {
+			return ' '
+		}
+		return c
+	}, scrub.Secrets(text))
+}
+
 // New builds a runner. hist may be nil, which turns off the run log. The
 // notifications go where the configuration says, and follow it on a reload.
 func New(cfg *job.Config, hist *history.DB, log func(string, ...any)) *Runner {
 	if log == nil {
 		log = func(string, ...any) {}
 	}
+	write := log
+	log = func(format string, args ...any) { write("%s", logLine(fmt.Sprintf(format, args...))) }
 
 	// Volumes are remembered beside the configuration, so a drive that is not
 	// plugged in can still be named by its label. The registry is per process,

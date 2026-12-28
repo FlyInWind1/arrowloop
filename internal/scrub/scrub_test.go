@@ -41,6 +41,10 @@ func TestAHomeFolderBecomesATilde(t *testing.T) {
 		"/Users/anna":                          "~",
 		"nas:/home/bob/x":                      "nas:~/x",
 		`open "C:\Users\bob\x": access denied`: `open "~\x": access denied`,
+		"/var/home/bob/Pictures":               "~/Pictures",
+		"/run/media/bob/Stick/x":               "~/Stick/x",
+		"/media/bob/Stick":                     "~/Stick",
+		"/srv/media/films/2024":                "/srv/media/films/2024",
 		"/mnt/user/photos":                     "/mnt/user/photos",
 		"/storage/emulated/0/DCIM":             "/storage/emulated/0/DCIM",
 	} {
@@ -102,5 +106,18 @@ func TestTheOwnersOwnViewLosesOnlySecrets(t *testing.T) {
 		if got := Secrets(in); got != want {
 			t.Errorf("Secrets(%q) = %q, want %q", in, got, want)
 		}
+	}
+}
+
+func TestTheOutputOfEveryHookInALogIsLeftOut(t *testing.T) {
+	got := Text("a: the command after the run failed: exit status 1: FIRST\n" +
+		"b: 3 copied\n" +
+		"c: the command before the run failed, so the run did not start: exit status 3: SECOND\n" +
+		"d: 1 copied")
+	if strings.Contains(got, "FIRST") || strings.Contains(got, "SECOND") {
+		t.Errorf("Text kept what a command printed: %q", got)
+	}
+	if !strings.Contains(got, "b: 3 copied") || !strings.Contains(got, "d: 1 copied") {
+		t.Errorf("Text lost the lines of other jobs: %q", got)
 	}
 }

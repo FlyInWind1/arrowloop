@@ -2,6 +2,7 @@ package daemon_test
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"sync"
 	"testing"
@@ -110,7 +111,7 @@ func TestAKeepSetOnTheRunnerOutranksTheConfiguration(t *testing.T) {
 			r := daemon.New(cfg, hist, func(format string, args ...any) {
 				mu.Lock()
 				defer mu.Unlock()
-				scheduled = scheduled || strings.Contains(format, "nothing will run on its own")
+				scheduled = scheduled || strings.Contains(fmt.Sprintf(format, args...), "nothing will run on its own")
 			})
 			r.SetHistoryKeep(tc.keep)
 			ctx, stop := context.WithCancel(context.Background())
