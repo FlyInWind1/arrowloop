@@ -86,7 +86,7 @@ func (l *TrayLive) apply() {
 		icon = l.set.Idle
 	}
 	l.tray.SetIcon(icon)
-	l.tray.SetTooltip(l.tooltip())
+	l.tray.SetTooltip(tooltipText(l.tooltip()))
 }
 
 // tooltip is the one line the shell will show, built under the lock.

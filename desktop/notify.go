@@ -84,7 +84,7 @@ func (t *teller) watch(ctx context.Context, runner *daemon.Runner, store *deskse
 				err := t.service.SendNotification(notifications.NotificationOptions{
 					ID:    f.ID,
 					Title: "ArrowLoop",
-					Body:  notice(store.Words(), f),
+					Body:  notificationText(notice(store.Words(), f)),
 					Sound: sound(),
 				})
 				if err != nil {
