@@ -63,7 +63,7 @@ func seesNoLogin(r *http.Request) bool {
 
 // fitGuestJobs makes the job list a guest sends what it may save over stored,
 // the jobs as the file holds them, or says what it may not change.
-func fitGuestJobs(r *http.Request, cfg *job.Config, sent, stored []map[string]any) error {
+func (s *Server) fitGuestJobs(r *http.Request, cfg *job.Config, sent, stored []map[string]any) error {
 	if !fromGuest(r) {
 		return nil
 	}
@@ -84,7 +84,7 @@ func fitGuestJobs(r *http.Request, cfg *job.Config, sent, stored []map[string]an
 				return err
 			}
 		}
-		if err := guestSides(entry, was); err != nil {
+		if err := s.guestSides(entry, was); err != nil {
 			return err
 		}
 		// A new job may take the name another gives up in the same list, and
@@ -159,8 +159,8 @@ func refuseClosed(w http.ResponseWriter, r *http.Request) {
 
 // guestSides refuses sides a guest may not give a job, unless they are as
 // stored. A nil stored is a new job.
-func guestSides(entry, stored map[string]any) error {
-	if err := offSettings(entry, stored); err != nil {
+func (s *Server) guestSides(entry, stored map[string]any) error {
+	if err := s.offSettings(entry, stored); err != nil {
 		return err
 	}
 	for key, v := range entry {
@@ -182,9 +182,9 @@ func namesServer(side fspath.Parsed) bool {
 	return strings.HasPrefix(side.Name, ":") || side.Config != nil
 }
 
-// offSettings refuses a job on ArrowLoop's own settings folder unless both
+// offSettings refuses a job on ArrowLoop's settings or their backups unless both
 // sides are as stored. A nil stored is a new job.
-func offSettings(entry, stored map[string]any) error {
+func (s *Server) offSettings(entry, stored map[string]any) error {
 	moved := false
 	var sides []string
 	for key, v := range entry {
@@ -200,7 +200,7 @@ func offSettings(entry, stored map[string]any) error {
 		return nil
 	}
 	for _, side := range sides {
-		if onSettings(side) {
+		if s.onSettings(side) {
 			return private(side)
 		}
 	}
@@ -208,11 +208,14 @@ func offSettings(entry, stored map[string]any) error {
 }
 
 // onSettings reports whether a side is, holds or lies in ArrowLoop's own
-// settings folder, or on a phone the app's.
-func onSettings(side string) bool {
+// settings folder, the folder of the automatic backups, which hold the same,
+// or on a phone the app's.
+func (s *Server) onSettings(side string) bool {
+	backups := s.Runner.Config().BackupDir()
 	return slices.ContainsFunc(localFolders(side, 8), func(dir string) bool {
 		file := config.GetConfigPath()
-		return ownfiles.Check(dir) != nil || ownfiles.In(dir) || inPhoneApp(file, dir) || abovePhoneApp(file, dir)
+		return ownfiles.Check(dir) != nil || ownfiles.In(dir) ||
+			ownfiles.Under(backups, dir) || ownfiles.Under(dir, backups) || inPhoneApp(file, dir) || abovePhoneApp(file, dir)
 	})
 }
 

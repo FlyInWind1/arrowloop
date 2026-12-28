@@ -103,6 +103,10 @@ func (s *Server) groupSaveJob(w http.ResponseWriter, r *http.Request) {
 	name = was.Name
 	saved, err := fitForOwner(entry, jobs[at], s.groupReach(jobs))
 	if err == nil {
+		// Browsing may go above the settings folder, a job may not.
+		err = s.offSettings(entry, jobs[at])
+	}
+	if err == nil {
 		jobs[at] = entry
 		var next *job.Config
 		if next, err = s.Runner.Config().SaveJobs(jobs); err == nil {
@@ -314,10 +318,6 @@ func fitForOwner(entry, stored map[string]any, reach groupReach) (string, error)
 		}
 		entry[key] = side
 	}
-	// Browsing may go above the settings folder, a job may not.
-	if err := offSettings(entry, stored); err != nil {
-		return "", err
-	}
 	return name, nil
 }
 
@@ -394,7 +394,7 @@ func (s *Server) groupReach(jobs []map[string]any) groupReach {
 	for _, d := range volume.Remembered() {
 		g.drives[d.ID] = true
 	}
-	for _, dir := range []string{s.Runner.Config().Dir(), filepath.Dir(rcloneconfig.GetConfigPath())} {
+	for _, dir := range []string{s.Runner.Config().Dir(), s.Runner.Config().BackupDir(), filepath.Dir(rcloneconfig.GetConfigPath())} {
 		if filepath.IsAbs(dir) {
 			g.private = append(g.private, filepath.Clean(dir))
 		}
@@ -515,7 +515,7 @@ func (g groupReach) holdsPrivate(dir string) bool {
 
 func private(side string) error {
 	return &refusedSide{code: sidePrivate, side: side, why: fmt.Sprintf(
-		"%s holds this instance's own settings, so only this instance itself sets up a job there", side)}
+		"%s holds this instance's own settings or their backups, so only this instance itself sets up a job there", side)}
 }
 
 // isShare reports whether p names a network share or a device by its

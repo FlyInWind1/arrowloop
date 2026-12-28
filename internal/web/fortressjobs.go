@@ -138,7 +138,7 @@ func (s *Server) fortressCreate(ctx context.Context, from kitfortress.Caller, bo
 		return nil, &kitfortress.Refusal{Code: "no_such_target"}
 	}
 	right := to.side(name)
-	if onSettings(right) {
+	if s.onSettings(right) {
 		return nil, &kitfortress.Refusal{Code: "no_such_target"}
 	}
 	if s.taken(ctx, right) {

@@ -396,3 +396,49 @@ func TestOnlyTheOwnerNamesAServerInASide(t *testing.T) {
 		t.Errorf("the owner could not name a server in a side: %d %s", status, answer)
 	}
 }
+
+// withBackups is config with the automatic backups in a folder of their own.
+func withBackups(t *testing.T, config string) (string, string) {
+	t.Helper()
+	dir := filepath.Join(t.TempDir(), "kept", "backups")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	return strings.TrimSuffix(config, "}") + `,"autoBackup":{"folder":"` + filepath.ToSlash(dir) + `"}}`, dir
+}
+
+func TestOnlyTheOwnerMakesAJobOnTheBackupFolder(t *testing.T) {
+	config, left, _ := apart(t)
+	config, backups := withBackups(t, config)
+	h := engineFor(t, config)
+	away := filepath.ToSlash(left) + "/away"
+	for who, as := range map[string]*harness{"a window": windowOn(t, h), "a program": programOn(t, h)} {
+		for _, side := range []string{backups, filepath.Dir(backups), ":local:" + filepath.ToSlash(backups)} {
+			job := map[string]any{"name": "grab", "left": filepath.ToSlash(side), "right": away}
+			if status, said := as.add(t, job); status != http.StatusBadRequest || !strings.Contains(said, "settings") {
+				t.Errorf("%s made a job from %s: %d %s", who, side, status, said)
+			}
+		}
+	}
+	job := map[string]any{"name": "copies", "left": filepath.ToSlash(backups), "right": away}
+	if status, said := h.add(t, job); status != http.StatusCreated {
+		t.Errorf("the owner could not send the backups elsewhere: %d %s", status, said)
+	}
+}
+
+func TestAPairedInstancePointsNoJobAtTheBackupFolder(t *testing.T) {
+	config, _, right := apart(t)
+	config, backups := withBackups(t, config)
+	config = strings.Replace(config, `]`, `,{"name":"copies","left":"`+filepath.ToSlash(backups)+`","right":"`+filepath.ToSlash(right)+`/copies","state":"%[1]s/copies.db","quietPeriod":"0s","disabled":true}]`, 1)
+	a, _, _, bID := pairedPair(t, config)
+	got := openOn(t, a, bID, "photos")
+	got.Job["left"] = filepath.ToSlash(backups)
+	if status, body := saveOn(t, a, bID, "photos", got.Job); status != http.StatusBadRequest || !strings.Contains(body, `"group-side-private"`) {
+		t.Errorf("a job on the backup folder = %d %s, want it refused", status, body)
+	}
+	copies := openOn(t, a, bID, "copies")
+	copies.Job["schedule"] = "0 5 * * *"
+	if status, body := saveOn(t, a, bID, "copies", copies.Job); status != http.StatusOK {
+		t.Errorf("a new schedule for the owner's job on that folder = %d %s", status, body)
+	}
+}

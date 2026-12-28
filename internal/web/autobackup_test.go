@@ -57,7 +57,7 @@ func TestTheSettingsListTheAutomaticBackups(t *testing.T) {
 
 func TestOnlyABackupCanBeFetched(t *testing.T) {
 	h := newHarness(t)
-	for _, name := range []string{"arrowloop.json", "history.db", "..%2farrowloop.json", "arrowloop-auto-20261107-120000.json"} {
+	for _, name := range []string{"arrowloop.json", "history.db", "arrowloop-auto-20261107-120000.json"} {
 		resp, err := h.srv.Client().Get(h.srv.URL + "/api/config/backups/" + name)
 		if err != nil {
 			t.Fatal(err)

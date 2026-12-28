@@ -159,7 +159,7 @@ func (s *Server) saveRemote(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err)
 		return
 	}
-	if fromGuest(r) && len(s.jobsOn(name)) > 0 && onSettings(":"+body.Type+","+configmap.Simple(body.Settings).String()+":") {
+	if fromGuest(r) && len(s.jobsOn(name)) > 0 && s.onSettings(":"+body.Type+","+configmap.Simple(body.Settings).String()+":") {
 		s.writeRefusal(w, private(name))
 		return
 	}

@@ -1622,7 +1622,7 @@ func (s *Server) writeConfig(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, err)
 		return
 	}
-	if err := fitGuestJobs(r, saved, body.Jobs, stored); err != nil {
+	if err := s.fitGuestJobs(r, saved, body.Jobs, stored); err != nil {
 		s.writeRefusal(w, err)
 		return
 	}
