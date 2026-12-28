@@ -27,6 +27,13 @@ import (
 // name the wifis they start on, which wait until one is reported.
 const Stale = 10 * time.Minute
 
+// pulse is how often a store that watches for sleep looks at the clock, and
+// asleep the gap between two looks that means the process stood still.
+const (
+	pulse  = 15 * time.Second
+	asleep = time.Minute
+)
+
 // State is what was last reported, and when.
 type State struct {
 	// Reason is empty when nothing is holding runs back; otherwise it is the
@@ -87,6 +94,11 @@ type Store struct {
 	// routed, when set, is asked before a job that needs a network.
 	routed func() bool
 
+	// awake is when the process was last seen running, zero while nobody
+	// watches for sleep. slept is set from a gap in it until the next report.
+	awake time.Time
+	slept bool
+
 	// leaves is where this machine's traffic leaves from, swapped in tests.
 	// Nil means Leaves.
 	leaves func() []netip.Addr
@@ -113,15 +125,54 @@ func (s *Store) CheckRoutes(routed func() bool) {
 	s.routed = routed
 }
 
+// WatchForSleep stops the store from naming a wifi that was reported before the
+// process stood still, until ctx ends. The device may have moved to a network
+// that hands out the same addresses in the meantime, and the engine's clock can
+// start a run before the app has reported it.
+func (s *Store) WatchForSleep(ctx context.Context) {
+	s.mu.Lock()
+	s.awake = s.clock().Round(0)
+	s.mu.Unlock()
+	go func() {
+		tick := time.NewTicker(pulse)
+		defer tick.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-tick.C:
+				s.mu.Lock()
+				s.noticeSleep()
+				s.mu.Unlock()
+			}
+		}
+	}()
+}
+
+// noticeSleep compares the wall clock, since the monotonic one stands still
+// with a suspended phone. The caller holds the lock.
+func (s *Store) noticeSleep() {
+	if s.awake.IsZero() {
+		return
+	}
+	now := s.clock().Round(0)
+	if now.Sub(s.awake) > asleep {
+		s.slept = true
+	}
+	s.awake = now
+}
+
 // Report records what a device says about itself and tells whether that can
 // change what is held. An empty reason on a device with a network clears the
 // hold.
 func (s *Store) Report(d Device) (changed bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	changed = s.at.IsZero() || s.stale() || !reflect.DeepEqual(s.last, d)
+	s.noticeSleep()
+	changed = s.at.IsZero() || s.stale() || s.slept || !reflect.DeepEqual(s.last, d)
 	s.last = d
 	s.at = s.clock()
+	s.slept = false
 	s.once.Do(func() { close(s.reported) })
 	return changed
 }
@@ -131,15 +182,16 @@ func (s *Store) Report(d Device) (changed bool) {
 func (s *Store) Reported() <-chan struct{} { return s.reported }
 
 // Wifi returns the name of the wifi this machine's traffic leaves by, or ""
-// when that is not certain: no wifi was reported, the report is stale, or the
-// traffic leaves from an address the device did not report for that wifi. The
-// last is looked up on every call, since a report can be older than the
-// network it describes, as CheckRoutes explains.
+// when that is not certain: no wifi was reported, the report is stale or from
+// before the process slept, or the traffic leaves from an address the device
+// did not report for that wifi. The last is looked up on every call, since a
+// report can be older than the network it describes, as CheckRoutes explains.
 func (s *Store) Wifi() string {
-	s.mu.RLock()
-	wifi, stale, leaves := s.last.Wifi, s.stale(), s.leaves
-	s.mu.RUnlock()
-	if wifi.Name == "" || stale {
+	s.mu.Lock()
+	s.noticeSleep()
+	wifi, old, leaves := s.last.Wifi, s.stale() || s.slept, s.leaves
+	s.mu.Unlock()
+	if wifi.Name == "" || old {
 		return ""
 	}
 	if leaves == nil {

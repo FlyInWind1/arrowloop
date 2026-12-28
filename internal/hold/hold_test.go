@@ -230,6 +230,30 @@ func TestAWifiTheTrafficNoLongerLeavesByIsNotBelieved(t *testing.T) {
 	}
 }
 
+func TestAWifiReportedBeforeThePhoneSleptIsNotBelieved(t *testing.T) {
+	s, now := at(time.Now())
+	home(s)
+	leavingFrom(s, "192.168.1.23")
+	s.WatchForSleep(t.Context())
+	*now = now.Add(pulse)
+	if got := s.Wifi(); got != "Home" {
+		t.Fatalf("Wifi() = %q on a phone that stayed awake, want Home", got)
+	}
+
+	*now = now.Add(2 * asleep)
+	for range 2 {
+		if got := s.Wifi(); got != "" {
+			t.Errorf("Wifi() = %q after the phone slept, want none", got)
+		}
+	}
+	if !s.Report(s.last) {
+		t.Error("the first report after the sleep changed nothing")
+	}
+	if got := s.Wifi(); got != "Home" {
+		t.Errorf("Wifi() = %q after a new report, want Home", got)
+	}
+}
+
 func TestAnAddressInIPv6FormStillMatches(t *testing.T) {
 	s, _ := at(time.Now())
 	leavingFrom(s, "::ffff:192.168.1.23")

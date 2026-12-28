@@ -199,6 +199,7 @@ func (o Options) cmdWeb(ctx context.Context, args []string) error {
 	// still reaches its servers, so only the phone asks for one.
 	if deployed == "phone" {
 		held.CheckRoutes(hold.Routed)
+		held.WatchForSleep(ctx)
 	}
 	runner.SetCondition(held.Condition())
 	switch {
