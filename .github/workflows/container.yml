@@ -20,7 +20,6 @@ on:
 
 permissions:
   contents: read
-  packages: write
 
 # Each part keeps apart two runs that must not cancel each other. The literal
 # prefix, because github.workflow is the caller's name under release.yml and
@@ -124,6 +123,9 @@ jobs:
     if: ${{ !failure() && !cancelled() && (github.ref_type == 'tag' || github.ref_name == 'main' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
