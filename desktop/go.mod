@@ -25,7 +25,7 @@ require (
 	github.com/junkerderprovinz/arrowloop v1.9.0
 	github.com/junkerderprovinz/parleyport v1.6.4
 	github.com/rclone/rclone v1.76.1
-	github.com/wailsapp/wails/v3 v3.1.0
+	github.com/wailsapp/wails/v3 v3.2.0
 	github.com/zalando/go-keyring v0.2.9
 	golang.org/x/image v0.49.0
 	golang.org/x/sys v0.51.0
@@ -100,7 +100,7 @@ require (
 	github.com/cloudinary/cloudinary-go/v2 v2.16.1 // indirect
 	github.com/cloudsoda/go-smb2 v0.0.0-20260918041005-0c5d69b69701 // indirect
 	github.com/cloudsoda/sddl v0.0.0-20250224235906-926454e91efc // indirect
-	github.com/coder/websocket v1.8.16 // indirect
+	github.com/coder/websocket v1.8.17 // indirect
 	github.com/colinmarc/hdfs/v2 v2.4.0 // indirect
 	github.com/coreos/go-oidc/v3 v3.22.0 // indirect
 	github.com/coreos/go-semver v0.3.1 // indirect
@@ -111,7 +111,7 @@ require (
 	github.com/diskfs/go-diskfs v1.9.4 // indirect
 	github.com/dromara/dongle v1.0.1 // indirect
 	github.com/dropbox/dropbox-sdk-go-unofficial/v6 v6.6.2 // indirect
-	github.com/ebitengine/purego v0.11.1 // indirect
+	github.com/ebitengine/purego v0.11.3 // indirect
 	github.com/eclipse/paho.golang v0.24.0 // indirect
 	github.com/emersion/go-message v0.18.2 // indirect
 	github.com/emersion/go-vcard v0.0.0-20260618161152-d854b7e0e2d3 // indirect
@@ -184,11 +184,11 @@ require (
 	github.com/mattn/go-runewidth v0.0.31 // indirect
 	github.com/mitchellh/go-homedir v1.1.0 // indirect
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
-	github.com/ncruces/go-sqlite3 v0.38.0 // indirect
-	github.com/ncruces/go-sqlite3-wasm/v6 v6.7.35401 // indirect
+	github.com/ncruces/go-sqlite3 v0.39.1 // indirect
+	github.com/ncruces/go-sqlite3-wasm/v6 v6.9.35500 // indirect
 	github.com/ncruces/julianday v1.0.0 // indirect
 	github.com/ncw/swift/v2 v2.0.5 // indirect
-	github.com/nicholas-fedor/shoutrrr v0.27.0 // indirect
+	github.com/nicholas-fedor/shoutrrr v0.28.0 // indirect
 	github.com/oklog/ulid/v2 v2.1.2 // indirect
 	github.com/oracle/oci-go-sdk/v65 v65.127.0 // indirect
 	github.com/panjf2000/ants/v2 v2.12.1 // indirect
@@ -233,6 +233,7 @@ require (
 	github.com/x448/float16 v0.8.4 // indirect
 	github.com/xanzy/ssh-agent v0.3.3 // indirect
 	github.com/youmark/pkcs8 v0.0.0-20240726163527-a2c0da244d78 // indirect
+	github.com/yuin/goldmark/v2 v2.2.1 // indirect
 	github.com/yunify/qingstor-sdk-go/v3 v3.2.0 // indirect
 	github.com/yusufpapurcu/wmi v1.2.4 // indirect
 	github.com/zeebo/blake3 v0.2.4 // indirect
