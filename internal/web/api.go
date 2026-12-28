@@ -299,7 +299,7 @@ func (s *Server) Handler() http.Handler {
 
 // routes is every address the interface answers, before anybody is asked to
 // sign in.
-func (s *Server) routes() *http.ServeMux {
+func (s *Server) routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/jobs", s.listJobs)
 	mux.HandleFunc("GET /api/working", s.listWorking)
@@ -454,7 +454,25 @@ func (s *Server) routes() *http.ServeMux {
 	if s.UI != nil {
 		mux.Handle("/", spa{fs: s.UI, placeholder: s.Placeholder, assets: &assets{}})
 	}
-	return mux
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if hasDots(r.URL.Path) {
+			writeError(w, http.StatusBadRequest, errors.New("an address cannot have . or .. between its slashes"))
+			return
+		}
+		mux.ServeHTTP(w, r)
+	})
+}
+
+// hasDots reports whether a decoded path has a . or .. that cleaning resolves.
+// The mux matches the path as it was sent and the checks before it the cleaned
+// one, so for such a path they would decide about different routes.
+func hasDots(p string) bool {
+	for element := range strings.SplitSeq(p, "/") {
+		if element == "." || element == ".." {
+			return true
+		}
+	}
+	return false
 }
 
 // jobView is one row of the job list.
