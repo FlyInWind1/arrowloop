@@ -1,6 +1,7 @@
 package web_test
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -133,4 +134,84 @@ func TestTheAnswerToTheLastQuestionIsNoAnswerToTheNext(t *testing.T) {
 	if isClosed(targets) || len(tried) != 1 {
 		t.Errorf("tried %q, the targets open %v", tried, isClosed(targets))
 	}
+}
+
+func TestThePageAnswersWhileAPasswordIsTried(t *testing.T) {
+	gate, _ := startGate(t)
+	trying, done := make(chan struct{}, 8), make(chan struct{})
+	gate.Ask(web.StartSecret{For: "key", Wrong: remotes.ErrWrongPassword, Open: func(string) error {
+		trying <- struct{}{}
+		<-done
+		return remotes.ErrWrongPassword
+	}})
+	from := func(ctx context.Context, addr, method, path string) <-chan int {
+		answered := make(chan int, 1)
+		go func() {
+			req := httptest.NewRequestWithContext(ctx, method, path, strings.NewReader(`{"for":"key","secret":"x"}`))
+			req.RemoteAddr = addr
+			rec := httptest.NewRecorder()
+			gate.ServeHTTP(rec, req)
+			answered <- rec.Code
+		}()
+		return answered
+	}
+	within := func(what string, answered <-chan int, want int) {
+		t.Helper()
+		select {
+		case got := <-answered:
+			if got != want {
+				t.Errorf("%s = %d, want %d", what, got, want)
+			}
+		case <-time.After(5 * time.Second):
+			t.Errorf("%s got no answer", what)
+		}
+	}
+
+	ctx := t.Context()
+	first := from(ctx, "192.0.2.1:1000", http.MethodPost, "/api/start-secret")
+	<-trying
+	within("the start page", from(ctx, "192.0.2.9:1", http.MethodGet, web.HealthPath), http.StatusOK)
+	within("a second try from the same address", from(ctx, "192.0.2.1:1001", http.MethodPost, "/api/start-secret"), http.StatusTooManyRequests)
+
+	gone, leave := context.WithCancel(ctx)
+	left := from(gone, "192.0.2.2:1000", http.MethodPost, "/api/start-secret")
+	owner := from(ctx, "192.0.2.3:1000", http.MethodPost, "/api/start-secret")
+	time.Sleep(50 * time.Millisecond)
+	leave()
+	select {
+	case <-left:
+	case <-time.After(5 * time.Second):
+		t.Error("a caller that left still waits its turn")
+	}
+	close(done)
+	within("the first try", first, http.StatusForbidden)
+	within("a try from another address", owner, http.StatusForbidden)
+	if len(trying) != 1 {
+		t.Errorf("%d more passwords were tried, want the one from the address that waited", len(trying))
+	}
+}
+
+func TestAddressesOfOneIPv6NetworkTryPasswordsAsOne(t *testing.T) {
+	gate, _ := startGate(t)
+	trying, done := make(chan struct{}, 8), make(chan struct{})
+	gate.Ask(web.StartSecret{For: "key", Wrong: remotes.ErrWrongPassword, Open: func(string) error {
+		trying <- struct{}{}
+		<-done
+		return nil
+	}})
+	post := func(addr string) int {
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/start-secret", strings.NewReader(`{"for":"key","secret":"x"}`))
+		req.RemoteAddr = addr
+		rec := httptest.NewRecorder()
+		gate.ServeHTTP(rec, req)
+		return rec.Code
+	}
+	first := make(chan int, 1)
+	go func() { first <- post("[2001:db8:1:2::1]:1000") }()
+	<-trying
+	time.AfterFunc(3*time.Second, func() { close(done) })
+	if got := post("[2001:db8:1:2::2]:1000"); got != http.StatusTooManyRequests {
+		t.Errorf("a second address of the network = %d, want 429", got)
+	}
+	<-first
 }
