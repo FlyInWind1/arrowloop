@@ -156,13 +156,13 @@ describe('the conflicts list', () => {
 
   it('says that the other version is gone for good on a job without a trash', async () => {
     page([conflict('a.txt'), conflict('b.txt')], [{ ...docs, noTrash: true }])
-    expect(within(card('a.txt')).getByText('Deleted files: Gone for good')).toBeTruthy()
+    expect(within(card('a.txt')).getByText('The other version is deleted for good.')).toBeTruthy()
     expect(within(card('a.txt')).queryByText(/trash/)).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: 'More' }))
     fireEvent.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Keep left for all' }))
     const ask = await screen.findByRole('dialog', { name: 'Keep left for all' })
-    expect(ask.textContent).toContain('Deleted files: Gone for good')
+    expect(ask.textContent).toContain('The other version is deleted for good.')
     expect(ask.textContent).not.toContain('trash')
   })
 
@@ -171,7 +171,7 @@ describe('the conflicts list', () => {
     page([c], [{ ...docs, noTrash: true }])
     fireEvent.click(keep(card('a.txt'), 'left'))
     const ask = await screen.findByRole('dialog', { name: /^Keep / })
-    expect(ask.textContent).toContain('Gone for good')
+    expect(ask.textContent).toContain('deleted for good')
     expect(decide).not.toHaveBeenCalled()
     fireEvent.click(within(ask).getByRole('button', { name: /^Keep / }))
     fireEvent.click(screen.getByRole('button', { name: /^Really / }))

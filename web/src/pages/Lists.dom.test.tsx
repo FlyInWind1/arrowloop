@@ -223,7 +223,7 @@ describe('the anomalies', () => {
     answerAnomaly.mockRejectedValueOnce(Object.assign(new Error('held again'), { code: 'held-again', values: { job: 'docs' } }))
     fireEvent.click(within(ask).getByRole('button', { name: 'Run anyway' }))
     expect(answerAnomaly).toHaveBeenCalledWith('c', 'run', 'thirty')
-    expect(await screen.findByText('More has changed since. "docs" is held again, with the new figures.')).toBeTruthy()
+    expect(await screen.findByText(/"docs" is on hold once more/)).toBeTruthy()
   })
 
   it('keeps the files a brake counted folded until Show more, then names ten and counts the rest', () => {

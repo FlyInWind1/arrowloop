@@ -270,7 +270,7 @@ describe('a conflict the job settles by itself', () => {
         </Places.Provider>,
       )
       const right = await screen.findByRole('button', { name: 'Keep NAS' })
-      expect(within(right).getByRole('img', { name: 'Deleted files: Gone for good' })).toBeTruthy()
+      expect(within(right).getByRole('img', { name: 'The other version is deleted for good.' })).toBeTruthy()
     } finally {
       planned = () => Promise.resolve(plan)
     }
