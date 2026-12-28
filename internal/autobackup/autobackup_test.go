@@ -281,3 +281,23 @@ func TestCheckingAFolderLeavesNothingBehind(t *testing.T) {
 		t.Errorf("the check left %v in an existing folder", entries)
 	}
 }
+
+// A file of the check's own name can lead to one that matters, as a link does.
+func TestCheckingTheFolderLeavesAFileOfItsOwnNameAlone(t *testing.T) {
+	dir, settings := t.TempDir(), filepath.Join(t.TempDir(), "settings.json")
+	if err := os.WriteFile(settings, []byte("settings"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Link(settings, filepath.Join(dir, ".arrowloop-write-check")); err != nil {
+		t.Skipf("no links here: %v", err)
+	}
+	if err := Writable(dir); err != nil {
+		t.Errorf("a folder that takes files was refused: %v", err)
+	}
+	if got, err := os.ReadFile(settings); err != nil || string(got) != "settings" {
+		t.Errorf("the linked file holds %q, %v", got, err)
+	}
+	if left, _ := os.ReadDir(dir); len(left) != 1 {
+		t.Errorf("the check left %v behind", left)
+	}
+}

@@ -285,9 +285,15 @@ func Writable(dir string) error {
 			os.Remove(d)
 		}
 	}()
-	probe := filepath.Join(dir, probeName)
-	if err := os.WriteFile(probe, []byte("ok"), 0o600); err != nil {
+	// Under a name nothing has yet, since the folder may hold a link under any
+	// name that is known beforehand.
+	probe, err := os.CreateTemp(dir, probeName+"-*")
+	if err == nil {
+		_, err = probe.WriteString("ok")
+		err = errors.Join(err, probe.Close(), os.Remove(probe.Name()))
+	}
+	if err != nil {
 		return fmt.Errorf("the backup folder %s cannot be written to: %w", dir, err)
 	}
-	return os.Remove(probe)
+	return nil
 }
