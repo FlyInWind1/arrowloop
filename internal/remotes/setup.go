@@ -87,6 +87,22 @@ var findBackend = rclonefs.Find
 // is written under it: the setup runs on a map.
 const setupName = "arrowloop-setup"
 
+// AsksServer reports whether Setup goes online for these settings.
+func AsksServer(backend string, settings map[string]string) bool {
+	out := maps.Clone(settings)
+	unpackAuthorize(out)
+	if backend == "s3" {
+		tidyS3(out)
+		return lacksRegion(out)
+	}
+	step, ok := setupSteps[backend]
+	if !ok || !step.due(out) {
+		return false
+	}
+	_, done := setups.recall(setupKey(backend, settings))
+	return !done
+}
+
 // Setup readies a target's settings the way rclone config would: it unpacks
 // what `rclone authorize` printed with a config blob and runs the part of the
 // backend's own setup the settings still need. Answers to an earlier Question

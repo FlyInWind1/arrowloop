@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"testing"
 	"time"
 
@@ -126,5 +127,24 @@ func TestTheFolderPickerListsATargetThroughItsJobsVPN(t *testing.T) {
 	json.NewDecoder(resp.Body).Decode(&out)
 	if resp.StatusCode != http.StatusOK || len(out.Entries) != 1 || out.Entries[0].Name != "photos" {
 		t.Errorf("browse answered %s %+v, want the share's folder", resp.Status, out)
+	}
+}
+
+func TestSavingATargetAsksItsServerOnlyThroughItsJobsVPN(t *testing.T) {
+	srv, m := behindTunnel(t)
+	// The tunnel's server is gone, so it never comes up.
+	dead := regexp.MustCompile(`(?m)^Endpoint.*$`)
+	if _, err := m.Save(vpnconn.Custom, map[string]string{"config": dead.ReplaceAllString(vpntest.Start(t, nil).Config(), "Endpoint = 127.0.0.1:9")}); err != nil {
+		t.Fatal(err)
+	}
+	save := func(body string) (int, string) {
+		resp, said := putJSON(t, srv, "/api/remotes/nas", body)
+		return resp.StatusCode, said
+	}
+	if status, said := save(`{"type":"s3","settings":{"provider":"AWS","bucket":"example-bucket"}}`); status != http.StatusBadRequest {
+		t.Errorf("a save that looks the bucket up while the tunnel is down = %d %s, want it refused", status, said)
+	}
+	if status, said := save(`{"type":"webdav","settings":{"url":"http://nas.lan/","vendor":"other"}}`); status != http.StatusOK {
+		t.Errorf("a save that asks no server = %d %s", status, said)
 	}
 }

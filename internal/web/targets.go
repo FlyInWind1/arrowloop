@@ -152,22 +152,30 @@ func (s *Server) saveRemote(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Query().Has("new") {
 		save = remotes.Create
 	}
-	if err := fromAfar(r, r.PathValue("name"), body.Type, body.Settings); err != nil {
+	name, ctx := r.PathValue("name"), r.Context()
+	if err := fromAfar(r, name, body.Type, body.Settings); err != nil {
 		writeError(w, http.StatusBadRequest, err)
 		return
 	}
-	settings, ok := setUp(w, r, body)
+	if remotes.AsksServer(body.Type, body.Settings) {
+		var err error
+		if ctx, err = s.targetVPN(ctx, name, true); err != nil {
+			refuseSetup(w, err)
+			return
+		}
+	}
+	settings, ok := setUp(ctx, w, body)
 	if !ok {
 		return
 	}
 	if body.Label != "" {
 		settings[remotes.LabelKey] = body.Label
 	}
-	if err := save(r.PathValue("name"), body.Type, settings); err != nil {
+	if err := save(name, body.Type, settings); err != nil {
 		refuseTarget(w, err, body.Label)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"saved": r.PathValue("name")})
+	writeJSON(w, http.StatusOK, map[string]any{"saved": name})
 }
 
 // addRemote writes a new target called what somebody typed, under an id the
@@ -182,7 +190,7 @@ func (s *Server) addRemote(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err)
 		return
 	}
-	settings, ok := setUp(w, r, body)
+	settings, ok := setUp(r.Context(), w, body)
 	if !ok {
 		return
 	}
@@ -211,10 +219,10 @@ type targetBody struct {
 
 // setUp runs rclone's setup over the settings. A setup that signs in fails
 // the way a test of the same settings does, and says so in the same terms.
-func setUp(w http.ResponseWriter, r *http.Request, body targetBody) (map[string]string, bool) {
-	settings, question, err := remotes.Setup(r.Context(), body.Type, body.Settings)
+func setUp(ctx context.Context, w http.ResponseWriter, body targetBody) (map[string]string, bool) {
+	settings, question, err := remotes.Setup(ctx, body.Type, body.Settings)
 	if err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]any{"error": scrub.Secrets(err.Error()), "failure": failure.OfError(err)})
+		refuseSetup(w, err)
 		return nil, false
 	}
 	if question != nil {
@@ -228,6 +236,10 @@ func setUp(w http.ResponseWriter, r *http.Request, body targetBody) (map[string]
 		settings = map[string]string{}
 	}
 	return settings, true
+}
+
+func refuseSetup(w http.ResponseWriter, err error) {
+	writeJSON(w, http.StatusBadRequest, map[string]any{"error": scrub.Secrets(err.Error()), "failure": failure.OfError(err)})
 }
 
 // targetNameTaken is the code a label another target goes by is refused with.

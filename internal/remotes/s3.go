@@ -66,20 +66,25 @@ var awsGlobal = "https://s3.amazonaws.com"
 // elsewhere. rclone follows a bucket's region by itself only without an
 // endpoint, so the global one, which rclone uses anyway, is dropped.
 func awsRegion(ctx context.Context, settings map[string]string) {
-	if settings["provider"] != "AWS" {
+	if !lacksRegion(settings) {
 		return
+	}
+	if region := bucketRegion(ctx, strings.Trim(settings[BucketKey], "/")); region != "" {
+		settings["region"] = region
+	}
+}
+
+// lacksRegion reports whether settings name a bucket at AWS without its
+// region, and drops the global endpoint.
+func lacksRegion(settings map[string]string) bool {
+	if settings["provider"] != "AWS" {
+		return false
 	}
 	host := strings.TrimSuffix(strings.TrimPrefix(strings.TrimPrefix(settings["endpoint"], "https://"), "http://"), "/")
 	if strings.EqualFold(host, "s3.amazonaws.com") {
 		settings["endpoint"] = ""
 	}
-	bucket := strings.Trim(settings[BucketKey], "/")
-	if strings.TrimSpace(settings["region"]) != "" || bucket == "" || settings["endpoint"] != "" {
-		return
-	}
-	if region := bucketRegion(ctx, bucket); region != "" {
-		settings["region"] = region
-	}
+	return strings.TrimSpace(settings["region"]) == "" && strings.Trim(settings[BucketKey], "/") != "" && settings["endpoint"] == ""
 }
 
 // bucketRegion asks AWS where a bucket is, or returns "" when it cannot say.
