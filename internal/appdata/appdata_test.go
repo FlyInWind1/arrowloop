@@ -339,3 +339,89 @@ func TestListingsLeaveLinksOut(t *testing.T) {
 		t.Fatalf("listed through a link: %v", listed)
 	}
 }
+
+// An app can put a link into its own folder, and the server may be root, which
+// opens every other app's folder.
+func TestALinkIntoAnotherAppsFolderIsRefused(t *testing.T) {
+	root, seed, addr := start(t, false)
+	other := filepath.Join(root, "com.other", "files")
+	if err := os.MkdirAll(other, 0o770); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(other, "save.dat"), []byte("private"), 0o660); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join("..", "..", "com.other", "files"), filepath.Join(root, "com.example", "files", "door")); err != nil {
+		t.Skipf("cannot make a link here: %v", err)
+	}
+	client := connect(t, addr, seed)
+	door := "/com.example/files/door"
+	for name, use := range map[string]func() error{
+		"open": func() error { _, err := client.Open(door + "/save.dat"); return err },
+		"create": func() error {
+			f, err := client.Create(door + "/new.dat")
+			if err == nil {
+				f.Close()
+			}
+			return err
+		},
+		"list":   func() error { _, err := client.ReadDir(door); return err },
+		"stat":   func() error { _, err := client.Stat(door + "/save.dat"); return err },
+		"mkdir":  func() error { return client.Mkdir(door + "/sub") },
+		"rename": func() error { return client.Rename(door+"/save.dat", "/com.example/files/mine.dat") },
+		"remove": func() error { return client.Remove(door + "/save.dat") },
+	} {
+		if use() == nil {
+			t.Errorf("%s went through", name)
+		}
+	}
+	left, err := os.ReadDir(other)
+	if err != nil || len(left) != 1 || left[0].Name() != "save.dat" {
+		t.Errorf("the other app's folder now holds %v, %v", left, err)
+	}
+}
+
+func TestAFolderSwappedForALinkMeanwhileLeadsNowhere(t *testing.T) {
+	outside, root := t.TempDir(), t.TempDir()
+	files := filepath.Join(root, "com.example", "files")
+	door, folder := filepath.Join(files, "door"), filepath.Join(files, "folder")
+	if err := os.MkdirAll(folder, 0o770); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(outside, door); err != nil {
+		t.Skipf("cannot make a link here: %v", err)
+	}
+	h, err := newHandler(root, false, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stop, done := make(chan struct{}), make(chan struct{})
+	go func() {
+		defer close(done)
+		for {
+			select {
+			case <-stop:
+				return
+			default:
+			}
+			// Each name holds the folder and then the link.
+			at := filepath.Join(files, "at")
+			_ = os.Rename(folder, at)
+			_ = os.Rename(at, folder)
+			_ = os.Rename(door, at)
+			_ = os.Rename(at, door)
+		}
+	}()
+	for until := time.Now().Add(2 * time.Second); time.Now().Before(until); {
+		if h.Filecmd(sftp.NewRequest("Mkdir", "/com.example/files/at/made")) == nil {
+			_ = h.Filecmd(sftp.NewRequest("Rmdir", "/com.example/files/at/made"))
+			_ = os.Remove(filepath.Join(folder, "made"))
+		}
+		if made, _ := os.ReadDir(outside); len(made) != 0 {
+			t.Error("a folder was made outside the root")
+			break
+		}
+	}
+	close(stop)
+	<-done
+}
