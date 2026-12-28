@@ -51,3 +51,45 @@ func TestALoginSealedBeforeAgeIsSealedWithAgeOnOpen(t *testing.T) {
 		})
 	}
 }
+
+// The app and a scheduled run in a process of its own share the file.
+func TestARemovedTunnelStaysRemovedWhenAnotherProcessKeepsItsLogin(t *testing.T) {
+	dir, key := t.TempDir(), bytes.Repeat([]byte{7}, 32)
+	running := openedStore(t, dir, key)
+	id, err := running.add("mullvad", "", Login{"accountNumber": "1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	other, err := running.add("azire", "", Login{"username": "bob"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := running.trust(other, []string{"Home"}); err != nil {
+		t.Fatal(err)
+	}
+
+	app := openedStore(t, dir, key)
+	if err := app.forget(id); err != nil {
+		t.Fatal(err)
+	}
+	if err := app.trust(other, nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := running.keep(id, Login{"accountNumber": "1", "key": "k"}); err != nil {
+		t.Fatal(err)
+	}
+
+	left := openedStore(t, dir, key).tunnels()
+	if len(left) != 1 || left[0].ID != other || len(left[0].TrustedWifi) != 0 {
+		t.Errorf("the file holds %+v, want %s alone with no trusted wifi", left, other)
+	}
+}
+
+func openedStore(t *testing.T, dir string, key []byte) *store {
+	t.Helper()
+	s, err := openStore(dir, key, func(Login) string { return "" })
+	if err != nil {
+		t.Fatal(err)
+	}
+	return s
+}

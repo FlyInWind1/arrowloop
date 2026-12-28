@@ -10,6 +10,8 @@ import (
 	"strconv"
 	"sync"
 
+	"github.com/gofrs/flock"
+
 	"github.com/junkerderprovinz/arrowloop/internal/sealed"
 	"github.com/junkerderprovinz/arrowloop/internal/security"
 )
@@ -46,7 +48,7 @@ type keptTunnel struct {
 	TrustedWifi []string `json:"trustedWifi,omitempty"`
 }
 
-// store reads FileName once and writes it through.
+// store keeps what FileName held when it was opened or last changed here.
 type store struct {
 	path string
 	key  []byte
@@ -61,15 +63,9 @@ type store struct {
 // login. Logins an older build sealed are sealed again right away.
 func openStore(dir string, key []byte, place func(Login) string) (*store, error) {
 	s := &store{path: filepath.Join(dir, FileName), key: key}
-	b, err := sealed.ReadFile(s.path)
-	switch {
-	case errors.Is(err, fs.ErrNotExist):
-		return s, nil
-	case err != nil:
+	var err error
+	if s.data, err = s.read(); err != nil {
 		return nil, err
-	}
-	if err := json.Unmarshal(b, &s.data); err != nil {
-		return nil, fmt.Errorf("read %s: %w", s.path, err)
 	}
 	outdated := slices.ContainsFunc(s.data.Tunnels, func(t keptTunnel) bool { return security.Outdated(t.Login) })
 	if len(s.data.Logins) == 0 && !outdated {
@@ -98,6 +94,22 @@ func openStore(dir string, key []byte, place func(Login) string) (*store, error)
 		k.Provider, k.Logins = "", nil
 	})
 	return s, err
+}
+
+// read is what the file holds, which is nothing before the first tunnel.
+func (s *store) read() (kept, error) {
+	var k kept
+	b, err := sealed.ReadFile(s.path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return k, nil
+	}
+	if err != nil {
+		return k, err
+	}
+	if err := json.Unmarshal(b, &k); err != nil {
+		return k, fmt.Errorf("read %s: %w", s.path, err)
+	}
+	return k, nil
 }
 
 func (s *store) open(sealed string) (Login, error) {
@@ -237,13 +249,21 @@ func (s *store) forget(id string) error {
 	})
 }
 
-// update changes a copy and writes it before it takes its place, so a disk
-// that refuses the write leaves the state as the file says.
+// update changes what the file holds, since a scheduled run in a process of
+// its own may have written it too, and writes it before it takes the state's
+// place, so a disk that refuses the write leaves the state as the file says.
 func (s *store) update(edit func(*kept)) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	next := s.data
-	next.Tunnels = slices.Clone(s.data.Tunnels)
+	lock := flock.New(s.path + ".lock")
+	if err := lock.Lock(); err != nil {
+		return fmt.Errorf("lock %s: %w", lock.Path(), err)
+	}
+	defer func() { _ = lock.Unlock() }()
+	next, err := s.read()
+	if err != nil {
+		return err
+	}
 	edit(&next)
 	b, err := json.MarshalIndent(next, "", "  ")
 	if err != nil {
