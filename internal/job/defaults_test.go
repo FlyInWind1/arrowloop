@@ -11,6 +11,8 @@ import (
 
 	"github.com/junkerderprovinz/arrowloop/internal/autobackup"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
+	"github.com/junkerderprovinz/arrowloop/internal/sealed"
+	"github.com/junkerderprovinz/arrowloop/internal/security"
 )
 
 // write puts one configuration on disk and loads it.
@@ -344,5 +346,36 @@ func TestThePhonesSpeedUnitIsKeptWithTheSettings(t *testing.T) {
 	}
 	if settings, err := next.SettingsAsMap(); err != nil || settings["speedUnit"] != "bits" {
 		t.Errorf("the settings read back as %v (%v), want speedUnit bits", settings, err)
+	}
+}
+
+func TestTheFileKeptBeforeAConversionIsLockedLikeAnyBackup(t *testing.T) {
+	key := bytes.Repeat([]byte{7}, 32)
+	sealed.Use(key, true)
+	t.Cleanup(func() { sealed.Use(nil, false) })
+	path := filepath.Join(t.TempDir(), "arrowloop.json")
+	if err := os.WriteFile(path, []byte(`{"defaults":{"transfers":8},"jobs":[{"name":"photos",`+sides+`}]}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := autobackup.OpenLock(filepath.Dir(path), key).Set("app", "open sesame"); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := job.Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bytes.Contains(cfg.Raw(), []byte("defaults")) {
+		t.Fatalf("the file was not converted: %s", cfg.Raw())
+	}
+	files, err := autobackup.List(cfg.BackupDir())
+	if err != nil || len(files) != 1 {
+		t.Fatalf("backups: %v, %v", files, err)
+	}
+	doc, err := autobackup.Read(cfg.BackupDir(), files[0].Name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, locked := security.BackupMark(doc); !locked {
+		t.Errorf("anyone can read the backup: %s", doc)
 	}
 }

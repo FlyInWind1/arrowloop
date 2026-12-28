@@ -1,6 +1,7 @@
 package state
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"os"
@@ -8,6 +9,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/junkerderprovinz/arrowloop/internal/sealed"
 )
 
 // Asserted on the pool rather than by racing writers, because the contention
@@ -207,5 +210,39 @@ func TestCopiesAnOlderBuildSetAsideAreTakenOverOnce(t *testing.T) {
 			t.Fatal(err)
 		}
 		db.Close()
+	}
+}
+
+func TestADatabaseOpenWhileAPasswordIsSetIsSealedOnceItCloses(t *testing.T) {
+	ctx := context.Background()
+	key := bytes.Repeat([]byte{7}, 32)
+	sealed.Use(key, false)
+	t.Cleanup(func() { sealed.Use(nil, false) })
+	path := filepath.Join(t.TempDir(), "job.db")
+	db, err := Open(ctx, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Put(ctx, Entry{Path: "holiday.jpg", AgreedAt: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	sealed.Use(key, true)
+	if err := db.Close(); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bytes.Contains(raw, []byte("holiday.jpg")) {
+		t.Error("the closed database names the file in the clear")
+	}
+	db, err = Open(ctx, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	if _, ok, err := db.Get(ctx, "holiday.jpg"); err != nil || !ok {
+		t.Errorf("the record is gone: %v, %v", ok, err)
 	}
 }

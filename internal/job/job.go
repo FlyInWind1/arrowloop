@@ -761,7 +761,11 @@ func Load(path string) (*Config, error) {
 	// so a file that cannot be written, or backed up first, loses nothing and
 	// is converted on a later start.
 	if cfg.converted {
-		if _, _, err := autobackup.Save(cfg.BackupDir(), cfg.raw, time.Now(), cfg.AutoBackup.KeepCount()); err != nil {
+		doc, err := autobackup.OpenLock(cfg.dir, sealed.Key()).Lock(cfg.raw)
+		if err != nil {
+			return cfg, nil
+		}
+		if _, _, err := autobackup.Save(cfg.BackupDir(), doc, time.Now(), cfg.AutoBackup.KeepCount()); err != nil {
 			return cfg, nil
 		}
 	}

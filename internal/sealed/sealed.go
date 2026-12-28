@@ -39,6 +39,12 @@ func Use(key []byte, on bool) {
 	form.key, form.on = key, on
 }
 
+// Key is the key in use, or nil without one.
+func Key() []byte {
+	key, _ := inUse()
+	return key
+}
+
 // On reports whether files are written sealed.
 func On() bool {
 	_, on := inUse()

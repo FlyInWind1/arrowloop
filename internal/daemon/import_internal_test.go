@@ -1,6 +1,7 @@
 package daemon
 
 import (
+	"archive/tar"
 	"bytes"
 	"context"
 	"errors"
@@ -12,6 +13,7 @@ import (
 
 	"github.com/junkerderprovinz/arrowloop/internal/history"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
+	"github.com/junkerderprovinz/arrowloop/internal/sealed"
 )
 
 func TestAnImportWaitsUntilNoJobRuns(t *testing.T) {
@@ -71,4 +73,31 @@ func listNames(entries []os.DirEntry) string {
 		b.WriteString(e.Name() + " ")
 	}
 	return b.String()
+}
+
+func TestAReceivedBackupLiesSealedInASealedFolder(t *testing.T) {
+	sealed.Use(bytes.Repeat([]byte{7}, 32), true)
+	t.Cleanup(func() { sealed.Use(nil, false) })
+	var backup bytes.Buffer
+	tw := tar.NewWriter(&backup)
+	body := []byte(`{"jobs":[{"name":"surprise"}]}`)
+	if err := tw.WriteHeader(&tar.Header{Name: "arrowloop.json", Mode: 0o600, Size: int64(len(body))}); err != nil {
+		t.Fatal(err)
+	}
+	tw.Write(body)
+	tw.Close()
+
+	stage := t.TempDir()
+	files, _, err := new(Runner).receive(bytes.NewReader(backup.Bytes()), int64(backup.Len()), stage)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := sealed.ReadFile(files["arrowloop.json"]); err != nil || !bytes.Equal(got, body) {
+		t.Errorf("the configuration reads back as %q, %v", got, err)
+	}
+	for _, path := range []string{files["arrowloop.json"], filepath.Join(stage, "backup.tar")} {
+		if raw, _ := os.ReadFile(path); bytes.Contains(raw, []byte("surprise")) {
+			t.Errorf("%s is in the clear", filepath.Base(path))
+		}
+	}
 }

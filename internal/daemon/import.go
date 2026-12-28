@@ -53,7 +53,7 @@ func (r *Runner) Import(ctx context.Context, backup io.Reader, n int64, by strin
 	if !ok {
 		return fmt.Errorf("%w: it holds no %s", ErrBadBackup, name)
 	}
-	doc, err := os.ReadFile(staged)
+	doc, err := sealed.ReadFile(staged)
 	if err != nil {
 		return err
 	}
@@ -99,7 +99,7 @@ func (r *Runner) Import(ctx context.Context, backup io.Reader, n int64, by strin
 		putBack()
 		return fmt.Errorf("%w: %w", ErrBadBackup, err)
 	}
-	moved, err := placeDatabases(next, files)
+	moved, err := placeDatabases(ctx, next, files)
 	if err != nil {
 		moved.undo()
 		putBack()
@@ -182,23 +182,25 @@ func configName(cfg *job.Config) string {
 // whether this install made it.
 func (r *Runner) receive(backup io.Reader, n int64, stage string) (files map[string]string, own bool, err error) {
 	tarPath := filepath.Join(stage, "backup.tar")
-	f, err := os.Create(tarPath)
+	out, err := sealed.Create(tarPath, 0o600)
 	if err != nil {
 		return nil, false, fmt.Errorf("stage the import: %w", err)
 	}
-	defer f.Close()
 	// One byte past n, so that the read reaches the end, which is where a
 	// damaged stream says so.
-	got, err := io.Copy(f, io.LimitReader(backup, n+1))
+	got, err := io.Copy(out, io.LimitReader(backup, n+1))
+	err = errors.Join(err, out.Close())
 	switch {
 	case err != nil:
 		return nil, false, err
 	case got != n:
 		return nil, false, fmt.Errorf("%w: it said %d bytes and brought %d", ErrBadBackup, n, got)
 	}
-	if _, err := f.Seek(0, io.SeekStart); err != nil {
+	f, err := sealed.Open(tarPath)
+	if err != nil {
 		return nil, false, err
 	}
+	defer f.Close()
 
 	proof := r.proof()
 	files = map[string]string{}
@@ -236,7 +238,7 @@ func (r *Runner) receive(backup io.Reader, n int64, stage string) (files map[str
 		if err := os.MkdirAll(filepath.Dir(dest), 0o700); err != nil {
 			return nil, false, err
 		}
-		out, err := os.Create(dest)
+		out, err := sealed.Create(dest, 0o600)
 		if err != nil {
 			return nil, false, err
 		}
@@ -335,7 +337,7 @@ func (m moves) done() {
 // files, and sets aside the one that was there with its write-ahead log, which
 // SQLite would otherwise replay into the new one. A job without a database in
 // the backup starts without one, as it did when the backup was made.
-func placeDatabases(next *job.Config, files map[string]string) (moves, error) {
+func placeDatabases(ctx context.Context, next *job.Config, files map[string]string) (moves, error) {
 	var moved moves
 	for _, j := range next.Jobs {
 		for _, p := range []string{j.State, j.State + "-wal", j.State + "-shm"} {
@@ -360,6 +362,13 @@ func placeDatabases(next *job.Config, files map[string]string) (moves, error) {
 		if !slices.Contains(moved, j.State) {
 			moved = append(moved, j.State)
 		}
+		if !sealed.On() {
+			continue
+		}
+		// The backup has it in the clear.
+		if err := resealState(ctx, j.State); err != nil {
+			return moved, fmt.Errorf("put back %s: %w", j.State, err)
+		}
 	}
 	return moved, nil
 }
@@ -367,7 +376,7 @@ func placeDatabases(next *job.Config, files map[string]string) (moves, error) {
 // copyInto writes src over dest through a file beside dest, so that dest is
 // either whole or not there.
 func copyInto(src, dest string) error {
-	in, err := os.Open(src)
+	in, err := sealed.Open(src)
 	if err != nil {
 		return err
 	}

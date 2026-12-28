@@ -43,7 +43,10 @@ type Entry struct {
 
 // DB is the state store for a single sync job.
 type DB struct {
-	sql *sealeddb.DB
+	sql  *sealeddb.DB
+	path string
+	// sealed is the form asked for when the database was opened.
+	sealed bool
 }
 
 const schema = `
@@ -98,6 +101,7 @@ func Open(ctx context.Context, path string) (*DB, error) {
 	if err := dbfile.EnsureDir(path); err != nil {
 		return nil, err
 	}
+	form := sealed.On()
 	handle, err := sealed.Database(ctx, path)
 	if err != nil {
 		return nil, fmt.Errorf("open state db: %w", err)
@@ -120,7 +124,7 @@ func Open(ctx context.Context, path string) (*DB, error) {
 		handle.Close()
 		return nil, err
 	}
-	return &DB{sql: handle}, nil
+	return &DB{sql: handle, path: path, sealed: form}, nil
 }
 
 // takeOverAsides enters the copies an older build set aside without keeping why,
@@ -142,8 +146,19 @@ func takeOverAsides(ctx context.Context, db *sql.DB) error {
 	return nil
 }
 
-// Close releases the database handle.
-func (d *DB) Close() error { return d.sql.Close() }
+// Close closes the database. One that was open while a password was set or
+// removed could not change its form then, so it takes the one in use now.
+func (d *DB) Close() error {
+	err := d.sql.Close()
+	if d.sealed == sealed.On() {
+		return err
+	}
+	handle, formErr := sealed.Database(context.Background(), d.path)
+	if formErr == nil {
+		formErr = handle.Close()
+	}
+	return errors.Join(err, formErr)
+}
 
 // All returns the complete last-agreed state, keyed by relative path.
 func (d *DB) All(ctx context.Context) (map[string]Entry, error) {

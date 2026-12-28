@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/arrowloop/internal/job"
+	"github.com/junkerderprovinz/arrowloop/internal/sealed"
 	"github.com/junkerderprovinz/arrowloop/internal/state"
 )
 
@@ -30,26 +31,41 @@ func (r *Runner) Export(ctx context.Context, by string) (io.ReadCloser, int64, e
 	if err != nil {
 		return nil, 0, fmt.Errorf("stage the export: %w", err)
 	}
-	f, err := os.Create(filepath.Join(stage, "backup.tar"))
+	path := filepath.Join(stage, "backup.tar")
+	n, err := r.packInto(ctx, cfg, stage, path)
+	var f io.ReadCloser
 	if err == nil {
-		err = r.pack(ctx, cfg, stage, f)
-	}
-	var n int64
-	if err == nil {
-		n, err = f.Seek(0, io.SeekCurrent)
-	}
-	if err == nil {
-		_, err = f.Seek(0, io.SeekStart)
+		f, err = sealed.Open(path)
 	}
 	if err != nil {
-		if f != nil {
-			f.Close()
-		}
 		liveStages.remove(stage)
 		return nil, 0, fmt.Errorf("pack the export: %w", err)
 	}
 	r.log("the backup went to %s, %d bytes", by, n)
-	return staged{File: f, dir: stage}, n, nil
+	return staged{ReadCloser: f, dir: stage}, n, nil
+}
+
+// packInto packs the backup of cfg into a file at path, in the form package
+// sealed has in use, and returns how many bytes it reads back as.
+func (r *Runner) packInto(ctx context.Context, cfg *job.Config, stage, path string) (int64, error) {
+	f, err := sealed.Create(path, 0o600)
+	if err != nil {
+		return 0, err
+	}
+	w := &counting{Writer: f}
+	err = r.pack(ctx, cfg, stage, w)
+	return w.n, errors.Join(err, f.Close())
+}
+
+type counting struct {
+	io.Writer
+	n int64
+}
+
+func (c *counting) Write(p []byte) (int, error) {
+	n, err := c.Writer.Write(p)
+	c.n += int64(n)
+	return n, err
 }
 
 // proofName is the last file of an export: the code over the ones before it
@@ -88,7 +104,9 @@ func (r *Runner) pack(ctx context.Context, cfg *job.Config, stage string, w io.W
 		if err != nil {
 			return err
 		}
-		if err := addDatabase(tw, proof, entryName(cfg.Dir(), j.State), snap); err != nil {
+		err = addDatabase(tw, proof, entryName(cfg.Dir(), j.State), snap)
+		// The snapshot is in the clear, so it goes as soon as it is packed.
+		if err = errors.Join(err, os.Remove(snap)); err != nil {
 			return err
 		}
 	}
@@ -137,12 +155,12 @@ func addFile(tw *tar.Writer, proof hash.Hash, name string, size int64, changed t
 
 // staged is an export being read. Closing it removes its folder.
 type staged struct {
-	*os.File
+	io.ReadCloser
 	dir string
 }
 
 func (s staged) Close() error {
-	return errors.Join(s.File.Close(), liveStages.remove(s.dir))
+	return errors.Join(s.ReadCloser.Close(), liveStages.remove(s.dir))
 }
 
 // stagePrefix starts the name of every folder an export is staged in.
