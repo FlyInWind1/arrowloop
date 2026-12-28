@@ -142,7 +142,7 @@ describe('the permissions that involve ArrowLoop', () => {
   it('names the action in ArrowLoop words and the two apps by their names', () => {
     const [p] = fortressPermissions([{ from: 'bombvault', to: 'arrowloop', action: 'backup.export', on: true }], [member({})], t)
     expect(p).toEqual({
-      id: 'bombvault arrowloop backup.export',
+      id: JSON.stringify(['bombvault', 'arrowloop', 'backup.export']),
       from: 'bombvault',
       to: ['arrowloop'],
       on: true,
@@ -158,7 +158,10 @@ describe('the permissions that involve ArrowLoop', () => {
   })
 
   it('turns a switch back into the permission it stands for', () => {
-    expect(permissionOf('bombvault arrowloop jobs.run', false)).toEqual({ from: 'bombvault', to: 'arrowloop', action: 'jobs.run', on: false })
+    for (const from of ['bombvault', 'an app with spaces']) {
+      const asked = { from, to: 'arrowloop', action: 'jobs.run', on: true }
+      expect(permissionOf(fortressPermissions([asked], [], t)[0].id, true)).toEqual(asked)
+    }
   })
 })
 

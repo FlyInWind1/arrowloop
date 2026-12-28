@@ -181,7 +181,7 @@ export function fortressPermissions(permissions: FortressPermission[], members: 
   return permissions.map((p) => {
     const words = ACTION_TITLES[p.action]
     return {
-      id: `${p.from} ${p.to} ${p.action}`,
+      id: JSON.stringify([p.from, p.to, p.action]),
       from: p.from,
       to: [p.to],
       on: p.on,
@@ -193,7 +193,7 @@ export function fortressPermissions(permissions: FortressPermission[], members: 
 
 /** The permission an id of fortressPermissions names. */
 export function permissionOf(id: string, on: boolean): FortressPermission {
-  const [from = '', to = '', action = ''] = id.split(' ')
+  const [from, to, action] = JSON.parse(id) as [string, string, string]
   return { from, to, action, on }
 }
 
