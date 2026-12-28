@@ -10,10 +10,13 @@ const SRC = dirname(fileURLToPath(import.meta.url));
 
 const reason = (code: string, side?: string) => ({ code, vars: side ? { side } : undefined, text: "" });
 
+const version = (size: number) => ({ path: "both.txt", size, mod: "2027-03-01T03:00:00Z" });
+const none = { left: undefined, right: undefined };
+
 const plan: Plan = {
   actions: [
-    { path: "new.txt", kind: "copy", from: "right", to: "left", reason: reason("newOnSide", "right") },
-    { path: "both.txt", kind: "conflict", reason: reason("changedBoth") },
+    { path: "new.txt", kind: "copy", from: "right", to: "left", reason: reason("newOnSide", "right"), right: version(4) },
+    { path: "both.txt", kind: "conflict", reason: reason("changedBoth"), left: version(5), right: version(6), resolve: "right" },
   ],
   dirs: [{ path: "photos", kind: "mkdir", to: "left", reason: reason("dirNewOnSide", "right") }],
   unchanged: 0,
@@ -23,13 +26,14 @@ const plan: Plan = {
 const rows = {
   only: ["new.txt", "both.txt", "photos"],
   shown: {
-    "new.txt": { kind: "copy", from: "right", to: "left" },
-    "both.txt": { kind: "conflict", from: undefined, to: undefined },
-    photos: { kind: "mkdir", from: undefined, to: "left" },
+    "new.txt": { kind: "copy", from: "right", to: "left", versions: { left: undefined, right: version(4) } },
+    "both.txt": { kind: "conflict", from: undefined, to: undefined, versions: { left: version(5), right: version(6) } },
+    photos: { kind: "mkdir", from: undefined, to: "left", versions: none },
   },
+  resolve: { "both.txt": "right" },
 };
 
-test("a run from the preview does what the preview showed and nothing else", () => {
+test("a run from the preview keeps to the actions, the files and the winner it showed", () => {
   assert.deepEqual(flipRun(plan, new Set()), rows);
 });
 
@@ -49,6 +53,11 @@ test("an answer and a turned row go together", () => {
   assert.deepEqual(flipRun(plan, new Set(["new.txt"]), new Map([["both.txt", "both"]])).resolve, { "both.txt": "both" });
 });
 
+test("a conflict without an answer keeps both, as its row shows", () => {
+  const bare: Plan = { ...plan, actions: [{ path: "both.txt", kind: "conflict", reason: reason("changedBoth") }] };
+  assert.deepEqual(flipRun(bare, new Set()).resolve, { "both.txt": "both" });
+});
+
 test("an answer for a row that is not a conflict is not sent", () => {
   assert.deepEqual(flipRun(plan, new Set(), new Map([["new.txt", "left"]])), rows);
 });
@@ -56,7 +65,7 @@ test("an answer for a row that is not a conflict is not sent", () => {
 test("a file can have a name JavaScript keeps for itself", () => {
   const odd: Plan = { ...plan, actions: [{ path: "__proto__", kind: "conflict", reason: reason("changedBoth") }], dirs: [] };
   const sent = JSON.stringify(flipRun(odd, new Set(), new Map([["__proto__", "left"]])));
-  assert.equal(sent, '{"only":["__proto__"],"shown":{"__proto__":{"kind":"conflict"}},"resolve":{"__proto__":"left"}}');
+  assert.equal(sent, '{"only":["__proto__"],"shown":{"__proto__":{"kind":"conflict","versions":{}}},"resolve":{"__proto__":"left"}}');
 });
 
 test("a conflict in the preview is answered on the ground it shares with its row, without an outline", () => {
@@ -92,18 +101,23 @@ const asking: Plan = {
 
 test("deletions left unticked stay out of the run, which names every other row", () => {
   const sent = flipRun(asking, new Set(), new Map(), new Set(["gone.txt", "emptied"]));
-  assert.deepEqual(sent, { only: ["new.txt"], shown: { "new.txt": { kind: "copy", from: "left", to: "right" } } });
+  assert.deepEqual(sent, { only: ["new.txt"], shown: { "new.txt": { kind: "copy", from: "left", to: "right", versions: none } } });
 });
 
 test("a ticked deletion is named with what it showed, so it runs", () => {
   const sent = flipRun(asking, new Set(), new Map(), new Set(["emptied"]));
   assert.deepEqual(sent.only, ["new.txt", "gone.txt"]);
-  assert.deepEqual(sent.shown["gone.txt"], { kind: "delete", from: undefined, to: "right" });
+  assert.deepEqual(sent.shown["gone.txt"], {
+    kind: "delete",
+    from: undefined,
+    to: "right",
+    versions: { left: undefined, right: { path: "gone.txt", size: 1, mod: "" } },
+  });
 });
 
 test("a row left out is missing from the run, and a conflict left out sends no answer", () => {
   assert.deepEqual(flipRun(plan, new Set(), new Map([["both.txt", "left"]]), new Set(["new.txt", "both.txt"])), {
     only: ["photos"],
-    shown: { photos: { kind: "mkdir", from: undefined, to: "left" } },
+    shown: { photos: { kind: "mkdir", from: undefined, to: "left", versions: none } },
   });
 });
