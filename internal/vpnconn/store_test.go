@@ -68,6 +68,7 @@ func TestARemovedTunnelStaysRemovedWhenAnotherProcessKeepsItsLogin(t *testing.T)
 		t.Fatal(err)
 	}
 
+	before, _ := running.tunnel(id)
 	app := openedStore(t, dir, key)
 	if err := app.forget(id); err != nil {
 		t.Fatal(err)
@@ -75,7 +76,7 @@ func TestARemovedTunnelStaysRemovedWhenAnotherProcessKeepsItsLogin(t *testing.T)
 	if err := app.trust(other, nil); err != nil {
 		t.Fatal(err)
 	}
-	if err := running.keep(id, Login{"accountNumber": "1", "key": "k"}); err != nil {
+	if err := running.keep(id, before.Login, Login{"accountNumber": "1", "key": "k"}); err != nil {
 		t.Fatal(err)
 	}
 

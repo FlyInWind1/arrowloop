@@ -352,7 +352,7 @@ func (m *Manager) connect(ctx context.Context, b *bringUp) error {
 		return ErrNotSetUp
 	}
 	p := m.provider(t.Provider)
-	login, err := m.store.login(b.tunnel)
+	login, err := m.store.open(t.Login)
 	if err != nil {
 		return err
 	}
@@ -362,7 +362,7 @@ func (m *Manager) connect(ctx context.Context, b *bringUp) error {
 	if sess != nil && sess.login != nil {
 		// A key the provider registered is kept even when a later step fails,
 		// so the account does not fill up with new ones.
-		if kerr := m.store.keep(b.tunnel, sess.login); kerr != nil {
+		if kerr := m.store.keep(b.tunnel, t.Login, sess.login); kerr != nil {
 			m.opts.Logf("vpn: keep the login of %s: %v", p.Name, kerr)
 		}
 	}

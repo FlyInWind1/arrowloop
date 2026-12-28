@@ -615,3 +615,24 @@ func TestTrustingWifiOnATunnelThatIsNotSetUpIsRefused(t *testing.T) {
 		t.Errorf("trusting wifi on an unknown tunnel = %v", err)
 	}
 }
+
+func TestALoginSavedDuringAConnectIsKept(t *testing.T) {
+	m := newManager(t)
+	var id string
+	m.providers = append(m.providers, Provider{ID: "slow", Name: "Slow", Fields: []string{"token"}, open: func(_ context.Context, login Login) (*session, error) {
+		if _, err := m.Save(id, map[string]string{"token": "new"}); err != nil {
+			t.Error(err)
+		}
+		return &session{login: Login{"token": login["token"], "key": "registered"}}, errors.New("no server")
+	}})
+	id, _, err := m.Add("slow", map[string]string{"token": "old"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.Acquire(ctxFor(t), id, "photos"); err == nil {
+		t.Fatal("the tunnel came up without a server")
+	}
+	if login, err := m.store.login(id); err != nil || login["token"] != "new" || login["key"] != "" {
+		t.Errorf("the stored login is %v, %v, want the one saved during the connect", login, err)
+	}
+}

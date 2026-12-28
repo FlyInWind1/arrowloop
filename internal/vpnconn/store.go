@@ -214,15 +214,16 @@ func (s *store) save(id, place string, login Login) error {
 }
 
 // keep seals what a provider left in the login after a connect, such as a key
-// it registered.
-func (s *store) keep(id string, login Login) error {
+// it registered. from is the sealed login the connect began with: a tunnel
+// whose login was changed or added again in the meantime keeps that one.
+func (s *store) keep(id, from string, login Login) error {
 	sealed, err := s.seal(login)
 	if err != nil {
 		return err
 	}
 	return s.update(func(k *kept) {
 		for i := range k.Tunnels {
-			if k.Tunnels[i].ID == id {
+			if k.Tunnels[i].ID == id && k.Tunnels[i].Login == from {
 				k.Tunnels[i].Login = sealed
 			}
 		}
