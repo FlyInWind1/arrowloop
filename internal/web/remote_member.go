@@ -95,8 +95,13 @@ func (s *Server) unguardedCaller(ask remoteAsk) bool {
 	return !ask.Guarded && !s.open()
 }
 
+// needsSignin is the code an unguarded instance is refused with.
+const needsSignin = "instanceNeedsSignin"
+
+// refuseUnguarded names the update too, since a release that does not say
+// whether it is guarded shows its reader this sentence.
 func refuseUnguarded(w http.ResponseWriter) {
-	writeJSON(w, http.StatusForbidden, map[string]string{"code": "instanceNeedsSignin", "error": "this instance has a password, so it opens only on an instance with a sign-in of its own"})
+	writeJSON(w, http.StatusForbidden, map[string]string{"code": needsSignin, "error": "this instance has a password, so it opens only to an instance that has one too: set a password on yours, or update ArrowLoop there if it has one"})
 }
 
 // closedToWindow reports whether a request of another instance's window goes

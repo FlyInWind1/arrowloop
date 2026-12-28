@@ -56,6 +56,27 @@ func TestTheGroupRoutesAreTheAllowlist(t *testing.T) {
 	}
 }
 
+func TestTheRoutesThatReachTheJobsAreClosedToAnUnguardedInstance(t *testing.T) {
+	want := []string{
+		"GET /api/jobs",
+		"POST /api/jobs/{name}/run",
+		"POST /api/jobs/{name}/stop",
+		"GET /api/jobs/{name}/config",
+		"PUT /api/jobs/{name}/config",
+		"GET /api/places",
+		"GET /api/browse",
+	}
+	var got []string
+	for _, r := range groupRoutes() {
+		if r.steers {
+			got = append(got, r.pattern)
+		}
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("closed are %q, want %q", got, want)
+	}
+}
+
 func TestTheGroupReachesNothingElse(t *testing.T) {
 	dir := t.TempDir()
 	store, err := pairing.Open(dir, bytes.Repeat([]byte{3}, 32))

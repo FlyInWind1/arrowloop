@@ -381,10 +381,16 @@ func TestThePhonesWindowGetsInByItsKeyAlone(t *testing.T) {
 // pairedAnswering pairs a and b and waits until a reaches b.
 func pairedAnswering(t *testing.T, a, b *node) string {
 	t.Helper()
+	return pairedInState(t, a, b, "ok")
+}
+
+// pairedInState pairs a and b and waits until a lists b in state.
+func pairedInState(t *testing.T, a, b *node, state string) string {
+	t.Helper()
 	_, bID := pair(t, a, b)
-	eventually(t, "the other instance answering", func() bool {
+	eventually(t, "the other instance being "+state, func() bool {
 		rows := a.instances(t)
-		return len(rows) == 1 && rows[0].State == "ok"
+		return len(rows) == 1 && rows[0].State == state
 	})
 	return bID
 }
@@ -394,7 +400,7 @@ func TestAnInstanceWithAPasswordOpensOnlyOnOneWithASignIn(t *testing.T) {
 	open := nodeWith(t, setup{relay: url, ui: shownUI}, newHarness(t))
 	locked := nodeWith(t, setup{relay: url, ui: shownUI, password: openPassword}, newHarness(t))
 	locked.signIn(t)
-	lockedID := pairedAnswering(t, open, locked)
+	lockedID := pairedInState(t, open, locked, "locked")
 
 	resp, body := through(t, open.srv, http.MethodPost, "/api/remote/"+lockedID+"/window", "{}", nil)
 	if resp.StatusCode != http.StatusForbidden || codeOf(t, body) != "instanceNeedsSignin" {

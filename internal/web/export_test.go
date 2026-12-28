@@ -62,6 +62,12 @@ func ShortenRouteCheck(t testing.TB, d time.Duration) {
 // InFortress reports whether s has its fortress open.
 func (s *Server) InFortress() bool { return s.fortressNow() != nil }
 
+// CallMember calls another instance as a release would that does not say
+// whether it is guarded.
+func (s *Server) CallMember(ctx context.Context, id, method, path string) (int, []byte, error) {
+	return s.joined().Call(ctx, id, method, path, []byte("{}"))
+}
+
 // BackdateMove restarts the pairing as if its move into the fortress had
 // started ago before now.
 func (s *Server) BackdateMove(t testing.TB, ago time.Duration) {

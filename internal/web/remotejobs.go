@@ -570,7 +570,7 @@ func (s *Server) toInstance(w http.ResponseWriter, r *http.Request, path string)
 		writeError(w, http.StatusNotFound, errors.New("this instance is in no group"))
 		return
 	}
-	status, out, err := g.Call(ctx, r.PathValue("id"), r.Method, path, body)
+	status, out, err := g.Call(ctx, r.PathValue("id"), r.Method, s.sayGuarded(path), body)
 	if err != nil {
 		code := http.StatusBadGateway
 		if errors.Is(err, group.ErrUnreachable) {
