@@ -54,10 +54,10 @@ ArrowLoop gibt dem Befehl Angaben zum Lauf in Variablen mit. Wo der Name des Auf
 
 `before` kennt nur `ARROWLOOP_JOB`, `ARROWLOOP_LEFT` und `ARROWLOOP_RIGHT`.
 
-Unter Windows gehört ein Ordner in Anführungszeichen, also `"%ARROWLOOP_LEFT%"`. Ohne sie bricht der Befehl ab, wenn im Ordnernamen ein `&` steht, in einem Block wie `if ... ( ... )` auch bei einer `)`. Im Namen des Auftrags und im Grund kommen Zeichen wie `&`, `|` und `%` als `_` an. Aus runden Klammern im Grund werden eckige.
+Unter Windows gehört ein Ordner in Anführungszeichen, also `"%ARROWLOOP_LEFT%"`. Ohne sie bricht der Befehl ab, wenn im Ordnernamen ein `&` steht, in einem Block wie `if ... ( ... )` auch bei einer `)`. In `ARROWLOOP_JOB` und `ARROWLOOP_ERROR` ersetzt ArrowLoop Zeichen wie `&`, `|` und `%` durch `_`. Runde Klammern in `ARROWLOOP_ERROR` werden zu eckigen.
 
 ## Gut zu wissen {#limits}
 
 - Ein Auftrag, den du in der Oberfläche duplizierst, beginnt ohne Befehle.
-- Beim Import einer Einstellungssicherung behalten Aufträge, die es auf diesem Rechner schon gibt, ihre Befehle. Alle anderen Befehle fallen weg.
-- Eine Sicherung, die eine andere App aufbewahrt, bringt ihre Befehle wieder mit, wenn dieses ArrowLoop sie erstellt hat. Aus jeder anderen Sicherung bleiben sie weg, und ein Auftrag, der welche hatte, kommt pausiert zurück.
+- Importierst du selbst eine Einstellungsdatei, behält jeder Auftrag, den es auf diesem Rechner schon gibt, die Befehle, die hier bei ihm stehen. Aus der Datei kommt kein Befehl mit.
+- Spielt eine andere App wie BombVault eine Sicherung zurück, kommen die Befehle mit, solange dieses ArrowLoop die Sicherung erstellt hat und sein Einstellungsordner noch derselbe ist. Nach einer Neuinstallation oder bei der Sicherung eines anderen Geräts bleiben sie weg, und ein Auftrag, der welche hatte, kommt pausiert zurück.

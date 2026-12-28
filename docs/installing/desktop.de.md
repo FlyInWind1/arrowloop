@@ -14,7 +14,7 @@ ArrowLoop steht damit allen auf dem Computer zur Verfügung. Jede Person hat ihr
 Die [portable Version](https://github.com/junkerderprovinz/arrowloop/releases/latest/download/arrowloop-windows-amd64-portable.exe) ([ARM](https://github.com/junkerderprovinz/arrowloop/releases/latest/download/arrowloop-windows-arm64-portable.exe)) braucht keine Installation und läuft aus jedem Ordner.
 
 ??? note "Ohne Fenster installieren"
-    `arrowloop-windows-amd64-installer.exe /S` installiert ohne Rückfragen. Mit `/D=D:\Apps\ArrowLoop` dahinter wählst du den Ordner.
+    `arrowloop-windows-amd64-installer.exe /S` installiert ohne Rückfragen. Mit `/D=D:\Apps\ArrowLoop` dahinter wählst du den Ordner. **Geöffnete Dateien ohne Rückfrage kopieren** geht nur, wenn allein Administratoren diesen Ordner ändern können, zum Beispiel unter „Programme“. In einem selbst angelegten Ordner wie diesem bleibt es aus.
 
 ## macOS {#macos}
 

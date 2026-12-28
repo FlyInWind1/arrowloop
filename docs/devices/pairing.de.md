@@ -89,6 +89,7 @@ BombVault, KnightLoader und andere Apps derselben Familie können sich mit Arrow
 
 - **Andere Apps der Festung zeigen** listet sie auf, mit einem Schalter je Berechtigung: Aufträge sehen und starten, einen Auftrag anlegen, eine Sicherung holen und so weiter.
 - Am Anfang ist alles erlaubt, außer eine Sicherung zurückzuspielen. Das ersetzt deine Einstellungen, deshalb schaltest du es selbst ein.
+- Eine andere App der Festung kann auch die ganze Oberfläche von ArrowLoop öffnen, sogar von außerhalb deines Netzes. Ohne Passwort ist sie sofort drin. Willst du das nicht, [setz ein Passwort](../settings/security.md#password).
 - **Festung beitreten** erscheint, solange ArrowLoop nicht gekoppelt ist. Gib dort die zwölf Wörter ein, die dir eine App der Festung zeigt. Ist ArrowLoop schon gekoppelt, klick vorher auf **Gruppe verlassen**.
 - **Festung verlassen** nimmt ArrowLoop heraus. Deine Kopplung bleibt, außer du bist über **Festung beitreten** hineingekommen.
 

@@ -54,10 +54,10 @@ ArrowLoop hands the command details of the run in variables. Write `$ARROWLOOP_J
 
 `before` knows only `ARROWLOOP_JOB`, `ARROWLOOP_LEFT` and `ARROWLOOP_RIGHT`.
 
-On Windows, put quotes around a folder, as in `"%ARROWLOOP_LEFT%"`. Without them, a folder with `&` in its name stops the command, and so does one with `)` inside a block such as `if ... ( ... )`. In the job's name and the reason, characters such as `&`, `|` and `%` arrive as `_`. Round brackets in the reason arrive as square ones.
+On Windows, put quotes around a folder, as in `"%ARROWLOOP_LEFT%"`. Without them, a folder with `&` in its name stops the command, and so does one with `)` inside a block such as `if ... ( ... )`. In `ARROWLOOP_JOB` and `ARROWLOOP_ERROR`, ArrowLoop replaces characters such as `&`, `|` and `%` with `_`. Round brackets in `ARROWLOOP_ERROR` become square ones.
 
 ## Keep in mind {#limits}
 
 - A job you duplicate in the interface starts without commands.
-- Importing a settings backup keeps the commands of jobs that are already on this machine and drops all others.
-- A backup that another app keeps brings its commands back if this ArrowLoop made it. From any other backup they stay out, and a job that had some comes back paused.
+- When you import a settings file yourself, a job that is already on this machine keeps the commands it has here. No command comes in from the file.
+- When another app such as BombVault puts a backup back, the commands come back with it, as long as this ArrowLoop made the backup and its settings folder is still the same. After a new installation, or with a backup from another device, they stay out, and a job that had some comes back paused.

@@ -24,7 +24,7 @@ curl -X POST http://nas.local:8422/api/jobs \
 
 The job takes the same [fields](job-file.md#fields) as in the job file. Safety brakes are off unless you send them. ArrowLoop drops `before`, `after`, `then` and `state`.
 
-Each side is a folder or a target you saved in ArrowLoop. The token cannot use ArrowLoop's own settings folder or a server that is written into the side with its settings.
+Each side is a folder or a target you saved in ArrowLoop. With this token, ArrowLoop refuses its own settings folder, and a server whose login details are written straight into the side.
 
 | Answer | Meaning |
 |---|---|

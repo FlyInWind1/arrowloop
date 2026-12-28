@@ -24,7 +24,7 @@ curl -X POST http://nas.local:8422/api/jobs \
 
 Der Auftrag nimmt dieselben [Felder](job-file.md#fields) wie in der Auftragsdatei. Die Sicherheitsbremsen sind aus, wenn du sie nicht mitschickst. `before`, `after`, `then` und `state` verwirft ArrowLoop.
 
-Jede Seite ist ein Ordner oder ein Ziel, das du in ArrowLoop gespeichert hast. Den Einstellungsordner von ArrowLoop und einen Server, der mit seinen Angaben direkt in der Seite steht, nimmt es mit diesem Token nicht an.
+Jede Seite ist ein Ordner oder ein Ziel, das du in ArrowLoop gespeichert hast. Mit diesem Token lehnt ArrowLoop seinen eigenen Einstellungsordner ab, ebenso einen Server, dessen Zugangsdaten direkt in der Seite stehen.
 
 | Antwort | Bedeutung |
 |---|---|

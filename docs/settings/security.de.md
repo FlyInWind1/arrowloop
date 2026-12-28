@@ -67,7 +67,7 @@ Ohne Anmeldung öffnet sich ArrowLoop unter seiner IP-Adresse und unter Namen au
 2. Gib den Namen unter **Einstellungen > Sicherheit** bei **Erlaubte Namen** ein, zum Beispiel `files.example.com`.
 3. Klick auf **Erlauben**.
 
-Erreichst du es nur über einen Proxy, führ `docker exec arrowloop arrowloop allow-host files.example.com` aus. Läuft der Proxy auf demselben Rechner wie ArrowLoop, musst du eventuell auch Namen aus dem Heimnetz erlauben. Mit Anmeldung funktioniert jeder Name.
+Erreichst du es nur über einen Proxy, führ `docker exec arrowloop arrowloop allow-host files.example.com` aus. Läuft der Proxy auf demselben Rechner wie ArrowLoop, brauchst du den Befehl auch für einen Namen aus dem Heimnetz, zum Beispiel `docker exec arrowloop arrowloop allow-host nas.local`. Mit Anmeldung funktioniert jeder Name.
 
 ## Von außen erreichen {#proxy}
 

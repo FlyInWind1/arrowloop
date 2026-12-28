@@ -89,6 +89,7 @@ BombVault, KnightLoader and other apps of the same family can share one phrase w
 
 - **Show the other apps of the fortress** lists them, with one switch per permission: see and start jobs, add a job, fetch a backup and so on.
 - Everything is allowed at first, except putting a backup back. That replaces your settings, so you switch it on yourself.
+- Another app of the fortress can also open ArrowLoop's whole interface, even from outside your network. Without a password here it gets in at once. To prevent that, [set a password](../settings/security.md#password).
 - **Join a fortress** shows while ArrowLoop is not paired. Enter the twelve words that an app of the fortress shows you. If ArrowLoop is already paired, click **Leave group** first.
 - **Leave fortress** takes ArrowLoop out. Your pairing stays, unless you came in through **Join a fortress**.
 

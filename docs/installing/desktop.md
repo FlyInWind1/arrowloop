@@ -14,7 +14,7 @@ ArrowLoop is then there for everyone on the computer. Each person has their own 
 The [portable version](https://github.com/junkerderprovinz/arrowloop/releases/latest/download/arrowloop-windows-amd64-portable.exe) ([ARM](https://github.com/junkerderprovinz/arrowloop/releases/latest/download/arrowloop-windows-arm64-portable.exe)) needs no installation and runs from any folder.
 
 ??? note "Install without a window"
-    `arrowloop-windows-amd64-installer.exe /S` installs silently. Add `/D=D:\Apps\ArrowLoop` to pick the folder. **Copy open files without asking** needs a folder only administrators can change, such as one in Program Files.
+    `arrowloop-windows-amd64-installer.exe /S` installs silently. Add `/D=D:\Apps\ArrowLoop` to pick the folder. **Copy open files without asking** only works when nobody but administrators can change that folder, as in Program Files. In a folder you made yourself, such as this one, it stays off.
 
 ## macOS {#macos}
 

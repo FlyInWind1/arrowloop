@@ -51,7 +51,7 @@ If the machine was off, the backup is made as soon as it is back.
 
 To restore a copy, click **Import settings** and choose it in this folder. Its name starts with `arrowloop-auto-`, followed by the date and time. If ArrowLoop runs on a server, first copy the file to the computer you sit at.
 
-On the phone the copies stay inside the app. You cannot choose them there for an import, and they are gone when you uninstall the app. So choose a folder in Download or Documents. Other apps with access to your files can read the copies there. Without a password they hold the tokens of your notification channels in plain text, so [set one](security.md#password) first.
+On the phone the copies stay inside the app. You cannot choose them there for an import, and they are gone when you uninstall the app. So first [set a password](security.md#password), which encrypts the copies, and then choose a folder in Download or Documents. Without a password, other apps with access to your files can read them, including the passwords and tokens of your notification channels.
 
 ## Move over from FolderSync or luckyBackup {#import}
 
