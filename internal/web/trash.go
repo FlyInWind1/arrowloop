@@ -219,23 +219,23 @@ func markOf(entries []trash.Entry) string {
 // other than what the confirmation showed.
 var errTrashChanged = errors.New("the trash changed since it was shown; look at it again before deleting from it")
 
-// sameTrash answers 409 itself and reports false when the side's trash is no
-// longer what the mark describes.
-func sameTrash(w http.ResponseWriter, r *http.Request, f rclonefs.Fs, store trash.Store, mark string) bool {
+// sameTrash returns the side's trash while it is what the mark describes.
+// Otherwise it answers 409 itself and reports false.
+func sameTrash(w http.ResponseWriter, r *http.Request, f rclonefs.Fs, store trash.Store, mark string) ([]trash.Entry, bool) {
 	if mark == "" {
 		writeError(w, http.StatusBadRequest, errors.New("the request carries no mark of the trash it was shown"))
-		return false
+		return nil, false
 	}
 	entries, err := trash.List(r.Context(), f, store)
 	if err != nil {
 		writeError(w, http.StatusBadGateway, err)
-		return false
+		return nil, false
 	}
 	if markOf(entries) != mark {
 		writeError(w, http.StatusConflict, errTrashChanged)
-		return false
+		return nil, false
 	}
-	return true
+	return entries, true
 }
 
 // emptyTrash removes everything in one side's trash.
@@ -257,10 +257,11 @@ func (s *Server) emptyTrash(w http.ResponseWriter, r *http.Request) {
 		writeError(w, code, err)
 		return
 	}
-	if !sameTrash(w, r, f, store, req.Mark) {
+	shown, ok := sameTrash(w, r, f, store, req.Mark)
+	if !ok {
 		return
 	}
-	emptied, err := trash.Empty(r.Context(), f, store)
+	emptied, err := trash.Empty(r.Context(), f, store, shown)
 	status := http.StatusOK
 	body := map[string]any{"job": name, "side": side, "store": store.Name(), "entries": emptied.Entries, "bytes": emptied.Bytes}
 	if err != nil {
@@ -344,7 +345,7 @@ func (s *Server) pruneTrash(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err)
 		return
 	}
-	if !sameTrash(w, r, f, store, body.Mark) {
+	if _, ok := sameTrash(w, r, f, store, body.Mark); !ok {
 		return
 	}
 

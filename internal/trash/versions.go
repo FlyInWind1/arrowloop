@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"path"
 	"sort"
+	"strings"
 	"sync"
 	"time"
 
@@ -52,7 +54,7 @@ func KeepVersion(ctx context.Context, f fs.Fs, rel, runID string, keep int) erro
 
 // pruneVersions leaves the newest keep versions of one file and removes the
 // rest. Sorting by name sorts by time because run identifiers are fixed-width
-// timestamps.
+// timestamps. A file of any other name was not kept by a run and stays.
 func pruneVersions(ctx context.Context, f fs.Fs, rel string, keep int) error {
 	dir, err := under(VersionsDir, rel)
 	if err != nil {
@@ -68,7 +70,11 @@ func pruneVersions(ctx context.Context, f fs.Fs, rel string, keep int) error {
 
 	var kept []fs.Object
 	for _, entry := range entries {
-		if obj, ok := entry.(fs.Object); ok {
+		obj, ok := entry.(fs.Object)
+		if !ok || !strings.EqualFold(path.Ext(obj.Remote()), path.Ext(rel)) {
+			continue
+		}
+		if Versions.entryOf(ctx, obj).Known() {
 			kept = append(kept, obj)
 		}
 	}
@@ -129,6 +135,9 @@ func RestoreVersion(ctx context.Context, f fs.Fs, rel, runID string, now time.Ti
 		}
 	}
 
+	// rclone takes a live file of the version's size and time for the version.
+	ctx, ci := fs.AddConfig(ctx)
+	ci.IgnoreTimes = true
 	if err := operations.CopyFile(ctx, f, f, dest, src); err != nil {
 		return err
 	}

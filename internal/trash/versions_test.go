@@ -284,3 +284,40 @@ func TestAMissingVersionIsSaidPlainly(t *testing.T) {
 		t.Errorf("a request that could never succeed wrote %d versions on its way to failing: %+v", len(entries), entries)
 	}
 }
+
+// A file somebody put into a history by hand, or one a link shows there, is not
+// a version this program kept.
+func TestPruningAHistoryLeavesFilesItDidNotKeep(t *testing.T) {
+	s := newSide(t)
+	s.put(t, "photos/a.jpg", "live", time.Time{})
+	s.put(t, ".arrowloop/versions/photos/a.jpg/readme.jpg", "somebody's own", time.Time{})
+	s.put(t, ".arrowloop/versions/photos/a.jpg/20260901-101500.txt", "somebody's own", time.Time{})
+	s.put(t, ".arrowloop/versions/photos/a.jpg/20260901-101500.jpg", "first", time.Time{})
+	s.put(t, ".arrowloop/versions/photos/a.jpg/20260902-101500.jpg", "second", time.Time{})
+
+	if err := KeepVersion(context.Background(), s.fs, "photos/a.jpg", "20260903-101500", 1); err != nil {
+		t.Fatalf("keep: %v", err)
+	}
+	for name, want := range map[string]bool{
+		"readme.jpg": true, "20260901-101500.txt": true, "20260903-101500.jpg": true,
+		"20260901-101500.jpg": false, "20260902-101500.jpg": false,
+	} {
+		if got := s.exists(t, ".arrowloop/versions/photos/a.jpg/"+name); got != want {
+			t.Errorf("%s: there = %v, want %v", name, got, want)
+		}
+	}
+}
+
+func TestRestoringAVersionReplacesALiveFileOfTheSameSizeAndTime(t *testing.T) {
+	s := newSide(t)
+	stamp := time.Date(2026, 9, 1, 10, 0, 0, 0, time.UTC)
+	s.put(t, "notes.txt", "bad!", stamp)
+	s.put(t, ".arrowloop/versions/notes.txt/20260901-101500.txt", "good", stamp)
+
+	if err := RestoreVersion(context.Background(), s.fs, "notes.txt", "20260901-101500", stamp.Add(time.Hour)); err != nil {
+		t.Fatalf("restore: %v", err)
+	}
+	if body, _ := s.read(t, "notes.txt"); body != "good" {
+		t.Errorf("the live file holds %q after the restore, want the version", body)
+	}
+}
