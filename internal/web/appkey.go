@@ -8,6 +8,7 @@ import (
 	"io"
 	"math"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -213,9 +214,10 @@ func (s *Server) restore(w http.ResponseWriter, doc []byte, password string) {
 // fromPhone turns the file the phone app exports, the answers of GET
 // /api/settings and GET /api/config beside the key and the targets, into a
 // configuration file as the engine's own backups are, so it is restored in
-// one step. Its notification secrets are placeholders, filled from the
-// channels stored here where they can be; off names the channels that come
-// back switched off without them. Any other doc comes back as it is.
+// one step. Placeholders for notification secrets, there or in the answer of
+// GET /api/config/raw, are filled from the channels stored here where they can
+// be. off names the channels that come back switched off without them. Any
+// other doc comes back as it is.
 func fromPhone(doc []byte, stored *job.Config) (out []byte, off []string, err error) {
 	var phone struct {
 		Kind     string                     `json:"kind"`
@@ -225,24 +227,23 @@ func fromPhone(doc []byte, stored *job.Config) (out []byte, off []string, err er
 		Targets  json.RawMessage            `json:"targets"`
 	}
 	if json.Unmarshal(doc, &phone) != nil || phone.Kind != "arrowloop-settings" {
-		return doc, nil, nil
+		var file map[string]any
+		if json.Unmarshal(doc, &file) != nil || !holdsPlaceholder(file) {
+			return doc, nil, nil
+		}
+		if off, err = fillSecrets(file, stored); err != nil {
+			return nil, nil, err
+		}
+		out, err = json.Marshal(file)
+		return out, off, err
 	}
 	file := phone.Settings
 	if file == nil {
 		file = map[string]any{}
 	}
 	dropAnswerOnly(file)
-	for _, k := range keysLike(file, "notify") {
-		if file[k] == nil {
-			continue
-		}
-		sent, err := sentChannels(file[k])
-		if err != nil {
-			return nil, nil, err
-		}
-		var channels []notify.Channel
-		channels, off = notify.Restore(sent, stored.Notify.Channels)
-		file[k] = map[string]any{"channels": channels}
+	if off, err = fillSecrets(file, stored); err != nil {
+		return nil, nil, err
 	}
 	for k, v := range phone.Config {
 		file[k] = v
@@ -255,6 +256,32 @@ func fromPhone(doc []byte, stored *job.Config) (out []byte, off []string, err er
 	}
 	out, err = json.Marshal(file)
 	return out, off, err
+}
+
+func holdsPlaceholder(file map[string]any) bool {
+	return slices.ContainsFunc(keysLike(file, "notify"), func(k string) bool {
+		block, _ := json.Marshal(file[k])
+		return bytes.Contains(block, []byte(strconv.Quote(notify.Placeholder)))
+	})
+}
+
+// fillSecrets puts the stored notification secrets in place of the
+// placeholders in file, and names the channels it switched off for want of
+// one.
+func fillSecrets(file map[string]any, stored *job.Config) (off []string, err error) {
+	for _, k := range keysLike(file, "notify") {
+		if file[k] == nil {
+			continue
+		}
+		sent, err := sentChannels(file[k])
+		if err != nil {
+			return nil, err
+		}
+		var channels []notify.Channel
+		channels, off = notify.Restore(sent, stored.Notify.Channels)
+		file[k] = map[string]any{"channels": channels}
+	}
+	return off, nil
 }
 
 // openBackup splits a backup into the configuration, the key and the targets.

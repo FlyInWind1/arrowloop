@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -401,5 +402,28 @@ func TestTheSettingsCarryANewJobAndNoDefaults(t *testing.T) {
 	}
 	if j, _ := h.runner.Config().Find("photos"); j.Transfers != 0 {
 		t.Errorf("the job took transfers %d from the defaults a page sent", j.Transfers)
+	}
+}
+
+func TestTheSettingsFileShowsNoNotificationSecretAndKeepsThemWhenPutBack(t *testing.T) {
+	for what, block := range map[string]string{
+		"a channel list": `{"channels":[{"id":"s","kind":"slack","enabled":true,"slack":{"url":"https://hooks.example/SECRETPATH"}}]}`,
+		"an older file":  `{"onSuccess":true,"webhook":"https://hooks.example/SECRETPATH"}`,
+	} {
+		h := engineFor(t, `{"notify":`+block+`,"jobs":[{"name":"photos","left":"%[1]s/left","right":"%[1]s/right","state":"%[1]s/photos.db"}]}`)
+		before := h.runner.Config().Notify.Channels
+		if len(before) != 1 {
+			t.Fatalf("%s gave %d channels", what, len(before))
+		}
+		_, raw := doJSON(t, h.srv, http.MethodGet, "/api/config/raw", "")
+		if strings.Contains(raw, "SECRETPATH") || !strings.Contains(raw, "********") {
+			t.Errorf("%s reads as %s", what, raw)
+		}
+		if resp, said := putJSON(t, h.srv, "/api/config/raw", raw); resp.StatusCode != http.StatusOK {
+			t.Fatalf("%s put back: %s %s", what, resp.Status, said)
+		}
+		if after := h.runner.Config().Notify.Channels; !reflect.DeepEqual(after, before) {
+			t.Errorf("%s put back has the channels %+v, want %+v", what, after, before)
+		}
 	}
 }

@@ -1145,14 +1145,29 @@ func (s *Server) readConfig(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"jobs": jobs, "groups": groups})
 }
 
-// readRawConfig hands back the configuration file byte for byte, so a backup
-// keeps unknown keys and relative paths.
+// readRawConfig hands back the configuration file byte for byte, relative
+// paths and all, unless it holds notification channels. Their secrets are
+// placeholders, which a restore fills in again.
 func (s *Server) readRawConfig(w http.ResponseWriter, r *http.Request) {
+	cfg := s.Runner.Config()
+	raw := cfg.Raw()
+	var doc map[string]any
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	if len(keysLike(doc, "notify")) > 0 {
+		var err error
+		if raw, err = json.MarshalIndent(withChannels(doc, cfg.Notify), "", "  "); err != nil {
+			writeError(w, http.StatusInternalServerError, err)
+			return
+		}
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	// A stale backup is worse than none.
 	w.Header().Set("Cache-Control", "no-store")
 	w.WriteHeader(http.StatusOK)
-	_, _ = w.Write(s.Runner.Config().Raw())
+	_, _ = w.Write(raw)
 }
 
 // replaceConfig puts a whole saved configuration back. A backup locked with
