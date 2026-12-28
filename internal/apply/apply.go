@@ -54,6 +54,10 @@ type Logger interface {
 type Ends struct {
 	Left  fs.Fs
 	Right fs.Fs
+
+	// Unsure is set where nothing told whether the two are one folder under
+	// two names.
+	Unsure bool
 }
 
 // Close logs out of both sides. A pooled login to an FTP server stays open for
@@ -243,7 +247,8 @@ type tally struct {
 	total    int
 	done     int
 
-	link link
+	link  link
+	apart apart
 }
 
 // step reports one finished piece of work.
@@ -367,6 +372,13 @@ func countWork(p *plan.Plan) int {
 		}
 	}
 	return n
+}
+
+// lengthen adds a step the plan did not know of to the progress total.
+func (t *tally) lengthen() {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	t.total++
 }
 
 func (t *tally) count(f func(*Result)) {
@@ -1124,10 +1136,28 @@ func one(ctx context.Context, ends Ends, rec recorder, act plan.Action, runID st
 			sent, over = act.LeftNow, act.RightNow
 		}
 		done := progressOf(ctx)
+		if act.Arrived && act.Unproven {
+			if !done.compared {
+				same, err := arrivedWhole(ctx, src, dst, act, sent, over, opt)
+				if err != nil {
+					return err
+				}
+				done.compared, done.differs = true, !same
+				if !same {
+					t.lengthen()
+				}
+			}
+			if done.differs {
+				act.Arrived, act.Aside = false, true
+			}
+		}
 		if act.Arrived {
 			if !done.discarded {
 				if !done.discard.made(ctx, src, act.SrcPath) {
 					if _, err := asScanned(ctx, dst, act.Dst, act.DstPath, over, opt); err != nil {
+						return err
+					}
+					if err := t.twoFolders(ctx, ends, act); err != nil {
 						return err
 					}
 					// Nothing reads the source on the way, so this is the only
@@ -1164,10 +1194,23 @@ func one(ctx context.Context, ends Ends, rec recorder, act plan.Action, runID st
 		}
 
 		// Into the source side's own bin, like every other removal.
+		left, right := act.Names()
 		if sent != nil && !done.discarded {
 			if !done.discard.made(ctx, src, act.SrcPath) {
+				// Settling lets go of a pair a side no longer holds, so the
+				// copy has to be seen first.
+				if _, err := reread(ctx, dst, act.DstPath); err != nil {
+					return fmt.Errorf("re-read %q on the %s: %w", act.DstPath, act.Dst, err)
+				}
+				if err := rec.settle(ctx, act.Path, left, right, true); err != nil {
+					return err
+				}
+				obj, err := asScanned(ctx, src, act.Src, act.SrcPath, sent, opt)
+				if err != nil {
+					return err
+				}
 				done.discard.tried = true
-				if err := discard(ctx, src, sent.Object(), runID); err != nil {
+				if err := discard(ctx, src, obj, runID); err != nil {
 					return err
 				}
 			}
@@ -1175,7 +1218,6 @@ func one(ctx context.Context, ends Ends, rec recorder, act plan.Action, runID st
 			t.count(func(r *Result) { r.Moved++ })
 			t.sized("move", act.SrcPath, act.Src.String(), NoteRelocated, sent.Size)
 		}
-		left, right := act.Names()
 		return rec.settle(ctx, act.Path, left, right, true)
 
 	case plan.Move:
@@ -1265,6 +1307,20 @@ func one(ctx context.Context, ends Ends, rec recorder, act plan.Action, runID st
 		return nil
 	}
 	return fmt.Errorf("unknown action kind %v", act.Kind)
+}
+
+// arrivedWhole reads both files of a pair that only size and time call the same
+// and reports whether they are, once both are still what the scan saw.
+func arrivedWhole(ctx context.Context, src, dst fs.Fs, act plan.Action, sent, over *scan.Entry, opt plan.Options) (bool, error) {
+	there, err := asScanned(ctx, dst, act.Dst, act.DstPath, over, opt)
+	if err != nil {
+		return false, err
+	}
+	have, err := asScanned(ctx, src, act.Src, act.SrcPath, sent, opt)
+	if err != nil {
+		return false, err
+	}
+	return detach.Until(ctx, func() (bool, error) { return operations.CheckIdenticalDownload(ctx, have, there) })
 }
 
 // again makes a copy send the content even where the destination holds a file

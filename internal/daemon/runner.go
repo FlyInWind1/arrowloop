@@ -662,6 +662,13 @@ func (r *Runner) open(ctx context.Context, j job.Job) (apply.Ends, *state.DB, er
 	if err := r.readable(leftPath, rightPath); err != nil {
 		return apply.Ends{}, nil, err
 	}
+	opts, err := j.Options()
+	if err != nil {
+		return apply.Ends{}, nil, err
+	}
+	if err := j.Clash(leftPath, rightPath, opts.Exclude); err != nil {
+		return apply.Ends{}, nil, err
+	}
 
 	left, err := engine.Open(ctx, job.Narrow(leftPath))
 	if err != nil {
@@ -672,7 +679,7 @@ func (r *Runner) open(ctx context.Context, j job.Job) (apply.Ends, *state.DB, er
 		apply.Ends{Left: left}.Close(ctx)
 		return apply.Ends{}, nil, fmt.Errorf("right side %q: %w", rightPath, err)
 	}
-	ends := apply.Ends{Left: left, Right: right}
+	ends := apply.Ends{Left: left, Right: right, Unsure: !job.Apart(leftPath, rightPath)}
 	db, err := state.Open(ctx, j.State)
 	if err != nil {
 		ends.Close(ctx)
@@ -695,10 +702,16 @@ func hideMeta(ends apply.Ends) {
 // that is missing.
 func resolve(j job.Job) (left, right string, err error) {
 	left, err = volume.Resolve(j.Left)
+	if err != nil && !errors.Is(err, volume.ErrNotAttached) {
+		return "", "", fmt.Errorf("left side: %w", err)
+	}
 	if err != nil || offline(left) {
 		return "", "", fmt.Errorf("%w: left side %s", ErrVolumeMissing, volume.Describe(j.Left))
 	}
 	right, err = volume.Resolve(j.Right)
+	if err != nil && !errors.Is(err, volume.ErrNotAttached) {
+		return "", "", fmt.Errorf("right side: %w", err)
+	}
 	if err != nil || offline(right) {
 		return "", "", fmt.Errorf("%w: right side %s", ErrVolumeMissing, volume.Describe(j.Right))
 	}

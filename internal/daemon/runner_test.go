@@ -892,3 +892,70 @@ func TestARunLogsHowItListedAndComparedBeforeWhatItDid(t *testing.T) {
 		t.Errorf("the run log reads\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
 	}
 }
+
+func attach(t *testing.T, drives ...string) {
+	t.Helper()
+	was := volume.Candidates
+	t.Cleanup(func() { volume.Candidates = was })
+	volume.Candidates = func() []string { return drives }
+}
+
+// What a drive's identity stands for is only known when the run starts.
+func TestAJobWhoseSidesMeetOnADriveDoesNotRun(t *testing.T) {
+	for name, c := range map[string]struct{ right, want string }{
+		"one folder":                     {"photos", "snake eating its own tail"},
+		"a folder inside the other":      {"photos/copy", "inside the other side"},
+		"two folders beside one another": {"copy", ""},
+	} {
+		t.Run(name, func(t *testing.T) {
+			drive := t.TempDir()
+			marker, err := volume.Mark(drive, "Backup drive")
+			if err != nil {
+				t.Fatal(err)
+			}
+			photo := filepath.Join(drive, "photos", "a.jpg")
+			if err := os.MkdirAll(filepath.Join(drive, filepath.FromSlash(c.right)), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.MkdirAll(filepath.Dir(photo), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(photo, []byte("a"), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			cfg, hist, _, _ := fixture(t, func(_, _, _ string) string {
+				return fmt.Sprintf(`{"jobs":[{"name":"photos","left":"volume:%s/photos","right":"%s","direction":"leftToRight","mode":"move","state":"state/photos.db","quietPeriod":"0s"}]}`,
+					marker.ID, jsonPath(filepath.Join(drive, filepath.FromSlash(c.right))))
+			})
+			attach(t, drive)
+
+			_, err = daemon.New(cfg, hist, nil).Run(context.Background(), "photos")
+			if c.want == "" && err != nil || c.want != "" && (err == nil || !strings.Contains(err.Error(), c.want)) {
+				t.Errorf("run: %v, want %q", err, c.want)
+			}
+			if _, err := os.Stat(photo); c.want != "" && err != nil {
+				t.Errorf("the only copy is gone: %v", err)
+			}
+		})
+	}
+}
+
+func TestAJobOnADriveThatIsThereTwiceFailsAndNamesBoth(t *testing.T) {
+	first, second := t.TempDir(), t.TempDir()
+	marker, err := volume.Mark(first, "Backup drive")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.CopyFS(second, os.DirFS(first)); err != nil {
+		t.Fatal(err)
+	}
+	cfg, hist, _, _ := fixture(t, func(_, left, _ string) string {
+		return fmt.Sprintf(`{"jobs":[{"name":"photos","left":"%s","right":"volume:%s/photos","state":"state/photos.db"}]}`, jsonPath(left), marker.ID)
+	})
+	attach(t, first, second)
+
+	_, err = daemon.New(cfg, hist, nil).Run(context.Background(), "photos")
+	if err == nil || errors.Is(err, daemon.ErrVolumeMissing) || !strings.Contains(err.Error(), first) || !strings.Contains(err.Error(), second) {
+		t.Errorf("run: %v, want a failure that names both drives", err)
+	}
+}

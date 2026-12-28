@@ -29,6 +29,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/plan"
 	"github.com/junkerderprovinz/arrowloop/internal/sealed"
 	"github.com/junkerderprovinz/arrowloop/internal/shares"
+	"github.com/junkerderprovinz/arrowloop/internal/volume"
 )
 
 // Config is the whole file.
@@ -912,17 +913,6 @@ func load(path string) (*Config, error) {
 					j.Name, s, strings.TrimSuffix(strings.TrimSpace(s), "/")+"share/folder")
 			}
 		}
-		// Both sides naming the same place would scan one tree as two, and a
-		// mirror or move job would act on its own source. Two folders on this
-		// machine are compared by what the disk says, so a symlink or a second
-		// spelling is caught as well, and two targets by the server and account
-		// their settings name. A target that cannot be looked up here is let
-		// through, since the run reports it.
-		if !draft && sameSide(j.Left, j.Right) {
-			j.refused = fmt.Errorf(
-				"job %q has both sides pointing at %s, so it would be a snake eating its own tail: every file would be its own copy, and in mirror or move mode the job would act on the very place it read from",
-				j.Name, j.Left)
-		}
 		for _, side := range j.written() {
 			if appdata.Root.Holds(side) {
 				j.refused = fmt.Errorf(
@@ -942,16 +932,8 @@ func load(path string) (*Config, error) {
 			return nil, fmt.Errorf("job %q: %w", j.Name, err)
 		}
 		excludes[i] = opts.Exclude
-		// The outer side's scan would list the inner side and copy it into
-		// itself, one folder deeper on every run, unless the filter keeps it out.
-		if inner, rel, ok := nested(j.Left, j.Right); ok && !keptOut(opts.Exclude, rel) {
-			side, other := j.Right, j.Left
-			if inner == "left" {
-				side, other = j.Left, j.Right
-			}
-			j.refused = fmt.Errorf(
-				"job %q has its %s side %s inside the other side %s, so every run would copy its own copies into itself again; pick a folder outside the other side, or keep %s out of the job with an exclusion",
-				j.Name, inner, side, other, rel)
+		if err := j.Clash(j.Left, j.Right, opts.Exclude); err != nil && !draft {
+			j.refused = err
 		}
 		if j.Schedule != "" {
 			if _, err := ParseSchedule(j.Schedule); err != nil {
@@ -1037,6 +1019,48 @@ func (j Job) written() []string {
 	return []string{j.Left, j.Right}
 }
 
+// Clash is why the job cannot run between left and right, its two sides or the
+// folders they stand for right now: they are one place, or one lies inside the
+// other where exclude does not hide it.
+//
+// One place would be scanned as two, and a mirror or move job would act on its
+// own source. Two folders on this machine are compared by what the disk says,
+// so a symlink or a second spelling is caught as well, and two targets by the
+// server and account their settings name. A target that cannot be looked up
+// here is let through, since the run reports it.
+func (j Job) Clash(left, right string, exclude *filter.Set) error {
+	if sameSide(left, right) {
+		return fmt.Errorf(
+			"job %q has both sides pointing at %s, so it would be a snake eating its own tail: every file would be its own copy, and in mirror or move mode the job would act on the very place it read from",
+			j.Name, left)
+	}
+	// The outer side's scan would list the inner side and copy it into itself,
+	// one folder deeper on every run, unless the filter keeps it out.
+	inner, rel, ok := nested(left, right)
+	if !ok || keptOut(exclude, rel) {
+		return nil
+	}
+	side, other := right, left
+	if inner == "left" {
+		side, other = left, right
+	}
+	return fmt.Errorf(
+		"job %q has its %s side %s inside the other side %s, so every run would copy its own copies into itself again; pick a folder outside the other side, or keep %s out of the job with an exclusion",
+		j.Name, inner, side, other, rel)
+}
+
+// sideAt is locate for comparing the two sides of a job. What a drive stands
+// for is only known while it is attached, but two folders on one drive compare
+// like any others.
+func sideAt(side string) (place, error) {
+	drive, ok := strings.CutPrefix(strings.TrimSpace(side), volume.Prefix)
+	if !ok {
+		return locate(side)
+	}
+	id, at, _ := strings.Cut(drive, "/")
+	return place{target: volume.Prefix + id, path: strings.Trim(path.Clean("/"+at), "/")}, nil
+}
+
 // sameSide reports whether two sides are known to be one place, by the same
 // name or by what the names point at. Trailing separators are ignored, since
 // /fotos and /fotos/ are the same folder to every backend. Case is folded only
@@ -1058,8 +1082,8 @@ func sameSide(left, right string) bool {
 	if left == right {
 		return true
 	}
-	a, errA := locate(left)
-	b, errB := locate(right)
+	a, errA := sideAt(left)
+	b, errB := sideAt(right)
 	if errA != nil || errB != nil {
 		return false
 	}
@@ -1070,8 +1094,8 @@ func sameSide(left, right string) bool {
 // nested reports which side lies inside the other, "left" or "right", and
 // where in the other it lies. Sides that cannot be placed are taken to be apart.
 func nested(left, right string) (inner, rel string, ok bool) {
-	a, errA := locate(left)
-	b, errB := locate(right)
+	a, errA := sideAt(left)
+	b, errB := sideAt(right)
 	if errA != nil || errB != nil {
 		return "", "", false
 	}

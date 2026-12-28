@@ -241,6 +241,11 @@ type Action struct {
 	// Arrived applies only to a Relocate: the destination already holds the
 	// source's content, so nothing is sent and only the source's file goes.
 	Arrived bool
+
+	// Unproven applies to an Arrived one that rests on size and time alone. Both
+	// files are read before the source's goes, and where they differ the
+	// source's is sent after all, as with Aside.
+	Unproven bool
 }
 
 // Resolution is what to do with the two versions of a file that disagree.

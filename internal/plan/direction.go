@@ -152,11 +152,10 @@ func enforce(ctx context.Context, p *Plan, dir Direction, mode Mode) {
 		}
 	}
 	if mode == ModeMove {
-		// The record shows the pair agreed and neither side changed since,
-		// which is as good as matching checksums. A job that copied before it
-		// was switched to Move holds every file it copied this way.
+		// A job that copied before it was switched to Move holds every file it
+		// copied this way.
 		for _, a := range p.held {
-			kept = append(kept, relocate(a, src))
+			kept = append(kept, takeHeld(ctx, a, src))
 		}
 		agreed := p.Agreed[:0]
 		for _, a := range p.Agreed {
@@ -212,6 +211,26 @@ func takeOff(ctx context.Context, a Action, src Side) (Action, bool) {
 		return Action{}, false
 	}
 	return relocate(a, src), true
+}
+
+// takeHeld rebuilds a pair neither side changed since it was recorded as a
+// Relocate from the source. A record without checksums rests on size and time,
+// so the content decides. Where it differs, the source's version is sent and
+// the destination's set aside.
+func takeHeld(ctx context.Context, a Action, src Side) Action {
+	moved := relocate(a, src)
+	if a.Prev.LeftHash != "" && a.Prev.LeftHash == a.Prev.RightHash {
+		return moved
+	}
+	l, r := checksums(ctx, a.LeftNow, a.RightNow)
+	switch {
+	case l == "" || r == "":
+		moved.Unproven = true
+	case l != r:
+		moved.Arrived, moved.Aside = false, true
+		moved.Reason = because("oneWay", "side", src.String())
+	}
+	return moved
 }
 
 // relocate rebuilds a pair both sides hold as a Relocate from the source.

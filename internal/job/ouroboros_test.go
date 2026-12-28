@@ -130,3 +130,22 @@ func write(t *testing.T, path, body string) {
 		t.Fatalf("write fixture: %v", err)
 	}
 }
+
+// What a drive's identity stands for is only known once the drive is here, but
+// two sides on one drive compare all the same.
+func TestTwoSidesOnOneDriveAreCompared(t *testing.T) {
+	for _, c := range []struct{ left, right, want string }{
+		{"volume:abc/photos", "volume:abc/./photos/", "snake eating its own tail"},
+		{"volume:abc", "volume:abc/", "snake eating its own tail"},
+		{"volume:abc/photos", "volume:abc/photos/copy", "inside the other side"},
+		{"volume:abc", "volume:abc/copy", "inside the other side"},
+		{"volume:abc/photos", "volume:abc/photos-copy", ""},
+		{"volume:abc/photos", "volume:def/photos", ""},
+		{"volume:abc/photos", "/photos", ""},
+	} {
+		err := loadWithSides(t, c.left, c.right)
+		if c.want == "" && err != nil || c.want != "" && (err == nil || !strings.Contains(err.Error(), c.want)) {
+			t.Errorf("left=%q right=%q: got %v, want %q", c.left, c.right, err, c.want)
+		}
+	}
+}

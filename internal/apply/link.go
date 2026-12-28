@@ -243,6 +243,8 @@ type progress struct {
 	landed      bool   // the step's copy or rename went through and was counted
 	discard     change // a moved file leaving its source
 	discarded   bool
+	compared    bool // the two files of an unproven pair were read
+	differs     bool // and do not hold the same
 }
 
 type progressKey struct{}
