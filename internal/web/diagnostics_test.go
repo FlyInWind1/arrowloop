@@ -323,6 +323,50 @@ func TestALogToHandOutIsScrubbedAsTheBugReportsIs(t *testing.T) {
 	}
 }
 
+func TestTheBugReportNamesNoFileAndNoVPNServer(t *testing.T) {
+	h := engineFor(t, `{"jobs":[{"name":"photos","left":"%[1]s/left","right":"%[1]s/right","state":"%[1]s/photos.db"}]}`)
+	now := time.Now()
+	run := history.Run{Job: "photos", Started: now.Add(-time.Minute), Finished: now, Skipped: 3,
+		Err: "copy letters/Dr Berger.pdf: permission denied"}
+	if err := h.history.Record(t.Context(), run, []history.Entry{
+		{Kind: "skip", Side: "left", Path: "letters/Dr Berger.pdf"},
+		{Kind: "skip", Side: "left", Path: "letters/Dr Berger.pdf.bak"},
+		{Kind: "error", Side: "left", Path: "photos"},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := h.history.AddSystemLog(t.Context(), []history.SystemLine{
+		{At: now, Source: "rclone", Text: "letters/Dr Berger.pdf.bak: Failed to copy: permission denied"},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	logged(t, `10:00:00  photos: open "D:\\data\\letters\\Dr Berger.pdf": access denied`+"\n"+
+		"10:00:01  photos: reading diary.txt to its end for a checksum, since size and time do not settle it\n"+
+		"10:00:02  photos: will.odt changed since the preview and is left for the next run\n"+
+		"10:00:03  vpn: Your own VPN (custom) connected through home.example.net:51820\n"+
+		"10:00:04  vpn: Your own VPN: no handshake with 203.0.113.7:51820 within 20s\n"+
+		"10:00:05  vpn: resolve anna.example.org: lookup anna.example.org: no such host\n")
+
+	got := bundleFrom(t, h.srv)
+	for _, m := range got {
+		for _, s := range []string{"Berger", "diary", "will.odt", "home.example.net", "203.0.113.7", "anna.example.org"} {
+			if strings.Contains(m.body, s) {
+				t.Errorf("%s names %q", m.name, s)
+			}
+		}
+	}
+	members := byName(got)
+	for name, want := range map[string]string{
+		"log.txt":        "photos: reading <file> to its end",
+		"systemlog.json": `file\u003e: Failed to copy`,
+		"runs.json":      `file\u003e: permission denied`,
+	} {
+		if !strings.Contains(members[name], want) {
+			t.Errorf("%s lost more than the names: no %q in\n%s", name, want, members[name])
+		}
+	}
+}
+
 // logged gives the test a log of its own holding text, so what it plants
 // stays out of the reports of the tests after it.
 func logged(t *testing.T, text string) {

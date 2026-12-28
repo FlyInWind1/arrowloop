@@ -136,18 +136,20 @@ func (s *Server) scrubLogs(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, fmt.Errorf("read the logs: %w", err))
 		return
 	}
-	clean := s.scrubber(s.Runner.Config())
+	clean := s.scrubber(r.Context(), s.Runner.Config())
 	for i, text := range body.Texts {
 		body.Texts[i] = clean(text)
 	}
 	writeJSON(w, http.StatusOK, body)
 }
 
-// scrubber takes the sides of cfg's jobs and the names of the members out of a
-// text.
-func (s *Server) scrubber(cfg *job.Config) func(string) string {
-	withoutSides, members := scrub.Knowing(cfg.Jobs), s.memberNames()
-	return func(text string) string { return withoutNames(withoutSides(text), members) }
+// scrubber takes the sides of cfg's jobs, the names of the members and of the
+// files, and the servers of the VPNs out of a text.
+func (s *Server) scrubber(ctx context.Context, cfg *job.Config) func(string) string {
+	withoutSides, members, withoutFiles := scrub.Knowing(cfg.Jobs), s.memberNames(), s.withoutFiles(ctx, cfg)
+	return func(text string) string {
+		return withoutNames(withoutVPNServers(withoutFiles(withoutSides(text))), members)
+	}
 }
 
 // buildDiagnostics puts the members together. A read that fails becomes the
@@ -232,10 +234,10 @@ func diagnosticsManifest(members []diagFile) diagManifest {
 			"the credentials of the storage targets and the parameters of connection strings",
 			"notification passwords, tokens and webhook addresses, and every address that names a person or a server of theirs",
 			"the commands of the hooks and what a failed hook printed",
-			"the names of the files behind each finding",
+			"the names of the files behind each finding, and of the files a log line or an error is about, written as <file>",
 			"the name of the person in a home folder, written as ~",
 			"the allowed host names, of which only the number is given",
-			"the relay's address, the VPN logins and the wifi networks they trust",
+			"the relay's address, the VPN logins, the VPN servers, written as <vpn>, and the wifi networks they trust",
 		},
 		Notes: []string{
 			"This is a bug report, not a backup of the configuration. Do not restore from it.",

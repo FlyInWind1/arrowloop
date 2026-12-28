@@ -45,7 +45,7 @@ type diagFacts struct {
 
 func (s *Server) gatherFacts(ctx context.Context) diagFacts {
 	cfg := s.Runner.Config()
-	f := diagFacts{cpu: measureCPU(diagCPUWindow), cfg: cfg, clean: s.scrubber(cfg)}
+	f := diagFacts{cpu: measureCPU(diagCPUWindow), cfg: cfg, clean: s.scrubber(ctx, cfg)}
 	f.system = s.systemDiagnostics(f.cpu)
 	f.process = processDiagnostics(f.cpu)
 	f.tools = s.toolsDiagnostics()
