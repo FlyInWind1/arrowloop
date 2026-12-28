@@ -6,15 +6,20 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"path"
+	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 
 	rclonefs "github.com/rclone/rclone/fs"
+	"github.com/rclone/rclone/fs/config"
 	"github.com/rclone/rclone/fs/fspath"
 
 	kitfortress "github.com/junkerderprovinz/parleyport/kit/fortress"
 	"github.com/junkerderprovinz/parleyport/kit/group"
 
+	"github.com/junkerderprovinz/arrowloop/internal/appdata"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
 	"github.com/junkerderprovinz/arrowloop/internal/ownfiles"
 	"github.com/junkerderprovinz/arrowloop/internal/scrub"
@@ -203,16 +208,43 @@ func offSettings(entry, stored map[string]any) error {
 }
 
 // onSettings reports whether a side is, holds or lies in ArrowLoop's own
-// settings folder.
+// settings folder, or on a phone the app's.
 func onSettings(side string) bool {
 	return slices.ContainsFunc(localFolders(side, 8), func(dir string) bool {
-		return ownfiles.Check(dir) != nil || ownfiles.In(dir)
+		file := config.GetConfigPath()
+		return ownfiles.Check(dir) != nil || ownfiles.In(dir) || inPhoneApp(file, dir) || abovePhoneApp(file, dir)
 	})
 }
 
+// phoneApp is a file in the folder Android keeps an app's own files in.
+var phoneApp = regexp.MustCompile(`^/data/(?:data|user/\d+)/([^/]+)/`)
+
+// inPhoneApp reports whether dir may lie in the folder of the app that keeps
+// file, which also holds the passwords of the app's own servers. A rooted phone
+// shows that folder in more places than the app can look into, so the name
+// decides.
+func inPhoneApp(file, dir string) bool {
+	app := phoneApp.FindStringSubmatch(file)
+	if app == nil {
+		return false
+	}
+	parts := strings.Split(strings.Trim(path.Clean(filepath.ToSlash(dir)), "/"), "/")
+	return parts[0] == "proc" || parts[0] == "data_mirror" || parts[0] == "data" && slices.Contains(parts, app[1])
+}
+
+// aboveApps are the folders on a phone that hold those of all apps.
+var aboveApps = regexp.MustCompile(`^/(?:data(?:/data|/user(?:_de)?(?:/\d+)?)?)?$`)
+
+// abovePhoneApp reports whether dir holds the folder of the app that keeps
+// file.
+func abovePhoneApp(file, dir string) bool {
+	return phoneApp.MatchString(file) && aboveApps.MatchString(path.Clean(filepath.ToSlash(dir)))
+}
+
 // localFolders are the folders on this machine a side lands in, also on a
-// marked drive and through targets that wrap others, at most deep of them in a
-// row, since they can wrap each other in a circle.
+// marked drive, on a rooted phone's Root target and through targets that wrap
+// others, at most deep of them in a row, since they can wrap each other in a
+// circle.
 func localFolders(side string, deep int) []string {
 	side = strings.TrimSpace(side)
 	if side == "" || deep == 0 {
@@ -229,6 +261,9 @@ func localFolders(side string, deep int) []string {
 	backend, _, at, settings, err := rclonefs.ConfigFs(side)
 	if err != nil {
 		return nil
+	}
+	if appdata.Root.Holds(side) {
+		return []string{filepath.FromSlash(path.Clean("/" + at))}
 	}
 	if backend.Name == "local" {
 		if at == "" {

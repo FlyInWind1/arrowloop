@@ -7,6 +7,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/rclone/rclone/fs/config"
+
+	"github.com/junkerderprovinz/arrowloop/internal/appdata"
 	"github.com/junkerderprovinz/arrowloop/internal/jobid"
 )
 
@@ -177,5 +180,26 @@ func TestTheRelayProxysPasswordStaysWithTheOwner(t *testing.T) {
 	resp, body := doJSON(t, windowOn(t, h).srv, http.MethodGet, "/api/relay/config", "")
 	if resp.StatusCode != http.StatusOK || strings.Contains(body, "hunter2") || !strings.Contains(body, "127.0.0.1:9050") {
 		t.Errorf("a window reads the relay as %d %s", resp.StatusCode, body)
+	}
+}
+
+func TestTheRootTargetIsNoWayAroundTheSettingsFolder(t *testing.T) {
+	cfg, left, _ := apart(t)
+	h := engineFor(t, cfg)
+	ownFolder(t, h)
+	for key, value := range map[string]string{"type": "sftp", "host": "127.0.0.1", "description": appdata.Root.Marker} {
+		config.LoadedData().SetValue(appdata.Root.Name, key, value)
+	}
+	t.Cleanup(func() { config.LoadedData().DeleteSection(appdata.Root.Name) })
+
+	// The path on Root starts below the drive, which is the one of the test.
+	own := filepath.ToSlash(strings.TrimPrefix(h.dir, filepath.VolumeName(h.dir)))
+	for who, as := range map[string]*harness{"a window": windowOn(t, h), "a program": programOn(t, h)} {
+		for _, side := range []string{"Root:" + own, "Root:" + own + "/state", `:alias,remote="Root:` + own + `":`} {
+			job := map[string]any{"name": "grab", "left": side, "right": filepath.ToSlash(left) + "/b", "direction": "leftToRight"}
+			if status, said := as.add(t, job); status != http.StatusBadRequest || !strings.Contains(said, "settings") {
+				t.Errorf("%s made a job on %s: %d %s", who, side, status, said)
+			}
+		}
 	}
 }

@@ -433,6 +433,9 @@ func (g groupReach) side(side string) error {
 	if parsed.Name == "" || climbs(parsed.Path) {
 		return outside(side)
 	}
+	if slices.ContainsFunc(localFolders(side, 8), g.isPrivate) {
+		return private(side)
+	}
 	return nil
 }
 
@@ -490,7 +493,7 @@ func (g groupReach) isPrivate(dir string) bool {
 			return true
 		}
 	}
-	return ownfiles.Check(dir) != nil
+	return ownfiles.Check(dir) != nil || inPhoneApp(rcloneconfig.GetConfigPath(), dir)
 }
 
 // holdsPrivate reports whether dir is one of the private folders, inside one
