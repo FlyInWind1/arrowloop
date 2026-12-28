@@ -317,10 +317,10 @@ func TestAnInstanceWithoutAPasswordOpensAnotherOne(t *testing.T) {
 	}
 }
 
-// Everybody with the phrase could use an instance that asks for no password,
-// so the fortress opens it only with one, and never the phone's engine or the
-// desktop window, which nobody else reaches.
-func TestTheInterfaceOpensOnlyBehindAPassword(t *testing.T) {
+// A password is optional, so the fortress opens an instance without one as it
+// is and asks for the sign-in where there is one. Nobody else reaches the
+// phone's engine or the desktop window, so neither is offered.
+func TestTheInterfaceIsOfferedWithAndWithoutAPassword(t *testing.T) {
 	t.Setenv(web.PasswordHashEnv, "")
 	h := newHarness(t)
 	if offered, signIn := (&web.Server{History: h.history, Runner: h.runner, Deployment: "container"}).OpensWithSignIn(); !offered || signIn {
