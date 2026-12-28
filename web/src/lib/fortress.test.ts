@@ -63,6 +63,11 @@ describe('the other apps of the fortress', () => {
     const [app] = fortressApps([member({ deployment: 'phone' })], () => '')
     expect(app.instances[0]).toMatchObject({ deviceKind: 'phone', form: 'android' })
   })
+
+  it('leaves out a form that is the name of something every object carries', () => {
+    const forms = ['__proto__', 'constructor', 'container'].map((deployment) => fortressApps([member({ deployment })], () => '')[0].instances[0].form)
+    expect(forms).toEqual([undefined, undefined, 'container'])
+  })
 })
 
 describe('opening another app', () => {

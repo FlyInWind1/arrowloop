@@ -134,6 +134,15 @@ function doubted(m: FortressMember, members: FortressMember[]): boolean {
   )
 }
 
+/**
+ * How a member runs, a key of the table of words both apps look it up in. The
+ * member picks it, and a name every object carries would find no word there.
+ */
+function formOf(m: FortressMember): string | undefined {
+  if (m.deployment === 'phone') return 'android'
+  return m.deployment in Object.prototype ? undefined : m.deployment || undefined
+}
+
 /** The card a member goes on: its app's, or one of its own under its device's name for a member that never said its app. */
 const cardOf = (m: FortressMember) => m.app || m.id
 
@@ -153,7 +162,7 @@ export function fortressApps(members: FortressMember[], ago: (unix: number) => s
       id: m.id,
       device: m.device,
       deviceKind: deviceKind(m),
-      form: m.deployment === 'phone' ? 'android' : m.deployment || undefined,
+      form: formOf(m),
       version: m.version || undefined,
       presence: m.online ? 'connected' : 'away',
       relay: m.relay,
