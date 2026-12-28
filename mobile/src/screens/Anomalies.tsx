@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Alert, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
 import { api, type Job } from "../api";
 import { ButtonRow } from "../buttonRow";
@@ -41,6 +41,7 @@ import {
   Pair,
   Section,
   Title,
+  useConfirmWindow,
   useTheme,
 } from "../ui";
 
@@ -77,6 +78,7 @@ export function Anomalies() {
   const [error, setError] = useState("");
   // The jobs whose refused change was let run, and have not answered yet.
   const allowed = useRef(new Set<string>());
+  const confirm = useConfirmWindow();
 
   useEffect(() => setJob(focus ?? ""), [focus]);
 
@@ -116,17 +118,18 @@ export function Anomalies() {
           : t("anomaly.restoreHint");
     const title =
       how === "run" ? t("anomaly.runAsk", { job: finding.job }) : t("anomaly.restoreAsk", { job: finding.job });
-    Alert.alert(title, message, [
-      { text: t("confirm.cancel"), style: "cancel" },
-      {
-        text: t(how === "run" ? "anomaly.run" : "anomaly.restore"),
-        onPress: () => {
-          setError("");
-          if (how === "run") allowed.current.add(finding.job);
-          api.answerAnomaly(finding.id, how, finding.mark).then(load, (e) => setError(errorText(t, e)));
-        },
+    const key = how === "run" ? "anomaly.run" : "anomaly.restore";
+    confirm.ask({
+      title,
+      message,
+      confirmLabel: t(key),
+      confirmLabelKey: key,
+      onConfirm: () => {
+        setError("");
+        if (how === "run") allowed.current.add(finding.job);
+        api.answerAnomaly(finding.id, how, finding.mark).then(load, (e) => setError(errorText(t, e)));
       },
-    ]);
+    });
   };
 
   const acknowledge = (finding: Finding) => {
@@ -157,6 +160,7 @@ export function Anomalies() {
 
   return (
     <Page spread>
+      {confirm.window}
       {job ? (
         <View style={styles.chip}>
           <Caption>{t("list.onlyJob", { job })}</Caption>
