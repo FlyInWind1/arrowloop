@@ -96,7 +96,7 @@ describe('the one Import button', () => {
     const dialog = await screen.findByRole('dialog')
     expect(dialog.textContent).toContain('Import from luckyBackup')
     expect(dialog.textContent).toContain('Documents: /home/reeve/Documents → nas:/backup')
-    expect(dialog.textContent).toContain('nas (sftp)')
+    expect(dialog.textContent).toContain('nas (sftp, nas.lan)')
     expect(dialog.textContent).toContain('nas: type the password again under Targets')
     expect(dialog.textContent).toContain('Documents: ExecuteBeforeListItem: mount /mnt/backup')
     expect(checkImport).toHaveBeenCalledWith(profile)

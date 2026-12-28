@@ -38,10 +38,34 @@ describe('what an import shows before it adds anything', () => {
       'Scans: /storage/emulated/0/Scans ← office:team/scans',
       'Notes: /storage/emulated/0/Notes ↔ cloud:Notes',
     ])
-    expect(sections[1].lines).toEqual(['nas (sftp)'])
+    expect(sections[1].lines).toEqual(['nas (sftp, nas.lan)'])
     expect(sections[2].lines[0]).toContain('nas')
     expect(sections[2].lines[0]).toContain(en['nav.targets'])
     expect(sections[3].lines).toEqual(['Camera: webhooks'])
+  })
+
+  it('says which jobs delete or move files', () => {
+    const jobs = [
+      { ...plan.jobs[0], mode: 'mirror' },
+      { ...plan.jobs[1], mode: 'move' },
+    ]
+    expect(importSections({ ...plan, jobs }, t)[0].lines).toEqual([
+      `Camera: /storage/emulated/0/DCIM → nas:/photos. ${en['mode.mirror']}: ${en['mode.mirrorText']}`,
+      `Scans: /storage/emulated/0/Scans ← office:team/scans. ${en['mode.move']}: ${en['mode.moveText']}`,
+    ])
+  })
+
+  it('names the server of every target that has one', () => {
+    const targets: ImportPlan['targets'] = [
+      { name: 'cloud', type: 'webdav', settings: { url: 'https://cloud.example/dav' } },
+      { name: 'store', type: 's3', settings: { endpoint: 's3.example' } },
+      { name: 'box', type: 'dropbox', settings: {} },
+    ]
+    expect(importSections({ ...plan, targets }, t)[1].lines).toEqual([
+      'cloud (webdav, https://cloud.example/dav)',
+      'store (s3, s3.example)',
+      'box (dropbox)',
+    ])
   })
 
   it('leaves out a section with nothing in it', () => {
