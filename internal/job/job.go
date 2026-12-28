@@ -1456,10 +1456,11 @@ func isBlank(v any) bool {
 }
 
 // Replace writes a whole configuration document over this one, as an import
-// that brings its own databases does. It takes bytes so keys this build does
-// not know survive, and the result is validated by Load like every other write.
+// that brings its own databases does. A job it gives another name or side runs
+// no commands afterwards. It takes bytes so keys this build does not know
+// survive, and the result is validated by Load like every other write.
 func (c *Config) Replace(doc []byte) (*Config, error) {
-	return c.replace(doc, func(map[string]any) {}, keepCommands)
+	return c.replace(doc, func(map[string]any) {}, keepUnmovedCommands)
 }
 
 // Reinstate is Replace for a configuration that was this install's own, so its
@@ -1629,15 +1630,7 @@ var commandKeys = []string{"before", "after"}
 // does not take that job's. Keys are compared without regard to case, because
 // Load's decoder matches them that way.
 func keepCommands(onDisk *Config, doc map[string]any) {
-	var prev struct {
-		Jobs []map[string]any `json:"jobs"`
-	}
-	// save has parsed the same bytes a moment ago.
-	_ = json.Unmarshal(onDisk.raw, &prev)
-	kept := map[string]map[string]any{}
-	for _, j := range prev.Jobs {
-		kept[onDisk.idIn(j)] = j
-	}
+	kept := onDisk.entries()
 	for _, j := range docJobs(doc) {
 		for key := range j {
 			if IsCommandKey(key) {
@@ -1650,6 +1643,50 @@ func keepCommands(onDisk *Config, doc map[string]any) {
 			}
 		}
 	}
+}
+
+// entries are the jobs as they stand in the file, by their ids.
+func (c *Config) entries() map[string]map[string]any {
+	var doc struct {
+		Jobs []map[string]any `json:"jobs"`
+	}
+	// load has parsed the same bytes.
+	_ = json.Unmarshal(c.raw, &doc)
+	out := map[string]map[string]any{}
+	for _, j := range doc.Jobs {
+		out[c.idIn(j)] = j
+	}
+	return out
+}
+
+// keepUnmovedCommands is keepCommands for a document from somebody else. The
+// commands read the job's name and sides from the environment, so one that
+// arrives with others loses them.
+func keepUnmovedCommands(onDisk *Config, doc map[string]any) {
+	keepCommands(onDisk, doc)
+	kept := onDisk.entries()
+	for _, j := range docJobs(doc) {
+		was := kept[idOf(j)]
+		if slices.Equal(environment(j), environment(was)) {
+			continue
+		}
+		for _, key := range commandKeys {
+			delete(j, key)
+		}
+	}
+}
+
+// environment is what a job's commands read of it, under every spelling of the
+// keys.
+func environment(j map[string]any) []string {
+	var out []string
+	for k, v := range j {
+		if key := strings.ToLower(k); key == "name" || key == "left" || key == "right" {
+			out = append(out, fmt.Sprintf("%s=%v", key, v))
+		}
+	}
+	slices.Sort(out)
+	return out
 }
 
 // dropMadeUpIDs takes an id away that is neither in the file nor of the form

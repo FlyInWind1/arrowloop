@@ -85,7 +85,12 @@ func (r *Runner) Import(ctx context.Context, backup io.Reader, n int64, by strin
 			r.Reload(back)
 		}
 	}
-	lost := lostCommands(checked, next)
+	here := cfg
+	if own {
+		// What this install wrote comes back as it was.
+		here = checked
+	}
+	lost := lostCommands(here, checked, next)
 	if len(lost) > 0 {
 		paused, err := pause(next, lost)
 		if err != nil {
@@ -115,12 +120,15 @@ func (r *Runner) Import(ctx context.Context, backup io.Reader, n int64, by strin
 }
 
 // lostCommands are the jobs of next that run other commands than the backup
-// had for them.
-func lostCommands(backup, next *job.Config) []job.Job {
+// had for them, or none where they ran some here.
+func lostCommands(here, backup, next *job.Config) []job.Job {
+	lacks := func(was, j job.Job) bool {
+		return was.Before != "" && was.Before != j.Before || was.After != "" && was.After != j.After
+	}
 	var lost []job.Job
 	for i, j := range next.Jobs {
-		was := backup.Jobs[i]
-		if was.Before != "" && was.Before != j.Before || was.After != "" && was.After != j.After {
+		was, _ := here.Find(j.ID)
+		if lacks(backup.Jobs[i], j) || lacks(was, j) {
 			lost = append(lost, j)
 		}
 	}
