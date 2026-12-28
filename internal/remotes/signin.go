@@ -73,7 +73,7 @@ func Try(ctx context.Context, name, backend string, form map[string]string) (Tri
 	maps.Copy(learned, wrote)
 	if len(learned) > 0 {
 		tried.keep(key, learned)
-		carryBack(name, backend, untouched(config.LoadedData(), name, set), learned)
+		carryBack(name, backend, set, learned)
 	}
 	return Tried{HostKey: shown}, err
 }
@@ -122,10 +122,13 @@ func pinTry(ctx context.Context, name string, settings map[string]string) (key *
 // where the form used the target's own sign-in rather than one typed in. A
 // form somebody cancels then still leaves the target with a token that works.
 func carryBack(name, backend string, form, learned map[string]string) {
+	editing.Lock()
+	defer editing.Unlock()
 	data := config.LoadedData()
 	if name == "" || !data.HasSection(name) {
 		return
 	}
+	form = untouched(data, name, form)
 	if stored, _ := data.GetValue(name, "type"); stored != backend || !sameTarget(data, name, backend, form) {
 		return
 	}

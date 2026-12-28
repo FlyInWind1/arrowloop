@@ -53,6 +53,8 @@ func Sections() map[string]map[string]string {
 // and a target the backup does not name stays as it is. A command the target
 // does not have here already is left out.
 func PutSections(sections map[string]map[string]string) error {
+	editing.Lock()
+	defer editing.Unlock()
 	data := config.LoadedData()
 	for name, section := range sections {
 		kept := maps.Clone(section)

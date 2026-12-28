@@ -3,11 +3,13 @@ package remotes_test
 import (
 	"context"
 	"crypto/rand"
+	"io"
 	"net"
 	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/pkg/sftp"
@@ -267,5 +269,100 @@ func TestATargetThatSaysHowToCheckItsServerIsNotPinned(t *testing.T) {
 	}
 	if pin := savedPin("box"); pin != "" {
 		t.Errorf("the target was pinned to %s", pin)
+	}
+}
+
+// heldServer is an address whose first caller is held until answer is called
+// and then reaches late. Everybody after it reaches prompt.
+func heldServer(t *testing.T, prompt, late string) (port string, called <-chan struct{}, answer func()) {
+	t.Helper()
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { ln.Close() })
+	first, release := make(chan struct{}), make(chan struct{})
+	answer = sync.OnceFunc(func() { close(release) })
+	t.Cleanup(answer)
+	carry := func(in net.Conn, port string) {
+		defer in.Close()
+		out, err := net.Dial("tcp", net.JoinHostPort("127.0.0.1", port))
+		if err != nil {
+			return
+		}
+		defer out.Close()
+		go func() { _, _ = io.Copy(out, in); out.Close() }()
+		_, _ = io.Copy(in, out)
+	}
+	go func() {
+		held, err := ln.Accept()
+		if err != nil {
+			return
+		}
+		close(first)
+		go func() { <-release; carry(held, late) }()
+		for {
+			in, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			go carry(in, prompt)
+		}
+	}()
+	return strconv.Itoa(ln.Addr().(*net.TCPAddr).Port), first, answer
+}
+
+func TestAKeyReadBeforeTheSaveDoesNotReplaceTheOneThatWasCompared(t *testing.T) {
+	freshConfig(t)
+	form, fingerprint := sftpServer(t)
+	other, _ := sftpServer(t)
+	port, called, answer := heldServer(t, form["port"], other["port"])
+	form["port"] = port
+	if err := remotes.Save("box", "sftp", form); err != nil {
+		t.Fatal(err)
+	}
+	checked := make(chan error, 1)
+	go func() { checked <- remotes.Check(context.Background(), "box") }()
+	<-called
+
+	got, err := remotes.Try(context.Background(), "box", "sftp", form)
+	if err != nil {
+		t.Fatalf("try: %v", err)
+	}
+	if got.HostKey == nil || got.HostKey.Fingerprint != fingerprint {
+		t.Fatalf("the test showed %+v, want %s", got.HostKey, fingerprint)
+	}
+	if err := remotes.Save("box", "sftp", form); err != nil {
+		t.Fatal(err)
+	}
+	answer()
+	if err := <-checked; err != nil {
+		t.Errorf("the check that waited: %v", err)
+	}
+	if savedPin("box") != got.HostKey.Pin {
+		t.Errorf("the target is pinned to %q, want the key the test showed", savedPin("box"))
+	}
+}
+
+func TestATargetDeletedDuringItsFirstCheckStaysDeleted(t *testing.T) {
+	freshConfig(t)
+	form, _ := sftpServer(t)
+	port, called, answer := heldServer(t, form["port"], form["port"])
+	form["port"] = port
+	if err := remotes.Save("box", "sftp", form); err != nil {
+		t.Fatal(err)
+	}
+	checked := make(chan error, 1)
+	go func() { checked <- remotes.Check(context.Background(), "box") }()
+	<-called
+	if err := remotes.Delete("box"); err != nil {
+		t.Fatal(err)
+	}
+	answer()
+	if err := <-checked; err == nil {
+		t.Error("the check of a deleted target passed")
+	}
+	if config.LoadedData().HasSection("box") {
+		t.Error("the check brought the target back")
 	}
 }

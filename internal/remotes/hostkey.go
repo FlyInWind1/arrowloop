@@ -149,14 +149,27 @@ func pinSaved(ctx context.Context, name string, m configmap.Mapper) error {
 	if !data.HasSection(name) || get("host") == "" || checksHostKey(get) {
 		return nil
 	}
-	host, _ := data.GetValue(name, "host")
-	port, _ := data.GetValue(name, "port")
-	if get("host") != strings.TrimSpace(host) || cmp.Or(get("port"), sshPort) != cmp.Or(strings.TrimSpace(port), sshPort) {
+	saved := func(key string) string {
+		v, _ := data.GetValue(name, key)
+		return strings.TrimSpace(v)
+	}
+	host, port := saved("host"), saved("port")
+	if get("host") != host || cmp.Or(get("port"), sshPort) != cmp.Or(port, sshPort) {
 		return nil
 	}
 	key, err := readHostKey(ctx, get)
 	if err != nil {
 		return err
+	}
+	editing.Lock()
+	defer editing.Unlock()
+	if !data.HasSection(name) {
+		return noTarget(name)
+	}
+	if checksHostKey(saved) || saved("host") != host || saved("port") != port {
+		// The target was edited while its server took its time to answer, and
+		// rclone connects with what the target says since.
+		return nil
 	}
 	data.SetValue(name, hostKeysKey, key.Pin)
 	if err := saveConfig(data); err != nil {

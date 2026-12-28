@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	rclonefs "github.com/rclone/rclone/fs"
@@ -163,6 +164,10 @@ func placeholderFor(value string) string {
 	return Placeholder
 }
 
+// editing keeps to one change of a target's settings at a time, so what a check
+// writes back never lands on settings changed since it looked.
+var editing sync.Mutex
+
 // Save writes a remote, obscuring anything that needs it. A secret submitted as
 // the placeholder is left as it was, so editing another field in a form does
 // not overwrite the password with asterisks. The label is written only when
@@ -178,6 +183,8 @@ func Save(name, backend string, settings map[string]string) error {
 	if _, err := rclonefs.Find(backend); err != nil {
 		return fmt.Errorf("this build does not include the %q backend: %w", backend, err)
 	}
+	editing.Lock()
+	defer editing.Unlock()
 	data := config.LoadedData()
 	full, err := readForm(name, backend, settings)
 	if err != nil {
@@ -275,6 +282,8 @@ func Create(name, backend string, settings map[string]string) error {
 
 // Delete removes a remote.
 func Delete(name string) error {
+	editing.Lock()
+	defer editing.Unlock()
 	data := config.LoadedData()
 	if !data.HasSection(name) {
 		return noTarget(name)
