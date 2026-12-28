@@ -190,6 +190,28 @@ func TestRunOnlyTouchesWhatWasTicked(t *testing.T) {
 	}
 }
 
+// The desktop app's window can hand a body over without saying how long it is.
+func TestTickedRowsCountInABodyOfUnknownLength(t *testing.T) {
+	h := newHarness(t)
+	write(t, h.left, "wanted.txt", "yes")
+	write(t, h.left, "unwanted.txt", "no")
+
+	body := struct{ io.Reader }{strings.NewReader(`{"only":["wanted.txt"]}`)}
+	resp, err := h.srv.Client().Post(h.srv.URL+"/api/jobs/photos/run", "application/json", body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusAccepted {
+		t.Fatalf("run: %s", resp.Status)
+	}
+	waitForRun(t, h, 1)
+
+	if _, err := os.Stat(filepath.Join(h.right, "unwanted.txt")); !os.IsNotExist(err) {
+		t.Error("a file nobody ticked was synced")
+	}
+}
+
 func TestARowTurnedAroundRunsTheOtherWay(t *testing.T) {
 	h := newHarness(t)
 	write(t, h.left, "new.txt", "only here")

@@ -2,7 +2,6 @@ package web
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -68,11 +67,9 @@ func (s *Server) answerAnomaly(w http.ResponseWriter, r *http.Request) {
 		var body struct {
 			Mark string `json:"mark"`
 		}
-		if r.ContentLength > 0 {
-			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-				writeError(w, http.StatusBadRequest, fmt.Errorf("read the request: %w", err))
-				return
-			}
+		if err := decodeIfAny(r, &body); err != nil {
+			writeError(w, http.StatusBadRequest, fmt.Errorf("read the request: %w", err))
+			return
 		}
 		if body.Mark != "" && body.Mark != f.Mark {
 			writeJSON(w, http.StatusConflict, map[string]any{

@@ -767,11 +767,9 @@ func (s *Server) runJob(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var req runRequest
-	if r.ContentLength > 0 {
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-			writeError(w, http.StatusBadRequest, fmt.Errorf("read the request: %w", err))
-			return
-		}
+	if err := decodeIfAny(r, &req); err != nil {
+		writeError(w, http.StatusBadRequest, fmt.Errorf("read the request: %w", err))
+		return
 	}
 
 	// encoding/json decodes [] into a non-nil empty slice, so an empty
@@ -796,6 +794,15 @@ func (s *Server) runJob(w http.ResponseWriter, r *http.Request) {
 		_, _ = s.Runner.RunChosen(context.Background(), name, only, req.Shown, resolve, req.Flip)
 	}()
 	writeJSON(w, http.StatusAccepted, map[string]string{"job": name, "status": "started"})
+}
+
+// decodeIfAny reads a body that may be missing. A webview sends one without
+// its length, so only reading tells the two apart.
+func decodeIfAny(r *http.Request, into any) error {
+	if err := json.NewDecoder(r.Body).Decode(into); err != nil && !errors.Is(err, io.EOF) {
+		return err
+	}
+	return nil
 }
 
 func (s *Server) runGroup(w http.ResponseWriter, r *http.Request) {
