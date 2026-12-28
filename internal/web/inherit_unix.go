@@ -16,8 +16,15 @@ func inheritFrom(parent, made string) {
 	if err != nil {
 		return
 	}
+	// Through a handle that follows no link, since whoever may write to the
+	// parent can put one in the folder's place.
+	dir, err := os.OpenFile(made, os.O_RDONLY|syscall.O_DIRECTORY|syscall.O_NOFOLLOW, 0)
+	if err != nil {
+		return
+	}
+	defer dir.Close()
 	// Chmod, because the umask masks the mode handed to Mkdir.
-	_ = os.Chmod(made, info.Mode().Perm())
+	_ = dir.Chmod(info.Mode().Perm())
 
 	st, ok := info.Sys().(*syscall.Stat_t)
 	if !ok {
@@ -25,5 +32,5 @@ func inheritFrom(parent, made string) {
 	}
 	// Only a privileged process may change the owner; an unprivileged one is
 	// already the owner it would set.
-	_ = os.Chown(made, int(st.Uid), int(st.Gid))
+	_ = dir.Chown(int(st.Uid), int(st.Gid))
 }
