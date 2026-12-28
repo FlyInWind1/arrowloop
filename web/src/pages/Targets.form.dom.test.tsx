@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { Backend, CheckAnswer, Provider, Remote } from '../lib/api'
@@ -38,6 +38,8 @@ const ftp: Backend = {
   ],
 }
 
+const sftp: Backend = { name: 'sftp', description: '', options: [option('host'), option('port'), option('pass', { secret: true })] }
+
 const onedrive: Backend = { name: 'onedrive', description: '', options: [option('token', { secret: true })] }
 
 const kdrive: Backend = {
@@ -69,6 +71,7 @@ const drive: Backend = {
 
 const providers: Provider[] = [
   { id: 'ftp', name: 'FTP', backend: 'ftp', group: 'protocol', mark: 'IconTransfer' },
+  { id: 'sftp', name: 'SFTP', backend: 'sftp', group: 'protocol', mark: 'IconTransfer' },
   { id: 'onedrive', name: 'OneDrive', backend: 'onedrive', group: 'cloud', mark: 'IconOnedrive' },
   { id: 'kdrive', name: 'Infomaniak kDrive', backend: 'kdrive', group: 'cloud', mark: 'IconTabStorage' },
   { id: 'internxt', name: 'Internxt', backend: 'internxt', group: 'cloud', mark: 'IconInternxt' },
@@ -87,7 +90,7 @@ const tryRemote = vi.fn(drivesAnswer)
 
 vi.mock('../lib/api', () => ({
   api: {
-    remotes: () => Promise.resolve({ remotes: savedTargets, backends: [ftp, onedrive, kdrive, internxt, drive], providers, unlisted: [] }),
+    remotes: () => Promise.resolve({ remotes: savedTargets, backends: [ftp, sftp, onedrive, kdrive, internxt, drive], providers, unlisted: [] }),
     tryRemote: (type: string, settings: Record<string, string>) => tryRemote(type, settings),
     volumes: () => Promise.resolve({ volumes: [] }),
     checkRemote: () => Promise.resolve({ ok: true }),
@@ -114,7 +117,7 @@ async function add(name: string) {
       <Targets />
     </ToastProvider>,
   )
-  fireEvent.click(await screen.findByRole('button', { name: name === 'FTP' ? /^Server/ : /^Cloud/ }))
+  fireEvent.click(await screen.findByRole('button', { name: name.endsWith('FTP') ? /^Server/ : /^Cloud/ }))
   fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name }))
   return screen.findByRole('dialog')
 }
@@ -157,6 +160,32 @@ describe('the target form', () => {
   it("says rclone's default in the field's bubble rather than in the field", async () => {
     const dialog = await addFtp()
     expect(within(dialog).getByRole('img', { name: /Default: 21$/ })).toBeTruthy()
+  })
+
+  it('shows the key of a server only while the form names that server', async () => {
+    tryRemote.mockResolvedValue({ ok: false, reason: 'wrong password', hostKey: 'SHA256:home' })
+    const dialog = await add('SFTP')
+    const type = (label: string | RegExp, value: string) => fireEvent.change(within(dialog).getByLabelText(label), { target: { value } })
+    type('Server', 'nas.home')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Test connection' }))
+    expect(await within(dialog).findByText('SHA256:home')).toBeTruthy()
+
+    type('Password', 'corrected')
+    expect(within(dialog).getByText('SHA256:home')).toBeTruthy()
+    type('Port', '2222')
+    expect(within(dialog).queryByText('SHA256:home')).toBeNull()
+  })
+
+  it('does not show the key of a server the form left while its test ran', async () => {
+    let answer: (a: CheckAnswer) => void = () => undefined
+    tryRemote.mockReturnValue(new Promise((done) => (answer = done)))
+    const dialog = await add('SFTP')
+    const host = within(dialog).getByLabelText('Server')
+    fireEvent.change(host, { target: { value: 'nas.home' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Test connection' }))
+    fireEvent.change(host, { target: { value: 'elsewhere' } })
+    await act(async () => answer({ ok: true, hostKey: 'SHA256:home' }))
+    expect(within(dialog).queryByText('SHA256:home')).toBeNull()
   })
 
   it('asks for FTP encryption once and never sets both kinds of TLS', async () => {

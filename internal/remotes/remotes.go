@@ -194,6 +194,8 @@ func Save(name, backend string, settings map[string]string) error {
 		}
 	}
 	existed := data.HasSection(name)
+	saved := func(k string) string { v, _ := data.GetValue(name, k); return strings.TrimSpace(v) }
+	oldServer, oldPin := serverOf(saved), saved(hostKeysKey)
 	data.SetValue(name, "type", backend)
 	if relabel {
 		setLabel(data, name, label)
@@ -239,6 +241,14 @@ func Save(name, backend string, settings map[string]string) error {
 	key := formKey(backend, settings)
 	setRaw(data, name, tried.recall(key))
 	dropUsedCode(data, name, backend)
+	server := serverOf(saved)
+	if backend == "sftp" {
+		// A pin the form carried along belongs to the server it named before.
+		carried := server != oldServer && saved(hostKeysKey) == oldPin
+		if carried || !checksHostKey(saved) {
+			setRaw(data, name, tried.recall(server))
+		}
+	}
 
 	if err := saveConfig(data); err != nil {
 		if !existed {
@@ -247,6 +257,7 @@ func Save(name, backend string, settings map[string]string) error {
 		return fmt.Errorf("write rclone's configuration: %w", err)
 	}
 	tried.forget(key)
+	tried.forget(server)
 	return nil
 }
 

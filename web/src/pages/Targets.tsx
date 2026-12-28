@@ -330,6 +330,9 @@ function AddTarget({
   )
 }
 
+/** The server a form names. The key a test showed belongs to it and to no other. */
+const serverIn = (values: Record<string, string>) => `${(values.host ?? '').trim()}:${(values.port ?? '').trim() || '22'}`
+
 /** The settings that name where a target leads, in the order they are looked for. */
 const PLACE_KEYS = ['host', 'url', 'endpoint', 'server']
 
@@ -527,8 +530,8 @@ function useRemoteForm({
   const [busy, setBusy] = useState(false)
   const [checking, setChecking] = useState(false)
   const [trying, setTrying] = useState(false)
-  /** The result of a test run before saving. */
-  const [tried, setTried] = useState<CheckAnswer | null>(null)
+  /** The result of a test run before saving, with the server the form named then. */
+  const [tried, setTried] = useState<(CheckAnswer & { server?: string }) | null>(null)
   /** What rclone's setup left to choose at the last test. */
   const [question, setQuestion] = useState<SetupQuestion | null>(null)
   // Count failed tests and saves, so each one remounts its button and shakes it again.
@@ -569,7 +572,7 @@ function useRemoteForm({
         setQuestion(answer.question)
         return
       }
-      setTried(answer)
+      setTried({ ...answer, server: serverIn(sent) })
       if (!answer.ok) setRefused((n) => n + 1)
     } catch (e) {
       setTried({ ok: false, reason: (e as Error).message })
@@ -823,7 +826,7 @@ function useRemoteForm({
       )}
       {/* Shown to compare with the fingerprint the provider publishes:
           saving holds the target to this key. */}
-      {tried?.hostKey && (
+      {tried?.hostKey && tried.server === serverIn(values) && (
         <p data-new="sftp-host-key" className="flex flex-wrap items-center gap-x-2 text-subline text-stone-textMuted">
           <span className="flex items-center gap-1.5">
             {t('targets.hostKey')}

@@ -93,6 +93,63 @@ func TestATestShowsTheServersKeyAndTheSavePinsIt(t *testing.T) {
 	}
 }
 
+// The key somebody compared with the provider's stays the one to pin when the
+// password is corrected after the test, whatever the server shows by then.
+func TestTheKeyATestShowedIsPinnedAfterAnotherSettingChanged(t *testing.T) {
+	freshConfig(t)
+	form, _ := sftpServer(t)
+	form["pass"] = "mistyped"
+	got, err := remotes.Try(context.Background(), "", "sftp", form)
+	if err == nil || got.HostKey == nil {
+		t.Fatalf("the test with a wrong password answered %v and showed %+v, want a refusal and the key", err, got.HostKey)
+	}
+
+	form["pass"] = "letmein"
+	if err := remotes.Save("box", "sftp", form); err != nil {
+		t.Fatal(err)
+	}
+	if savedPin("box") != got.HostKey.Pin {
+		t.Errorf("the saved target is pinned to %q, want the key the test showed", savedPin("box"))
+	}
+
+	other, _ := sftpServer(t)
+	other["pass"] = "letmein"
+	if err := remotes.Save("elsewhere", "sftp", other); err != nil {
+		t.Fatal(err)
+	}
+	if savedPin("elsewhere") != "" {
+		t.Errorf("a server no test reached is pinned to %q", savedPin("elsewhere"))
+	}
+}
+
+// The form of a saved target carries its pin along, which belongs to the
+// server the target named before.
+func TestATargetMovedToAnotherServerIsPinnedToThatServersKey(t *testing.T) {
+	freshConfig(t)
+	form, _ := sftpServer(t)
+	if _, err := remotes.Try(context.Background(), "", "sftp", form); err != nil {
+		t.Fatalf("try: %v", err)
+	}
+	if err := remotes.Save("box", "sftp", form); err != nil {
+		t.Fatal(err)
+	}
+
+	moved, _ := sftpServer(t)
+	moved["host_keys"] = savedPin("box")
+	moved["pass"] = "mistyped"
+	got, _ := remotes.Try(context.Background(), "box", "sftp", moved)
+	if got.HostKey == nil {
+		t.Fatal("the test showed no key of the new server")
+	}
+	moved["pass"] = "letmein"
+	if err := remotes.Save("box", "sftp", moved); err != nil {
+		t.Fatal(err)
+	}
+	if savedPin("box") != got.HostKey.Pin {
+		t.Errorf("the moved target is pinned to %q, want the key the test showed", savedPin("box"))
+	}
+}
+
 // Networks such as Yggdrasil give a machine only an IPv6 address.
 func TestAServerAtAnIPv6AddressIsReached(t *testing.T) {
 	freshConfig(t)

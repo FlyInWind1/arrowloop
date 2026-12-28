@@ -1,12 +1,14 @@
 package remotes
 
 import (
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"maps"
+	"net"
 	"slices"
 	"strings"
 	"sync"
@@ -62,6 +64,8 @@ func Try(ctx context.Context, name, backend string, form map[string]string) (Tri
 		shown = pinned
 		if read {
 			learned[hostKeysKey] = pinned.Pin
+			server := serverOf(func(k string) string { return strings.TrimSpace(settings[k]) })
+			tried.keep(server, map[string]string{hostKeysKey: pinned.Pin})
 		}
 	}
 
@@ -290,6 +294,12 @@ func formKey(backend string, form map[string]string) string {
 		fmt.Fprintf(h, "\x00%q=%q", k, form[k])
 	}
 	return hex.EncodeToString(h.Sum(nil))
+}
+
+// serverOf names the server of an sftp target, whatever else its settings say.
+// The key somebody compared belongs to it, also once a password is corrected.
+func serverOf(get func(string) string) string {
+	return "sftp " + net.JoinHostPort(strings.Trim(get("host"), "[]"), cmp.Or(get("port"), "22"))
 }
 
 // learnedSignIns keeps what checks of a form learned until the form is saved.
