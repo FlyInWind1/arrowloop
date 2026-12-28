@@ -1234,10 +1234,12 @@ func one(ctx context.Context, ends Ends, rec recorder, act plan.Action, runID st
 				// MoveFile replaces whatever holds the new name. A side that
 				// ignores case finds the file itself there when only the case
 				// changes.
-				if !strings.EqualFold(act.DstPath, act.OldDstPath) {
-					if _, err := asScanned(ctx, dst, act.Dst, act.DstPath, there, opt); err != nil {
-						return err
-					}
+				_, err := asScanned(ctx, dst, act.Dst, act.DstPath, there, opt)
+				if err != nil && there == nil && strings.EqualFold(act.DstPath, act.OldDstPath) {
+					_, err = asScanned(ctx, dst, act.Dst, act.DstPath, act.OldDstNow, opt)
+				}
+				if err != nil {
+					return err
 				}
 				done.clear.tried = true
 				if err := retrying(ctx, func() error {
@@ -1444,6 +1446,14 @@ func resolveConflict(ctx context.Context, ends Ends, rec recorder, act plan.Acti
 	if err != nil {
 		return err
 	}
+	// Kept before the first step, so a version set aside by a run that then
+	// broke off is still a conflict somebody can decide.
+	losingKey := pathid.Key(steps[0].losingName, opt.FoldCase)
+	if losingKey != "" {
+		if err := rec.db.SetAside(ctx, losingKey, act.Reason.Code); err != nil {
+			return err
+		}
+	}
 	for _, s := range steps {
 		if err := s.do(ctx); err != nil {
 			return fmt.Errorf("%s: %w", s.what, err)
@@ -1454,16 +1464,12 @@ func resolveConflict(ctx context.Context, ends Ends, rec recorder, act plan.Acti
 	if err := rec.settle(ctx, act.Path, last.plainName, last.plainName, false); err != nil {
 		return err
 	}
-	if last.losingName == "" {
+	if losingKey == "" {
 		// A chosen resolution leaves one file. A row for a file that is not
 		// there would read as a deletion on the next run.
 		return nil
 	}
-	losingKey := pathid.Key(last.losingName, opt.FoldCase)
-	if err := rec.settle(ctx, losingKey, last.losingName, last.losingName, false); err != nil {
-		return err
-	}
-	return rec.db.SetAside(ctx, losingKey, act.Reason.Code)
+	return rec.settle(ctx, losingKey, last.losingName, last.losingName, false)
 }
 
 // conflictStep is one filesystem operation of a conflict resolution, named so
@@ -1518,8 +1524,12 @@ func conflictSteps(ends Ends, act plan.Action, runID string, opt plan.Options) (
 		step(fmt.Sprintf("copy the %s version to the %s side", loser, winner), func(ctx context.Context) error {
 			return copyFile(ctx, winnerFs, loserFs, losing, losing)
 		}),
-		// 3. The surviving version fills the plain name on both sides.
+		// 3. The surviving version fills the plain name on both sides. A file
+		//    saved there meanwhile is a third version, for the next run.
 		step(fmt.Sprintf("copy the %s version to the %s side", winner, loser), func(ctx context.Context) error {
+			if _, err := asScanned(ctx, loserFs, loser, winnerPath, nil, opt); err != nil {
+				return err
+			}
 			return copyFile(ctx, loserFs, winnerFs, winnerPath, winnerPath)
 		}),
 	}, nil
@@ -1557,6 +1567,9 @@ func chosenSteps(ends Ends, act plan.Action, runID string, opt plan.Options) ([]
 			return discard(ctx, loserFs, obj, runID)
 		}),
 		step(fmt.Sprintf("copy the %s version over", winner), func(ctx context.Context) error {
+			if _, err := asScanned(ctx, loserFs, loser, winnerNow.Path, nil, opt); err != nil {
+				return err
+			}
 			return copyFile(ctx, loserFs, winnerFs, winnerNow.Path, winnerNow.Path)
 		}),
 	}, nil

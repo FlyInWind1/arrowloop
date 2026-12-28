@@ -116,7 +116,30 @@ func Open(ctx context.Context, path string) (*DB, error) {
 		handle.Close()
 		return nil, fmt.Errorf("create schema: %w", err)
 	}
+	if err := takeOverAsides(ctx, handle.DB); err != nil {
+		handle.Close()
+		return nil, err
+	}
 	return &DB{sql: handle}, nil
+}
+
+// takeOverAsides enters the copies an older build set aside without keeping why,
+// once for each database. A file that gets such a name later is no conflict.
+func takeOverAsides(ctx context.Context, db *sql.DB) error {
+	var done int
+	if err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM meta WHERE key = 'asides'`).Scan(&done); err != nil {
+		return fmt.Errorf("read what an older build set aside: %w", err)
+	}
+	if done > 0 {
+		return nil
+	}
+	_, err := db.ExecContext(ctx, `
+		INSERT OR IGNORE INTO asides (path, reason) SELECT path, '' FROM entries WHERE instr(path, '.conflict-') > 0;
+		INSERT OR IGNORE INTO meta (key, value) VALUES ('asides', 'kept');`)
+	if err != nil {
+		return fmt.Errorf("take over what an older build set aside: %w", err)
+	}
+	return nil
 }
 
 // Close releases the database handle.

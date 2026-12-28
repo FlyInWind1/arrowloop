@@ -231,3 +231,102 @@ func TestACopyDeletedByHandDropsOffTheList(t *testing.T) {
 		t.Errorf("a skipped decision changed the plain file to %q", got)
 	}
 }
+
+// A choice is about the versions somebody was shown, so an edit nobody saw keeps
+// it from being carried out, on whichever of the four files it is.
+func TestAChoiceIsNotCarriedOutOverAnEditSinceTheLastRun(t *testing.T) {
+	for _, keep := range []plan.Resolution{plan.KeepLeft, plan.KeepRight} {
+		for _, side := range []plan.Side{plan.Left, plan.Right} {
+			for _, aside := range []bool{false, true} {
+				j := keptBoth(t)
+				c := openConflicts(t, j)[0]
+				root, name := j.left, c.Plain
+				if side == plan.Right {
+					root = j.right
+				}
+				if aside {
+					name = c.Copy
+				}
+				write(t, root, name, "an edit nobody was shown")
+
+				res := decide(t, j, apply.Decision{Copy: c.Copy, Keep: keep})
+
+				if len(res.Skipped) != 1 || res.Skipped[0].Reason.Code != "changedDuring" {
+					t.Errorf("%s with %s edited on the %s: recorded as %+v, want it left alone", keep, name, side, res.Skipped)
+				}
+				if got := fileText(t, root, name); got != "an edit nobody was shown" {
+					t.Errorf("%s with %s edited on the %s: it holds %q", keep, name, side, got)
+				}
+				if left := len(trashed(t, j, plan.Left)) + len(trashed(t, j, plan.Right)); left != 0 {
+					t.Errorf("%s with %s edited on the %s: %d files went to the trash", keep, name, side, left)
+				}
+			}
+		}
+	}
+}
+
+func TestAChoiceMadeOnAnOlderListIsNotCarriedOut(t *testing.T) {
+	j := keptBoth(t)
+	c := openConflicts(t, j)[0]
+	shown := &apply.Shown{Left: c.Left, Right: c.Right}
+	write(t, j.right, c.Plain, "edited and synced since")
+	j.sync(t)
+
+	res := decide(t, j, apply.Decision{Copy: c.Copy, Keep: plan.KeepLeft, Shown: shown})
+	if len(res.Skipped) != 1 || res.Skipped[0].Reason.Code != "changedDuring" {
+		t.Errorf("recorded as %+v, want it left alone", res.Skipped)
+	}
+	if got := fileText(t, j.right, c.Plain); got != "edited and synced since" {
+		t.Fatalf("the right side holds %q", got)
+	}
+
+	now := openConflicts(t, j)[0]
+	decide(t, j, apply.Decision{Copy: now.Copy, Keep: plan.KeepLeft, Shown: &apply.Shown{Left: now.Left, Right: now.Right}})
+	if got := fileText(t, j.right, c.Plain); got != "edited on the left" {
+		t.Errorf("the choice on the current list left %q on the right", got)
+	}
+}
+
+func TestAFileNamedLikeASetAsideCopyIsNoConflict(t *testing.T) {
+	j := newJob(t, quick())
+	write(t, j.left, "report.docx", "the report")
+	write(t, j.left, "report.conflict-left-20260101-000000.docx", "somebody else's text")
+	j.sync(t)
+
+	if open := openConflicts(t, j); len(open) != 0 {
+		t.Errorf("listed as a conflict: %+v", open)
+	}
+	res := decide(t, j, apply.Decision{Copy: "report.conflict-left-20260101-000000.docx", Keep: plan.KeepLeft})
+	if len(res.Skipped) != 1 || res.Skipped[0].Reason.Code != "conflictGone" {
+		t.Errorf("recorded as %+v, want nothing to decide", res.Skipped)
+	}
+	if got := fileText(t, j.right, "report.docx"); got != "the report" {
+		t.Errorf("report.docx holds %q", got)
+	}
+}
+
+// Two different files can share name, size and time, and the record of such a
+// pair says nothing about what they hold.
+func TestAMoveJobSendsAFileTheDestinationOnlySeemsToHold(t *testing.T) {
+	opt := quick()
+	opt.Compare.Direction, opt.Compare.Mode = plan.LeftToRight, plan.ModeMove
+	j := newJob(t, opt)
+	write(t, j.left, "docs/a.txt", "the only copy")
+	write(t, j.right, "docs/a.txt", "another file!")
+	hourAgo := time.Now().Add(-time.Hour).Truncate(time.Second)
+	for _, root := range []string{j.left, j.right} {
+		if err := os.Chtimes(filepath.Join(root, "docs", "a.txt"), hourAgo, hourAgo); err != nil {
+			t.Fatal(err)
+		}
+	}
+	j.sync(t)
+	j.sync(t)
+
+	if got := fileText(t, j.right, "docs/a.txt"); got != "the only copy" {
+		t.Errorf("the destination holds %q, want the source's file", got)
+	}
+	aside := setAside(t, j.right)
+	if len(aside) != 1 || fileText(t, j.right, "docs/"+aside[0]) != "another file!" {
+		t.Errorf("the destination's own file was not kept: %v", aside)
+	}
+}

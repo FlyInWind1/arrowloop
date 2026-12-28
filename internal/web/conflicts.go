@@ -74,6 +74,16 @@ func (s *Server) listConflicts(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, out)
 }
 
+// seenVersion is a version as the page listed it.
+type seenVersion struct {
+	Size int64     `json:"size"`
+	Mod  time.Time `json:"mod"`
+}
+
+func (v seenVersion) version() apply.Version {
+	return apply.Version{Size: v.Size, Mod: v.Mod}
+}
+
 // decideConflicts carries out the choices made on one job's conflicts and
 // answers once they are done, with the run that did it. The work runs on a
 // context of its own, so leaving the page does not stop it halfway.
@@ -82,6 +92,10 @@ func (s *Server) decideConflicts(w http.ResponseWriter, r *http.Request) {
 		Decisions []struct {
 			Copy string `json:"copy"`
 			Keep string `json:"keep"`
+			// Left and Right are the versions the choice was made on. A
+			// request without them decides on whatever is there.
+			Left  *seenVersion `json:"left"`
+			Right *seenVersion `json:"right"`
 		} `json:"decisions"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
@@ -95,7 +109,11 @@ func (s *Server) decideConflicts(w http.ResponseWriter, r *http.Request) {
 	}
 	decisions := make([]apply.Decision, 0, len(body.Decisions))
 	for _, d := range body.Decisions {
-		decisions = append(decisions, apply.Decision{Copy: d.Copy, Keep: plan.ParseResolution(d.Keep)})
+		decision := apply.Decision{Copy: d.Copy, Keep: plan.ParseResolution(d.Keep)}
+		if d.Left != nil && d.Right != nil {
+			decision.Shown = &apply.Shown{Left: d.Left.version(), Right: d.Right.version()}
+		}
+		decisions = append(decisions, decision)
 	}
 	if len(decisions) == 0 {
 		writeError(w, http.StatusBadRequest, errors.New("nothing was decided"))

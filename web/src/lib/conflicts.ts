@@ -5,6 +5,7 @@ import type { Translate } from './i18n.data'
 
 type Named = { job: string; copy: string }
 type Dated = Named & { plain: string; at: string; left: { mod: string }; right: { mod: string } }
+type Choice<C extends Dated, K> = { copy: string; keep: K; left: C['left']; right: C['right'] }
 type Listing<C> = { conflicts: C[]; unread: { job: string; error: string }[] }
 
 /** What becomes of the version somebody does not keep. */
@@ -27,13 +28,14 @@ export function newerSide(c: Dated): 'left' | 'right' | null {
 
 /**
  * Groups one choice for many conflicts into one request per job, since a job
- * decides its own conflicts in a single run.
+ * decides its own conflicts in a single run. Each choice carries the versions
+ * it was made on, so the engine can tell when a file has changed since.
  */
-export function decisionsByJob<K extends string>(chosen: Named[], keep: K): Map<string, { copy: string; keep: K }[]> {
-  const out = new Map<string, { copy: string; keep: K }[]>()
+export function decisionsByJob<C extends Dated, K extends string>(chosen: C[], keep: K): Map<string, Choice<C, K>[]> {
+  const out = new Map<string, Choice<C, K>[]>()
   for (const c of chosen) {
     const list = out.get(c.job) ?? []
-    list.push({ copy: c.copy, keep })
+    list.push({ copy: c.copy, keep, left: c.left, right: c.right })
     out.set(c.job, list)
   }
   return out

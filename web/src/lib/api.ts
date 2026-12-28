@@ -1251,9 +1251,10 @@ export const api = {
 
   /**
    * Carries out choices on one job's open conflicts and answers once they are
-   * done. A 409 means the job is running and the choices were not applied.
+   * done. A 409 means the job is running and the choices were not applied. A
+   * conflict whose files no longer match `left` and `right` is skipped.
    */
-  decide: (job: string, decisions: { copy: string; keep: Resolution }[]) =>
+  decide: (job: string, decisions: { copy: string; keep: Resolution; left: SideVersion; right: SideVersion }[]) =>
     post<{ job: string; run: Run }>(`/api/jobs/${encodeURIComponent(job)}/conflicts`, { decisions }),
 
   /** Both versions of one open conflict, named by its set-aside copy, to tell them apart before one is kept. */

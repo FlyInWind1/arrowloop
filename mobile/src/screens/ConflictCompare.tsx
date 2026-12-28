@@ -80,7 +80,7 @@ export function ConflictCompare() {
     setBusy(true);
     setError("");
     try {
-      const { run } = await api.decide(c.job, [{ copy: c.copy, keep }]);
+      const { run } = await api.decide(c.job, [{ copy: c.copy, keep, left: c.left, right: c.right }]);
       waiting.refresh();
       if (run.Skipped > 0) setError(t("conflicts.skipped", { count: run.Skipped }));
       else nav.goBack();

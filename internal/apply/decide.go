@@ -76,7 +76,8 @@ type Open struct {
 }
 
 // OpenConflicts lists one job's open conflicts, found in the record, which
-// holds a row for every copy the engine sets aside. One whose copy or plain
+// holds a row for every copy the engine sets aside. A file that only has such a
+// name was set aside by nobody and is no conflict. One whose copy or plain
 // file has gone from either side was dealt with by hand and is left out.
 func OpenConflicts(ctx context.Context, ends Ends, db *state.DB, foldCase bool) ([]Open, error) {
 	rows, err := db.Containing(ctx, ".conflict-")
@@ -94,7 +95,8 @@ func OpenConflicts(ctx context.Context, ends Ends, db *state.DB, foldCase bool) 
 
 	var out []Open
 	for _, row := range rows {
-		if kept[row.Path] {
+		reason, aside := why[row.Path]
+		if !aside || kept[row.Path] {
 			continue
 		}
 		pair, err := findPair(ctx, ends, db, row, foldCase)
@@ -105,7 +107,7 @@ func OpenConflicts(ctx context.Context, ends Ends, db *state.DB, foldCase bool) 
 			return nil, err
 		}
 		open := pair.open(ctx)
-		open.Why = why[row.Path]
+		open.Why = reason
 		out = append(out, open)
 	}
 	return out, nil
@@ -121,6 +123,10 @@ type pair struct {
 	// Indexed by plan.Side.
 	copies, plains [2]fs.Object
 	plainNames     [2]string
+	// copyRow and plainRow are what the last run recorded. plainRow is nil for
+	// a plain file without a record.
+	copyRow  state.Entry
+	plainRow *state.Entry
 }
 
 // versions is the two versions by side: the set-aside copy on the side it
@@ -129,6 +135,48 @@ func (p pair) versions() [2]fs.Object {
 	v := p.plains
 	v[p.Side] = p.copies[p.Side]
 	return v
+}
+
+// stillShown reports a changedError when one of the four files is no longer what
+// the last run recorded, or one of the two versions is not what shown holds. The
+// choice was made without knowing of the edit it would throw away.
+func (p pair) stillShown(ctx context.Context, ends Ends, shown *Shown, opt plan.Options) error {
+	now := p.versions()
+	for _, side := range []plan.Side{plan.Left, plan.Right} {
+		window := opt.Window(opt.ModWindow, ends.side(side))
+		for _, held := range []struct {
+			obj fs.Object
+			row *state.Entry
+		}{{p.plains[side], p.plainRow}, {p.copies[side], &p.copyRow}} {
+			if held.row == nil || !plan.Same(factsOf(ctx, held.obj), recorded(*held.row, side), window) {
+				return &changedError{Path: held.obj.Remote(), Side: side}
+			}
+		}
+		if shown == nil {
+			continue
+		}
+		saw := shown.Left
+		if side == plan.Right {
+			saw = shown.Right
+		}
+		// The page gets its times by the second.
+		if !plan.Same(factsOf(ctx, now[side]), plan.Facts{Size: saw.Size, Mod: saw.Mod}, max(window, time.Second)) {
+			return &changedError{Path: now[side].Remote(), Side: side}
+		}
+	}
+	return nil
+}
+
+func factsOf(ctx context.Context, o fs.Object) plan.Facts {
+	sum, _ := hashOf(ctx, o, false)
+	return plan.Facts{Size: o.Size(), Mod: o.ModTime(ctx), Hash: sum}
+}
+
+func recorded(row state.Entry, side plan.Side) plan.Facts {
+	if side == plan.Left {
+		return plan.Facts{Size: row.LeftSize, Mod: row.LeftMod, Hash: row.LeftHash}
+	}
+	return plan.Facts{Size: row.RightSize, Mod: row.RightMod, Hash: row.RightHash}
 }
 
 func (p pair) open(ctx context.Context) Open {
@@ -153,9 +201,16 @@ func OpenConflict(ctx context.Context, ends Ends, db *state.DB, name string, fol
 	if err != nil {
 		return Open{}, [2]fs.Object{}, err
 	}
+	why, err := db.AsideReasons(ctx)
+	if err != nil {
+		return Open{}, [2]fs.Object{}, err
+	}
 	for _, row := range rows {
 		if aside, ok := ParseSetAside(row.LeftPath); !ok || aside.Copy != name || kept[row.Path] {
 			continue
+		}
+		if _, aside := why[row.Path]; !aside {
+			break
 		}
 		pair, err := findPair(ctx, ends, db, row, foldCase)
 		if errors.Is(err, errGone) {
@@ -178,12 +233,13 @@ func findPair(ctx context.Context, ends Ends, db *state.DB, row state.Entry, fol
 	if !ok {
 		return pair{}, errGone
 	}
-	p := pair{SetAside: aside, copyKey: row.Path, plainKey: pathid.Key(aside.Plain, foldCase)}
+	p := pair{SetAside: aside, copyKey: row.Path, plainKey: pathid.Key(aside.Plain, foldCase), copyRow: row}
 	p.plainNames = [2]string{aside.Plain, aside.Plain}
 	if plain, found, err := db.Get(ctx, p.plainKey); err != nil {
 		return pair{}, err
 	} else if found {
 		p.plainNames = [2]string{plain.LeftPath, plain.RightPath}
+		p.plainRow = &plain
 	}
 
 	copyNames := [2]string{row.LeftPath, row.RightPath}
@@ -212,6 +268,14 @@ func missing(err error, side plan.Side, name string) error {
 type Decision struct {
 	Copy string
 	Keep plan.Resolution
+	// Shown is what the choice was made on, or nil from a caller that does not
+	// say. A version that is another one by now leaves the conflict open.
+	Shown *Shown
+}
+
+// Shown is the two versions of a conflict as OpenConflicts listed them.
+type Shown struct {
+	Left, Right Version
 }
 
 // Decide carries out what somebody chose for conflicts a run kept both
@@ -238,11 +302,18 @@ func Decide(ctx context.Context, ends Ends, db *state.DB, decisions []Decision, 
 	if err := t.roomToSetAside(ctx, ends, on); err != nil {
 		return t.res, err
 	}
+	asides, err := db.AsideReasons(ctx)
+	if err != nil {
+		return t.res, err
+	}
 	runID := time.Now().UTC().Format(runIDLayout)
 	rec := recorder{ends: ends, db: db, opt: opt, observe: t.observe}
 
 	for _, d := range decisions {
-		err := decide(ctx, ends, rec, d, opt.FoldCase, runID, t)
+		err := errGone
+		if _, aside := asides[pathid.Key(d.Copy, opt.FoldCase)]; aside {
+			err = decide(ctx, ends, rec, d, runID, t)
+		}
 		var dis *DisagreementError
 		switch {
 		case err == nil:
@@ -259,17 +330,22 @@ func Decide(ctx context.Context, ends Ends, db *state.DB, decisions []Decision, 
 	return t.res, nil
 }
 
-func decide(ctx context.Context, ends Ends, rec recorder, d Decision, foldCase bool, runID string, t *tally) error {
-	row, found, err := rec.db.Get(ctx, pathid.Key(d.Copy, foldCase))
+func decide(ctx context.Context, ends Ends, rec recorder, d Decision, runID string, t *tally) error {
+	row, found, err := rec.db.Get(ctx, pathid.Key(d.Copy, rec.opt.FoldCase))
 	if err != nil {
 		return err
 	}
 	if !found {
 		return errGone
 	}
-	p, err := findPair(ctx, ends, rec.db, row, foldCase)
+	p, err := findPair(ctx, ends, rec.db, row, rec.opt.FoldCase)
 	if err != nil {
 		return err
+	}
+	if d.Keep != plan.KeepBoth {
+		if err := p.stillShown(ctx, ends, d.Shown, rec.opt); err != nil {
+			return err
+		}
 	}
 	binned := ""
 	if trashKept(ctx) {
@@ -292,6 +368,9 @@ func decide(ctx context.Context, ends Ends, rec recorder, d Decision, foldCase b
 			}
 			t.count(func(r *Result) { r.Trashed++ })
 			t.logged(Entry{Kind: "trash", Side: side.String(), Path: plain.Remote(), Note: binned, Size: plain.Size()})
+			if _, err := asScanned(ctx, f, side, p.plainNames[side], nil, rec.opt); err != nil {
+				return err
+			}
 			if err := trash.Move(ctx, f, p.plainNames[side], aside.Remote()); err != nil {
 				return fmt.Errorf("put the %s version under the plain name: %w", p.Side, err)
 			}

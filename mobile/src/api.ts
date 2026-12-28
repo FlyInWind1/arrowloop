@@ -741,8 +741,11 @@ export const api = {
   answerAnomaly: (id: string, answer: "run" | "back", mark?: string) =>
     call<void>(`/api/anomalies/${name(id)}/${answer}`, { method: "POST", ...(mark ? { body: JSON.stringify({ mark }) } : {}) }),
   acknowledgeAnomaly: (id: string) => call<void>(`/api/anomalies/${name(id)}/acknowledge`, { method: "POST" }),
-  /** Carries out choices on one job's conflicts; a 409 means the job is running. */
-  decide: (job: string, decisions: { copy: string; keep: Keep }[]) =>
+  /**
+   * Carries out choices on one job's conflicts; a 409 means the job is running.
+   * A conflict whose files no longer match `left` and `right` is skipped.
+   */
+  decide: (job: string, decisions: { copy: string; keep: Keep; left: SideVersion; right: SideVersion }[]) =>
     call<{ run: Run }>(`/api/jobs/${name(job)}/conflicts`, {
       method: "POST",
       body: JSON.stringify({ decisions }),

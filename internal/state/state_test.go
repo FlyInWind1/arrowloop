@@ -174,3 +174,38 @@ func TestAKeptFileIsForgottenWithItsRecord(t *testing.T) {
 		t.Error("the record outlived Forget")
 	}
 }
+
+// A copy set aside before the table for them existed is still a conflict
+// somebody can decide, and a later file of such a name is not.
+func TestCopiesAnOlderBuildSetAsideAreTakenOverOnce(t *testing.T) {
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), "state.db")
+	db, err := Open(ctx, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Put(ctx, Entry{Path: "a.conflict-left-20260101-000000.txt"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.sql.ExecContext(ctx, `DELETE FROM meta`); err != nil {
+		t.Fatal(err)
+	}
+	db.Close()
+
+	for range 2 {
+		if db, err = Open(ctx, path); err != nil {
+			t.Fatal(err)
+		}
+		reasons, err := db.AsideReasons(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, known := reasons["a.conflict-left-20260101-000000.txt"]; !known || len(reasons) != 1 {
+			t.Errorf("set aside: %v, want the older copy alone", reasons)
+		}
+		if err := db.Put(ctx, Entry{Path: "b.conflict-left-20260101-000000.txt"}); err != nil {
+			t.Fatal(err)
+		}
+		db.Close()
+	}
+}

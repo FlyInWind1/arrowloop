@@ -2,6 +2,7 @@ package web_test
 
 import (
 	"context"
+	"encoding/json"
 	"io"
 	"net/http"
 	"os"
@@ -89,6 +90,52 @@ func TestDecidingOverTheAPIChangesTheFilesOnDisk(t *testing.T) {
 	h.get(t, "/api/conflicts", &list)
 	if len(list.Conflicts) != 0 {
 		t.Errorf("the decided conflict is still listed: %+v", list.Conflicts)
+	}
+}
+
+func TestAChoiceMadeOnAnOlderListLeavesTheConflictOpen(t *testing.T) {
+	h := newHarness(t)
+	keepBoth(t, h)
+	var list conflictList
+	h.get(t, "/api/conflicts", &list)
+	was := list.Conflicts[0]
+	write(t, h.right, "notes.txt", "edited and synced since the page was read")
+	if _, err := h.runner.Run(context.Background(), "photos"); err != nil {
+		t.Fatalf("third run: %v", err)
+	}
+
+	decide := func(c any) {
+		body, err := json.Marshal(map[string]any{"decisions": []any{c}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp := h.post(t, "/api/jobs/photos/conflicts", string(body))
+		answer, _ := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			t.Fatalf("decide: %s %s", resp.Status, answer)
+		}
+	}
+	keepLeft := func() map[string]any {
+		h.get(t, "/api/conflicts", &list)
+		if len(list.Conflicts) != 1 {
+			t.Fatalf("expected one conflict, got %+v", list)
+		}
+		c := list.Conflicts[0]
+		return map[string]any{"copy": c.Copy, "keep": "left",
+			"left":  map[string]any{"size": c.Left.Size, "mod": c.Left.Mod},
+			"right": map[string]any{"size": c.Right.Size, "mod": c.Right.Mod}}
+	}
+	stale := keepLeft()
+	stale["right"] = map[string]any{"size": was.Right.Size, "mod": was.Right.Mod}
+
+	decide(stale)
+	if got, _ := os.ReadFile(filepath.Join(h.right, "notes.txt")); string(got) != "edited and synced since the page was read" {
+		t.Errorf("the right side holds %q", got)
+	}
+	decide(keepLeft())
+	if got, _ := os.ReadFile(filepath.Join(h.right, "notes.txt")); string(got) != "left edit" {
+		t.Errorf("the right side holds %q after the choice on the current list", got)
 	}
 }
 

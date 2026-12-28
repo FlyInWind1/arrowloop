@@ -30,14 +30,14 @@ describe('the conflicts tab', () => {
     expect(conflictKey(a)).not.toBe(conflictKey(c))
   })
 
-  it('sends one request per job for a choice made on many rows', () => {
+  it('sends one request per job for a choice made on many rows, with the versions it was made on', () => {
     const grouped = decisionsByJob([a, c, b], 'right')
     expect([...grouped.keys()]).toEqual(['docs', 'photos'])
     expect(grouped.get('docs')).toEqual([
-      { copy: a.copy, keep: 'right' },
-      { copy: b.copy, keep: 'right' },
+      { copy: a.copy, keep: 'right', left: a.left, right: a.right },
+      { copy: b.copy, keep: 'right', left: b.left, right: b.right },
     ])
-    expect(grouped.get('photos')).toEqual([{ copy: c.copy, keep: 'right' }])
+    expect(grouped.get('photos')).toEqual([{ copy: c.copy, keep: 'right', left: c.left, right: c.right }])
   })
 
   it('replaces one job\'s rows and keeps the others in time order', () => {
