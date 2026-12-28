@@ -22,10 +22,10 @@ permissions:
 
 jobs:
   pommelporter:
-    uses: junkerderprovinz/junkerderprovinz/.github/workflows/pommelporter-current.yml@0914273a43ac37d663d71be4605570114809b7cf # main
+    uses: junkerderprovinz/junkerderprovinz/.github/workflows/pommelporter-current.yml@d79fd4ca2bca015cccda679fa5fa6e0a0aa9c979 # main
 
   glimstone:
-    uses: junkerderprovinz/junkerderprovinz/.github/workflows/glimstone-current.yml@0914273a43ac37d663d71be4605570114809b7cf # main
+    uses: junkerderprovinz/junkerderprovinz/.github/workflows/glimstone-current.yml@d79fd4ca2bca015cccda679fa5fa6e0a0aa9c979 # main
 
   # Before forty minutes of builds rather than after them.
   notes:
@@ -186,7 +186,7 @@ jobs:
   itch-io:
     needs: publish
     if: github.event_name == 'push' && github.ref_type == 'tag'
-    uses: junkerderprovinz/junkerderprovinz/.github/workflows/itch-io.yml@7771a004f1ccc88a619b284acfc942f1bdedcb8d # main
+    uses: junkerderprovinz/junkerderprovinz/.github/workflows/itch-io.yml@d79fd4ca2bca015cccda679fa5fa6e0a0aa9c979 # main
     with:
       game: arrowloop
       files: |
