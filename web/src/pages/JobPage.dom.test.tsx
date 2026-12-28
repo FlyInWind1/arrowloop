@@ -6,6 +6,7 @@ import type { Finding } from '../lib/anomalies'
 import type { Direction, Job, RawJob, Run, RunEvent } from '../lib/api'
 import { GoTo } from '../lib/goTo'
 import { en } from '../lib/i18n.data'
+import { openJobCard } from '../lib/jobCards'
 import { openPart } from '../lib/jobPartForTests'
 import { LiveJobs } from '../lib/live'
 import type { JobLearning } from '../lib/anomalies'
@@ -247,11 +248,27 @@ describe('a job page', () => {
     expect(screen.queryByRole('button', { name: 'Search' })).toBeNull()
   })
 
-  it('starts the check when the address asks for its card, then forgets the ask', async () => {
-    window.history.replaceState(null, '', '/jobs/photos?card=check')
+  it('starts the check when another page of the app asks for its card, then forgets the ask', async () => {
+    openJobCard('photos', 'check')
     page()
     await waitFor(() => expect(checkJob).toHaveBeenCalledWith('photos'))
     expect(window.location.search).toBe('')
+    expect(window.history.state).toBeNull()
+    window.history.replaceState(null, '', '/')
+  })
+
+  it.each([
+    ['check', 'Check this job'],
+    ['preview', 'Show what would happen'],
+  ])('goes to the %s card for a link from elsewhere and waits there for a click', async (card, start) => {
+    checkJob.mockClear()
+    plan.mockClear()
+    window.history.replaceState(null, '', `/jobs/photos?card=${card}`)
+    page()
+    await waitFor(() => expect(document.activeElement?.textContent?.trim()).toBe(start))
+    expect(window.location.search).toBe('')
+    expect(checkJob).not.toHaveBeenCalled()
+    expect(plan).not.toHaveBeenCalled()
     window.history.replaceState(null, '', '/')
   })
 

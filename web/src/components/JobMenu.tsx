@@ -7,9 +7,8 @@ import type { useJobConfig } from '../pages/Editor'
 import type { Job } from '../lib/api'
 import { useGoTo } from '../lib/goTo'
 import { useT } from '../lib/i18n'
-import { jobCardPlace, type JobPageCard } from '../lib/jobCards'
+import { openJobCard, type JobPageCard } from '../lib/jobCards'
 import { jobMenu } from '../lib/jobMenu'
-import { navigate } from '../lib/router'
 
 type JobConfig = ReturnType<typeof useJobConfig>
 
@@ -33,7 +32,7 @@ export function useJobMenu(config: JobConfig): {
 
   function more(job: Job): MenuEntry[] {
     const at = config.jobs?.findIndex((raw) => raw.name === job.name) ?? -1
-    const card = (which: JobPageCard) => () => navigate(jobCardPlace(job.name, which))
+    const card = (which: JobPageCard) => () => openJobCard(job.name, which)
     const saved = at !== -1
     return [
       ...(saved

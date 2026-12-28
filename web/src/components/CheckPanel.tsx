@@ -10,7 +10,7 @@ type Row = { key: string; text: string; bad: boolean }
 
 /**
  * Checks whether a job can work at all and whether both sides match its record.
- * `start` checks straight away, for a link that asked for the check.
+ * `start` checks straight away, for somebody who asked for the check elsewhere.
  */
 export function CheckPanel({ job, start = false }: { job: string; start?: boolean }) {
   const { t } = useT()

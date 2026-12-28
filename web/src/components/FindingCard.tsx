@@ -11,9 +11,8 @@ import { InfoBubble } from '../lib/glimstone/InfoBubble'
 import { figures, filesHint, leadingAnswer, sentence, type Finding, type Severity } from '../lib/anomalies'
 import { api } from '../lib/api'
 import { useT } from '../lib/i18n'
-import { jobCardPlace } from '../lib/jobCards'
+import { openJobCard } from '../lib/jobCards'
 import { useOpenJob } from '../lib/openJob'
-import { navigate } from '../lib/router'
 import { useToast } from '../lib/toast'
 
 /** How many of the files a brake counted the card names; the rest are counted. */
@@ -178,7 +177,7 @@ export function FindingCard({
           label={t('jobs.preview')}
           labelKey="jobs.preview"
           tone={tone}
-          onClick={onPreview ?? (() => navigate(jobCardPlace(f.job, 'preview')))}
+          onClick={onPreview ?? (() => openJobCard(f.job, 'preview'))}
         />
       ) : (
         <Button

@@ -38,7 +38,7 @@ import { useNarrow } from '../lib/narrow'
 import { usePlaces } from '../lib/places'
 import { sameRun } from '../lib/sameRun'
 import { JOB_CARDS, readJobCard, type JobPageCard } from '../lib/jobCards'
-import { navigate, useLocation } from '../lib/router'
+import { navigate, startAsked, useLocation } from '../lib/router'
 import { useStartStop } from '../lib/startStop'
 import { useJobConfig } from './Editor'
 import { PreviewPlan } from './Preview'
@@ -155,11 +155,11 @@ export function JobPage({ name }: { name: string }) {
       <FilesCard job={job} />
       {/* A card asked for again starts afresh, as its button would. */}
       <section id={JOB_CARDS.preview} tabIndex={-1} data-new="preview-progress" className="outline-none">
-        <PreviewCard key={asked.times.preview} job={name} start={asked.card === 'preview'} onDone={live.onSaved} />
+        <PreviewCard key={asked.times.preview} job={name} start={asked.start && asked.card === 'preview'} onDone={live.onSaved} />
       </section>
       <section id={JOB_CARDS.check} tabIndex={-1} className="outline-none">
         <Card title={t('job.checkCard')} hueIndex={3}>
-          <CheckPanel key={asked.times.check} job={name} start={asked.card === 'check'} />
+          <CheckPanel key={asked.times.check} job={name} start={asked.start && asked.card === 'check'} />
         </Card>
       </section>
       <section id={JOB_CARDS.dupes} tabIndex={-1} className="outline-none">
@@ -213,14 +213,16 @@ function StartStop({ job }: { job: Job }) {
   )
 }
 
-type CardAsked = { card: JobPageCard | null; times: Record<JobPageCard, number> }
+type CardAsked = { card: JobPageCard | null; start: boolean; times: Record<JobPageCard, number> }
 
 /**
  * The card somebody asked for, by a link from the jobs page with `?card=` or
  * from More, scrolled into view with its first control focused once the job
- * is there, or the card itself while its work keeps the controls disabled. A
- * link's address is then put back, so a reload does not start the card's work
- * again. `times` counts the asks per card, so a card asked for again can start
+ * is there, or the card itself while its work keeps the controls disabled.
+ * Its work starts by itself only where the app sent somebody here: an address
+ * can come from anywhere, and reading a job may start its VPN or wake a drive.
+ * The address is then put back, so a reload does not start the work again.
+ * `times` counts the asks per card, so a card asked for again can start
  * over.
  *
  * The cards above are still loading and arriving with their entrance, which
@@ -231,6 +233,7 @@ function useCardAsked(ready: boolean): [CardAsked, (card: JobPageCard) => void] 
   const { pathname, search } = useLocation()
   const [asked, setAsked] = useState<CardAsked>(() => ({
     card: readJobCard(search.get('card')),
+    start: startAsked(),
     times: { preview: 0, check: 0, dupes: 0 },
   }))
 
@@ -259,7 +262,7 @@ function useCardAsked(ready: boolean): [CardAsked, (card: JobPageCard) => void] 
     }
   }, [asked, ready, pathname])
 
-  const ask = (card: JobPageCard) => setAsked((was) => ({ card, times: { ...was.times, [card]: was.times[card] + 1 } }))
+  const ask = (card: JobPageCard) => setAsked((was) => ({ card, start: true, times: { ...was.times, [card]: was.times[card] + 1 } }))
   return [asked, ask]
 }
 
@@ -565,8 +568,8 @@ function FilesCard({ job }: { job: Job }) {
 
 /**
  * What a run would do, worked out on request and shown in its card with the
- * rows to leave out. `start` works it out at once, for a link that asked for
- * the preview.
+ * rows to leave out. `start` works it out at once, for somebody who
+ * asked for the preview elsewhere.
  */
 function PreviewCard({ job, start, onDone }: { job: string; start: boolean; onDone: () => void }) {
   const { t } = useT()
