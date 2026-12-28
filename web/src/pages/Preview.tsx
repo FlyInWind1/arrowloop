@@ -64,7 +64,7 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
   const [plan, setPlan] = useState<Plan | null>(null)
   const [error, setError] = useState<{ raw: string; failure?: Failure } | null>(null)
   const [unticked, setUnticked] = useState<Set<string>>(new Set())
-  const [resolutions, setResolutions] = useState<Record<string, Resolution>>({})
+  const [resolutions, setResolutions] = useState<Map<string, Resolution>>(new Map())
   const [flipped, setFlipped] = useState<Set<string>>(new Set())
   const [busy, setBusy] = useState(false)
   const reading = useReading(job)
@@ -101,7 +101,7 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
     setPlan(null)
     setError(null)
     setUnticked(new Set())
-    setResolutions({})
+    setResolutions(new Map())
     setFlipped(new Set())
     api
       .plan(job, leaving.signal)
@@ -119,6 +119,8 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
   const chosen = useMemo(() => ticked.map((a) => a.path), [ticked])
   const waiting = useMemo(() => (plan ? toConfirm(plan) : new Set<string>()), [plan])
   const turnable = useMemo(() => (oneWay ? [] : everything.filter(canFlip)), [everything, oneWay])
+
+  const resolutionOf = (a: Action): Resolution => resolutions.get(a.path) ?? a.resolve ?? 'both'
 
   function toggle(path: string) {
     setUnticked((prev) => {
@@ -148,10 +150,12 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
       // afresh and holds each path to what its row showed, so a file that
       // changed in the meantime is left for the next run rather than done
       // differently.
-      const shown: Record<string, Shown> = {}
-      for (const a of ticked) shown[a.path] = { kind: a.kind, from: a.from, to: a.to }
+      const shown = Object.fromEntries(
+        ticked.map((a): [string, Shown] => [a.path, { kind: a.kind, from: a.from, to: a.to, versions: { left: a.left, right: a.right } }]),
+      )
+      const resolve = Object.fromEntries(ticked.filter((a) => a.kind === 'conflict').map((a) => [a.path, resolutionOf(a)]))
       const turnedPaths = ticked.filter((a) => flipped.has(a.path) && turnable.includes(a)).map((a) => a.path)
-      await api.run(job, chosen, resolutions, shown, turnedPaths)
+      await api.run(job, chosen, resolve, shown, turnedPaths)
       onDone()
     } catch (e) {
       setError(failed(e as Error))
@@ -222,17 +226,17 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
                 ticked={!unticked.has(a.path)}
                 waits={waiting.has(a.path)}
                 onToggle={() => toggle(a.path)}
-                resolution={resolutions[a.path] ?? a.resolve ?? 'both'}
-                onResolve={(next) => setResolutions((prev) => ({ ...prev, [a.path]: next }))}
+                resolution={resolutionOf(a)}
+                onResolve={(next) => setResolutions((prev) => new Map(prev).set(a.path, next))}
                 flipped={flipped.has(a.path)}
                 onFlip={turnable.includes(a) ? () => flip(a.path) : undefined}
                 firstFlip={a === turnable[0]}
                 sides={[leftName, rightName]}
+                noTrash={config?.noTrash}
               />
             </li>
           ))}
         </Rows>
-                noTrash={config?.noTrash}
       )}
       <p className="text-subline text-stone-textMuted">
         {t('preview.unchanged', { count: plan.unchanged })}
@@ -341,11 +345,11 @@ function Row({
   onFlip,
   firstFlip,
   sides,
+  noTrash,
 }: {
   action: Action
   ticked: boolean
   /** A deletion to confirm, which turning it around answers as well. */
-  noTrash,
   waits: boolean
   onToggle: () => void
   resolution: Resolution
@@ -356,12 +360,12 @@ function Row({
   /** The first row of the plan that turns, whose arrow carries the dot of what is new. */
   firstFlip: boolean
   sides: [string, string]
+  /** The job keeps no trash for the version that gives way. */
+  noTrash?: boolean
 }) {
   const { t } = useT()
   const reason = useReason()
   const turn = flipped && !!onFlip
-  /** The job keeps no trash for the version that gives way. */
-  noTrash?: boolean
   const lanes = turn ? flippedLanes(action) : actionLanes(action)
   const clash = lanes.arrow === 'conflict'
   const name = actionName(action)
@@ -538,16 +542,16 @@ function Answers({
   resolution,
   onResolve,
   sides,
+  noTrash,
 }: {
   resolution: Resolution
   onResolve: (next: Resolution) => void
   sides: [string, string]
-  noTrash,
+  noTrash?: boolean
 }) {
   const { t } = useT()
   const keep = (value: Resolution, label: string, labelKey: TranslationKey, hint: TranslationKey) => (
     <Button
-  noTrash?: boolean
       label={label}
       labelKey={labelKey}
       aria-label={label}

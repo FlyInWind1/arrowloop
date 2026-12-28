@@ -156,9 +156,22 @@ describe('the preview', () => {
 
     await waitFor(() => expect(run).toHaveBeenCalled())
     expect(run.mock.calls[0][3]).toEqual({
-      'report.docx': { kind: 'copy', from: 'left', to: 'right' },
-      'old.txt': { kind: 'delete', to: 'right' },
+      'report.docx': { kind: 'copy', from: 'left', to: 'right', versions: {} },
+      'old.txt': { kind: 'delete', to: 'right', versions: {} },
     })
+  })
+
+  it('holds a file called like a property of every object to its row as well', async () => {
+    planned = () => Promise.resolve({ ...plan, actions: [{ ...plan.actions[0], path: '__proto__' }] })
+    run.mockClear()
+    try {
+      render(<Preview job="docs" onDone={() => undefined} />)
+      fireEvent.click(await screen.findByRole('button', { name: /Run 1 of 1/ }))
+      await waitFor(() => expect(run).toHaveBeenCalled())
+      expect(Object.keys(run.mock.calls[0][3] as object)).toEqual(['__proto__'])
+    } finally {
+      planned = () => Promise.resolve(plan)
+    }
   })
 
   it('says in words why it could not plan, where the engine named the failure', async () => {
@@ -227,6 +240,37 @@ describe('a conflict the job settles by itself', () => {
       expect(screen.getByText(/\b6 B\b/).compareDocumentPosition(answers[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
       expect(answers[0].compareDocumentPosition(answers[1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
       expect(answers[1].compareDocumentPosition(answers[2]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    } finally {
+      planned = () => Promise.resolve(plan)
+    }
+  })
+
+  it('runs with the versions and the winner it showed, when nobody picked one', async () => {
+    planned = () => Promise.resolve(settled)
+    run.mockClear()
+    try {
+      render(<Preview job="docs" onDone={() => undefined} />)
+      fireEvent.click(await screen.findByRole('button', { name: /Run 1 of 1/ }))
+      await waitFor(() => expect(run).toHaveBeenCalled())
+      expect(run.mock.calls[0][2]).toEqual({ 'report.docx': 'right' })
+      const { left, right } = settled.actions[0]
+      expect(run.mock.calls[0][3]).toEqual({ 'report.docx': { kind: 'conflict', versions: { left, right } } })
+    } finally {
+      planned = () => Promise.resolve(plan)
+    }
+  })
+
+  it('promises no trash on a job that keeps none', async () => {
+    planned = () => Promise.resolve(settled)
+    const job = { name: 'docs', left: '/mnt/user/Phone', right: '/mnt/user/NAS', noTrash: true }
+    try {
+      render(
+        <Places.Provider value={{ jobs: [job], drives: [], targets: [] }}>
+          <Preview job="docs" onDone={() => undefined} />
+        </Places.Provider>,
+      )
+      const right = await screen.findByRole('button', { name: 'Keep NAS' })
+      expect(within(right).getByRole('img', { name: 'Deleted files: Gone for good' })).toBeTruthy()
     } finally {
       planned = () => Promise.resolve(plan)
     }
@@ -519,7 +563,7 @@ describe('turning a row around', () => {
     fireEvent.click(screen.getByRole('button', { name: /Run 4 of 4/ }))
     await waitFor(() => expect(run).toHaveBeenCalled())
     expect(run.mock.calls[0][4]).toEqual(['new.txt'])
-    expect((run.mock.calls[0][3] as Record<string, unknown>)['new.txt']).toEqual({ kind: 'copy', from: 'right', to: 'left' })
+    expect((run.mock.calls[0][3] as Record<string, unknown>)['new.txt']).toMatchObject({ kind: 'copy', from: 'right', to: 'left' })
   })
 
   it('lets one side win on every row still switched on', async () => {

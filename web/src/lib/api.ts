@@ -92,7 +92,7 @@ export type Action = {
 }
 
 /** A row as the preview listed it, which a run of ticked rows holds the fresh plan to. */
-export type Shown = Pick<Action, 'kind' | 'from' | 'to'>
+export type Shown = Pick<Action, 'kind' | 'from' | 'to'> & { versions?: Pick<Action, 'left' | 'right'> }
 
 /** What to do with two versions of a file that disagree. */
 export type Resolution = 'both' | 'left' | 'right'
@@ -1042,7 +1042,7 @@ export const api = {
    * Start a run. `only` sends exactly the ticked paths, and an empty array
    * means nothing rather than everything. `shown` says what each of them was
    * listed as doing; the engine plans afresh and leaves a path alone whose
-   * action has changed since. `flip` names the rows turned around, so the
+   * action or file has changed since. `flip` names the rows turned around, so the
    * other side wins for them.
    */
   run: (name: string, only?: string[], resolve?: Record<string, Resolution>, shown?: Record<string, Shown>, flip?: string[]) =>

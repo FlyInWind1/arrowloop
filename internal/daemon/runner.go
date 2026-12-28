@@ -833,7 +833,7 @@ func (r *Runner) executeOnce(ctx context.Context, j job.Job, only []string, show
 	}
 	if only != nil {
 		full, deletions := len(p.Actions), p.Deletions()
-		for _, path := range keep(p, only, shown) {
+		for _, path := range keep(p, only, shown, plan.Across(opt.Compare.ModWindow, ends.Left, ends.Right)) {
 			r.log("%s: %s changed since the preview and is left for the next run", j.Name, path)
 		}
 		r.log("%s: running %d of %d proposed changes, as chosen", j.Name, len(p.Actions), full)
@@ -898,9 +898,10 @@ func (r *Runner) checked(ctx context.Context, j job.Job, ends apply.Ends, db *st
 
 // keep narrows a plan's actions to the paths somebody picked, and drops a
 // picked path whose action is no longer the one the preview showed. It returns
-// the paths it dropped that way. The skips stay, because they report why a file
-// was postponed rather than describe work.
-func keep(p *plan.Plan, only []string, shown map[string]plan.Shown) (changed []string) {
+// the paths it dropped that way. window is how far apart two times of the same
+// version may be. The skips stay, because they report why a file was postponed
+// rather than describe work.
+func keep(p *plan.Plan, only []string, shown map[string]plan.Shown, window time.Duration) (changed []string) {
 	wanted := make(map[string]bool, len(only))
 	for _, path := range only {
 		wanted[path] = true
@@ -908,7 +909,7 @@ func keep(p *plan.Plan, only []string, shown map[string]plan.Shown) (changed []s
 	// A caller that sent no description of a path is taken at its word.
 	same := func(path string, now plan.Shown) bool {
 		was, ok := shown[path]
-		if ok && was != now {
+		if ok && !was.Still(now, window) {
 			changed = append(changed, path)
 			return false
 		}

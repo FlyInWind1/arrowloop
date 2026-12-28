@@ -60,6 +60,60 @@ func TestATickedRowThatChangedSinceThePreviewIsLeftAlone(t *testing.T) {
 	}
 }
 
+// The kind and the direction of a row stay the same when its file is rewritten
+// once more, so the row is held to the versions it listed as well.
+func TestATickedRowWhoseFileWasRewrittenSinceThePreviewIsLeftAlone(t *testing.T) {
+	r, left, right := flipJob(t, "")
+	put(t, left, "report.docx", "first")
+	put(t, left, "notes.txt", "first")
+	ctx := context.Background()
+	if _, err := r.Run(ctx, "docs"); err != nil {
+		t.Fatalf("first run: %v", err)
+	}
+	put(t, left, "report.docx", "second, and longer")
+	put(t, left, "notes.txt", "second, and longer")
+	p, err := r.Preview(ctx, "docs")
+	if err != nil {
+		t.Fatalf("preview: %v", err)
+	}
+	only, shown := []string{}, map[string]plan.Shown{}
+	for _, a := range p.Actions {
+		only = append(only, a.Path)
+		shown[a.Path] = a.Show()
+	}
+
+	put(t, left, "report.docx", "third, which nobody has looked at")
+	if _, err := r.RunChosen(ctx, "docs", only, shown, nil, nil); err != nil {
+		t.Fatalf("run: %v", err)
+	}
+	if got, _ := read(t, right, "report.docx"); got != "first" {
+		t.Errorf("the right holds %q, want the version from before the preview", got)
+	}
+	if got, _ := read(t, right, "notes.txt"); got != "second, and longer" {
+		t.Errorf("the right holds %q, want the file that stayed as shown", got)
+	}
+}
+
+// A file that turns up where a one-way copy lands was not on the row.
+func TestATickedCopyDoesNotReplaceAFileThatTurnedUpSinceThePreview(t *testing.T) {
+	r, left, right := flipJob(t, `,"direction":"leftToRight"`)
+	put(t, left, "report.docx", "from the source")
+	ctx := context.Background()
+	p, err := r.Preview(ctx, "docs")
+	if err != nil {
+		t.Fatalf("preview: %v", err)
+	}
+	shown := map[string]plan.Shown{"report.docx": p.Actions[0].Show()}
+
+	put(t, right, "report.docx", "put here meanwhile")
+	if _, err := r.RunChosen(ctx, "docs", []string{"report.docx"}, shown, nil, nil); err != nil {
+		t.Fatalf("run: %v", err)
+	}
+	if got, _ := read(t, right, "report.docx"); got != "put here meanwhile" {
+		t.Errorf("the right holds %q, want the file that turned up left alone", got)
+	}
+}
+
 // A job that lets the newer version win still keeps both when somebody picks
 // that for a conflict in the preview.
 func TestKeepBothPickedInThePreviewOverridesNewerWins(t *testing.T) {

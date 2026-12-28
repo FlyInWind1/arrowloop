@@ -710,8 +710,8 @@ type runRequest struct {
 	Only *[]string `json:"only"`
 
 	// Shown is what the preview said each ticked path would do, as it listed
-	// the row. A path whose fresh action differs is left alone; an absent
-	// entry is not checked.
+	// the row. A path whose fresh action or file differs is left alone; an
+	// absent entry is not checked.
 	Shown map[string]plan.Shown `json:"shown"`
 
 	// Resolve carries the decisions somebody made on the conflict rows, keyed
