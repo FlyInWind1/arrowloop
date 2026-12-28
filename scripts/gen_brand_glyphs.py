@@ -566,6 +566,9 @@ def _style_object(value):
         key, sep, val = chunk.partition(":")
         if not sep or not key.strip():
             continue
+        # The name lands in the component as code, unlike the quoted value.
+        if not re.fullmatch(r"-?[A-Za-z][A-Za-z-]*", key.strip()):
+            raise SystemExit("a style sets %r, which is no CSS property this generator takes" % key.strip())
         pairs.append("%s: %s" % (_camel(key.strip()), json.dumps(val.strip())))
     return "{{ %s }}" % ", ".join(pairs) if pairs else None
 
