@@ -384,6 +384,7 @@ func (s *Server) routes() *http.ServeMux {
 	mux.HandleFunc("GET /api/release-notes", s.releaseNotes)
 	mux.HandleFunc("POST /api/update-check", s.checkUpdate)
 	mux.HandleFunc("GET /api/diagnostics", s.diagnostics)
+	mux.HandleFunc("POST /api/diagnostics/scrub", s.scrubLogs)
 
 	// The routes an unauthenticated caller may reach are listed in
 	// needsSession; the sign-in's own decide for themselves.

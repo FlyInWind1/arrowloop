@@ -15,6 +15,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/boot"
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
 	"github.com/junkerderprovinz/arrowloop/internal/history"
+	"github.com/junkerderprovinz/arrowloop/internal/job"
 	"github.com/junkerderprovinz/arrowloop/internal/logring"
 	"github.com/junkerderprovinz/arrowloop/internal/notify"
 	"github.com/junkerderprovinz/arrowloop/internal/scrub"
@@ -123,6 +124,30 @@ func (s *Server) diagnostics(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/zip")
 	w.Header().Set("Content-Disposition", `attachment; filename="`+name+`"`)
 	_, _ = w.Write(buf.Bytes())
+}
+
+// scrubLogs takes the secrets and names out of logs this process did not write
+// and the bug report therefore lacks: those the phone app kept of its engine.
+func (s *Server) scrubLogs(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Texts []string `json:"texts"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<20)).Decode(&body); err != nil {
+		writeError(w, http.StatusBadRequest, fmt.Errorf("read the logs: %w", err))
+		return
+	}
+	clean := s.scrubber(s.Runner.Config())
+	for i, text := range body.Texts {
+		body.Texts[i] = clean(text)
+	}
+	writeJSON(w, http.StatusOK, body)
+}
+
+// scrubber takes the sides of cfg's jobs and the names of the members out of a
+// text.
+func (s *Server) scrubber(cfg *job.Config) func(string) string {
+	withoutSides, members := scrub.Knowing(cfg.Jobs), s.memberNames()
+	return func(text string) string { return withoutNames(withoutSides(text), members) }
 }
 
 // buildDiagnostics puts the members together. A read that fails becomes the

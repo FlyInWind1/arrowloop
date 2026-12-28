@@ -296,6 +296,33 @@ func TestTheBugReportKeepsAMegabyteOfLog(t *testing.T) {
 	}
 }
 
+// The phone app hands out the logs its engine wrote before, which the bug
+// report does not hold.
+func TestALogToHandOutIsScrubbedAsTheBugReportsIs(t *testing.T) {
+	url := testRelay(t)
+	h := engineFor(t, `{"jobs":[{"name":"photos","left":"/home/anna/Pictures","right":":sftp,host=127.0.0.1,user=bob,pass=side-secret:/x","state":"%[1]s/photos.db"}]}`)
+	a := nodeOn(t, url, "phone", h)
+	b := newNode(t, url)
+	pair(t, a, b)
+	if status, body := b.send(t, http.MethodPut, "/api/connect", `{"name":"Bergers Cellar"}`); status != http.StatusOK {
+		t.Fatalf("rename = %d %s", status, body)
+	}
+	if status, body := a.send(t, http.MethodGet, "/api/connect", ""); status != http.StatusOK {
+		t.Fatalf("connect = %d %s", status, body)
+	}
+
+	resp := h.post(t, "/api/diagnostics/scrub", `{"texts":["10:00:00  photos: open :sftp,host=127.0.0.1,user=bob,pass=side-secret:/x: refused\n10:00:01  Bergers Cellar is here","killed by signal 9"]}`)
+	defer resp.Body.Close()
+	var got struct{ Texts []string }
+	if err := json.NewDecoder(resp.Body).Decode(&got); err != nil {
+		t.Fatalf("status %s: %v", resp.Status, err)
+	}
+	want := []string{"10:00:00  photos: open :sftp:/x: refused\n10:00:01  <member> is here", "killed by signal 9"}
+	if !slices.Equal(got.Texts, want) {
+		t.Errorf("got %q, want %q", got.Texts, want)
+	}
+}
+
 // logged gives the test a log of its own holding text, so what it plants
 // stays out of the reports of the tests after it.
 func logged(t *testing.T, text string) {

@@ -114,6 +114,20 @@ export interface LogParts {
 }
 
 /**
+ * The parts with secrets and names taken out of their logs, which only the
+ * engine can do, since it knows the jobs and the group.
+ */
+export async function scrubbed(parts: LogParts, scrub: (texts: string[]) => Promise<string[]>): Promise<LogParts> {
+  try {
+    const texts = await scrub([parts.engine, parts.engineBefore, ...parts.system.map((line) => line.Text)]);
+    const [engine = "", engineBefore = ""] = texts;
+    return { ...parts, engine, engineBefore, system: parts.system.map((line, i) => ({ ...line, Text: texts[i + 2] ?? "" })) };
+  } catch {
+    return { ...parts, engine: "(left out, as the engine did not answer to take the secrets out)", engineBefore: "", system: [] };
+  }
+}
+
+/**
  * Everything the system log card knows, as one text to copy or share. It
  * stays in English like the bug report, since it is read by whoever answers
  * the issue. Only the newest trace goes in, as each runs to many kilobytes

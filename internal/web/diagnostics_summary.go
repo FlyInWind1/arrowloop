@@ -11,7 +11,6 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/boot"
 	"github.com/junkerderprovinz/arrowloop/internal/history"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
-	"github.com/junkerderprovinz/arrowloop/internal/scrub"
 )
 
 // Above these an idle engine is not idle any more.
@@ -46,10 +45,7 @@ type diagFacts struct {
 
 func (s *Server) gatherFacts(ctx context.Context) diagFacts {
 	cfg := s.Runner.Config()
-	withoutSides, members := scrub.Knowing(cfg.Jobs), s.memberNames()
-	f := diagFacts{cpu: measureCPU(diagCPUWindow), cfg: cfg, clean: func(text string) string {
-		return withoutNames(withoutSides(text), members)
-	}}
+	f := diagFacts{cpu: measureCPU(diagCPUWindow), cfg: cfg, clean: s.scrubber(cfg)}
 	f.system = s.systemDiagnostics(f.cpu)
 	f.process = processDiagnostics(f.cpu)
 	f.tools = s.toolsDiagnostics()

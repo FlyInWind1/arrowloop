@@ -776,6 +776,10 @@ export const api = {
   /** The newest lines of the system log, newest first. */
   systemLog: (limit = 100) => call<SystemLine[]>(`/api/system-log?limit=${limit}`),
 
+  /** Logs with their secrets and names taken out, as the bug report shows them. */
+  scrubLogs: async (texts: string[]) =>
+    (await call<{ texts: string[] }>("/api/diagnostics/scrub", { method: "POST", body: JSON.stringify({ texts }) })).texts,
+
   /** Every file the engine has touched, newest first, filtered by the engine. */
   log: (q: { job?: string; contains?: string; kinds?: string[]; limit?: number } = {}) => {
     // Built by hand, since React Native's URLSearchParams is incomplete.

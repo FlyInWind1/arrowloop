@@ -5,7 +5,7 @@ import { api, type SystemLine } from "./api";
 import { ButtonRow } from "./buttonRow";
 import { clock, dayClock } from "./clock";
 import { engine, type EngineLogs } from "./engine";
-import { exitLine, exitSentence, logText, standingSentence, type Exit } from "./exits";
+import { exitLine, exitSentence, logText, scrubbed, standingSentence, type Exit } from "./exits";
 import { useT } from "./i18n";
 import { logRows } from "./systemLog";
 import { space, text } from "./theme";
@@ -69,8 +69,10 @@ export function SystemLogSection({ hue, head, exits }: { hue: number; head: stri
 
   const last = exits[0];
   const traced = exits.find((exit) => exit.trace);
-  const whole = () =>
-    logText({ head, exits, system: lines ?? [], engine: logs?.current ?? "", engineBefore: logs?.previous ?? "" });
+  const whole = async () => {
+    const parts = { head, exits, system: lines ?? [], engine: logs?.current ?? "", engineBefore: logs?.previous ?? "" };
+    return logText(await scrubbed(parts, api.scrubLogs));
+  };
   const divided = (i: number) => (i > 0 ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: p.border } : null);
 
   return (
@@ -115,14 +117,14 @@ export function SystemLogSection({ hue, head, exits }: { hue: number; head: stri
               label={copied ? t("common.copied") : t("common.copy")}
               labelKey={copied ? "common.copied" : "common.copy"}
               disabled={logs === null}
-              onPress={() => void engine.copy(whole()).then(() => setCopied(true), () => {})}
+              onPress={() => void whole().then(engine.copy).then(() => setCopied(true), () => {})}
             />
             {/* The share sheet also saves to a file, which suits a log too long to paste. */}
             <Button
               label={t("history.share")}
               labelKey="history.share"
               disabled={logs === null}
-              onPress={() => void Share.share({ message: whole(), title: t("systemLog.title") })}
+              onPress={() => void whole().then((message) => Share.share({ message, title: t("systemLog.title") }))}
             />
           </>
         }

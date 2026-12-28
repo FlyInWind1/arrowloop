@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { de, en } from "../../web/src/lib/i18n.data.ts";
 import type { SystemLine } from "./api";
-import { exitKind, exitLine, exitSentence, logText, standing, standingSentence, type Exit } from "./exits.ts";
+import { exitKind, exitLine, exitSentence, logText, scrubbed, standing, standingSentence, type Exit } from "./exits.ts";
 import { translator } from "./translate.ts";
 
 const exit = (over: Partial<Exit>): Exit => ({
@@ -131,4 +131,27 @@ test("only the newest trace is shared, since each runs to many kilobytes", () =>
 test("an empty engine log says so, and the other empty parts are left out", () => {
   const text = logText({ head: "ArrowLoop", exits: [], system: [], engine: "", engineBefore: "" });
   assert.equal(text, "ArrowLoop\n\nEngine log\n(empty)");
+});
+
+const secretParts = {
+  head: "ArrowLoop",
+  exits: [exit({ description: "killed" })],
+  system: [line({ Text: "dial with pass=s3cret" })],
+  engine: "open :sftp,pass=s3cret:/x",
+  engineBefore: "before: pass=s3cret",
+};
+
+test("what is handed out carries the logs as the engine scrubbed them", async () => {
+  const text = logText(await scrubbed(secretParts, async (texts) => texts.map((t) => t.replace(/pass=\w+/, "pass=xxx"))));
+  assert.doesNotMatch(text, /s3cret/);
+  assert.match(text, /rclone {2}dial with pass=xxx/);
+  assert.match(text, /Engine log\nopen :sftp,pass=xxx:\/x/);
+  assert.match(text, /the start before\nbefore: pass=xxx/);
+});
+
+test("without the engine to scrub them the logs stay out, and the text says so", async () => {
+  const text = logText(await scrubbed(secretParts, () => Promise.reject(new Error("no answer"))));
+  assert.doesNotMatch(text, /s3cret/);
+  assert.match(text, /anr, foreground_service/);
+  assert.match(text, /Engine log\n\(left out, /);
 });
