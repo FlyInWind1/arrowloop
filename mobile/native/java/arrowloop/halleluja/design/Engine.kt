@@ -8,12 +8,14 @@ import android.os.Build
 import android.provider.Settings
 import android.util.Log
 import java.io.File
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Collections
 import java.util.TimeZone
+import java.util.UUID
 import java.util.concurrent.TimeUnit
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
@@ -28,18 +30,10 @@ object Engine {
 
     private const val SIGTERM = 15
 
-    /**
-     * Loopback only, so the engine is not reachable from the network the phone
-     * is on. Every other app on the phone can still reach loopback, which is
-     * what the token is for.
-     */
-    val ADDRESS = "127.0.0.1:${BuildConfig.ENGINE_PORT}"
-    val ORIGIN = "http://$ADDRESS"
+    private const val PROBE_MS = 1500
 
-    /** The headers the engine checks; see internal/web/guard.go. */
+    /** The header the engine checks; see internal/web/guard.go. */
     private const val TOKEN_HEADER = "X-ArrowLoop-Token"
-    private const val CHALLENGE_HEADER = "X-ArrowLoop-Challenge"
-    private const val PROOF_HEADER = "X-ArrowLoop-Proof"
 
     @Volatile
     private var process: Process? = null
@@ -53,45 +47,82 @@ object Engine {
     /** Counts the stops, so a restart that waited through one does not bring the engine back. */
     private var stops = 0
 
+    /**
+     * What the app shares with its engine: the token every request carries, so
+     * that no other app can drive the engine, and the key the engine proves
+     * itself with, which is never sent. A token that reached a stranger is
+     * then no help in passing for the engine.
+     */
+    private class Secrets(val token: String, val proofKey: String)
+
     @Volatile
-    private var token: String? = null
+    private var secrets: Secrets? = null
 
     private fun randomHex(bytes: Int): String =
         ByteArray(bytes).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
 
-    private fun tokenFile(context: Context) = File(context.filesDir, "engine.token")
+    private fun secretsFile(context: Context) = File(context.filesDir, "engine.token")
 
     /**
-     * The secret the engine wants on every request, so that no other app can
-     * drive it. It is kept in the app's private files, because an engine left
-     * running by an earlier process of this app still holds the one it was
-     * started with.
+     * Kept in the app's private files, because an engine left running by an
+     * earlier process of this app still holds the ones it was started with.
      */
     @Synchronized
-    fun token(context: Context): String {
-        token?.let { return it }
+    private fun secrets(context: Context): Secrets {
+        secrets?.let { return it }
         val kept = try {
-            tokenFile(context).readText().trim()
+            secretsFile(context).readLines()
         } catch (_: Exception) {
-            ""
+            emptyList()
         }
-        return kept.ifEmpty { renewToken(context) }
+        return if (kept.size == 2) Secrets(kept[0], kept[1]) else renewSecrets(context)
     }
 
-    /** Draws a new token, so one that leaked dies with the engine it was drawn for. */
+    /** Draws new secrets, so a token that leaked dies with the engine it was drawn for. */
     @Synchronized
-    private fun renewToken(context: Context): String {
-        val value = randomHex(32)
-        tokenFile(context).writeText(value)
-        token = value
-        return value
+    private fun renewSecrets(context: Context): Secrets {
+        val drawn = Secrets(randomHex(32), randomHex(32))
+        secretsFile(context).writeText("${drawn.token}\n${drawn.proofKey}")
+        secrets = drawn
+        return drawn
     }
+
+    /** Where the engine writes the address it listens on; see internal/cli/cmd_web.go. */
+    private fun addressFile(context: Context) = File(context.filesDir, "engine.address")
+
+    private fun address(context: Context): String? = try {
+        addressFile(context).readText().ifEmpty { null }
+    } catch (_: IOException) {
+        null
+    }
+
+    /** The way to our engine: where it listens and the token it wants on every request. */
+    class Door(val origin: String, val token: String)
+
+    /**
+     * The way to our engine, or null while it does not listen. It is on
+     * loopback, where every app can take the port of an engine that is gone,
+     * so one this process did not start has to prove itself first.
+     */
+    fun door(context: Context): Door? {
+        // In this order, so a start in between gives an old token to a new
+        // engine and never a new token to an old port.
+        val secrets = secrets(context)
+        val own = alive()
+        val address = address(context) ?: return null
+        return if (own || proves(address, secrets.proofKey, PROBE_MS)) Door("http://$address", secrets.token) else null
+    }
+
+    /** Reports whether the engine this process started still listens at origin. */
+    fun listensAt(context: Context, origin: String): Boolean = alive() && "http://${address(context)}" == origin
 
     /** Opens a connection to the engine that carries the token. */
-    fun connect(context: Context, path: String): HttpURLConnection =
-        (URL("$ORIGIN$path").openConnection() as HttpURLConnection).apply {
-            setRequestProperty(TOKEN_HEADER, token(context))
+    fun connect(context: Context, path: String): HttpURLConnection {
+        val door = door(context) ?: throw IOException("the engine does not listen")
+        return (URL(door.origin + path).openConnection() as HttpURLConnection).apply {
+            setRequestProperty(TOKEN_HEADER, door.token)
         }
+    }
 
     @Volatile
     private var following: ConnectivityManager.NetworkCallback? = null
@@ -185,24 +216,10 @@ object Engine {
 
     /**
      * Reports whether our engine answers over HTTP, rather than merely being
-     * spawned. Another app could have taken the port first, so the answer has
-     * to prove it knows the token, and the probe does not send the token to
-     * whoever is listening.
+     * spawned.
      */
-    fun answers(context: Context, timeoutMs: Int = 1500): Boolean = try {
-        val challenge = randomHex(16)
-        val connection = URL("$ORIGIN/api/capabilities").openConnection() as HttpURLConnection
-        connection.connectTimeout = timeoutMs
-        connection.readTimeout = timeoutMs
-        connection.requestMethod = "GET"
-        connection.setRequestProperty(CHALLENGE_HEADER, challenge)
-        connection.responseCode
-        val proof = connection.getHeaderField(PROOF_HEADER)
-        connection.disconnect()
-        proof != null && MessageDigest.isEqual(proof.toByteArray(), proofOf(token(context), challenge).toByteArray())
-    } catch (_: Exception) {
-        false
-    }
+    fun answers(context: Context, timeoutMs: Int = PROBE_MS): Boolean =
+        address(context)?.let { proves(it, secrets(context).proofKey, timeoutMs) } ?: false
 
     /** Waits up to thirty seconds for our engine to answer, and reports whether it did. */
     fun awaitAnswer(context: Context): Boolean {
@@ -211,12 +228,6 @@ object Engine {
             Thread.sleep(500)
         }
         return false
-    }
-
-    private fun proofOf(token: String, challenge: String): String {
-        val mac = Mac.getInstance("HmacSHA256")
-        mac.init(SecretKeySpec(token.toByteArray(), "HmacSHA256"))
-        return mac.doFinal(challenge.toByteArray()).joinToString("") { "%02x".format(it) }
     }
 
     /**
@@ -268,7 +279,7 @@ object Engine {
             }
         }
         if (answers(context)) {
-            Log.i(TAG, "engine already answering on $ADDRESS")
+            Log.i(TAG, "engine already answering")
             return false
         }
         // The log of the start before stays, since an engine Android killed
@@ -297,8 +308,13 @@ object Engine {
         val log = File(home(context), "engine.log")
         val builder = ProcessBuilder(engineCommand(binary.absolutePath, config(context).absolutePath, screens))
         builder.directory(home(context))
-        builder.environment()["ARROWLOOP_ADDR"] = ADDRESS
-        builder.environment()["ARROWLOOP_APP_TOKEN"] = renewToken(context)
+        // The system picks the port, so no other app can wait on it.
+        builder.environment()["ARROWLOOP_ADDR"] = "127.0.0.1:0"
+        addressFile(context).delete()
+        builder.environment()["ARROWLOOP_ADDR_FILE"] = addressFile(context).absolutePath
+        val secrets = renewSecrets(context)
+        builder.environment()["ARROWLOOP_APP_TOKEN"] = secrets.token
+        builder.environment()["ARROWLOOP_APP_PROOF_KEY"] = secrets.proofKey
         builder.environment().putAll(AppKey.environment(context) { note(context, it) })
         // rclone needs a HOME inside this app. It is the folder above the engine's
         // own, because a configuration folder that is also HOME is not kept from
@@ -397,6 +413,34 @@ object Engine {
      */
     @Volatile
     var screens = false
+}
+
+/** The headers of the proof; see internal/web/guard.go. */
+private const val CHALLENGE_HEADER = "X-ArrowLoop-Challenge"
+private const val PROOF_HEADER = "X-ArrowLoop-Proof"
+
+/**
+ * Asks whoever listens at [address] to prove it knows [key]. The request
+ * carries neither the key nor the token.
+ */
+internal fun proves(address: String, key: String, timeoutMs: Int): Boolean = try {
+    val challenge = UUID.randomUUID().toString()
+    val connection = URL("http://$address/api/capabilities").openConnection() as HttpURLConnection
+    connection.connectTimeout = timeoutMs
+    connection.readTimeout = timeoutMs
+    connection.setRequestProperty(CHALLENGE_HEADER, challenge)
+    connection.responseCode
+    val proof = connection.getHeaderField(PROOF_HEADER)
+    connection.disconnect()
+    proof != null && MessageDigest.isEqual(proof.toByteArray(), proofOf(key, challenge).toByteArray())
+} catch (_: Exception) {
+    false
+}
+
+internal fun proofOf(key: String, challenge: String): String {
+    val mac = Mac.getInstance("HmacSHA256")
+    mac.init(SecretKeySpec(key.toByteArray(), "HmacSHA256"))
+    return mac.doFinal(challenge.toByteArray()).joinToString("") { "%02x".format(it) }
 }
 
 /**

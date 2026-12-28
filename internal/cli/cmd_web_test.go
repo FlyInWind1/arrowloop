@@ -136,6 +136,41 @@ func TestAPairedDeviceJobRunAtStartFindsTheWebInterfaceHoldingTheGroup(t *testin
 	}
 }
 
+// The phone app lets the system pick the port, so no other app can wait on it.
+func TestTheEngineWritesDownWhereItListens(t *testing.T) {
+	o, _ := setup(t)
+	file := filepath.Join(t.TempDir(), "engine.address")
+	t.Setenv(envAddrFile, file)
+
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	go func() { done <- o.cmdWeb(ctx, []string{"-addr", "127.0.0.1:0", "-no-schedule"}) }()
+	defer func() {
+		cancel()
+		if err := <-done; err != nil {
+			t.Errorf("web: %v", err)
+		}
+	}()
+
+	var addr []byte
+	for deadline := time.Now().Add(30 * time.Second); len(addr) == 0; time.Sleep(20 * time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatal("the engine wrote no address")
+		}
+		addr, _ = os.ReadFile(file)
+	}
+	webAt{t: t, addr: string(addr)}.answers(http.StatusOK)
+
+	short, end := context.WithTimeout(ctx, 5*time.Second)
+	defer end()
+	if err := o.cmdWeb(short, []string{"-addr", "127.0.0.1:0", "-no-schedule"}); err == nil {
+		t.Error("a second engine started beside the first")
+	}
+	if now, _ := os.ReadFile(file); !bytes.Equal(now, addr) {
+		t.Errorf("the second engine changed the address from %s to %s", addr, now)
+	}
+}
+
 // lockedRclone puts a locked rclone configuration in force, its password
 // forgotten as after a restart.
 func lockedRclone(t *testing.T, password string) {

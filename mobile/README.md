@@ -21,8 +21,8 @@ JDownloader rather than a second one.
 
 This one **hosts** the engine. Syncing a phone's own photos is the point of
 being on a phone at all, so the engine runs here, and the screens talk to it on
-`127.0.0.1:8422`, the same REST API the web interface uses and not a second
-one. Starting and supervising that process stays in Kotlin,
+loopback, at a port the system picks for each start. It is the same REST API the
+web interface uses and not a second one. Starting and supervising that process stays in Kotlin,
 because none of it is expressible in JavaScript.
 
 ## The shape

@@ -15,6 +15,8 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/gofrs/flock"
+
 	"github.com/junkerderprovinz/arrowloop/internal/boot"
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
 	"github.com/junkerderprovinz/arrowloop/internal/direct"
@@ -32,6 +34,10 @@ import (
 	"github.com/junkerderprovinz/parleyport/kit/sealedkey"
 )
 
+// envAddrFile names the file in which the phone app reads where its engine
+// listens, since the system picks the port there.
+const envAddrFile = "ARROWLOOP_ADDR_FILE"
+
 // cmdWeb serves the interface and, unless told otherwise, runs the schedules
 // in the same process, so the interface sees the scheduled runs and no two
 // processes share a state database.
@@ -46,6 +52,20 @@ func (o Options) cmdWeb(ctx context.Context, args []string) error {
 		return err
 	}
 	quieten(ctx, *verbose)
+
+	addrFile := os.Getenv(envAddrFile)
+	if addrFile != "" {
+		// Two engines on ports of their own would both write the same files.
+		alone := flock.New(addrFile + ".lock")
+		held, err := alone.TryLock()
+		if err != nil {
+			return fmt.Errorf("lock %s: %w", alone.Path(), err)
+		}
+		if !held {
+			return errors.New("another engine of this app is still running, so this one does not start")
+		}
+		defer func() { _ = alone.Unlock() }()
+	}
 
 	// A new container has an empty /config; failing on the missing file would
 	// put it into a restart loop.
@@ -81,14 +101,27 @@ func (o Options) cmdWeb(ctx context.Context, args []string) error {
 			errs <- err
 		}
 	}
+	listen := func() (net.Listener, error) {
+		listener, err := net.Listen("tcp", *addr)
+		if err != nil {
+			return nil, fmt.Errorf("listen on %s: %w", *addr, err)
+		}
+		if addrFile != "" {
+			if err := writeAddr(addrFile, listener.Addr().String()); err != nil {
+				_ = listener.Close()
+				return nil, err
+			}
+		}
+		return listener, nil
+	}
 	// Nothing below can start on files it cannot read, so the interface comes
 	// up first and asks for what opens them.
 	var listener net.Listener
 	ask := func(secret web.StartSecret, why string) error {
 		given := gate.Ask(secret)
 		if listener == nil {
-			if listener, err = net.Listen("tcp", *addr); err != nil {
-				return fmt.Errorf("listen on %s: %w", *addr, err)
+			if listener, err = listen(); err != nil {
+				return err
 			}
 			go serve(listener)
 		}
@@ -213,8 +246,8 @@ func (o Options) cmdWeb(ctx context.Context, args []string) error {
 	}
 
 	if !asked {
-		if listener, err = net.Listen("tcp", *addr); err != nil {
-			return fmt.Errorf("listen on %s: %w", *addr, err)
+		if listener, err = listen(); err != nil {
+			return err
 		}
 	}
 	// A server on the network takes the group's calls at its interface. The
@@ -268,6 +301,19 @@ func (o Options) cmdWeb(ctx context.Context, args []string) error {
 	shutdown, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	return httpServer.Shutdown(shutdown)
+}
+
+// writeAddr leaves addr in file, which the app reads while it is written.
+func writeAddr(file, addr string) error {
+	fresh := file + ".new"
+	err := os.WriteFile(fresh, []byte(addr), 0o600)
+	if err == nil {
+		err = os.Rename(fresh, file)
+	}
+	if err != nil {
+		return fmt.Errorf("write down where the engine listens: %w", err)
+	}
+	return nil
 }
 
 // openFiles asks for what the engine needs before it can read its files: the

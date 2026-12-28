@@ -183,10 +183,19 @@ class EngineModule(private val context: ReactApplicationContext) :
         Thread { promise.resolve(Engine.answers(context)) }.start()
     }
 
-    /** The token every request to the engine carries; see Engine.token. */
+    /** Where the engine listens and the token it wants, or null while it does not listen; see Engine.door. */
     @ReactMethod
-    fun token(promise: Promise) {
-        Thread { promise.resolve(Engine.token(context)) }.start()
+    fun door(promise: Promise) {
+        Thread {
+            promise.resolve(
+                Engine.door(context)?.let { door ->
+                    Arguments.createMap().apply {
+                        putString("origin", door.origin)
+                        putString("token", door.token)
+                    }
+                },
+            )
+        }.start()
     }
 
     /**
@@ -392,8 +401,14 @@ class EngineModule(private val context: ReactApplicationContext) :
             promise.reject("remote", "there is no screen to open the window over")
             return
         }
+        val door = Engine.door(context)
+        if (door == null) {
+            promise.reject("remote", "the engine does not listen")
+            return
+        }
         activity.startActivity(
             Intent(activity, RemoteActivity::class.java)
+                .putExtra(RemoteActivity.EXTRA_ORIGIN, door.origin)
                 .putExtra(RemoteActivity.EXTRA_PATH, path)
                 .putExtra(RemoteActivity.EXTRA_TITLE, title)
                 .putExtra(RemoteActivity.EXTRA_CLOSE, close),

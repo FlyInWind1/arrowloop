@@ -101,10 +101,11 @@ func TestWithAnAppTokenOnlyTheAppGetsIn(t *testing.T) {
 	}
 }
 
-// Another app could take the port before the engine does, so the app asks
-// the engine to prove it knows the token instead of sending it.
-func TestTheEngineProvesItKnowsTheToken(t *testing.T) {
+// Another app could listen where an engine did before, so the app asks for a
+// proof. The token travels with every request and must not be enough to make one.
+func TestTheEngineProvesItselfWithAKeyThatIsNeverSent(t *testing.T) {
 	t.Setenv(web.AppTokenEnv, "the-apps-secret")
+	t.Setenv(web.AppProofKeyEnv, "the-proof-key")
 	srv := newGuardedServer(t)
 
 	req, err := http.NewRequest(http.MethodGet, srv.URL+"/api/capabilities", nil)
@@ -118,7 +119,7 @@ func TestTheEngineProvesItKnowsTheToken(t *testing.T) {
 	}
 	resp.Body.Close()
 
-	mac := hmac.New(sha256.New, []byte("the-apps-secret"))
+	mac := hmac.New(sha256.New, []byte("the-proof-key"))
 	mac.Write([]byte("abc123"))
 	if got, want := resp.Header.Get("X-ArrowLoop-Proof"), hex.EncodeToString(mac.Sum(nil)); got != want {
 		t.Errorf("proof = %q, want %q", got, want)

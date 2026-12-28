@@ -52,8 +52,8 @@ interface EngineNativeModule {
   setDevicePolicy(policy: Partial<DeviceConditions>): Promise<void>;
   /** Whether the engine answers over HTTP, not merely whether its process lives. */
   answering(): Promise<boolean>;
-  /** The secret every request to the engine carries, so no other app can drive it. */
-  token(): Promise<string>;
+  /** Where the engine listens and the token every request carries, or null while it does not listen. */
+  door(): Promise<Door | null>;
   /** "day" or "days" for that many, which Hermes cannot say. */
   dayWord(count: number, lang: string): string;
   batteryExempt(): Promise<boolean>;
@@ -104,6 +104,12 @@ interface EngineNativeModule {
    * in the Apps target, and starts the jobs its lock failed once it is open.
    */
   unlock(folder: string): Promise<void>;
+}
+
+/** The way to the engine, with an origin like "http://127.0.0.1:41233". */
+export interface Door {
+  origin: string;
+  token: string;
 }
 
 export interface EngineLogs {
@@ -276,7 +282,7 @@ export const engine = {
   openStorageSettings: () => (native ? native.openStorageSettings() : missing()),
   openAppSettings: () => (native ? native.openAppSettings() : missing()),
   answering: () => (native ? native.answering() : Promise.resolve(false)),
-  token: () => (native ? native.token() : Promise.resolve("")),
+  door: (): Promise<Door | null> => (native ? native.door() : Promise.resolve(null)),
   openNotificationSettings: () => (native ? native.openNotificationSettings() : missing()),
   openBatterySettings: () => (native ? native.openBatterySettings() : missing()),
   wifi: (): Promise<WifiReading> => (native ? native.wifi() : Promise.resolve(NO_WIFI)),

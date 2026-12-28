@@ -3,7 +3,6 @@
 // so the engine answers only requests that carry the token the app started it
 // with (internal/web/guard.go).
 
-import Constants from "expo-constants";
 import type { RelayUsage } from "@glimstone/core/relayCard";
 import type { AppKey } from "../../web/src/lib/appKey";
 import { engine } from "./engine";
@@ -24,16 +23,14 @@ import type { Working } from "../../web/src/lib/working";
 import type { VpnField, VpnState } from "../../web/src/lib/vpn";
 import { learnTargets } from "../../web/src/lib/targetLabels";
 
-// app.config.js sets the port, and Engine.kt starts the engine on the same one.
-export const ORIGIN = `http://127.0.0.1:${Constants.expoConfig?.extra?.enginePort}`;
-
 /**
- * The header that lets a request through to the engine. The token is asked for
- * every time rather than kept, since the app draws a new one whenever it starts
- * the engine.
+ * Sends a request to the engine. Where it listens and its token are asked for
+ * every time rather than kept, since both change whenever the app starts it.
  */
-export async function engineHeaders(): Promise<Record<string, string>> {
-  return { "X-ArrowLoop-Token": await engine.token() };
+async function request(path: string, init: RequestInit = {}): Promise<Response> {
+  const door = await engine.door();
+  if (!door) throw new Error("the engine does not listen");
+  return fetch(door.origin + path, { ...init, headers: { ...init.headers, "X-ArrowLoop-Token": door.token } });
 }
 
 /** A job as the list shows it: resolved, with its live state. */
@@ -660,10 +657,7 @@ function importBody(file: ImportFile): string {
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(ORIGIN + path, {
-      ...init,
-      headers: { "Content-Type": "application/json", ...(await engineHeaders()), ...(init?.headers ?? {}) },
-    });
+    response = await request(path, { ...init, headers: { "Content-Type": "application/json", ...init?.headers } });
   } catch (cause) {
     // Status 0: no connection, usually an engine that is still starting.
     throw new EngineError(0, String(cause));
@@ -690,10 +684,8 @@ const name = encodeURIComponent;
 
 export const api = {
   /**
-   * Reports whether our engine answers. The native probe has the engine prove
-   * it knows the token without sending it, since another app could have taken
-   * the port, and it has its own timeout, so a polling caller still reaches
-   * its deadline.
+   * Reports whether our engine answers. The native probe has a timeout of its
+   * own, so a polling caller still reaches its deadline.
    */
   alive: () => engine.answering(),
 
@@ -973,7 +965,7 @@ export const api = {
  * `onOpen` is called once the engine has answered, before the first event.
  */
 export async function* events(signal: AbortSignal, onOpen?: () => void): AsyncGenerator<string> {
-  const response = await fetch(ORIGIN + "/api/events", { signal, headers: await engineHeaders() });
+  const response = await request("/api/events", { signal });
   if (!response.ok || !response.body) return;
   onOpen?.();
   const reader = response.body.getReader();

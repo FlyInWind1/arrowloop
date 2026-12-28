@@ -78,6 +78,7 @@ class RemoteActivity : Activity() {
             addView(close)
         }
 
+        val origin = intent.getStringExtra(EXTRA_ORIGIN) ?: ""
         web = WebView(this).apply {
             setBackgroundColor(look.background)
             settings.javaScriptEnabled = true
@@ -87,7 +88,7 @@ class RemoteActivity : Activity() {
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                     val url = request.url
-                    if (url.scheme == "http" && url.authority == Engine.ADDRESS) return false
+                    if ("${url.scheme}://${url.authority}" == origin) return false
                     // A link out of the instance, such as its docs, belongs in the browser.
                     try {
                         startActivity(Intent(Intent.ACTION_VIEW, url))
@@ -117,10 +118,13 @@ class RemoteActivity : Activity() {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { back() }
         }
 
-        // A view that comes back after Android ended the app goes on from
-        // where it was.
-        if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) {
-            web.loadUrl("${Engine.ORIGIN}/${intent.getStringExtra(EXTRA_PATH) ?: ""}")
+        // A view that comes back goes on from where it was, unless the engine
+        // that opened it is gone. The window went with it, and any app may
+        // listen on its port since.
+        if (savedInstanceState != null && !Engine.listensAt(this, origin)) {
+            finish()
+        } else if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) {
+            web.loadUrl("$origin/${intent.getStringExtra(EXTRA_PATH) ?: ""}")
         }
     }
 
@@ -144,6 +148,7 @@ class RemoteActivity : Activity() {
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     companion object {
+        const val EXTRA_ORIGIN = "origin"
         const val EXTRA_PATH = "path"
         const val EXTRA_TITLE = "title"
         const val EXTRA_CLOSE = "close"

@@ -358,9 +358,7 @@ object Device {
 
     private fun send(context: Context, now: String): Boolean {
         return try {
-            // The token goes only to a listener that proves it is our engine,
-            // since another app can hold the port while ours is still starting.
-            Engine.answers(context) && Engine.connect(context, "/api/device").run {
+            Engine.connect(context, "/api/device").run {
                 requestMethod = "PUT"
                 doOutput = true
                 connectTimeout = 2000

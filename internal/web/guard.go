@@ -26,7 +26,7 @@ func (s *Server) Guard(next http.Handler) http.Handler {
 	crossOrigin.SetDenyHandler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusForbidden, errors.New("a page from another site cannot change anything here"))
 	}))
-	token := os.Getenv(AppTokenEnv)
+	token, proofKey := os.Getenv(AppTokenEnv), os.Getenv(AppProofKeyEnv)
 	guarded := crossOrigin.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// A browser sends a form or text/plain to any site without asking, but
 		// asks the server first before sending JSON there, and this server never
@@ -52,7 +52,7 @@ func (s *Server) Guard(next http.Handler) http.Handler {
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if challenge := r.Header.Get(challengeHeader); challenge != "" {
-			w.Header().Set(proofHeader, proof(token, challenge))
+			w.Header().Set(proofHeader, proof(proofKey, challenge))
 		}
 		// The app's window on another instance is a web view, which carries
 		// the key in its path rather than the token.
@@ -102,19 +102,22 @@ func isJSON(contentType string) bool {
 // the secret in tokenHeader.
 const AppTokenEnv = "ARROWLOOP_APP_TOKEN"
 
+// AppProofKeyEnv names the variable with the key of the proof the app asks
+// for. It is a secret of its own because the token travels with every request.
+const AppProofKeyEnv = "ARROWLOOP_APP_PROOF_KEY"
+
 const (
 	tokenHeader = "X-ArrowLoop-Token"
 
-	// Another app could bind the port before the engine does. The app asks
-	// for proof that the engine knows the token rather than sending the token
-	// to whoever answers.
+	// Another app could take the port once the engine is gone. The app asks for
+	// proof that its engine answers before it sends the token there.
 	challengeHeader = "X-ArrowLoop-Challenge"
 	proofHeader     = "X-ArrowLoop-Proof"
 )
 
-// proof is the hex HMAC-SHA256 of challenge keyed with the token.
-func proof(token, challenge string) string {
-	mac := hmac.New(sha256.New, []byte(token))
+// proof is the hex HMAC-SHA256 of challenge.
+func proof(key, challenge string) string {
+	mac := hmac.New(sha256.New, []byte(key))
 	mac.Write([]byte(challenge))
 	return hex.EncodeToString(mac.Sum(nil))
 }
