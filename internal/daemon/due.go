@@ -143,6 +143,11 @@ func (r *Runner) Retrying(ctx context.Context, now time.Time) []string {
 		if lastFail.Add(policy.WaitFor(fails)).After(now) {
 			continue
 		}
+		// A held run is no failure and leaves the count as it is, so the job
+		// would be tried every minute until somebody answers.
+		if _, held := r.Held(key); held {
+			continue
+		}
 		if r.retryAtWakeUps && r.lastOutOfReach(ctx, key) {
 			continue
 		}

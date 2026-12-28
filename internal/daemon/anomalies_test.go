@@ -646,3 +646,18 @@ func TestTheRunBeingJudgedDoesNotCountTowardsLearning(t *testing.T) {
 		t.Error("a run was judged by a range it helped learn")
 	}
 }
+
+func TestAHeldJobIsNotRetriedBetweenItsTurns(t *testing.T) {
+	r, left, _ := syncedPair(t)
+	r.config().Jobs[0].Schedule = "0 3 * * *"
+	record(t, r, "test", time.Now(), "the storage refused the connection")
+	later := time.Now().Add(time.Hour)
+	if len(r.Retrying(context.Background(), later)) != 1 {
+		t.Fatal("the failed job is not up for another try")
+	}
+	emptyOut(t, left, 30)
+	held(t, r)
+	if again := r.Retrying(context.Background(), later); len(again) != 0 {
+		t.Error("a job that waits for an answer is tried again")
+	}
+}
