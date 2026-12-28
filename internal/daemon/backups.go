@@ -94,12 +94,19 @@ func (r *Runner) lockKeptBackups(older string) error {
 	}
 	cfg := r.config()
 	lockIn := func(dir string) error {
+		readable := 0
+		defer func() {
+			if readable > 0 {
+				r.log("older backups in %s with readable settings: %d. Their targets are locked with a password you used before, so the new one cannot lock them. Delete the ones you don't need", dir, readable)
+			}
+		}()
 		return autobackup.Rewrite(dir, func(doc []byte) ([]byte, error) {
 			if _, ok := security.BackupMark(doc); ok {
 				return doc, nil
 			}
 			config, targets, err := security.TakeBackupTargets(doc, older)
 			if err != nil {
+				readable++
 				return doc, nil
 			}
 			if targets != nil {

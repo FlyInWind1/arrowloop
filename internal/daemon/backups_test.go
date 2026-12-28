@@ -432,6 +432,8 @@ func TestAPasswordLocksTheBackupsAlreadyThere(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	var log []string
+	r.log = func(format string, args ...any) { log = append(log, fmt.Sprintf(format, args...)) }
 	locked(t, r, "open sesame")
 	files := backups(t, r)
 	if len(files) != 3 {
@@ -450,6 +452,11 @@ func TestAPasswordLocksTheBackupsAlreadyThere(t *testing.T) {
 	}
 	if !bytes.Equal(read(0), other) {
 		t.Error("a backup whose password nobody knows was changed")
+	}
+	if !slices.ContainsFunc(log, func(l string) bool {
+		return strings.HasPrefix(l, "older backups in "+dir+" with readable settings: 1.")
+	}) {
+		t.Errorf("the log says nothing about the backup that stays readable: %q", log)
 	}
 }
 
