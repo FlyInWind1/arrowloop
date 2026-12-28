@@ -168,6 +168,14 @@ Das kann mit einer NVIDIA-Grafikkarte passieren. Starte die App dann so im Termi
 
 Hilft das, [öffne bitte ein Issue](https://github.com/junkerderprovinz/arrowloop/issues/new/choose) und nenn deine Grafikkarte.
 
+## Einem Update fehlt die Signatur {#unsigned}
+
+Die Desktop-App hat eine neue Version gefunden, die nicht die Signatur von ArrowLoop trägt. Vielleicht stammt sie nicht vom Projekt, deshalb bleibt deine Version.
+
+1. Installier die neue Version auch nicht von Hand.
+2. Klick am nächsten Tag noch einmal auf **Nach Updates suchen**, falls bei der Veröffentlichung etwas schiefgegangen ist.
+3. Bleibt die Meldung, [melde es](#report).
+
 ## Einen Auftrag von vorn beginnen {#start-over}
 
 Jeder Auftrag merkt sich, wie beide Seiten nach dem letzten Abgleich aussahen. Eine Kopie hat dieselben Einstellungen, aber dieses Gedächtnis nicht. Ersetz den Auftrag also durch seine Kopie.

@@ -31,7 +31,9 @@ If your NAS should only collect the photos of your phone, the Android app on the
 | Flatpak | `flatpak update` or your software centre |
 | Android | Google Play, F-Droid or a new APK |
 
-The desktop app downloads a new version in the background and uses it from the next start. To get it right away, open **Settings > Info** and click **Check for updates**, then **Update now**. ArrowLoop restarts by itself when the new version is in place. **Update automatically** on the same page turns the daily check off.
+The desktop app downloads a new version in the background and uses it from the next start. To get it right away, open **Settings > Info** and click **Check for updates**, then **Update now**. ArrowLoop restarts by itself when the new version is in place. To stop the daily check, switch off **Update automatically** on the same page.
+
+Every release of ArrowLoop carries a signature, and the desktop app installs only versions that have it. If it is missing, ArrowLoop keeps your version and tells you when you click **Update now**. See [An update is missing its signature](troubleshooting.md#unsigned).
 
 In a container, **Check for updates** tells you whether there is a new version. You can't install it in ArrowLoop itself, only the way the table says.
 

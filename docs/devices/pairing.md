@@ -3,7 +3,7 @@
 Paired ArrowLoops see each other's jobs and can sync folders with each other, without a server or a cloud in between. It works for the container, the desktop app and the phone app.
 
 !!! warning "Paired devices trust each other"
-    A paired device can open the whole interface of the others and change everything there. Pair only devices that are yours.
+    A paired device can open the whole interface of the others and change almost everything there. Pair only devices that are yours.
 
 ## Pair two devices {#words}
 
@@ -90,6 +90,8 @@ BombVault, KnightLoader and other apps of the same family can share one phrase w
 - **Show the other apps of the fortress** lists them, with one switch per permission: see and start jobs, add a job, fetch a backup and so on.
 - Everything is allowed at first, except putting a backup back. That replaces your settings, so you switch it on yourself.
 - Another app of the fortress can also open ArrowLoop's whole interface, even from outside your network. Without a password here it gets in at once. To prevent that, [set a password](../settings/security.md#password).
+- If ArrowLoop has a password, the backups other apps fetch are encrypted with it.
+- After a new installation, an app such as BombVault can put your settings back. Join the fortress again and switch on **Put a backup back** for that app, then start it there. If the backup is encrypted, **Overview** in ArrowLoop says that it has arrived. Click **Restore settings** there and enter the ArrowLoop password that was set when the backup was made. Nothing changes until then. The X deletes the backup in ArrowLoop only, the other app keeps its copy.
 - **Join a fortress** shows while ArrowLoop is not paired. Enter the twelve words that an app of the fortress shows you. If ArrowLoop is already paired, click **Leave group** first.
 - **Leave fortress** takes ArrowLoop out. Your pairing stays, unless you came in through **Join a fortress**.
 

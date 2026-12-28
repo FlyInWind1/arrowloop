@@ -4,7 +4,7 @@ The Android app runs the jobs on the phone itself. Most of it works as in the br
 
 ![The phone app: the overview, the jobs with one of them running, and the preview of a job.](../assets/screenshots/phone-jobs.webp)
 
-**Overview**, **Jobs**, **Conflicts** and **History** are on the bar. The gear at the top opens the settings, with **Trash**, **Anomalies** and **Targets**. Hold a job to move it in the list.
+**Overview**, **Jobs**, **Conflicts** and **History** are on the bar. The gear at the top opens the settings. **Trash**, **Anomalies**, **Targets** and **Instances** are in there too. Hold a job to move it in the list.
 
 ## Let jobs run in the background {#background}
 
@@ -59,7 +59,7 @@ To free up space, pick **Move** on the **What happens** tab instead. The space i
 An automation app can start a job, for example when you come home.
 
 1. In **MacroDroid**, add the action **Tasker/Locale Plugin** and pick ArrowLoop. In **Tasker**, add the action **Plugin**, pick ArrowLoop and tap the pencil.
-2. Tap a job, or **All jobs**.
+2. ArrowLoop shows which app is asking. If it is the one you came from, tap a job, or **All jobs**. From then on that app may start what you picked.
 
 In MacroDroid it looks like this when `Photos` should start once the phone is on the wifi "Home" and charging:
 
@@ -72,3 +72,5 @@ Action       Tasker/Locale Plugin: ArrowLoop, Start Photos
 Such a start counts as your own, so the battery and network rules above do not hold it back. **All jobs** leaves out paused jobs. A single job starts even while paused.
 
 Switch on **Background activity**, or Android may delay the start. After you reinstall ArrowLoop, open each action once and pick the job again.
+
+To take the permission to start jobs back from all these apps, open **Settings > General** and tap **Take back automation permissions** on the **This phone** card. The actions then start nothing until you pick the job again in them.

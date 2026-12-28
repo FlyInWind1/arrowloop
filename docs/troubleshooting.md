@@ -168,6 +168,14 @@ This can happen with an NVIDIA graphics card. Start the app from a terminal like
 
 If that helps, please [open an issue](https://github.com/junkerderprovinz/arrowloop/issues/new/choose) and name your graphics card.
 
+## An update is missing its signature {#unsigned}
+
+The desktop app found a new version that does not carry ArrowLoop's signature. It may not come from the project, so your version stays.
+
+1. Do not install the new version by hand either.
+2. Try **Check for updates** again the next day, in case something went wrong with the release.
+3. If the message stays, [tell us](#report).
+
 ## Start a job over {#start-over}
 
 Each job remembers how both sides looked after the last sync. A copy has the same settings but none of that memory. So replace the job with its copy.

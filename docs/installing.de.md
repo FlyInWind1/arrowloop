@@ -31,7 +31,9 @@ Soll dein NAS nur die Fotos deines Handys sammeln, reicht die Android-App auf de
 | Flatpak | `flatpak update` oder deine Softwareverwaltung |
 | Android | Google Play, F-Droid oder eine neue APK |
 
-Die Desktop-App lädt eine neue Version im Hintergrund herunter und nutzt sie ab dem nächsten Start. Willst du sie sofort, öffne **Einstellungen > Info** und klick auf **Nach Updates suchen** und dann auf **Jetzt aktualisieren**. Ist die neue Version an ihrem Platz, startet ArrowLoop von selbst neu. Mit **Automatisch aktualisieren** auf derselben Seite schaltest du die tägliche Suche aus.
+Die Desktop-App lädt eine neue Version im Hintergrund herunter und nutzt sie ab dem nächsten Start. Willst du sie sofort, öffne **Einstellungen > Info** und klick auf **Nach Updates suchen** und dann auf **Jetzt aktualisieren**. Ist die neue Version an ihrem Platz, startet ArrowLoop von selbst neu. Willst du die tägliche Suche nicht, schalte auf derselben Seite **Automatisch aktualisieren** aus.
+
+Jede Version von ArrowLoop trägt eine Signatur, und die Desktop-App installiert nur Versionen, die sie haben. Fehlt sie, behält ArrowLoop deine Version und sagt es dir, wenn du auf **Jetzt aktualisieren** klickst. Siehe [Einem Update fehlt die Signatur](troubleshooting.md#unsigned).
 
 Im Container sagt dir **Nach Updates suchen**, ob es eine neue Version gibt. Installieren kannst du sie nicht in ArrowLoop selbst, sondern so, wie es in der Tabelle steht.
 

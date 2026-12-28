@@ -5,7 +5,7 @@ The desktop app runs on Windows, macOS and Linux. It opens in a window of its ow
 ## Windows {#windows}
 
 1. Download the [installer](https://github.com/junkerderprovinz/arrowloop/releases/latest/download/arrowloop-windows-amd64-installer.exe). For an ARM processor, such as a Snapdragon laptop, take the [ARM installer](https://github.com/junkerderprovinz/arrowloop/releases/latest/download/arrowloop-windows-arm64-installer.exe).
-2. Start it. If Windows shows a blue warning, click **More info**, then **Run anyway**. The warning comes because the file is not signed.
+2. Start it. If Windows shows a blue warning, click **More info**, then **Run anyway**. The warning comes because the file has no certificate that Windows knows.
 3. Allow it to make changes when Windows asks. This needs an administrator.
 4. Pick the language, the folder and the shortcuts, then click **Install**.
 

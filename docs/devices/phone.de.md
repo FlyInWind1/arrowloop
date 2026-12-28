@@ -4,7 +4,7 @@ Die Android-App führt die Aufträge auf dem Handy selbst aus. Das meiste funkti
 
 ![Die Handy-App: die Übersicht, die Aufträge, von denen einer läuft, und die Vorschau eines Auftrags.](../assets/screenshots/phone-jobs.webp)
 
-**Übersicht**, **Aufträge**, **Konflikte** und **Verlauf** stehen in der Leiste. Das Zahnrad oben öffnet die Einstellungen mit **Papierkorb**, **Anomalien** und **Ziele**. Halt einen Auftrag gedrückt, um ihn in der Liste zu verschieben.
+**Übersicht**, **Aufträge**, **Konflikte** und **Verlauf** stehen in der Leiste. Das Zahnrad oben öffnet die Einstellungen. Dort findest du auch **Papierkorb**, **Anomalien**, **Ziele** und **Instanzen**. Halt einen Auftrag gedrückt, um ihn in der Liste zu verschieben.
 
 ## Aufträge im Hintergrund laufen lassen {#background}
 
@@ -59,7 +59,7 @@ Willst du Platz schaffen, nimm im Reiter **Was passiert** stattdessen **Verschie
 Eine Automatisierungs-App kann einen Auftrag starten, zum Beispiel wenn du nach Hause kommst.
 
 1. Füg in **MacroDroid** die Aktion **Tasker/Locale Plugin** hinzu und wähl ArrowLoop. In **Tasker** fügst du die Aktion **Plugin** hinzu, wählst ArrowLoop und tippst auf den Stift.
-2. Tipp auf einen Auftrag oder auf **Alle Aufträge**.
+2. ArrowLoop zeigt dir, welche App fragt. Ist es die, aus der du kommst, tipp auf einen Auftrag oder auf **Alle Aufträge**. Ab dann darf diese App starten, was du ausgewählt hast.
 
 So sieht es in MacroDroid aus, wenn `Photos` starten soll, sobald das Handy im WLAN „Home“ ist und lädt:
 
@@ -72,3 +72,5 @@ Action       Tasker/Locale Plugin: ArrowLoop, Start Photos
 So ein Start zählt wie einer von dir, die Regeln für Akku und Netz weiter oben halten ihn also nicht auf. **Alle Aufträge** lässt pausierte Aufträge aus. Ein einzelner Auftrag startet auch, wenn er pausiert ist.
 
 Schalte die **Hintergrundaktivität** ein, sonst verzögert Android den Start vielleicht. Hast du ArrowLoop neu installiert, öffne jede Aktion einmal und wähl den Auftrag noch einmal aus.
+
+Willst du all diesen Apps die Erlaubnis zum Starten wieder nehmen, öffne **Einstellungen > Allgemein** und tipp in der Karte **Dieses Telefon** auf **Erlaubnisse für Automatisierungen zurücknehmen**. Die Aktionen starten dann nichts mehr, bis du den Auftrag darin neu auswählst.

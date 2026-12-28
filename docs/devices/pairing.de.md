@@ -3,7 +3,7 @@
 Gekoppelte ArrowLoops sehen gegenseitig ihre Aufträge und können Ordner miteinander abgleichen, ohne Server oder Cloud dazwischen. Das geht mit dem Container, der Desktop-App und der Handy-App.
 
 !!! warning "Gekoppelte Geräte vertrauen einander"
-    Ein gekoppeltes Gerät kann die ganze Oberfläche der anderen öffnen und dort alles ändern. Kopple nur Geräte, die dir gehören.
+    Ein gekoppeltes Gerät kann die ganze Oberfläche der anderen öffnen und dort fast alles ändern. Kopple nur Geräte, die dir gehören.
 
 ## Zwei Geräte koppeln {#words}
 
@@ -45,7 +45,7 @@ Ist das andere Gerät aus, schlägt der Lauf fehl und sagt das auch. Der nächst
 **Entfernen** beim freigegebenen Ordner beendet den Zugriff sofort. Die Dateien darin bleiben.
 
 !!! note
-    So ein Auftrag läuft auch nach Zeitplan, solange ArrowLoop auf beiden Geräten läuft. Der Browser darf dabei zu sein. Über die [Befehlszeile](../reference/cli.md) läuft er nicht.
+    So ein Auftrag läuft auch nach Zeitplan, solange ArrowLoop auf beiden Geräten läuft. Der Browser darf dabei geschlossen sein. Über die [Befehlszeile](../reference/cli.md) läuft er nicht.
 
 ## Zwischen zwei Orten abgleichen {#relay}
 
@@ -90,6 +90,8 @@ BombVault, KnightLoader und andere Apps derselben Familie können sich mit Arrow
 - **Andere Apps der Festung zeigen** listet sie auf, mit einem Schalter je Berechtigung: Aufträge sehen und starten, einen Auftrag anlegen, eine Sicherung holen und so weiter.
 - Am Anfang ist alles erlaubt, außer eine Sicherung zurückzuspielen. Das ersetzt deine Einstellungen, deshalb schaltest du es selbst ein.
 - Eine andere App der Festung kann auch die ganze Oberfläche von ArrowLoop öffnen, sogar von außerhalb deines Netzes. Ohne Passwort ist sie sofort drin. Willst du das nicht, [setz ein Passwort](../settings/security.md#password).
+- Hat ArrowLoop ein Passwort, sind die Sicherungen damit verschlüsselt, die andere Apps holen.
+- Nach einer Neuinstallation kann eine App wie BombVault deine Einstellungen zurückspielen. Tritt der Festung wieder bei, schalte für diese App **Eine Sicherung zurückspielen** ein und starte es dann dort. Ist die Sicherung verschlüsselt, steht in ArrowLoop in der **Übersicht**, dass sie angekommen ist. Klick dort auf **Einstellungen wiederherstellen** und gib das ArrowLoop-Passwort ein, das beim Erstellen der Sicherung galt. Bis dahin ändert sich nichts. Das X löscht die Sicherung nur in ArrowLoop, die andere App behält ihre Kopie.
 - **Festung beitreten** erscheint, solange ArrowLoop nicht gekoppelt ist. Gib dort die zwölf Wörter ein, die dir eine App der Festung zeigt. Ist ArrowLoop schon gekoppelt, klick vorher auf **Gruppe verlassen**.
 - **Festung verlassen** nimmt ArrowLoop heraus. Deine Kopplung bleibt, außer du bist über **Festung beitreten** hineingekommen.
 

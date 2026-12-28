@@ -7,7 +7,7 @@ Eine Datei enthält alle deine Aufträge und Einstellungen, damit ist ein neuer 
 ## Einstellungen exportieren {#export}
 
 1. Öffne **Einstellungen > Allgemein**.
-2. Klick in der Karte **Automatische Sicherungen** auf **Einstellungen exportieren**. Auf dem Handy hat die Karte **Einstellungssicherung** den Knopf **Exportieren**.
+2. Klick in der Karte **Automatische Sicherungen** auf **Einstellungen exportieren**. Auf dem Handy hat die Karte **Einstellungssicherung** den Knopf **Exportieren**, und Android fragt dich, wo die Datei gespeichert werden soll.
 
 Was hineinkommt, hängt von deinem [Passwort](security.md#password) ab:
 
@@ -24,13 +24,15 @@ Das Passwort selbst, die Zwei-Faktor-Authentifizierung, Passkeys, API-Tokens und
 
 ## Einstellungen wiederherstellen {#restore}
 
-1. Öffne **Einstellungen > Allgemein** und klick auf **Einstellungen importieren**. Auf dem Handy heißt der Knopf **Datei zum Importieren wählen**.
+1. Öffne **Einstellungen > Allgemein** und klick auf **Einstellungen importieren**. Auf dem Handy heißt der Knopf **Datei zum Importieren wählen**. In einem neuen ArrowLoop kannst du auch auf der Willkommensseite auf **Einstellungen wiederherstellen** klicken.
 2. Wähl die Datei.
-3. Ist sie verschlüsselt, gib das Passwort ein, das beim Erstellen der Datei galt.
-4. Bestätige.
+3. Ist sie verschlüsselt, gib das Passwort ein, das beim Erstellen der Datei galt, und klick auf **Weiter**.
+4. Ein Fenster listet die Aufträge auf, die du danach hast, und die Ziele, die dazukommen oder sich ändern. Passt alles, klick auf **Einstellungen importieren**.
+
+Hat ArrowLoop ein Passwort, die Datei wurde aber ohne eines erstellt, warnt dich das Fenster. Jeder, der die Datei hatte, könnte ihre Aufträge geändert haben. Prüf deshalb zuerst die Ordner und Ziele in der Liste.
 
 !!! warning "Das ersetzt alle Aufträge und Einstellungen"
-    Brauchst du die aktuelle Einrichtung noch, exportier sie vor dem Import. Ist **Automatisch sichern** an, legt ArrowLoop auch selbst eine Kopie in den Sicherungsordner. Neuere Kopien verdrängen sie dort mit der Zeit.
+    Brauchst du die aktuelle Einrichtung noch, exportier sie vorher. Ist der Schalter **Automatisch sichern** an, legt ArrowLoop vor dem Import auch selbst eine Kopie davon in den Sicherungsordner. Spätere Sicherungen löschen diese Kopie irgendwann.
 
 Ziele aus der Datei ersetzen die mit demselben Namen. Deine anderen Ziele bleiben. In einer Datei ohne Passwort stehen keine Ziele. Auf einem neuen Rechner legst du sie unter **Einstellungen > Ziele** mit denselben Namen neu an. Bis dahin schlagen ihre Aufträge fehl. Befehle vor und nach einem Lauf kommen nie aus der Datei. Aufträge, die es auf diesem Rechner schon gibt, behalten ihre.
 

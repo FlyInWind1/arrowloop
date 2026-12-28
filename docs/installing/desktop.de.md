@@ -5,7 +5,7 @@ Die Desktop-App läuft unter Windows, macOS und Linux. Sie öffnet sich in einem
 ## Windows {#windows}
 
 1. Lad den [Installer](https://github.com/junkerderprovinz/arrowloop/releases/latest/download/arrowloop-windows-amd64-installer.exe) herunter. Für einen ARM-Prozessor, etwa in einem Snapdragon-Laptop, nimm den [ARM-Installer](https://github.com/junkerderprovinz/arrowloop/releases/latest/download/arrowloop-windows-arm64-installer.exe).
-2. Starte ihn. Zeigt Windows eine blaue Warnung, klick auf **Weitere Informationen** und dann auf **Trotzdem ausführen**. Die Warnung kommt, weil die Datei nicht signiert ist.
+2. Starte ihn. Zeigt Windows eine blaue Warnung, klick auf **Weitere Informationen** und dann auf **Trotzdem ausführen**. Die Warnung kommt, weil die Datei kein Zertifikat hat, das Windows kennt.
 3. Erlaub die Änderungen, wenn Windows danach fragt. Dafür brauchst du Administratorrechte.
 4. Wähl die Sprache, den Ordner und die Verknüpfungen und klick dann auf **Installieren**.
 
