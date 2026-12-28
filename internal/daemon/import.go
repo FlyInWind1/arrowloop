@@ -10,7 +10,6 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"runtime"
 	"slices"
 	"strings"
 	"time"
@@ -18,6 +17,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/dbfile"
 	"github.com/junkerderprovinz/arrowloop/internal/fsretry"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
+	"github.com/junkerderprovinz/arrowloop/internal/ownfiles"
 	"github.com/junkerderprovinz/arrowloop/internal/sealed"
 )
 
@@ -159,7 +159,7 @@ func checkDatabases(cfg, next *job.Config) error {
 		if slices.ContainsFunc(cfg.Jobs, func(here job.Job) bool { return samePath(here.State, j.State) }) {
 			continue
 		}
-		if !isDatabaseIn(cfg.Dir(), j.State) || samePath(j.State, next.History) || samePath(j.State, cfg.History) {
+		if !isDatabaseIn(cfg.Dir(), j.State) || isHistory(j.State, next) || isHistory(j.State, cfg) {
 			return fmt.Errorf("job %q keeps its record in %s, which is no database of its own in ArrowLoop's folder", j.Name, j.State)
 		}
 	}
@@ -171,11 +171,13 @@ func isDatabaseIn(dir, path string) bool {
 	return err == nil && filepath.IsLocal(rel) && strings.EqualFold(filepath.Ext(rel), ".db")
 }
 
+// isHistory ignores case on every system, since a disk may too.
+func isHistory(path string, cfg *job.Config) bool {
+	return strings.EqualFold(filepath.Clean(path), filepath.Clean(cfg.History))
+}
+
 func samePath(a, b string) bool {
-	if runtime.GOOS == "windows" {
-		return strings.EqualFold(filepath.Clean(a), filepath.Clean(b))
-	}
-	return filepath.Clean(a) == filepath.Clean(b)
+	return ownfiles.FoldCase(filepath.Clean(a)) == ownfiles.FoldCase(filepath.Clean(b))
 }
 
 func configName(cfg *job.Config) string {
