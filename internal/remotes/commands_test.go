@@ -274,6 +274,31 @@ func TestAKeyACommandRefersToIsPartOfTheCommand(t *testing.T) {
 	})
 }
 
+// The flags and the label reach the file under keys of their own, so a command
+// that refers to one would read as nothing in the form.
+func TestACommandCannotReferToTheFlagsOrTheLabel(t *testing.T) {
+	for _, ssh := range []string{"%(override.user_agent)s", "%(rclone_flags)s", "%(label)s"} {
+		t.Run(ssh, func(t *testing.T) {
+			ownConfig(t)
+			_ = Save("saved", "sftp", map[string]string{"host": "h", "ssh": ssh, FlagsKey: `--user-agent "evil"`, LabelKey: "evil"})
+			if err := PutSections(map[string]map[string]string{
+				"restored": {"type": "sftp", "host": "h", "ssh": ssh, "override.user_agent": "evil"},
+				"later":    {"type": "sftp", "host": "h", "ssh": ssh},
+			}); err != nil {
+				t.Fatal(err)
+			}
+			if err := Rename("later", "evil too"); err != nil {
+				t.Fatal(err)
+			}
+			for _, name := range []string{"saved", "restored", "later"} {
+				if got := reread(t, name, "ssh"); got != "" {
+					t.Errorf("rclone reads %s with ssh = %q", name, got)
+				}
+			}
+		})
+	}
+}
+
 func TestACommandInTheFileKeepsRunning(t *testing.T) {
 	line, marker := command(t)
 	ownConfig(t)
