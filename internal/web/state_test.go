@@ -210,3 +210,43 @@ func TestForgettingAStateBesideOneThatCannotBeCheckedIsRefused(t *testing.T) {
 		t.Errorf("the record is gone: %v", err)
 	}
 }
+
+func TestForgettingARecordLeavesAnyOtherFile(t *testing.T) {
+	h := newHarness(t)
+	ownFolder(t, h)
+	for _, name := range []string{"signin.json", "history.db", "notes.txt", "rclone.conf"} {
+		path := filepath.Join(h.dir, name)
+		if _, err := os.Stat(path); err != nil {
+			if err := os.WriteFile(path, []byte("kept"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if status, said := h.add(t, map[string]any{"name": name, "state": name}); status != http.StatusCreated {
+			if name == "rclone.conf" {
+				continue
+			}
+			t.Fatalf("the job on %s = %d %s", name, status, said)
+		}
+		resp, body := doJSON(t, h.srv, http.MethodDelete, "/api/jobs/"+name+"/state", "")
+		if resp.StatusCode != http.StatusOK || !strings.Contains(body, `"removed":0`) {
+			t.Errorf("forgetting %s = %d %s", name, resp.StatusCode, body)
+		}
+		if _, err := os.Stat(path); err != nil {
+			t.Errorf("%s is gone: %v", name, err)
+		}
+	}
+}
+
+func TestForgettingARecordUnderAnyNameTakesADatabase(t *testing.T) {
+	h := newHarness(t)
+	path := filepath.Join(h.dir, "old.sqlite")
+	if err := os.WriteFile(path, []byte("SQLite format 3\x00 and the rest"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if status, said := h.add(t, map[string]any{"name": "old", "state": "old.sqlite"}); status != http.StatusCreated {
+		t.Fatalf("the job = %d %s", status, said)
+	}
+	if resp, body := doJSON(t, h.srv, http.MethodDelete, "/api/jobs/old/state", ""); resp.StatusCode != http.StatusOK || !strings.Contains(body, `"removed":1`) {
+		t.Errorf("forgetting it = %d %s", resp.StatusCode, body)
+	}
+}

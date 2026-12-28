@@ -3,11 +3,15 @@ package web
 import (
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"net/http"
 	"os"
+	"path/filepath"
+	"strings"
 
 	jobpkg "github.com/junkerderprovinz/arrowloop/internal/job"
+	"github.com/junkerderprovinz/arrowloop/internal/ownfiles"
 )
 
 // forgetJobState deletes a job's own state database, for a job being deleted
@@ -23,6 +27,12 @@ func (s *Server) forgetJobState(w http.ResponseWriter, r *http.Request) {
 	}
 	if job.State == "" {
 		writeError(w, http.StatusBadRequest, fmt.Errorf("job %q has no state database", name))
+		return
+	}
+
+	if jobpkg.SamePlace(job.State, s.Runner.Config().History) || !maybeDatabase(job.State) {
+		s.logf("%s stays: job %q named it as its record, and it is none", job.State, job.Name)
+		writeJSON(w, http.StatusOK, map[string]any{"removed": 0})
 		return
 	}
 
@@ -56,4 +66,25 @@ func (s *Server) forgetJobState(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"removed": removed})
+}
+
+// maybeDatabase reports whether the file at path can be one of ArrowLoop's
+// databases: it is named or begins as one, or does not exist yet. The
+// configuration can name any file as one, and an encrypted database has no
+// beginning to tell it by.
+func maybeDatabase(path string) bool {
+	if ownfiles.IsConfiguration(path) {
+		return false
+	}
+	if strings.EqualFold(filepath.Ext(path), ".db") {
+		return true
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return errors.Is(err, fs.ErrNotExist)
+	}
+	defer f.Close()
+	head := make([]byte, 16)
+	_, _ = io.ReadFull(f, head)
+	return string(head) == "SQLite format 3\x00"
 }
