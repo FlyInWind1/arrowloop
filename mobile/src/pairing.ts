@@ -35,17 +35,17 @@ export function hasPartners(g: Pick<ConnectInfo, "members" | "away">): boolean {
   return g.members.length > 0 || g.away.length > 0;
 }
 
-const KIND: Record<string, TranslationKey> = {
-  container: "instances.kind.container",
-  server: "instances.kind.server",
-  desktop: "instances.kind.desktop",
-  phone: "instances.kind.phone",
-  android: "instances.kind.phone",
-};
+const KIND = new Map<string, TranslationKey>([
+  ["container", "instances.kind.container"],
+  ["server", "instances.kind.server"],
+  ["desktop", "instances.kind.desktop"],
+  ["phone", "instances.kind.phone"],
+  ["android", "instances.kind.phone"],
+]);
 
 /** The kind an instance announced, in the reader's words, or nothing for one it did not. */
 export function kindName(t: T, deployment: string): string {
-  const key = KIND[deployment];
+  const key = KIND.get(deployment);
   return key ? t(key) : "";
 }
 

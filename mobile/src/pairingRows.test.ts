@@ -190,3 +190,8 @@ test("the line under the switch counts the other apps and the devices they run o
   assert.equal(othersLine(fortressTextEn, "en", apps), "2 more apps on 2 devices. Applies to this device only.");
   assert.equal(othersLine(fortressTextEn, "en", [{ instances: [{ device: "NAS" }] }]), "1 more app on 1 device. Applies to this device only.");
 });
+
+test("a kind only counts when it is one of ours, whatever another device calls itself", () => {
+  assert.match(rules, /const KIND = new Map</);
+  assert.match(rules, /KIND\.get\(deployment\)/);
+});
