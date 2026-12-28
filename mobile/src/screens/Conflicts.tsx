@@ -149,12 +149,18 @@ export function Conflicts() {
                 labelKey="compare.open"
                 glyph="IconPreview"
                 disabled={busy}
-                onPress={() => nav.navigate("ConflictCompare", { conflict: c, places: [leftPlace, rightPlace] })}
+                onPress={() => nav.navigate("ConflictCompare", { conflict: c, places: [leftPlace, rightPlace], noTrash: job?.noTrash })}
               />
             </ButtonRow>
             <View style={wide ? styles.sidesAcross : styles.sides}>
               {(["left", "right"] as const).map((side) => {
                 const place = side === "left" ? leftPlace : rightPlace;
+                const answer = {
+                  label: t("conflict.keepSide", { side: place }),
+                  glyph: GLYPH[side],
+                  tone: newer === side ? "accent" : "neutral",
+                  disabled: busy,
+                } as const;
                 return (
                   <View
                     key={side}
@@ -176,13 +182,12 @@ export function Conflicts() {
                       <Pair label={t("conflict.changed")} value={marked(fullClock(c[side].mod, lang), c.left.mod !== c.right.mod)} />
                       <Pair label={t("conflict.namedNow")} value={marked(nameOf(c[side].path), nameOf(c.left.path) !== nameOf(c.right.path))} />
                       <ButtonRow>
-                        <Button
-                          label={t("conflict.keepSide", { side: place })}
-                          glyph={GLYPH[side]}
-                          tone={newer === side ? "accent" : "neutral"}
-                          disabled={busy}
-                          onPress={() => void decide([c], side)}
-                        />
+                        {/* Without a trash the other version is gone for good. */}
+                        {job?.noTrash ? (
+                          <ConfirmButton {...answer} verb="overwrite" onConfirm={() => decide([c], side)} />
+                        ) : (
+                          <Button {...answer} onPress={() => void decide([c], side)} />
+                        )}
                       </ButtonRow>
                     </OnWell.Provider>
                   </View>
@@ -192,7 +197,7 @@ export function Conflicts() {
             <ButtonRow>
               <Button label={t("conflict.answerBoth")} glyph={GLYPH.both} disabled={busy} onPress={() => void decide([c], "both")} />
             </ButtonRow>
-            <Caption>{t("conflict.otherToTrash")}</Caption>
+            {job?.noTrash ? null : <Caption>{t("conflict.otherToTrash")}</Caption>}
           </Card>
         );
       })}
@@ -217,7 +222,7 @@ export function Conflicts() {
               );
             })}
           </ButtonRow>
-          {single ? <Caption>{t("conflict.otherToTrash")}</Caption> : null}
+          {single && !single.noTrash ? <Caption>{t("conflict.otherToTrash")}</Caption> : null}
         </Card>
       ) : null}
       <Sheet open={filtering} title={t("history.filter")} onClose={() => setFiltering(false)}>

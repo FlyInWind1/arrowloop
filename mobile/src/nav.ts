@@ -31,7 +31,7 @@ export type JobsStack = {
 export type ConflictsStack = {
   ConflictList: undefined;
   /** `places` names the two sides, for the answers at its foot. */
-  ConflictCompare: { conflict: OpenConflict; places: [string, string] };
+  ConflictCompare: { conflict: OpenConflict; places: [string, string]; noTrash?: boolean };
 };
 
 export type HistoryStack = {

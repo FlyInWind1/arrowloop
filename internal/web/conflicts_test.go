@@ -105,3 +105,13 @@ func TestDecidingNothingIsRefused(t *testing.T) {
 		}
 	}
 }
+
+// The phone asks before a decided conflict deletes the other version for good.
+func TestTheJobListNamesAJobThatKeepsNoTrash(t *testing.T) {
+	h := engineFor(t, `{"jobs":[{"name":"photos","left":"%[1]s/left","right":"%[1]s/right","state":"%[1]s/photos.db","noTrash":true}]}`)
+	var jobs []struct{ NoTrash bool }
+	h.get(t, "/api/jobs", &jobs)
+	if len(jobs) != 1 || !jobs[0].NoTrash {
+		t.Errorf("got %+v, want the job without a trash", jobs)
+	}
+}

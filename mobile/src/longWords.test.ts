@@ -38,3 +38,12 @@ test("an answer for every conflict fits its button and names the version that go
   assert.match(all, /const label = keep === "both" \? t\("conflicts\.allBoth"\) : t\("conflict\.keepSide"/);
   assert.match(all, /<Caption>\{t\("conflict\.otherToTrash"\)\}<\/Caption>/);
 });
+
+test("where a job keeps no trash, no answer to a conflict promises one and a side asks first", () => {
+  const list = read("screens", "Conflicts.tsx");
+  assert.equal(list.match(/conflict\.otherToTrash/g)?.length, 2);
+  assert.match(list, /\{job\?\.noTrash \? null : <Caption>\{t\("conflict\.otherToTrash"\)\}<\/Caption>\}/);
+  assert.match(list, /\{single && !single\.noTrash \? <Caption>\{t\("conflict\.otherToTrash"\)\}<\/Caption> : null\}/);
+  assert.match(list, /job\?\.noTrash \? \(\s*<ConfirmButton\b[^>]*verb="overwrite"/);
+  assert.match(read("screens", "ConflictCompare.tsx"), /noTrash && keep !== "both" \? \(\s*<ConfirmButton\b[^>]*verb="overwrite"/);
+});

@@ -494,6 +494,9 @@ type jobView struct {
 	// IncludesNothing is a job whose shared include lists are all empty, so
 	// it takes no files until one of them gets a pattern.
 	IncludesNothing bool `json:"includesNothing,omitempty"`
+	// NoTrash is a job whose deletions are final, the other version of a
+	// decided conflict included.
+	NoTrash bool `json:"noTrash,omitempty"`
 	// Recent is the job's last stored runs, newest first, for the strip a job
 	// list draws beside each name.
 	Recent []history.Run `json:"recent"`
@@ -554,6 +557,7 @@ func (s *Server) listJobs(w http.ResponseWriter, r *http.Request) {
 			Schedule:  j.Schedule, Disabled: j.Disabled, Running: running[j.Name], Queued: queued[j.Name],
 			Recent: recent[key], MinAgeDays: j.MinAgeDays, VPN: j.VPN,
 			IncludesNothing: j.IncludesNothing(),
+			NoTrash:         j.NoTrash,
 		}
 		if v.Recent == nil {
 			v.Recent = []history.Run{}

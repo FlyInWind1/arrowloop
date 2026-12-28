@@ -63,6 +63,8 @@ export interface Job {
   minAgeDays?: number;
   /** Its shared include lists are all empty, so it takes no files. */
   includesNothing?: boolean;
+  /** What a run deletes is gone for good, the other version of a decided conflict too. */
+  noTrash?: boolean;
 }
 
 /** What an engine can wait for: the password of its settings, or that of a locked rclone file. */

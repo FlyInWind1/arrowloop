@@ -19,6 +19,7 @@ import {
   Button,
   Caption,
   Card,
+  ConfirmButton,
   InfoBubble,
   ListEnd,
   ListPiece,
@@ -52,7 +53,7 @@ const KEEPS: { keep: Keep; glyph: string }[] = [
  * goes back to the list.
  */
 export function ConflictCompare() {
-  const { conflict: c, places } = useRoute<RouteProp<ConflictsStack, "ConflictCompare">>().params;
+  const { conflict: c, places, noTrash } = useRoute<RouteProp<ConflictsStack, "ConflictCompare">>().params;
   const nav = useNavigation<Nav<ConflictsStack>>();
   const { t } = useT();
   const { p } = useTheme();
@@ -114,19 +115,23 @@ export function ConflictCompare() {
       <View style={[styles.bar, { paddingHorizontal: room, backgroundColor: p.surface }]}>
         <Caption>{t("compare.whichStays")}</Caption>
         <ButtonRow>
-          {KEEPS.map(({ keep, glyph }) => (
-            <Button
-              key={keep}
-              label={keep === "both" ? t("compare.both") : place(keep)}
-              labelKey={keep === "both" ? "conflict.answerBoth" : keep === "left" ? "conflict.answerLeft" : "conflict.answerRight"}
-              glyph={glyph}
-              spoken={keep === "both" ? t("conflict.answerBoth") : t("conflict.keepSide", { side: place(keep) })}
-              tone={keep === newer ? "accent" : "neutral"}
-              busy={busy}
-              disabled={busy || (!got && !error)}
-              onPress={() => void decide(keep)}
-            />
-          ))}
+          {KEEPS.map(({ keep, glyph }) => {
+            const answer = {
+              label: keep === "both" ? t("compare.both") : place(keep),
+              labelKey: keep === "both" ? "conflict.answerBoth" : keep === "left" ? "conflict.answerLeft" : "conflict.answerRight",
+              glyph,
+              spoken: keep === "both" ? t("conflict.answerBoth") : t("conflict.keepSide", { side: place(keep) }),
+              tone: keep === newer ? "accent" : "neutral",
+              busy,
+              disabled: busy || (!got && !error),
+            } as const;
+            // Without a trash the other version is gone for good.
+            return noTrash && keep !== "both" ? (
+              <ConfirmButton key={keep} {...answer} verb="overwrite" onConfirm={() => decide(keep)} />
+            ) : (
+              <Button key={keep} {...answer} onPress={() => void decide(keep)} />
+            );
+          })}
         </ButtonRow>
       </View>
     </View>
