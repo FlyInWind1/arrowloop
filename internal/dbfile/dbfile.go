@@ -12,20 +12,43 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
+
+	"github.com/junkerderprovinz/arrowloop/internal/container"
 )
 
-// EnsureDir creates the folder a database file will live in.
+// EnsureDir creates the folder a database file will live in. On a computer it
+// is for its owner alone. A container's owner may look at it through a share, as
+// another user.
 func EnsureDir(path string) error {
 	dir := filepath.Dir(path)
 	if dir == "" || dir == "." {
 		return nil
 	}
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	mode := fs.FileMode(0o700)
+	if container.Inside() {
+		mode = 0o755
+	}
+	if err := os.MkdirAll(dir, mode); err != nil {
 		return fmt.Errorf("create the folder for %s: %w", path, err)
 	}
 	return nil
+}
+
+// Restrict keeps everybody but its owner from writing to the open database at
+// path, and on a computer from reading it. SQLite leaves that to the umask,
+// which takes nothing away in the image. A file system without such rights
+// refuses, and the database works there all the same.
+func Restrict(path string) {
+	mode := fs.FileMode(0o600)
+	if container.Inside() {
+		mode = 0o644
+	}
+	for _, file := range []string{path, path + "-wal", path + "-shm"} {
+		_ = os.Chmod(file, mode)
+	}
 }
 
 // ErrNewer is returned for a database a newer build wrote: read with this

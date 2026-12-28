@@ -382,6 +382,7 @@ func Open(ctx context.Context, path string) (*DB, error) {
 	if err != nil {
 		return nil, fmt.Errorf("open history: %w", err)
 	}
+	dbfile.Restrict(path)
 	if err := dbfile.Stamp(ctx, handle.DB, path, version); err != nil {
 		handle.Close()
 		return nil, err

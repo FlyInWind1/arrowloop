@@ -106,6 +106,7 @@ func Open(ctx context.Context, path string) (*DB, error) {
 	if err != nil {
 		return nil, fmt.Errorf("open state db: %w", err)
 	}
+	dbfile.Restrict(path)
 	// Transfer workers write records concurrently. With a connection each they
 	// contend for SQLite's write lock, and on a slow disk the busy timeout
 	// expires and a record is lost without the transfer failing. The writes

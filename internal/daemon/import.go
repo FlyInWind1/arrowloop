@@ -382,7 +382,7 @@ func copyInto(src, dest string) error {
 	}
 	defer in.Close()
 	tmp := dest + ".importing"
-	out, err := os.Create(tmp)
+	out, err := os.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600)
 	if err != nil {
 		return err
 	}
