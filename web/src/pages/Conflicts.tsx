@@ -293,6 +293,9 @@ function ConflictCard({
   const { t, locale, lang } = useT()
   const { drives } = usePlaces()
   const [comparing, setComparing] = useState(false)
+  const [sure, setSure] = useState<'left' | 'right' | null>(null)
+  // Without a trash the other version is gone for good.
+  const keep = (choice: Resolution) => (job?.noTrash && choice !== 'both' ? setSure(choice) : onDecide(choice))
   const places = { left: job && sideName(job.left, drives), right: job && sideName(job.right, drives) }
   const text: ConflictSidesText = {
     left: t('edit.left'),
@@ -330,7 +333,7 @@ function ConflictCard({
           <ConflictSides
             left={{ ...version(c.left), place: places.left }}
             right={{ ...version(c.right), place: places.right }}
-            onKeep={onDecide}
+            onKeep={keep}
             busy={busy}
             disabled={!idle}
             text={text}
@@ -345,11 +348,26 @@ function ConflictCard({
           places={places}
           hueIndex={hue}
           busy={busy}
-          onKeep={(keep) => {
+          onKeep={(choice) => {
             setComparing(false)
-            onDecide(keep)
+            keep(choice)
           }}
           onClose={() => setComparing(false)}
+        />
+      )}
+      {sure && (
+        <ConfirmWindow
+          title={t('conflict.keepSide', { side: places[sure] ?? text[sure] })}
+          message={otherVersionText(t, true)}
+          confirmLabel={t('conflict.keepSide', { side: places[sure] ?? text[sure] })}
+          confirmLabelKey={KEEP_SIDE[sure]}
+          confirmAsk={{ verb: 'overwrite' }}
+          cancelLabel={t('confirm.cancel')}
+          onCancel={() => setSure(null)}
+          onConfirm={() => {
+            setSure(null)
+            onDecide(sure)
+          }}
         />
       )}
     </li>

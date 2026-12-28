@@ -166,6 +166,22 @@ describe('the conflicts list', () => {
     expect(ask.textContent).not.toContain('trash')
   })
 
+  it('asks before a side is kept on a job without a trash, and keeps both at once', async () => {
+    const c = conflict('a.txt')
+    page([c], [{ ...docs, noTrash: true }])
+    fireEvent.click(keep(card('a.txt'), 'left'))
+    const ask = await screen.findByRole('dialog', { name: /^Keep / })
+    expect(ask.textContent).toContain('Gone for good')
+    expect(decide).not.toHaveBeenCalled()
+    fireEvent.click(within(ask).getByRole('button', { name: /^Keep / }))
+    fireEvent.click(screen.getByRole('button', { name: /^Really / }))
+    await waitFor(() => expect(decide).toHaveBeenCalledWith('docs', [{ copy: c.copy, keep: 'left', left: c.left, right: c.right }]))
+
+    decide.mockClear()
+    fireEvent.click(within(card('a.txt')).getByRole('button', { name: 'Keep both files' }))
+    await waitFor(() => expect(decide).toHaveBeenCalledWith('docs', [{ copy: c.copy, keep: 'both', left: c.left, right: c.right }]))
+  })
+
   it('names the jobs without a trash where only some of the conflicts shown have one', async () => {
     page([conflict('a.txt'), conflict('song.mp3', 'music')], [docs, { ...docs, name: 'music', noTrash: true }])
     fireEvent.click(screen.getByRole('button', { name: 'More' }))
