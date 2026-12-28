@@ -1064,6 +1064,9 @@ func (s spa) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	name := path[1:]
 
+	// Inside a page from another address a click meant for that page could
+	// land here.
+	w.Header().Set("Content-Security-Policy", "frame-ancestors 'self'")
 	f, ok := s.open(name)
 	if !ok {
 		// A browser holding a stale index.html asks for a bundle that no

@@ -3,6 +3,7 @@ package web_test
 import (
 	"io"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -223,5 +224,17 @@ func TestThePageUnderAPrefixHasAValidatorOfItsOwn(t *testing.T) {
 	}
 	if a, b := etag("/one/"), etag("/two/"); a == "" || a == b {
 		t.Errorf("the pages under two prefixes carry the ETags %q and %q", a, b)
+	}
+}
+
+func TestThePageIsFramedOnlyByItsOwnAddress(t *testing.T) {
+	h := newHarness(t)
+	for what, ui := range map[string]fstest.MapFS{"the page": uiFS(), "a build without one": {}} {
+		s := &web.Server{History: h.history, Runner: h.runner, UI: ui, Placeholder: []byte("<html></html>")}
+		rec := httptest.NewRecorder()
+		s.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
+		if got := rec.Header().Get("Content-Security-Policy"); got != "frame-ancestors 'self'" {
+			t.Errorf("%s came with the policy %q", what, got)
+		}
 	}
 }
