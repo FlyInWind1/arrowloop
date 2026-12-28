@@ -1466,6 +1466,10 @@ func (s *Server) writeSettings(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err)
 		return
 	}
+	if err := checkHistory(body, current); err != nil {
+		writeError(w, http.StatusBadRequest, err)
+		return
+	}
 	next, err := current.SaveSettings(body)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err)

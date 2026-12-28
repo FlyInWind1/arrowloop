@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	jobpkg "github.com/junkerderprovinz/arrowloop/internal/job"
@@ -87,4 +88,25 @@ func maybeDatabase(path string) bool {
 	head := make([]byte, 16)
 	_, _ = io.ReadFull(f, head)
 	return string(head) == "SQLite format 3\x00"
+}
+
+// checkHistory refuses to keep the history in a file that is something else,
+// since the next start could not open it.
+func checkHistory(update map[string]any, current *jobpkg.Config) error {
+	for _, k := range keysLike(update, "history") {
+		file, _ := update[k].(string)
+		if file == "" {
+			continue
+		}
+		if !filepath.IsAbs(file) {
+			file = filepath.Join(current.Dir(), file)
+		}
+		if file == current.History {
+			continue
+		}
+		if !maybeDatabase(file) || slices.ContainsFunc(current.Jobs, func(j jobpkg.Job) bool { return jobpkg.SamePlace(j.State, file) }) {
+			return fmt.Errorf("the history cannot go into %s, which is another file. Give it a name of its own that ends in .db", file)
+		}
+	}
+	return nil
 }

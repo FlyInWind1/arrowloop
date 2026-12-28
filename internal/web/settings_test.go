@@ -442,3 +442,30 @@ func TestTheSettingsFileShowsNoNotificationSecretAndKeepsThemWhenPutBack(t *test
 		}
 	}
 }
+
+func TestTheHistoryGoesIntoNoOtherFile(t *testing.T) {
+	h := newHarness(t)
+	ownFolder(t, h)
+	if err := os.WriteFile(filepath.Join(h.dir, "notes.txt"), []byte("mine"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	state := h.runner.Config().Jobs[0].State
+	before := readFile(t, h.configPath)
+	for _, path := range []string{"arrowloop.json", "./arrowloop.json", "rclone.conf", "notes.txt", state} {
+		for _, key := range []string{"history", "History"} {
+			body := string(mustJSON(t, map[string]any{key: path}))
+			if resp, said := putJSON(t, h.srv, "/api/settings", body); resp.StatusCode != http.StatusBadRequest {
+				t.Errorf("%s = %s %s", body, resp.Status, said)
+			}
+		}
+	}
+	if after := readFile(t, h.configPath); after != before {
+		t.Errorf("a refused path reached the file:\n%s", after)
+	}
+	elsewhere := filepath.Join(t.TempDir(), "log.db")
+	for _, path := range []string{elsewhere, elsewhere, "history.db"} {
+		if resp, said := putJSON(t, h.srv, "/api/settings", string(mustJSON(t, map[string]any{"history": path}))); resp.StatusCode != http.StatusOK {
+			t.Errorf("history in %s = %s %s", path, resp.Status, said)
+		}
+	}
+}
