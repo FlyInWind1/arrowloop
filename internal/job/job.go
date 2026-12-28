@@ -9,6 +9,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"sort"
 	"strconv"
@@ -469,12 +470,13 @@ func (a AtStart) MarshalJSON() ([]byte, error) {
 type Notify struct {
 	Channels []notify.Channel `json:"channels"`
 
-	// older marks channels read from the blocks of an older file.
-	older bool
+	// older marks channels read from the blocks of an older file, and changed
+	// a file that has such blocks beside channels that differ from theirs.
+	older, changed bool
 }
 
 // UnmarshalJSON reads either shape. Once a file has a channel list, the
-// older keys beside it are left alone and not read.
+// older keys beside it are not read.
 func (n *Notify) UnmarshalJSON(data []byte) error {
 	var keys map[string]json.RawMessage
 	if err := json.Unmarshal(data, &keys); err != nil {
@@ -490,6 +492,8 @@ func (n *Notify) UnmarshalJSON(data []byte) error {
 		if err := dec.Decode(&n.Channels); err != nil {
 			return fmt.Errorf("notify channels: %w", err)
 		}
+		delete(keys, k)
+		n.changed = len(keys) > 0 && !sameAsOlder(n.Channels, keys)
 		return nil
 	}
 	channels, err := legacy.FromNested(data)
@@ -498,6 +502,16 @@ func (n *Notify) UnmarshalJSON(data []byte) error {
 	}
 	*n = Notify{Channels: notify.FromKit(channels), older: len(channels) > 0}
 	return nil
+}
+
+// sameAsOlder reports whether channels are the ones the older keys give.
+func sameAsOlder(channels []notify.Channel, keys map[string]json.RawMessage) bool {
+	block, err := json.Marshal(keys)
+	if err != nil {
+		return false
+	}
+	older, err := legacy.FromNested(block)
+	return err == nil && slices.EqualFunc(channels, notify.FromKit(older), func(a, b notify.Channel) bool { return reflect.DeepEqual(a, b) })
 }
 
 // check refuses a channel list that is not one: an unknown service, two
@@ -764,10 +778,12 @@ func (c *Config) Retired() []string { return c.retired }
 // so a bad cron expression fails at start rather than when the job first runs.
 // Notifications in the shape from before the channel list are written back
 // as channels, and settings in the shape of an older version in today's, after
-// the file as it was has gone into the automatic backups.
+// the file as it was has gone into the automatic backups. The older shape goes
+// once the channels have changed, or it would keep the secrets of a channel
+// somebody removed.
 func Load(path string) (*Config, error) {
 	cfg, err := load(path)
-	if err != nil || !cfg.Notify.older && !cfg.unsettled && !cfg.converted {
+	if err != nil || !cfg.Notify.older && !cfg.Notify.changed && !cfg.unsettled && !cfg.converted {
 		return cfg, err
 	}
 	// The older shapes and the ids load derives read the same way every time,
@@ -785,12 +801,16 @@ func Load(path string) (*Config, error) {
 	// save writes every job's id on the way.
 	saved, err := cfg.save(func(doc map[string]any) {
 		convert(doc)
-		if !cfg.Notify.older {
-			return
-		}
 		for k, v := range doc {
-			if block, ok := v.(map[string]any); ok && strings.EqualFold(k, "notify") {
+			block, ok := v.(map[string]any)
+			if !ok || !strings.EqualFold(k, "notify") {
+				continue
+			}
+			switch {
+			case cfg.Notify.older:
 				block["channels"] = cfg.Notify.Channels
+			case cfg.Notify.changed:
+				doc[k] = map[string]any{"channels": cfg.Notify.Channels}
 			}
 		}
 	})

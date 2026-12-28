@@ -1348,8 +1348,8 @@ func sentChannels(block any) ([]notify.Channel, error) {
 }
 
 // keepSecrets puts the stored secrets back where a settings update carries
-// the placeholder for them, and keeps the rest of the stored notify block, so
-// the older keys a file carries stay until a later version drops them.
+// the placeholder for them, and keeps the rest of the stored notify block. The
+// older keys in it stay until Load finds that the channels have changed.
 func keepSecrets(update map[string]any, stored *job.Config) error {
 	for _, k := range keysLike(update, "notify") {
 		if update[k] == nil {

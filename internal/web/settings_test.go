@@ -219,9 +219,9 @@ func mustJSON(t *testing.T, v any) []byte {
 	return b
 }
 
-// A file from before the channel list keeps its older keys beside the
-// channels when the page saves, and they never reach the page.
-func TestTheOlderKeysStayInTheFileAndOffThePage(t *testing.T) {
+// A file from before the channel list keeps its older keys beside the channels
+// while those are the same, and they never reach the page.
+func TestTheOlderKeysStayOffThePageAndGoOnceTheChannelsChange(t *testing.T) {
 	h := engineFor(t, `{"notify":{"webhook":"https://hooks.example/OLDHOOK","webhookFormat":"slack","matrix":{"homeserver":"https://m.example","room":"!r:m.example","token":"syt_OLDTOKEN"}},`+
 		`"jobs":[{"name":"photos","left":"%[1]s/left","right":"%[1]s/right","state":"%[1]s/photos.db"}]}`)
 	if got := len(h.runner.Config().Notify.Channels); got != 2 {
@@ -247,6 +247,21 @@ func TestTheOlderKeysStayInTheFileAndOffThePage(t *testing.T) {
 		if !strings.Contains(string(raw), kept) {
 			t.Errorf("the file lost %s:\n%s", kept, raw)
 		}
+	}
+
+	if resp, body := putJSON(t, h.srv, "/api/settings", `{"notify":{"channels":[]}}`); resp.StatusCode != http.StatusOK {
+		t.Fatalf("remove the channels: %s %s", resp.Status, body)
+	}
+	if raw, err = os.ReadFile(h.configPath); err != nil {
+		t.Fatal(err)
+	}
+	for _, gone := range []string{"OLDHOOK", "syt_OLDTOKEN"} {
+		if strings.Contains(string(raw), gone) {
+			t.Errorf("the file still holds %s of a channel that was removed:\n%s", gone, raw)
+		}
+	}
+	if n := len(h.runner.Config().Notify.Channels); n != 0 {
+		t.Errorf("%d channels are left", n)
 	}
 }
 
