@@ -367,7 +367,7 @@ func writeStarterConfig(path string) error {
 		return fmt.Errorf("look for %s: %w", path, err)
 	}
 	if dir := filepath.Dir(path); dir != "" && dir != "." {
-		if err := os.MkdirAll(dir, 0o755); err != nil {
+		if err := newFolder(dir); err != nil {
 			return fmt.Errorf("create %s: %w", dir, err)
 		}
 	}
