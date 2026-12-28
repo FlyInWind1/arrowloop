@@ -31,9 +31,10 @@ Only if you write jobs [as a file](../reference/job-file.md#fields): `"vpn": "cu
 |---|---|
 | SFTP, FTP, SMB, WebDAV, Nextcloud, S3 | Yes |
 | Google Drive, OneDrive, Dropbox, pCloud, Box, B2 and most other clouds | Yes |
-| Azure, MEGA, Proton Drive, Storj, Swift, HDFS, 1Fichier, IDrive e2, SharePoint | No |
+| Azure, MEGA, Proton Drive, iCloud Drive, Storj, Swift, HDFS, 1Fichier, IDrive e2, SharePoint, Shade, Files.com, premiumize.me | No |
 | [Targets on top of a target](layers.md), such as Encrypted | No |
 | SMB with Kerberos, SFTP with its own `ssh` command, SFTP or FTP with a SOCKS proxy, Google Drive with `env_auth` and no service account | No |
+| S3 with `env_auth` and no access key or with `role_arn`, IBM Cloud with an API key, Oracle with the login of the machine ArrowLoop runs on | No |
 
 A job with a target that cannot use the VPN is refused before anything is sent.
 

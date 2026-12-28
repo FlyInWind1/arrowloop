@@ -31,9 +31,10 @@ Nur wenn du Aufträge [als Datei](../reference/job-file.md#fields) schreibst: `"
 |---|---|
 | SFTP, FTP, SMB, WebDAV, Nextcloud, S3 | Ja |
 | Google Drive, OneDrive, Dropbox, pCloud, Box, B2 und die meisten anderen Clouds | Ja |
-| Azure, MEGA, Proton Drive, Storj, Swift, HDFS, 1Fichier, IDrive e2, SharePoint | Nein |
+| Azure, MEGA, Proton Drive, iCloud Drive, Storj, Swift, HDFS, 1Fichier, IDrive e2, SharePoint, Shade, Files.com, premiumize.me | Nein |
 | [Ziele auf einem anderen Ziel](layers.md), etwa Verschlüsselt | Nein |
 | SMB mit Kerberos, SFTP mit eigenem `ssh`-Befehl, SFTP oder FTP mit SOCKS-Proxy, Google Drive mit `env_auth` und ohne Dienstkonto | Nein |
+| S3 mit `env_auth` und ohne Zugriffsschlüssel oder mit `role_arn`, IBM Cloud mit API-Schlüssel, Oracle mit der Anmeldung des Rechners, auf dem ArrowLoop läuft | Nein |
 
 Ein Auftrag mit einem Ziel, das nicht durch das VPN kann, wird abgelehnt, bevor etwas gesendet wird.
 

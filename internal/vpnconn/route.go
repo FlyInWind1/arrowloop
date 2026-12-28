@@ -55,14 +55,13 @@ func Gone(ctx context.Context) <-chan struct{} {
 // past it, so a job of theirs cannot promise to stay inside the tunnel.
 var routable = []string{
 	"b2", "box", "cloudinary", "doi", "dosya", "drime", "drive", "dropbox",
-	"filefabric", "filelu", "filescom", "ftp", "gofile", "googlecloudstorage",
-	"googlephotos", "hidrive", "http", "huaweidrive", "iclouddrive",
-	"internetarchive", "internxt", "jottacloud", "kdrive", "koofr", "linkbox",
-	"mailru", "netstorage", "onedrive", "opendrive",
-	"oracleobjectstorage", "pcloud", "pikpak", "pixeldrain", "premiumizeme",
-	"putio", "qingstor", "quatrix", "s3", "seafile", "sftp", "shade",
-	"sharefile", "sia", "smb", "sugarsync", "ulozto", "webdav", "yandex",
-	"zoho",
+	"filefabric", "filelu", "ftp", "gofile", "googlecloudstorage",
+	"googlephotos", "hidrive", "http", "huaweidrive", "internetarchive",
+	"internxt", "jottacloud", "kdrive", "koofr", "linkbox", "mailru",
+	"netstorage", "onedrive", "opendrive", "oracleobjectstorage", "pcloud",
+	"pikpak", "pixeldrain", "putio", "qingstor", "quatrix", "s3", "seafile",
+	"sftp", "sharefile", "sia", "smb", "sugarsync", "ulozto", "webdav",
+	"yandex", "zoho",
 }
 
 // offline are the backends that make no connection of their own.
@@ -123,6 +122,24 @@ func Unroutable(remote string) error {
 		// rclone asks IDrive for the endpoint with a client of its own.
 		if strings.EqualFold(get("provider"), "IDrive") {
 			return fmt.Errorf("an IDrive e2 target cannot go through the VPN")
+		}
+		// Amazon's library fetches a login from the environment, the
+		// temporary login of a role and IBM's token with clients of its own.
+		if b, _ := strconv.ParseBool(get("env_auth")); b && get("access_key_id") == "" && get("secret_access_key") == "" {
+			return fmt.Errorf("an S3 target that signs in with the login of this computer (env_auth) cannot go through the VPN")
+		}
+		if get("role_arn") != "" {
+			return fmt.Errorf("an S3 target that signs in as a role (role_arn) cannot go through the VPN")
+		}
+		if b, _ := strconv.ParseBool(get("v2_auth")); b && get("provider") == "IBMCOS" && get("ibm_api_key") != "" {
+			return fmt.Errorf("an IBM Cloud target that signs in with an API key cannot go through the VPN")
+		}
+	case "oracleobjectstorage":
+		// Oracle's library asks for the machine's own login with clients of
+		// its own.
+		switch provider := get("provider"); provider {
+		case "instance_principal_auth", "resource_principal_auth", "workload_identity_auth":
+			return fmt.Errorf("an Oracle target that signs in as the machine it runs on (%s) cannot go through the VPN", provider)
 		}
 	case "webdav":
 		// SharePoint's sign-in cookies are fetched with a client of its own.

@@ -6,9 +6,15 @@ import (
 
 	_ "github.com/rclone/rclone/backend/azureblob"
 	_ "github.com/rclone/rclone/backend/drive"
+	_ "github.com/rclone/rclone/backend/filescom"
 	_ "github.com/rclone/rclone/backend/googlecloudstorage"
+	_ "github.com/rclone/rclone/backend/iclouddrive"
 	_ "github.com/rclone/rclone/backend/mega"
+	_ "github.com/rclone/rclone/backend/oracleobjectstorage"
+	_ "github.com/rclone/rclone/backend/premiumizeme"
+	_ "github.com/rclone/rclone/backend/s3"
 	_ "github.com/rclone/rclone/backend/sftp"
+	_ "github.com/rclone/rclone/backend/shade"
 	_ "github.com/rclone/rclone/backend/smb"
 )
 
@@ -27,6 +33,19 @@ func TestWhichSidesCanGoThroughTheVPN(t *testing.T) {
 		{remote: ":drive,env_auth=true:", refused: "signs in"},
 		{remote: ":drive,env_auth=true,service_account_file='/keys/sa.json':"},
 		{remote: ":google cloud storage,env_auth=true:box", refused: "google cloud storage"},
+		{remote: ":shade,drive_id=1:", refused: "shade"},
+		{remote: ":iclouddrive,apple_id=someone:", refused: "iclouddrive"},
+		{remote: ":filescom,site=someone:", refused: "filescom"},
+		{remote: ":premiumizeme:", refused: "premiumizeme"},
+		{remote: ":s3,provider=AWS,access_key_id=K,secret_access_key=S:box"},
+		{remote: ":s3,provider=AWS,env_auth=true,access_key_id=K,secret_access_key=S:box"},
+		{remote: ":s3,provider=AWS,env_auth=true:box", refused: "env_auth"},
+		{remote: ":s3,provider=AWS,access_key_id=K,secret_access_key=S,role_arn='arn:aws:iam::1:role/x':box", refused: "role_arn"},
+		{remote: ":s3,provider=IDrive,access_key_id=K,secret_access_key=S:box", refused: "IDrive"},
+		{remote: ":s3,provider=IBMCOS,v2_auth=true,ibm_api_key=K,ibm_resource_instance_id=I:box", refused: "IBM"},
+		{remote: ":s3,provider=IBMCOS,access_key_id=K,secret_access_key=S:box"},
+		{remote: ":oracleobjectstorage,provider=user_principal_auth,namespace=n:box"},
+		{remote: ":oracleobjectstorage,provider=instance_principal_auth,namespace=n:box", refused: "instance_principal_auth"},
 	} {
 		err := Unroutable(c.remote)
 		switch {
