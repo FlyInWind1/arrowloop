@@ -90,9 +90,11 @@ class RemoteActivity : Activity() {
                     val url = request.url
                     if ("${url.scheme}://${url.authority}" == origin) return false
                     // A link out of the instance, such as its docs, belongs in the browser.
-                    try {
-                        startActivity(Intent(Intent.ACTION_VIEW, url))
-                    } catch (_: ActivityNotFoundException) {
+                    if (leaves(url.scheme, request.hasGesture(), request.isForMainFrame)) {
+                        try {
+                            startActivity(Intent(Intent.ACTION_VIEW, url).addCategory(Intent.CATEGORY_BROWSABLE))
+                        } catch (_: ActivityNotFoundException) {
+                        }
                     }
                     return true
                 }
@@ -158,3 +160,10 @@ class RemoteActivity : Activity() {
         private const val TOUCH_DP = 48
     }
 }
+
+/**
+ * Whether a link of the page may open another app. The page comes from another
+ * instance, so it gets to the browser and the mail app alone, and only on a tap.
+ */
+internal fun leaves(scheme: String?, tapped: Boolean, wholePage: Boolean) =
+    tapped && wholePage && scheme?.lowercase() in setOf("https", "http", "mailto")
