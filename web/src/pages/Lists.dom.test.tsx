@@ -13,6 +13,7 @@ import { ToastProvider } from '../lib/toast'
 const pruneTrash = vi.fn((_job: string, _side: string, days: number, _mark: string) => Promise.resolve({ entries: days }))
 const history = vi.fn(() => Promise.resolve([] as Run[]))
 
+const answerAnomaly = vi.fn((_id: string, _answer: string, _mark?: string): Promise<unknown> => Promise.resolve({}))
 const learning = vi.fn(() => Promise.resolve([] as JobLearning[]))
 
 vi.mock('../lib/api', () => ({
@@ -21,6 +22,7 @@ vi.mock('../lib/api', () => ({
     config: () => Promise.resolve({ jobs: [] }),
     settings: () => Promise.resolve({}),
     learning: () => learning(),
+    answerAnomaly: (id: string, answer: string, mark?: string) => answerAnomaly(id, answer, mark),
     history: () => history(),
     log: () => Promise.resolve([]),
     historyStats: () => Promise.reject(new Error('none')),
@@ -203,6 +205,25 @@ describe('the anomalies', () => {
     expect(within(card).getByRole('button', { name: 'Open job' })).toBeTruthy()
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(scrolled).toHaveBeenCalledWith('finding-c')
+  })
+
+  it('lets run what the question showed, although more has changed behind it', async () => {
+    const at = (open: Finding) => (
+      <ToastProvider>
+        <Anomalies listing={{ open: [open], closed: [] }} job="" refused={{}} onJob={() => undefined} onChanged={() => undefined} />
+      </ToastProvider>
+    )
+    const held: Finding = { ...finding('c', 'critical'), count: 30, known: 40, limit: 50, mark: 'thirty' }
+    const { rerender } = render(at(held))
+    fireEvent.click(screen.getByRole('button', { name: 'Run anyway' }))
+    rerender(at({ ...held, count: 35, mark: 'thirty-five' }))
+    const ask = screen.getByRole('dialog')
+    expect(ask.textContent).toContain('30 of 40')
+
+    answerAnomaly.mockRejectedValueOnce(Object.assign(new Error('held again'), { code: 'held-again', values: { job: 'docs' } }))
+    fireEvent.click(within(ask).getByRole('button', { name: 'Run anyway' }))
+    expect(answerAnomaly).toHaveBeenCalledWith('c', 'run', 'thirty')
+    expect(await screen.findByText('More has changed since. "docs" is held again, with the new figures.')).toBeTruthy()
   })
 
   it('keeps the files a brake counted folded until Show more, then names ten and counts the rest', () => {

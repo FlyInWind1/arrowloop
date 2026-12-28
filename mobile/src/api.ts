@@ -737,9 +737,9 @@ export const api = {
   anomalies: () => call<FindingListing>("/api/anomalies"),
   /** Every job with how far its runs are learned, and its usual ranges once they are. */
   learning: () => call<JobLearning[]>("/api/anomalies/learning"),
-  /** Answers a held job: "run" lets the refused change through as shown, "back" undoes it. */
-  answerAnomaly: (id: string, answer: "run" | "back") =>
-    call<void>(`/api/anomalies/${name(id)}/${answer}`, { method: "POST" }),
+  /** Answers a held job: "run" lets the refused change through as shown, "back" undoes it. `mark` names the change that was shown. */
+  answerAnomaly: (id: string, answer: "run" | "back", mark?: string) =>
+    call<void>(`/api/anomalies/${name(id)}/${answer}`, { method: "POST", ...(mark ? { body: JSON.stringify({ mark }) } : {}) }),
   acknowledgeAnomaly: (id: string) => call<void>(`/api/anomalies/${name(id)}/acknowledge`, { method: "POST" }),
   /** Carries out choices on one job's conflicts; a 409 means the job is running. */
   decide: (job: string, decisions: { copy: string; keep: Keep }[]) =>

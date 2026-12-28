@@ -24,6 +24,7 @@ import {
   type JobLearning,
   type Severity,
 } from "../../../web/src/lib/anomalies";
+import { errorText } from "../../../web/src/lib/errorText";
 import { sayFailure, type Failure } from "../../../web/src/lib/failure";
 import type { TranslationKey } from "../i18n";
 import {
@@ -122,7 +123,7 @@ export function Anomalies() {
         onPress: () => {
           setError("");
           if (how === "run") allowed.current.add(finding.job);
-          api.answerAnomaly(finding.id, how).then(load, (e: Error) => setError(e.message));
+          api.answerAnomaly(finding.id, how, finding.mark).then(load, (e) => setError(errorText(t, e)));
         },
       },
     ]);

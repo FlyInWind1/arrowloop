@@ -2,6 +2,7 @@ package web
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -9,6 +10,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/anomaly"
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
+	"github.com/junkerderprovinz/arrowloop/internal/history"
 )
 
 // listAnomalies answers with the open findings, loudest first, and the ones
@@ -44,10 +46,15 @@ func (s *Server) listLearning(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, learning)
 }
 
+// heldAgain is the code of a refused answer to a change that has grown since
+// it was shown.
+const heldAgain = "held-again"
+
 // answerAnomaly starts the run that answers a held job: letting the refused
 // change run, or taking it back. Like any run it gets a context of its own and
 // reports through the event stream, where a brake that refuses again shows as
-// the finding's new figures.
+// the finding's new figures. A change that is no longer the one the question
+// showed is refused before anything starts.
 func (s *Server) answerAnomaly(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	f, ok := s.Runner.Finding(id)
@@ -55,11 +62,28 @@ func (s *Server) answerAnomaly(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, fmt.Errorf("no held job behind %q; it may have been answered already", id))
 		return
 	}
-	answer := s.Runner.Approve
+	answer := s.Runner.TakeBack
 	switch r.PathValue("answer") {
 	case "run":
+		var body struct {
+			Mark string `json:"mark"`
+		}
+		if r.ContentLength > 0 {
+			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+				writeError(w, http.StatusBadRequest, fmt.Errorf("read the request: %w", err))
+				return
+			}
+		}
+		if body.Mark != "" && body.Mark != f.Mark {
+			writeJSON(w, http.StatusConflict, map[string]any{
+				"error": anomaly.ErrChanged.Error(), "code": heldAgain, "values": map[string]string{"job": f.Job},
+			})
+			return
+		}
+		answer = func(ctx context.Context, id string) (history.Run, error) {
+			return s.Runner.Approve(ctx, id, body.Mark)
+		}
 	case "back":
-		answer = s.Runner.TakeBack
 	default:
 		writeError(w, http.StatusNotFound, fmt.Errorf("no such address: %s", r.URL.Path))
 		return

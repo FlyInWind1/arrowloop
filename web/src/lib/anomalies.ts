@@ -16,6 +16,8 @@ export type Finding = {
   severity: Severity
   /** A brake's finding holds its job until somebody answers it. */
   held: boolean
+  /** Which change a brake refused, sent back with the answer. */
+  mark?: string
   since: string
   seen: string
   /** Files a brake counted, failed runs in a row, days without a run, files that still differ, or deletions to confirm. */

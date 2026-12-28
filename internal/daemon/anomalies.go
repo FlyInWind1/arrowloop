@@ -1,6 +1,7 @@
 package daemon
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -297,15 +298,15 @@ func (r *Runner) Held(ref string) (time.Time, bool) {
 }
 
 // Approve lets the change a brake refused run now. The permission covers the
-// change as the finding shows it: if more has happened since, the brake
-// refuses again and the finding shows the new figures. A run that overwrites
-// in bulk keeps the content it replaces.
-func (r *Runner) Approve(ctx context.Context, id string) (history.Run, error) {
+// change with this mark, or the one the finding holds when mark is empty: if
+// more has happened since, the brake refuses again and the finding shows the
+// new figures. A run that overwrites in bulk keeps the content it replaces.
+func (r *Runner) Approve(ctx context.Context, id, mark string) (history.Run, error) {
 	f, ok := r.anomalies.Find(id)
 	if !ok || !f.Held {
 		return history.Run{}, anomaly.ErrUnknown
 	}
-	marks, err := r.anomalies.Allow(id)
+	marks, err := r.anomalies.Allow(id, cmp.Or(mark, f.Mark))
 	if err != nil {
 		return history.Run{}, err
 	}

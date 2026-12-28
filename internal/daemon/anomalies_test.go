@@ -125,7 +125,7 @@ func TestApprovingRunsExactlyTheShownChange(t *testing.T) {
 	if err := os.Remove(filepath.Join(left, "datei-35.txt")); err != nil {
 		t.Fatalf("remove: %v", err)
 	}
-	if _, err := r.Approve(context.Background(), f.ID); !errors.Is(err, ErrHeld) {
+	if _, err := r.Approve(context.Background(), f.ID, ""); !errors.Is(err, ErrHeld) {
 		t.Fatalf("approving a change that grew since ended with %v, want it held again", err)
 	}
 	grown := held(t, r)
@@ -133,7 +133,7 @@ func TestApprovingRunsExactlyTheShownChange(t *testing.T) {
 		t.Fatalf("the finding says %d files, allowed %v; want the same finding with 31 and no permission left", grown.Count, grown.Allowed)
 	}
 
-	if _, err := r.Approve(context.Background(), grown.ID); err != nil {
+	if _, err := r.Approve(context.Background(), grown.ID, ""); err != nil {
 		t.Fatalf("approving the shown change: %v", err)
 	}
 	if count(t, right) != 9 {
@@ -165,7 +165,7 @@ func TestApprovingClosesTheFindingBeforeTheFilesMove(t *testing.T) {
 		}
 		close(read)
 	}()
-	if _, err := r.Approve(context.Background(), f.ID); err != nil {
+	if _, err := r.Approve(context.Background(), f.ID, ""); err != nil {
 		t.Fatalf("approving: %v", err)
 	}
 	stop()
@@ -595,7 +595,7 @@ func TestAnAllowedRunIsNotJudgedAndTeachesNothing(t *testing.T) {
 	emptyOut(t, left, 30)
 	f := held(t, r)
 
-	if _, err := r.Approve(context.Background(), f.ID); err != nil {
+	if _, err := r.Approve(context.Background(), f.ID, ""); err != nil {
 		t.Fatalf("approve: %v", err)
 	}
 	if r.anomalies.Has("test", anomaly.Unusual) {

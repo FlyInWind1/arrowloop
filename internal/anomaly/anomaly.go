@@ -135,6 +135,10 @@ func (f Finding) Key() string { return jobid.Key(f.JobID, f.Job) }
 // ErrUnknown is returned for an id no open finding carries.
 var ErrUnknown = errors.New("no open finding with that id")
 
+// ErrChanged is returned for a permission given to a change other than the one
+// the finding holds.
+var ErrChanged = errors.New("more has changed since this was shown, so look at the new figures and answer again")
+
 // Store is the list of findings, kept in one small file beside the
 // configuration.
 type Store struct {
@@ -307,15 +311,19 @@ func (s *Store) Acknowledge(id string) error {
 	return ErrUnknown
 }
 
-// Allow notes that somebody let a refused change run, and returns the marks
-// of every change of that job allowed so far.
-func (s *Store) Allow(id string) ([]string, error) {
+// Allow notes that somebody let the refused change with this mark run, and
+// returns the marks of every change of that job allowed so far. It is
+// ErrChanged when the finding holds another change than that one.
+func (s *Store) Allow(id, mark string) ([]string, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	job := ""
 	for i := range s.list {
 		f := &s.list[i]
 		if f.ID == id && f.Open && f.Held {
+			if f.Mark != mark {
+				return nil, ErrChanged
+			}
 			f.Allowed = true
 			job = f.JobID
 		}

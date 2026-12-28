@@ -10,6 +10,7 @@ import { ConfirmWindow } from './ConfirmWindow'
 import { InfoBubble } from '../lib/glimstone/InfoBubble'
 import { figures, filesHint, leadingAnswer, sentence, type Finding, type Severity } from '../lib/anomalies'
 import { api } from '../lib/api'
+import { errorText } from '../lib/errorText'
 import { useT } from '../lib/i18n'
 import { openJobCard } from '../lib/jobCards'
 import { useOpenJob } from '../lib/openJob'
@@ -62,7 +63,9 @@ export function FindingCard({
   const { t, lang } = useT()
   const push = useToast()
   const openJob = useOpenJob()
-  const [asking, setAsking] = useState<'run' | 'back' | null>(null)
+  // The question keeps the finding it opened with, since a newer one can
+  // arrive behind it.
+  const [asking, setAsking] = useState<{ how: 'run' | 'back'; about: Finding } | null>(null)
   // A card on its job's page stands alone and says everything at once.
   const [expanded, setExpanded] = useState(onJobPage)
   const said = useRef<HTMLParagraphElement>(null)
@@ -90,12 +93,12 @@ export function FindingCard({
   }, [expanded, cut])
   const more = shown.length > 0 || failure || files || cut || expanded
 
-  const answer = (how: 'run' | 'back') => {
+  const answer = ({ how, about }: { how: 'run' | 'back'; about: Finding }) => {
     if (how === 'run') onAllowed?.(f.job)
     api
-      .answerAnomaly(f.id, how)
+      .answerAnomaly(f.id, how, about.mark)
       .then(() => push(t('anomaly.started', { job: f.job })))
-      .catch((e: Error) => push(e.message, 'fail'))
+      .catch((e: Error) => push(errorText(t, e), 'fail'))
       .finally(() => onChanged?.())
   }
   const acknowledge = () =>
@@ -124,7 +127,7 @@ export function FindingCard({
         labelKey="anomaly.run"
         title={t('anomaly.runHint')}
         tone={lead && leading === 'run' ? 'accent' : 'neutral'}
-        onClick={() => setAsking('run')}
+        onClick={() => setAsking({ how: 'run', about: f })}
       />
     )
     const restore = (
@@ -134,7 +137,7 @@ export function FindingCard({
         labelKey="anomaly.restore"
         title={t('anomaly.restoreHint')}
         tone={lead && leading === 'restore' ? 'accent' : 'neutral'}
-        onClick={() => setAsking('back')}
+        onClick={() => setAsking({ how: 'back', about: f })}
       />
     )
     // The answer usually meant stands last, where the way forward goes.
@@ -273,16 +276,16 @@ export function FindingCard({
 
       {asking && (
         <ConfirmWindow
-          title={t(asking === 'run' ? 'anomaly.runAsk' : 'anomaly.restoreAsk', { job: f.job })}
+          title={t(asking.how === 'run' ? 'anomaly.runAsk' : 'anomaly.restoreAsk', { job: f.job })}
           message={
-            asking === 'run'
-              ? sentence(f, t, places, lang) + ' ' + t('anomaly.runHint')
-              : f.kind === 'empty'
-                ? t('anomaly.restoreEmpty', { place: places[f.side === 'right' ? 1 : 0] }) + ' ' + t('anomaly.restoreHint')
+            asking.how === 'run'
+              ? sentence(asking.about, t, places, lang) + ' ' + t('anomaly.runHint')
+              : asking.about.kind === 'empty'
+                ? t('anomaly.restoreEmpty', { place: places[asking.about.side === 'right' ? 1 : 0] }) + ' ' + t('anomaly.restoreHint')
                 : t('anomaly.restoreHint')
           }
-          confirmLabel={t(asking === 'run' ? 'anomaly.run' : 'anomaly.restore')}
-          confirmLabelKey={asking === 'run' ? 'anomaly.run' : 'anomaly.restore'}
+          confirmLabel={t(asking.how === 'run' ? 'anomaly.run' : 'anomaly.restore')}
+          confirmLabelKey={asking.how === 'run' ? 'anomaly.run' : 'anomaly.restore'}
           cancelLabel={t('confirm.cancel')}
           onCancel={() => setAsking(null)}
           onConfirm={() => {

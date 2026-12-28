@@ -1234,10 +1234,11 @@ export const api = {
 
   /**
    * Answers a held job: `run` lets the refused change through as shown, `back`
-   * undoes it where it was made. The run reports through the event stream.
+   * undoes it where it was made. `mark` names the change that was shown, and
+   * another one than that is refused. The run reports through the event stream.
    */
-  answerAnomaly: (id: string, answer: 'run' | 'back') =>
-    post<{ job: string; status: string }>(`/api/anomalies/${encodeURIComponent(id)}/${answer}`),
+  answerAnomaly: (id: string, answer: 'run' | 'back', mark?: string) =>
+    post<{ job: string; status: string }>(`/api/anomalies/${encodeURIComponent(id)}/${answer}`, mark ? { mark } : undefined),
 
   acknowledgeAnomaly: (id: string) =>
     post<{ acknowledged: boolean }>(`/api/anomalies/${encodeURIComponent(id)}/acknowledge`),

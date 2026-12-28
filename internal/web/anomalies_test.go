@@ -2,6 +2,7 @@ package web_test
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"os"
@@ -12,10 +13,10 @@ import (
 
 type findingList struct {
 	Open, Closed []struct {
-		ID, Job, Kind, Severity, Outcome string
-		Held                             bool
-		Count, Known                     int
-		Paths                            []string
+		ID, Job, Kind, Severity, Outcome, Mark string
+		Held                                   bool
+		Count, Known                           int
+		Paths                                  []string
 	}
 }
 
@@ -99,6 +100,54 @@ func TestAHeldJobIsListedAndAnsweredOverTheAPI(t *testing.T) {
 	}
 	if got := answer("run"); got != http.StatusNotFound {
 		t.Errorf("answering a closed finding got %d, want 404", got)
+	}
+}
+
+func TestAnAnswerToAnEarlierChangeIsRefused(t *testing.T) {
+	h := newHarness(t)
+	heldJob(t, h)
+	var list findingList
+	h.get(t, "/api/anomalies", &list)
+	f := list.Open[0]
+	for i := 30; i < 35; i++ {
+		if err := os.Remove(filepath.Join(h.left, fmt.Sprintf("bild-%02d.jpg", i))); err != nil {
+			t.Fatalf("remove: %v", err)
+		}
+	}
+	_, _ = h.runner.Run(context.Background(), "photos")
+
+	resp := h.post(t, "/api/anomalies/"+f.ID+"/run", fmt.Sprintf(`{"mark":%q}`, f.Mark))
+	defer resp.Body.Close()
+	var said struct {
+		Code   string
+		Values map[string]string
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&said); err != nil {
+		t.Fatalf("read the answer: %v", err)
+	}
+	if resp.StatusCode != http.StatusConflict || said.Code != "held-again" || said.Values["job"] != "photos" {
+		t.Fatalf("letting the earlier change run answered %d %+v, want it held again", resp.StatusCode, said)
+	}
+	if right, _ := filepath.Glob(filepath.Join(h.right, "bild-*.jpg")); len(right) != 40 {
+		t.Errorf("the right side holds %d files, want all 40", len(right))
+	}
+
+	h.get(t, "/api/anomalies", &list)
+	again := h.post(t, "/api/anomalies/"+f.ID+"/run", fmt.Sprintf(`{"mark":%q}`, list.Open[0].Mark))
+	again.Body.Close()
+	if again.StatusCode != http.StatusAccepted {
+		t.Fatalf("letting the change on the card run answered %d, want it started", again.StatusCode)
+	}
+	deadline := time.Now().Add(20 * time.Second)
+	for {
+		h.get(t, "/api/anomalies", &list)
+		if len(list.Open) == 0 && !h.runner.Running()["photos"] {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("the finding never closed: %+v", list)
+		}
+		time.Sleep(50 * time.Millisecond)
 	}
 }
 

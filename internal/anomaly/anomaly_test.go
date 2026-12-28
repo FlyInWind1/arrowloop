@@ -1,6 +1,7 @@
 package anomaly
 
 import (
+	"errors"
 	"path/filepath"
 	"testing"
 	"time"
@@ -31,8 +32,11 @@ func TestFindingsSurviveARestart(t *testing.T) {
 func TestAPermissionCoversOnlyTheSameChange(t *testing.T) {
 	s, _ := Open("")
 	f, _ := s.Raise(Finding{Job: "fotos", Kind: Delete, Mark: "abc"})
-	if marks, err := s.Allow(f.ID); err != nil || len(marks) != 1 || marks[0] != "abc" {
+	if marks, err := s.Allow(f.ID, f.Mark); err != nil || len(marks) != 1 || marks[0] != "abc" {
 		t.Fatalf("allowing gave %v (%v), want the one mark", marks, err)
+	}
+	if _, err := s.Allow(f.ID, "older"); !errors.Is(err, ErrChanged) {
+		t.Errorf("allowing a change that is no longer the one found gave %v", err)
 	}
 	if same, _ := s.Raise(Finding{Job: "fotos", Kind: Delete, Mark: "abc"}); !same.Allowed {
 		t.Error("the same change lost its permission when it was confirmed")
