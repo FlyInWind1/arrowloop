@@ -224,7 +224,7 @@ export function BackupRow({ bare = false }: { bare?: boolean }) {
           confirmGlyph={<IconImport />}
           cancelLabel={t('confirm.cancel')}
           extra={
-            <div className="al-import-plan">
+            <div className="al-import-plan grid gap-3">
               {preview.plan.plain && <p className="mt-3 text-subline text-statusWarn">{t('backup.plain')}</p>}
               <Sections sections={importSections(preview.plan, t)} />
             </div>
