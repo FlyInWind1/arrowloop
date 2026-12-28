@@ -7,7 +7,7 @@
 // and a height, so the window keeps them apart from the house controls above
 // them. Like the other give windows it holds no state: the app owns the
 // selection, Escape and the portal, and passes its own horizontal selector in.
-import type { ReactNode, Ref, RefObject } from "react";
+import { useLayoutEffect, useRef, type ReactNode, type Ref, type RefObject } from "react";
 import type { GiveFrequency } from "../paypal.ts";
 import { PAYPAL_LOGO_SVG } from "@glimstone/core/appMarks";
 import { Button } from "./Button.tsx";
@@ -18,8 +18,7 @@ import { WindowLead } from "./WindowLead.tsx";
 export interface PaypalSelectorProps {
   labelledBy: string;
   options: { value: string; label: string }[];
-  /** Null when no segment is picked, as while a typed amount applies. */
-  value: string | null;
+  value: string;
   onChange: (value: string) => void;
 }
 
@@ -33,7 +32,7 @@ export interface PaypalDialogProps {
     frequencyLabel: string;
     frequencies: Record<GiveFrequency, string>;
     amountLabel: string;
-    /** Placeholder and accessible name of the free amount. */
+    /** The free amount's segment, and the name of the field it opens. */
     otherAmount: string;
     loading: string;
     thanks: string;
@@ -47,7 +46,7 @@ export interface PaypalDialogProps {
   currencySymbol: string;
   /** The picked preset, or null while the free amount is in use. */
   preset: string | null;
-  onPreset: (amount: string) => void;
+  onPreset: (amount: string | null) => void;
   typed: string;
   /** Whether `typed` parses as an amount PayPal accepts. */
   typedValid: boolean;
@@ -60,6 +59,70 @@ export interface PaypalDialogProps {
   onClose: () => void;
   /** The window's own card, for the app's Escape handling and focus trap. */
   ref?: Ref<HTMLDivElement>;
+}
+
+const OTHER = "other";
+
+/**
+ * The field for a free amount, laid over its picked segment. A segment is a
+ * button and cannot hold a field itself. Where the selector is short of room
+ * and turns into a dropdown there is no segment, and the field stands below.
+ */
+function FreeAmount({
+  label,
+  currencySymbol,
+  typed,
+  valid,
+  onTyped,
+}: {
+  label: string;
+  currencySymbol: string;
+  typed: string;
+  valid: boolean;
+  onTyped: (text: string) => void;
+}) {
+  const box = useRef<HTMLLabelElement>(null);
+  const field = useRef<HTMLInputElement>(null);
+
+  useLayoutEffect(() => {
+    const over = box.current!;
+    const row = over.parentElement!;
+    const segment = row.querySelector(`[data-sel-id="${OTHER}"]`)!;
+    const place = () => {
+      const s = segment.getBoundingClientRect();
+      const r = row.getBoundingClientRect();
+      const placed = s.width > 0;
+      over.toggleAttribute("data-placed", placed);
+      over.style.translate = placed ? `${s.left - r.left}px ${s.top - r.top}px` : "";
+      over.style.width = placed ? `${s.width}px` : "";
+      over.style.height = placed ? `${s.height}px` : "";
+      over.style.setProperty("--accent-contrast", getComputedStyle(segment).getPropertyValue("--accent-contrast"));
+    };
+    place();
+    field.current!.focus();
+    const resize = new ResizeObserver(place);
+    resize.observe(row);
+    resize.observe(segment);
+    return () => resize.disconnect();
+  }, []);
+
+  return (
+    <label ref={box} className="glim-give-free">
+      <span className="glim-give-free-value" data-typed={typed || "0"}>
+        <input
+          ref={field}
+          type="text"
+          inputMode="decimal"
+          value={typed}
+          placeholder="0"
+          aria-label={label}
+          aria-invalid={typed !== "" && !valid}
+          onChange={(e) => onTyped(e.target.value)}
+        />
+      </span>
+      <span aria-hidden="true">{currencySymbol}</span>
+    </label>
+  );
 }
 
 export function PaypalDialog({
@@ -123,30 +186,25 @@ export function PaypalDialog({
             <span id="paypal-amount" className="glim-eyebrow">
               {text.amountLabel}
             </span>
-            {/* The presets keep the window's width, and the free amount stands
-                at the end of the row under them. A valid entry takes the
-                selection away from the presets. */}
             <div className="glim-give-amounts">
-              <div>
-                {renderSelector({
-                  labelledBy: "paypal-amount",
-                  options: amounts.map((a) => ({ value: a, label: `${a} ${currencySymbol}` })),
-                  value: preset,
-                  onChange: onPreset,
-                })}
-              </div>
-              <input
-                type="text"
-                inputMode="decimal"
-                value={typed}
-                placeholder={text.otherAmount}
-                aria-label={text.otherAmount}
-                aria-invalid={typed !== "" && !typedValid}
-                onChange={(e) => onTyped(e.target.value)}
-                className={`glim-give-amount${
-                  typedValid ? " glim-give-amount--valid" : ""
-                }`}
-              />
+              {renderSelector({
+                labelledBy: "paypal-amount",
+                options: [
+                  ...amounts.map((a) => ({ value: a, label: `${a} ${currencySymbol}` })),
+                  { value: OTHER, label: text.otherAmount },
+                ],
+                value: preset ?? OTHER,
+                onChange: (v) => onPreset(v === OTHER ? null : v),
+              })}
+              {preset === null && (
+                <FreeAmount
+                  label={text.otherAmount}
+                  currencySymbol={currencySymbol}
+                  typed={typed}
+                  valid={typedValid}
+                  onTyped={onTyped}
+                />
+              )}
             </div>
           </div>
 

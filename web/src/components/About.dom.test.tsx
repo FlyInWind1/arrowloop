@@ -44,14 +44,16 @@ async function click(name: string | RegExp, role = 'button') {
 }
 
 function amountTabs() {
-  return ['10 €', '25 €', '50 €'].map((name) => screen.getByRole('tab', { name }))
+  return ['10 €', '25 €', '50 €', 'Other amount'].map((name) => screen.getByRole('tab', { name }))
 }
 
 function otherAmount(): HTMLInputElement {
   return screen.getByRole('textbox', { name: 'Other amount' }) as HTMLInputElement
 }
 
+/** Types a free amount, picking its segment first where the field is not open yet. */
 async function type(value: string) {
+  if (!screen.queryByRole('textbox')) await click('Other amount', 'tab')
   await act(async () => {
     fireEvent.change(otherAmount(), { target: { value } })
   })
@@ -175,17 +177,31 @@ describe('the PayPal window', () => {
     expect(rendered[0]!.options.style).toMatchObject({ color: 'blue', label: 'donate', height: 40 })
   })
 
-  it('takes the selection away from the presets while a valid amount is typed', async () => {
+  it('offers the free amount as the last segment, and picking it opens the field', async () => {
     await openPaypal()
-    expect(amountTabs().map((t) => t.getAttribute('aria-selected'))).toEqual(['false', 'true', 'false'])
+    expect(amountTabs().map((t) => t.getAttribute('aria-selected'))).toEqual(['false', 'true', 'false', 'false'])
+    expect(screen.queryByRole('textbox')).toBeNull()
+
+    await click('Other amount', 'tab')
+    expect(amountTabs().map((t) => t.getAttribute('aria-selected'))).toEqual(['false', 'false', 'false', 'true'])
+    expect(document.activeElement).toBe(otherAmount())
+
+    await click('10 €', 'tab')
+    expect(amountTabs().map((t) => t.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false', 'false'])
+    expect(screen.queryByRole('textbox')).toBeNull()
+  })
+
+  it('keeps PayPal closed while the free amount is picked but empty', async () => {
+    await openPaypal()
+    await loadScript(scripts[0]!)
+    await click('Other amount', 'tab')
+    const actions = { resolve: vi.fn(), reject: vi.fn() }
+    rendered[0]!.options.onClick(null, actions)
+    expect(actions.reject).toHaveBeenCalled()
 
     await type('12,5')
-    expect(amountTabs().every((t) => t.getAttribute('aria-selected') === 'false')).toBe(true)
-    expect(otherAmount().className).toContain('glim-give-amount--valid')
-
-    await type('')
-    expect(amountTabs().map((t) => t.getAttribute('aria-selected'))).toEqual(['false', 'true', 'false'])
-    expect(otherAmount().className).not.toContain('glim-give-amount--valid')
+    rendered[0]!.options.onClick(null, actions)
+    expect(actions.resolve).toHaveBeenCalled()
   })
 
   it('refuses an amount below one or with three decimals', async () => {

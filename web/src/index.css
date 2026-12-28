@@ -1268,3 +1268,70 @@ body {
   grid-auto-rows: auto;
   align-items: start;
 }
+
+/* The PayPal window's free amount. Over its segment it takes the segment's
+   type and ink, so an amount being typed reads like the ones beside it. Under
+   a dropdown it is a field of its own. */
+.glim-give-amounts {
+  position: relative;
+}
+.glim-give-free {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+  width: 100%;
+  height: 2.25rem;
+  padding-inline: var(--space-5);
+  border-radius: var(--radius-control);
+  background-color: var(--stone-surface2);
+  font-size: var(--text-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--stone-text);
+  cursor: text;
+}
+.glim-give-free[data-placed] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  justify-content: center;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  font-size: var(--text-meta);
+  font-weight: 600;
+  line-height: 1rem;
+  color: var(--accent-contrast);
+}
+/* The unseen copy of the text gives the field its width, so the currency
+   follows the amount as closely as in the segments beside it. */
+.glim-give-free-value {
+  display: inline-grid;
+  min-width: 0;
+}
+.glim-give-free-value::after {
+  content: attr(data-typed);
+  grid-area: 1 / 1;
+  visibility: hidden;
+  overflow: hidden;
+  white-space: pre;
+}
+.glim-give-free input {
+  grid-area: 1 / 1;
+  width: 0;
+  min-width: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background-color: transparent;
+  font: inherit;
+  color: inherit;
+  caret-color: currentColor;
+}
+.glim-give-free input::placeholder {
+  color: inherit;
+  opacity: 0.75;
+}
+.glim-give-amounts:has(> .glim-give-free[data-placed]) [data-sel-id='other'] > * {
+  opacity: 0;
+}

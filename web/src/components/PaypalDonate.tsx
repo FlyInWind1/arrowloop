@@ -21,15 +21,12 @@ const DESCRIPTION = 'ArrowLoop'
 export function PaypalDonate({ onClose }: { onClose: () => void }) {
   const { t } = useT()
   const [frequency, setFrequency] = useState<GiveFrequency>('once')
-  const [preset, setPreset] = useState('25')
+  const [preset, setPreset] = useState<string | null>('25')
   const [typed, setTyped] = useState('')
   const [status, setStatus] = useState<'idle' | 'done' | 'failed'>('idle')
   const cardRef = useRef<HTMLDivElement>(null)
 
-  // Anything in the field replaces the presets; an empty field hands the
-  // amount back to them.
-  const typing = typed.trim() !== ''
-  const amount = typing ? parseAmount(typed) : preset
+  const amount = preset ?? parseAmount(typed)
 
   const buttonsRef = usePaypalButtons({
     config: PAYPAL_GIVING,
@@ -76,13 +73,10 @@ export function PaypalDonate({ onClose }: { onClose: () => void }) {
       }}
       amounts={AMOUNTS}
       currencySymbol="€"
-      preset={typing ? null : preset}
-      onPreset={(next) => {
-        setPreset(next)
-        setTyped('')
-      }}
+      preset={preset}
+      onPreset={setPreset}
       typed={typed}
-      typedValid={typing && amount !== null}
+      typedValid={amount !== null}
       onTyped={setTyped}
       renderSelector={({ labelledBy, options, value, onChange }) => (
         <Selector
