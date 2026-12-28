@@ -142,9 +142,26 @@ func TestADeclinedPromptStartsNoHelper(t *testing.T) {
 	}
 }
 
+func anywhere() error { return nil }
+
+func TestAlwaysAllowIsRefusedWhereTheProgramCanBeSwapped(t *testing.T) {
+	u, swappable := &uac{}, errors.New("everyone can change the folder")
+	a := alwaysAllow{sid: someone, task: &fakeShadowTask{}, elevate: u.wait, safe: func() error { return swappable }}
+	if err := a.Set(true); !errors.Is(err, swappable) {
+		t.Errorf("got %v, want the refusal", err)
+	}
+	if len(u.asked) != 0 {
+		t.Errorf("asked Windows for %q all the same", u.asked)
+	}
+	a.task = &fakeShadowTask{there: true}
+	if err := a.Set(false); err != nil || len(u.asked) != 1 {
+		t.Errorf("switching it off there gave %v and asked Windows %d times, want once", err, len(u.asked))
+	}
+}
+
 func TestSwitchingAlwaysAllowOnAsksWindowsOnce(t *testing.T) {
 	u := &uac{}
-	a := alwaysAllow{sid: someone, task: &fakeShadowTask{}, elevate: u.wait}
+	a := alwaysAllow{sid: someone, task: &fakeShadowTask{}, elevate: u.wait, safe: anywhere}
 	if err := a.Set(true); err != nil {
 		t.Fatal(err)
 	}
@@ -178,7 +195,7 @@ func TestSavingAlwaysAllowUnchangedAsksNothing(t *testing.T) {
 }
 
 func TestADeclinedAlwaysAllowSaysSo(t *testing.T) {
-	a := alwaysAllow{sid: someone, task: &fakeShadowTask{}, elevate: (&uac{decline: true}).wait}
+	a := alwaysAllow{sid: someone, task: &fakeShadowTask{}, elevate: (&uac{decline: true}).wait, safe: anywhere}
 	if err := a.Set(true); !errors.Is(err, shadow.ErrDeclined) {
 		t.Errorf("got %v, want ErrDeclined", err)
 	}

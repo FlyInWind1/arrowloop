@@ -46,8 +46,7 @@ func shadowTaker(logf func(string, ...any)) func() shadow.Taker {
 }
 
 // shadowSwitch is the "always allow" setting, which the installed copy alone
-// offers: the task runs the program as the system, and only under Program
-// Files is it safe from being swapped by someone without administrator rights.
+// offers, since the task runs the program as the system.
 func shadowSwitch(installed bool) web.ShadowSwitch {
 	if !installed {
 		return nil
@@ -56,7 +55,27 @@ func shadowSwitch(installed bool) web.ShadowSwitch {
 	if err != nil {
 		return nil
 	}
-	return alwaysAllow{sid: sid, task: windowsShadowTask{sid: sid}, elevate: runElevated}
+	return alwaysAllow{sid: sid, task: windowsShadowTask{sid: sid}, elevate: runElevated, safe: func() error {
+		_, err := taskProgram()
+		return err
+	}}
+}
+
+// taskProgram returns the installed program for the task to run as the system,
+// where nobody without administrator rights can swap it.
+func taskProgram() (string, error) {
+	exe, ok := installedExe()
+	if !ok {
+		return "", errors.New("only the copy installed for all users may start without asking")
+	}
+	return exe, safeAsSystem(exe)
+}
+
+func safeAsSystem(exe string) error {
+	if err := shadow.AdminsOnly(exe); err != nil {
+		return fmt.Errorf("copying open files without asking needs ArrowLoop in a folder only administrators can change, such as Program Files: %w", err)
+	}
+	return nil
 }
 
 func randomHex() string {
@@ -95,14 +114,39 @@ func helperFiles(client string) (ledger string, err error) {
 	return filepath.Join(dir, client+".json"), nil
 }
 
-// runShadowHelper is what --shadow-helper runs, as an administrator or as the
-// system.
+// runShadowHelper is what --shadow-helper runs, as an administrator or, from
+// the task, as the system.
 func runShadowHelper(pipe, client string) error {
 	ledger, err := helperFiles(client)
 	if err != nil {
 		return err
 	}
+	if sid, err := currentSID(); err != nil {
+		return err
+	} else if sid == systemSID {
+		exe, err := os.Executable()
+		if err != nil {
+			return err
+		}
+		if err := endUnsafeTask(exe, windowsShadowTask{sid: client}.remove); err != nil {
+			return err
+		}
+	}
 	return shadow.RunHelper(pipe, client, ledger)
+}
+
+// systemSID is the account the task runs as.
+const systemSID = "S-1-5-18"
+
+// endUnsafeTask removes the task that started exe where somebody else could
+// swap exe, since the task would run the other program just the same. The app
+// asks for administrator rights again then.
+func endUnsafeTask(exe string, remove func() error) error {
+	err := safeAsSystem(exe)
+	if err == nil {
+		return nil
+	}
+	return errors.Join(err, remove())
 }
 
 // setShadowAlways is what --shadow-always runs as an administrator: it sets
@@ -117,9 +161,9 @@ func setShadowAlways(word, client string) error {
 	t := windowsShadowTask{sid: client}
 	switch word {
 	case "on":
-		exe, ok := installedExe()
-		if !ok {
-			return errors.New("only the copy installed for all users may start without asking")
+		exe, err := taskProgram()
+		if err != nil {
+			return err
 		}
 		return t.register(exe)
 	case "off":

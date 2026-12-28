@@ -98,6 +98,9 @@ type alwaysAllow struct {
 	// elevate runs this program with args as an administrator and waits for
 	// it to end.
 	elevate func(args string) error
+	// safe returns an error where somebody without administrator rights could
+	// choose what the task runs. An administrator is asked only where it holds.
+	safe func() error
 }
 
 func (a alwaysAllow) Enabled() (bool, error) { return a.task.exists() }
@@ -112,6 +115,9 @@ func (a alwaysAllow) Set(on bool) error {
 	}
 	word := "off"
 	if on {
+		if err := a.safe(); err != nil {
+			return err
+		}
 		word = "on"
 	}
 	return a.elevate("--shadow-always " + word + " --client " + a.sid)

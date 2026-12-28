@@ -70,27 +70,17 @@ func AdminsOwn(dir string) error {
 }
 
 func openAdminsOwn(dir string, access uint32) (_ windows.Handle, err error) {
-	path, err := windows.UTF16PtrFromString(dir)
+	h, info, err := openPlain(dir, access)
 	if err != nil {
 		return 0, err
-	}
-	h, err := windows.CreateFile(path, access|windows.READ_CONTROL|windows.FILE_READ_ATTRIBUTES,
-		windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE|windows.FILE_SHARE_DELETE, nil, windows.OPEN_EXISTING,
-		windows.FILE_FLAG_BACKUP_SEMANTICS|windows.FILE_FLAG_OPEN_REPARSE_POINT, 0)
-	if err != nil {
-		return 0, fmt.Errorf("open %s: %w", dir, err)
 	}
 	defer func() {
 		if err != nil {
 			windows.CloseHandle(h)
 		}
 	}()
-	var info windows.ByHandleFileInformation
-	if err := windows.GetFileInformationByHandle(h, &info); err != nil {
-		return 0, fmt.Errorf("look at %s: %w", dir, err)
-	}
-	if info.FileAttributes&windows.FILE_ATTRIBUTE_REPARSE_POINT != 0 || info.FileAttributes&windows.FILE_ATTRIBUTE_DIRECTORY == 0 {
-		return 0, fmt.Errorf("%s is not a plain directory", dir)
+	if info.FileAttributes&windows.FILE_ATTRIBUTE_DIRECTORY == 0 {
+		return 0, fmt.Errorf("%s is not a directory", dir)
 	}
 	got, err := windows.GetSecurityInfo(h, windows.SE_FILE_OBJECT, windows.OWNER_SECURITY_INFORMATION)
 	if err != nil {
@@ -104,4 +94,30 @@ func openAdminsOwn(dir string, access uint32) (_ windows.Handle, err error) {
 		return 0, fmt.Errorf("%s belongs to %s, an owner without administrator rights", dir, owner)
 	}
 	return h, nil
+}
+
+// openPlain opens the file or directory at path to look at its rights, and
+// refuses a link, which whoever owns it can point elsewhere.
+func openPlain(path string, access uint32) (windows.Handle, windows.ByHandleFileInformation, error) {
+	var info windows.ByHandleFileInformation
+	name, err := windows.UTF16PtrFromString(path)
+	if err != nil {
+		return 0, info, err
+	}
+	h, err := windows.CreateFile(name, access|windows.READ_CONTROL|windows.FILE_READ_ATTRIBUTES,
+		windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE|windows.FILE_SHARE_DELETE, nil, windows.OPEN_EXISTING,
+		windows.FILE_FLAG_BACKUP_SEMANTICS|windows.FILE_FLAG_OPEN_REPARSE_POINT, 0)
+	if err != nil {
+		return 0, info, fmt.Errorf("open %s: %w", path, err)
+	}
+	if err = windows.GetFileInformationByHandle(h, &info); err != nil {
+		err = fmt.Errorf("look at %s: %w", path, err)
+	} else if info.FileAttributes&windows.FILE_ATTRIBUTE_REPARSE_POINT != 0 {
+		err = fmt.Errorf("%s is a link to another place", path)
+	}
+	if err != nil {
+		windows.CloseHandle(h)
+		return 0, info, err
+	}
+	return h, info, nil
 }
