@@ -315,3 +315,18 @@ func TestNothingHidesEveryPathAndTree(t *testing.T) {
 		t.Error("Nothing changed the set it was called on")
 	}
 }
+
+func TestAFolderNameWithALineBreakDoesNotEscapeAPattern(t *testing.T) {
+	s, err := New([]string{"node_modules/", "**/*.exe", "private/**"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, rel := range []string{"x\ny/node_modules/a", "x\ny/run.exe", "private/x\ny/z"} {
+		if !s.Excluded(rel) {
+			t.Errorf("%q is let through", rel)
+		}
+	}
+	if !s.ExcludesTree("x\ny/node_modules") {
+		t.Error("the excluded folder below a name with a line break is opened")
+	}
+}

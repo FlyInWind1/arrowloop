@@ -143,9 +143,12 @@ const (
 // IsReserved reports whether a relative path belongs to the tool rather than
 // to the user's data. The reserved folders count at any depth, because a job
 // whose folder holds another job's folder would otherwise sync that job's
-// trash and old versions, and read its emptied trash as a mass deletion.
+// trash and old versions, and read its emptied trash as a mass deletion. They
+// count in any case, because a side that ignores case opens them by it, and as
+// the file rclone keeps a link in, which would become that folder.
 func IsReserved(rel string) bool {
-	for name := range strings.SplitSeq(rel, "/") {
+	for name := range strings.SplitSeq(strings.ToLower(rel), "/") {
+		name = strings.TrimSuffix(name, fs.LinkSuffix)
 		if name == MetaDir || name == legacyMetaDir || strings.HasPrefix(name, UploadPrefix) {
 			return true
 		}

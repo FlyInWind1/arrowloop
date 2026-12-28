@@ -251,7 +251,7 @@ func folderPattern(p string) string {
 func compile(glob string) (*regexp.Regexp, error) {
 	pattern := []rune(strings.TrimPrefix(glob, "/"))
 	var b strings.Builder
-	b.WriteString("^")
+	b.WriteString("(?s)^")
 	for i := 0; i < len(pattern); i++ {
 		c := pattern[i]
 		switch c {

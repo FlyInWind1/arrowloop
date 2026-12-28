@@ -100,3 +100,19 @@ func TestAListingLeavesOutWhatOtherJobsAndUploadsKeepInTheTree(t *testing.T) {
 		t.Errorf("listed the folders %v, want photos and inbox", l.Dirs)
 	}
 }
+
+// A side that ignores case opens the reserved folder under any spelling, and a
+// job that keeps links would make one where the folder belongs.
+func TestTheReservedNamesAreReservedInAnySpellingAndAsLinks(t *testing.T) {
+	for _, rel := range []string{
+		".ArrowLoop/versions/photo.jpg/99991231-235959.jpg",
+		"photos/.REEVEROLL/trash/20260901-120000/c.jpg",
+		".Arrowloop-Upload-0011223344556677",
+		".arrowloop" + fs.LinkSuffix,
+		"photos/.ReeveRoll" + fs.LinkSuffix,
+	} {
+		if !IsReserved(rel) {
+			t.Errorf("%q would land in what the tool keeps for itself", rel)
+		}
+	}
+}
