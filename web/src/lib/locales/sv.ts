@@ -2185,6 +2185,7 @@ const sv: Translations = {
   'info.refusedOffline': 'GitHub gick inte att nå.',
   'info.refusedRateLimited': 'GitHub avvisar just nu förfrågningar från den här adressen. Försök igen om en timme.',
   'info.refusedBadResponse': 'GitHub svarade med något som inte är en version.',
+  'info.refusedUnsigned': 'Den nya versionen saknar ArrowLoops signatur. Den kanske inte är äkta, så den installerades inte. Installera den inte för hand heller.',
   'info.help': 'Hjälp',
   'info.helpHint': 'Knappen Felrapport laddar ner en ZIP-fil med versionerna, inställningarna och jobben utan lösenord eller nycklar, de senaste körningarna, de öppna avvikelserna och loggen. Inget skickas. Du bifogar ZIP-filen till ett ärende själv. Det dina kommandon skrev ut, namnen på dina filer och namnet på din användarmapp är utelämnade, så filen kan gå in i ett offentligt ärende.',
   'info.manual': 'Manual',

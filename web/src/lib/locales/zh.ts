@@ -2185,6 +2185,7 @@ const zh: Translations = {
   'info.refusedOffline': '无法连接到 GitHub。',
   'info.refusedRateLimited': 'GitHub 暂时拒绝来自此地址的请求。请一小时后再试。',
   'info.refusedBadResponse': 'GitHub 返回的内容不是发布版本。',
+  'info.refusedUnsigned': '新版本缺少 ArrowLoop 的签名。它可能不是真的，因此没有安装。也请不要手动安装。',
   'info.help': '帮助',
   'info.helpHint': '“错误报告”按钮会下载一个 ZIP 文件，包含版本号、不含密码和密钥的设置与任务、最近的运行、未处理的异常以及日志。不会发送任何内容。你需要自己把 ZIP 文件附加到 issue 上。命令的输出、文件名和用户文件夹的名称不会包含在内，因此可以放进公开的 issue。',
   'info.manual': '手册',

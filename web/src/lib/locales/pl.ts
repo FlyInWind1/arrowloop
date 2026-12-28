@@ -2185,6 +2185,7 @@ const pl: Translations = {
   'info.refusedOffline': 'Nie udało się połączyć z GitHubem.',
   'info.refusedRateLimited': 'GitHub chwilowo odrzuca żądania z tego adresu. Spróbuj ponownie za godzinę.',
   'info.refusedBadResponse': 'GitHub odpowiedział czymś, co nie jest wydaniem.',
+  'info.refusedUnsigned': 'Nowej wersji brakuje podpisu ArrowLoop. Może nie być prawdziwa, dlatego nie została zainstalowana. Nie instaluj jej też ręcznie.',
   'info.help': 'Pomoc',
   'info.helpHint': 'Przycisk „Raport o błędzie” pobiera plik ZIP z wersjami, ustawieniami i zadaniami bez haseł i kluczy, ostatnimi uruchomieniami, otwartymi anomaliami i dziennikiem. Nic nie jest wysyłane. Plik ZIP dołączasz do zgłoszenia samodzielnie. Wyjście twoich poleceń, nazwy twoich plików i nazwa twojego folderu użytkownika zostają poza nim, więc może trafić do publicznego zgłoszenia.',
   'info.manual': 'Podręcznik',

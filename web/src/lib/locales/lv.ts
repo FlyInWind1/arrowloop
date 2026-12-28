@@ -2185,6 +2185,7 @@ const lv: Translations = {
   'info.refusedOffline': 'GitHub nevarēja sasniegt.',
   'info.refusedRateLimited': 'GitHub pagaidām noraida pieprasījumus no šīs adreses. Mēģini vēlreiz pēc stundas.',
   'info.refusedBadResponse': 'GitHub atbildēja ar kaut ko, kas nav laidiens.',
+  'info.refusedUnsigned': 'Jaunajai versijai trūkst ArrowLoop paraksta. Tā, iespējams, nav īsta, tāpēc netika instalēta. Lūdzu, neinstalē to arī pats.',
   'info.help': 'Palīdzība',
   'info.helpHint': 'Poga “Kļūdu pārskats” lejupielādē ZIP failu ar versijām, iestatījumiem un uzdevumiem bez parolēm vai atslēgām, pēdējiem izpildījumiem, atvērtajām anomālijām un žurnālu. Nekas netiek sūtīts. ZIP failu pie problēmas pievieno pats. Tavu komandu izvade, tavu failu nosaukumi un tavas lietotāja mapes nosaukums paliek ārpus tā, tāpēc to var pievienot publiskai problēmai.',
   'info.manual': 'Rokasgrāmata',

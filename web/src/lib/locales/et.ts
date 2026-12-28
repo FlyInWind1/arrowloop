@@ -2185,6 +2185,7 @@ const et: Translations = {
   'info.refusedOffline': 'GitHubiga ei saanud ühendust.',
   'info.refusedRateLimited': 'GitHub keeldub praegu sellelt aadressilt päringuid vastu võtmast. Proovi tunni aja pärast uuesti.',
   'info.refusedBadResponse': 'GitHub vastas millegagi, mis ei ole väljalase.',
+  'info.refusedUnsigned': 'Uuel versioonil puudub ArrowLoopi allkiri. See ei pruugi olla ehtne, seepärast seda ei paigaldatud. Palun ära paigalda seda ka käsitsi.',
   'info.help': 'Abi',
   'info.helpHint': 'Nupp „Veaaruanne“ laadib alla ZIP-faili, kus on versioonid, seaded ja tööd ilma paroolide ja võtmeteta, viimased käivitused, avatud anomaaliad ja logi. Midagi ei saadeta. ZIP-faili lisad ise issue\'le. Sinu käskude väljund, failide nimed ja kasutajakausta nimi jäävad välja, nii et selle võib lisada avalikku issue\'sse.',
   'info.manual': 'Käsiraamat',

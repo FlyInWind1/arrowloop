@@ -2185,6 +2185,7 @@ const is: Translations = {
   'info.refusedOffline': 'Ekki náðist samband við GitHub.',
   'info.refusedRateLimited': 'GitHub hafnar tímabundið beiðnum frá þessu vistfangi. Reyndu aftur eftir klukkutíma.',
   'info.refusedBadResponse': 'GitHub svaraði með einhverju sem er ekki útgáfa.',
+  'info.refusedUnsigned': 'Nýju útgáfuna vantar undirskrift ArrowLoop. Hún er kannski ekki ósvikin og var því ekki sett upp. Settu hana ekki heldur upp handvirkt.',
   'info.help': 'Hjálp',
   'info.helpHint': 'Hnappurinn Villuskýrsla sækir ZIP skrá með útgáfunum, stillingunum og verkunum án lykilorða eða lykla, nýjustu keyrslunum, opnum frávikum og atvikaskránni. Ekkert er sent. Þú hengir ZIP skrána við issue þegar þér hentar. Úttak skipananna þinna, nöfn skránna þinna og nafn notandamöppunnar þinnar eru skilin eftir, svo skráin má fara í opinbert issue.',
   'info.manual': 'Handbók',

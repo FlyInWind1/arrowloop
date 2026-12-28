@@ -2185,6 +2185,7 @@ const no: Translations = {
   'info.refusedOffline': 'Fikk ikke kontakt med GitHub.',
   'info.refusedRateLimited': 'GitHub avviser foreløpig forespørsler fra denne adressen. Prøv igjen om en time.',
   'info.refusedBadResponse': 'GitHub svarte med noe som ikke er en utgivelse.',
+  'info.refusedUnsigned': 'Den nye versjonen mangler ArrowLoops signatur. Den er kanskje ikke ekte, så den ble ikke installert. Ikke installer den for hånd heller.',
   'info.help': 'Hjelp',
   'info.helpHint': 'Knappen Feilrapport laster ned en ZIP-fil med versjonene, innstillingene og jobbene uten passord eller nøkler, de siste kjøringene, de åpne avvikene og loggen. Ingenting sendes. Du legger ZIP-filen ved et issue selv. Det kommandoene dine skrev ut, navnene på filene dine og navnet på brukermappen din er utelatt, så filen kan gå i et offentlig issue.',
   'info.manual': 'Håndbok',

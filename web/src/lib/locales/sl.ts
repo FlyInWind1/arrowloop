@@ -2185,6 +2185,7 @@ const sl: Translations = {
   'info.refusedOffline': 'GitHub ni dosegljiv.',
   'info.refusedRateLimited': 'GitHub trenutno zavrača zahteve s tega naslova. Poskusi znova čez eno uro.',
   'info.refusedBadResponse': 'GitHub je odgovoril z nečim, kar ni izdaja.',
+  'info.refusedUnsigned': 'Novi različici manjka podpis ArrowLoopa. Morda ni pristna, zato ni bila nameščena. Prosim, ne nameščaj je niti ročno.',
   'info.help': 'Pomoč',
   'info.helpHint': 'Gumb »Poročilo o napaki« prenese datoteko ZIP z različicami, nastavitvami in opravili brez gesel ali ključev, zadnjimi zagoni, odprtimi anomalijami in dnevnikom. Nič se ne pošlje. Datoteko ZIP sam priložiš zahtevku na GitHubu. Izpis tvojih ukazov, imena tvojih datotek in ime tvoje uporabniške mape ostanejo zunaj, zato lahko gre v javni zahtevek.',
   'info.manual': 'Priročnik',

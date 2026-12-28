@@ -2185,6 +2185,7 @@ const ro: Translations = {
   'info.refusedOffline': 'GitHub nu a putut fi contactat.',
   'info.refusedRateLimited': 'GitHub respinge deocamdată cererile de la această adresă. Încercați din nou peste o oră.',
   'info.refusedBadResponse': 'GitHub a răspuns cu ceva ce nu este o versiune publicată.',
+  'info.refusedUnsigned': 'Versiunii noi îi lipsește semnătura ArrowLoop. S-ar putea să nu fie autentică, de aceea nu a fost instalată. Vă rugăm să nu o instalați nici manual.',
   'info.help': 'Ajutor',
   'info.helpHint': 'Butonul „Raport de eroare” descarcă un fișier ZIP cu versiunile, setările și sarcinile fără parole sau chei, rulările recente, anomaliile deschise și jurnalul. Nu se trimite nimic. Atașați singur fișierul ZIP la un issue. Ieșirea comenzilor dvs., numele fișierelor dvs. și numele folderului dvs. de utilizator rămân afară, ca fișierul să poată merge într-un issue public.',
   'info.manual': 'Manual',

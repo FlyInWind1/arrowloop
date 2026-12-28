@@ -2185,6 +2185,7 @@ const it: Translations = {
   'info.refusedOffline': 'GitHub non è raggiungibile.',
   'info.refusedRateLimited': 'GitHub al momento rifiuta le richieste da questo indirizzo. Riprova tra un\'ora.',
   'info.refusedBadResponse': 'GitHub ha risposto con qualcosa che non è una release.',
+  'info.refusedUnsigned': 'Alla nuova versione manca la firma di ArrowLoop. Potrebbe non essere autentica, quindi non è stata installata. Per favore, non installarla nemmeno a mano.',
   'info.help': 'Aiuto',
   'info.helpHint': 'Il pulsante «Report del bug» scarica un file ZIP con le versioni, le impostazioni e i lavori senza password né chiavi, le ultime esecuzioni, le anomalie aperte e il log. Non viene inviato nulla. Lo allegherai tu a una issue. Ciò che stampano i tuoi comandi, i nomi dei tuoi file e il nome della tua cartella utente restano fuori, così può finire in una issue pubblica.',
   'info.manual': 'Manuale',

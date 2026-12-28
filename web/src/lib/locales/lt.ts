@@ -2185,6 +2185,7 @@ const lt: Translations = {
   'info.refusedOffline': 'Nepavyko pasiekti GitHub.',
   'info.refusedRateLimited': 'GitHub kol kas atmeta šio adreso užklausas. Pabandyk dar kartą po valandos.',
   'info.refusedBadResponse': 'GitHub atsakė tuo, kas nėra leidimas.',
+  'info.refusedUnsigned': 'Naujai versijai trūksta ArrowLoop parašo. Ji gali būti netikra, todėl nebuvo įdiegta. Prašau, neįdiek jos ir rankiniu būdu.',
   'info.help': 'Pagalba',
   'info.helpHint': 'Mygtukas „Klaidos ataskaita“ atsisiunčia ZIP failą su versijomis, nustatymais ir užduotimis be slaptažodžių ar raktų, paskutiniais vykdymais, atviromis anomalijomis ir žurnalu. Nieko nesiunčiama. ZIP failą prie problemos prisegi pats. Tavo komandų išvestis, tavo failų pavadinimai ir tavo naudotojo aplanko pavadinimas lieka už jo ribų, todėl jį galima pridėti prie viešos problemos.',
   'info.manual': 'Vadovas',

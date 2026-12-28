@@ -268,6 +268,8 @@ export type DeskUpdate = {
   percent: number
   /** Why the last update started by hand did not happen. */
   failed?: string
+  /** Names a reason the page says in the reader's language. */
+  failedCode?: string
   /** The last update started by hand found no newer release. */
   current?: boolean
 }

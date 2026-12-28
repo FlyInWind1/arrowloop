@@ -2185,6 +2185,7 @@ const es: Translations = {
   'info.refusedOffline': 'No se pudo conectar con GitHub.',
   'info.refusedRateLimited': 'GitHub está rechazando por ahora las solicitudes desde esta dirección. Inténtalo de nuevo dentro de una hora.',
   'info.refusedBadResponse': 'GitHub respondió con algo que no es una versión.',
+  'info.refusedUnsigned': 'A la versión nueva le falta la firma de ArrowLoop. Puede que no sea auténtica, por eso no se instaló. Por favor, tampoco la instales a mano.',
   'info.help': 'Ayuda',
   'info.helpHint': 'El botón «Informe de errores» descarga un ZIP con las versiones, los ajustes y las tareas sin contraseñas ni claves, las últimas ejecuciones, las anomalías abiertas y el registro. No se envía nada. Lo adjuntas tú a un issue. Lo que imprimen tus comandos, los nombres de tus archivos y el nombre de tu carpeta de usuario quedan fuera, para que pueda ir en un issue público.',
   'info.manual': 'Manual',

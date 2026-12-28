@@ -2185,6 +2185,7 @@ const eu: Translations = {
   'info.refusedOffline': 'Ezin izan da GitHub-ekin konektatu.',
   'info.refusedRateLimited': 'GitHub-ek helbide honetako eskaerak baztertzen ditu oraingoz. Saiatu berriro ordubete barru.',
   'info.refusedBadResponse': 'GitHub-ek bertsio ez den zerbaitekin erantzun du.',
+  'info.refusedUnsigned': 'Bertsio berriari ArrowLoop-en sinadura falta zaio. Baliteke benetakoa ez izatea, horregatik ez da instalatu. Mesedez, ez instalatu eskuz ere.',
   'info.help': 'Laguntza',
   'info.helpHint': 'Akats-txostena botoiak ZIP fitxategi bat deskargatzen du, bertsioekin, ezarpenekin eta lanekin (pasahitzik eta gakorik gabe), azken exekuzioekin, irekitako anomaliekin eta erregistroarekin. Ez da ezer bidaltzen. Zuk eransten diozu ZIP fitxategia issue bati. Zure aginduen irteera, zure fitxategien izenak eta zure erabiltzaile-karpetaren izena kanpoan geratzen dira, issue publiko batera joan ahal izateko.',
   'info.manual': 'Eskuliburua',

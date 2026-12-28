@@ -336,6 +336,20 @@ describe('the Info tile', () => {
     expect(screen.queryByRole('button', { name: 'Update now' })).toBeNull()
   })
 
+  it("says in the reader's words that the desktop app refused an unsigned version", async () => {
+    updateCheck.mockResolvedValue({ current: 'v1.8.0', latest: 'v1.9.0', updateAvailable: true, releaseUrl: '' })
+    windowUpdate.mockResolvedValueOnce({ busy: false, percent: -1 }).mockResolvedValue({ busy: true, percent: -1 })
+    render(<InfoPage version="v1.8.0" window={windowSettings} onWindow={() => {}} />)
+    await screen.findByRole('link', { name: '1.75.2' })
+    await click('Check for updates')
+    await click('Update now')
+
+    windowUpdate.mockResolvedValue({ busy: false, percent: -1, failed: 'release 1.9.0 has no checksums.txt.sig', failedCode: 'unsigned' })
+    await waitFor(() => expect(screen.getByText('Check failed')).toBeTruthy(), { timeout: 3000 })
+    expect(screen.getByText(/^The new version is missing ArrowLoop's signature/)).toBeTruthy()
+    expect(screen.queryByText(/checksums/)).toBeNull()
+  })
+
   it('carries the update switch of the desktop app under its number', async () => {
     const onWindow = vi.fn()
     render(<InfoPage version="v1.8.0" window={windowSettings} onWindow={onWindow} />)

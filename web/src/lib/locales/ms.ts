@@ -2185,6 +2185,7 @@ const ms: Translations = {
   'info.refusedOffline': 'GitHub tidak dapat dihubungi.',
   'info.refusedRateLimited': 'GitHub sedang menolak permintaan daripada alamat ini buat masa ini. Cuba lagi dalam masa sejam.',
   'info.refusedBadResponse': 'GitHub menjawab dengan sesuatu yang bukan keluaran.',
+  'info.refusedUnsigned': 'Versi baharu ini tiada tandatangan ArrowLoop. Versi ini mungkin tidak tulen, jadi ia tidak dipasang. Tolong jangan pasang secara manual juga.',
   'info.help': 'Bantuan',
   'info.helpHint': 'Butang Laporan pepijat memuat turun fail ZIP dengan versi, tetapan dan tugas tanpa kata laluan atau kunci, larian terkini, anomali yang masih terbuka dan log. Tiada apa dihantar. Anda sendiri yang melampirkan fail ZIP pada isu. Output arahan anda, nama fail anda dan nama folder pengguna anda ditinggalkan, jadi fail ini boleh dilampirkan pada isu awam.',
   'info.manual': 'Manual',
