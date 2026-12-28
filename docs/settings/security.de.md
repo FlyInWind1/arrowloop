@@ -34,7 +34,7 @@ Das Zurücksetzen beendet jede Sitzung und entfernt Zwei-Faktor-Authentifizierun
 
 ## Verschlüsselung {#encryption}
 
-Solange ein Passwort gesetzt ist, verschlüsselt ArrowLoop seine Aufträge, Ziele, Einstellungen und den Verlauf, dazu seine Sicherungen. Deine abgeglichenen Dateien bleiben, wie sie sind. Willst du die verschlüsseln, lies [Verschlüsselte Ziele](../storage/layers.md#encryption).
+Solange ein Passwort gesetzt ist, verschlüsselt ArrowLoop seine Aufträge, Ziele, Einstellungen und den Verlauf, dazu seine Sicherungen. [Gemeinsame Listen aus Textdateien](../jobs/files.md#shared-lists) bleiben lesbar, damit auch andere Programme sie nutzen können. Deine abgeglichenen Dateien bleiben, wie sie sind. Willst du die verschlüsseln, lies [Verschlüsselte Ziele](../storage/layers.md#encryption).
 
 Geplante Aufträge starten nach einem Neustart, ohne dass sich jemand anmeldet. Ziehst du mit dem Einstellungsordner auf einen neuen Rechner um (im Container `/config`), fragt ArrowLoop dort einmal nach dem Passwort oder einem der fünf Codes aus der Karte **Verschlüsselung**.
 

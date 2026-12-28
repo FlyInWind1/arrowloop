@@ -1,7 +1,8 @@
 // Package sealed keeps the app's own files encrypted, so a copy of the
-// configuration folder names no job, target or file. It does so only while a
-// password or a recovery code opens the key as well, since a folder nobody can
-// open is lost with its machine.
+// configuration folder names no job, target or file. The text files with shared
+// lists stay as they are, for the other programs that read them. It does so
+// only while a password or a recovery code opens the key as well, since a
+// folder nobody can open is lost with its machine.
 //
 // The form is one for the whole process, as rclone's configuration is.
 package sealed

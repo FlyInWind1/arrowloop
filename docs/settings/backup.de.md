@@ -51,7 +51,7 @@ War der Rechner aus, entsteht die Sicherung, sobald er wieder da ist.
 
 Um eine Kopie wiederherzustellen, klick auf **Einstellungen importieren** und wähl sie in diesem Ordner aus. Ihr Name beginnt mit `arrowloop-auto-`, dann folgen Datum und Uhrzeit. Läuft ArrowLoop auf einem Server, kopier die Datei zuerst auf den Rechner, an dem du sitzt.
 
-Auf dem Handy bleiben die Kopien in der App. Dort kannst du sie nicht zum Importieren auswählen, und sie sind weg, wenn du die App deinstallierst. Wähl deshalb einen Ordner in Download oder Documents.
+Auf dem Handy bleiben die Kopien in der App. Dort kannst du sie nicht zum Importieren auswählen, und sie sind weg, wenn du die App deinstallierst. Wähl deshalb einen Ordner in Download oder Documents. Dort können andere Apps mit Zugriff auf deine Dateien die Kopien lesen. Ohne Passwort stehen darin die Tokens deiner Benachrichtigungskanäle im Klartext, also [setz vorher eins](security.md#password).
 
 ## Von FolderSync oder luckyBackup umziehen {#import}
 

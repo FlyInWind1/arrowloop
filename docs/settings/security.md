@@ -34,7 +34,7 @@ The reset ends every session and removes two-factor authentication, passkeys and
 
 ## Encryption {#encryption}
 
-While a password is set, ArrowLoop encrypts its jobs, targets, settings and history, and its backups. Your synced files stay as they are. To encrypt those, see [Encrypted targets](../storage/layers.md#encryption).
+While a password is set, ArrowLoop encrypts its jobs, targets, settings and history, and its backups. [Shared lists from text files](../jobs/files.md#shared-lists) stay readable, so other programs can use them too. Your synced files stay as they are. To encrypt those, see [Encrypted targets](../storage/layers.md#encryption).
 
 Scheduled jobs start after a restart without anyone signing in. If you move to a new machine with the settings folder (`/config` in a container), ArrowLoop asks there once for the password or one of the five codes from the **Encryption** card.
 
