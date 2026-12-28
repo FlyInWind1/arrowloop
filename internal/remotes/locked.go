@@ -51,7 +51,12 @@ func (c *conf) Save() error {
 // Install lets rclone read its targets from its configuration file. It never
 // asks for the password on the terminal, which ends a process without one.
 func Install() {
-	fs.GetConfig(context.Background()).AskPassword = false
+	ci := fs.GetConfig(context.Background())
+	ci.AskPassword = false
+	// A target on top of another, such as an encrypted one, would share the
+	// lower one through rclone's cache. That keeps settings changed since, and
+	// one user logging out would close the connection of every other.
+	ci.FsCacheExpireDuration = 0
 	config.SetData(&conf{})
 }
 

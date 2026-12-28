@@ -16,7 +16,6 @@ import (
 	_ "github.com/rclone/rclone/backend/alias"
 	_ "github.com/rclone/rclone/backend/sftp"
 	rclonefs "github.com/rclone/rclone/fs"
-	"github.com/rclone/rclone/fs/cache"
 	"github.com/rclone/rclone/fs/config"
 	"github.com/rclone/rclone/fs/config/configfile"
 	"golang.org/x/crypto/ssh"
@@ -249,7 +248,6 @@ func TestEveryWayIntoASavedTargetPinsItsServer(t *testing.T) {
 
 			other, _ := sftpServer(t)
 			config.LoadedData().SetValue("box", "port", other["port"])
-			cache.Clear()
 			if err := open(); err == nil || !strings.Contains(err.Error(), "host key") {
 				t.Errorf("a server with another key answered %v", err)
 			}
