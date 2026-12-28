@@ -26,6 +26,13 @@ func (s *Server) createJob(w http.ResponseWriter, r *http.Request) {
 			s.writeRefusal(w, err)
 			return
 		}
+		keepState(j, nil)
+	}
+	if guestOf(r) == program {
+		// The token adds jobs and starts none of the others.
+		for _, k := range keysLike(j, "then") {
+			delete(j, k)
+		}
 	}
 	stored, err := s.addJob(j)
 	var bad badJob

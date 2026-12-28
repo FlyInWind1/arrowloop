@@ -1335,6 +1335,7 @@ func (c *Config) Path() string { return c.path }
 func (c *Config) SaveJobs(jobs []map[string]any) (*Config, error) {
 	return c.save(func(doc map[string]any) {
 		doc["jobs"] = jobs
+		c.dropMadeUpIDs(doc)
 		c.settleIDs(doc)
 		c.nameNewDatabases(doc)
 	})
@@ -1351,6 +1352,7 @@ func (c *Config) AddJobs(add ...map[string]any) (*Config, error) {
 			jobs = append(jobs, j)
 		}
 		doc[key] = jobs
+		c.dropMadeUpIDs(doc)
 		c.settleIDs(doc)
 		c.nameNewDatabases(doc)
 	})
@@ -1625,6 +1627,23 @@ func keepCommands(onDisk *Config, doc map[string]any) {
 		for _, key := range commandKeys {
 			if v, ok := kept[idOf(j)][key]; ok {
 				j[key] = v
+			}
+		}
+	}
+}
+
+// dropMadeUpIDs takes an id away that is neither in the file nor of the form
+// ArrowLoop gives one. The database is named after the id, and an id that
+// reads like another job's name would be found in that job's place.
+func (c *Config) dropMadeUpIDs(doc map[string]any) {
+	for _, j := range docJobs(doc) {
+		for k, v := range j {
+			id, ok := v.(string)
+			if !ok || !strings.EqualFold(k, "id") || jobid.Made(id) {
+				continue
+			}
+			if was, ok := c.Find(id); !ok || was.ID != id {
+				delete(j, k)
 			}
 		}
 	}

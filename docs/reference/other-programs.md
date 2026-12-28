@@ -22,7 +22,7 @@ curl -X POST http://nas.local:8422/api/jobs \
   -d '{"name":"Music to backup","left":"/data/Music","right":"/data/Backup/Music","direction":"leftToRight","schedule":"0 3 * * *"}'
 ```
 
-The job takes the same [fields](job-file.md#fields) as in the job file. You can leave out `state`. Safety brakes are off unless you send them, and `before` and `after` are dropped.
+The job takes the same [fields](job-file.md#fields) as in the job file. Safety brakes are off unless you send them. ArrowLoop drops `before`, `after`, `then` and `state`.
 
 Each side is a folder or a target you saved in ArrowLoop. The token cannot use ArrowLoop's own settings folder or a server that is written into the side with its settings.
 

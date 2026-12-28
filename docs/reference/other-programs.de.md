@@ -22,7 +22,7 @@ curl -X POST http://nas.local:8422/api/jobs \
   -d '{"name":"Music to backup","left":"/data/Music","right":"/data/Backup/Music","direction":"leftToRight","schedule":"0 3 * * *"}'
 ```
 
-Der Auftrag nimmt dieselben [Felder](job-file.md#fields) wie in der Auftragsdatei. `state` kannst du weglassen. Die Sicherheitsbremsen sind aus, wenn du sie nicht mitschickst, und `before` und `after` werden verworfen.
+Der Auftrag nimmt dieselben [Felder](job-file.md#fields) wie in der Auftragsdatei. Die Sicherheitsbremsen sind aus, wenn du sie nicht mitschickst. `before`, `after`, `then` und `state` verwirft ArrowLoop.
 
 Jede Seite ist ein Ordner oder ein Ziel, das du in ArrowLoop gespeichert hast. Den Einstellungsordner von ArrowLoop und einen Server, der mit seinen Angaben direkt in der Seite steht, nimmt es mit diesem Token nicht an.
 

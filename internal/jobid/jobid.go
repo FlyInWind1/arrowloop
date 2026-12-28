@@ -20,6 +20,12 @@ func New() string {
 	return hex.EncodeToString(b)
 }
 
+// Made reports whether id has the form New and Legacy give one.
+func Made(id string) bool {
+	b, err := hex.DecodeString(id)
+	return err == nil && len(b) == size && hex.EncodeToString(b) == id
+}
+
 // Legacy is the id of a job from before jobs had ids, derived from its name.
 // The run log and the findings file the job's old records under the same id,
 // so they meet without either having to read the configuration.

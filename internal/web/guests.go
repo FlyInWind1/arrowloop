@@ -81,8 +81,27 @@ func fitGuestJobs(r *http.Request, cfg *job.Config, sent, stored []map[string]an
 		if err := guestSides(entry, was); err != nil {
 			return err
 		}
+		// A new job may take the name another gives up in the same list, and
+		// two jobs on one record delete each other's files.
+		id := field(was, "id")
+		if field(entry, "id") != id && slices.ContainsFunc(sent, func(j map[string]any) bool { return field(j, "id") == id }) {
+			was = nil
+		}
+		keepState(entry, was)
 	}
 	return nil
+}
+
+// keepState leaves it to this instance where a job keeps its record. The file
+// is written by the job's runs and deleted with it, so a guest naming one could
+// reach any file here.
+func keepState(entry, stored map[string]any) {
+	for _, k := range keysLike(entry, "state") {
+		delete(entry, k)
+	}
+	if was := field(stored, "state"); was != nil {
+		entry["state"] = was
+	}
 }
 
 // guestSides refuses sides a guest may not give a job, unless they are as
