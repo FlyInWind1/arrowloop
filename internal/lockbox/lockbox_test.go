@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 	"time"
 
@@ -279,5 +280,34 @@ func TestTheAppsOwnPasswordIsAskedForBeforeItChanges(t *testing.T) {
 	}
 	if a.State().Recoverable {
 		t.Error("the removed password still opens the key")
+	}
+}
+
+func TestAStartDropsThePasswordsOfAccountsThatAreGone(t *testing.T) {
+	a := start(t, t.TempDir())
+	// Two accounts side by side, as an install has them that was reset before
+	// a new password ended the former one.
+	for account, password := range map[string]string{"owner": "open sesame", "k3v9": "open barley"} {
+		if err := a.key.SetPassword(account, password); err != nil {
+			t.Fatal(err)
+		}
+		if err := a.runner.LockBackups(account, password); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := a.DropFormer(func(string) bool { return false }); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := a.accounts(); err != nil || len(got) != 2 {
+		t.Errorf("while no account is known, %v are left, %v", got, err)
+	}
+	if err := a.DropFormer(func(account string) bool { return account == "k3v9" }); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := a.accounts(); err != nil || !slices.Equal(got, []string{"k3v9"}) {
+		t.Errorf("%v are left, %v", got, err)
+	}
+	if _, err := security.OpenBackup(a.backup(t, time.Now()), "open barley"); err != nil {
+		t.Errorf("the password in force does not open the backup: %v", err)
 	}
 }

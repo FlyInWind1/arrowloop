@@ -379,6 +379,42 @@ func TestNewCodesFollowThePasswordFromTheEnvironment(t *testing.T) {
 	}
 }
 
+func TestAResetSignInLeavesNoPasswordFromBefore(t *testing.T) {
+	h, box := boxServer(t, true)
+	setTo := func(srv *httptest.Server, password string) {
+		t.Helper()
+		if status, body := sendKey(t, sameSite(), srv, http.MethodPut, signin.APIPrefix+"me/password", `{"next":"`+password+`"}`); status != http.StatusOK {
+			t.Fatalf("setting the password = %d %s", status, body)
+		}
+	}
+	setTo(h.srv, keyPassword)
+	for _, name := range []string{security.SignInFileName, security.FileName} {
+		if err := os.Remove(filepath.Join(h.dir, name)); err != nil && !os.IsNotExist(err) {
+			t.Fatal(err)
+		}
+	}
+	auth, err := security.OpenSignIn(security.SignIn{ConfigPath: h.configPath, Key: box.Key(), Password: box.SetPassword, Removed: box.RemovePassword})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = auth.Close() })
+	setTo(newServer(t, &web.Server{History: h.history, Runner: h.runner, Key: box.Key(), Box: box, SignIn: auth}), "another password")
+
+	backup, err := h.runner.BackupFile()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := security.OpenBackup(backup, "another password"); err != nil {
+		t.Errorf("the new password does not open the next backup: %v", err)
+	}
+	if _, err := security.OpenBackup(backup, keyPassword); err == nil {
+		t.Error("the password from before the reset opens the next backup")
+	}
+	if accounts, err := security.PasswordAccounts(h.configPath); err != nil || len(accounts) != 1 {
+		t.Errorf("the key opens with the passwords of %v, %v", accounts, err)
+	}
+}
+
 // totpCode is the code an authenticator app shows for secret (RFC 6238).
 func totpCode(t *testing.T, secret string) string {
 	t.Helper()

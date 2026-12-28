@@ -174,6 +174,22 @@ func (b *Box) removeOthers(account string) error {
 	return err
 }
 
+// DropFormer ends the passwords of accounts the sign-in does not have, as they
+// stay behind where the sign-in was reset by deleting its file. While it has
+// none of them, one of these is the last password there is, and all stay.
+func (b *Box) DropFormer(exists func(account string) bool) error {
+	accounts, err := b.accounts()
+	if err != nil || !slices.ContainsFunc(accounts, exists) {
+		return err
+	}
+	for _, account := range accounts {
+		if !exists(account) {
+			err = errors.Join(err, b.RemovePassword(account))
+		}
+	}
+	return err
+}
+
 // RemovePassword ends that for an account whose password is gone.
 func (b *Box) RemovePassword(account string) error {
 	was := b.key.State().Recoverable

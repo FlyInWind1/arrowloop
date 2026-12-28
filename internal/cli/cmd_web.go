@@ -34,6 +34,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/web"
 	webui "github.com/junkerderprovinz/arrowloop/web"
 	"github.com/junkerderprovinz/parleyport/kit/sealedkey"
+	"github.com/junkerderprovinz/parleyport/kit/signin"
 )
 
 // envAddrFile names the file in which the phone app reads where its engine
@@ -232,6 +233,16 @@ func (o Options) cmdWeb(ctx context.Context, args []string) error {
 	runner.SetWifi(held.Wifi)
 	box.Serve(runner)
 	defer box.Wait()
+	// The phone has no sign-in, and its password belongs to none of the
+	// accounts.
+	if deployed != "phone" {
+		if err := box.DropFormer(func(account string) bool {
+			_, err := signIn.Account(ctx, account)
+			return !errors.Is(err, signin.ErrNotFound)
+		}); err != nil {
+			logf("a password from before the sign-in was reset still opens the backups, the next start tries again: %v", err)
+		}
+	}
 
 	server := &web.Server{
 		History:     hist,
