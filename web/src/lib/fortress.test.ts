@@ -148,6 +148,7 @@ describe('the permissions that involve ArrowLoop', () => {
       on: true,
       title: en['fortress.action.backupExport'],
       detail: t('fortress.permissionPair', { from: 'BombVault', to: 'ArrowLoop' }),
+      onlyAtReceiver: false,
     })
   })
 
