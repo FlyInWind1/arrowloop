@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"io"
+	"math"
 	"net"
 	"net/http"
 	"net/url"
@@ -38,6 +39,10 @@ type proxy struct {
 // connectWait bounds what comes before the bytes flow: the request and the
 // connection to the server.
 const connectWait = time.Minute
+
+// headerLimit bounds a request's header, which is read before the proxy knows
+// whether the one asking may use it.
+const headerLimit = 64 << 10
 
 func startProxy(dial func(ctx context.Context, network, address string) (net.Conn, error)) (*proxy, error) {
 	raw := make([]byte, 16)
@@ -125,14 +130,17 @@ func (p *proxy) handle(c net.Conn) {
 	}
 	defer p.untrack(c)
 	defer c.Close()
-	in := bufio.NewReader(c)
+	limited := &io.LimitedReader{R: c}
+	in := bufio.NewReader(limited)
 	for {
+		limited.N = headerLimit
 		_ = c.SetReadDeadline(time.Now().Add(connectWait))
 		req, err := http.ReadRequest(in)
 		if err != nil {
 			return
 		}
 		_ = c.SetReadDeadline(time.Time{})
+		limited.N = math.MaxInt64
 		if !p.signedIn(req) {
 			answer(c, http.StatusProxyAuthRequired, "Proxy Authentication Required")
 			return
