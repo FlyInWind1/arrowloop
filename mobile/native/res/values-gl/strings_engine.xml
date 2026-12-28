@@ -53,6 +53,9 @@
     <string name="plugin_title">Iniciar unha tarefa</string>
     <string name="plugin_intro">Escolle que inicia a túa automatización. Conta como unha execución que inicias ti, así que as condicións de batería e rede da configuración non a frean.</string>
     <string name="plugin_empty">Aínda non hai tarefas que iniciar. Crea unha en ArrowLoop e volve aquí.</string>
+    <string name="plugin_asker_why">Esta aplicación poderá iniciar o que escollas aquí. Podes retiralo nos axustes de ArrowLoop.</string>
+    <string name="plugin_asker_unknown">Android non di que aplicación o pide</string>
+    <string name="plugin_asker_unknown_why">Escolle algo só se acabas de chegar desde a túa aplicación de automatización.</string>
     <string name="plugin_all">Todas as tarefas</string>
     <string name="plugin_all_detail">Cada tarefa que non está en pausa</string>
     <string name="plugin_paused">En pausa, pero iníciase igualmente</string>

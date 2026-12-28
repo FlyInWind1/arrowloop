@@ -53,6 +53,9 @@
     <string name="plugin_title">Bắt đầu một công việc</string>
     <string name="plugin_intro">Chọn thứ mà quy trình tự động của bạn sẽ bắt đầu. Việc này được tính như một lần chạy bạn tự bắt đầu, nên các điều kiện về pin và mạng trong Cài đặt không chặn nó.</string>
     <string name="plugin_empty">Chưa có công việc nào để bắt đầu. Hãy tạo một công việc trong ArrowLoop rồi quay lại đây.</string>
+    <string name="plugin_asker_why">Sau đó ứng dụng này được phép bắt đầu những gì bạn chọn ở đây. Bạn có thể thu hồi trong cài đặt của ArrowLoop.</string>
+    <string name="plugin_asker_unknown">Android không cho biết ứng dụng nào đang hỏi</string>
+    <string name="plugin_asker_unknown_why">Chỉ chọn nếu bạn vừa đến đây từ ứng dụng tự động hóa của mình.</string>
     <string name="plugin_all">Tất cả công việc</string>
     <string name="plugin_all_detail">Mọi công việc không bị tạm dừng</string>
     <string name="plugin_paused">Tạm dừng, nhưng vẫn bắt đầu</string>

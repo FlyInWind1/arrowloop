@@ -66,6 +66,9 @@
     <string name="plugin_title">Einen Auftrag starten</string>
     <string name="plugin_intro">Wähl, was deine Automatisierung startet. Das zählt wie ein Lauf, den du selbst startest. Die Bedingungen für Akku und Netz in den Einstellungen halten ihn deshalb nicht auf.</string>
     <string name="plugin_empty">Es gibt noch keinen Auftrag zum Starten. Leg einen in ArrowLoop an und komm dann hierher zurück.</string>
+    <string name="plugin_asker_why">Diese App darf dann starten, was du hier auswählst. In den Einstellungen von ArrowLoop kannst du das zurücknehmen.</string>
+    <string name="plugin_asker_unknown">Android verrät nicht, welche App fragt</string>
+    <string name="plugin_asker_unknown_why">Wähl nur etwas aus, wenn du gerade aus deiner Automatisierungs-App hierhergekommen bist.</string>
     <string name="plugin_all">Alle Aufträge</string>
     <string name="plugin_all_detail">Jeder Auftrag, der nicht pausiert ist</string>
     <string name="plugin_paused">Pausiert, startet trotzdem</string>

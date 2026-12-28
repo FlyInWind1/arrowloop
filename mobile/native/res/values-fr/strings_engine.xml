@@ -53,6 +53,9 @@
     <string name="plugin_title">Lancer une tâche</string>
     <string name="plugin_intro">Choisissez ce que votre automatisation lance. Cela compte comme une exécution lancée par vous, donc les conditions de batterie et de réseau des réglages ne la retiennent pas.</string>
     <string name="plugin_empty">Il n\'y a encore aucune tâche à lancer. Créez-en une dans ArrowLoop, puis revenez ici.</string>
+    <string name="plugin_asker_why">Cette application pourra ensuite lancer ce que vous choisissez ici. Vous pouvez le retirer dans les réglages d\'ArrowLoop.</string>
+    <string name="plugin_asker_unknown">Android ne dit pas quelle application le demande</string>
+    <string name="plugin_asker_unknown_why">Ne choisissez quelque chose que si vous venez d\'arriver ici depuis votre application d\'automatisation.</string>
     <string name="plugin_all">Toutes les tâches</string>
     <string name="plugin_all_detail">Chaque tâche qui n\'est pas en pause</string>
     <string name="plugin_paused">En pause, mais se lance quand même</string>

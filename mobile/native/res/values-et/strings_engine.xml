@@ -53,6 +53,9 @@
     <string name="plugin_title">Käivita töö</string>
     <string name="plugin_intro">Vali, mida sinu automatiseering käivitab. See loeb nagu käivitus, mille teed ise, nii et seadete aku- ja võrgutingimused seda kinni ei pea.</string>
     <string name="plugin_empty">Käivitamiseks pole veel ühtegi tööd. Loo üks ArrowLoopis ja tule siis siia tagasi.</string>
+    <string name="plugin_asker_why">See rakendus tohib siis käivitada selle, mille siin valid. Selle saad ArrowLoopi seadetes tagasi võtta.</string>
+    <string name="plugin_asker_unknown">Android ei ütle, milline rakendus küsib</string>
+    <string name="plugin_asker_unknown_why">Vali midagi ainult siis, kui tulid siia just oma automatiseerimisrakendusest.</string>
     <string name="plugin_all">Kõik tööd</string>
     <string name="plugin_all_detail">Iga töö, mis pole pausil</string>
     <string name="plugin_paused">Pausil, aga käivitub ikkagi</string>

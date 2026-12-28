@@ -53,6 +53,9 @@
     <string name="plugin_title">Feladat indítása</string>
     <string name="plugin_intro">Válaszd ki, mit indítson az automatizálásod. Ez saját kezű indításnak számít, így a beállítások akkumulátor- és hálózati feltételei nem tartják vissza.</string>
     <string name="plugin_empty">Még nincs indítható feladat. Hozz létre egyet az ArrowLoopban, aztán gyere vissza ide.</string>
+    <string name="plugin_asker_why">Ez az alkalmazás ezután elindíthatja, amit itt kiválasztasz. Az ArrowLoop beállításaiban visszavonhatod.</string>
+    <string name="plugin_asker_unknown">Az Android nem árulja el, melyik alkalmazás kéri</string>
+    <string name="plugin_asker_unknown_why">Csak akkor válassz, ha épp az automatizáló alkalmazásodból jöttél ide.</string>
     <string name="plugin_all">Összes feladat</string>
     <string name="plugin_all_detail">Minden feladat, amely nincs szüneteltetve</string>
     <string name="plugin_paused">Szüneteltetve, de így is elindul</string>

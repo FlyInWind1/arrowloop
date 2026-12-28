@@ -53,6 +53,9 @@
     <string name="plugin_title">Запустити завдання</string>
     <string name="plugin_intro">Виберіть, що запускає ваша автоматизація. Це вважається запуском вручну, тому умови батареї та мережі в налаштуваннях його не затримують.</string>
     <string name="plugin_empty">Поки немає завдань для запуску. Створіть завдання в ArrowLoop і поверніться сюди.</string>
+    <string name="plugin_asker_why">Після цього застосунок зможе запускати те, що ви тут виберете. Відкликати це можна в налаштуваннях ArrowLoop.</string>
+    <string name="plugin_asker_unknown">Android не повідомляє, який застосунок запитує</string>
+    <string name="plugin_asker_unknown_why">Вибирайте щось, лише якщо ви щойно перейшли сюди зі свого застосунку автоматизації.</string>
     <string name="plugin_all">Усі завдання</string>
     <string name="plugin_all_detail">Кожне завдання не на паузі</string>
     <string name="plugin_paused">На паузі, але все одно запуститься</string>

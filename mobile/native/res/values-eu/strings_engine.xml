@@ -53,6 +53,9 @@
     <string name="plugin_title">Abiarazi lan bat</string>
     <string name="plugin_intro">Aukeratu zure automatizazioak zer abiarazten duen. Zuk zeuk abiarazitako exekuzio gisa hartzen da, beraz ezarpenetako bateria eta sare baldintzek ez dute geldiarazten.</string>
     <string name="plugin_empty">Oraindik ez dago abiarazteko lanik. Sortu bat ArrowLoop-en eta itzuli hona.</string>
+    <string name="plugin_asker_why">Aplikazio honek hemen aukeratzen duzuna abiarazi ahalko du. ArrowLoop-en ezarpenetan ken diezaiokezu baimena.</string>
+    <string name="plugin_asker_unknown">Androidek ez du esaten zein aplikaziok eskatzen duen</string>
+    <string name="plugin_asker_unknown_why">Aukeratu zerbait soilik zure automatizazio-aplikaziotik oraintxe etorri bazara.</string>
     <string name="plugin_all">Lan guztiak</string>
     <string name="plugin_all_detail">Pausatuta ez dagoen lan oro</string>
     <string name="plugin_paused">Pausatuta, baina hala ere abiarazten da</string>

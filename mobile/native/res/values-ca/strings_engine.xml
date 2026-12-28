@@ -53,6 +53,9 @@
     <string name="plugin_title">Inicia una tasca</string>
     <string name="plugin_intro">Tria què inicia la teva automatització. Compta com una execució que inicies tu, així que les condicions de bateria i xarxa de la configuració no l\'aturen.</string>
     <string name="plugin_empty">Encara no hi ha cap tasca per iniciar. Crea\'n una a ArrowLoop i torna aquí.</string>
+    <string name="plugin_asker_why">Aquesta aplicació podrà iniciar el que triïs aquí. Ho pots retirar a la configuració d\'ArrowLoop.</string>
+    <string name="plugin_asker_unknown">Android no diu quina aplicació ho demana</string>
+    <string name="plugin_asker_unknown_why">Tria alguna cosa només si acabes d\'arribar des de la teva aplicació d\'automatització.</string>
     <string name="plugin_all">Totes les tasques</string>
     <string name="plugin_all_detail">Cada tasca que no està en pausa</string>
     <string name="plugin_paused">En pausa, però s\'inicia igualment</string>

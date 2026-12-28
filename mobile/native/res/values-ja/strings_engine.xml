@@ -53,6 +53,9 @@
     <string name="plugin_title">ジョブを開始</string>
     <string name="plugin_intro">オートメーションで開始するものを選んでください。自分で開始した実行として扱われるため、設定のバッテリーとネットワークの条件では止まりません。</string>
     <string name="plugin_empty">開始できるジョブはまだありません。ArrowLoop でジョブを作成してから、ここに戻ってください。</string>
+    <string name="plugin_asker_why">このアプリは、ここで選んだものを開始できるようになります。ArrowLoop の設定で取り消せます。</string>
+    <string name="plugin_asker_unknown">どのアプリからの要求か、Android は示していません</string>
+    <string name="plugin_asker_unknown_why">オートメーションアプリから今ここに来た場合だけ選んでください。</string>
     <string name="plugin_all">すべてのジョブ</string>
     <string name="plugin_all_detail">一時停止していないすべてのジョブ</string>
     <string name="plugin_paused">一時停止中ですが、開始されます</string>

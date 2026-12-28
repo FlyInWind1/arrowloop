@@ -53,6 +53,9 @@
     <string name="plugin_title">Pokreni zadatak</string>
     <string name="plugin_intro">Odaberi što tvoja automatizacija pokreće. To se računa kao pokretanje koje si sam pokrenuo, pa ga uvjeti za bateriju i mrežu u postavkama ne zadržavaju.</string>
     <string name="plugin_empty">Još nema zadataka za pokretanje. Napravi jedan u ArrowLoopu i vrati se ovamo.</string>
+    <string name="plugin_asker_why">Ova aplikacija zatim smije pokretati ono što ovdje odabereš. To možeš povući u postavkama ArrowLoopa.</string>
+    <string name="plugin_asker_unknown">Android ne kaže koja aplikacija pita</string>
+    <string name="plugin_asker_unknown_why">Odaberi nešto samo ako upravo dolaziš iz svoje aplikacije za automatizaciju.</string>
     <string name="plugin_all">Svi zadaci</string>
     <string name="plugin_all_detail">Svaki zadatak koji nije pauziran</string>
     <string name="plugin_paused">Pauziran, ali se ipak pokreće</string>

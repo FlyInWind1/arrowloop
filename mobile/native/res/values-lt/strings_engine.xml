@@ -53,6 +53,9 @@
     <string name="plugin_title">Paleisti užduotį</string>
     <string name="plugin_intro">Pasirinkite, ką paleis jūsų automatizavimas. Tai laikoma paleidimu, kurį pradedate patys, todėl nustatymų baterijos ir tinklo sąlygos jo nesulaiko.</string>
     <string name="plugin_empty">Paleisti dar nėra jokių užduočių. Sukurkite vieną ArrowLoop ir grįžkite čia.</string>
+    <string name="plugin_asker_why">Tada ši programėlė galės paleisti tai, ką čia pasirinksite. Atšaukti galite ArrowLoop nustatymuose.</string>
+    <string name="plugin_asker_unknown">Android nenurodo, kuri programėlė prašo</string>
+    <string name="plugin_asker_unknown_why">Rinkitės tik tada, jei ką tik čia atėjote iš savo automatizavimo programėlės.</string>
     <string name="plugin_all">Visos užduotys</string>
     <string name="plugin_all_detail">Kiekviena nepristabdyta užduotis</string>
     <string name="plugin_paused">Pristabdyta, bet vis tiek paleidžiama</string>

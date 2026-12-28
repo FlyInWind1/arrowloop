@@ -17,6 +17,8 @@ export const en = {
   'compare.whichStays': 'Which version stays?',
   'compare.both': 'Both',
   'backup.tokens': 'You have no password, so the tokens of your notifications can be read in the file. Save it where only you can open it.',
+  'phone.startRevoke': 'Take back automation permissions',
+  'phone.startRevokeHint': 'Apps such as Tasker may start the jobs you picked for them. This takes the permission back from all of them. In each app that should go on, pick again.',
 };
 
 export type PhoneKey = keyof typeof en;
@@ -39,6 +41,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'Welche Fassung bleibt?',
     'compare.both': 'Beide',
     'backup.tokens': 'Du hast kein Passwort, deshalb stehen die Tokens deiner Benachrichtigungen lesbar in der Datei. Speichere sie dort, wo nur du sie öffnen kannst.',
+    'phone.startRevoke': 'Erlaubnisse für Automatisierungen zurücknehmen',
+    'phone.startRevokeHint': 'Apps wie Tasker dürfen die Aufträge starten, die du für sie ausgewählt hast. Hiermit nimmst du allen diese Erlaubnis. In jeder App, die weiter starten soll, wählst du danach neu aus.',
   },
   ar: {
     'runs.strip': 'آخر عشر عمليات تشغيل، الأحدث على اليمين',
@@ -56,6 +60,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'أي نسخة تبقى؟',
     'compare.both': 'كلتاهما',
     'backup.tokens': 'ليست لديك كلمة مرور، لذلك يمكن قراءة رموز إشعاراتك في الملف. احفظه حيث لا يستطيع فتحه غيرك.',
+    'phone.startRevoke': 'سحب أذونات الأتمتة',
+    'phone.startRevokeHint': 'يمكن لتطبيقات مثل Tasker تشغيل المهام التي اخترتها لها. هذا يسحب الإذن منها كلها. اختر من جديد في كل تطبيق تريد أن يواصل.',
   },
   bg: {
     'runs.strip': 'Последните десет изпълнения, най-новото вдясно',
@@ -73,6 +79,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'Коя версия остава?',
     'compare.both': 'И двете',
     'backup.tokens': 'Нямаш парола, затова токените на известията ти се четат във файла. Запази го там, където само ти можеш да го отвориш.',
+    'phone.startRevoke': 'Отнемане на разрешенията за автоматизации',
+    'phone.startRevokeHint': 'Приложения като Tasker могат да стартират задачите, които си им избрал. Това отнема разрешението на всички. Във всяко приложение, което трябва да продължи, избери отново.',
   },
   ca: {
     'runs.strip': 'Les deu últimes execucions, la més recent a la dreta',
@@ -90,6 +98,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'Quina versió es queda?',
     'compare.both': 'Totes dues',
     'backup.tokens': 'No tens contrasenya, així que els tokens de les teves notificacions es poden llegir al fitxer. Desa\'l on només tu el puguis obrir.',
+    'phone.startRevoke': 'Retira els permisos d\'automatització',
+    'phone.startRevokeHint': 'Aplicacions com Tasker poden iniciar les tasques que has triat per a elles. Això retira el permís a totes. Torna a triar a cada aplicació que hagi de continuar.',
   },
   cs: {
     'runs.strip': 'Posledních deset běhů, nejnovější vpravo',
@@ -107,6 +117,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'Která verze zůstane?',
     'compare.both': 'Obě',
     'backup.tokens': 'Nemáš heslo, takže tokeny tvých oznámení se dají v souboru přečíst. Ulož ho tam, kde ho otevřeš jen ty.',
+    'phone.startRevoke': 'Odebrat oprávnění automatizacím',
+    'phone.startRevokeHint': 'Aplikace jako Tasker smějí spouštět úlohy, které jsi pro ně vybral. Tímto oprávnění odebereš všem. V každé aplikaci, která má pokračovat, vyber znovu.',
   },
   da: {
     'runs.strip': 'De sidste ti kørsler, den nyeste til højre',
@@ -124,6 +136,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'Hvilken version bliver?',
     'compare.both': 'Begge',
     'backup.tokens': 'Du har ingen adgangskode, så dine notifikationers tokens kan læses i filen. Gem den et sted, hvor kun du kan åbne den.',
+    'phone.startRevoke': 'Tag tilladelser til automatisering tilbage',
+    'phone.startRevokeHint': 'Apps som Tasker må starte de job, du har valgt til dem. Dette tager tilladelsen tilbage fra dem alle. Vælg igen i hver app, der skal fortsætte.',
   },
   el: {
     'runs.strip': 'Οι δέκα τελευταίες εκτελέσεις, η νεότερη δεξιά',
@@ -141,6 +155,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'Ποια έκδοση μένει;',
     'compare.both': 'Και οι δύο',
     'backup.tokens': 'Δεν έχεις κωδικό, οπότε τα token των ειδοποιήσεών σου διαβάζονται μέσα στο αρχείο. Αποθήκευσέ το εκεί που μόνο εσύ μπορείς να το ανοίξεις.',
+    'phone.startRevoke': 'Ανάκληση αδειών αυτοματισμού',
+    'phone.startRevokeHint': 'Εφαρμογές όπως το Tasker μπορούν να ξεκινούν τις εργασίες που διάλεξες για αυτές. Εδώ ανακαλείς την άδεια από όλες. Διάλεξε ξανά σε κάθε εφαρμογή που πρέπει να συνεχίσει.',
   },
   es: {
     'runs.strip': 'Las diez últimas ejecuciones, la más reciente a la derecha',
@@ -158,6 +174,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': '¿Qué versión se queda?',
     'compare.both': 'Ambas',
     'backup.tokens': 'No tienes contraseña, así que los tokens de tus notificaciones se pueden leer en el archivo. Guárdalo donde solo tú puedas abrirlo.',
+    'phone.startRevoke': 'Retirar los permisos de automatización',
+    'phone.startRevokeHint': 'Las aplicaciones como Tasker pueden iniciar las tareas que elegiste para ellas. Esto les retira el permiso a todas. Vuelve a elegir en cada aplicación que deba seguir.',
   },
   et: {
     'runs.strip': 'Viimased kümme käivitust, uusim paremal',
@@ -175,6 +193,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'Milline versioon jääb?',
     'compare.both': 'Mõlemad',
     'backup.tokens': 'Sul pole parooli, seega on sinu teavituste tokenid failis loetavad. Salvesta see sinna, kus ainult sina saad selle avada.',
+    'phone.startRevoke': 'Võta automatiseerimise load tagasi',
+    'phone.startRevokeHint': 'Sellised rakendused nagu Tasker tohivad käivitada töid, mille sa neile valisid. See võtab loa neilt kõigilt tagasi. Vali uuesti igas rakenduses, mis peab jätkama.',
   },
   eu: {
     'runs.strip': 'Azken hamar exekuzioak, berriena eskuinean',
@@ -192,6 +212,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'Zein bertsio geratzen da?',
     'compare.both': 'Biak',
     'backup.tokens': 'Ez duzu pasahitzik, beraz zure jakinarazpenen tokenak irakur daitezke fitxategian. Gorde zuk bakarrik ireki dezakezun lekuan.',
+    'phone.startRevoke': 'Kendu automatizazio-baimenak',
+    'phone.startRevokeHint': 'Tasker bezalako aplikazioek zuk haientzat aukeratutako lanak abiaraz ditzakete. Honek guztiei kentzen die baimena. Jarraitu behar duen aplikazio bakoitzean, aukeratu berriro.',
   },
   fa: {
     'runs.strip': 'ده اجرای آخر، تازه‌ترین در سمت راست',
@@ -209,6 +231,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'کدام نسخه می‌ماند؟',
     'compare.both': 'هر دو',
     'backup.tokens': 'گذرواژه نداری، پس توکن‌های اعلان‌هایت در فایل خوانا هستند. آن را جایی ذخیره کن که فقط خودت بتوانی بازش کنی.',
+    'phone.startRevoke': 'پس گرفتن اجازه‌های اتوماسیون',
+    'phone.startRevokeHint': 'برنامه‌هایی مثل Tasker می‌توانند کارهایی را که برایشان انتخاب کرده‌ای شروع کنند. این کار اجازه را از همه پس می‌گیرد. در هر برنامه‌ای که باید ادامه دهد، دوباره انتخاب کن.',
   },
   fi: {
     'runs.strip': 'Kymmenen viimeistä ajoa, uusin oikealla',
@@ -226,6 +250,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'Kumpi versio jää?',
     'compare.both': 'Molemmat',
     'backup.tokens': 'Sinulla ei ole salasanaa, joten ilmoitustesi tokenit ovat luettavissa tiedostossa. Tallenna se paikkaan, jossa vain sinä voit avata sen.',
+    'phone.startRevoke': 'Peru automaatioiden luvat',
+    'phone.startRevokeHint': 'Taskerin kaltaiset sovellukset saavat käynnistää niille valitsemasi työt. Tämä peruu luvan niiltä kaikilta. Valitse uudelleen jokaisessa sovelluksessa, jonka pitää jatkaa.',
   },
   fr: {
     'runs.strip': 'Les dix dernières exécutions, la plus récente à droite',
@@ -243,6 +269,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'Quelle version reste ?',
     'compare.both': 'Les deux',
     'backup.tokens': 'Vous n\'avez pas de mot de passe, les jetons de vos notifications sont donc lisibles dans le fichier. Enregistrez-le là où vous seul pouvez l\'ouvrir.',
+    'phone.startRevoke': 'Retirer les autorisations d\'automatisation',
+    'phone.startRevokeHint': 'Des applications comme Tasker peuvent lancer les tâches que vous avez choisies pour elles. Ceci retire l\'autorisation à toutes. Choisissez à nouveau dans chaque application qui doit continuer.',
   },
   gl: {
     'runs.strip': 'As dez últimas execucións, a máis recente á dereita',
@@ -260,6 +288,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'Que versión queda?',
     'compare.both': 'As dúas',
     'backup.tokens': 'Non tes contrasinal, así que os tokens das túas notificacións pódense ler no ficheiro. Gárdao onde só ti o poidas abrir.',
+    'phone.startRevoke': 'Retirar os permisos de automatización',
+    'phone.startRevokeHint': 'As aplicacións como Tasker poden iniciar as tarefas que escolliches para elas. Isto retíralles o permiso a todas. Volve escoller en cada aplicación que deba seguir.',
   },
   he: {
     'runs.strip': 'עשר ההרצות האחרונות, החדשה ביותר מימין',
@@ -277,6 +307,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'איזו גרסה נשארת?',
     'compare.both': 'שתיהן',
     'backup.tokens': 'אין לך סיסמה, ולכן אפשר לקרוא בקובץ את האסימונים של ההתראות שלך. כדאי לשמור אותו במקום שרק לך יש גישה אליו.',
+    'phone.startRevoke': 'ביטול הרשאות לאוטומציה',
+    'phone.startRevokeHint': 'אפליקציות כמו Tasker יכולות להפעיל את המשימות שנבחרו עבורן. זה מבטל את ההרשאה של כולן. בכל אפליקציה שצריכה להמשיך יש לבחור שוב.',
   },
   hi: {
     'runs.strip': 'पिछले दस चक्र, सबसे नया दाईं ओर',
@@ -294,6 +326,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'कौन सा संस्करण रहेगा?',
     'compare.both': 'दोनों',
     'backup.tokens': 'आपका कोई पासवर्ड नहीं है, इसलिए आपकी सूचनाओं के टोकन फ़ाइल में पढ़े जा सकते हैं। इसे वहाँ सहेजें जहाँ सिर्फ़ आप इसे खोल सकें।',
+    'phone.startRevoke': 'ऑटोमेशन की अनुमतियाँ वापस लें',
+    'phone.startRevokeHint': 'Tasker जैसे ऐप वे काम शुरू कर सकते हैं जो आपने उनके लिए चुने हैं। इससे सबकी अनुमति वापस ले ली जाती है। जिस ऐप को आगे भी चलना है, उसमें फिर से चुनें।',
   },
   hr: {
     'runs.strip': 'Posljednjih deset pokretanja, najnovije desno',
@@ -311,6 +345,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'Koja verzija ostaje?',
     'compare.both': 'Obje',
     'backup.tokens': 'Nemaš lozinku, pa se tokeni tvojih obavijesti mogu pročitati u datoteci. Spremi je tamo gdje je samo ti možeš otvoriti.',
+    'phone.startRevoke': 'Oduzmi dopuštenja automatizacijama',
+    'phone.startRevokeHint': 'Aplikacije poput Taskera smiju pokretati zadatke koje si za njih odabrao. Ovo oduzima dopuštenje svima. U svakoj aplikaciji koja treba nastaviti odaberi ponovno.',
   },
   hu: {
     'runs.strip': 'Az utolsó tíz futás, a legújabb jobbra',
@@ -328,6 +364,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'Melyik változat marad?',
     'compare.both': 'Mindkettő',
     'backup.tokens': 'Nincs jelszavad, ezért az értesítéseid tokenjei olvashatók a fájlban. Olyan helyre mentsd, ahol csak te tudod megnyitni.',
+    'phone.startRevoke': 'Automatizálási engedélyek visszavonása',
+    'phone.startRevokeHint': 'Az olyan alkalmazások, mint a Tasker, elindíthatják a nekik kiválasztott feladatokat. Ez mindegyiktől visszavonja az engedélyt. Válassz újra minden alkalmazásban, amelynek folytatnia kell.',
   },
   id: {
     'runs.strip': 'Sepuluh proses terakhir, yang terbaru di kanan',
@@ -345,6 +383,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'Versi mana yang tetap?',
     'compare.both': 'Keduanya',
     'backup.tokens': 'Anda tidak memiliki kata sandi, jadi token notifikasi Anda bisa dibaca di dalam berkas. Simpan di tempat yang hanya bisa Anda buka.',
+    'phone.startRevoke': 'Cabut izin otomatisasi',
+    'phone.startRevokeHint': 'Aplikasi seperti Tasker boleh memulai tugas yang Anda pilih untuknya. Ini mencabut izin dari semuanya. Pilih lagi di setiap aplikasi yang harus tetap berjalan.',
   },
   is: {
     'runs.strip': 'Síðustu tíu keyrslur, sú nýjasta lengst til hægri',
@@ -362,6 +402,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'Hvaða útgáfa verður eftir?',
     'compare.both': 'Báðar',
     'backup.tokens': 'Þú ert ekki með lykilorð, svo hægt er að lesa tóka tilkynninganna þinna í skránni. Vistaðu hana þar sem aðeins þú getur opnað hana.',
+    'phone.startRevoke': 'Afturkalla heimildir sjálfvirkni',
+    'phone.startRevokeHint': 'Forrit eins og Tasker mega ræsa verkin sem þú valdir fyrir þau. Þetta afturkallar heimildina hjá þeim öllum. Veldu aftur í hverju forriti sem á að halda áfram.',
   },
   it: {
     'runs.strip': 'Le ultime dieci esecuzioni, la più recente a destra',
@@ -379,6 +421,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'Quale versione resta?',
     'compare.both': 'Entrambe',
     'backup.tokens': 'Non hai una password, quindi i token delle tue notifiche si possono leggere nel file. Salvalo dove solo tu puoi aprirlo.',
+    'phone.startRevoke': 'Revoca i permessi di automazione',
+    'phone.startRevokeHint': 'App come Tasker possono avviare i lavori che hai scelto per loro. Questo revoca il permesso a tutte. Scegli di nuovo in ogni app che deve continuare.',
   },
   ja: {
     'runs.strip': '直近 10 回の実行、右端が最新',
@@ -396,6 +440,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'どちらの版を残しますか？',
     'compare.both': '両方',
     'backup.tokens': 'パスワードがないため、通知のトークンがファイルの中で読める状態になります。自分だけが開ける場所に保存してください。',
+    'phone.startRevoke': 'オートメーションの許可を取り消す',
+    'phone.startRevokeHint': 'Tasker などのアプリは、そのアプリ用に選んだジョブを開始できます。ここですべてのアプリの許可を取り消します。続けて使うアプリでは、もう一度選んでください。',
   },
   ko: {
     'runs.strip': '최근 실행 10회, 가장 최근이 오른쪽',
@@ -413,6 +459,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': '어느 버전을 남길까요?',
     'compare.both': '둘 다',
     'backup.tokens': '비밀번호가 없어서 알림 토큰을 파일에서 읽을 수 있습니다. 본인만 열 수 있는 곳에 저장하세요.',
+    'phone.startRevoke': '자동화 권한 회수',
+    'phone.startRevokeHint': 'Tasker 같은 앱은 그 앱에 골라 준 작업을 시작할 수 있습니다. 여기서 모든 앱의 권한을 회수합니다. 계속 쓸 앱에서는 다시 고르세요.',
   },
   lt: {
     'runs.strip': 'Paskutiniai dešimt paleidimų, naujausias dešinėje',
@@ -430,6 +478,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'Kuri versija lieka?',
     'compare.both': 'Abi',
     'backup.tokens': 'Neturi slaptažodžio, todėl tavo pranešimų prieigos raktus faile galima perskaityti. Išsaugok jį ten, kur tik tu gali jį atidaryti.',
+    'phone.startRevoke': 'Atšaukti automatizavimo leidimus',
+    'phone.startRevokeHint': 'Tokios programėlės kaip „Tasker“ gali paleisti užduotis, kurias joms parinkai. Tai atšaukia visų jų leidimą. Kiekvienoje programėlėje, kuri turi tęsti, pasirink iš naujo.',
   },
   lv: {
     'runs.strip': 'Pēdējās desmit palaišanas, jaunākā pa labi',
@@ -447,6 +497,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'Kura versija paliek?',
     'compare.both': 'Abas',
     'backup.tokens': 'Tev nav paroles, tāpēc tavu paziņojumu pilnvaras failā ir izlasāmas. Saglabā to tur, kur tikai tu vari to atvērt.',
+    'phone.startRevoke': 'Atsaukt automatizācijas atļaujas',
+    'phone.startRevokeHint': 'Tādas lietotnes kā Tasker drīkst palaist uzdevumus, ko tām izvēlējies. Šis atsauc atļauju tām visām. Katrā lietotnē, kurai jāturpina, izvēlies vēlreiz.',
   },
   ms: {
     'runs.strip': 'Sepuluh larian terakhir, yang terbaru di kanan',
@@ -464,6 +516,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'Versi mana yang kekal?',
     'compare.both': 'Kedua-duanya',
     'backup.tokens': 'Anda tiada kata laluan, jadi token pemberitahuan anda boleh dibaca dalam fail. Simpan di tempat yang hanya anda boleh buka.',
+    'phone.startRevoke': 'Tarik balik kebenaran automasi',
+    'phone.startRevokeHint': 'Aplikasi seperti Tasker boleh memulakan tugas yang anda pilih untuknya. Ini menarik balik kebenaran daripada semuanya. Pilih semula dalam setiap aplikasi yang perlu diteruskan.',
   },
   nl: {
     'runs.strip': 'De laatste tien runs, de nieuwste rechts',
@@ -481,6 +535,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'Welke versie blijft?',
     'compare.both': 'Beide',
     'backup.tokens': 'Je hebt geen wachtwoord, dus de tokens van je meldingen zijn leesbaar in het bestand. Sla het op waar alleen jij het kunt openen.',
+    'phone.startRevoke': 'Toestemmingen voor automatisering intrekken',
+    'phone.startRevokeHint': 'Apps zoals Tasker mogen de taken starten die je ervoor hebt gekozen. Hiermee trek je de toestemming van allemaal in. Kies opnieuw in elke app die door moet gaan.',
   },
   no: {
     'runs.strip': 'De ti siste kjøringene, den nyeste til høyre',
@@ -498,6 +554,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'Hvilken versjon blir?',
     'compare.both': 'Begge',
     'backup.tokens': 'Du har ikke noe passord, så tokenene for varslene dine kan leses i filen. Lagre den et sted der bare du kan åpne den.',
+    'phone.startRevoke': 'Trekk tilbake tillatelser for automatisering',
+    'phone.startRevokeHint': 'Apper som Tasker kan starte jobbene du har valgt for dem. Dette trekker tilbake tillatelsen fra alle. Velg på nytt i hver app som skal fortsette.',
   },
   pl: {
     'runs.strip': 'Ostatnie dziesięć przebiegów, najnowszy po prawej',
@@ -515,6 +573,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'Która wersja zostaje?',
     'compare.both': 'Obie',
     'backup.tokens': 'Nie masz hasła, więc tokeny twoich powiadomień można odczytać w pliku. Zapisz go tam, gdzie tylko ty możesz go otworzyć.',
+    'phone.startRevoke': 'Cofnij uprawnienia automatyzacji',
+    'phone.startRevokeHint': 'Aplikacje takie jak Tasker mogą uruchamiać zadania wybrane dla nich. To cofa uprawnienie im wszystkim. W każdej aplikacji, która ma działać dalej, wybierz ponownie.',
   },
   pt: {
     'runs.strip': 'As dez últimas execuções, a mais recente à direita',
@@ -532,6 +592,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'Que versão fica?',
     'compare.both': 'Ambas',
     'backup.tokens': 'Não tens palavra-passe, por isso os tokens das tuas notificações podem ser lidos no ficheiro. Guarda-o onde só tu o possas abrir.',
+    'phone.startRevoke': 'Retirar as permissões de automatização',
+    'phone.startRevokeHint': 'Aplicações como o Tasker podem iniciar as tarefas que escolheste para elas. Isto retira a permissão a todas. Volta a escolher em cada aplicação que deva continuar.',
   },
   ro: {
     'runs.strip': 'Ultimele zece rulări, cea mai nouă în dreapta',
@@ -549,6 +611,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'Ce versiune rămâne?',
     'compare.both': 'Ambele',
     'backup.tokens': 'Nu ai parolă, așa că tokenurile notificărilor tale pot fi citite în fișier. Salvează-l acolo unde numai tu îl poți deschide.',
+    'phone.startRevoke': 'Retrage permisiunile de automatizare',
+    'phone.startRevokeHint': 'Aplicații precum Tasker pot porni sarcinile pe care le-ai ales pentru ele. Aceasta le retrage permisiunea tuturor. Alege din nou în fiecare aplicație care trebuie să continue.',
   },
   ru: {
     'runs.strip': 'Последние десять запусков, самый новый справа',
@@ -566,6 +630,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'Какая версия остаётся?',
     'compare.both': 'Обе',
     'backup.tokens': 'У вас нет пароля, поэтому токены ваших уведомлений можно прочитать в файле. Сохраните его там, где открыть его можете только вы.',
+    'phone.startRevoke': 'Отозвать разрешения автоматизации',
+    'phone.startRevokeHint': 'Приложения вроде Tasker могут запускать задания, которые вы для них выбрали. Здесь разрешение отзывается у всех. В каждом приложении, которое должно продолжать, выберите заново.',
   },
   sk: {
     'runs.strip': 'Posledných desať behov, najnovší vpravo',
@@ -583,6 +649,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'Ktorá verzia zostane?',
     'compare.both': 'Obe',
     'backup.tokens': 'Nemáš heslo, takže tokeny tvojich oznámení sa dajú v súbore prečítať. Ulož ho tam, kde ho otvoríš len ty.',
+    'phone.startRevoke': 'Odobrať povolenia automatizáciám',
+    'phone.startRevokeHint': 'Aplikácie ako Tasker smú spúšťať úlohy, ktoré si pre ne vybral. Týmto povolenie odoberieš všetkým. V každej aplikácii, ktorá má pokračovať, vyber znova.',
   },
   sl: {
     'runs.strip': 'Zadnjih deset zagonov, najnovejši desno',
@@ -600,6 +668,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'Katera različica ostane?',
     'compare.both': 'Obe',
     'backup.tokens': 'Nimaš gesla, zato je žetone tvojih obvestil mogoče prebrati v datoteki. Shrani jo tja, kjer jo lahko odpreš samo ti.',
+    'phone.startRevoke': 'Prekliči dovoljenja za avtomatizacije',
+    'phone.startRevokeHint': 'Aplikacije, kot je Tasker, smejo zagnati opravila, ki si jih izbral zanje. S tem dovoljenje prekličeš vsem. V vsaki aplikaciji, ki naj nadaljuje, izberi znova.',
   },
   sr: {
     'runs.strip': 'Последњих десет покретања, најновије десно',
@@ -617,6 +687,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'Која верзија остаје?',
     'compare.both': 'Обе',
     'backup.tokens': 'Немаш лозинку, па токени твојих обавештења могу да се прочитају у датотеци. Сачувај је тамо где само ти можеш да је отвориш.',
+    'phone.startRevoke': 'Повуци дозволе за аутоматизацију',
+    'phone.startRevokeHint': 'Апликације као што је Tasker смеју да покрећу послове које си за њих изабрао. Ово повлачи дозволу свима. У свакој апликацији која треба да настави изабери поново.',
   },
   sv: {
     'runs.strip': 'De tio senaste körningarna, den nyaste längst till höger',
@@ -634,6 +706,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'Vilken version blir kvar?',
     'compare.both': 'Båda',
     'backup.tokens': 'Du har inget lösenord, så dina aviseringars tokens går att läsa i filen. Spara den där bara du kan öppna den.',
+    'phone.startRevoke': 'Ta tillbaka behörigheter för automatisering',
+    'phone.startRevokeHint': 'Appar som Tasker får starta jobben du har valt åt dem. Det här tar tillbaka behörigheten från alla. Välj igen i varje app som ska fortsätta.',
   },
   th: {
     'runs.strip': 'การทำงานสิบครั้งล่าสุด ครั้งใหม่สุดอยู่ทางขวา',
@@ -651,6 +725,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'จะเก็บฉบับไหนไว้',
     'compare.both': 'ทั้งสอง',
     'backup.tokens': 'คุณยังไม่มีรหัสผ่าน โทเค็นของการแจ้งเตือนจึงอ่านได้ในไฟล์ บันทึกไว้ในที่ที่มีแต่คุณเปิดได้',
+    'phone.startRevoke': 'ยกเลิกสิทธิ์ของระบบอัตโนมัติ',
+    'phone.startRevokeHint': 'แอปอย่าง Tasker เริ่มงานที่คุณเลือกไว้ให้ได้ ปุ่มนี้ยกเลิกสิทธิ์ของทุกแอป แล้วเลือกใหม่ในแต่ละแอปที่ต้องการให้ทำงานต่อ',
   },
   tr: {
     'runs.strip': 'Son on çalıştırma, en yenisi sağda',
@@ -668,6 +744,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'Hangi sürüm kalsın?',
     'compare.both': 'İkisi de',
     'backup.tokens': 'Parolan yok, bu yüzden bildirimlerinin belirteçleri dosyada okunabilir. Dosyayı yalnızca senin açabileceğin bir yere kaydet.',
+    'phone.startRevoke': 'Otomasyon izinlerini geri al',
+    'phone.startRevokeHint': 'Tasker gibi uygulamalar, onlar için seçtiğin işleri başlatabilir. Bu, izni hepsinden geri alır. Devam etmesi gereken her uygulamada yeniden seç.',
   },
   uk: {
     'runs.strip': 'Останні десять запусків, найновіший праворуч',
@@ -685,6 +763,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'Яка версія залишається?',
     'compare.both': 'Обидві',
     'backup.tokens': 'У вас немає пароля, тому токени ваших сповіщень можна прочитати у файлі. Збережіть його там, де відкрити його можете лише ви.',
+    'phone.startRevoke': 'Відкликати дозволи автоматизації',
+    'phone.startRevokeHint': 'Застосунки на зразок Tasker можуть запускати завдання, які ви для них вибрали. Тут дозвіл відкликається в усіх. У кожному застосунку, який має працювати далі, виберіть знову.',
   },
   vi: {
     'runs.strip': 'Mười lần chạy gần nhất, mới nhất ở bên phải',
@@ -702,6 +782,8 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'Giữ lại bản nào?',
     'compare.both': 'Cả hai',
     'backup.tokens': 'Bạn chưa có mật khẩu, nên có thể đọc được token thông báo của bạn trong tệp. Hãy lưu tệp ở nơi chỉ bạn mở được.',
+    'phone.startRevoke': 'Thu hồi quyền tự động hóa',
+    'phone.startRevokeHint': 'Các ứng dụng như Tasker được phép bắt đầu những công việc bạn đã chọn cho chúng. Nút này thu hồi quyền của tất cả. Hãy chọn lại trong từng ứng dụng cần tiếp tục.',
   },
   zh: {
     'runs.strip': '最近十次运行，最新的在右边',
@@ -719,5 +801,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': '保留哪个版本？',
     'compare.both': '两个都留',
     'backup.tokens': '你没有设置密码，因此文件中可以直接读到通知的令牌。请把它保存在只有你能打开的地方。',
+    'phone.startRevoke': '收回自动化权限',
+    'phone.startRevokeHint': 'Tasker 之类的应用可以启动你为它们选择的任务。这里会收回所有应用的权限。对于需要继续使用的应用，请在其中重新选择。',
   },
 };

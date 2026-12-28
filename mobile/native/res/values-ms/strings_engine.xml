@@ -53,6 +53,9 @@
     <string name="plugin_title">Mulakan tugas</string>
     <string name="plugin_intro">Pilih apa yang dimulakan oleh automasi anda. Ia dikira sebagai larian yang anda mulakan sendiri, jadi syarat bateri dan rangkaian dalam Tetapan tidak menahannya.</string>
     <string name="plugin_empty">Belum ada tugas untuk dimulakan. Cipta satu dalam ArrowLoop, kemudian kembali ke sini.</string>
+    <string name="plugin_asker_why">Aplikasi ini kemudian boleh memulakan apa yang anda pilih di sini. Anda boleh menariknya balik dalam tetapan ArrowLoop.</string>
+    <string name="plugin_asker_unknown">Android tidak menyatakan aplikasi mana yang meminta</string>
+    <string name="plugin_asker_unknown_why">Pilih sesuatu hanya jika anda baru datang dari aplikasi automasi anda.</string>
     <string name="plugin_all">Semua tugas</string>
     <string name="plugin_all_detail">Setiap tugas yang tidak dijeda</string>
     <string name="plugin_paused">Dijeda, tetapi tetap bermula</string>

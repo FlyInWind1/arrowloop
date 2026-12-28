@@ -822,6 +822,20 @@ class EngineModule(private val context: ReactApplicationContext) :
         }
     }
 
+    /** Whether StartJobActivity ever gave an automation app a job to start. */
+    @ReactMethod
+    fun startsAllowed(promise: Promise) = promise.resolve(StartJobReceiver.key(context, make = false).isNotEmpty())
+
+    @ReactMethod
+    fun revokeStarts(promise: Promise) {
+        try {
+            StartJobReceiver.revoke(context)
+            promise.resolve(null)
+        } catch (e: IOException) {
+            promise.reject("start-job", e.message ?: "could not take the permissions back")
+        }
+    }
+
     // Non-null parameters, as React Native's interface declares them; nullable
     // ones would override nothing.
     override fun onActivityResult(activity: Activity, requestCode: Int, resultCode: Int, data: Intent?) {

@@ -178,6 +178,8 @@ export function Settings() {
   const [backupSaid, setBackupSaid] = useState("");
   /** Whether a password locks the exported file, or null until the engine says. */
   const [sealed, setSealed] = useState<boolean | null>(null);
+  /** Whether an automation app was given a job to start. */
+  const [startsAllowed, setStartsAllowed] = useState(false);
   /** A locked backup that waits for its password. */
   const [lock, setLock] = useState<PickedFile | null>(null);
   const [password, setPassword] = useState("");
@@ -388,6 +390,7 @@ export function Settings() {
     // Not awaited: starting the server can take seconds.
     engine.appData().then(setAppData, () => {});
     engine.sharedFolders().then(setShared, () => {});
+    engine.startsAllowed().then(setStartsAllowed, () => {});
     setNotify(await notificationsGranted());
     api.capabilities().then(
       (c) => {
@@ -604,6 +607,17 @@ export function Settings() {
                 glyph="IconPhone"
                 hint={t("phone.makerRulesHint")}
                 onPress={() => void engine.openMakerRules()}
+              />
+            </ButtonRow>
+          ) : null}
+          {startsAllowed ? (
+            <ButtonRow>
+              <ConfirmButton
+                label={t("phone.startRevoke")}
+                glyph="IconTrash"
+                hint={t("phone.startRevokeHint")}
+                verb="remove"
+                onConfirm={() => engine.revokeStarts().then(refresh, (e: unknown) => Alert.alert(t("phone.startRevoke"), errorText(t, e)))}
               />
             </ButtonRow>
           ) : null}

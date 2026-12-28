@@ -53,6 +53,9 @@
     <string name="plugin_title">Покрени посао</string>
     <string name="plugin_intro">Изабери шта твоја аутоматизација покреће. То се рачуна као покретање које си сам покренуо, па га услови за батерију и мрежу у подешавањима не задржавају.</string>
     <string name="plugin_empty">Још нема послова за покретање. Направи један у ArrowLoop-у и врати се овде.</string>
+    <string name="plugin_asker_why">Ова апликација после тога сме да покреће оно што овде изабереш. То можеш да повучеш у подешавањима ArrowLoop-а.</string>
+    <string name="plugin_asker_unknown">Android не каже која апликација пита</string>
+    <string name="plugin_asker_unknown_why">Изабери нешто само ако управо долазиш из своје апликације за аутоматизацију.</string>
     <string name="plugin_all">Сви послови</string>
     <string name="plugin_all_detail">Сваки посао који није на паузи</string>
     <string name="plugin_paused">На паузи, али се ипак покреће</string>

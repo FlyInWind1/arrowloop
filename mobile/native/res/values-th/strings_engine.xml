@@ -53,6 +53,9 @@
     <string name="plugin_title">เริ่มงาน</string>
     <string name="plugin_intro">เลือกสิ่งที่ระบบอัตโนมัติของคุณจะเริ่ม การเริ่มนี้นับเหมือนคุณเริ่มเอง เงื่อนไขแบตเตอรี่และเครือข่ายในการตั้งค่าจึงไม่รั้งไว้</string>
     <string name="plugin_empty">ยังไม่มีงานให้เริ่ม สร้างงานใน ArrowLoop ก่อน แล้วกลับมาที่นี่</string>
+    <string name="plugin_asker_why">หลังจากนี้แอปนี้จะเริ่มสิ่งที่คุณเลือกที่นี่ได้ คุณยกเลิกได้ในการตั้งค่าของ ArrowLoop</string>
+    <string name="plugin_asker_unknown">Android ไม่ได้บอกว่าแอปใดเป็นผู้ขอ</string>
+    <string name="plugin_asker_unknown_why">เลือกเฉพาะเมื่อคุณเพิ่งมาที่นี่จากแอประบบอัตโนมัติของคุณ</string>
     <string name="plugin_all">งานทั้งหมด</string>
     <string name="plugin_all_detail">ทุกงานที่ไม่ได้หยุดชั่วคราว</string>
     <string name="plugin_paused">หยุดชั่วคราว แต่ยังเริ่มได้</string>

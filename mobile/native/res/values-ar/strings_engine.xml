@@ -53,6 +53,9 @@
     <string name="plugin_title">ابدأ مهمة</string>
     <string name="plugin_intro">اختر ما تشغّله أتمتتك. يُحسب هذا تشغيلًا تبدؤه بنفسك، لذلك لا توقفه شروط البطارية والشبكة في الإعدادات.</string>
     <string name="plugin_empty">لا توجد مهام لتشغيلها بعد. أنشئ مهمة في ArrowLoop ثم عد إلى هنا.</string>
+    <string name="plugin_asker_why">يستطيع هذا التطبيق بعدها تشغيل ما تختاره هنا. يمكنك سحب ذلك في إعدادات ArrowLoop.</string>
+    <string name="plugin_asker_unknown">لا يذكر Android أي تطبيق يطلب ذلك</string>
+    <string name="plugin_asker_unknown_why">لا تختر شيئًا إلا إذا جئت للتو من تطبيق الأتمتة لديك.</string>
     <string name="plugin_all">كل المهام</string>
     <string name="plugin_all_detail">كل مهمة غير متوقفة مؤقتًا</string>
     <string name="plugin_paused">متوقفة مؤقتًا، لكنها تبدأ رغم ذلك</string>

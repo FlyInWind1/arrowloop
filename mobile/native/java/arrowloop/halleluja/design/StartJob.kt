@@ -105,6 +105,20 @@ object StartJob {
         return out
     }
 
+    /**
+     * An app's name for the picker. The app chooses it, so line breaks and
+     * marks that turn the direction of the text come out, and an app without
+     * one goes by its package.
+     */
+    fun appName(label: String?, app: String): String =
+        label.orEmpty()
+            .filter { it.category != CharCategory.FORMAT }
+            .map { if (it.isWhitespace() || it.isISOControl()) ' ' else it }
+            .joinToString("")
+            .replace(Regex(" +"), " ")
+            .trim()
+            .ifEmpty { app }
+
     /** internal/jobid.Legacy: the first six bytes of SHA-256 over "job:" and the name. */
     private fun legacyId(name: String): String =
         MessageDigest.getInstance("SHA-256").digest("job:$name".toByteArray())

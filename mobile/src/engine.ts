@@ -69,6 +69,10 @@ interface EngineNativeModule {
   systemAccent(): Promise<AccentTones | null>;
   /** Hands the look to the automation picker, which draws it without React Native; see pluginLook.ts. */
   setLook(json: string): Promise<void>;
+  /** Whether that picker ever gave an app a job to start. */
+  startsAllowed(): Promise<boolean>;
+  /** Makes every start given out there invalid. */
+  revokeStarts(): Promise<void>;
   /** Opens the window on another instance at the path its engine handed out. */
   openRemote(path: string, title: string, close: string): Promise<void>;
   lightNavigationBar(light: boolean): void;
@@ -304,6 +308,8 @@ export const engine = {
   readLostKey: () => (native ? native.readLostKey() : Promise.resolve()),
   systemAccent: (): Promise<AccentTones | null> => (native ? native.systemAccent() : Promise.resolve(null)),
   setLook: (json: string) => (native ? native.setLook(json) : Promise.resolve()),
+  startsAllowed: () => (native ? native.startsAllowed() : Promise.resolve(false)),
+  revokeStarts: () => (native ? native.revokeStarts() : missing()),
   openRemote: (path: string, title: string, close: string) =>
     native ? native.openRemote(path, title, close) : missing(),
   lightNavigationBar: (light: boolean) => native?.lightNavigationBar(light),

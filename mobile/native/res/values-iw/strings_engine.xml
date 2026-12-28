@@ -53,6 +53,9 @@
     <string name="plugin_title">הפעלת משימה</string>
     <string name="plugin_intro">אפשר לבחור מה האוטומציה תפעיל. זה נחשב להרצה שהפעלת בעצמך, ולכן תנאי הסוללה והרשת בהגדרות לא מעכבים אותה.</string>
     <string name="plugin_empty">אין עדיין משימות להפעלה. אפשר ליצור משימה ב־ArrowLoop ולחזור לכאן.</string>
+    <string name="plugin_asker_why">האפליקציה הזאת תוכל להפעיל את מה שייבחר כאן. אפשר לבטל את זה בהגדרות של ArrowLoop.</string>
+    <string name="plugin_asker_unknown">Android לא מציין איזו אפליקציה מבקשת</string>
+    <string name="plugin_asker_unknown_why">כדאי לבחור משהו רק אם הגעת לכאן עכשיו מאפליקציית האוטומציה שלך.</string>
     <string name="plugin_all">כל המשימות</string>
     <string name="plugin_all_detail">כל משימה שאינה מושהית</string>
     <string name="plugin_paused">מושהית, אבל מופעלת בכל זאת</string>

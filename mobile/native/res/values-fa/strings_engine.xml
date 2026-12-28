@@ -53,6 +53,9 @@
     <string name="plugin_title">شروع یک کار</string>
     <string name="plugin_intro">انتخاب کن اتوماسیونت چه چیزی را شروع کند. این مثل اجرایی حساب می‌شود که خودت شروع می‌کنی، پس شرایط باتری و شبکه در تنظیمات جلویش را نمی‌گیرد.</string>
     <string name="plugin_empty">هنوز کاری برای شروع نیست. یکی در ArrowLoop بساز و بعد به اینجا برگرد.</string>
+    <string name="plugin_asker_why">این برنامه پس از آن می‌تواند آنچه را اینجا انتخاب می‌کنی شروع کند. در تنظیمات ArrowLoop می‌توانی آن را پس بگیری.</string>
+    <string name="plugin_asker_unknown">اندروید نمی‌گوید کدام برنامه درخواست می‌کند</string>
+    <string name="plugin_asker_unknown_why">فقط وقتی چیزی انتخاب کن که همین حالا از برنامهٔ اتوماسیونت به اینجا آمده‌ای.</string>
     <string name="plugin_all">همه کارها</string>
     <string name="plugin_all_detail">هر کاری که متوقف نیست</string>
     <string name="plugin_paused">متوقف، ولی باز هم شروع می‌شود</string>
