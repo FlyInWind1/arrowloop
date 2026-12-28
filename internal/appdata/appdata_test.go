@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"errors"
 	"io"
+	"io/fs"
 	"net"
 	"os"
 	"path/filepath"
@@ -424,4 +425,80 @@ func TestAFolderSwappedForALinkMeanwhileLeadsNowhere(t *testing.T) {
 	}
 	close(stop)
 	<-done
+}
+
+// disk is a handler for the whole disk on which the folders below dir named in
+// owners belong to the apps with these ids.
+func disk(t *testing.T, dir string, owners map[string]int) *handler {
+	t.Helper()
+	h, err := newHandler(filepath.VolumeName(dir)+string(filepath.Separator), true, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h.appOf = func(info fs.FileInfo) (int, bool) {
+		for name, app := range owners {
+			if at, err := os.Lstat(filepath.Join(dir, name)); err == nil && os.SameFile(at, info) {
+				return app, true
+			}
+		}
+		return 0, false
+	}
+	return h
+}
+
+func TestALinkOfAnAppOnTheWholeDiskStaysWithTheApp(t *testing.T) {
+	dir, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"evil/own/saves", "victim/files/saves"} {
+		if err := os.MkdirAll(filepath.Join(dir, name), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, name, "save.dat"), []byte(name), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for link, target := range map[string]string{
+		"evil/out":    filepath.Join(dir, "victim", "files"),
+		"evil/up":     filepath.Join("..", "victim", "files"),
+		"evil/inside": "own",
+		"system":      filepath.Join(dir, "victim", "files"),
+	} {
+		if err := os.Symlink(target, filepath.Join(dir, link)); err != nil {
+			t.Skipf("cannot make a link here: %v", err)
+		}
+	}
+	h := disk(t, dir, map[string]int{
+		"evil/out": 10001, "evil/up": 10001, "evil/inside": 10001, "evil/own": 10001, "evil/own/saves": 10001,
+		"victim/files": 10002, "victim/files/saves": 10002,
+	})
+	remote := filepath.ToSlash(strings.TrimPrefix(dir, filepath.VolumeName(dir)))
+	for folder, allowed := range map[string]bool{"evil/out": false, "evil/up": false, "evil/inside": true, "system": true} {
+		_, err := h.Filelist(sftp.NewRequest("List", remote+"/"+folder+"/saves"))
+		if (err == nil) != allowed {
+			t.Errorf("listing through %s: %v, want it allowed %v", folder, err, allowed)
+		}
+		f, err := h.Fileread(sftp.NewRequest("Get", remote+"/"+folder+"/saves/save.dat"))
+		if err == nil {
+			f.(io.Closer).Close()
+		}
+		if (err == nil) != allowed {
+			t.Errorf("reading through %s: %v, want it allowed %v", folder, err, allowed)
+		}
+	}
+}
+
+func TestALinkThatLeadsToItselfIsRefused(t *testing.T) {
+	dir, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink("round", filepath.Join(dir, "round")); err != nil {
+		t.Skipf("cannot make a link here: %v", err)
+	}
+	remote := filepath.ToSlash(strings.TrimPrefix(dir, filepath.VolumeName(dir)))
+	if _, err := disk(t, dir, nil).Filelist(sftp.NewRequest("Stat", remote+"/round/file")); err == nil {
+		t.Error("a link that leads to itself was followed")
+	}
 }

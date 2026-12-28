@@ -2,6 +2,7 @@ package appdata
 
 import (
 	"errors"
+	"io/fs"
 	"os"
 	"syscall"
 
@@ -54,4 +55,16 @@ func (h *handler) handOver(f *os.File, app *os.Root, dir bool) error {
 		return nil
 	}
 	return err
+}
+
+// Android gives every app a user of its own from firstApp up, and each person
+// on the phone a range of users as wide as perPerson.
+const (
+	firstApp  = 10000
+	perPerson = 100000
+)
+
+func appOf(info fs.FileInfo) (int, bool) {
+	uid := int(info.Sys().(*syscall.Stat_t).Uid)
+	return uid, uid%perPerson >= firstApp
 }

@@ -8,6 +8,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/pkg/sftp"
@@ -22,6 +23,9 @@ type handler struct {
 	root     string
 	readOnly bool
 	adopt    bool
+
+	// appOf is the app that owns a file, if one does.
+	appOf func(fs.FileInfo) (id int, ok bool)
 }
 
 func newHandler(root string, readOnly, adopt bool) (*handler, error) {
@@ -36,7 +40,7 @@ func newHandler(root string, readOnly, adopt bool) (*handler, error) {
 	if !info.IsDir() {
 		return nil, errors.New(root + " is not a folder")
 	}
-	return &handler{root: real, readOnly: readOnly, adopt: adopt}, nil
+	return &handler{root: real, readOnly: readOnly, adopt: adopt, appOf: appOf}, nil
 }
 
 var errDenied = sftp.ErrSSHFxPermissionDenied
@@ -76,22 +80,127 @@ func (h *handler) find(p string) (spot, error) {
 	return spot{dir: app, name: filepath.FromSlash(rest), path: at, app: first}, nil
 }
 
-// onDisk finds a path of the whole disk, which has nothing outside it. Links on
-// the way may be absolute there, as those of Android's system folders are.
+// onDisk finds a path of the whole disk.
 func (h *handler) onDisk(rel string) (spot, error) {
-	parent, name := h.root, "."
-	if rel != "" {
-		var err error
-		if parent, err = filepath.EvalSymlinks(filepath.Join(h.root, filepath.FromSlash(path.Dir(rel)))); err != nil {
-			return spot{}, err
-		}
-		name = path.Base(rel)
+	if rel == "" {
+		dir, err := os.OpenRoot(h.root)
+		return spot{dir: dir, name: ".", path: h.root}, err
 	}
-	dir, err := os.OpenRoot(parent)
+	dir, at, err := h.follow(path.Dir(rel))
 	if err != nil {
 		return spot{}, err
 	}
-	return spot{dir: dir, name: name, path: filepath.Join(parent, name)}, nil
+	name := path.Base(rel)
+	return spot{dir: dir, name: name, path: filepath.Join(at, name)}, nil
+}
+
+// maxLinks is how many links one path may lead through, as many as Linux allows.
+const maxLinks = 40
+
+// follow opens the folder rel of the whole disk one part at a time and returns
+// where it is. The links of Android's own folders lead anywhere, but an app can
+// put one into its folder too, and that may only lead to what the app owns or
+// into the shared storage.
+func (h *handler) follow(rel string) (*os.Root, string, error) {
+	dir, err := os.OpenRoot(h.root)
+	if err != nil {
+		return nil, "", err
+	}
+	w := walk{handler: h, dir: dir, at: h.root, linkers: map[int]bool{}}
+	for left := parts(rel); len(left) > 0; {
+		if left, err = w.step(left[0], left[1:]); err != nil {
+			w.dir.Close()
+			return nil, "", err
+		}
+	}
+	if !w.allowed() {
+		w.dir.Close()
+		return nil, "", errDenied
+	}
+	return w.dir, w.at, nil
+}
+
+// walk is how far follow has come: the folder it stands in and where that is.
+type walk struct {
+	*handler
+	dir *os.Root
+	at  string
+
+	links int
+	// linkers are the apps that own a link on the way.
+	linkers map[int]bool
+	// single says the walk is below the folder that keeps those of single apps
+	// in the shared storage.
+	single bool
+}
+
+// step goes to part and returns what is left of the way behind it.
+func (w *walk) step(part string, left []string) ([]string, error) {
+	if part == ".." {
+		up := strings.TrimPrefix(filepath.Dir(w.at), w.root)
+		return append(parts(up), left...), w.restart()
+	}
+	info, err := w.dir.Lstat(part)
+	if err != nil {
+		return nil, err
+	}
+	if info.Mode()&fs.ModeSymlink != 0 {
+		if w.links++; w.links > maxLinks {
+			return nil, errDenied
+		}
+		if app, ok := w.appOf(info); ok {
+			w.linkers[app] = true
+		}
+		target, err := w.dir.Readlink(part)
+		if err == nil && filepath.IsAbs(target) {
+			target = strings.TrimPrefix(target, filepath.VolumeName(target))
+			err = w.restart()
+		}
+		return append(parts(target), left...), err
+	}
+	if android, err := w.dir.Lstat("Android"); err == nil && os.SameFile(android, info) {
+		w.single = true
+	}
+	// A folder an app has swapped for a link since leads no further than the
+	// one above it.
+	next, err := w.dir.OpenRoot(part)
+	if err != nil {
+		return nil, err
+	}
+	w.enter(next, filepath.Join(w.at, part))
+	return left, nil
+}
+
+func (w *walk) restart() error {
+	top, err := os.OpenRoot(w.root)
+	if err == nil {
+		w.enter(top, w.root)
+		w.single = false
+	}
+	return err
+}
+
+func (w *walk) enter(dir *os.Root, at string) {
+	w.dir.Close()
+	w.dir, w.at = dir, at
+}
+
+// allowed reports whether the links on the way may lead here.
+func (w *walk) allowed() bool {
+	if len(w.linkers) == 0 || !w.single && strings.HasPrefix(filepath.ToSlash(w.at)+"/", "/storage/") {
+		return true
+	}
+	here, err := w.dir.Stat(".")
+	if err != nil {
+		return false
+	}
+	app, ok := w.appOf(here)
+	return ok && len(w.linkers) == 1 && w.linkers[app]
+}
+
+// parts are the names in p, without those that lead nowhere.
+func parts(p string) []string {
+	return slices.DeleteFunc(strings.Split(filepath.ToSlash(p), "/"), func(s string) bool { return s == "" || s == "." })
 }
 
 // change finds a path that is to be changed.
