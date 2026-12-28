@@ -312,14 +312,14 @@ func TestTheGroupSeesHiddenFoldersOnlyWhenItAsks(t *testing.T) {
 	}
 }
 
-func TestTheOwnersLogQuotesTheNameAnInstanceGivesItself(t *testing.T) {
+func TestTheOwnersLogKeepsTheNameOfAnInstanceOnOneLine(t *testing.T) {
 	a, b, _, bID := pairedPair(t, "")
 	if status, body := a.send(t, http.MethodPut, "/api/connect", `{"name":"Attic\nforged line"}`); status != http.StatusOK {
 		t.Fatalf("rename = %d %s", status, body)
 	}
 	eventually(t, "the new name on the owner", func() bool {
 		for _, m := range b.connect(t).Members {
-			if m.Name == "Attic\nforged line" {
+			if m.Name == "Atticforged line" {
 				return true
 			}
 		}
@@ -330,8 +330,8 @@ func TestTheOwnersLogQuotesTheNameAnInstanceGivesItself(t *testing.T) {
 		t.Fatalf("save = %d %s", status, body)
 	}
 	logged := b.log.String()
-	if strings.Contains(logged, "\nforged line") || !strings.Contains(logged, `"Attic\nforged line"`) {
-		t.Errorf("the owner's log = %q, want the name quoted on one line", logged)
+	if !strings.Contains(logged, `"Atticforged line"`) {
+		t.Errorf("the owner's log = %q, want the name on one line", logged)
 	}
 }
 
