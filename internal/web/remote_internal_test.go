@@ -147,7 +147,7 @@ func TestAWindowsCallComesFromAnInstanceAlone(t *testing.T) {
 
 func TestAnEventStreamFarBehindItsWindowEnds(t *testing.T) {
 	var feeds remoteFeeds
-	f, ok := feeds.add("member", func() {})
+	f, ok := feeds.add("member", true, func() {})
 	if !ok {
 		t.Fatal("no stream started")
 	}
@@ -366,5 +366,31 @@ func TestShortTextTravelsAsItIs(t *testing.T) {
 func TestAPageTheFortressOpenedGetsNoDiagnostics(t *testing.T) {
 	if !closedToOpened(http.MethodGet, "/api/diagnostics") {
 		t.Error("GET /api/diagnostics is open to a page the fortress opened")
+	}
+}
+
+func TestAnEventStreamEndsOnceItsInstanceIsUnguardedAndThisOneHasAPassword(t *testing.T) {
+	var s Server
+	f, ok := s.feeds.add("caller", false, func() {})
+	if !ok {
+		t.Fatal("no stream started")
+	}
+	next := func() *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		s.nextOfFeed(rec, httptest.NewRequest(http.MethodPost, remoteFeedPath, nil), f)
+		return rec
+	}
+	if _, err := (&feedWriter{f: f}).Write([]byte("data: 1\n\n")); err != nil {
+		t.Fatal(err)
+	}
+	if rec := next(); rec.Code != http.StatusOK {
+		t.Fatalf("a step while neither has a password = %d %s", rec.Code, rec.Body)
+	}
+	s.SignIn = OpenSignInAt(t, t.TempDir(), []byte("0123456789abcdef0123456789abcdef"), "correct horse battery", "")
+	if rec := next(); rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "instanceNeedsSignin") {
+		t.Errorf("a step once this instance has a password = %d %s, want it refused", rec.Code, rec.Body)
+	}
+	if s.feeds.get(f.id, "caller") != nil {
+		t.Error("the refused stream goes on")
 	}
 }

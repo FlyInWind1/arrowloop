@@ -119,3 +119,17 @@ func TestTheEventStreamKeepsGoingWhileItsSessionCounts(t *testing.T) {
 		t.Fatal("the event stream of a session that still counts closed")
 	}
 }
+
+func TestTheEventStreamOpenedWithoutASignInEndsOnceOneIsAsked(t *testing.T) {
+	srv, c := signedInStream(t)
+	call(t, c, http.MethodPut, srv.URL+signin.APIPrefix+"me/password", `{"next":"correct horse battery staple"}`).Body.Close()
+	settings := srv.URL + signin.APIPrefix + "settings"
+	if resp := call(t, c, http.MethodPatch, settings, `{"signIn":false}`); resp.StatusCode != http.StatusOK {
+		t.Fatalf("turning the sign-in off answered %s", resp.Status)
+	}
+	stream := openStream(t, sameSite(), srv.URL)
+	call(t, c, http.MethodPatch, settings, `{"signIn":true}`).Body.Close()
+	if !ends(stream) {
+		t.Fatal("a stream opened without a sign-in kept going once one was asked")
+	}
+}

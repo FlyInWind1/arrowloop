@@ -340,8 +340,7 @@ func (s *Server) groupRemoteFeed(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusOK, feedAnswer{ID: ask.ID, Done: true})
 			return
 		}
-		data, done := f.next(r.Context(), feedWait)
-		writeJSON(w, http.StatusOK, feedAnswer{ID: ask.ID, Data: data, Done: done})
+		s.nextOfFeed(w, r, f)
 	case ask.Op == "close" && r.Method == http.MethodPost:
 		if f := s.feeds.get(ask.ID, caller.ID); f != nil {
 			f.end()
@@ -350,6 +349,18 @@ func (s *Server) groupRemoteFeed(w http.ResponseWriter, r *http.Request) {
 	default:
 		badRemoteAsk(w)
 	}
+}
+
+// nextOfFeed answers what came on f since the last step. A password set here
+// since f opened ends it for a caller without a sign-in.
+func (s *Server) nextOfFeed(w http.ResponseWriter, r *http.Request, f *remoteFeed) {
+	if !f.guarded && !s.open() {
+		f.end()
+		refuseUnguarded(w)
+		return
+	}
+	data, done := f.next(r.Context(), feedWait)
+	writeJSON(w, http.StatusOK, feedAnswer{ID: f.id, Data: data, Done: done})
 }
 
 // openFeed starts the stream ask names and answers its head and what came
@@ -366,7 +377,7 @@ func (s *Server) openFeed(w http.ResponseWriter, caller string, ask remoteAsk) {
 		badRemoteAsk(w)
 		return
 	}
-	f, ok := s.feeds.add(caller, cancel)
+	f, ok := s.feeds.add(caller, ask.Guarded, cancel)
 	if !ok {
 		cancel()
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"code": "tooManyStreams", "error": "this instance already sends as many event streams as it may"})
@@ -397,7 +408,7 @@ type remoteFeeds struct {
 	all map[string]*remoteFeed
 }
 
-func (fs *remoteFeeds) add(caller string, cancel context.CancelFunc) (*remoteFeed, bool) {
+func (fs *remoteFeeds) add(caller string, guarded bool, cancel context.CancelFunc) (*remoteFeed, bool) {
 	fs.mu.Lock()
 	defer fs.mu.Unlock()
 	mine := 0
@@ -413,7 +424,7 @@ func (fs *remoteFeeds) add(caller string, cancel context.CancelFunc) (*remoteFee
 		fs.all = map[string]*remoteFeed{}
 	}
 	f := &remoteFeed{
-		id: rand.Text(), caller: caller, cancel: cancel, header: http.Header{},
+		id: rand.Text(), caller: caller, guarded: guarded, cancel: cancel, header: http.Header{},
 		started: make(chan struct{}), wake: make(chan struct{}, 1),
 	}
 	f.gone = func() { fs.drop(f.id) }
@@ -443,9 +454,12 @@ func (fs *remoteFeeds) drop(id string) {
 // remoteFeed is one event stream: what its route wrote and nobody took yet.
 type remoteFeed struct {
 	id, caller string
-	cancel     context.CancelFunc
-	gone       func()
-	idle       *time.Timer
+	// guarded is whether the caller's instance had a sign-in when the stream
+	// opened.
+	guarded bool
+	cancel  context.CancelFunc
+	gone    func()
+	idle    *time.Timer
 
 	mu      sync.Mutex
 	header  http.Header

@@ -171,6 +171,8 @@ func (s *Server) stillCounts(r *http.Request) func() bool {
 	switch {
 	case v.Via == signin.ViaAnyone:
 		return s.SignIn.Anyone
+	case v.Via == signin.ViaNoSignIn:
+		return s.SignIn.NoSignIn
 	case v.Session() != "":
 		id := v.Session()
 		return func() bool { return s.SignIn.Alive(ctx, id) }
@@ -181,7 +183,7 @@ func (s *Server) stillCounts(r *http.Request) func() bool {
 			return ok
 		}
 	}
-	return func() bool { return true }
+	return func() bool { return false }
 }
 
 // signedInMoments reports whether the visitor of r signed in moments ago,
