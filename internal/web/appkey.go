@@ -309,14 +309,20 @@ func (s *Server) keepBackup(key []byte, targets map[string]map[string]string) er
 	return s.keepKey(key)
 }
 
-// keepKey stages a key other than the one in use for the next start. The
-// running engine keeps its own: the sign-in, the pairing and the VPN hold it.
+// keepKey stages a key other than the one in use for the next start, unless a
+// password opens the one in use. The running engine keeps its own: the
+// sign-in, the pairing and the VPN hold it.
 func (s *Server) keepKey(key []byte) error {
 	if key == nil || bytes.Equal(key, s.Key) {
 		return nil
 	}
-	if err := security.StageKey(s.Runner.Config().Dir(), key); err != nil {
+	staged, err := security.StageKey(s.Runner.Config().Dir(), key)
+	if err != nil {
 		return fmt.Errorf("keep the key of the backup: %w", err)
+	}
+	if !staged {
+		s.logf("the restored backup has a key of its own, which stays in the backup, since a password locks the key here")
+		return nil
 	}
 	s.logf("kept the key of the restored backup for the next start")
 	return nil

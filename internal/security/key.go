@@ -161,14 +161,20 @@ func dropPlainKey(path string, key []byte, logf func(string, ...any)) {
 }
 
 // StageKey keeps the key a restored backup brought beside the configuration
-// in dir, for the next start to take over.
-func StageKey(dir string, key []byte) error {
+// in dir, for the next start to take over, and reports whether it did. Where a
+// password opens the key in use it does not, since no start would take the
+// other over and the file is in the clear.
+func StageKey(dir string, key []byte) (bool, error) {
 	unlock, err := lockKey(filepath.Join(dir, KeyFileName))
 	if err != nil {
-		return err
+		return false, err
 	}
 	defer unlock()
-	return writeKey(filepath.Join(dir, RestoredKeyFileName), key)
+	st, err := peekKey(filepath.Join(dir, KeyFileName))
+	if err != nil || st.Recoverable {
+		return false, err
+	}
+	return true, writeKey(filepath.Join(dir, RestoredKeyFileName), key)
 }
 
 // restoredKey is the staged key as long as nothing here was made with the key

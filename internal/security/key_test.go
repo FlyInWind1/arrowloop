@@ -128,8 +128,8 @@ func TestTheKeyOfARestoredBackupIsTakenOver(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			i := newFolder(t)
 			i.key(store)
-			if err := StageKey(i.dir, keyA); err != nil {
-				t.Fatal(err)
+			if staged, err := StageKey(i.dir, keyA); err != nil || !staged {
+				t.Fatalf("staged %v, %v", staged, err)
 			}
 			if !bytes.Equal(i.key(store), keyA) || i.has(RestoredKeyFileName) {
 				t.Error("the restored key was not taken over")
@@ -142,24 +142,30 @@ func TestTheKeyOfARestoredBackupIsTakenOver(t *testing.T) {
 }
 
 func TestTheKeyOfARestoredBackupLeavesOneInUseAlone(t *testing.T) {
-	for name, uses := range map[string]func(t *testing.T, i folder){
-		"a stored pairing": func(_ *testing.T, i folder) { i.write("pairing.json", []byte("{}")) },
-		"a password": func(t *testing.T, i folder) {
-			if err := i.open(nil).SetPassword("owner", "open sesame"); err != nil {
-				t.Fatal(err)
-			}
-		},
-	} {
-		t.Run(name, func(t *testing.T) {
-			i := newFolder(t)
-			key := i.key(nil)
-			uses(t, i)
-			if err := StageKey(i.dir, keyA); err != nil {
-				t.Fatal(err)
-			}
-			if !bytes.Equal(i.key(nil), key) || !i.has(RestoredKeyFileName) {
-				t.Error("the key in use was replaced")
-			}
-		})
+	i := newFolder(t)
+	key := i.key(nil)
+	i.write("pairing.json", []byte("{}"))
+	if staged, err := StageKey(i.dir, keyA); err != nil || !staged {
+		t.Fatalf("staged %v, %v", staged, err)
+	}
+	if !bytes.Equal(i.key(nil), key) || !i.has(RestoredKeyFileName) {
+		t.Error("the key in use was replaced")
+	}
+}
+
+func TestTheKeyOfARestoredBackupIsNotLeftBesideOneWithAPassword(t *testing.T) {
+	i := newFolder(t)
+	key := i.key(nil)
+	if err := i.open(nil).SetPassword("owner", "open sesame"); err != nil {
+		t.Fatal(err)
+	}
+	if staged, err := StageKey(i.dir, keyA); err != nil || staged {
+		t.Errorf("staged %v, %v", staged, err)
+	}
+	if i.has(RestoredKeyFileName) {
+		t.Error("the key of the backup is on the disk in the clear")
+	}
+	if !bytes.Equal(i.key(nil), key) {
+		t.Error("the key in use was replaced")
 	}
 }
