@@ -53,6 +53,9 @@
     <string name="plugin_title">Uruchom zadanie</string>
     <string name="plugin_intro">Wybierz, co uruchamia twoja automatyzacja. Liczy się to jak uruchomienie przez ciebie, więc warunki baterii i sieci z ustawień go nie wstrzymują.</string>
     <string name="plugin_empty">Nie ma jeszcze zadań do uruchomienia. Utwórz jedno w ArrowLoop i wróć tutaj.</string>
+    <string name="plugin_asker_why">Ta aplikacja będzie mogła uruchamiać to, co tu wybierzesz. Możesz to cofnąć w ustawieniach ArrowLoop.</string>
+    <string name="plugin_asker_unknown">Android nie podaje, która aplikacja pyta</string>
+    <string name="plugin_asker_unknown_why">Wybierz coś tylko wtedy, gdy właśnie przechodzisz tu ze swojej aplikacji do automatyzacji.</string>
     <string name="plugin_all">Wszystkie zadania</string>
     <string name="plugin_all_detail">Każde zadanie, które nie jest zapauzowane</string>
     <string name="plugin_paused">Zapauzowane, ale i tak się uruchomi</string>

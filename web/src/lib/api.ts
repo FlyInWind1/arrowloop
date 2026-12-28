@@ -1179,8 +1179,8 @@ export const api = {
   /** Throws that backup away here. The app that brought it keeps its own. */
   dropWaiting: () => send('/api/config/waiting', 'DELETE'),
 
-  /** What a file from FolderSync or luckyBackup would add, or which kind of file it is. Saves nothing. */
-  checkImport: (file: ImportFile) => post<ImportPlan>('/api/import/check', importBody(file)),
+  /** What importing a file would do. A locked ArrowLoop backup needs its password for that. Saves nothing. */
+  checkImport: (file: ImportFile, password?: string) => post<ImportPlan>('/api/import/check', { ...importBody(file), password }),
 
   /** Adds what checkImport showed. The engine reads the file again rather than trusting a plan. */
   applyImport: (file: ImportFile) => post<ImportPlan>('/api/import', importBody(file)),

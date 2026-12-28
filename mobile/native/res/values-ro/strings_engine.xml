@@ -53,6 +53,9 @@
     <string name="plugin_title">Pornește o sarcină</string>
     <string name="plugin_intro">Alege ce pornește automatizarea ta. Contează ca o rulare pornită de tine, așa că condițiile de baterie și rețea din setări nu o opresc.</string>
     <string name="plugin_empty">Încă nu există sarcini de pornit. Creează una în ArrowLoop, apoi revino aici.</string>
+    <string name="plugin_asker_why">Această aplicație va putea porni ce alegi aici. Poți retrage asta în setările ArrowLoop.</string>
+    <string name="plugin_asker_unknown">Android nu spune ce aplicație cere</string>
+    <string name="plugin_asker_unknown_why">Alege ceva numai dacă tocmai ai venit aici din aplicația ta de automatizare.</string>
     <string name="plugin_all">Toate sarcinile</string>
     <string name="plugin_all_detail">Fiecare sarcină care nu e în pauză</string>
     <string name="plugin_paused">În pauză, dar pornește oricum</string>

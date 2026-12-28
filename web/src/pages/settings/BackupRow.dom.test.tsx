@@ -16,7 +16,7 @@ let phone = false
 vi.mock('../../lib/api', async (original) => ({
   ...(await original<typeof import('../../lib/api')>()),
   api: {
-    checkImport: (file: unknown) => checkImport(file),
+    checkImport: (file: unknown, password?: string) => (password ? checkImport(file, password) : checkImport(file)),
     applyImport: (file: unknown) => applyImport(file),
     restoreConfig: (doc: string, password: string) => restoreConfig(doc, password),
     backup: () => backup(),
@@ -134,6 +134,34 @@ describe('the one Import button', () => {
     expect(within(dialog).getByText(detail!)).toBeTruthy()
     expect(applyImport).not.toHaveBeenCalled()
     expect(within(dialog).queryByLabelText(en['backup.password'])).toBeNull()
+    expect(within(dialog).getByText(en['backup.noJobs'])).toBeTruthy()
+  })
+
+  it('lists the jobs and targets an ArrowLoop backup leaves before it asks', async () => {
+    picked.mockResolvedValue({ name: 'arrowloop.json', text: '{"jobs":[]}' })
+    checkImport.mockResolvedValue({
+      ...plan,
+      source: 'ArrowLoop',
+      fillIn: [],
+      skipped: [],
+      replaced: [{ name: 'cloud', type: 'webdav', settings: { url: 'https://cloud.example' } }],
+      kept: [{ name: 'box', type: 'dropbox', settings: {} }],
+      plain: true,
+    })
+    await importFile()
+    const dialog = await screen.findByRole('dialog')
+    for (const said of [
+      en['backup.plain'],
+      en['backup.jobs'],
+      'Documents: /home/reeve/Documents → nas:/backup',
+      'nas (sftp, nas.lan)',
+      en['backup.replaced'],
+      'cloud (webdav, https://cloud.example)',
+      en['backup.kept'],
+      'box (dropbox)',
+    ])
+      expect(within(dialog).getByText(said)).toBeTruthy()
+    expect(restoreConfig).not.toHaveBeenCalled()
   })
 
   it('says which files it takes when it cannot read one', async () => {
@@ -185,26 +213,36 @@ async function confirmImport() {
 describe('a backup locked with a password', () => {
   beforeEach(() => {
     picked.mockResolvedValue(ownLocked)
-    checkImport.mockResolvedValue({ source: 'ArrowLoop', jobs: [], targets: [], fillIn: [], skipped: [] })
+    checkImport.mockImplementation((_file: unknown, password?: string) => {
+      if (password === 'open sesame') return Promise.resolve({ ...plan, source: 'ArrowLoop' })
+      return Promise.reject(new ApiError('locked', 400, password ? 'backup-password' : 'backup-locked'))
+    })
   })
 
-  it('is put back with the password typed into the confirmation', async () => {
+  async function type(password: string) {
+    fireEvent.change(await screen.findByLabelText(en['backup.password']), { target: { value: password } })
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: en['signin.reauth.confirm'] }))
+    })
+  }
+
+  it('shows its jobs once the password is typed and is put back with it', async () => {
     restoreConfig.mockReturnValue(new Promise(() => {}))
     await importFile()
-    const field = await screen.findByLabelText(en['backup.password'])
-    fireEvent.change(field, { target: { value: 'open sesame' } })
+    await type('open sesame')
+    expect(await screen.findByText('Documents: /home/reeve/Documents → nas:/backup')).toBeTruthy()
+    expect(restoreConfig).not.toHaveBeenCalled()
     await confirmImport()
     expect(restoreConfig).toHaveBeenCalledWith(ownLocked.text, 'open sesame')
   })
 
   it('asks again after a wrong password, saying so', async () => {
-    restoreConfig.mockRejectedValue(new ApiError('wrong', 400, 'backup-password'))
     await importFile()
-    fireEvent.change(await screen.findByLabelText(en['backup.password']), { target: { value: 'guess' } })
-    await confirmImport()
+    await type('guess')
     const dialog = await screen.findByRole('dialog')
     expect(await within(dialog).findByText(en['backup.wrongPassword'])).toBeTruthy()
     expect(dialog.querySelector('input')?.value).toBe('')
+    expect(restoreConfig).not.toHaveBeenCalled()
   })
 })
 

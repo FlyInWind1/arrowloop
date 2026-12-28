@@ -53,6 +53,9 @@
     <string name="plugin_title">Bir iş başlat</string>
     <string name="plugin_intro">Otomasyonunun neyi başlatacağını seç. Bu, kendin başlattığın bir çalıştırma sayılır, bu yüzden ayarlardaki pil ve ağ koşulları onu bekletmez.</string>
     <string name="plugin_empty">Henüz başlatılacak bir iş yok. ArrowLoop\'ta bir tane oluştur, sonra buraya dön.</string>
+    <string name="plugin_asker_why">Bu uygulama bundan sonra burada seçtiğini başlatabilir. Bunu ArrowLoop ayarlarından geri alabilirsin.</string>
+    <string name="plugin_asker_unknown">Android hangi uygulamanın istediğini söylemiyor</string>
+    <string name="plugin_asker_unknown_why">Yalnızca buraya az önce otomasyon uygulamandan geldiysen bir şey seç.</string>
     <string name="plugin_all">Tüm işler</string>
     <string name="plugin_all_detail">Duraklatılmamış her iş</string>
     <string name="plugin_paused">Duraklatıldı, yine de başlar</string>

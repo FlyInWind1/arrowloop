@@ -21,15 +21,30 @@ const (
 	importLarge      = "import-large"
 )
 
-// checkImport reads a file from another program and answers what importing
-// it would add, under the names it would get here, without saving anything.
+// checkImport reads a file and answers what importing it would do, without
+// saving anything: what one from another program adds, under the names it
+// would get here, and what one of ArrowLoop's own leaves in place of the setup.
 func (s *Server) checkImport(w http.ResponseWriter, r *http.Request) {
-	p, err := s.importPlan(r)
+	file, password, err := importFile(r)
 	if err != nil {
 		refuseImport(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, p)
+	p, err := s.importPlan(file)
+	if err != nil {
+		refuseImport(w, err)
+		return
+	}
+	if p.Source != importer.ArrowLoop {
+		writeJSON(w, http.StatusOK, p)
+		return
+	}
+	restored, err := s.restorePlan(file, password)
+	if err != nil {
+		refuseBackup(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, restored)
 }
 
 func refuseImport(w http.ResponseWriter, err error) {
@@ -52,7 +67,12 @@ func refuseImport(w http.ResponseWriter, err error) {
 func (s *Server) applyImport(w http.ResponseWriter, r *http.Request) {
 	s.saving.Lock()
 	defer s.saving.Unlock()
-	p, err := s.importPlan(r)
+	file, _, err := importFile(r)
+	if err != nil {
+		refuseImport(w, err)
+		return
+	}
+	p, err := s.importPlan(file)
 	if err != nil {
 		refuseImport(w, err)
 		return
@@ -87,25 +107,29 @@ func (s *Server) applyImport(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, p)
 }
 
-func (s *Server) importPlan(r *http.Request) (importer.Plan, error) {
+func importFile(r *http.Request) (file []byte, password string, err error) {
 	// A text file comes as it is, a binary one such as FolderSync's zipped
-	// database in base64.
+	// database in base64. Only ArrowLoop's own backups have a password.
 	var body struct {
-		File string `json:"file"`
-		Data string `json:"data"`
+		File     string `json:"file"`
+		Data     string `json:"data"`
+		Password string `json:"password"`
 	}
 	// A FolderSync database also holds the history of every synced file, so
 	// it gets far more room than the four megabytes a restore takes.
 	if err := json.NewDecoder(io.LimitReader(r.Body, 96<<20)).Decode(&body); err != nil {
-		return importer.Plan{}, fmt.Errorf("send the file as {\"file\": \"...\"} or {\"data\": \"<base64>\"}: %w", err)
+		return nil, "", fmt.Errorf("send the file as {\"file\": \"...\"} or {\"data\": \"<base64>\"}: %w", err)
 	}
-	file := []byte(body.File)
-	if body.Data != "" {
-		var err error
-		if file, err = base64.StdEncoding.DecodeString(body.Data); err != nil {
-			return importer.Plan{}, fmt.Errorf("decode the file: %w", err)
-		}
+	if body.Data == "" {
+		return []byte(body.File), body.Password, nil
 	}
+	if file, err = base64.StdEncoding.DecodeString(body.Data); err != nil {
+		return nil, "", fmt.Errorf("decode the file: %w", err)
+	}
+	return file, body.Password, nil
+}
+
+func (s *Server) importPlan(file []byte) (importer.Plan, error) {
 	p, err := importer.Read(file)
 	if err != nil {
 		return p, err

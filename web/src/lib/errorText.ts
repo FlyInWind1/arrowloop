@@ -3,10 +3,9 @@ import type { Translate } from './i18n.data'
 /**
  * What to tell somebody about a failed call: the server's own words, except
  * where it answered with a code this interface says in the reader's language.
- * A refusal of the phone's native module carries its values as userInfo.
  */
 export function errorText(t: Translate, e: unknown): string {
-  const { code, values, userInfo } = (e ?? {}) as { code?: string; values?: Record<string, string>; userInfo?: Record<string, string> }
+  const { code, values } = (e ?? {}) as { code?: string; values?: Record<string, string> }
   if (code === 'target-in-use') return t('targets.inUse', values)
   if (code === 'target-name-taken') return t('targets.nameTaken', values)
   if (code === 'import-unknown') return t('import.unknown')
@@ -16,7 +15,6 @@ export function errorText(t: Translate, e: unknown): string {
   if (code === 'backup-locked') return t('backup.locked')
   if (code === 'backup-password') return t('backup.wrongPassword')
   if (code === 'backup-busy') return t('backup.busy')
-  if (code === 'backup-missing') return t('backup.missing', userInfo)
   if (code === 'wrongPassword') return t('login.wrong')
   if (code === 'held-again') return t('anomaly.heldAgain', values)
   if (code === 'group-side-outside') return t('job.sideOutside', values)

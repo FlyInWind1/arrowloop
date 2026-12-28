@@ -53,6 +53,9 @@
     <string name="plugin_title">Palaist uzdevumu</string>
     <string name="plugin_intro">Izvēlieties, ko palaiž jūsu automatizācija. Tas skaitās kā palaišana, ko sākat paši, tāpēc iestatījumu akumulatora un tīkla nosacījumi to neaiztur.</string>
     <string name="plugin_empty">Vēl nav neviena uzdevuma, ko palaist. Izveidojiet to ArrowLoop un atgriezieties šeit.</string>
+    <string name="plugin_asker_why">Šī lietotne pēc tam drīkst palaist to, ko šeit izvēlaties. To varat atsaukt ArrowLoop iestatījumos.</string>
+    <string name="plugin_asker_unknown">Android nenorāda, kura lietotne to prasa</string>
+    <string name="plugin_asker_unknown_why">Izvēlieties kaut ko tikai tad, ja tikko atnācāt šurp no savas automatizācijas lietotnes.</string>
     <string name="plugin_all">Visi uzdevumi</string>
     <string name="plugin_all_detail">Katrs uzdevums, kas nav pauzēts</string>
     <string name="plugin_paused">Pauzēts, bet tik un tā sākas</string>

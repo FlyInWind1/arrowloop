@@ -53,6 +53,9 @@
     <string name="plugin_title">Starta ett jobb</string>
     <string name="plugin_intro">Välj vad din automatisering startar. Det räknas som en körning du startar själv, så villkoren för batteri och nätverk i inställningarna håller inte tillbaka den.</string>
     <string name="plugin_empty">Det finns inga jobb att starta än. Skapa ett i ArrowLoop och kom sedan tillbaka hit.</string>
+    <string name="plugin_asker_why">Appen får sedan starta det du väljer här. Du kan ta tillbaka det i ArrowLoops inställningar.</string>
+    <string name="plugin_asker_unknown">Android talar inte om vilken app som frågar</string>
+    <string name="plugin_asker_unknown_why">Välj bara något om du precis kom hit från din automatiseringsapp.</string>
     <string name="plugin_all">Alla jobb</string>
     <string name="plugin_all_detail">Varje jobb som inte är pausat</string>
     <string name="plugin_paused">Pausat, men startar ändå</string>

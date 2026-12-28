@@ -115,6 +115,20 @@ class StartJobTest {
         assertEquals(emptyList<StartJob.Job>(), jobs)
     }
 
+    @Test
+    fun `an app goes by its own name on one line`() {
+        assertEquals("Tasker", StartJob.appName("Tasker", "com.example.app"))
+        assertEquals("Two lines", StartJob.appName(" Two\n\tlines ", "com.example.app"))
+        assertEquals("reksaT", StartJob.appName("\u202EreksaT\u202C", "com.example.app"))
+    }
+
+    @Test
+    fun `an app without a name goes by its package`() {
+        for (label in listOf(null, "", " \n", "\u200B")) {
+            assertEquals("com.example.app", StartJob.appName(label, "com.example.app"))
+        }
+    }
+
     private val listed = listOf(
         StartJob.Listed(id = "000000000001", ready = true, paused = false, running = false),
         StartJob.Listed(id = "000000000002", ready = true, paused = true, running = false),

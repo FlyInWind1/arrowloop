@@ -53,6 +53,9 @@
     <string name="plugin_title">Spustit úlohu</string>
     <string name="plugin_intro">Vyber, co tvoje automatizace spustí. Počítá se to jako běh, který spouštíš sám, takže ho podmínky pro baterii a síť v nastavení nezdrží.</string>
     <string name="plugin_empty">Zatím tu není žádná úloha ke spuštění. Vytvoř ji v ArrowLoopu a vrať se sem.</string>
+    <string name="plugin_asker_why">Tato aplikace pak smí spouštět, co tady vybereš. Vzít to zpět můžeš v nastavení ArrowLoopu.</string>
+    <string name="plugin_asker_unknown">Android neříká, která aplikace se ptá</string>
+    <string name="plugin_asker_unknown_why">Vyber něco jen tehdy, když sem právě přicházíš ze své automatizační aplikace.</string>
     <string name="plugin_all">Všechny úlohy</string>
     <string name="plugin_all_detail">Každá úloha, která není pozastavená</string>
     <string name="plugin_paused">Pozastavená, ale i tak se spustí</string>

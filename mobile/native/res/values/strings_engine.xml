@@ -111,6 +111,9 @@
     <string name="plugin_title">Start a job</string>
     <string name="plugin_intro">Pick what your automation starts. It counts as a run you start yourself, so the battery and network conditions in Settings do not hold it back.</string>
     <string name="plugin_empty">There are no jobs to start yet. Set one up in ArrowLoop, then come back here.</string>
+    <string name="plugin_asker_why">This app may then start what you pick here. You can take that back in ArrowLoop\'s settings.</string>
+    <string name="plugin_asker_unknown">Android does not say which app is asking</string>
+    <string name="plugin_asker_unknown_why">Only pick something if you just came here from your automation app.</string>
     <string name="plugin_all">All jobs</string>
     <string name="plugin_all_detail">Every job that is not paused</string>
     <string name="plugin_paused">Paused, starts all the same</string>

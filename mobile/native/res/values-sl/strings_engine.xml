@@ -53,6 +53,9 @@
     <string name="plugin_title">Zaženi opravilo</string>
     <string name="plugin_intro">Izberi, kaj zažene tvoja avtomatizacija. Šteje kot zagon, ki ga sprožiš sam, zato ga pogoji za baterijo in omrežje v nastavitvah ne zadržijo.</string>
     <string name="plugin_empty">Ni še opravil za zagon. Ustvari eno v ArrowLoopu in se vrni sem.</string>
+    <string name="plugin_asker_why">Ta aplikacija sme potem zagnati, kar tu izbereš. To lahko prekličeš v nastavitvah ArrowLoopa.</string>
+    <string name="plugin_asker_unknown">Android ne pove, katera aplikacija sprašuje</string>
+    <string name="plugin_asker_unknown_why">Izberi nekaj samo, če pravkar prihajaš iz svoje aplikacije za avtomatizacijo.</string>
     <string name="plugin_all">Vsa opravila</string>
     <string name="plugin_all_detail">Vsako opravilo, ki ni v premoru</string>
     <string name="plugin_paused">V premoru, a se vseeno zažene</string>

@@ -14,14 +14,6 @@ describe('what a failed call tells the reader', () => {
     expect(errorText(t, refused)).not.toContain('jobs still use')
   })
 
-  it("says in the reader's language that the phone found no backup, and where it looked", () => {
-    const file = '/storage/emulated/0/Download/arrowloop-settings.json'
-    // How React Native hands over a native module's refusal.
-    const refused = Object.assign(new Error(`there is no file at ${file}`), { code: 'backup-missing', userInfo: { file } })
-    expect(errorText(t, refused)).toContain(file)
-    expect(errorText(t, refused)).not.toContain('there is no file')
-  })
-
   it('says in the reader\'s language that Windows was refused the rights for always allow', () => {
     const refused = new ApiError('administrator rights for a shadow copy were declined', 409, 'shadow-declined')
     expect(errorText(t, refused)).toBe(de['window.shadowDeclined'])

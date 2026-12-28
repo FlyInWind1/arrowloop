@@ -78,6 +78,31 @@ describe('what an import shows before it adds anything', () => {
     expect(sections[2].lines).toContain(en['import.luckySchedule'])
   })
 
+  it('lists what stands after an ArrowLoop backup, by what happens to each target', () => {
+    const sections = importSections(
+      {
+        ...plan,
+        source: 'ArrowLoop',
+        jobs: [{ name: 'Draft', left: '', right: '' }, plan.jobs[0]],
+        targets: [{ name: 'safe', type: 'crypt', settings: { remote: 'nas:/safe' } }],
+        replaced: plan.targets,
+        kept: [{ name: 'box', type: 'dropbox', settings: {} }],
+      },
+      t,
+    )
+    expect(sections).toEqual([
+      { heading: en['backup.jobs'], lines: ['Draft', 'Camera: /storage/emulated/0/DCIM → nas:/photos'] },
+      { heading: en['import.targets'], lines: ['safe (crypt, nas:/safe)'] },
+      { heading: en['backup.replaced'], lines: ['nas (sftp, nas.lan)'] },
+      { heading: en['backup.kept'], lines: ['box (dropbox)'] },
+    ])
+  })
+
+  it('says so when an ArrowLoop backup leaves no job', () => {
+    const sections = importSections({ ...plan, source: 'ArrowLoop', jobs: [], targets: [] }, t)
+    expect(sections).toEqual([{ heading: en['backup.jobs'], lines: [en['backup.noJobs']] }])
+  })
+
   it('speaks the reader’s language', () => {
     const sections = importSections(plan, tFrom(de))
     expect(sections[0].heading).toBe(de['import.jobs'])

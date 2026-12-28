@@ -75,13 +75,11 @@ import { oledRefusal } from "../../../web/src/lib/theme";
 import { errorText } from "../../../web/src/lib/errorText";
 import { importSections } from "../../../web/src/lib/importPlan";
 import { limitsAfterImport, limitsAfterRestore } from "../../../web/src/lib/jobNetwork";
-import { backupLocked } from "../../../web/src/lib/backupKey";
 import { useClosingLoop, useDiscoUnlock, useLeafUnlock, useStoneUnlock, useStormUnlock } from "../eggs";
 import { animateNext, useMotion, useSystemReduced, type MotionIntensity } from "../motion";
 import { ColorPicker, EditableSwatch, ResetMark } from "../ColorPicker";
 import { CryptoDonate } from "../donate";
 import { Field } from "../fields";
-import { FolderPicker } from "../FolderPicker";
 import { ChoiceRow, DropButton, Selector } from "../choiceRow";
 import { useWaiting } from "../waiting";
 import { listOffered, shownJobView } from "../jobView";
@@ -176,12 +174,14 @@ export function Settings() {
   const [vpnOffered, setVpnOffered] = useState(false);
   const [makerRules, setMakerRules] = useState(false);
   const [lockable, setLockable] = useState(false);
-  const [backupFile, setBackupFile] = useState("");
-  const [backupFolder, setBackupFolder] = useState(false);
   const [backupBusy, setBackupBusy] = useState(false);
   const [backupSaid, setBackupSaid] = useState("");
-  /** The text of a locked backup that waits for its password. */
-  const [lock, setLock] = useState<string | null>(null);
+  /** Whether a password locks the exported file, or null until the engine says. */
+  const [sealed, setSealed] = useState<boolean | null>(null);
+  /** Whether an automation app was given a job to start. */
+  const [startsAllowed, setStartsAllowed] = useState(false);
+  /** A locked backup that waits for its password. */
+  const [lock, setLock] = useState<PickedFile | null>(null);
   const [password, setPassword] = useState("");
   const [lockSaid, setLockSaid] = useState("");
   const confirm = useConfirmWindow();
@@ -230,26 +230,27 @@ export function Settings() {
   const tiles = settingsTiles({ pairable, vpn: vpnOffered });
   const groups = settingsGroups(tiles);
 
-  const openLock = (backup: string, said = "") => {
+  const openLock = (file: PickedFile, said = "") => {
     setPassword("");
     setLockSaid(said);
-    setLock(backup);
+    setLock(file);
   };
 
   /**
    * Backs up the engine's settings and the jobs, behind the phone's own lock
-   * where there is one. The appearance and that lock belong to this install
-   * and stay out.
+   * where there is one, to the place chosen in Android's save dialog. The
+   * appearance and that lock belong to this install and stay out.
    */
   const exportSettings = async () => {
     const locked = await engine.hasDeviceLock().catch(() => false);
-    if (locked && !(await engine.confirmDeviceLock(t("settings.export"), t("backup.secrets")).catch(() => false))) return;
+    if (locked && !(await engine.confirmDeviceLock(t("settings.export"), t(sealed === false ? "backup.tokens" : "backup.secrets")).catch(() => false))) return;
     setBackupBusy(true);
     setBackupSaid("");
     try {
-      const where = await engine.exportSettings(await api.backup(), backupFile);
-      setBackupFile(where);
-      setBackupSaid(t("settings.exported", { path: where }));
+      const day = new Date().toISOString().slice(0, 10);
+      const saved = await engine.exportSettings(`arrowloop-${day}.json`, await api.backup());
+      if (saved === null) return;
+      setBackupSaid(t("settings.exported", { path: saved }));
       setExported((n) => n + 1);
     } catch (e) {
       setBackupSaid((e as Error).message);
@@ -259,45 +260,57 @@ export function Settings() {
   };
 
   /**
-   * Reads the file before asking anything. Our own backup and an automatic
-   * backup replace every job, so they ask with the web's sentence; a
-   * FolderSync backup or export or a luckyBackup profile shows what it would add beside
-   * the jobs already here. Backing out of Android's picker reads nothing and
-   * says nothing.
+   * Reads the file before asking anything, and shows what importing it does:
+   * our own backup replaces every job, one of FolderSync or luckyBackup adds
+   * beside the jobs already here. Backing out of Android's picker reads
+   * nothing and says nothing.
    */
-  const confirmImport = async (read: () => Promise<PickedFile | null>) => {
+  const pickImport = async () => {
     setBackupBusy(true);
     setBackupSaid("");
     try {
-      const file = await read();
-      if (!file) return;
-      const { name, text } = file;
-      const plan = await api.checkImport(file);
+      const file = await engine.pickBackup();
+      if (file) await confirmImport(file, "");
+    } catch (e) {
+      setBackupSaid(errorText(t, e));
+    } finally {
+      setBackupBusy(false);
+    }
+  };
+
+  const confirmImport = async (file: PickedFile, key: string) => {
+    setBackupBusy(true);
+    setBackupSaid("");
+    try {
+      const plan = await api.checkImport(file, key);
       const sections = importSections(plan, t)
         .map((s) => `${s.heading}\n${s.lines.map((line) => `• ${line}`).join("\n")}`)
         .join("\n\n");
       if (plan.source === "ArrowLoop") {
         confirm.ask({
           title: t("backup.import"),
-          message: t("backup.confirm", { file: name }),
+          message: [t("backup.confirm", { file: file.name }), plan.plain ? t("backup.plain") : "", sections].filter(Boolean).join("\n\n"),
           confirmLabel: t("backup.import"),
           confirmLabelKey: "backup.import",
           verb: "overwrite",
-          onConfirm: () => (backupLocked(text) ? openLock(text) : void restore(text, "")),
+          onConfirm: () => void restore(file.text, key),
         });
       } else if (plan.jobs.length === 0 && plan.targets.length === 0) {
         setBackupSaid([t("import.nothing"), sections].filter(Boolean).join("\n\n"));
       } else {
         confirm.ask({
           title: t("import.title", { source: plan.source }),
-          message: `${t("import.confirm", { file: name })}\n\n${sections}`,
+          message: `${t("import.confirm", { file: file.name })}\n\n${sections}`,
           confirmLabel: t("import.add"),
           confirmLabelKey: "import.add",
           onConfirm: () => void addImported(file),
         });
       }
     } catch (e) {
-      setBackupSaid(errorText(t, e));
+      const code = e instanceof EngineError ? e.code : undefined;
+      if (code === "backup-locked") openLock(file);
+      else if (code === "backup-password") openLock(file, t("backup.wrongPassword"));
+      else setBackupSaid(errorText(t, e));
     } finally {
       setBackupBusy(false);
     }
@@ -345,11 +358,7 @@ export function Settings() {
       setImported((n) => n + 1);
       await refresh();
     } catch (e) {
-      // Nothing was replaced, so the sheet comes back for another try.
-      const code = e instanceof EngineError ? e.code : undefined;
-      if (code === "backup-password") openLock(backup, t("backup.wrongPassword"));
-      else if (code === "backup-locked") openLock(backup);
-      else setBackupSaid((e as Error).message);
+      setBackupSaid(errorText(t, e));
     } finally {
       setBackupBusy(false);
     }
@@ -381,11 +390,7 @@ export function Settings() {
     // Not awaited: starting the server can take seconds.
     engine.appData().then(setAppData, () => {});
     engine.sharedFolders().then(setShared, () => {});
-    // Shows where a backup would go before one exists.
-    engine.backupPath().then(
-      (where) => setBackupFile((old) => old || where),
-      () => {},
-    );
+    engine.startsAllowed().then(setStartsAllowed, () => {});
     setNotify(await notificationsGranted());
     api.capabilities().then(
       (c) => {
@@ -410,6 +415,15 @@ export function Settings() {
   useEffect(() => {
     refresh();
   }, [refresh]);
+
+  // Beside the side bar the password's card and the backup's share this
+  // screen, so moving between them reads the lock again.
+  useEffect(() => {
+    api.key().then(
+      (key) => setSealed(key.sealed),
+      () => setSealed(null),
+    );
+  }, [picked, imported]);
 
   // Two of the permissions are granted on system pages with no result
   // callback, so they are read again when the app returns.
@@ -593,6 +607,17 @@ export function Settings() {
                 glyph="IconPhone"
                 hint={t("phone.makerRulesHint")}
                 onPress={() => void engine.openMakerRules()}
+              />
+            </ButtonRow>
+          ) : null}
+          {startsAllowed ? (
+            <ButtonRow>
+              <ConfirmButton
+                label={t("phone.startRevoke")}
+                glyph="IconTrash"
+                hint={t("phone.startRevokeHint")}
+                verb="remove"
+                onConfirm={() => engine.revokeStarts().then(refresh, (e: unknown) => Alert.alert(t("phone.startRevoke"), errorText(t, e)))}
               />
             </ButtonRow>
           ) : null}
@@ -1065,33 +1090,11 @@ export function Settings() {
         </Section>
       </OnTile>
 
-      {/* One file with a fixed name in Downloads unless another place is
-          typed or chosen. A file from anywhere else, a cloud app's included,
-          comes in through Android's own picker. */}
       <OnTile section="backup">
         <Section title={t("settings.backup")} hint={`${t("settings.backupHint")} ${t("backup.importOthers")}`} hue={10}>
-          <Field
-            label={t("settings.backupFile")}
-            value={backupFile}
-            onChange={setBackupFile}
-            placeholder="/storage/emulated/0/Download"
-          />
-          <ButtonRow>
-            <Button label={t("pick.title")} labelKey="pick.title" onPress={() => setBackupFolder(true)} />
-          </ButtonRow>
-          {/* A folder takes the backup under its fixed name. */}
-          <FolderPicker
-            visible={backupFolder}
-            start={backupFile.slice(0, backupFile.lastIndexOf("/")) || undefined}
-            onPick={(path) => {
-              setBackupFile(path);
-              setBackupFolder(false);
-            }}
-            onClose={() => setBackupFolder(false)}
-          />
+          {sealed === false ? <Body>{t("backup.tokens")}</Body> : null}
           {/* Both side by side in one row, as on the web, and what they cover in
-              the card's (i). They share the row, so its edges are the edges of
-              the buttons above and below. */}
+              the card's (i). */}
           <ButtonRow>
             <Button
               label={t("settings.export")}
@@ -1105,17 +1108,7 @@ export function Settings() {
               labelKey="settings.import"
               busy={backupBusy}
               confirm={imported}
-              onPress={() =>
-                void confirmImport(async () => ({ name: backupFile, text: await engine.importSettings(backupFile) }))
-              }
-            />
-          </ButtonRow>
-          <ButtonRow>
-            <Button
-              label={t("settings.importPick")}
-              labelKey="settings.importPick"
-              busy={backupBusy}
-              onPress={() => void confirmImport(engine.pickBackup)}
+              onPress={() => void pickImport()}
             />
           </ButtonRow>
           {backupSaid ? <Body>{backupSaid}</Body> : null}
@@ -1126,12 +1119,11 @@ export function Settings() {
             onClose={() => setLock(null)}
             foot={
               <Button
-                label={t("backup.import")}
-                labelKey="backup.import"
+                label={t("signin.reauth.confirm")}
                 onPress={() => {
                   if (lock === null) return;
                   setLock(null);
-                  void restore(lock, password);
+                  void confirmImport(lock, password);
                 }}
               />
             }

@@ -53,6 +53,9 @@
     <string name="plugin_title">Een taak starten</string>
     <string name="plugin_intro">Kies wat je automatisering start. Dat telt als een run die je zelf start, dus de voorwaarden voor batterij en netwerk in de instellingen houden hem niet tegen.</string>
     <string name="plugin_empty">Er zijn nog geen taken om te starten. Maak er een aan in ArrowLoop en kom dan hier terug.</string>
+    <string name="plugin_asker_why">Deze app mag daarna starten wat je hier kiest. Je kunt dat intrekken in de instellingen van ArrowLoop.</string>
+    <string name="plugin_asker_unknown">Android zegt niet welke app het vraagt</string>
+    <string name="plugin_asker_unknown_why">Kies alleen iets als je hier net vanuit je automatiseringsapp bent gekomen.</string>
     <string name="plugin_all">Alle taken</string>
     <string name="plugin_all_detail">Elke taak die niet gepauzeerd is</string>
     <string name="plugin_paused">Gepauzeerd, start toch</string>

@@ -53,6 +53,9 @@
     <string name="plugin_title">कोई काम शुरू करें</string>
     <string name="plugin_intro">चुनें कि आपका ऑटोमेशन क्या शुरू करे। यह ऐसे गिना जाता है जैसे आपने खुद चलाया हो, इसलिए सेटिंग्स की बैटरी और नेटवर्क वाली शर्तें इसे नहीं रोकतीं।</string>
     <string name="plugin_empty">अभी शुरू करने के लिए कोई काम नहीं है। ArrowLoop में एक काम बनाएँ और फिर यहाँ लौटें।</string>
+    <string name="plugin_asker_why">इसके बाद यह ऐप वह शुरू कर सकता है जो आप यहाँ चुनते हैं। इसे ArrowLoop की सेटिंग्स में वापस लिया जा सकता है।</string>
+    <string name="plugin_asker_unknown">Android नहीं बताता कि कौन सा ऐप पूछ रहा है</string>
+    <string name="plugin_asker_unknown_why">तभी कुछ चुनें जब आप अभी अपने ऑटोमेशन ऐप से यहाँ आए हों।</string>
     <string name="plugin_all">सभी काम</string>
     <string name="plugin_all_detail">हर वह काम जो रुका हुआ नहीं है</string>
     <string name="plugin_paused">रुका हुआ, फिर भी शुरू होगा</string>

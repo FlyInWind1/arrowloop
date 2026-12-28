@@ -53,6 +53,9 @@
     <string name="plugin_title">Mulai tugas</string>
     <string name="plugin_intro">Pilih apa yang dimulai otomatisasimu. Ini dihitung sebagai proses yang kamu mulai sendiri, jadi syarat baterai dan jaringan di Pengaturan tidak menahannya.</string>
     <string name="plugin_empty">Belum ada tugas untuk dimulai. Buat satu di ArrowLoop, lalu kembali ke sini.</string>
+    <string name="plugin_asker_why">Aplikasi ini kemudian boleh memulai apa yang kamu pilih di sini. Kamu bisa mencabutnya di pengaturan ArrowLoop.</string>
+    <string name="plugin_asker_unknown">Android tidak menyebutkan aplikasi mana yang meminta</string>
+    <string name="plugin_asker_unknown_why">Pilih sesuatu hanya jika kamu baru saja datang dari aplikasi otomatisasimu.</string>
     <string name="plugin_all">Semua tugas</string>
     <string name="plugin_all_detail">Setiap tugas yang tidak dijeda</string>
     <string name="plugin_paused">Dijeda, tetapi tetap dimulai</string>

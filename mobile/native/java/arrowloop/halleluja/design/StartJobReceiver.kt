@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import java.io.File
+import java.io.IOException
 import java.security.SecureRandom
 
 /**
@@ -66,7 +67,8 @@ class StartJobReceiver : BroadcastReceiver() {
         /**
          * The key the bundle's proof is drawn with, made on the first visit to
          * the picker. It stays in the app's private files, so clearing the
-         * app's data makes every action set up before refuse to start.
+         * app's data makes every action set up before refuse to start, as
+         * revoke does.
          */
         @Synchronized
         fun key(context: Context, make: Boolean): String {
@@ -80,6 +82,13 @@ class StartJobReceiver : BroadcastReceiver() {
             val fresh = ByteArray(32).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
             file.writeText(fresh)
             return fresh
+        }
+
+        /** Makes every bundle the picker ever handed out refuse to start. */
+        @Synchronized
+        fun revoke(context: Context) {
+            val file = keyFile(context)
+            if (!file.delete() && file.exists()) throw IOException("could not remove ${file.name}")
         }
     }
 }

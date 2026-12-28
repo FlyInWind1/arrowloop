@@ -7,7 +7,6 @@ import { FieldRow } from '../../components/Field'
 import { IconExport, IconImport } from '../../components/glyphs'
 import { replay } from '../../lib/animate'
 import { api, ApiError, type RawJob } from '../../lib/api'
-import { backupLocked } from '../../lib/backupKey'
 import { download, pickFile, type PickedFile } from '../../lib/download'
 import { errorText } from '../../lib/errorText'
 import { useT, type TranslationKey } from '../../lib/i18n'
@@ -40,13 +39,13 @@ export function BackupRow({ bare = false }: { bare?: boolean }) {
   const [error, setError] = useState<string | null>(null)
   /** What a file from another program left out when it brought nothing to add. */
   const [leftOut, setLeftOut] = useState<ImportSection[]>([])
-  /** Our own backup, waiting for confirmation and, when its key is locked, the password. */
-  const [picked, setPicked] = useState<{ file: PickedFile; locked: boolean } | null>(null)
+  /** Our own backup, waiting for the password it is locked with. */
+  const [locked, setLocked] = useState<PickedFile | null>(null)
   const [password, setPassword] = useState('')
   /** Why the password in the open window cannot stand. */
   const [refusal, setRefusal] = useState<string | null>(null)
-  /** Another program's file and what it adds, waiting for confirmation. */
-  const [preview, setPreview] = useState<{ file: PickedFile; plan: ImportPlan } | null>(null)
+  /** A file and what importing it does, waiting for confirmation. */
+  const [preview, setPreview] = useState<{ file: PickedFile; plan: ImportPlan; password: string } | null>(null)
   const exportButton = useRef<HTMLButtonElement>(null)
   // Keys the error, so each refused import remounts it and shakes again.
   const [refused, setRefused] = useState(0)
@@ -62,10 +61,10 @@ export function BackupRow({ bare = false }: { bare?: boolean }) {
   // Everything the page holds was read from the configuration that changed.
   const landed = () => window.location.reload()
 
-  function ask(next: { file: PickedFile; locked: boolean } | null, why: string | null = null) {
+  function askPassword(file: PickedFile | null, why: string | null = null) {
     setPassword('')
     setRefusal(why)
-    setPicked(next)
+    setLocked(file)
   }
 
   /**
@@ -91,12 +90,7 @@ export function BackupRow({ bare = false }: { bare?: boolean }) {
     setError(null)
     bring(() => api.restoreConfig(file.text, key), limitsAfterRestore, 'settings.imported', 'settings.importedLimits')
       .then(landed)
-      .catch((e: Error) => {
-        // Nothing was replaced, so the window comes back for another try.
-        if (e instanceof ApiError && e.code === 'backup-password') ask({ file, locked: true }, t('backup.wrongPassword'))
-        else if (e instanceof ApiError && e.code === 'backup-locked') ask({ file, locked: true })
-        else fail(errorText(t, e))
-      })
+      .catch((e: Error) => fail(errorText(t, e)))
       .finally(() => setRestoring(false))
   }
 
@@ -124,18 +118,22 @@ export function BackupRow({ bare = false }: { bare?: boolean }) {
   }
 
   // The engine tells the files apart by what is in them, not by their names.
-  function look(file: PickedFile) {
+  function look(file: PickedFile, key = '') {
     setRestoring(true)
     setError(null)
     setLeftOut([])
     api
-      .checkImport(file)
+      .checkImport(file, key)
       .then((plan) => {
-        if (plan.source === 'ArrowLoop') ask({ file, locked: backupLocked(file.text) })
-        else if (plan.jobs.length === 0 && plan.targets.length === 0) fail(t('import.nothing'), importSections(plan, t))
-        else setPreview({ file, plan })
+        if (plan.source !== 'ArrowLoop' && plan.jobs.length === 0 && plan.targets.length === 0) fail(t('import.nothing'), importSections(plan, t))
+        else setPreview({ file, plan, password: key })
       })
-      .catch((e: Error) => fail(errorText(t, e)))
+      .catch((e: Error) => {
+        const code = e instanceof ApiError ? e.code : undefined
+        if (code === 'backup-locked') askPassword(file)
+        else if (code === 'backup-password') askPassword(file, t('backup.wrongPassword'))
+        else fail(errorText(t, e))
+      })
       .finally(() => setRestoring(false))
   }
 
@@ -180,54 +178,63 @@ export function BackupRow({ bare = false }: { bare?: boolean }) {
         </div>
       )}
 
-      {picked && (
+      {locked && (
         <ConfirmWindow
           title={t('backup.import')}
-          message={t('backup.confirm', { file: picked.file.name })}
-          confirmLabel={t('backup.import')}
-          confirmLabelKey="backup.import"
-          confirmAsk={{ verb: 'overwrite' }}
-          confirmGlyph={<IconImport />}
+          message={t('backup.locked')}
+          confirmLabel={t('signin.reauth.confirm')}
           cancelLabel={t('confirm.cancel')}
           extra={
-            picked.locked ? (
-              <FieldRow label={t('backup.password')} hint={t('backup.locked')}>
-                <PasswordField
-                  value={password}
-                  text={eye}
-                  error={refusal ?? undefined}
-                  onChange={(e) => {
-                    setPassword(e.target.value)
-                    setRefusal(null)
-                  }}
-                />
-              </FieldRow>
-            ) : undefined
+            <FieldRow label={t('backup.password')}>
+              <PasswordField
+                value={password}
+                text={eye}
+                error={refusal ?? undefined}
+                onChange={(e) => {
+                  setPassword(e.target.value)
+                  setRefusal(null)
+                }}
+              />
+            </FieldRow>
           }
-          onCancel={() => ask(null)}
+          onCancel={() => askPassword(null)}
           onConfirm={() => {
-            const { file } = picked
-            const key = password
-            ask(null)
-            replace(file, key)
+            askPassword(null)
+            look(locked, password)
           }}
         />
       )}
 
       {preview && (
         <ConfirmWindow
-          title={t('import.title', { source: preview.plan.source })}
-          message={t('import.confirm', { file: preview.file.name })}
-          confirmLabel={t('import.add')}
-          confirmLabelKey="import.add"
+          {...(preview.plan.source === 'ArrowLoop'
+            ? {
+                title: t('backup.import'),
+                message: t('backup.confirm', { file: preview.file.name }),
+                confirmLabel: t('backup.import'),
+                confirmLabelKey: 'backup.import',
+                confirmAsk: { verb: 'overwrite' as const },
+              }
+            : {
+                title: t('import.title', { source: preview.plan.source }),
+                message: t('import.confirm', { file: preview.file.name }),
+                confirmLabel: t('import.add'),
+                confirmLabelKey: 'import.add',
+              })}
           confirmGlyph={<IconImport />}
           cancelLabel={t('confirm.cancel')}
-          extra={<Sections sections={importSections(preview.plan, t)} />}
+          extra={
+            <>
+              {preview.plan.plain && <p className="mt-3 text-subline text-statusWarn">{t('backup.plain')}</p>}
+              <Sections sections={importSections(preview.plan, t)} />
+            </>
+          }
           onCancel={() => setPreview(null)}
           onConfirm={() => {
-            const { file } = preview
+            const { file, plan, password } = preview
             setPreview(null)
-            add(file)
+            if (plan.source === 'ArrowLoop') replace(file, password)
+            else add(file)
           }}
         />
       )}

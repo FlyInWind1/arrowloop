@@ -53,6 +53,9 @@
     <string name="plugin_title">Εκκίνηση εργασίας</string>
     <string name="plugin_intro">Επιλέξτε τι ξεκινά ο αυτοματισμός σας. Μετράει ως εκτέλεση που ξεκινάτε εσείς, οπότε οι συνθήκες για μπαταρία και δίκτυο στις ρυθμίσεις δεν την καθυστερούν.</string>
     <string name="plugin_empty">Δεν υπάρχουν ακόμη εργασίες για εκκίνηση. Δημιουργήστε μία στο ArrowLoop και επιστρέψτε εδώ.</string>
+    <string name="plugin_asker_why">Η εφαρμογή θα μπορεί να ξεκινά ό,τι επιλέξετε εδώ. Μπορείτε να το ανακαλέσετε στις ρυθμίσεις του ArrowLoop.</string>
+    <string name="plugin_asker_unknown">Το Android δεν λέει ποια εφαρμογή το ζητά</string>
+    <string name="plugin_asker_unknown_why">Επιλέξτε κάτι μόνο αν μόλις ήρθατε εδώ από την εφαρμογή αυτοματισμού σας.</string>
     <string name="plugin_all">Όλες οι εργασίες</string>
     <string name="plugin_all_detail">Κάθε εργασία που δεν είναι σε παύση</string>
     <string name="plugin_paused">Σε παύση, αλλά ξεκινά κανονικά</string>

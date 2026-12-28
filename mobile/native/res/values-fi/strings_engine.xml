@@ -53,6 +53,9 @@
     <string name="plugin_title">Käynnistä työ</string>
     <string name="plugin_intro">Valitse, mitä automaatiosi käynnistää. Se lasketaan ajoksi, jonka käynnistät itse, joten asetusten akku- ja verkkoehdot eivät pidättele sitä.</string>
     <string name="plugin_empty">Käynnistettäviä töitä ei vielä ole. Luo sellainen ArrowLoopissa ja palaa sitten tänne.</string>
+    <string name="plugin_asker_why">Tämä sovellus saa sen jälkeen käynnistää sen, minkä valitset tässä. Voit perua luvan ArrowLoopin asetuksissa.</string>
+    <string name="plugin_asker_unknown">Android ei kerro, mikä sovellus kysyy</string>
+    <string name="plugin_asker_unknown_why">Valitse jotain vain, jos tulit tänne juuri automaatiosovelluksestasi.</string>
     <string name="plugin_all">Kaikki työt</string>
     <string name="plugin_all_detail">Jokainen työ, jota ei ole keskeytetty</string>
     <string name="plugin_paused">Keskeytetty, mutta käynnistyy silti</string>

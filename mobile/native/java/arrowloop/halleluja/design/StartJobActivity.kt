@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Color
@@ -14,11 +15,13 @@ import android.graphics.drawable.RippleDrawable
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
+import android.text.TextUtils
 import android.util.Log
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -32,10 +35,10 @@ import java.io.File
 /**
  * The screen Tasker, MacroDroid and other Locale hosts open to set up an
  * ArrowLoop action: a list of the jobs and "All jobs", where a tap is the
- * choice. It hands the host a bundle StartJob.read accepts and a line saying
- * what the action does. It draws GlimStone's look natively, since React
- * Native's screens live in MainActivity, and takes the colours the app last
- * handed over through EngineModule.setLook.
+ * choice. It names the app that asks and hands it a bundle StartJob.read
+ * accepts and a line saying what the action does. It draws GlimStone's look
+ * natively, since React Native's screens live in MainActivity, and takes the
+ * colours the app last handed over through EngineModule.setLook.
  */
 class StartJobActivity : Activity() {
 
@@ -131,6 +134,7 @@ class StartJobActivity : Activity() {
             orientation = LinearLayout.VERTICAL
         }
         column.addView(text(getString(R.string.plugin_title), STATUS_SP, look.text, bold = true))
+        column.addView(asker())
         column.addView(
             text(getString(if (jobs.isEmpty()) R.string.plugin_empty else R.string.plugin_intro), BODY_SP, look.textSub).apply {
                 setPadding(0, dp(4), 0, dp(16))
@@ -158,6 +162,61 @@ class StartJobActivity : Activity() {
             insets
         }
         return scroll
+    }
+
+    /**
+     * Who gets the choice. Android names callingPackage itself, as the app the
+     * result goes to, and leaves it out for an app that waits for none.
+     */
+    private fun asker(): View {
+        val app = callingPackage
+        val info = try {
+            app?.let { packageManager.getApplicationInfo(it, 0) }
+        } catch (_: PackageManager.NameNotFoundException) {
+            null
+        }
+        val words = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        if (app == null) {
+            words.addView(text(getString(R.string.plugin_asker_unknown), TITLE_SP, look.text))
+            words.addView(text(getString(R.string.plugin_asker_unknown_why), SUBLINE_SP, look.textSub))
+        } else {
+            val name = StartJob.appName(info?.let { packageManager.getApplicationLabel(it).toString() }, app)
+            words.addView(
+                text(name, TITLE_SP, look.text, bold = true).apply {
+                    maxLines = 2
+                    ellipsize = TextUtils.TruncateAt.END
+                },
+            )
+            // Any app can call itself Tasker, but not take its package.
+            if (name != app) words.addView(text(app, SUBLINE_SP, look.textSub))
+            words.addView(text(getString(R.string.plugin_asker_why), SUBLINE_SP, look.textSub).apply { setPadding(0, dp(4), 0, 0) })
+        }
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(12), dp(16), dp(12))
+            background = GradientDrawable().apply {
+                setColor(look.surface)
+                cornerRadii = corners()
+            }
+            if (info != null) {
+                addView(
+                    ImageView(this@StartJobActivity).apply {
+                        setImageDrawable(packageManager.getApplicationIcon(info))
+                        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                    },
+                    LinearLayout.LayoutParams(dp(ICON_DP), dp(ICON_DP)).apply { marginEnd = dp(12) },
+                )
+            }
+            addView(words)
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply { setMargins(0, dp(12), 0, dp(12)) }
+        }
     }
 
     /** A job to pick: the chosen one on the accent, the others on the card colour. */
@@ -302,6 +361,7 @@ class StartJobActivity : Activity() {
         private const val BODY_SP = 14f
         private const val SUBLINE_SP = 13f
         private const val TOUCH_DP = 48
+        private const val ICON_DP = 40
 
         /** The jobs in the engine's configuration, which the picker reads without starting the engine. */
         fun jobs(context: Context): List<StartJob.Job> = try {

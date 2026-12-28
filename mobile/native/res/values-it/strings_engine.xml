@@ -53,6 +53,9 @@
     <string name="plugin_title">Avvia un lavoro</string>
     <string name="plugin_intro">Scegli cosa avvia la tua automazione. Conta come un’esecuzione avviata da te, quindi le condizioni di batteria e rete nelle impostazioni non la trattengono.</string>
     <string name="plugin_empty">Non ci sono ancora lavori da avviare. Creane uno in ArrowLoop e poi torna qui.</string>
+    <string name="plugin_asker_why">Questa app potrà poi avviare ciò che scegli qui. Puoi revocarlo nelle impostazioni di ArrowLoop.</string>
+    <string name="plugin_asker_unknown">Android non dice quale app lo chiede</string>
+    <string name="plugin_asker_unknown_why">Scegli qualcosa solo se sei appena arrivato qui dalla tua app di automazione.</string>
     <string name="plugin_all">Tutti i lavori</string>
     <string name="plugin_all_detail">Ogni lavoro che non è in pausa</string>
     <string name="plugin_paused">In pausa, ma parte lo stesso</string>

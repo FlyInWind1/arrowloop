@@ -53,6 +53,9 @@
     <string name="plugin_title">Ræsa verk</string>
     <string name="plugin_intro">Veldu hvað sjálfvirknin þín ræsir. Það telst handvirk keyrsla, svo skilyrði um rafhlöðu og net í stillingum halda henni ekki aftur.</string>
     <string name="plugin_empty">Enn eru engin verk til að ræsa. Búðu til eitt í ArrowLoop og komdu svo hingað aftur.</string>
+    <string name="plugin_asker_why">Þetta forrit má þá ræsa það sem þú velur hér. Þú getur afturkallað það í stillingum ArrowLoop.</string>
+    <string name="plugin_asker_unknown">Android segir ekki hvaða forrit spyr</string>
+    <string name="plugin_asker_unknown_why">Veldu aðeins eitthvað ef þú varst að koma hingað úr sjálfvirkniforritinu þínu.</string>
     <string name="plugin_all">Öll verk</string>
     <string name="plugin_all_detail">Hvert verk sem er ekki í hléi</string>
     <string name="plugin_paused">Í hléi, en ræsist samt</string>

@@ -53,6 +53,9 @@
     <string name="plugin_title">启动任务</string>
     <string name="plugin_intro">选择自动化要启动的内容。这算作你亲自启动的运行，所以设置里的电池和网络条件不会拦住它。</string>
     <string name="plugin_empty">还没有可启动的任务。先在 ArrowLoop 里创建一个，再回到这里。</string>
+    <string name="plugin_asker_why">之后，这个应用可以启动你在这里选择的内容。你可以在 ArrowLoop 的设置里收回。</string>
+    <string name="plugin_asker_unknown">Android 没有说明是哪个应用在请求</string>
+    <string name="plugin_asker_unknown_why">只有刚从你的自动化应用来到这里时才选择。</string>
     <string name="plugin_all">全部任务</string>
     <string name="plugin_all_detail">所有未暂停的任务</string>
     <string name="plugin_paused">已暂停，但仍会启动</string>
