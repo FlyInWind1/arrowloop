@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"runtime"
 	"slices"
@@ -17,6 +18,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/junkerderprovinz/parleyport/kit/hostpath"
 	"github.com/rclone/rclone/fs/config"
 )
 
@@ -183,6 +185,9 @@ func (p *place) shows(file, dir string) bool {
 	return err == nil
 }
 
+// mounts is the mount table of this process.
+var mounts = hostpath.Load
+
 // depth is how far below a folder In looks for a second view of the
 // configuration, enough for user/appdata/arrowloop below /mnt.
 const depth = 3
@@ -199,6 +204,12 @@ func In(dir string) bool {
 		return true
 	}
 	dir = RealPath(dir)
+	for _, file := range files {
+		file = RealPath(file)
+		if slices.ContainsFunc(views(dir, filepath.Dir(file)), func(view string) bool { return p.liesIn(view, file) }) {
+			return true
+		}
+	}
 	found := false
 	_ = filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
@@ -220,6 +231,35 @@ func In(dir string) bool {
 		return nil
 	})
 	return found
+}
+
+// views are where folder may turn up a second time below dir, at any depth,
+// going by the mount table: a container often mounts one folder of the host as
+// its /config and one far above that as well.
+func views(dir, folder string) []string {
+	table, err := mounts()
+	if err != nil {
+		return nil
+	}
+	folder = filepath.ToSlash(folder)
+	onHost, longest := "", -1
+	tops := []string{dir}
+	for _, m := range table.Mounts {
+		if rest, ok := strings.CutPrefix(folder+"/", strings.TrimSuffix(m.Point, "/")+"/"); ok && len(m.Point) > longest {
+			onHost, longest = path.Join(m.Root, rest), len(m.Point)
+		}
+		if point := filepath.FromSlash(m.Point); Within(dir, point) {
+			tops = append(tops, point)
+		}
+	}
+	var out []string
+	for rest := strings.Trim(onHost, "/"); rest != ""; {
+		for _, top := range tops {
+			out = append(out, filepath.Join(top, filepath.FromSlash(rest)))
+		}
+		_, rest, _ = strings.Cut(rest, "/")
+	}
+	return out
 }
 
 // IsConfiguration reports whether path is the configuration or rclone.conf.

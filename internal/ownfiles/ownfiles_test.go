@@ -3,9 +3,12 @@ package ownfiles_test
 import (
 	"errors"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"runtime"
 	"testing"
 
+	"github.com/junkerderprovinz/parleyport/kit/hostpath"
 	"github.com/rclone/rclone/fs/config"
 
 	"github.com/junkerderprovinz/arrowloop/internal/ownfiles"
@@ -144,6 +147,38 @@ func TestAFolderAboveHoldsTheConfiguration(t *testing.T) {
 	if dir := t.TempDir(); ownfiles.In(dir) {
 		t.Errorf("%s holds nothing", dir)
 	}
+}
+
+func TestAFolderMountedFarAboveTheConfigurationHoldsIt(t *testing.T) {
+	configPath, _ := installed(t)
+	own := filepath.Dir(configPath)
+	share := t.TempDir()
+	deep := filepath.Join(share, "tower", "docker", "appdata", "apps", "arrowloop")
+	if err := os.MkdirAll(filepath.Dir(deep), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := link(own, deep); err != nil {
+		t.Skipf("no links here: %v", err)
+	}
+	config := hostpath.Mount{Root: "/docker/appdata/apps/arrowloop", Point: filepath.ToSlash(own), FSType: "fuse.shfs", Device: "0:46"}
+	ownfiles.MountedAs(t, config, hostpath.Mount{Root: "/", Point: filepath.ToSlash(filepath.Join(share, "tower")), FSType: "fuse.shfs", Device: "0:46"})
+	for _, dir := range []string{share, filepath.Join(share, "tower"), filepath.Join(share, "tower", "docker")} {
+		if !ownfiles.In(dir) {
+			t.Errorf("%s holds the configuration, seen through a second mount", dir)
+		}
+	}
+	if dir := filepath.Join(share, "tower", "docker", "appdata", "other"); ownfiles.In(dir) {
+		t.Errorf("%s holds nothing", dir)
+	}
+}
+
+// link makes a symlink, or on Windows without the right to one, a junction.
+func link(target, at string) error {
+	err := os.Symlink(target, at)
+	if err != nil && runtime.GOOS == "windows" {
+		err = exec.Command("cmd", "/c", "mklink", "/J", at, target).Run()
+	}
+	return err
 }
 
 func BenchmarkCheck(b *testing.B) {
