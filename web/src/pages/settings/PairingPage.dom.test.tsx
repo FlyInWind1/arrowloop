@@ -214,6 +214,10 @@ describe('the Pairing tile', () => {
     expect(await screen.findByRole('list', { name: 'The twelve words' })).toBeTruthy()
     expect(confirmed).toEqual([{ password: 'secret' }])
     expect(revealPhrase).toHaveBeenCalledTimes(2)
+
+    fireEvent.click(within(screen.getByRole('dialog')).getAllByRole('button', { name: 'Close' })[0])
+    fireEvent.click(await screen.findByRole('button', { name: 'Show phrase' }))
+    await waitFor(() => expect(revealPhrase).toHaveBeenCalledTimes(3))
   })
 
   it('stays silent when the password question is cancelled', async () => {

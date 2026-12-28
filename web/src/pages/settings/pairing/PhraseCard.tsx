@@ -123,10 +123,15 @@ export function PhraseCard({
   // password question comes up first when the last one is a while ago.
   const openWords = () =>
     run(async () => {
-      if (!phrase) setPhrase(await withPassword(() => api.revealPhrase()))
+      setPhrase(await withPassword(() => api.revealPhrase()))
       setShown('words')
     })
-  const close = () => setShown(null)
+  // The words go with their window, so the next look at them asks again.
+  const close = () => {
+    setShown(null)
+    setPhrase(null)
+    setCopied(false)
+  }
 
   // Pairing works without a password, but then whoever opens this page holds
   // the words and, through the group, every instance in it.
