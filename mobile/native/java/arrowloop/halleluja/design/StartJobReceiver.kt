@@ -31,13 +31,18 @@ class StartJobReceiver : BroadcastReceiver() {
         } catch (e: Exception) {
             // Unparcelling another app's bundle can throw, as on a class this
             // app does not have.
-            StartJob.Asked.Refused("the bundle could not be read: ${e.javaClass.simpleName}")
+            unreadable(e)
+        } catch (e: StackOverflowError) {
+            // Android reads nested lists recursively.
+            unreadable(e)
         }
         when (asked) {
             is StartJob.Asked.Refused -> Log.w(TAG, "an automation app asked to start a job, refused: ${asked.why}")
             is StartJob.Asked.Start -> start(context, asked.job)
         }
     }
+
+    private fun unreadable(e: Throwable) = StartJob.Asked.Refused("the bundle could not be read: ${e.javaClass.simpleName}")
 
     private fun start(context: Context, job: String) {
         Log.i(TAG, "an automation app asked to start ${if (job == StartJob.ALL) "every job" else "job $job"}")
