@@ -37,7 +37,7 @@ func Try(ctx context.Context, name, backend string, form map[string]string) (Tri
 	if err != nil || question != nil {
 		return Tried{Question: question}, err
 	}
-	key := formKey(backend, set)
+	key := formKey(name, backend, set)
 	// Once more, since the setup takes settings out of what was pasted as a
 	// token.
 	if set, err = readForm(name, backend, set); err != nil {
@@ -72,8 +72,12 @@ func Try(ctx context.Context, name, backend string, form map[string]string) (Tri
 	wrote, err := checkSettings(ctx, backend, settings)
 	maps.Copy(learned, wrote)
 	if len(learned) > 0 {
+		if carryBack(name, backend, set, learned) {
+			// The target renews its own sign-in from here on, and an older one
+			// kept beside it would undo that at the next save.
+			maps.DeleteFunc(learned, func(k, _ string) bool { return IsSecret(backend, k) })
+		}
 		tried.keep(key, learned)
-		carryBack(name, backend, set, learned)
 	}
 	return Tried{HostKey: shown}, err
 }
@@ -121,25 +125,27 @@ func pinTry(ctx context.Context, name string, settings map[string]string) (key *
 // carryBack writes what a check learned into the saved target the form edits,
 // where the form used the target's own sign-in rather than one typed in. A
 // form somebody cancels then still leaves the target with a token that works.
-func carryBack(name, backend string, form, learned map[string]string) {
+// It reports whether it did.
+func carryBack(name, backend string, form, learned map[string]string) bool {
 	editing.Lock()
 	defer editing.Unlock()
 	data := config.LoadedData()
 	if name == "" || !data.HasSection(name) {
-		return
+		return false
 	}
 	form = untouched(data, name, form)
 	if stored, _ := data.GetValue(name, "type"); stored != backend || !sameTarget(data, name, backend, form) {
-		return
+		return false
 	}
 	for k := range learned {
 		if typed := form[k]; typed != "" && typed != Placeholder {
-			return
+			return false
 		}
 	}
 	setRaw(data, name, learned)
 	dropUsedCode(data, name, backend)
 	_ = saveConfig(data)
+	return true
 }
 
 // setRaw writes values as rclone wrote them, so nothing is obscured twice. An
@@ -284,10 +290,13 @@ func renewNow(settings map[string]string) map[string]string {
 	return out
 }
 
-// formKey names a form by its backend and the settings it holds. Try and Save
-// receive the same form, empty fields aside, and Save the target's name with
-// it.
-func formKey(backend string, form map[string]string) string {
+// formKey names a form by the saved target it edits, its backend and the
+// settings it holds. Try and Save receive the same form, empty fields aside,
+// and Save the name of a target it adds with it, which Try does not know.
+func formKey(name, backend string, form map[string]string) string {
+	if !config.LoadedData().HasSection(name) {
+		name = ""
+	}
 	h := sha256.New()
 	fmt.Fprintf(h, "%q", backend)
 	for _, k := range slices.Sorted(maps.Keys(form)) {
@@ -296,7 +305,7 @@ func formKey(backend string, form map[string]string) string {
 		}
 		fmt.Fprintf(h, "\x00%q=%q", k, form[k])
 	}
-	return hex.EncodeToString(h.Sum(nil))
+	return formsOf(name) + hex.EncodeToString(h.Sum(nil))
 }
 
 // serverOf names the server of an sftp target, whatever else its settings say.
@@ -304,6 +313,9 @@ func formKey(backend string, form map[string]string) string {
 func serverOf(get func(string) string) string {
 	return "sftp " + net.JoinHostPort(strings.Trim(get("host"), "[]"), cmp.Or(get("port"), "22"))
 }
+
+// formsOf is what formKey starts with for every form of the target called name.
+func formsOf(name string) string { return name + "\x00" }
 
 // learnedSignIns keeps what checks of a form learned until the form is saved.
 type learnedSignIns struct {
@@ -364,4 +376,11 @@ func (l *learnedSignIns) forget(key string) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	delete(l.byID, key)
+}
+
+// forgetTarget drops what checks of the saved target called name learned.
+func (l *learnedSignIns) forgetTarget(name string) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	maps.DeleteFunc(l.byID, func(key string, _ learnedSignIn) bool { return strings.HasPrefix(key, formsOf(name)) })
 }

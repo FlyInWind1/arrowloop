@@ -213,3 +213,82 @@ func TestTheTokenRefreshedAfterTheSetupIsSaved(t *testing.T) {
 		t.Fatalf("the saved token is %q, want the refreshed pasted+1", got)
 	}
 }
+
+// Two accounts at one provider look the same on screen: their tokens are both
+// withheld behind the same placeholder.
+func TestATokenATestRefreshedStaysWithItsTarget(t *testing.T) {
+	refreshingBackend(t)
+	saved(t, "mine", refreshing, map[string]string{"token": "mine"})
+	if err := Save("theirs", refreshing, map[string]string{"token": "theirs"}); err != nil {
+		t.Fatal(err)
+	}
+	form := map[string]string{"token": Placeholder}
+
+	if _, err := Try(context.Background(), "theirs", refreshing, form); err != nil {
+		t.Fatalf("try: %v", err)
+	}
+	if err := Save("mine", refreshing, form); err != nil {
+		t.Fatalf("save: %v", err)
+	}
+	if got := stored("mine", "token"); got != "mine" {
+		t.Errorf("after a test of the other target the token is %q, want mine", got)
+	}
+	if _, err := Try(context.Background(), "mine", refreshing, form); err != nil {
+		t.Fatalf("try: %v", err)
+	}
+	if got := stored("mine", "token"); got != "mine+1" {
+		t.Errorf("after its own test the token is %q, want mine+1", got)
+	}
+	if got := stored("theirs", "token"); got != "theirs+1" {
+		t.Errorf("the other target's token is %q, want theirs+1", got)
+	}
+}
+
+func TestASaveKeepsTheTokenARunRefreshedAfterTheTest(t *testing.T) {
+	refreshingBackend(t)
+	saved(t, "box", refreshing, map[string]string{"token": "first"})
+	form := map[string]string{"token": Placeholder}
+
+	if _, err := Try(context.Background(), "box", refreshing, form); err != nil {
+		t.Fatalf("try: %v", err)
+	}
+	if err := Check(context.Background(), "box"); err != nil {
+		t.Fatalf("check: %v", err)
+	}
+	if err := Save("box", refreshing, form); err != nil {
+		t.Fatalf("save: %v", err)
+	}
+	if got := stored("box", "token"); got != "first+1+1" {
+		t.Errorf("the saved token is %q, want first+1+1", got)
+	}
+}
+
+func TestWhatATestLearnedEndsWithItsTarget(t *testing.T) {
+	refreshingBackend(t)
+	typed := map[string]string{"token": "typed"}
+	for name, replace := range map[string]func() error{
+		"another token saved": func() error { return Save("box", refreshing, map[string]string{"token": "other"}) },
+		"removed and added again": func() error {
+			if err := Delete("box"); err != nil {
+				return err
+			}
+			return Save("box", refreshing, map[string]string{"token": "other"})
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			saved(t, "box", refreshing, map[string]string{"token": "first"})
+			if _, err := Try(context.Background(), "box", refreshing, typed); err != nil {
+				t.Fatalf("try: %v", err)
+			}
+			if err := replace(); err != nil {
+				t.Fatal(err)
+			}
+			if err := Save("box", refreshing, typed); err != nil {
+				t.Fatal(err)
+			}
+			if got := stored("box", "token"); got != "typed" {
+				t.Errorf("the saved token is %q, want the one just typed", got)
+			}
+		})
+	}
+}

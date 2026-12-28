@@ -203,6 +203,7 @@ func Save(name, backend string, settings map[string]string) error {
 	existed := data.HasSection(name)
 	saved := func(k string) string { v, _ := data.GetValue(name, k); return strings.TrimSpace(v) }
 	oldServer, oldPin := serverOf(saved), saved(hostKeysKey)
+	key := formKey(name, backend, settings)
 	if was, _ := data.GetValue(name, "type"); existed && was != backend {
 		for _, k := range data.GetKeyList(name) {
 			if IsSecret(was, k) {
@@ -252,7 +253,6 @@ func Save(name, backend string, settings map[string]string) error {
 	}
 	// What a test of this form learned outlasts what the form holds: the
 	// token typed into it may be spent by now.
-	key := formKey(backend, settings)
 	setRaw(data, name, tried.recall(key))
 	dropUsedCode(data, name, backend)
 	server := serverOf(saved)
@@ -272,6 +272,7 @@ func Save(name, backend string, settings map[string]string) error {
 	}
 	tried.forget(key)
 	tried.forget(server)
+	tried.forgetTarget(name)
 	return nil
 }
 
@@ -302,6 +303,7 @@ func Delete(name string) error {
 	if err := saveConfig(data); err != nil {
 		return fmt.Errorf("write rclone's configuration: %w", err)
 	}
+	tried.forgetTarget(name)
 	return nil
 }
 
