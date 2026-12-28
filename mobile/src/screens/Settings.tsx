@@ -69,6 +69,7 @@ import { updatesFrom } from "../store";
 import { manualPage, PRIVACY } from "../../../web/src/lib/handbook";
 import { reopenNotices } from "../notice";
 import { accentName } from "../../../web/src/lib/accentName";
+import { localDay } from "../../../web/src/lib/localDay";
 import { stopEvery } from "../../../web/src/lib/stopEvery";
 import { flagEmoji } from "../../../web/src/lib/flagEmoji";
 import { oledRefusal } from "../../../web/src/lib/theme";
@@ -247,8 +248,7 @@ export function Settings() {
     setBackupBusy(true);
     setBackupSaid("");
     try {
-      const day = new Date().toISOString().slice(0, 10);
-      const saved = await engine.exportSettings(`arrowloop-${day}.json`, await api.backup());
+      const saved = await engine.exportSettings(`arrowloop-${localDay(new Date())}.json`, await api.backup());
       if (saved === null) return;
       setBackupSaid(t("settings.exported", { path: saved }));
       setExported((n) => n + 1);

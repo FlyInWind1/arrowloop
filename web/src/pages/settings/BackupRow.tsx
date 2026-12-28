@@ -12,6 +12,7 @@ import { errorText } from '../../lib/errorText'
 import { useT, type TranslationKey } from '../../lib/i18n'
 import { importSections, type ImportPlan, type ImportSection } from '../../lib/importPlan'
 import { limitsAfterImport, limitsAfterRestore } from '../../lib/jobNetwork'
+import { localDay } from '../../lib/localDay'
 import { signInSettled, withPassword } from '../../lib/signIn'
 
 /** What became of the jobs' network limits, kept over the reload that follows an import. */
@@ -97,8 +98,7 @@ export function BackupRow({ bare = false }: { bare?: boolean }) {
   function save() {
     withPassword(() => api.backup())
       .then((doc) => {
-        const day = new Date().toISOString().slice(0, 10)
-        download(`arrowloop-${day}.json`, doc, 'application/json')
+        download(`arrowloop-${localDay(new Date())}.json`, doc, 'application/json')
         replay(exportButton.current, 'glim-confirm')
       })
       .catch((e: Error) => {

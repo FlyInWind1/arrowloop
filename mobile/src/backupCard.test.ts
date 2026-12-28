@@ -10,7 +10,7 @@ const native = (file: string) =>
   readFileSync(join(SRC, "..", "native", "java", "arrowloop", "halleluja", "design", file), "utf8");
 
 test("Export offers a dated name to Android's save dialog and stays quiet on Back", () => {
-  assert.match(settings, /engine\.exportSettings\(`arrowloop-\$\{day\}\.json`, await api\.backup\(\)\)/);
+  assert.match(settings, /engine\.exportSettings\(`arrowloop-\$\{localDay\(new Date\(\)\)\}\.json`, await api\.backup\(\)\)/);
   assert.match(settings, /if \(saved === null\) return;/);
   const module = native("EngineModule.kt");
   assert.match(module, /save\(name, "application\/json", promise\)/);

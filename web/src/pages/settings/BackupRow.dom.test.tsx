@@ -54,7 +54,10 @@ beforeEach(() => {
   phone = false
   sessionStorage.clear()
 })
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+})
 
 async function importFile() {
   render(<BackupRow />)
@@ -348,14 +351,15 @@ describe('the export', () => {
     expect(document.querySelector('.glim-shake')).toBeNull()
   })
 
-  it('downloads the file right away, without a window', async () => {
+  it('downloads the file right away under today\'s date, without a window', async () => {
+    vi.setSystemTime(new Date(2026, 0, 2, 0, 1))
     backup.mockResolvedValue('{"jobs":[]}')
     render(<BackupRow />)
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: new RegExp(en['backup.export']) }))
     })
     await waitFor(() => expect(downloaded).toHaveBeenCalled())
-    expect(downloaded.mock.calls[0][0]).toMatch(/^arrowloop-\d{4}-\d{2}-\d{2}\.json$/)
+    expect(downloaded.mock.calls[0][0]).toBe('arrowloop-2026-01-02.json')
     expect(downloaded.mock.calls[0][1]).toBe('{"jobs":[]}')
     expect(screen.queryByRole('dialog')).toBeNull()
   })

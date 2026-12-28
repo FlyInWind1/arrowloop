@@ -3,6 +3,7 @@ import { capitalized } from './capitalized.ts'
 import { groupWord, runLine } from './entryLabel.ts'
 import { failureLine, type Failure } from './failure.ts'
 import type { Translate, TranslationKey } from './i18n.data'
+import { localDay } from './localDay.ts'
 import { runLength } from './runLength.ts'
 
 // Only the fields read here, so the phone can share this file with its own Run type.
@@ -63,13 +64,12 @@ const oneLine = (text: string) =>
   text.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'))
 
 const pad = (n: number) => String(n).padStart(2, '0')
-const day = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 const time = (d: Date, colon = ':') => [d.getHours(), d.getMinutes(), d.getSeconds()].map(pad).join(colon)
 
 /** A moment on the reader's clock, written the same in every language so a log reads anywhere. */
 function stamp(iso: string, between = ' ', colon = ':'): string {
   const d = new Date(iso)
-  return day(d) + between + time(d, colon)
+  return localDay(d) + between + time(d, colon)
 }
 
 /** How a line's time is spelled on screen: to the second, with the day and month where the run went past midnight. */
@@ -80,8 +80,8 @@ export function lineClock(dated: boolean): Intl.DateTimeFormatOptions {
 
 /** Whether a run's lines fall on more than one day of the reader's clock, so each needs its date. */
 export function acrossDays(started: string, times: (string | undefined)[]): boolean {
-  const first = day(new Date(started))
-  return times.some((at) => at !== undefined && day(new Date(at)) !== first)
+  const first = localDay(new Date(started))
+  return times.some((at) => at !== undefined && localDay(new Date(at)) !== first)
 }
 
 /**
