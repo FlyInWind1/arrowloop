@@ -16,8 +16,10 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/engine"
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
 	"github.com/junkerderprovinz/arrowloop/internal/hook"
+	"github.com/junkerderprovinz/arrowloop/internal/job"
 	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
 	"github.com/junkerderprovinz/arrowloop/internal/plan"
+	"github.com/junkerderprovinz/arrowloop/internal/remotes"
 )
 
 // The space finding as precheck words it; precheck_test.go holds the template
@@ -92,6 +94,42 @@ func TestTheEnginesOwnSentencesCarryTheirFigures(t *testing.T) {
 		{
 			fmt.Sprintf(`list Apps: error listing "": sftp: %q (SSH_FX_FAILURE)`, &appdocs.LockedError{Folder: "Vault"}),
 			failure.Failure{Code: failure.FolderLocked, Params: map[string]string{"folder": "Vault"}},
+		},
+		{
+			daemon.ErrLeftWifi.Error(),
+			failure.Failure{Code: failure.LeftWifi},
+		},
+		{
+			`left side "volume:3f2a/photos": two attached drives carry the identity of "Backup": E:\ and F:\; detach one of them, or delete the file .arrowloop/volume.json on the copy and register it as a drive of its own`,
+			failure.Failure{Code: failure.TwinDrives, Params: map[string]string{"drive": "Backup", "one": `E:\`, "other": `F:\`}},
+		},
+		{
+			`both sides turned out to be the same folder, seen in "2024", and moving a file there would delete its only copy; give the job two different folders`,
+			failure.Failure{Code: failure.SameFolder},
+		},
+		{
+			(job.Job{Name: "photos"}).Clash("/data/photos", "/data/photos", nil).Error(),
+			failure.Failure{Code: failure.SameFolder},
+		},
+		{
+			`the command after the run failed: ARROWLOOP_LEFT holds one of &|<>^), so it has to stand in quotes in the command: "%ARROWLOOP_LEFT%"`,
+			failure.Failure{Code: failure.ValueUnquoted, Params: map[string]string{"name": "ARROWLOOP_LEFT"}},
+		},
+		{
+			"the command before the run failed, so the run did not start: ARROWLOOP_JOB holds %PATH, which Windows can replace inside a command, so the folder needs another name",
+			failure.Failure{Code: failure.ValueReplaced, Params: map[string]string{"name": "ARROWLOOP_JOB", "text": "%PATH"}},
+		},
+		{
+			"remote changes the settings of a saved target, and only the instance itself can do that",
+			failure.Failure{Code: failure.OnlyThere},
+		},
+		{
+			fmt.Sprintf("pass: %v", remotes.ErrTypeAgain),
+			failure.Failure{Code: failure.TypeAgain},
+		},
+		{
+			"url: " + remotes.Placeholder + " stands for a saved value that is not shown, so type this setting in full",
+			failure.Failure{Code: failure.TypeInFull, Params: map[string]string{"field": "url"}},
 		},
 		{
 			(&apply.LostError{Side: plan.Left, Tries: 6, Err: errors.New(`the connection stalled: nothing of "film.mkv" moved for 1m0s`)}).Error(),

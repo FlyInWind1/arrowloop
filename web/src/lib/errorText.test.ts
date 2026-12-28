@@ -36,6 +36,22 @@ describe('what a failed call tells the reader', () => {
     expect(errorText(t, refused)).toBe(de['window.autostartUnavailable'])
   })
 
+  it.each([
+    ['closedFromInstance', 'error.onlyThere'],
+    ['closedThroughFortress', 'error.onlyThere'],
+    ['group-side-server', 'job.sideServer'],
+    ['import-large', 'import.large'],
+    ['secret-moved', 'notify.secretMoved'],
+    ['shadow-open-folder', 'window.shadowOpenFolder'],
+  ] as const)("says %s in the reader's language", (code, key) => {
+    expect(errorText(t, new ApiError('in English', 400, code))).toBe(de[key])
+  })
+
+  it('names the file the history cannot take', () => {
+    const refused = new ApiError('the history cannot go into /config/arrowloop.json', 400, 'history-taken', { path: '/config/arrowloop.json' })
+    expect(errorText(t, refused)).toBe(de['settings.historyTaken'].replace('{path}', '/config/arrowloop.json'))
+  })
+
   it('passes any other error on as the server wrote it', () => {
     expect(errorText(t, new ApiError('no remote called "home"', 404))).toBe('no remote called "home"')
   })

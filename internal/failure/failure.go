@@ -77,6 +77,14 @@ const (
 	RelayLimit           = "relayLimit"
 	OlderPeer            = "olderPeer"
 	FolderLocked         = "folderLocked"
+	LeftWifi             = "leftWifi"
+	TwinDrives           = "twinDrives"
+	SameFolder           = "sameFolder"
+	ValueUnquoted        = "valueUnquoted"
+	ValueReplaced        = "valueReplaced"
+	OnlyThere            = "onlyThere"
+	TypeAgain            = "typeAgain"
+	TypeInFull           = "typeInFull"
 )
 
 // The sentences the engine composes itself, in internal/daemon, internal/engine,
@@ -101,7 +109,15 @@ var (
 	relay  = regexp.MustCompile(`(?:^|: )the relay has carried all it allows for this group today or for everyone this month`)
 	// After SFTP's quote rather than a colon, since the sentence reaches the
 	// engine as the status of the shared folders' server.
-	locked = regexp.MustCompile(`the shared folder (.+?) is locked in the app that shares it`)
+	locked  = regexp.MustCompile(`the shared folder (.+?) is locked in the app that shares it`)
+	wifi    = regexp.MustCompile(`(?:^|: )the device left the wifi that lets this job go without its VPN`)
+	twins   = regexp.MustCompile(`two attached drives carry the identity of ("(?:[^"\\]|\\.)*"): (.+) and (.+); detach one of them`)
+	same    = regexp.MustCompile(`(?:^|: )both sides turned out to be the same folder, seen in |has both sides pointing at .+, so it would be a snake`)
+	quotes  = regexp.MustCompile(`(?:^|: )(ARROWLOOP_\w+) holds one of \S+, so it has to stand in quotes in the command`)
+	percent = regexp.MustCompile(`(?:^|: )(ARROWLOOP_\w+) holds %(.+), which Windows can replace inside a command`)
+	below   = regexp.MustCompile(`^(?:remote|upstreams) changes the settings of a saved target, and only the instance itself can do that`)
+	again   = regexp.MustCompile(`(?:^|: )this target is being changed from another device, which cannot take over a saved login`)
+	hidden  = regexp.MustCompile(`(?:^|: )(\w+): \*+ stands for a saved value that is not shown`)
 	// The remote's name without the hash rclone adds for settings of its own,
 	// and the folder on it.
 	absent = regexp.MustCompile(`(?:^|: )this job has nothing to work with: ([^:{]*)(?:\{[^}]*\})?:(.*) does not exist; `)
@@ -272,6 +288,32 @@ func of(text string, err error, names ...string) *Failure {
 	}
 	if m := locked.FindStringSubmatch(text); m != nil {
 		return &Failure{Code: FolderLocked, Params: map[string]string{"folder": m[1]}}
+	}
+	if wifi.MatchString(text) {
+		return &Failure{Code: LeftWifi}
+	}
+	if m := twins.FindStringSubmatch(text); m != nil {
+		drive, _ := strconv.Unquote(m[1])
+		return &Failure{Code: TwinDrives, Params: map[string]string{"drive": drive, "one": m[2], "other": m[3]}}
+	}
+	if same.MatchString(text) {
+		return &Failure{Code: SameFolder}
+	}
+	// Ahead of the failed command, which these keep from starting.
+	if m := quotes.FindStringSubmatch(text); m != nil {
+		return &Failure{Code: ValueUnquoted, Params: map[string]string{"name": m[1]}}
+	}
+	if m := percent.FindStringSubmatch(text); m != nil {
+		return &Failure{Code: ValueReplaced, Params: map[string]string{"name": m[1], "text": "%" + m[2]}}
+	}
+	if below.MatchString(text) {
+		return &Failure{Code: OnlyThere}
+	}
+	if again.MatchString(text) {
+		return &Failure{Code: TypeAgain}
+	}
+	if m := hidden.FindStringSubmatch(text); m != nil {
+		return &Failure{Code: TypeInFull, Params: map[string]string{"field": m[1]}}
 	}
 	if m := absent.FindStringSubmatch(text); m != nil {
 		return &Failure{Code: NotFound, Params: absentPath(m[1], m[2])}

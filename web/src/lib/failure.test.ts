@@ -109,6 +109,24 @@ describe('a failed run in words', () => {
     expect(sayFailure(raw, locked, tIn(en), 'en').said).toContain('Vault')
   })
 
+  it('names the two drives that carry one marker', () => {
+    const twins = { code: 'twinDrives', params: { drive: 'Backup', one: 'E:\\', other: 'F:\\' } }
+    const { said } = sayFailure('two attached drives', twins, tIn(de), 'de')
+    for (const part of ['Backup', 'E:\\', 'F:\\']) expect(said).toContain(part)
+  })
+
+  it('names the field that still holds the placeholder of a hidden value', () => {
+    const hidden = { code: 'typeInFull', params: { field: 'url' } }
+    expect(failureLine('url: ******** stands for a saved value', hidden, tIn(de), 'de')).toBe(
+      de['targets.typeInFull'].replace('{field}', 'url'),
+    )
+  })
+
+  it('shows how to quote a value Windows would read as a command', () => {
+    const unquoted = { code: 'valueUnquoted', params: { name: 'ARROWLOOP_LEFT' } }
+    expect(sayFailure('ARROWLOOP_LEFT holds one of &', unquoted, tIn(en), 'en').said).toContain('"%ARROWLOOP_LEFT%"')
+  })
+
   it("says a relay without bridges without the engine's English", () => {
     const raw = 'failed to open source object: the relay of this group is too old to carry files'
     expect(sayFailure(raw, { code: 'noBridges' }, tIn(de), 'de')).toEqual({ said: de['failure.noBridges'] })

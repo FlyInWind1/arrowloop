@@ -354,6 +354,7 @@ func runsCommands(j map[string]any) bool {
 const (
 	sideOutside = "group-side-outside"
 	sideShare   = "group-side-share"
+	sideServer  = "group-side-server"
 	sidePrivate = "group-side-private"
 	jobCommands = "group-commands"
 )

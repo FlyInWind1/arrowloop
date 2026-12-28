@@ -156,7 +156,7 @@ func (s *Server) saveRemote(w http.ResponseWriter, r *http.Request) {
 	}
 	name, ctx := r.PathValue("name"), r.Context()
 	if err := fromAfar(r, name, body.Type, body.Settings); err != nil {
-		writeError(w, http.StatusBadRequest, err)
+		refuseSetup(w, err)
 		return
 	}
 	if fromGuest(r) && len(s.jobsOn(name)) > 0 && s.onSettings(":"+body.Type+","+configmap.Simple(body.Settings).String()+":") {
@@ -193,7 +193,7 @@ func (s *Server) addRemote(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := fromAfar(r, "", body.Type, body.Settings); err != nil {
-		writeError(w, http.StatusBadRequest, err)
+		refuseSetup(w, err)
 		return
 	}
 	settings, ok := setUp(r.Context(), w, body)
@@ -260,7 +260,7 @@ func refuseTarget(w http.ResponseWriter, err error, label string) {
 	case errors.Is(err, remotes.ErrExists):
 		writeError(w, http.StatusConflict, err)
 	default:
-		writeError(w, http.StatusBadRequest, err)
+		refuseSetup(w, err)
 	}
 }
 

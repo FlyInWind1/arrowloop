@@ -1428,6 +1428,13 @@ func objects(m map[string]any, name string) []map[string]any {
 	return out
 }
 
+// The codes a settings update is refused with, which the interface says in the
+// reader's language.
+const (
+	secretMoved  = "secret-moved"
+	historyTaken = "history-taken"
+)
+
 // writeSettings merges the keys it is given and reloads. A key the caller does
 // not mention is kept; a setting is deleted by sending it empty.
 func (s *Server) writeSettings(w http.ResponseWriter, r *http.Request) {
@@ -1458,7 +1465,10 @@ func (s *Server) writeSettings(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	current := s.Runner.Config()
-	if err := keepSecrets(body, current); err != nil {
+	if err := keepSecrets(body, current); errors.Is(err, notify.ErrMoved) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error(), "code": secretMoved})
+		return
+	} else if err != nil {
 		writeError(w, http.StatusBadRequest, err)
 		return
 	}
@@ -1466,8 +1476,12 @@ func (s *Server) writeSettings(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err)
 		return
 	}
-	if err := checkHistory(body, current); err != nil {
-		writeError(w, http.StatusBadRequest, err)
+	if file := takenHistory(body, current); file != "" {
+		writeJSON(w, http.StatusBadRequest, map[string]any{
+			"error":  "the history cannot go into " + file + ", which is another file. Give it a name of its own that ends in .db",
+			"code":   historyTaken,
+			"values": map[string]string{"path": file},
+		})
 		return
 	}
 	next, err := current.SaveSettings(body)

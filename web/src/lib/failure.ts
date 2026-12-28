@@ -82,6 +82,14 @@ const SAID: Record<string, Partial<Record<Side | 'either' | 'path', TranslationK
   relayLimit: { either: 'failure.relayLimit' },
   olderPeer: { either: 'failure.olderPeer' },
   folderLocked: { either: 'failure.folderLocked' },
+  leftWifi: { either: 'failure.leftWifi' },
+  twinDrives: { either: 'failure.twinDrives' },
+  sameFolder: { either: 'failure.sameFolder' },
+  valueUnquoted: { either: 'failure.valueUnquoted' },
+  valueReplaced: { either: 'failure.valueReplaced' },
+  onlyThere: { either: 'error.onlyThere' },
+  typeAgain: { either: 'targets.typeAgain' },
+  typeInFull: { either: 'targets.typeInFull' },
 }
 
 /**
@@ -109,6 +117,7 @@ export function sayFailure(
       (side === 'left' || side === 'right' ? (sentences[side] ?? sentences.either) : sentences.either))
   if (!failure || !key) return { said: t('failure.engineSaid'), engine: raw }
   const said = t(key, {
+    ...p,
     free: bytes(Number(p.free), lang),
     needed: bytes(Number(p.needed), lang),
     path: p.path ?? '',

@@ -19,6 +19,10 @@ import (
 // does not.
 var ErrNeedsAdmin = errors.New("taking a shadow copy needs administrator rights")
 
+// ErrOpenFolder is why a copy of the app may not take shadow copies without
+// asking: somebody else could swap the program for another.
+var ErrOpenFolder = errors.New("copying open files without asking needs ArrowLoop in a folder only administrators can change, such as Program Files")
+
 // ErrDeclined is why a shadow copy was not taken when the person at the
 // computer said no to giving the program administrator rights.
 var ErrDeclined = errors.New("administrator rights for a shadow copy were declined")

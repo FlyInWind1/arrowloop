@@ -10,7 +10,7 @@ type Listing<C> = { conflicts: C[]; unread: { job: string; error: string }[] }
 
 /** What becomes of the version somebody does not keep. */
 export function otherVersionText(t: Translate, noTrash = false): string {
-  return noTrash ? `${t('edit.part.deleted')}: ${t('edit.part.forGood')}` : t('conflict.otherToTrash')
+  return t(noTrash ? 'conflict.otherForGood' : 'conflict.otherToTrash')
 }
 
 /** Names one conflict across jobs, since two jobs can set aside the same path. */

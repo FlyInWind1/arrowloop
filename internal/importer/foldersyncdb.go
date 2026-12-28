@@ -46,7 +46,8 @@ const (
 	maxRows  = 16 << 20
 )
 
-var errLargeBackup = errors.New("this FolderSync backup unpacks to far more than its size allows, so it was not read")
+// ErrLarge is a backup that would unpack to more than a real one can hold.
+var ErrLarge = errors.New("this FolderSync backup unpacks to far more than its size allows, so it was not read")
 
 // readFolderSyncDatabase reads the backup FolderSync's Settings, Backup
 // database writes, zipped or as the bare database, into the shape of its
@@ -199,7 +200,7 @@ func unzipDatabase(data []byte) ([]byte, error) {
 				return nil, fmt.Errorf("unzip the FolderSync backup: %w", err)
 			}
 			if len(db) > limit {
-				return nil, errLargeBackup
+				return nil, ErrLarge
 			}
 			return db, nil
 		}
@@ -268,7 +269,7 @@ func (r *fsReader) table(name string) []map[string]any {
 			}
 		}
 		if r.room < 0 {
-			r.err = errLargeBackup
+			r.err = ErrLarge
 			return nil
 		}
 		out = append(out, row)

@@ -73,7 +73,7 @@ func taskProgram() (string, error) {
 
 func safeAsSystem(exe string) error {
 	if err := shadow.AdminsOnly(exe); err != nil {
-		return fmt.Errorf("copying open files without asking needs ArrowLoop in a folder only administrators can change, such as Program Files: %w", err)
+		return fmt.Errorf("%w: %w", shadow.ErrOpenFolder, err)
 	}
 	return nil
 }

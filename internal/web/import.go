@@ -18,6 +18,7 @@ const (
 	importUnknown    = "import-unknown"
 	importOldProfile = "import-old-profile"
 	importEncrypted  = "import-encrypted"
+	importLarge      = "import-large"
 )
 
 // checkImport reads a file from another program and answers what importing
@@ -40,6 +41,8 @@ func refuseImport(w http.ResponseWriter, err error) {
 		body["code"] = importOldProfile
 	case errors.Is(err, importer.ErrEncryptedBackup):
 		body["code"] = importEncrypted
+	case errors.Is(err, importer.ErrLarge):
+		body["code"] = importLarge
 	}
 	writeJSON(w, http.StatusBadRequest, body)
 }

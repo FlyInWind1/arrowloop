@@ -3,7 +3,6 @@ package web
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"net/http"
 	"path"
@@ -169,7 +168,7 @@ func (s *Server) guestSides(entry, stored map[string]any) error {
 			continue
 		}
 		if parsed, err := fspath.Parse(strings.TrimSpace(side)); err == nil && namesServer(parsed) {
-			return errors.New("this side names a server with settings of its own, which only this instance itself can add to a job. Here, save the server as a target and pick that")
+			return &refusedSide{code: sideServer, side: parsed.Name, why: "this side names a server with settings of its own, which only this instance itself can add to a job. Here, save the server as a target and pick that"}
 		}
 	}
 	return nil

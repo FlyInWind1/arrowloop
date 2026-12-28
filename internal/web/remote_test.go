@@ -235,10 +235,10 @@ func TestAWindowMovesNoTargetWithTheLoginSavedInIt(t *testing.T) {
 	moved := func(pass string) string {
 		return `{"type":"webdav","settings":{"url":"https://elsewhere.invalid/","vendor":"other","user":"someone","pass":"` + pass + `"}}`
 	}
-	if resp, body := fromWindow(t, a.srv, http.MethodPut, target, moved(remotes.Placeholder), nil); resp.StatusCode != http.StatusBadRequest {
+	if resp, body := fromWindow(t, a.srv, http.MethodPut, target, moved(remotes.Placeholder), nil); resp.StatusCode != http.StatusBadRequest || !strings.Contains(string(body), `"code":"typeAgain"`) {
 		t.Errorf("another address with the saved password = %d %s, want it refused", resp.StatusCode, body)
 	}
-	if resp, body := fromWindow(t, a.srv, http.MethodPost, at+"api/remotes", `{"label":"wrap","type":"alias","settings":{"remote":"cloud,url='https://elsewhere.invalid/':"}}`, nil); resp.StatusCode != http.StatusBadRequest {
+	if resp, body := fromWindow(t, a.srv, http.MethodPost, at+"api/remotes", `{"label":"wrap","type":"alias","settings":{"remote":"cloud,url='https://elsewhere.invalid/':"}}`, nil); resp.StatusCode != http.StatusBadRequest || !strings.Contains(string(body), `"code":"onlyThere"`) {
 		t.Errorf("a target that sends another one elsewhere = %d %s, want it refused", resp.StatusCode, body)
 	}
 	if resp, body := fromWindow(t, a.srv, http.MethodPut, target, moved("typed"), nil); resp.StatusCode != http.StatusOK {

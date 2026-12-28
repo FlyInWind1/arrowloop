@@ -90,9 +90,9 @@ func maybeDatabase(path string) bool {
 	return string(head) == "SQLite format 3\x00"
 }
 
-// checkHistory refuses to keep the history in a file that is something else,
-// since the next start could not open it.
-func checkHistory(update map[string]any, current *jobpkg.Config) error {
+// takenHistory is the path a settings update gives the history when that is a
+// file of another kind, which the next start could not open, and "" otherwise.
+func takenHistory(update map[string]any, current *jobpkg.Config) string {
 	for _, k := range keysLike(update, "history") {
 		file, _ := update[k].(string)
 		if file == "" {
@@ -105,8 +105,8 @@ func checkHistory(update map[string]any, current *jobpkg.Config) error {
 			continue
 		}
 		if !maybeDatabase(file) || slices.ContainsFunc(current.Jobs, func(j jobpkg.Job) bool { return jobpkg.SamePlace(j.State, file) }) {
-			return fmt.Errorf("the history cannot go into %s, which is another file. Give it a name of its own that ends in .db", file)
+			return file
 		}
 	}
-	return nil
+	return ""
 }

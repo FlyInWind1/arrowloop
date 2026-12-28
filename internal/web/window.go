@@ -78,6 +78,10 @@ type ShadowSwitch interface {
 // the rights to change ShadowAlways.
 const shadowDeclined = "shadow-declined"
 
+// shadowOpenFolder is the code for a copy of the app that lies where others
+// could swap it.
+const shadowOpenFolder = "shadow-open-folder"
+
 // autostartUnavailable is the code a save answers with when the desktop
 // offers no way to change StartWithSystem.
 const autostartUnavailable = "autostart-unavailable"
@@ -133,6 +137,9 @@ func (s *Server) writeWindow(w http.ResponseWriter, r *http.Request) {
 		if was != *next.ShadowAlways {
 			if err := s.Shadow.Set(*next.ShadowAlways); errors.Is(err, shadow.ErrDeclined) {
 				writeJSON(w, http.StatusConflict, map[string]string{"error": err.Error(), "code": shadowDeclined})
+				return
+			} else if errors.Is(err, shadow.ErrOpenFolder) {
+				writeJSON(w, http.StatusConflict, map[string]string{"error": err.Error(), "code": shadowOpenFolder})
 				return
 			} else if err != nil {
 				writeError(w, http.StatusInternalServerError, fmt.Errorf("change the shadow copy setting: %w", err))
