@@ -63,3 +63,19 @@ jobs:
         run: mkdir -p desktop/installer/payload && echo test > desktop/installer/payload/ArrowLoop.exe
       - run: go run golang.org/x/vuln/cmd/govulncheck@v1.8.0 -tags "${{ matrix.tags }}" ./...
         working-directory: ${{ matrix.module }}
+
+  # govulncheck looks up a replaced module under the name it is replaced with,
+  # where no advisory for rclone itself is filed.
+  rclone:
+    name: Advisories for rclone
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - run: |
+          version="$(awk '$1 == "github.com/rclone/rclone" { print $2 }' go.mod)"
+          jq -n --arg version "$version" '{version: $version, package: {name: "github.com/rclone/rclone", ecosystem: "Go"}}' |
+            curl -fsS --retry 3 --data @- https://api.osv.dev/v1/query > found.json
+          echo "rclone $version"
+          jq -r '.vulns[]? | "\(.id) \(.summary)"' found.json
+          jq -e '.vulns == null' found.json > /dev/null
