@@ -149,6 +149,8 @@ export interface FortressText {
   /** The small confirmation once a permission is saved on, and off. */
   permissionOn: string;
   permissionOff: string;
+  /** In place of the switch, where only the receiving app can switch the permission on. */
+  permissionElsewhere: string;
   permissionsAbout: string;
   all: string;
   withApp: string;
@@ -184,6 +186,18 @@ export function plural(lang: string, forms: Plural, count: number): string {
 export function othersLine(text: FortressText, lang: string, apps: { instances: { device: string }[] }[]): string {
   const devices = new Set(apps.flatMap((a) => a.instances.map((i) => i.device)));
   return fill(text.othersLine, { apps: plural(lang, text.othersApps, apps.length), devices: plural(lang, text.othersDevices, devices.size) });
+}
+
+/** The line that stands in for the switch of a permission `app` cannot switch on. */
+export function switchElsewhere(
+  text: FortressText,
+  p: { to: string[]; on: boolean; onlyAtReceiver?: boolean },
+  app: string,
+  apps: { id: string; name: string }[],
+): string | undefined {
+  if (!p.onlyAtReceiver || p.on || p.to.includes(app)) return undefined;
+  const names = p.to.map((id) => apps.find((a) => a.id === id)?.name ?? id);
+  return fill(text.permissionElsewhere, { app: names.join(", ") });
 }
 
 /** "A, B and C" in the language's own way. */

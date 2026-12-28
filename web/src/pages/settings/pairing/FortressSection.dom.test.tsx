@@ -414,6 +414,23 @@ describe('the fortress on the Pairing tile', () => {
     expect(document.querySelectorAll('[data-permission]')).toHaveLength(2)
   })
 
+  it('names the app that has to switch on an import, and still switches one off', async () => {
+    const vault = { id: 'b1', app: 'bombvault', name: 'BombVault', version: '10.10.0', device: 'Tower', deployment: 'container', kind: 'instance', online: true, relay: false, pages: true }
+    const knight = { ...vault, id: 'k1', app: 'knightloader', name: 'KnightLoader', version: '3.2.6' }
+    const start = joined({
+      members: [vault, knight],
+      permissions: [
+        { from: 'bombvault', to: 'knightloader', action: 'backup.import', on: false },
+        { from: 'knightloader', to: 'bombvault', action: 'backup.import', on: true },
+        { from: 'bombvault', to: 'arrowloop', action: 'backup.import', on: false },
+      ],
+    })
+    render(<Page start={start} />)
+    fireEvent.click(await waitFor(() => button('others')))
+    expect(await screen.findByText('You can only switch this on in KnightLoader.')).toBeTruthy()
+    expect(screen.getAllByRole('switch', { name: en['fortress.action.backupImport'] })).toHaveLength(2)
+  })
+
   describe('Open on another app', () => {
     const vault = { id: 'b1', app: 'bombvault', name: 'BombVault', version: '9.1.0', device: 'Tower', deployment: 'container', kind: 'instance', online: true, relay: false, pages: true }
     const roll = { ...vault, id: 't1', app: 'tollroll', name: 'TollRoll', deployment: 'plugin', pages: false }

@@ -195,3 +195,12 @@ test("a kind only counts when it is one of ours, whatever another device calls i
   assert.match(rules, /const KIND = new Map</);
   assert.match(rules, /KIND\.get\(deployment\)/);
 });
+
+test("an import another app has to switch on names that app, and one that is on keeps its switch", async () => {
+  const { switchElsewhere, fortressTextEn } = await import("./glimstone/fortressText.ts");
+  const apps = [{ id: "knightloader", name: "KnightLoader" }];
+  const into = (to: string, on: boolean) => switchElsewhere(fortressTextEn, { to: [to], on, onlyAtReceiver: true }, "arrowloop", apps);
+  assert.equal(into("knightloader", false), "You can only switch this on in KnightLoader.");
+  assert.equal(into("knightloader", true), undefined);
+  assert.equal(into("arrowloop", false), undefined);
+});

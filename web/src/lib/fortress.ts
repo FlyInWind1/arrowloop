@@ -101,7 +101,7 @@ export type FortressInstanceView = {
 export type FortressAppView = { id: string; name: string; instances: FortressInstanceView[] }
 
 /** GlimStone's FortressPermission. */
-export type FortressPermissionView = { id: string; from: string; to: string[]; on: boolean; title: string; detail: string }
+export type FortressPermissionView = { id: string; from: string; to: string[]; on: boolean; title: string; detail: string; onlyAtReceiver: boolean }
 
 /** The actions ArrowLoop has words for, all of them its own. */
 const ACTION_TITLES: Record<string, TranslationKey> = {
@@ -187,6 +187,8 @@ export function fortressPermissions(permissions: FortressPermission[], members: 
       on: p.on,
       title: words ? t(words) : p.action,
       detail: t('fortress.permissionPair', { from: name(p.from), to: name(p.to) }),
+      // An import replaces what the receiver holds, so only the receiver can switch it on.
+      onlyAtReceiver: p.action === 'backup.import',
     }
   })
 }

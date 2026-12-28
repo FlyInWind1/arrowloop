@@ -31,7 +31,7 @@ import { QR } from "../donate";
 import { engine } from "../engine";
 import { Field, Refusal } from "../fields";
 import { membershipRow } from "../fortressMembership";
-import { fill, othersLine } from "../glimstone/fortressText";
+import { fill, othersLine, switchElsewhere } from "../glimstone/fortressText";
 import { fortressText } from "../glimstone/fortressTexts";
 import { joinRefusalText } from "../glimstone/joinRefusal";
 import { Glyph } from "../glyphs";
@@ -971,9 +971,17 @@ function FortressCard({
           ))}
           <Section title={text.permissions} hint={text.permissionsAbout} hue={hue + 1 + apps.length}>
             {permissions.length === 0 ? <Empty nested art="permissions" title={text.noPermissions} /> : null}
-            {permissions.map((perm) => (
-              <Toggle key={perm.id} label={perm.title} hint={perm.detail} value={perm.on} onChange={(on) => flip(perm.id, on)} />
-            ))}
+            {permissions.map((perm) => {
+              const elsewhere = switchElsewhere(text, perm, SELF.id, apps);
+              return elsewhere ? (
+                <View key={perm.id}>
+                  <Row label={perm.title} hint={perm.detail} />
+                  <Caption>{elsewhere}</Caption>
+                </View>
+              ) : (
+                <Toggle key={perm.id} label={perm.title} hint={perm.detail} value={perm.on} onChange={(on) => flip(perm.id, on)} />
+              );
+            })}
           </Section>
         </>
       );
