@@ -24,6 +24,8 @@ curl -X POST http://nas.local:8422/api/jobs \
 
 Der Auftrag nimmt dieselben [Felder](job-file.md#fields) wie in der Auftragsdatei. `state` kannst du weglassen. Die Sicherheitsbremsen sind aus, wenn du sie nicht mitschickst, und `before` und `after` werden verworfen.
 
+Jede Seite ist ein Ordner oder ein Ziel, das du in ArrowLoop gespeichert hast. Den Einstellungsordner von ArrowLoop und einen Server, der mit seinen Angaben direkt in der Seite steht, nimmt es mit diesem Token nicht an.
+
 | Antwort | Bedeutung |
 |---|---|
 | `201` | Der Auftrag ist gespeichert. |

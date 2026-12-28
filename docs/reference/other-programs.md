@@ -24,6 +24,8 @@ curl -X POST http://nas.local:8422/api/jobs \
 
 The job takes the same [fields](job-file.md#fields) as in the job file. You can leave out `state`. Safety brakes are off unless you send them, and `before` and `after` are dropped.
 
+Each side is a folder or a target you saved in ArrowLoop. The token cannot use ArrowLoop's own settings folder or a server that is written into the side with its settings.
+
 | Answer | Meaning |
 |---|---|
 | `201` | The job is saved. |

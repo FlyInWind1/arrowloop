@@ -22,7 +22,7 @@ func (s *Server) createJob(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if fromGuest(r) {
-		if err := offSettings(j, nil); err != nil {
+		if err := guestSides(j, nil); err != nil {
 			s.writeRefusal(w, err)
 			return
 		}

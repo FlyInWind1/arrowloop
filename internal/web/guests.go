@@ -2,6 +2,7 @@ package web
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"slices"
@@ -77,11 +78,36 @@ func fitGuestJobs(r *http.Request, cfg *job.Config, sent, stored []map[string]an
 				return err
 			}
 		}
-		if err := offSettings(entry, was); err != nil {
+		if err := guestSides(entry, was); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+// guestSides refuses sides a guest may not give a job, unless they are as
+// stored. A nil stored is a new job.
+func guestSides(entry, stored map[string]any) error {
+	if err := offSettings(entry, stored); err != nil {
+		return err
+	}
+	for key, v := range entry {
+		side, _ := v.(string)
+		if !strings.EqualFold(key, "left") && !strings.EqualFold(key, "right") || side == field(stored, key) {
+			continue
+		}
+		if parsed, err := fspath.Parse(strings.TrimSpace(side)); err == nil && namesServer(parsed) {
+			return errors.New("this side names a server with settings of its own, which only this instance itself can add to a job. Here, save the server as a target and pick that")
+		}
+	}
+	return nil
+}
+
+// namesServer reports whether a side brings settings along, for a server of
+// its own or in place of a saved target's, whose login would then go wherever
+// they point.
+func namesServer(side fspath.Parsed) bool {
+	return strings.HasPrefix(side.Name, ":") || side.Config != nil
 }
 
 // offSettings refuses a job on ArrowLoop's own settings folder unless both

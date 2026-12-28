@@ -424,9 +424,7 @@ func (g groupReach) side(side string) error {
 		return g.drive(side)
 	}
 	parsed, err := fspath.Parse(side)
-	// A connection string or a target's settings changed in the side would
-	// point this instance's credentials, or its links, anywhere.
-	if err != nil || strings.HasPrefix(parsed.Name, ":") || parsed.Config != nil || (parsed.Name != "" && !g.targets[parsed.Name]) {
+	if err != nil || namesServer(parsed) || (parsed.Name != "" && !g.targets[parsed.Name]) {
 		return outside(side)
 	}
 	if dir, ok := job.LocalFolder(side); ok {

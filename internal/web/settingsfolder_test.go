@@ -343,3 +343,56 @@ func TestASideFromTheGroupFollowsNoLinkOffItsDrive(t *testing.T) {
 		t.Errorf("a folder on the drive = %d %s", status, body)
 	}
 }
+
+func TestOnlyTheOwnerNamesAServerInASide(t *testing.T) {
+	h := engineFor(t, inline)
+	if err := remotes.Save("nas", "webdav", map[string]string{"url": "https://dav.example.invalid/", "vendor": "other", "user": "ana", "pass": "hunter2"}); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = remotes.Delete("nas") })
+	window := windowOn(t, h)
+	stored := jobsOf(t, window)[0]
+	before := readFile(t, h.configPath)
+	const said = "names a server with settings of its own"
+
+	servers := []string{
+		"nas,url='https://elsewhere.invalid/':photos",
+		":webdav,url='https://elsewhere.invalid/':photos",
+		":sftp,host=elsewhere.invalid:/photos",
+		" nas,url='https://elsewhere.invalid/':photos",
+	}
+	for _, server := range servers {
+		for _, key := range []string{"left", "right"} {
+			fresh := map[string]any{"name": "fresh", "left": filepath.ToSlash(h.left) + "/a", "right": filepath.ToSlash(h.left) + "/b"}
+			fresh[key] = server
+			for who, as := range map[string]*harness{"a window": window, "a program": programOn(t, h)} {
+				if status, answer := as.add(t, fresh); status != http.StatusBadRequest || !strings.Contains(answer, said) {
+					t.Errorf("%s made a job with the %s side %s: %d %s", who, key, server, status, answer)
+				}
+			}
+			if status, answer := window.saveJobs(t, stored, fresh); status != http.StatusBadRequest || !strings.Contains(answer, said) {
+				t.Errorf("a window saved a job with the %s side %s: %d %s", key, server, status, answer)
+			}
+			changed := maps.Clone(stored)
+			changed[key] = server
+			if status, answer := window.saveJobs(t, changed); status != http.StatusBadRequest || !strings.Contains(answer, said) {
+				t.Errorf("a window changed the %s side to %s: %d %s", key, server, status, answer)
+			}
+		}
+	}
+	if after := readFile(t, h.configPath); after != before {
+		t.Errorf("a refused save changed the file:\n%s", after)
+	}
+
+	stored["left"] = "nas:photos"
+	if status, answer := window.saveJobs(t, stored); status != http.StatusOK {
+		t.Errorf("a saved target beside the server the job has already = %d %s", status, answer)
+	}
+	if file := readFile(t, h.configPath); !strings.Contains(file, "pass=hunter2") {
+		t.Errorf("the file after the save:\n%s\nwant the server it had", file)
+	}
+	owned := map[string]any{"name": "owned", "left": filepath.ToSlash(h.left) + "/a", "right": servers[0]}
+	if status, answer := h.add(t, owned); status != http.StatusCreated {
+		t.Errorf("the owner could not name a server in a side: %d %s", status, answer)
+	}
+}
