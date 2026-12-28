@@ -144,12 +144,18 @@ func TestTheKeyOfARestoredBackupIsTakenOver(t *testing.T) {
 func TestTheKeyOfARestoredBackupLeavesOneInUseAlone(t *testing.T) {
 	i := newFolder(t)
 	key := i.key(nil)
-	i.write("pairing.json", []byte("{}"))
 	if staged, err := StageKey(i.dir, keyA); err != nil || !staged {
 		t.Fatalf("staged %v, %v", staged, err)
 	}
-	if !bytes.Equal(i.key(nil), key) || !i.has(RestoredKeyFileName) {
+	i.write("pairing.json", []byte("{}"))
+	if !bytes.Equal(i.key(nil), key) {
 		t.Error("the key in use was replaced")
+	}
+	if i.has(RestoredKeyFileName) {
+		t.Error("a key no start takes over stays on the disk in the clear")
+	}
+	if staged, err := StageKey(i.dir, keyA); err != nil || staged || i.has(RestoredKeyFileName) {
+		t.Errorf("beside a pairing made with the key in use: staged %v, %v", staged, err)
 	}
 }
 

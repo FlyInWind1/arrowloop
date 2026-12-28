@@ -66,8 +66,8 @@ func TestAnOlderBackupWithItsSecretsInTheClearStillRestores(t *testing.T) {
 	if got := remotes.Sections()["nas"]; got["host"] != "nas.lan" {
 		t.Errorf("the target came back as %v", got)
 	}
-	if !bytes.Equal(h.staged(t), backedUpKey) {
-		t.Errorf("the next start would take %x", h.staged(t))
+	if h.staged(t) != nil {
+		t.Error("the key of the backup is on the disk in the clear")
 	}
 }
 

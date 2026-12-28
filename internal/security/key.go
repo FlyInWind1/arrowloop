@@ -77,7 +77,7 @@ func OpenKey(configPath string, store KeyStore, logf func(format string, args ..
 	}
 
 	o := sealedkey.Options{Path: path}
-	restored, err := restoredKey(dir)
+	restored, err := restoredKey(dir, logf)
 	if err != nil {
 		return nil, err
 	}
@@ -165,8 +165,8 @@ func dropPlainKey(path string, key []byte, logf func(string, ...any)) {
 
 // StageKey keeps the key a restored backup brought beside the configuration
 // in dir, for the next start to take over, and reports whether it did. Where a
-// password opens the key in use it does not, since no start would take the
-// other over and the file is in the clear.
+// password opens the key in use or files are made with it, it does not, since no
+// start would take the other over and the file is in the clear.
 func StageKey(dir string, key []byte) (bool, error) {
 	unlock, err := lockKey(filepath.Join(dir, KeyFileName))
 	if err != nil {
@@ -174,29 +174,33 @@ func StageKey(dir string, key []byte) (bool, error) {
 	}
 	defer unlock()
 	st, err := peekKey(filepath.Join(dir, KeyFileName))
-	if err != nil || st.Recoverable {
+	if err != nil || st.Recoverable || keyInUse(dir) != "" {
 		return false, err
 	}
 	return true, writeKey(filepath.Join(dir, RestoredKeyFileName), key)
 }
 
 // restoredKey is the staged key as long as nothing here was made with the key
-// in use, which would no longer open. Otherwise the staged key stays for
-// whoever knows which key those files need.
-func restoredKey(dir string) ([]byte, error) {
-	key, err := readKey(filepath.Join(dir, RestoredKeyFileName))
+// in use, which would no longer open. Otherwise the staged key goes, since it
+// lies there in the clear and the backup it came with still holds it.
+func restoredKey(dir string, logf func(string, ...any)) ([]byte, error) {
+	path := filepath.Join(dir, RestoredKeyFileName)
+	key, err := readKey(path)
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil, nil
 	}
 	if err != nil {
 		return nil, err
 	}
-	if keyInUse(dir) != "" {
-		return nil, nil
-	}
 	st, err := peekKey(filepath.Join(dir, KeyFileName))
-	if err != nil || st.Recoverable {
+	if err != nil {
 		return nil, err
+	}
+	if st.Recoverable || keyInUse(dir) != "" {
+		if err := os.Remove(path); err != nil {
+			logf("%s holds the key of a restored backup in the clear and could not be removed: %v", path, err)
+		}
+		return nil, nil
 	}
 	return key, nil
 }

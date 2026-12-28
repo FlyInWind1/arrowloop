@@ -415,15 +415,15 @@ func TestARestoreAsksForTheBackupsPassword(t *testing.T) {
 	if status != http.StatusOK {
 		t.Fatalf("restoring with the password = %d %s", status, body)
 	}
-	if !bytes.Equal(h.staged(t), backedUpKey) {
-		t.Errorf("the next start would take %x", h.staged(t))
+	if h.staged(t) != nil {
+		t.Error("the key of the backup is on the disk in the clear")
 	}
 	if after, _ := os.ReadFile(h.configPath); bytes.Contains(after, []byte("appKey")) {
 		t.Errorf("the key went into the configuration:\n%s", after)
 	}
 }
 
-func TestARestoreOfABackupWithoutPasswordKeepsItsKey(t *testing.T) {
+func TestARestoreOfABackupWithoutPasswordLeavesItsKeyOut(t *testing.T) {
 	h := keyServer(t, "", testKey)
 	req, _ := http.NewRequest(http.MethodPut, h.srv.URL+"/api/config/raw", bytes.NewReader(h.backupOf(t, backedUpKey, "")))
 	resp, err := h.srv.Client().Do(req)
@@ -434,8 +434,8 @@ func TestARestoreOfABackupWithoutPasswordKeepsItsKey(t *testing.T) {
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("the restore = %s", resp.Status)
 	}
-	if !bytes.Equal(h.staged(t), backedUpKey) {
-		t.Errorf("the next start would take %x", h.staged(t))
+	if h.staged(t) != nil {
+		t.Error("the key of the backup is on the disk in the clear")
 	}
 }
 
@@ -456,7 +456,7 @@ func TestABackupWithoutAKeyRestoresAsBefore(t *testing.T) {
 	}
 }
 
-func TestThePhonesOwnBackupHandsItsKeyBack(t *testing.T) {
+func TestThePhonesOwnBackupAsksForItsPassword(t *testing.T) {
 	h := keyServer(t, "", testKey)
 	var backup struct{ AppKey json.RawMessage }
 	if err := json.Unmarshal(h.backupOf(t, backedUpKey, "open sesame"), &backup); err != nil {
@@ -468,7 +468,7 @@ func TestThePhonesOwnBackupHandsItsKeyBack(t *testing.T) {
 		t.Errorf("a wrong password = %d %s", status, body)
 	}
 	status, body = sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/config/restore", asJSON(t, map[string]string{"doc": file, "password": "open sesame"}))
-	if status != http.StatusOK || !bytes.Equal(h.staged(t), backedUpKey) {
+	if status != http.StatusOK || h.staged(t) != nil {
 		t.Errorf("the key = %d %s, staged %x", status, body, h.staged(t))
 	}
 }
