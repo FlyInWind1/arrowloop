@@ -159,16 +159,8 @@ func (r *Runner) through(ctx context.Context, j job.Job, down error) (_ context.
 	if m == nil {
 		return nil, nil, ErrNoVPN
 	}
-	for _, side := range []struct{ name, spec string }{{"left", j.Left}, {"right", j.Right}} {
-		path, rerr := volume.Resolve(side.spec)
-		if rerr != nil {
-			// A drive that is not attached is a folder on this machine, which
-			// makes no connection.
-			continue
-		}
-		if err := vpnconn.Unroutable(path); err != nil {
-			return nil, nil, fmt.Errorf("%w: the %s side: %w", ErrVPNRefused, side.name, err)
-		}
+	if err := carriable(j); err != nil {
+		return nil, nil, err
 	}
 	if wifi := r.trustedWifi(m, j); wifi != "" {
 		r.log("%s: on the wifi %s, which its VPN trusts, so it connects directly", j.Name, wifi)
@@ -180,6 +172,23 @@ func (r *Runner) through(ctx context.Context, j job.Job, down error) (_ context.
 		return nil, nil, fmt.Errorf("%w: %w", down, err)
 	}
 	return lease.Context(ctx), lease.Release, nil
+}
+
+// carriable fails with ErrVPNRefused when a side of j would connect past the
+// VPN.
+func carriable(j job.Job) error {
+	for _, side := range []struct{ name, spec string }{{"left", j.Left}, {"right", j.Right}} {
+		path, err := volume.Resolve(side.spec)
+		if err != nil {
+			// A drive that is not attached is a folder on this machine, which
+			// makes no connection.
+			continue
+		}
+		if err := vpnconn.Unroutable(path); err != nil {
+			return fmt.Errorf("%w: the %s side: %w", ErrVPNRefused, side.name, err)
+		}
+	}
+	return nil
 }
 
 // JoinVPN is ThroughVPN for a look at the job nobody asked for, such as a
@@ -194,6 +203,9 @@ func (r *Runner) JoinVPN(ctx context.Context, j job.Job) (_ context.Context, don
 	r.mu.Unlock()
 	if m == nil {
 		return nil, nil, ErrNoVPN
+	}
+	if err := carriable(j); err != nil {
+		return nil, nil, err
 	}
 	if r.trustedWifi(m, j) != "" {
 		ctx, done := r.whileTrusted(ctx, m, j)

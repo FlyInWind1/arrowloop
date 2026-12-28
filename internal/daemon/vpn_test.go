@@ -203,6 +203,25 @@ func TestASideTheVPNCannotCarryRefusesTheRun(t *testing.T) {
 	}
 }
 
+func TestALookDoesNotReachASideTheVPNCannotCarry(t *testing.T) {
+	quickConnect(t)
+	s := newVPNRunner(t)
+	j, _ := s.r.Config().Find("through")
+	_, letGo, err := s.r.ThroughVPN(context.Background(), j)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer letGo()
+
+	j.Right = ":azureblob,account=someone:box"
+	if _, done, err := s.r.JoinVPN(context.Background(), j); !errors.Is(err, ErrVPNRefused) {
+		if err == nil {
+			done()
+		}
+		t.Fatalf("join = %v, want ErrVPNRefused", err)
+	}
+}
+
 func TestAJobThroughTheVPNReachesAnSMBShareOnlyTheTunnelReaches(t *testing.T) {
 	quickConnect(t)
 	s := newVPNRunner(t)
