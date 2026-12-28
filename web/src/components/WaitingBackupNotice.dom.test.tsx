@@ -23,7 +23,7 @@ const show = () =>
       <WaitingBackupNotice />
     </ToastProvider>,
   )
-const LINE = 'BombVault sent a settings backup that needs its password. Nothing is restored until you enter it.'
+const LINE = 'BombVault sent back a backup of your settings. To restore it, you need the password ArrowLoop had when it was made.'
 
 /** Presses the window's button twice, since it asks before it replaces anything. */
 async function restoreWith(password: string) {

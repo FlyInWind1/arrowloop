@@ -40,6 +40,6 @@ Startet ein Auftrag Befehle vor oder nach einem Lauf, kannst du seinen Namen und
 | Dort steht | Was du tun kannst |
 |---|---|
 | **Nicht erreichbar** | Schalte es ein und prüf seine Verbindung. |
-| **Braucht ein Passwort** | Das andere Gerät hat ein Passwort, deines nicht. Klick auf der Karte auf **Passwort setzen**. Hat deines schon eins, aktualisier ArrowLoop auf deinem Gerät. |
+| **Gesperrt** | Das andere Gerät hat ein Passwort, deines nicht. Klick auf der Karte auf **Passwort setzen**. Hat deines schon eins, aktualisier ArrowLoop auf deinem Gerät. |
 | **Wartet auf Freigabe** | Klick auf beiden Geräten unter **Einstellungen > Kopplung** auf **Freigeben**. Das ist nur nötig, wenn eines davon eine ältere Version hat. |
 | „Auf dieser Instanz läuft ein älteres ArrowLoop“, nachdem du auf **Öffnen** geklickt hast | Freigeben musst du hier nichts. Aktualisier das andere Gerät, siehe [Updates](../installing.md#updates). |

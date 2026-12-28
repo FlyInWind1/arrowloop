@@ -296,7 +296,7 @@ describe('the other instances', () => {
     render(<OtherInstances firstHue={0} lead={here} />)
     await screen.findByText('Cellar')
     const card = within(cards()[0])
-    expect(card.getByText('Needs a password')).toBeTruthy()
+    expect(card.getByText('Locked')).toBeTruthy()
     expect(card.getByText(/^This instance has a password, so it only opens on an instance that has one too/)).toBeTruthy()
     expect(card.queryByRole('button', { name: 'Open' })).toBeNull()
     expect(card.queryByRole('button', { name: 'Jobs' })).toBeNull()
