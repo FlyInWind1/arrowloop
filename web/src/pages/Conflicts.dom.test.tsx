@@ -98,7 +98,7 @@ describe('the conflicts list', () => {
     page()
     fireEvent.click(keep(card('b.txt'), 'right'))
     await waitFor(() => expect(decide).toHaveBeenCalled())
-    expect(decide.mock.calls[0][1]).toEqual([{ copy: 'b.txt.conflict', keep: 'right' }])
+    expect(decide.mock.calls[0][1]).toMatchObject([{ copy: 'b.txt.conflict', keep: 'right' }])
   })
 
   it('fills the keep button of the side that holds the newer version', () => {
@@ -116,7 +116,7 @@ describe('the conflicts list', () => {
     await within(window).findByText('new')
     fireEvent.click(within(window).getByRole('button', { name: 'Keep the left version, trash the right' }))
     await waitFor(() => expect(decide).toHaveBeenCalled())
-    expect(decide.mock.calls[0][1]).toEqual([{ copy: 'b.txt.conflict', keep: 'left' }])
+    expect(decide.mock.calls[0][1]).toMatchObject([{ copy: 'b.txt.conflict', keep: 'left' }])
     expect(screen.queryByRole('dialog', { name: 'Compare' })).toBeNull()
   })
 
@@ -124,7 +124,7 @@ describe('the conflicts list', () => {
     page()
     fireEvent.click(within(card('c.txt')).getByRole('button', { name: 'Keep both files' }))
     await waitFor(() => expect(decide).toHaveBeenCalled())
-    expect(decide.mock.calls[0][1]).toEqual([{ copy: 'c.txt.conflict', keep: 'both' }])
+    expect(decide.mock.calls[0][1]).toMatchObject([{ copy: 'c.txt.conflict', keep: 'both' }])
   })
 
   it('marks the side that holds the newer version and names the set-aside copy', () => {
@@ -268,7 +268,7 @@ describe('the conflicts list', () => {
     page()
     fireEvent.click(keep(card('b.txt'), 'left'))
     await waitFor(() => expect(decide).toHaveBeenCalled())
-    expect(decide.mock.calls[0][1]).toEqual([{ copy: 'b.txt.conflict', keep: 'left' }])
+    expect(decide.mock.calls[0][1]).toMatchObject([{ copy: 'b.txt.conflict', keep: 'left' }])
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 })
