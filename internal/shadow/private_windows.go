@@ -3,6 +3,7 @@ package shadow
 import (
 	"errors"
 	"fmt"
+	"path/filepath"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
@@ -37,6 +38,21 @@ func PrivateDir(dir string) error {
 		return fmt.Errorf("create %s: %w", dir, err)
 	}
 	return closeOff(dir, sd)
+}
+
+// PrivateDirIn makes name a PrivateDir in the first of parents that allows it
+// and returns it. A user who may add folders to one could have planted it there.
+func PrivateDirIn(name string, parents ...string) (string, error) {
+	var errs []error
+	for _, parent := range parents {
+		dir := filepath.Join(parent, name)
+		err := PrivateDir(dir)
+		if err == nil {
+			return dir, nil
+		}
+		errs = append(errs, err)
+	}
+	return "", errors.Join(errs...)
 }
 
 // closeOff takes over a directory that exists, unless a user could have put it

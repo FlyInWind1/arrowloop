@@ -123,3 +123,40 @@ func TestTheAdministratorsOwnNoJunctionAndNoMissingFolder(t *testing.T) {
 		t.Error("took a junction for a folder of the administrators")
 	}
 }
+
+// Every user may add folders where the helper keeps its own, and one planted
+// there must not keep it from working.
+func TestAPlantedFolderSendsTheHelperToTheNextPlace(t *testing.T) {
+	needsAdmin(t)
+	first, second := t.TempDir(), t.TempDir()
+	planted := filepath.Join(first, "helper")
+	if err := os.Mkdir(planted, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	user, err := windows.GetCurrentProcessToken().GetTokenUser()
+	if err != nil {
+		t.Fatal(err)
+	}
+	setOwner(t, planted, user.User.Sid)
+	dir, err := PrivateDirIn("helper", first, second)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := filepath.Join(second, "helper"); dir != want {
+		t.Errorf("the helper keeps its files in %s, want %s", dir, want)
+	}
+	if got := dacl(t, dir); got != closed {
+		t.Errorf("the directory allows %s, want %s", got, closed)
+	}
+}
+
+func TestTheHelperKeepsToTheFirstPlaceThatIsSafe(t *testing.T) {
+	needsAdmin(t)
+	first, second := t.TempDir(), t.TempDir()
+	for range 2 {
+		dir, err := PrivateDirIn("helper", first, second)
+		if want := filepath.Join(first, "helper"); err != nil || dir != want {
+			t.Errorf("got %s, %v, want %s", dir, err, want)
+		}
+	}
+}

@@ -93,19 +93,25 @@ func currentSID() (string, error) {
 }
 
 // helperFiles opens the log of the helper serving the user with this SID and
-// returns its ledger, both in a folder under ProgramData that only the
-// administrators may change. The folder the installer opens to every user,
-// and the user's own, would let that user steer what the helper removes.
+// returns its ledger, both in a folder that only the administrators may
+// change. The folder the installer opens to every user, and the user's own,
+// would let that user steer what the helper removes. Every user may add folders
+// to ProgramData, so where somebody else owns the helper's, it takes one under
+// Program Files.
 func helperFiles(client string) (ledger string, err error) {
 	if !shadow.IsUser(client) {
 		return "", fmt.Errorf("%q is not the SID of a user account", client)
 	}
-	base, err := windows.KnownFolderPath(windows.FOLDERID_ProgramData, 0)
+	data, err := windows.KnownFolderPath(windows.FOLDERID_ProgramData, 0)
 	if err != nil {
 		return "", err
 	}
-	dir := filepath.Join(base, product+" Shadow Copies")
-	if err := shadow.PrivateDir(dir); err != nil {
+	common, err := windows.KnownFolderPath(windows.FOLDERID_ProgramFilesCommon, 0)
+	if err != nil {
+		return "", err
+	}
+	dir, err := shadow.PrivateDirIn(product+" Shadow Copies", data, common)
+	if err != nil {
 		return "", err
 	}
 	if f, err := os.OpenFile(filepath.Join(dir, client+".log"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644); err == nil {
