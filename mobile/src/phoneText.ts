@@ -16,6 +16,7 @@ export const en = {
   'history.inTransfer': 'In transfer',
   'compare.whichStays': 'Which version stays?',
   'compare.both': 'Both',
+  'backup.tokens': 'You have no password, so the tokens of your notifications can be read in the file. Save it where only you can open it.',
 };
 
 export type PhoneKey = keyof typeof en;
@@ -37,6 +38,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'Wird übertragen',
     'compare.whichStays': 'Welche Fassung bleibt?',
     'compare.both': 'Beide',
+    'backup.tokens': 'Du hast kein Passwort, deshalb stehen die Tokens deiner Benachrichtigungen lesbar in der Datei. Speichere sie dort, wo nur du sie öffnen kannst.',
   },
   ar: {
     'runs.strip': 'آخر عشر عمليات تشغيل، الأحدث على اليمين',
@@ -53,6 +55,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'قيد النقل',
     'compare.whichStays': 'أي نسخة تبقى؟',
     'compare.both': 'كلتاهما',
+    'backup.tokens': 'ليست لديك كلمة مرور، لذلك يمكن قراءة رموز إشعاراتك في الملف. احفظه حيث لا يستطيع فتحه غيرك.',
   },
   bg: {
     'runs.strip': 'Последните десет изпълнения, най-новото вдясно',
@@ -69,6 +72,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'Прехвърлят се',
     'compare.whichStays': 'Коя версия остава?',
     'compare.both': 'И двете',
+    'backup.tokens': 'Нямаш парола, затова токените на известията ти се четат във файла. Запази го там, където само ти можеш да го отвориш.',
   },
   ca: {
     'runs.strip': 'Les deu últimes execucions, la més recent a la dreta',
@@ -85,6 +89,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'En transferència',
     'compare.whichStays': 'Quina versió es queda?',
     'compare.both': 'Totes dues',
+    'backup.tokens': 'No tens contrasenya, així que els tokens de les teves notificacions es poden llegir al fitxer. Desa\'l on només tu el puguis obrir.',
   },
   cs: {
     'runs.strip': 'Posledních deset běhů, nejnovější vpravo',
@@ -101,6 +106,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'Přenášejí se',
     'compare.whichStays': 'Která verze zůstane?',
     'compare.both': 'Obě',
+    'backup.tokens': 'Nemáš heslo, takže tokeny tvých oznámení se dají v souboru přečíst. Ulož ho tam, kde ho otevřeš jen ty.',
   },
   da: {
     'runs.strip': 'De sidste ti kørsler, den nyeste til højre',
@@ -117,6 +123,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'Overføres',
     'compare.whichStays': 'Hvilken version bliver?',
     'compare.both': 'Begge',
+    'backup.tokens': 'Du har ingen adgangskode, så dine notifikationers tokens kan læses i filen. Gem den et sted, hvor kun du kan åbne den.',
   },
   el: {
     'runs.strip': 'Οι δέκα τελευταίες εκτελέσεις, η νεότερη δεξιά',
@@ -133,6 +140,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'Σε μεταφορά',
     'compare.whichStays': 'Ποια έκδοση μένει;',
     'compare.both': 'Και οι δύο',
+    'backup.tokens': 'Δεν έχεις κωδικό, οπότε τα token των ειδοποιήσεών σου διαβάζονται μέσα στο αρχείο. Αποθήκευσέ το εκεί που μόνο εσύ μπορείς να το ανοίξεις.',
   },
   es: {
     'runs.strip': 'Las diez últimas ejecuciones, la más reciente a la derecha',
@@ -149,6 +157,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'En transferencia',
     'compare.whichStays': '¿Qué versión se queda?',
     'compare.both': 'Ambas',
+    'backup.tokens': 'No tienes contraseña, así que los tokens de tus notificaciones se pueden leer en el archivo. Guárdalo donde solo tú puedas abrirlo.',
   },
   et: {
     'runs.strip': 'Viimased kümme käivitust, uusim paremal',
@@ -165,6 +174,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'Ülekandmisel',
     'compare.whichStays': 'Milline versioon jääb?',
     'compare.both': 'Mõlemad',
+    'backup.tokens': 'Sul pole parooli, seega on sinu teavituste tokenid failis loetavad. Salvesta see sinna, kus ainult sina saad selle avada.',
   },
   eu: {
     'runs.strip': 'Azken hamar exekuzioak, berriena eskuinean',
@@ -181,6 +191,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'Transferitzen',
     'compare.whichStays': 'Zein bertsio geratzen da?',
     'compare.both': 'Biak',
+    'backup.tokens': 'Ez duzu pasahitzik, beraz zure jakinarazpenen tokenak irakur daitezke fitxategian. Gorde zuk bakarrik ireki dezakezun lekuan.',
   },
   fa: {
     'runs.strip': 'ده اجرای آخر، تازه‌ترین در سمت راست',
@@ -197,6 +208,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'در حال انتقال',
     'compare.whichStays': 'کدام نسخه می‌ماند؟',
     'compare.both': 'هر دو',
+    'backup.tokens': 'گذرواژه نداری، پس توکن‌های اعلان‌هایت در فایل خوانا هستند. آن را جایی ذخیره کن که فقط خودت بتوانی بازش کنی.',
   },
   fi: {
     'runs.strip': 'Kymmenen viimeistä ajoa, uusin oikealla',
@@ -213,6 +225,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'Siirretään',
     'compare.whichStays': 'Kumpi versio jää?',
     'compare.both': 'Molemmat',
+    'backup.tokens': 'Sinulla ei ole salasanaa, joten ilmoitustesi tokenit ovat luettavissa tiedostossa. Tallenna se paikkaan, jossa vain sinä voit avata sen.',
   },
   fr: {
     'runs.strip': 'Les dix dernières exécutions, la plus récente à droite',
@@ -229,6 +242,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'En cours de transfert',
     'compare.whichStays': 'Quelle version reste ?',
     'compare.both': 'Les deux',
+    'backup.tokens': 'Vous n\'avez pas de mot de passe, les jetons de vos notifications sont donc lisibles dans le fichier. Enregistrez-le là où vous seul pouvez l\'ouvrir.',
   },
   gl: {
     'runs.strip': 'As dez últimas execucións, a máis recente á dereita',
@@ -245,6 +259,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'En transferencia',
     'compare.whichStays': 'Que versión queda?',
     'compare.both': 'As dúas',
+    'backup.tokens': 'Non tes contrasinal, así que os tokens das túas notificacións pódense ler no ficheiro. Gárdao onde só ti o poidas abrir.',
   },
   he: {
     'runs.strip': 'עשר ההרצות האחרונות, החדשה ביותר מימין',
@@ -261,6 +276,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'בהעברה',
     'compare.whichStays': 'איזו גרסה נשארת?',
     'compare.both': 'שתיהן',
+    'backup.tokens': 'אין לך סיסמה, ולכן אפשר לקרוא בקובץ את האסימונים של ההתראות שלך. כדאי לשמור אותו במקום שרק לך יש גישה אליו.',
   },
   hi: {
     'runs.strip': 'पिछले दस चक्र, सबसे नया दाईं ओर',
@@ -277,6 +293,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'स्थानांतरण में',
     'compare.whichStays': 'कौन सा संस्करण रहेगा?',
     'compare.both': 'दोनों',
+    'backup.tokens': 'आपका कोई पासवर्ड नहीं है, इसलिए आपकी सूचनाओं के टोकन फ़ाइल में पढ़े जा सकते हैं। इसे वहाँ सहेजें जहाँ सिर्फ़ आप इसे खोल सकें।',
   },
   hr: {
     'runs.strip': 'Posljednjih deset pokretanja, najnovije desno',
@@ -293,6 +310,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'U prijenosu',
     'compare.whichStays': 'Koja verzija ostaje?',
     'compare.both': 'Obje',
+    'backup.tokens': 'Nemaš lozinku, pa se tokeni tvojih obavijesti mogu pročitati u datoteci. Spremi je tamo gdje je samo ti možeš otvoriti.',
   },
   hu: {
     'runs.strip': 'Az utolsó tíz futás, a legújabb jobbra',
@@ -309,6 +327,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'Átvitel alatt',
     'compare.whichStays': 'Melyik változat marad?',
     'compare.both': 'Mindkettő',
+    'backup.tokens': 'Nincs jelszavad, ezért az értesítéseid tokenjei olvashatók a fájlban. Olyan helyre mentsd, ahol csak te tudod megnyitni.',
   },
   id: {
     'runs.strip': 'Sepuluh proses terakhir, yang terbaru di kanan',
@@ -325,6 +344,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'Sedang ditransfer',
     'compare.whichStays': 'Versi mana yang tetap?',
     'compare.both': 'Keduanya',
+    'backup.tokens': 'Anda tidak memiliki kata sandi, jadi token notifikasi Anda bisa dibaca di dalam berkas. Simpan di tempat yang hanya bisa Anda buka.',
   },
   is: {
     'runs.strip': 'Síðustu tíu keyrslur, sú nýjasta lengst til hægri',
@@ -341,6 +361,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'Í flutningi',
     'compare.whichStays': 'Hvaða útgáfa verður eftir?',
     'compare.both': 'Báðar',
+    'backup.tokens': 'Þú ert ekki með lykilorð, svo hægt er að lesa tóka tilkynninganna þinna í skránni. Vistaðu hana þar sem aðeins þú getur opnað hana.',
   },
   it: {
     'runs.strip': 'Le ultime dieci esecuzioni, la più recente a destra',
@@ -357,6 +378,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'In trasferimento',
     'compare.whichStays': 'Quale versione resta?',
     'compare.both': 'Entrambe',
+    'backup.tokens': 'Non hai una password, quindi i token delle tue notifiche si possono leggere nel file. Salvalo dove solo tu puoi aprirlo.',
   },
   ja: {
     'runs.strip': '直近 10 回の実行、右端が最新',
@@ -373,6 +395,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': '転送中',
     'compare.whichStays': 'どちらの版を残しますか？',
     'compare.both': '両方',
+    'backup.tokens': 'パスワードがないため、通知のトークンがファイルの中で読める状態になります。自分だけが開ける場所に保存してください。',
   },
   ko: {
     'runs.strip': '최근 실행 10회, 가장 최근이 오른쪽',
@@ -389,6 +412,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': '전송 중',
     'compare.whichStays': '어느 버전을 남길까요?',
     'compare.both': '둘 다',
+    'backup.tokens': '비밀번호가 없어서 알림 토큰을 파일에서 읽을 수 있습니다. 본인만 열 수 있는 곳에 저장하세요.',
   },
   lt: {
     'runs.strip': 'Paskutiniai dešimt paleidimų, naujausias dešinėje',
@@ -405,6 +429,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'Perduodama',
     'compare.whichStays': 'Kuri versija lieka?',
     'compare.both': 'Abi',
+    'backup.tokens': 'Neturi slaptažodžio, todėl tavo pranešimų prieigos raktus faile galima perskaityti. Išsaugok jį ten, kur tik tu gali jį atidaryti.',
   },
   lv: {
     'runs.strip': 'Pēdējās desmit palaišanas, jaunākā pa labi',
@@ -421,6 +446,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'Tiek pārsūtīti',
     'compare.whichStays': 'Kura versija paliek?',
     'compare.both': 'Abas',
+    'backup.tokens': 'Tev nav paroles, tāpēc tavu paziņojumu pilnvaras failā ir izlasāmas. Saglabā to tur, kur tikai tu vari to atvērt.',
   },
   ms: {
     'runs.strip': 'Sepuluh larian terakhir, yang terbaru di kanan',
@@ -437,6 +463,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'Sedang dipindahkan',
     'compare.whichStays': 'Versi mana yang kekal?',
     'compare.both': 'Kedua-duanya',
+    'backup.tokens': 'Anda tiada kata laluan, jadi token pemberitahuan anda boleh dibaca dalam fail. Simpan di tempat yang hanya anda boleh buka.',
   },
   nl: {
     'runs.strip': 'De laatste tien runs, de nieuwste rechts',
@@ -453,6 +480,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'Wordt overgedragen',
     'compare.whichStays': 'Welke versie blijft?',
     'compare.both': 'Beide',
+    'backup.tokens': 'Je hebt geen wachtwoord, dus de tokens van je meldingen zijn leesbaar in het bestand. Sla het op waar alleen jij het kunt openen.',
   },
   no: {
     'runs.strip': 'De ti siste kjøringene, den nyeste til høyre',
@@ -469,6 +497,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'Overføres',
     'compare.whichStays': 'Hvilken versjon blir?',
     'compare.both': 'Begge',
+    'backup.tokens': 'Du har ikke noe passord, så tokenene for varslene dine kan leses i filen. Lagre den et sted der bare du kan åpne den.',
   },
   pl: {
     'runs.strip': 'Ostatnie dziesięć przebiegów, najnowszy po prawej',
@@ -485,6 +514,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'Przesyłane',
     'compare.whichStays': 'Która wersja zostaje?',
     'compare.both': 'Obie',
+    'backup.tokens': 'Nie masz hasła, więc tokeny twoich powiadomień można odczytać w pliku. Zapisz go tam, gdzie tylko ty możesz go otworzyć.',
   },
   pt: {
     'runs.strip': 'As dez últimas execuções, a mais recente à direita',
@@ -501,6 +531,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'Em transferência',
     'compare.whichStays': 'Que versão fica?',
     'compare.both': 'Ambas',
+    'backup.tokens': 'Não tens palavra-passe, por isso os tokens das tuas notificações podem ser lidos no ficheiro. Guarda-o onde só tu o possas abrir.',
   },
   ro: {
     'runs.strip': 'Ultimele zece rulări, cea mai nouă în dreapta',
@@ -517,6 +548,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'În transfer',
     'compare.whichStays': 'Ce versiune rămâne?',
     'compare.both': 'Ambele',
+    'backup.tokens': 'Nu ai parolă, așa că tokenurile notificărilor tale pot fi citite în fișier. Salvează-l acolo unde numai tu îl poți deschide.',
   },
   ru: {
     'runs.strip': 'Последние десять запусков, самый новый справа',
@@ -533,6 +565,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'Передаются',
     'compare.whichStays': 'Какая версия остаётся?',
     'compare.both': 'Обе',
+    'backup.tokens': 'У вас нет пароля, поэтому токены ваших уведомлений можно прочитать в файле. Сохраните его там, где открыть его можете только вы.',
   },
   sk: {
     'runs.strip': 'Posledných desať behov, najnovší vpravo',
@@ -549,6 +582,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'Prenášajú sa',
     'compare.whichStays': 'Ktorá verzia zostane?',
     'compare.both': 'Obe',
+    'backup.tokens': 'Nemáš heslo, takže tokeny tvojich oznámení sa dajú v súbore prečítať. Ulož ho tam, kde ho otvoríš len ty.',
   },
   sl: {
     'runs.strip': 'Zadnjih deset zagonov, najnovejši desno',
@@ -565,6 +599,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'V prenosu',
     'compare.whichStays': 'Katera različica ostane?',
     'compare.both': 'Obe',
+    'backup.tokens': 'Nimaš gesla, zato je žetone tvojih obvestil mogoče prebrati v datoteki. Shrani jo tja, kjer jo lahko odpreš samo ti.',
   },
   sr: {
     'runs.strip': 'Последњих десет покретања, најновије десно',
@@ -581,6 +616,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'У преносу',
     'compare.whichStays': 'Која верзија остаје?',
     'compare.both': 'Обе',
+    'backup.tokens': 'Немаш лозинку, па токени твојих обавештења могу да се прочитају у датотеци. Сачувај је тамо где само ти можеш да је отвориш.',
   },
   sv: {
     'runs.strip': 'De tio senaste körningarna, den nyaste längst till höger',
@@ -597,6 +633,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'Överförs',
     'compare.whichStays': 'Vilken version blir kvar?',
     'compare.both': 'Båda',
+    'backup.tokens': 'Du har inget lösenord, så dina aviseringars tokens går att läsa i filen. Spara den där bara du kan öppna den.',
   },
   th: {
     'runs.strip': 'การทำงานสิบครั้งล่าสุด ครั้งใหม่สุดอยู่ทางขวา',
@@ -613,6 +650,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'กำลังถ่ายโอน',
     'compare.whichStays': 'จะเก็บฉบับไหนไว้',
     'compare.both': 'ทั้งสอง',
+    'backup.tokens': 'คุณยังไม่มีรหัสผ่าน โทเค็นของการแจ้งเตือนจึงอ่านได้ในไฟล์ บันทึกไว้ในที่ที่มีแต่คุณเปิดได้',
   },
   tr: {
     'runs.strip': 'Son on çalıştırma, en yenisi sağda',
@@ -629,6 +667,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'Aktarılıyor',
     'compare.whichStays': 'Hangi sürüm kalsın?',
     'compare.both': 'İkisi de',
+    'backup.tokens': 'Parolan yok, bu yüzden bildirimlerinin belirteçleri dosyada okunabilir. Dosyayı yalnızca senin açabileceğin bir yere kaydet.',
   },
   uk: {
     'runs.strip': 'Останні десять запусків, найновіший праворуч',
@@ -645,6 +684,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'Передаються',
     'compare.whichStays': 'Яка версія залишається?',
     'compare.both': 'Обидві',
+    'backup.tokens': 'У вас немає пароля, тому токени ваших сповіщень можна прочитати у файлі. Збережіть його там, де відкрити його можете лише ви.',
   },
   vi: {
     'runs.strip': 'Mười lần chạy gần nhất, mới nhất ở bên phải',
@@ -661,6 +701,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': 'Đang truyền',
     'compare.whichStays': 'Giữ lại bản nào?',
     'compare.both': 'Cả hai',
+    'backup.tokens': 'Bạn chưa có mật khẩu, nên có thể đọc được token thông báo của bạn trong tệp. Hãy lưu tệp ở nơi chỉ bạn mở được.',
   },
   zh: {
     'runs.strip': '最近十次运行，最新的在右边',
@@ -677,5 +718,6 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'history.inTransfer': '传输中',
     'compare.whichStays': '保留哪个版本？',
     'compare.both': '两个都留',
+    'backup.tokens': '你没有设置密码，因此文件中可以直接读到通知的令牌。请把它保存在只有你能打开的地方。',
   },
 };

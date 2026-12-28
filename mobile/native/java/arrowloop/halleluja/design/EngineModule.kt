@@ -17,12 +17,14 @@ import android.icu.util.Measure
 import android.icu.util.MeasureUnit
 import android.net.Uri
 import android.os.Build
-import android.os.Environment
 import android.os.PersistableBundle
 import android.os.PowerManager
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.provider.Settings
+import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
 import android.util.Base64
 import androidx.core.view.WindowInsetsControllerCompat
 import com.facebook.react.bridge.ActivityEventListener
@@ -38,8 +40,6 @@ import org.json.JSONException
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
 import java.util.Locale
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.FutureTask
@@ -593,53 +593,6 @@ class EngineModule(private val context: ReactApplicationContext) :
     }
 
     /**
-     * Writes a settings backup to the given file, or to the public Downloads
-     * folder under a fixed name when the path is blank. A folder gets the
-     * fixed name inside it. The app's all-files access covers both.
-     */
-    @ReactMethod
-    fun exportSettings(json: String, path: String, promise: Promise) {
-        try {
-            val given = if (path.isBlank()) File(downloads(), BACKUP_NAME) else File(path)
-            val file = if (given.isDirectory) File(given, BACKUP_NAME) else given
-            file.parentFile?.mkdirs()
-            replace(file, json.toByteArray(Charsets.UTF_8))
-            promise.resolve(file.absolutePath)
-        } catch (e: Exception) {
-            promise.reject("export", e.message ?: "could not write the backup")
-        }
-    }
-
-    /** Reads a backup from the given path, or from the default place when it is blank. */
-    @ReactMethod
-    fun importSettings(path: String, promise: Promise) {
-        try {
-            val file = when {
-                path.isBlank() ->
-                    File(downloads(), BACKUP_NAME).takeIf { it.exists() } ?: File(downloads(), OLD_BACKUP_NAME)
-                File(path).isDirectory -> File(path, BACKUP_NAME)
-                else -> File(path)
-            }
-            if (!file.exists()) {
-                val where = Arguments.createMap().apply { putString("file", file.absolutePath) }
-                promise.reject("backup-missing", "there is no file at ${file.absolutePath}", where)
-                return
-            }
-            promise.resolve(file.readText(Charsets.UTF_8))
-        } catch (e: Exception) {
-            promise.reject("import", e.message ?: "could not read the backup")
-        }
-    }
-
-    /** The default backup path, shown before a backup has been written. */
-    @ReactMethod
-    fun backupPath(promise: Promise) {
-        promise.resolve(File(downloads(), BACKUP_NAME).absolutePath)
-    }
-
-    private fun downloads(): File = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-
-    /**
      * Opens Android's file picker and resolves with the chosen file's name and
      * text, or with null on Back. A file holding a zero byte, such as
      * FolderSync's zipped database, comes as base64 in data instead, since
@@ -668,19 +621,24 @@ class EngineModule(private val context: ReactApplicationContext) :
     }
 
     /**
-     * Asks through Android's file picker where a text file goes, offering the
-     * given name, and writes it there. Resolves true once written and false
-     * on Back. The picker reaches a cloud app's folders as well as the phone's.
+     * Asks through Android's file picker where a settings backup goes, offering
+     * the given name, and writes it there. Resolves with the file's name once
+     * written, which Android changes where that one is taken, and with null on
+     * Back. The picker reaches a cloud app's folders as well as the phone's.
      */
+    @ReactMethod
+    fun exportSettings(name: String, json: String, promise: Promise) =
+        save(name, "application/json", promise) { json.toByteArray(Charsets.UTF_8) }
+
+    /** Saves a text file as exportSettings does a backup. */
     @ReactMethod
     fun saveText(name: String, text: String, promise: Promise) =
         save(name, "text/plain", promise) { text.toByteArray(Charsets.UTF_8) }
 
     /**
-     * Asks through Android's file picker where the bug report goes, offering
-     * the given name, and writes the engine's zip there. Resolves true once
-     * written and false on Back. The engine is asked at once, so its five
-     * seconds of profiling pass while the person picks.
+     * Saves the engine's bug report as exportSettings does a backup. The
+     * engine is asked at once, so its five seconds of profiling pass while the
+     * person picks.
      */
     @ReactMethod
     fun saveDiagnostics(name: String, promise: Promise) {
@@ -715,14 +673,33 @@ class EngineModule(private val context: ReactApplicationContext) :
         }
     }
 
-    private fun readPicked(uri: Uri): WritableMap {
-        val resolver = context.contentResolver
-        val name = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+    private fun nameOf(uri: Uri): String {
+        val name = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
             ?.use { if (it.moveToFirst()) it.getString(0) else null }
-        val bytes = resolver.openInputStream(uri)?.use { it.readBytes() }
-            ?: throw IOException("could not open ${name ?: uri}")
+        return name ?: uri.lastPathSegment ?: uri.toString()
+    }
+
+    /** Writes bytes to uri and returns the size the file has then, or -1 where its app does not say. */
+    private fun write(uri: Uri, bytes: ByteArray): Long {
+        val place = context.contentResolver.openAssetFileDescriptor(uri, "wt") ?: throw IOException("could not open $uri")
+        return place.createOutputStream().use { out ->
+            out.write(bytes)
+            try {
+                Os.fsync(out.fd)
+            } catch (e: ErrnoException) {
+                // A pipe to a cloud app has nothing to sync.
+                if (e.errno != OsConstants.EINVAL) throw e
+            }
+            place.parcelFileDescriptor.statSize
+        }
+    }
+
+    private fun readPicked(uri: Uri): WritableMap {
+        val name = nameOf(uri)
+        val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+            ?: throw IOException("could not open $name")
         return Arguments.createMap().apply {
-            putString("name", name ?: uri.lastPathSegment ?: uri.toString())
+            putString("name", name)
             if (bytes.contains(0.toByte())) {
                 putString("text", "")
                 putString("data", Base64.encodeToString(bytes, Base64.NO_WRAP))
@@ -871,26 +848,29 @@ class EngineModule(private val context: ReactApplicationContext) :
             saving = null
             val uri = data?.data
             if (resultCode != Activity.RESULT_OK || uri == null) {
-                waiting.resolve(false)
+                waiting.resolve(null)
                 return
             }
             // The engine may still be building the zip, and a cloud app's folder can be slow.
             Thread {
                 try {
-                    val body = bytes()
-                    val out = context.contentResolver.openOutputStream(uri, "wt")
-                        ?: throw IOException("could not open $uri")
-                    out.use { it.write(body) }
-                    waiting.resolve(true)
+                    writeWhole(
+                        bytes,
+                        write = { write(uri, it) },
+                        remove = { DocumentsContract.deleteDocument(context.contentResolver, uri) },
+                        empty = { write(uri, ByteArray(0)) },
+                    )
                 } catch (e: Exception) {
-                    // The picker made the file already, and an empty one would pass for the report.
-                    try {
-                        DocumentsContract.deleteDocument(context.contentResolver, uri)
-                    } catch (_: Exception) {
-                        // A provider that cannot delete keeps the empty file.
-                    }
                     waiting.reject("save", e.message ?: "could not write the file")
+                    return@Thread
                 }
+                val name = try {
+                    nameOf(uri)
+                } catch (_: Exception) {
+                    // The file is written, so a name that cannot be read is no failure.
+                    uri.lastPathSegment ?: uri.toString()
+                }
+                waiting.resolve(name)
             }.start()
             return
         }
@@ -917,12 +897,6 @@ class EngineModule(private val context: ReactApplicationContext) :
     override fun onNewIntent(intent: Intent) {}
 
     companion object {
-        // Downloads is shared, so a test build next to the released app keeps
-        // its own backup rather than overwriting the real one.
-        val BACKUP_NAME = if (BuildConfig.SIDE_BY_SIDE) "arrowloop-test-settings.json" else "arrowloop-settings.json"
-
-        // Older backups carry the German name and still restore.
-        val OLD_BACKUP_NAME = if (BuildConfig.SIDE_BY_SIDE) "arrowloop-test-einstellungen.json" else "arrowloop-einstellungen.json"
         /** The event src/systemAccent.ts listens to for a new palette. */
         const val ACCENT_EVENT = "systemAccentChanged"
 
@@ -945,19 +919,4 @@ class EngineModule(private val context: ReactApplicationContext) :
 
     /** What goes into the place the picker gives, and who hears how it went. */
     private var saving: Pair<() -> ByteArray, Promise>? = null
-}
-
-/**
- * Puts a fresh file with bytes in the place of file. Any app may have left one
- * under that name in Downloads, and could read what is written into it.
- */
-internal fun replace(file: File, bytes: ByteArray) {
-    val fresh = File.createTempFile("arrowloop", ".json", file.parentFile)
-    try {
-        fresh.writeBytes(bytes)
-        Files.move(fresh.toPath(), file.toPath(), StandardCopyOption.ATOMIC_MOVE)
-    } catch (e: IOException) {
-        fresh.delete()
-        throw e
-    }
 }

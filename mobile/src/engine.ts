@@ -31,17 +31,14 @@ interface EngineNativeModule {
   /** The wifi the phone is on and how far Android lets ArrowLoop see it; tells the engine too. */
   wifi(): Promise<WifiReading>;
   openLocationSettings(): Promise<void>;
-  /** Writes a settings backup and returns its path; an empty path means Downloads. */
-  exportSettings(json: string, path: string): Promise<string>;
-  /** Reads a backup; an empty path means the default place. */
-  importSettings(path: string): Promise<string>;
-  backupPath(): Promise<string>;
+  /** Asks where a settings backup goes, offering the name, and writes it; resolves with the file's name, or null on Back. */
+  exportSettings(name: string, json: string): Promise<string | null>;
   /** Opens Android's file picker; resolves with the file chosen, or null on Back. */
   pickBackup(): Promise<PickedFile | null>;
-  /** Asks where a text file goes, offering the name, and writes it; resolves false on Back. */
-  saveText(name: string, text: string): Promise<boolean>;
-  /** Asks where the bug report goes, offering the name, and writes the engine's zip; resolves false on Back. */
-  saveDiagnostics(name: string): Promise<boolean>;
+  /** The same for a text file. */
+  saveText(name: string, text: string): Promise<string | null>;
+  /** The same for the bug report, which is the engine's zip. */
+  saveDiagnostics(name: string): Promise<string | null>;
   /** Whether the phone has a real screen lock rather than a swipe. */
   hasDeviceLock(): Promise<boolean>;
   /** Asks for the phone's lock and resolves true when it was given. */
@@ -287,9 +284,7 @@ export const engine = {
   openBatterySettings: () => (native ? native.openBatterySettings() : missing()),
   wifi: (): Promise<WifiReading> => (native ? native.wifi() : Promise.resolve(NO_WIFI)),
   openLocationSettings: () => (native ? native.openLocationSettings() : missing()),
-  exportSettings: (json: string, path: string) => (native ? native.exportSettings(json, path) : missing()),
-  importSettings: (path: string) => (native ? native.importSettings(path) : missing()),
-  backupPath: () => (native ? native.backupPath() : missing()),
+  exportSettings: (name: string, json: string) => (native ? native.exportSettings(name, json) : missing()),
   pickBackup: () => (native ? native.pickBackup() : missing()),
   saveText: (name: string, text: string) => (native ? native.saveText(name, text) : missing()),
   saveDiagnostics: (name: string) => (native ? native.saveDiagnostics(name) : missing()),

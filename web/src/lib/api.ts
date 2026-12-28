@@ -1168,8 +1168,8 @@ export const api = {
    */
   restoreConfig: (doc: string, password: string) => post<{ jobs: number }>('/api/config/restore', { doc, password }),
 
-  /** What a file from FolderSync or luckyBackup would add, or which kind of file it is. Saves nothing. */
-  checkImport: (file: ImportFile) => post<ImportPlan>('/api/import/check', importBody(file)),
+  /** What importing a file would do. A locked ArrowLoop backup needs its password for that. Saves nothing. */
+  checkImport: (file: ImportFile, password?: string) => post<ImportPlan>('/api/import/check', { ...importBody(file), password }),
 
   /** Adds what checkImport showed. The engine reads the file again rather than trusting a plan. */
   applyImport: (file: ImportFile) => post<ImportPlan>('/api/import', importBody(file)),

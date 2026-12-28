@@ -653,8 +653,8 @@ export class EngineError extends Error {
 /** A file for the import: its text, or base64 in data for one that is not text. */
 export type ImportFile = { text: string; data?: string };
 
-function importBody(file: ImportFile): string {
-  return JSON.stringify(file.data ? { data: file.data } : { file: file.text });
+function importBody(file: ImportFile, password?: string): string {
+  return JSON.stringify({ ...(file.data ? { data: file.data } : { file: file.text }), password });
 }
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
@@ -831,9 +831,9 @@ export const api = {
     call<unknown>("/api/start-secret", { method: "POST", body: JSON.stringify({ for: what, secret }) }),
   /** Where the automatic backups go, which are there and how the last one went. */
   autoBackups: () => call<AutoBackups>("/api/config/backups"),
-  /** What a FolderSync backup or export or a luckyBackup profile would add, or which kind of file it is. Saves nothing. */
-  checkImport: (file: ImportFile) =>
-    call<ImportPlan>("/api/import/check", { method: "POST", body: importBody(file) }),
+  /** What importing a file would do. A locked ArrowLoop backup needs its password for that. Saves nothing. */
+  checkImport: (file: ImportFile, password?: string) =>
+    call<ImportPlan>("/api/import/check", { method: "POST", body: importBody(file, password) }),
   /** Adds what checkImport showed; the engine reads the file again. */
   applyImport: (file: ImportFile) =>
     call<ImportPlan>("/api/import", { method: "POST", body: importBody(file) }),
