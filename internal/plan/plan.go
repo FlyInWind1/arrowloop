@@ -1237,15 +1237,34 @@ func checkBrakes(p *Plan, known int, opt Options) error {
 
 // counts reports whether a brake counts an action. A record cleanup for a file
 // gone on both sides destroys nothing, and a rename loses no content, so only
-// a copy onto a file the destination already holds counts as a change.
+// new content in place of a file a side holds counts as a change.
 func counts(a Action, kind Brake) bool {
 	switch kind {
 	case BrakeDelete:
 		return a.Deletes()
 	case BrakeChange:
-		return a.Kind == Copy && a.there() != nil
+		switch a.Kind {
+		case Copy:
+			return a.there() != nil
+		case Relocate:
+			return a.there() != nil && !a.Arrived && !a.Aside
+		case Conflict:
+			return a.Resolve != KeepBoth
+		}
 	}
 	return false
+}
+
+// hits is the side a counted action deletes or overwrites a file on, and the
+// path of that file.
+func (a Action) hits() (Side, string) {
+	if a.Kind != Conflict {
+		return a.Dst, a.DstPath
+	}
+	if a.Resolve == KeepLeft {
+		return Right, a.RightNow.Path
+	}
+	return Left, a.LeftNow.Path
 }
 
 // Deletes reports whether the action removes a file, rather than the record of
@@ -1280,7 +1299,8 @@ func weigh(p *Plan, kind Brake) *BrakeError {
 			continue
 		}
 		e.Count++
-		if a.Dst == Left {
+		side, path := a.hits()
+		if side == Left {
 			e.OnLeft++
 		} else {
 			e.OnRight++
@@ -1288,9 +1308,9 @@ func weigh(p *Plan, kind Brake) *BrakeError {
 		if len(e.Sample) < 5 {
 			e.Sample = append(e.Sample, a.Path)
 		}
-		e.Paths = append(e.Paths, a.DstPath)
+		e.Paths = append(e.Paths, path)
 		// Actions come in path order, so the same set always sums the same.
-		fmt.Fprintf(sum, "%s\x00%s\n", a.Dst, a.Path)
+		fmt.Fprintf(sum, "%s\x00%s\n", side, a.Path)
 	}
 	e.Mark = hex.EncodeToString(sum.Sum(nil)[:12])
 	return e
@@ -1298,10 +1318,10 @@ func weigh(p *Plan, kind Brake) *BrakeError {
 
 // TakeBack turns what a brake refused into its opposite and drops everything
 // else: a file one side lost is copied back from the other, and a file one side
-// changed gets the other side's version again. The rest of the run is left to
-// the next one, which finds nothing of this left to do. The plan has to be
-// built both ways, since only then does each action start from the side that
-// changed.
+// changed gets the other side's version again. In a conflict both sides changed,
+// so neither has it. The rest of the run is left to the next one, which finds
+// nothing of this left to do. The plan has to be built both ways, since only
+// then does each action start from the side that changed.
 func TakeBack(p *Plan, kind Brake) *Plan {
 	if kind == BrakeEmpty {
 		// An emptied side reads as every file deleted there.
@@ -1309,7 +1329,7 @@ func TakeBack(p *Plan, kind Brake) *Plan {
 	}
 	out := &Plan{}
 	for _, a := range p.Actions {
-		if !counts(a, kind) {
+		if !counts(a, kind) || a.Kind == Conflict {
 			continue
 		}
 		had, lost := a.Dst, a.Dst.Other()

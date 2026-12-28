@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"testing"
+	"time"
 
 	"github.com/junkerderprovinz/arrowloop/internal/scan"
 	"github.com/junkerderprovinz/arrowloop/internal/state"
@@ -151,5 +152,50 @@ func TestTakeBackOfAnEmptySideRefillsIt(t *testing.T) {
 	back := TakeBack(p, BrakeEmpty)
 	if len(back.Actions) != 40 || back.Actions[0].Dst != Left {
 		t.Errorf("got %d copies towards the %v, want 40 towards the left", len(back.Actions), back.Actions[0].Dst)
+	}
+}
+
+// A Move job that overwrites and a conflict the newer version wins replace a
+// file as much as a copy does. One that sets the old file aside does not.
+func TestEveryOverwriteCountsForTheChangeBrake(t *testing.T) {
+	left, right, prev := tree(0, 30)
+	move := noQuiet()
+	move.Direction, move.Mode = LeftToRight, ModeMove
+	if brake := refused(t, left, right, prev, move); brake.Kind != BrakeChange || brake.Count != 30 || brake.OnRight != 30 {
+		t.Errorf("a Move job: the %s brake counted %d, %d on the right, want 30 overwrites on the right", brake.Kind, brake.Count, brake.OnRight)
+	}
+
+	for p, e := range right {
+		if left[p].Size != e.Size {
+			right[p] = live(p, 77, time.Hour)
+		}
+	}
+	newer := noQuiet()
+	newer.NewerWins = true
+	brake := refused(t, left, right, prev, newer)
+	if brake.Kind != BrakeChange || brake.Count != 30 || brake.OnLeft != 30 || len(brake.Paths) != 30 || brake.Paths[0] == "" {
+		t.Errorf("newer wins: the %s brake counted %d, %d on the left, paths %v, want 30 overwrites on the left", brake.Kind, brake.Count, brake.OnLeft, brake.Paths)
+	}
+	for name, opt := range map[string]Options{"keeping both": noQuiet(), "a move that sets aside": move} {
+		if _, err := Build(context.Background(), listing(left), listing(right), prev, opt); err != nil {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+}
+
+// Both versions of a conflict changed, so neither side holds the one to go back
+// to.
+func TestTakeBackLeavesConflictsAlone(t *testing.T) {
+	left, right, prev := tree(0, 12)
+	right["f00.txt"] = live("f00.txt", 77, time.Hour)
+	opt := noQuiet()
+	opt.Unbraked, opt.NewerWins = true, true
+	p, err := Build(context.Background(), listing(left), listing(right), prev, opt)
+	if err != nil {
+		t.Fatalf("build: %v", err)
+	}
+	back := TakeBack(p, BrakeChange)
+	if len(back.Actions) != 11 {
+		t.Errorf("took back %d overwrites, want the 11 that are no conflict", len(back.Actions))
 	}
 }
