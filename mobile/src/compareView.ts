@@ -1,4 +1,4 @@
-import { diffRows, type ComparedSide, type Comparison, type DiffLine } from "../../web/src/lib/compare.ts";
+import { compareView, diffRows, type ComparedSide, type CompareView, type Comparison, type DiffLine } from "../../web/src/lib/compare.ts";
 import type { TranslationKey } from "./i18n";
 
 /** The equal lines kept next to a change: fewer than the web's, since the phone shows one column. */
@@ -22,6 +22,27 @@ export function phoneRows(lines: DiffLine[], open: ReadonlySet<string>): PhoneRo
       text: line.text,
     };
   });
+}
+
+/**
+ * The most lines of one version the phone compares. The engine's limit counts
+ * bytes, and a file of line breaks alone would fill the app's memory with rows.
+ */
+const MOST_LINES = 100_000;
+
+function tooManyLines(text = ""): boolean {
+  let at = -1;
+  for (let lines = 0; lines <= MOST_LINES; lines++) {
+    at = text.indexOf("\n", at + 1);
+    if (at === -1) return false;
+  }
+  return true;
+}
+
+/** How the phone compares the two versions: as the web does, short of texts too long for it. */
+export function phoneView(got: Comparison): CompareView {
+  const view = compareView(got);
+  return view === "text" && (tooManyLines(got.left.text) || tooManyLines(got.right.text)) ? "tooLarge" : view;
 }
 
 /** One row of the details of both sides, with whether the two differ. */

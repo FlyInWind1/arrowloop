@@ -603,6 +603,24 @@ export function ListTop({ title, hue }: { title: string; hue?: number }) {
   );
 }
 
+/** The upper end of such a card where it needs no title. */
+export function ListStart() {
+  const { p, corners, flat } = useTheme();
+  const c = corners.card;
+  return (
+    <View
+      style={[
+        styles.listEnd,
+        {
+          backgroundColor: flat ? "transparent" : p.surface,
+          borderTopLeftRadius: c.borderTopLeftRadius ?? c.borderRadius,
+          borderTopRightRadius: c.borderTopRightRadius ?? c.borderRadius,
+        },
+      ]}
+    />
+  );
+}
+
 /** One stretch of a ListTop's card, at the card's ground and side padding. */
 export function ListPiece({ children }: { children: ReactNode }) {
   const { p, flat } = useTheme();

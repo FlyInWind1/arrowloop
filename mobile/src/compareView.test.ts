@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { compareView, lineDiff, type ComparedSide } from "../../web/src/lib/compare.ts";
-import { detailRows, phoneRows } from "./compareView.ts";
+import { detailRows, phoneRows, phoneView } from "./compareView.ts";
 
 const side = (over: Partial<ComparedSide>): ComparedSide => ({ path: "a.txt", size: 10, mod: "2026-12-20T10:00:00Z", kind: "other", ...over });
 
@@ -52,4 +53,18 @@ test("the details mark only what differs between the two sides", () => {
     { label: "conflict.size", left: "284 B", right: "284 B", differs: false },
     { label: "conflict.changed", left: "2026-12-20", right: "2026-12-20", differs: false },
   ]);
+});
+
+test("a text of nothing but line breaks is compared by its details alone", () => {
+  const text = (lines: number) => side({ kind: "text", text: "\n".repeat(lines) });
+  assert.equal(phoneView({ left: text(100_000), right: text(3) }), "text");
+  assert.equal(phoneView({ left: text(3), right: text(100_001) }), "tooLarge");
+  assert.equal(phoneView({ left: side({}), right: text(3) }), "details");
+});
+
+test("a long comparison draws only the lines on screen", () => {
+  const screen = readFileSync(new URL("./screens/ConflictCompare.tsx", import.meta.url), "utf8");
+  const diff = screen.slice(screen.indexOf("function TextDiff("), screen.indexOf("const styles = "));
+  assert.match(diff, /<MovingList<PhoneRow>\s+data=\{rows\}/);
+  assert.doesNotMatch(diff, /rows\.map\(/);
 });

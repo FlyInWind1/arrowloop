@@ -1,19 +1,35 @@
 import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
-import { compareView, lineDiff, type Comparison } from "../../../web/src/lib/compare";
+import { lineDiff, type Comparison } from "../../../web/src/lib/compare";
 import { newerSide } from "../../../web/src/lib/conflicts";
 import { api, EngineError, type Keep } from "../api";
 import { ButtonRow } from "../buttonRow";
 import { Selector } from "../choiceRow";
 import { fullClock } from "../clock";
-import { detailRows, phoneRows } from "../compareView";
+import { detailRows, phoneRows, phoneView, type PhoneRow } from "../compareView";
 import { Glyph } from "../glyphs";
 import { useT } from "../i18n";
 import type { ConflictsStack, Nav } from "../nav";
 import { mixHex, softOn, space, text } from "../theme";
 import { bytes } from "../../../web/src/lib/bytes";
-import { Badge, Body, Button, Caption, Card, InfoBubble, Mono, Pair, Press, useSideRoom, useTheme } from "../ui";
+import {
+  Badge,
+  Body,
+  Button,
+  Caption,
+  Card,
+  InfoBubble,
+  ListEnd,
+  ListPiece,
+  ListStart,
+  Mono,
+  MovingList,
+  Pair,
+  Press,
+  useSideRoom,
+  useTheme,
+} from "../ui";
 import { useWaiting } from "../waiting";
 
 type Side = "left" | "right";
@@ -74,14 +90,26 @@ export function ConflictCompare() {
     }
   };
 
+  const head = (
+    <>
+      <Mono>{c.plain}</Mono>
+      <Caption>{c.job}</Caption>
+      {error ? <Body>{error}</Body> : null}
+    </>
+  );
+
   return (
     <View style={[styles.screen, { backgroundColor: p.background }]}>
-      <ScrollView style={styles.screen} contentContainerStyle={[styles.page, { paddingHorizontal: room }]} keyboardShouldPersistTaps="handled">
-        <Mono>{c.plain}</Mono>
-        <Caption>{c.job}</Caption>
-        {error ? <Body>{error}</Body> : null}
-        {got ? <Versions got={got} place={place} newer={newer} /> : error ? null : <Caption>{t("compare.reading")}</Caption>}
-      </ScrollView>
+      {got && phoneView(got) === "text" ? (
+        <View style={styles.screen}>
+          <TextDiff left={got.left.text ?? ""} right={got.right.text ?? ""} place={place} head={head} />
+        </View>
+      ) : (
+        <ScrollView style={styles.screen} contentContainerStyle={[styles.page, { paddingHorizontal: room }]} keyboardShouldPersistTaps="handled">
+          {head}
+          {got ? <Versions got={got} place={place} newer={newer} /> : error ? null : <Caption>{t("compare.reading")}</Caption>}
+        </ScrollView>
+      )}
       {/* Outside the scroll, so the answers stay in reach however far the versions are read. */}
       <View style={[styles.bar, { paddingHorizontal: room, backgroundColor: p.surface }]}>
         <Caption>{t("compare.whichStays")}</Caption>
@@ -108,10 +136,10 @@ export function ConflictCompare() {
 function Versions({ got, place, newer }: { got: Comparison; place: (side: Side) => string; newer: Side | null }) {
   const { t, lang } = useT();
   const { p } = useTheme();
-  const view = compareView(got);
-  if (view === "text") return <TextDiff left={got.left.text ?? ""} right={got.right.text ?? ""} place={place} />;
+  const view = phoneView(got);
   if (view === "picture") return <Pictures got={got} place={place} newer={newer} />;
-  const large = SIDES.map((s) => got[s]).find((v) => v.tooLarge);
+  const large = view === "tooLarge";
+  const limit = SIDES.map((s) => got[s]).find((v) => v.tooLarge)?.limit;
   const rows = detailRows(got, { size: (n) => bytes(n, lang), when: (iso) => fullClock(iso, lang) });
   return (
     <>
@@ -121,7 +149,7 @@ function Versions({ got, place, newer }: { got: Comparison; place: (side: Side) 
           <View style={styles.grow}>
             <Body>{large ? t("compare.tooLarge") : t("compare.noLines")}</Body>
           </View>
-          {large ? <InfoBubble tip={t("compare.limit", { size: bytes(large.limit ?? 0, lang) })} /> : null}
+          {limit ? <InfoBubble tip={t("compare.limit", { size: bytes(limit, lang) })} /> : null}
         </View>
       </Card>
       <Card>
@@ -183,12 +211,12 @@ function Pictures({ got, place, newer }: { got: Comparison; place: (side: Side) 
   );
 }
 
-function TextDiff({ left, right, place }: { left: string; right: string; place: (side: Side) => string }) {
+function TextDiff({ left, right, place, head }: { left: string; right: string; place: (side: Side) => string; head: ReactNode }) {
   const { t } = useT();
   const { p } = useTheme();
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
-  const lines = lineDiff(left, right);
-  const rows = phoneRows(lines, open);
+  const lines = useMemo(() => lineDiff(left, right), [left, right]);
+  const rows = useMemo(() => phoneRows(lines, open), [lines, open]);
   const tone = { left: p.failSolid, right: p.okSolid };
   const toggle = (id: string) =>
     setOpen((was) => {
@@ -197,22 +225,33 @@ function TextDiff({ left, right, place }: { left: string; right: string; place: 
       return next;
     });
   return (
-    <>
-      <View style={styles.legend}>
-        {SIDES.map((side) => (
-          <View key={side} style={styles.legendItem}>
-            <View style={[styles.swatch, { backgroundColor: tone[side] }]} />
-            <Text style={[styles.small, { color: p.textSub }]}>{place(side)}</Text>
+    <MovingList<PhoneRow>
+      data={rows}
+      keyExtractor={(row) => row.key}
+      contentContainerStyle={styles.list}
+      ListHeaderComponent={
+        <>
+          <View style={styles.head}>
+            {head}
+            <View style={styles.legend}>
+              {SIDES.map((side) => (
+                <View key={side} style={styles.legendItem}>
+                  <View style={[styles.swatch, { backgroundColor: tone[side] }]} />
+                  <Text style={[styles.small, { color: p.textSub }]}>{place(side)}</Text>
+                </View>
+              ))}
+            </View>
+            {lines.every((l) => l.kind === "same") ? <Caption>{t("compare.sameText")}</Caption> : null}
           </View>
-        ))}
-      </View>
-      {lines.every((l) => l.kind === "same") ? <Caption>{t("compare.sameText")}</Caption> : null}
-      <Card>
-        <View>
-          {rows.map((row) =>
-            row.kind === "fold" ? (
+          <ListStart />
+        </>
+      }
+      renderItem={({ item: row }) => (
+        // Each row reaches a point under the next, so no seam shows between two.
+        <View style={styles.overlap}>
+          <ListPiece>
+            {row.kind === "fold" ? (
               <Press
-                key={row.key}
                 accessibilityRole="button"
                 accessibilityState={{ expanded: row.open }}
                 onPress={() => toggle(row.id)}
@@ -225,7 +264,6 @@ function TextDiff({ left, right, place }: { left: string; right: string; place: 
               </Press>
             ) : (
               <View
-                key={row.key}
                 accessibilityLabel={row.tone === "same" ? undefined : `${t(row.tone === "left" ? "compare.onlyLeft" : "compare.onlyRight")}: ${row.text}`}
                 style={[
                   styles.line,
@@ -235,17 +273,21 @@ function TextDiff({ left, right, place }: { left: string; right: string; place: 
                 <Text style={[styles.number, { color: p.textMuted }]}>{row.n}</Text>
                 <Text style={[styles.code, { color: p.text }]}>{row.text || " "}</Text>
               </View>
-            ),
-          )}
+            )}
+          </ListPiece>
         </View>
-      </Card>
-    </>
+      )}
+      ListFooterComponent={<ListEnd />}
+    />
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   page: { paddingTop: space.lg, paddingBottom: space.lg, gap: space.md },
+  list: { paddingTop: space.lg, paddingBottom: space.lg },
+  head: { gap: space.md, paddingBottom: space.md },
+  overlap: { marginBottom: -1 },
   bar: { gap: space.xs, paddingTop: space.sm, paddingBottom: space.md },
   grow: { flex: 1, minWidth: 0 },
   notice: { flexDirection: "row", alignItems: "center", gap: space.sm },
