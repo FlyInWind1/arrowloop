@@ -8,6 +8,7 @@ import (
 	"io"
 	"math"
 	"net/http"
+	"os"
 	"slices"
 	"strconv"
 	"strings"
@@ -124,8 +125,10 @@ func (s *Server) mayMakeCodes(w http.ResponseWriter, r *http.Request, password s
 // ownerPassword checks the owner's password while the sign-in is off, and
 // answers when it is not the one.
 func (s *Server) ownerPassword(w http.ResponseWriter, r *http.Request, password string) bool {
+	v, _ := signin.From(r.Context())
 	_, err := s.SignIn.CheckPassword(r, "codes", "", password)
 	if err == nil {
+		s.passwordHeard(v.Account, password)
 		return true
 	}
 	var no *signin.Refusal
@@ -139,11 +142,26 @@ func (s *Server) ownerPassword(w http.ResponseWriter, r *http.Request, password 
 		return false
 	}
 	// CheckPassword turns an account with two-factor down whatever the password.
-	if v, _ := signin.From(r.Context()); s.Box.Knows(v.Account, password) {
+	knows := s.Box.Knows(v.Account, password)
+	if hash := strings.TrimSpace(os.Getenv(PasswordHashEnv)); hash != "" {
+		// The box learns of a new hash only when somebody signs in with its
+		// password, and holds the one before until then.
+		knows = security.VerifyPassword(s.Key, password, hash)
+	}
+	if knows {
+		s.passwordHeard(v.Account, password)
 		return true
 	}
 	writeJSON(w, http.StatusForbidden, map[string]string{"code": "wrongPassword", "error": lockbox.ErrWrongPassword.Error()})
 	return false
+}
+
+// passwordHeard lets a password that was right open the key and the backups,
+// as one somebody signs in with does.
+func (s *Server) passwordHeard(account, password string) {
+	if err := s.Box.SetPassword(account, password); err != nil {
+		s.logf("the password does not lock everything yet, the next sign-in tries again: %v", err)
+	}
 }
 
 // downloadBackup hands out the setup as the automatic backups keep it: locked

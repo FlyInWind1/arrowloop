@@ -81,7 +81,7 @@ Most people [set the password in the interface](../settings/security.md#password
 3. Recreate the container. With Compose, enter `docker compose up -d` again in the same folder.
 4. Sign in once. ArrowLoop encrypts its settings from then on.
 
-This password replaces one you set in the interface. It can't be changed there, and **Forgot password?** is gone. A new hash signs out every browser.
+This password replaces one you set in the interface. It can't be changed there, and **Forgot password?** is gone. A new hash signs out every browser. Sign in once with the new password after that, because until then new backups still open with the old one.
 
 The hash fits only the installation that made it.
 

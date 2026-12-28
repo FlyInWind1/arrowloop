@@ -341,6 +341,44 @@ func TestNewCodesTakeThePasswordOfAnAccountWithTwoFactor(t *testing.T) {
 	}
 }
 
+func TestNewCodesFollowThePasswordFromTheEnvironment(t *testing.T) {
+	h, box := boxServer(t, true)
+	admin := sameSite()
+	if status, body := sendKey(t, admin, h.srv, http.MethodPut, signin.APIPrefix+"me/password", `{"next":"`+keyPassword+`"}`); status != http.StatusOK {
+		t.Fatalf("setting the password = %d %s", status, body)
+	}
+	h.signedOff(t, admin)
+	hash, err := security.HashPassword(box.Key(), "another password")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv(web.PasswordHashEnv, hash)
+	auth, err := security.OpenSignIn(security.SignIn{
+		ConfigPath: h.configPath, Key: box.Key(), PasswordHash: hash, Password: box.SetPassword, Removed: box.RemovePassword,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = auth.Close() })
+	restarted := newServer(t, &web.Server{History: h.history, Runner: h.runner, Key: box.Key(), Box: box, SignIn: auth})
+	if status, body := sendKey(t, sameSite(), restarted, http.MethodPost, "/api/key/codes", `{"current":"`+keyPassword+`"}`); status != http.StatusForbidden || !strings.Contains(body, "wrongPassword") {
+		t.Errorf("recovery codes with the password from before = %d %s", status, body)
+	}
+	if status, body := sendKey(t, sameSite(), restarted, http.MethodPost, "/api/key/codes", `{"current":"another password"}`); status != http.StatusOK {
+		t.Errorf("recovery codes with the password in force = %d %s", status, body)
+	}
+	backup, err := h.runner.BackupFile()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := security.OpenBackup(backup, "another password"); err != nil {
+		t.Errorf("the password in force does not open the next backup: %v", err)
+	}
+	if _, err := security.OpenBackup(backup, keyPassword); err == nil {
+		t.Error("the password from before opens the next backup")
+	}
+}
+
 // totpCode is the code an authenticator app shows for secret (RFC 6238).
 func totpCode(t *testing.T, secret string) string {
 	t.Helper()

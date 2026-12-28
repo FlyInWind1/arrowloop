@@ -81,7 +81,7 @@ Die meisten [legen das Passwort in der Oberfläche fest](../settings/security.md
 3. Erstell den Container neu. Mit Compose gibst du dafür im selben Ordner noch einmal `docker compose up -d` ein.
 4. Melde dich einmal an. Von da an verschlüsselt ArrowLoop seine Einstellungen.
 
-Dieses Passwort gilt anstelle eines Passworts, das du in der Oberfläche festgelegt hast. Dort lässt es sich nicht ändern, und **Passwort vergessen?** fehlt. Ein neuer Hash meldet jeden Browser ab.
+Dieses Passwort gilt anstelle eines Passworts, das du in der Oberfläche festgelegt hast. Dort lässt es sich nicht ändern, und **Passwort vergessen?** fehlt. Ein neuer Hash meldet jeden Browser ab. Melde dich danach einmal mit dem neuen Passwort an, denn bis dahin lassen sich neue Sicherungen noch mit dem alten öffnen.
 
 Der Hash passt nur zu der Installation, die ihn erzeugt hat.
 
