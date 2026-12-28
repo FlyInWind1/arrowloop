@@ -9,15 +9,15 @@ import (
 	"golang.org/x/sys/windows/registry"
 )
 
-// settle matches the firewall to what the run left: rules for the installed
-// program after an install or update, and none once it is uninstalled. An
-// uninstall that was called off keeps them.
+// settle matches the firewall and the shadow copy tasks to what the run left:
+// those of the installed program after an install or update, and none once it is
+// uninstalled. An uninstall that was called off keeps them.
 func settle() error {
 	uninstall := slices.Contains(os.Args[1:], "--uninstall")
 	k, err := registry.OpenKey(registry.LOCAL_MACHINE, uninstallRoot+name, registry.QUERY_VALUE)
 	if errors.Is(err, registry.ErrNotExist) {
 		if uninstall {
-			return closeFirewall()
+			return errors.Join(closeFirewall(), endHelperTasks(""))
 		}
 		return nil
 	}
@@ -29,5 +29,6 @@ func settle() error {
 	if err != nil {
 		return err
 	}
-	return openFirewall(filepath.Join(dir, executable))
+	exe := filepath.Join(dir, executable)
+	return errors.Join(openFirewall(exe), endHelperTasks(exe))
 }

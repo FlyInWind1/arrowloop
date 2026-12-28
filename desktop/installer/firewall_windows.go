@@ -62,13 +62,19 @@ func unblock(exe string) error {
 		Where-Object { [Environment]::ExpandEnvironmentVariables(($_ | Get-NetFirewallApplicationFilter).Program) -ieq $env:ARROWLOOP_EXE } |
 		Remove-NetFirewallRule
 	exit 0`
+	return powershell("lift the firewall's block", script, "ARROWLOOP_EXE="+exe)
+}
+
+// powershell runs script with env to do what.
+func powershell(what, script string, env ...string) error {
 	ps, err := systemProgram("WindowsPowerShell", "v1.0", "powershell.exe")
 	if err != nil {
 		return err
 	}
 	ps.Args = append(ps.Args, "-NoProfile", "-NonInteractive", "-Command", script)
-	ps.Env = append(ps.Env, "PSModulePath="+filepath.Join(filepath.Dir(ps.Path), "Modules"), "ARROWLOOP_EXE="+exe)
-	return run("powershell", ps)
+	ps.Env = append(ps.Env, "PSModulePath="+filepath.Join(filepath.Dir(ps.Path), "Modules"))
+	ps.Env = append(ps.Env, env...)
+	return run(what, ps)
 }
 
 // netsh runs one command of netsh advfirewall firewall. The command line is
@@ -80,7 +86,7 @@ func netsh(args string) error {
 		return err
 	}
 	cmd.SysProcAttr = &syscall.SysProcAttr{CmdLine: `netsh advfirewall firewall ` + args}
-	return run("netsh "+strings.Fields(args)[0], cmd)
+	return run("firewall: netsh "+strings.Fields(args)[0], cmd)
 }
 
 // systemProgram is a command for a program in the system folder. The installer
@@ -105,7 +111,7 @@ func run(what string, cmd *exec.Cmd) error {
 	cmd.SysProcAttr.CreationFlags = 0x08000000 // CREATE_NO_WINDOW
 	out, err := cmd.CombinedOutput()
 	if err != nil {
-		return fmt.Errorf("firewall: %s: %w: %s", what, err, strings.TrimSpace(string(out)))
+		return fmt.Errorf("%s: %w: %s", what, err, strings.TrimSpace(string(out)))
 	}
 	return nil
 }
