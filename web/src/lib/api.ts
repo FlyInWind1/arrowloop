@@ -1138,7 +1138,7 @@ export const api = {
    * while there is none.
    */
   backup: async (): Promise<string> => {
-    const res = await fetch(at('/api/key/backup'), { method: 'POST' })
+    const res = await fetch(at('/api/key/backup'), { method: 'POST', headers: { 'Content-Type': 'application/json' } })
     if (!res.ok) throw await refusal(res)
     return res.text()
   },

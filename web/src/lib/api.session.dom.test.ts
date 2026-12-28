@@ -9,6 +9,16 @@ function answer(status: number, body: unknown) {
 
 afterEach(() => vi.unstubAllGlobals())
 
+it('asks for the settings file as a change the server takes', async () => {
+  const fetched = vi.fn(() => answer(200, { jobs: [] }))
+  vi.stubGlobal('fetch', fetched)
+  await api.backup()
+  expect(fetched).toHaveBeenCalledWith(expect.stringMatching(/api\/key\/backup$/), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+  })
+})
+
 describe('an ended session', () => {
   it('is reported when any call is refused for want of one', async () => {
     vi.stubGlobal('fetch', () => answer(401, { code: 'signInFirst', error: 'this interface is password protected, sign in first' }))
