@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/netip"
 	"path/filepath"
 	"slices"
 	"sort"
@@ -134,9 +135,9 @@ type Runner struct {
 	// wifi names the wifi this machine is on, or "" when that is not known;
 	// nil where nothing can tell.
 	wifi func() string
-	// routed reports whether the machine has a network at all, swapped in
-	// tests. Nil means hold.Routed.
-	routed func() bool
+	// leaves are the addresses the machine's traffic leaves from, swapped in
+	// tests. Nil means hold.Leaves.
+	leaves func() []netip.Addr
 	// inflight holds, per running job, the way to stop it. This map and the
 	// others below are keyed by the job's Key, so a job renamed while it runs
 	// is still the job that runs.

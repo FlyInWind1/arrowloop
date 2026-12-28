@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/netip"
 	"slices"
 	"time"
 
@@ -62,27 +63,33 @@ func (r *Runner) SetWifi(wifi func() string) {
 // trustedWifi is the wifi the machine is on when j's VPN lets the job go
 // direct there, and "" otherwise.
 func (r *Runner) trustedWifi(m *vpnconn.Manager, j job.Job) string {
+	if name := r.wifiName(); m.Trusts(r.tunnelOf(m, j), name) {
+		return name
+	}
+	return ""
+}
+
+func (r *Runner) wifiName() string {
 	r.mu.Lock()
 	wifi := r.wifi
 	r.mu.Unlock()
 	if wifi == nil {
 		return ""
 	}
-	if name := wifi(); m.Trusts(r.tunnelOf(m, j), name) {
-		return name
-	}
-	return ""
+	return wifi()
 }
 
 // whileTrusted is ctx for connections that go past j's VPN on a wifi it
 // trusts. It ends with ErrLeftWifi once the machine is on any other network. A
-// moment without a network leaves it be, since nothing goes out then.
+// phone may stop naming the wifi when its screen goes dark, so without a name
+// the addresses the traffic leaves from tell whether it is still there.
 func (r *Runner) whileTrusted(ctx context.Context, m *vpnconn.Manager, j job.Job) (_ context.Context, done func()) {
 	ctx, stop := context.WithCancelCause(ctx)
-	routed := r.routed
-	if routed == nil {
-		routed = hold.Routed
+	leaves := r.leaves
+	if leaves == nil {
+		leaves = hold.Leaves
 	}
+	home := leaves()
 	go func() {
 		look := time.NewTicker(wifiPoll)
 		defer look.Stop()
@@ -91,9 +98,16 @@ func (r *Runner) whileTrusted(ctx context.Context, m *vpnconn.Manager, j job.Job
 			case <-ctx.Done():
 				return
 			case <-look.C:
-				if r.trustedWifi(m, j) == "" && routed() {
-					stop(ErrLeftWifi)
-				}
+			}
+			name, from := r.wifiName(), leaves()
+			if m.Trusts(r.tunnelOf(m, j), name) {
+				home = from
+				continue
+			}
+			known := func(a netip.Addr) bool { return slices.Contains(home, a) }
+			if name != "" || len(from) > 0 && !slices.ContainsFunc(from, known) {
+				stop(ErrLeftWifi)
+				return
 			}
 		}
 	}()

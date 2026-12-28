@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/netip"
 	"os"
 	"path/filepath"
 	"strings"
@@ -482,24 +483,42 @@ func TestARunThatWentDirectStopsOnceTheDeviceLeavesTheWifi(t *testing.T) {
 	}
 }
 
-func TestARunThatWentDirectOutlastsAMomentWithoutANetwork(t *testing.T) {
-	s := newVPNRunner(t)
-	var away atomic.Bool
-	s.r.routed = func() bool { return !away.Load() }
-	s.r.SetWifi(func() string {
-		if away.Load() {
-			return ""
-		}
-		return "Home"
-	})
-	s.onUpload(t, func(*http.Request) {
-		away.Store(true)
-		time.Sleep(10 * wifiPoll)
-		away.Store(false)
-	})
+func TestARunThatWentDirectGoesOnWhileTheDeviceStays(t *testing.T) {
+	v4, v6 := netip.MustParseAddr("192.168.1.23"), netip.MustParseAddr("2001:db8::17")
+	for name, c := range map[string]struct {
+		leaves []netip.Addr
+		left   bool
+	}{
+		"without a network":                         {nil, false},
+		"on the same addresses":                     {[]netip.Addr{v4, v6}, false},
+		"with one of its addresses changed":         {[]netip.Addr{v4, netip.MustParseAddr("2001:db8::99")}, false},
+		"on another network that nobody reports on": {[]netip.Addr{netip.MustParseAddr("10.20.30.40")}, true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			s := newVPNRunner(t)
+			var unnamed atomic.Bool
+			s.r.leaves = func() []netip.Addr {
+				if unnamed.Load() {
+					return c.leaves
+				}
+				return []netip.Addr{v4, v6}
+			}
+			s.r.SetWifi(func() string {
+				if unnamed.Load() {
+					return ""
+				}
+				return "Home"
+			})
+			s.onUpload(t, func(*http.Request) {
+				unnamed.Store(true)
+				time.Sleep(10 * wifiPoll)
+				unnamed.Store(false)
+			})
 
-	if rec, err := s.r.Run(context.Background(), "through"); err != nil {
-		t.Fatalf("the run ended with %v (%s)", err, rec.Err)
+			if _, err := s.r.Run(context.Background(), "through"); errors.Is(err, ErrLeftWifi) != c.left || !c.left && err != nil {
+				t.Errorf("the run ended with %v", err)
+			}
+		})
 	}
 }
 
