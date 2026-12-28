@@ -73,8 +73,8 @@ object Docs {
         val given = folderNames(
             grants.map { it.toString() },
             kept,
-            treeId = { usable(DocumentsContract.getTreeDocumentId(Uri.parse(it))) },
-        ) { displayName(context, Uri.parse(it))?.let(::usable) }
+            treeId = { folderName(DocumentsContract.getTreeDocumentId(Uri.parse(it))) },
+        ) { displayName(context, Uri.parse(it))?.let(::folderName) }
         if (given.keep.isNotEmpty()) {
             names.edit().apply { given.keep.forEach { (uri, name) -> putString(uri, name) } }.apply()
         }
@@ -91,8 +91,6 @@ object Docs {
             null
         }
     }
-
-    private fun usable(name: String) = name.replace('/', '_').ifBlank { "folder" }
 
     private fun appLabel(context: Context, tree: Uri): String {
         val pm = context.packageManager
@@ -370,7 +368,13 @@ object Docs {
                 return out
             }
             if (!doc.dir) throw missing(path)
-            for (child in children(doc)) out.put(json(child.name, child))
+            for (child in children(doc)) {
+                // Leaving it out would read as a deletion.
+                if (!isFileName(child.name)) {
+                    throw denied("the app calls a file in $path \"${child.name}\", which is no file name. Rename it there")
+                }
+                out.put(json(child.name, child))
+            }
             return out
         }
 
@@ -579,3 +583,11 @@ internal fun exchange(conn: Closeable, work: () -> Unit): Exception? = try {
 } catch (e: Exception) {
     e
 }
+
+/** A shared folder's name in the target, made from the one its app gives it. */
+internal fun folderName(name: String) =
+    name.replace('/', '_').replace('\u0000', '_').ifBlank { "folder" }.takeIf(::isFileName) ?: "folder"
+
+/** Whether name names one entry of its folder. The engine puts it into a path, where ".." leads out of the folder. */
+internal fun isFileName(name: String) =
+    name.isNotEmpty() && name != "." && name != ".." && name.none { it == '/' || it == '\u0000' }

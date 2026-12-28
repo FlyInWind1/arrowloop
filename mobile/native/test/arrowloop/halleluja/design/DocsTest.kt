@@ -5,6 +5,7 @@ import java.io.Closeable
 import java.io.FileNotFoundException
 import java.io.IOException
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -40,6 +41,19 @@ class DocsTest {
         assertEquals("denied", refusal(SecurityException("not allowed")))
         assertEquals("missing", refusal(FileNotFoundException("gone")))
         assertNull(refusal(IllegalArgumentException("no such column")))
+    }
+
+    @Test
+    fun `a name that would lead out of its folder is no name for a file`() {
+        for (name in listOf("", ".", "..", "../../other", "a/b", "a\u0000b")) assertFalse(name, isFileName(name))
+        for (name in listOf("a", ".nomedia", "...", "a..b", "a\\b")) assertTrue(name, isFileName(name))
+    }
+
+    @Test
+    fun `a shared folder always gets a name a path can hold`() {
+        assertEquals("a_b", folderName("a/b"))
+        assertEquals("a_b", folderName("a\u0000b"))
+        for (name in listOf("", "  ", ".", "..")) assertEquals("folder", folderName(name))
     }
 
     // android.jar's constructors only throw in a unit test, and the class
