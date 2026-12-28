@@ -473,3 +473,57 @@ func TestABackupThatCannotBeLockedIsNotWritten(t *testing.T) {
 		t.Errorf("the export hands out %s", doc)
 	}
 }
+
+// moveBackups makes dir the folder of the automatic backups.
+func moveBackups(t *testing.T, r *Runner, dir string) {
+	t.Helper()
+	next, err := r.Config().Replace(fmt.Appendf(nil, `{"jobs":[],"autoBackup":{"folder":%q}}`, dir))
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.Reload(next)
+}
+
+func firstIn(t *testing.T, dir string) []byte {
+	t.Helper()
+	files, err := autobackup.List(dir)
+	if err != nil || len(files) == 0 {
+		t.Fatalf("%s holds %v, %v", dir, files, err)
+	}
+	doc, err := autobackup.Read(dir, files[0].Name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return doc
+}
+
+func TestAPasswordLocksTheBackupsInAFolderUsedBefore(t *testing.T) {
+	r, _ := configured(t, `{"jobs":[]}`)
+	r.SetBackupLock(autobackup.OpenLock(r.Config().Dir(), backupKey))
+	before := r.Config().BackupDir()
+	r.backUpIfDue(in(t, 11, 7, 3, 0))
+	moveBackups(t, r, filepath.Join(t.TempDir(), "elsewhere"))
+	r.backUpIfDue(in(t, 11, 8, 3, 0))
+
+	locked(t, r, "open sesame")
+	opened(t, firstIn(t, before), "open sesame")
+	opened(t, newest(t, r), "open sesame")
+}
+
+func TestABackupFolderThatWasAwayIsLockedOnceItIsBack(t *testing.T) {
+	r, _ := configured(t, `{"jobs":[]}`)
+	r.SetBackupLock(autobackup.OpenLock(r.Config().Dir(), backupKey))
+	drive := filepath.Join(t.TempDir(), "drive")
+	moveBackups(t, r, drive)
+	r.backUpIfDue(in(t, 11, 7, 3, 0))
+	moveBackups(t, r, filepath.Join(t.TempDir(), "elsewhere"))
+	if err := os.Rename(drive, drive+"-unplugged"); err != nil {
+		t.Fatal(err)
+	}
+	locked(t, r, "open sesame")
+	if err := os.Rename(drive+"-unplugged", drive); err != nil {
+		t.Fatal(err)
+	}
+	r.backUpIfDue(in(t, 11, 8, 3, 0))
+	opened(t, firstIn(t, drive), "open sesame")
+}

@@ -1,13 +1,20 @@
 package daemon
 
 import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
 	"path/filepath"
+	"slices"
 	"sync"
 	"time"
 
 	"github.com/junkerderprovinz/arrowloop/internal/autobackup"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
 	"github.com/junkerderprovinz/arrowloop/internal/remotes"
+	"github.com/junkerderprovinz/arrowloop/internal/sealed"
 	"github.com/junkerderprovinz/arrowloop/internal/security"
 )
 
@@ -57,7 +64,7 @@ func (r *Runner) SetBackupLock(l *autobackup.Lock) {
 }
 
 // LockBackups locks the next backups to the password of account as well, and
-// those already in the folder that anyone can read.
+// those already made that anyone can read.
 func (r *Runner) LockBackups(account, password string) error {
 	r.backups.mu.Lock()
 	defer r.backups.mu.Unlock()
@@ -76,30 +83,102 @@ func (r *Runner) UnlockBackups(account string) error {
 	return r.backups.lock.Remove(account)
 }
 
-// lockKeptBackups locks the backups in the folder that are not locked as a
-// whole. Those of an older version with only their targets locked open with
-// older, and stay as they are when it does not fit. The caller holds the
-// state's lock.
+// lockKeptBackups locks the backups that are not locked as a whole, in the
+// folder in use and in every other one that got some in the clear. Those of an
+// older version with only their targets locked open with older, and stay as they
+// are when it does not fit. The caller holds the state's lock.
 func (r *Runner) lockKeptBackups(older string) error {
 	lock := r.backups.lock
 	if lock == nil || !lock.On() {
 		return nil
 	}
-	return autobackup.Rewrite(r.config().BackupDir(), func(doc []byte) ([]byte, error) {
-		if _, ok := security.BackupMark(doc); ok {
-			return doc, nil
-		}
-		config, targets, err := security.TakeBackupTargets(doc, older)
-		if err != nil {
-			return doc, nil
-		}
-		if targets != nil {
-			if doc, err = security.AddBackupTargets(config, targets, ""); err != nil {
-				return nil, err
+	cfg := r.config()
+	lockIn := func(dir string) error {
+		return autobackup.Rewrite(dir, func(doc []byte) ([]byte, error) {
+			if _, ok := security.BackupMark(doc); ok {
+				return doc, nil
 			}
+			config, targets, err := security.TakeBackupTargets(doc, older)
+			if err != nil {
+				return doc, nil
+			}
+			if targets != nil {
+				if doc, err = security.AddBackupTargets(config, targets, ""); err != nil {
+					return nil, err
+				}
+			}
+			return lock.Lock(doc)
+		})
+	}
+
+	folders, err := clearBackups(cfg)
+	if err != nil {
+		return errors.Join(err, lockIn(cfg.BackupDir()))
+	}
+	var left []string
+	for _, dir := range folders {
+		if samePath(dir, cfg.BackupDir()) {
+			continue
 		}
-		return lock.Lock(doc)
-	})
+		// A folder on a drive that is not attached is locked once it is back.
+		_, err := os.Stat(dir)
+		if err == nil {
+			err = lockIn(dir)
+		}
+		if err == nil {
+			continue
+		}
+		left = append(left, dir)
+		if !errors.Is(err, fs.ErrNotExist) {
+			r.log("the backups in %s, a folder used before, are not locked yet: %v", dir, err)
+		}
+	}
+	err = lockIn(cfg.BackupDir())
+	if err != nil {
+		left = append(left, cfg.BackupDir())
+	}
+	return errors.Join(err, setClearBackups(cfg, left))
+}
+
+// clearBackupsFile lists, beside the configuration, the folders that got
+// backups anyone can read. A password set later locks those as well.
+const clearBackupsFile = "clear-backups.json"
+
+func clearBackups(cfg *job.Config) ([]string, error) {
+	path := filepath.Join(cfg.Dir(), clearBackupsFile)
+	data, err := sealed.ReadFile(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	var dirs []string
+	if err == nil {
+		err = json.Unmarshal(data, &dirs)
+	}
+	if err != nil {
+		return nil, fmt.Errorf("read which folders hold open backups from %s: %w", path, err)
+	}
+	return dirs, nil
+}
+
+func setClearBackups(cfg *job.Config, dirs []string) error {
+	path := filepath.Join(cfg.Dir(), clearBackupsFile)
+	if len(dirs) == 0 {
+		return sealed.Remove(path)
+	}
+	data, err := json.MarshalIndent(dirs, "", "  ")
+	if err != nil {
+		return err
+	}
+	return sealed.Replace(path, data, 0o600, nil)
+}
+
+func noteClearBackups(cfg *job.Config) error {
+	dir := cfg.BackupDir()
+	dirs, err := clearBackups(cfg)
+	if err != nil || slices.ContainsFunc(dirs, func(d string) bool { return samePath(d, dir) }) {
+		return err
+	}
+	return setClearBackups(cfg, append(dirs, dir))
 }
 
 // backUpIfDue makes an automatic backup when the schedule says one is due.
@@ -159,6 +238,15 @@ func (r *Runner) backUp(cfg *job.Config, now time.Time) error {
 		return err
 	}
 	b.retryAt = time.Time{}
+	var kept error
+	if b.lock != nil && b.lock.On() {
+		kept = r.lockKeptBackups("")
+	} else {
+		kept = noteClearBackups(cfg)
+	}
+	if kept != nil {
+		r.log("%v", kept)
+	}
 	switch {
 	case err != nil:
 		// The new backup is there, so the run counts.
