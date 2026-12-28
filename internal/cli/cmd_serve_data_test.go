@@ -6,10 +6,13 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/rclone/rclone/fs/config"
+	"github.com/rclone/rclone/fs/config/obscure"
+	"golang.org/x/crypto/ssh"
 
 	"github.com/junkerderprovinz/arrowloop/internal/appdata"
 	"github.com/junkerderprovinz/arrowloop/internal/remotes"
@@ -80,11 +83,47 @@ func isolateRemotes(t *testing.T) {
 	})
 }
 
+// The server that runs as the shell user is open to whatever else runs as that
+// user, so what it knows must not open the one that runs as root.
+func TestEachServerIsReachedWithSecretsOfItsOwn(t *testing.T) {
+	isolateRemotes(t)
+	home := t.TempDir()
+	seed := func(b byte) string { return base64.StdEncoding.EncodeToString(bytes.Repeat([]byte{b}, 32)) }
+	t.Setenv(envDataAddr, "127.0.0.1:8424")
+	t.Setenv(envDataPass, "for the folders")
+	t.Setenv(envDataHostKey, seed(1))
+	t.Setenv(envRootAddr, "127.0.0.1:8425")
+	t.Setenv(envRootPass, "for the disk")
+	t.Setenv(envRootHostKey, seed(2))
+	linkTargets(home)
+
+	for target, want := range map[string]struct {
+		pass, file string
+		seed       byte
+	}{
+		"Android": {"for the folders", "android-data.known_hosts", 1},
+		"Root":    {"for the disk", "root.known_hosts", 2},
+	} {
+		hidden, _ := config.LoadedData().GetValue(target, "pass")
+		if got, err := obscure.Reveal(hidden); err != nil || got != want.pass {
+			t.Errorf("%s logs in with %q, %v, want %q", target, got, err, want.pass)
+		}
+		key, err := appdata.PublicKey(bytes.Repeat([]byte{want.seed}, 32))
+		if err != nil {
+			t.Fatal(err)
+		}
+		pinned, err := os.ReadFile(filepath.Join(home, want.file))
+		if err != nil || !strings.Contains(string(pinned), strings.TrimSpace(string(ssh.MarshalAuthorizedKey(key)))) {
+			t.Errorf("%s pins %q, %v, want its own server's key", target, pinned, err)
+		}
+	}
+}
+
 func TestTheRootTargetIsOfferedWhileThePhoneRunsItsServer(t *testing.T) {
 	isolateRemotes(t)
 	home := t.TempDir()
-	t.Setenv(envDataPass, "secret")
-	t.Setenv(envDataHostKey, base64.StdEncoding.EncodeToString(make([]byte, 32)))
+	t.Setenv(envRootPass, "secret")
+	t.Setenv(envRootHostKey, base64.StdEncoding.EncodeToString(make([]byte, 32)))
 
 	t.Setenv(envRootAddr, "127.0.0.1:8425")
 	linkTargets(home)

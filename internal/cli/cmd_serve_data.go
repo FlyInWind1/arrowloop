@@ -12,13 +12,17 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/appdocs"
 )
 
-// The phone app hands the same secrets to the server and to the engine. They
-// travel in the environment because a command line can be read by others.
+// The phone app hands a server's secrets to the server and to the engine. They
+// travel in the environment because a command line can be read by others. The
+// engine is told of both servers, and each server finds its own under the
+// DATA names, whatever it serves.
 const (
 	envDataAddr    = "ARROWLOOP_DATA_ADDR"
 	envRootAddr    = "ARROWLOOP_ROOT_ADDR"
 	envDataPass    = "ARROWLOOP_DATA_PASS"
 	envDataHostKey = "ARROWLOOP_DATA_HOSTKEY"
+	envRootPass    = "ARROWLOOP_ROOT_PASS"
+	envRootHostKey = "ARROWLOOP_ROOT_HOSTKEY"
 )
 
 // cmdServeData serves a folder to the engine, Android/data unless told
@@ -68,20 +72,21 @@ func cmdServeData(args []string) error {
 // the phone app runs their servers, and takes each away again when it no
 // longer does.
 func linkTargets(home string) {
-	linkServed(appdata.AndroidData, os.Getenv(envDataAddr), filepath.Join(home, "android-data.known_hosts"))
-	linkServed(appdata.Root, os.Getenv(envRootAddr), filepath.Join(home, "root.known_hosts"))
+	linkServed(appdata.AndroidData, envDataAddr, envDataPass, envDataHostKey, filepath.Join(home, "android-data.known_hosts"))
+	linkServed(appdata.Root, envRootAddr, envRootPass, envRootHostKey, filepath.Join(home, "root.known_hosts"))
 }
 
-func linkServed(t appdata.Target, addr, knownHosts string) {
+func linkServed(t appdata.Target, envAddr, envPass, envHostKey, knownHosts string) {
+	addr := os.Getenv(envAddr)
 	if addr == "" {
 		if err := t.Unlink(); err != nil {
 			logf("%s: %v", t.Name, err)
 		}
 		return
 	}
-	seed, err := base64.StdEncoding.DecodeString(os.Getenv(envDataHostKey))
+	seed, err := base64.StdEncoding.DecodeString(os.Getenv(envHostKey))
 	if err == nil {
-		err = t.Link(addr, os.Getenv(envDataPass), seed, knownHosts)
+		err = t.Link(addr, os.Getenv(envPass), seed, knownHosts)
 	}
 	if err != nil {
 		logf("%s: %v", t.Name, err)

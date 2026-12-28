@@ -7,7 +7,6 @@ import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Environment
 import android.os.IBinder
-import android.util.Base64
 import android.util.Log
 import rikka.shizuku.Shizuku
 import java.io.File
@@ -17,8 +16,24 @@ import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.security.SecureRandom
+import java.util.Base64
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+
+/**
+ * What a server and the engine know each other by. Every server gets its own,
+ * since one started through Shizuku runs as the shell user, and what else runs
+ * as that user could read them there and must not get into the Root target.
+ */
+internal class ServerSecrets {
+    private val password = random().joinToString("") { "%02x".format(it) }
+    private val hostKey = Base64.getEncoder().encodeToString(random())
+
+    /** The variables internal/cli reads them from, for one of its two prefixes. */
+    fun environment(prefix: String) = mapOf("${prefix}_PASS" to password, "${prefix}_HOSTKEY" to hostKey)
+
+    private fun random() = ByteArray(32).also { SecureRandom().nextBytes(it) }
+}
 
 /**
  * Android/data, whose folders Android 11 and later show only to the app each
@@ -82,15 +97,19 @@ object AppData {
     private const val WAY = "way"
     private const val ROOT = "root"
     private const val SU = "su"
-    private const val PASSWORD = "password"
-    private const val HOST_KEY = "hostKey"
     private const val ASK = 8424
+
+    // The prefixes of the engine's variables in internal/cli/cmd_serve_data.go.
+    // A server reads its own from DATA, whatever it serves.
+    private const val DATA = "ARROWLOOP_DATA"
+    private const val DISK = "ARROWLOOP_ROOT"
 
     /** Magisk gives the person ten seconds to answer its first prompt. */
     private const val SU_WAIT_S = 12L
 
     private class Server(
         val port: Int,
+        val secrets: ServerSecrets,
         val way: Way,
         val writes: Boolean,
         /** Blocks until the server is gone and returns its last words. */
@@ -232,13 +251,14 @@ object AppData {
     /** The variables that make the engine offer the Android and Root targets; empty without a server. */
     fun environment(context: Context): Map<String, String> {
         launchIfWanted(context)
-        val addresses = buildMap {
-            appFolders.server?.let { put("ARROWLOOP_DATA_ADDR", "127.0.0.1:${it.port}") }
-            wholeDisk.server?.let { put("ARROWLOOP_ROOT_ADDR", "127.0.0.1:${it.port}") }
-        }
-        offered = addresses.isNotEmpty()
-        if (addresses.isEmpty()) return emptyMap()
-        return secrets(context) + addresses
+        val variables = target(DATA, appFolders) + target(DISK, wholeDisk)
+        offered = variables.isNotEmpty()
+        return variables
+    }
+
+    private fun target(prefix: String, slot: Slot): Map<String, String> {
+        val server = slot.server ?: return emptyMap()
+        return server.secrets.environment(prefix) + ("${prefix}_ADDR" to "127.0.0.1:${server.port}")
     }
 
     /** Stops the servers. Engine.stop calls this, since nothing else uses them. */
@@ -300,10 +320,11 @@ object AppData {
             appFolders.why = refusal
             return false
         }
+        val secrets = ServerSecrets()
         val up = start(context, appFolders, port) {
             when (chosen) {
-                Way.SU -> withSu(context, port, folders(context, port, writes = true), writes = true)
-                Way.SHIZUKU -> withShizuku(context, port)
+                Way.SU -> withSu(context, port, secrets, folders(context, port, writes = true), writes = true)
+                Way.SHIZUKU -> withShizuku(context, port, secrets)
             }
         }
         if (up || chosen != Way.SU) return up
@@ -318,13 +339,16 @@ object AppData {
             wholeDisk.why = it
             return false
         }
-        return start(context, wholeDisk, port) { withSu(context, port, everything(context, port), writes = false) }
+        val secrets = ServerSecrets()
+        return start(context, wholeDisk, port) {
+            withSu(context, port, secrets, everything(context, port), writes = false)
+        }
     }
 
     /**
      * Starts a server on port for slot and records why when it does not come
-     * up. One that dies is started once more the same way, so the target the
-     * engine holds stays good.
+     * up. One that dies is started once more the same way and with the same
+     * secrets, so the target the engine holds stays good.
      */
     private fun start(context: Context, slot: Slot, port: Int, launch: () -> Server): Boolean {
         val started = try {
@@ -419,7 +443,13 @@ object AppData {
         return Shizuku.pingBinder()
     }
 
-    private fun withSu(context: Context, port: Int, command: List<String>, writes: Boolean): Server {
+    private fun withSu(
+        context: Context,
+        port: Int,
+        secrets: ServerSecrets,
+        command: List<String>,
+        writes: Boolean,
+    ): Server {
         val shell = ProcessBuilder(su(context))
             .redirectErrorStream(true)
             .redirectOutput(ProcessBuilder.Redirect.appendTo(log(context)))
@@ -427,12 +457,12 @@ object AppData {
         // The secrets go through su's input rather than its command line,
         // which other processes can read. The server then keeps that input
         // open as its lifeline.
-        val script = secrets(context).entries.joinToString("") { "export ${it.key}='${it.value}'\n" } +
+        val script = secrets.environment(DATA).entries.joinToString("") { "export ${it.key}='${it.value}'\n" } +
             "exec " + command.joinToString(" ") { "'$it'" } + "\n"
         shell.outputStream.write(script.toByteArray())
         shell.outputStream.flush()
         return Server(
-            port, Way.SU, writes,
+            port, secrets, Way.SU, writes,
             await = { "the server exited with code ${shell.waitFor()}" },
             stop = {
                 shell.outputStream.close()
@@ -441,7 +471,7 @@ object AppData {
         )
     }
 
-    private fun withShizuku(context: Context, port: Int): Server {
+    private fun withShizuku(context: Context, port: Int, secrets: ServerSecrets): Server {
         val args = Shizuku.UserServiceArgs(ComponentName(context, DataService::class.java))
             .daemon(false)
             .processNameSuffix("data")
@@ -465,9 +495,9 @@ object AppData {
         val service = binder!!
         // A Shizuku started as root runs the service as root as well.
         val writes = Shizuku.getUid() == 0
-        DataService.start(service, folders(context, port, writes), secrets(context))
+        DataService.start(service, folders(context, port, writes), secrets.environment(DATA))
         return Server(
-            port, Way.SHIZUKU, writes,
+            port, secrets, Way.SHIZUKU, writes,
             await = {
                 try {
                     DataService.await(service)
@@ -533,28 +563,10 @@ object AppData {
         return false
     }
 
-    /** A free port. The kernel takes it from its ephemeral range, far above the engine's. */
     private fun freePort(): Int = ServerSocket(0, 1, LOOPBACK).use { it.localPort }
 
     // The server listens on IPv4, and Android's getLoopbackAddress() is ::1.
     private val LOOPBACK: InetAddress = InetAddress.getByName("127.0.0.1")
-
-    /** The password and the host key seed, drawn once and kept in the app's private storage. */
-    private fun secrets(context: Context): Map<String, String> {
-        val prefs = prefs(context)
-        if (!prefs.contains(PASSWORD)) {
-            prefs.edit()
-                .putString(PASSWORD, random(32).joinToString("") { "%02x".format(it) })
-                .putString(HOST_KEY, Base64.encodeToString(random(32), Base64.NO_WRAP))
-                .commit()
-        }
-        return mapOf(
-            "ARROWLOOP_DATA_PASS" to prefs.getString(PASSWORD, null)!!,
-            "ARROWLOOP_DATA_HOSTKEY" to prefs.getString(HOST_KEY, null)!!,
-        )
-    }
-
-    private fun random(bytes: Int) = ByteArray(bytes).also { SecureRandom().nextBytes(it) }
 
     private fun log(context: Context) = File(Engine.home(context), "android-data.log")
 
