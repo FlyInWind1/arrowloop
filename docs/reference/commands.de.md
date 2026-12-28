@@ -60,3 +60,4 @@ Unter Windows gehört ein Ordner in Anführungszeichen, also `"%ARROWLOOP_LEFT%"
 
 - Ein Auftrag, den du in der Oberfläche duplizierst, beginnt ohne Befehle.
 - Beim Import einer Einstellungssicherung behalten Aufträge, die es auf diesem Rechner schon gibt, ihre Befehle. Alle anderen Befehle fallen weg.
+- Eine Sicherung, die eine andere App aufbewahrt, bringt ihre Befehle wieder mit, wenn dieses ArrowLoop sie erstellt hat. Aus jeder anderen Sicherung bleiben sie weg, und ein Auftrag, der welche hatte, kommt pausiert zurück.

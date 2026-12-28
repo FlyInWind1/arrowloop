@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"hash"
 	"io/fs"
 	"maps"
 	"path/filepath"
@@ -143,6 +144,14 @@ func (l *Lock) Same(file, doc []byte) bool {
 	}
 	mark, ok := security.BackupMark(file)
 	return ok && len(f.Locks) > 0 && hmac.Equal([]byte(mark), []byte(l.mark(doc, f)))
+}
+
+// Proof starts the code that shows this install made an export. Everything the
+// export holds goes into it.
+func (l *Lock) Proof() hash.Hash {
+	mac := hmac.New(sha256.New, l.key)
+	mac.Write([]byte("arrowloop:export"))
+	return mac
 }
 
 // mark differs with the content and the passwords, and tells neither to anyone

@@ -3,6 +3,8 @@ package daemon
 import (
 	"archive/tar"
 	"context"
+	"crypto/hmac"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -32,7 +34,8 @@ const reserveName = "before-import.tar"
 // Import puts back a backup Export made, once all n bytes of it are read to
 // the end and its configuration holds: until then it changes nothing. What it
 // replaces stays as before-import.tar, no job runs meanwhile, and by names the
-// sender in the log.
+// sender in the log. Commands come back only from a backup this install made,
+// since whoever keeps backups for it could write any into one.
 func (r *Runner) Import(ctx context.Context, backup io.Reader, n int64, by string) error {
 	cfg := r.config()
 	stage, err := liveStages.make(cfg.Dir())
@@ -41,7 +44,7 @@ func (r *Runner) Import(ctx context.Context, backup io.Reader, n int64, by strin
 	}
 	defer liveStages.remove(stage)
 
-	files, err := receive(backup, n, stage)
+	files, own, err := r.receive(backup, n, stage)
 	if err != nil {
 		return err
 	}
@@ -65,18 +68,31 @@ func (r *Runner) Import(ctx context.Context, backup io.Reader, n int64, by strin
 	}
 	defer r.releaseAll(keys)
 
-	if err := keepReserve(ctx, cfg); err != nil {
+	if err := r.keepReserve(ctx, cfg); err != nil {
 		return err
 	}
 	_ = r.BackUp(time.Now())
-	next, err := cfg.Replace(doc)
+	replace := cfg.Replace
+	if own {
+		replace = cfg.Reinstate
+	}
+	next, err := replace(doc)
 	if err != nil {
 		return fmt.Errorf("%w: %w", ErrBadBackup, err)
 	}
 	putBack := func() {
-		if back, err := next.Replace(cfg.Raw()); err == nil {
+		if back, err := next.Reinstate(cfg.Raw()); err == nil {
 			r.Reload(back)
 		}
+	}
+	lost := lostCommands(checked, next)
+	if len(lost) > 0 {
+		paused, err := pause(next, lost)
+		if err != nil {
+			putBack()
+			return err
+		}
+		next = paused
 	}
 	// Only the file in its place says where its relative paths lead.
 	if err := checkDatabases(cfg, next); err != nil {
@@ -92,7 +108,36 @@ func (r *Runner) Import(ctx context.Context, backup io.Reader, n int64, by strin
 	moved.done()
 	r.Reload(next)
 	r.log("put back the backup from %s: %d jobs", by, len(next.Jobs))
+	for _, j := range lost {
+		r.log("job %q is paused: the backup was not made by this install, so the job came back without its commands", j.Name)
+	}
 	return nil
+}
+
+// lostCommands are the jobs of next that run other commands than the backup
+// had for them.
+func lostCommands(backup, next *job.Config) []job.Job {
+	var lost []job.Job
+	for i, j := range next.Jobs {
+		was := backup.Jobs[i]
+		if was.Before != "" && was.Before != j.Before || was.After != "" && was.After != j.After {
+			lost = append(lost, j)
+		}
+	}
+	return lost
+}
+
+func pause(cfg *job.Config, jobs []job.Job) (*job.Config, error) {
+	entries, err := cfg.JobsAsMaps()
+	if err != nil {
+		return nil, err
+	}
+	for _, e := range entries {
+		if slices.ContainsFunc(jobs, func(j job.Job) bool { return e["id"] == j.ID }) {
+			e["disabled"] = true
+		}
+	}
+	return cfg.SaveJobs(entries)
 }
 
 // checkDatabases refuses a configuration that names a file as its database
@@ -133,12 +178,13 @@ func configName(cfg *job.Config) string {
 }
 
 // receive reads the backup to its end into the stage and unpacks it there.
-// It returns where each file of the backup was put, by its name in the tar.
-func receive(backup io.Reader, n int64, stage string) (map[string]string, error) {
+// It returns where each file of the backup was put, by its name in the tar, and
+// whether this install made it.
+func (r *Runner) receive(backup io.Reader, n int64, stage string) (files map[string]string, own bool, err error) {
 	tarPath := filepath.Join(stage, "backup.tar")
 	f, err := os.Create(tarPath)
 	if err != nil {
-		return nil, fmt.Errorf("stage the import: %w", err)
+		return nil, false, fmt.Errorf("stage the import: %w", err)
 	}
 	defer f.Close()
 	// One byte past n, so that the read reaches the end, which is where a
@@ -146,15 +192,16 @@ func receive(backup io.Reader, n int64, stage string) (map[string]string, error)
 	got, err := io.Copy(f, io.LimitReader(backup, n+1))
 	switch {
 	case err != nil:
-		return nil, err
+		return nil, false, err
 	case got != n:
-		return nil, fmt.Errorf("%w: it said %d bytes and brought %d", ErrBadBackup, n, got)
+		return nil, false, fmt.Errorf("%w: it said %d bytes and brought %d", ErrBadBackup, n, got)
 	}
 	if _, err := f.Seek(0, io.SeekStart); err != nil {
-		return nil, err
+		return nil, false, err
 	}
 
-	files := map[string]string{}
+	proof := r.proof()
+	files = map[string]string{}
 	tr := tar.NewReader(f)
 	for {
 		h, err := tr.Next()
@@ -162,37 +209,52 @@ func receive(backup io.Reader, n int64, stage string) (map[string]string, error)
 			break
 		}
 		if err != nil {
-			return nil, fmt.Errorf("%w: %w", ErrBadBackup, err)
+			return nil, false, fmt.Errorf("%w: %w", ErrBadBackup, err)
 		}
 		// Export writes slashes, but Windows reads a backslash as a separator
 		// too, so the name is checked as the system will read it.
 		name := filepath.FromSlash(h.Name)
 		if !filepath.IsLocal(name) {
-			return nil, fmt.Errorf("%w: it holds %q, which leaves its folder", ErrBadBackup, h.Name)
+			return nil, false, fmt.Errorf("%w: it holds %q, which leaves its folder", ErrBadBackup, h.Name)
 		}
 		if h.Typeflag != tar.TypeReg {
+			continue
+		}
+		// It counts at the very end only, since it covers nothing behind it.
+		own = false
+		if h.Name == proofName {
+			sum, err := io.ReadAll(tr)
+			if err != nil {
+				return nil, false, fmt.Errorf("%w: %w", ErrBadBackup, err)
+			}
+			own = proof != nil && hmac.Equal(sum, []byte(hex.EncodeToString(proof.Sum(nil))))
 			continue
 		}
 		// Under the name it had, so that the configuration finds its state
 		// paths inside the stage when it is checked.
 		dest := filepath.Join(stage, "files", name)
 		if err := os.MkdirAll(filepath.Dir(dest), 0o700); err != nil {
-			return nil, err
+			return nil, false, err
 		}
 		out, err := os.Create(dest)
 		if err != nil {
-			return nil, err
+			return nil, false, err
 		}
-		_, err = io.Copy(out, tr)
+		var from io.Reader = tr
+		if proof != nil {
+			prove(proof, h.Name, h.Size)
+			from = io.TeeReader(tr, proof)
+		}
+		_, err = io.Copy(out, from)
 		if cerr := out.Close(); err == nil {
 			err = cerr
 		}
 		if err != nil {
-			return nil, fmt.Errorf("%w: %w", ErrBadBackup, err)
+			return nil, false, fmt.Errorf("%w: %w", ErrBadBackup, err)
 		}
 		files[h.Name] = dest
 	}
-	return files, nil
+	return files, own, nil
 }
 
 // jobKeys are the jobs of both configurations, which the import holds.
@@ -228,7 +290,7 @@ func (r *Runner) releaseAll(keys []string) {
 
 // keepReserve writes what the configuration and the state databases hold now
 // beside the configuration.
-func keepReserve(ctx context.Context, cfg *job.Config) error {
+func (r *Runner) keepReserve(ctx context.Context, cfg *job.Config) error {
 	stage, err := liveStages.make(cfg.Dir())
 	if err != nil {
 		return fmt.Errorf("keep what the import replaces: %w", err)
@@ -239,7 +301,7 @@ func keepReserve(ctx context.Context, cfg *job.Config) error {
 	if err != nil {
 		return fmt.Errorf("keep what the import replaces: %w", err)
 	}
-	err = pack(ctx, cfg, stage, f)
+	err = r.pack(ctx, cfg, stage, f)
 	if cerr := f.Close(); err == nil {
 		err = cerr
 	}

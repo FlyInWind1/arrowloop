@@ -60,3 +60,4 @@ On Windows, put quotes around a folder, as in `"%ARROWLOOP_LEFT%"`. Without them
 
 - A job you duplicate in the interface starts without commands.
 - Importing a settings backup keeps the commands of jobs that are already on this machine and drops all others.
+- A backup that another app keeps brings its commands back if this ArrowLoop made it. From any other backup they stay out, and a job that had some comes back paused.

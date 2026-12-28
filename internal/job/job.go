@@ -1396,7 +1396,14 @@ func isBlank(v any) bool {
 // that brings its own databases does. It takes bytes so keys this build does
 // not know survive, and the result is validated by Load like every other write.
 func (c *Config) Replace(doc []byte) (*Config, error) {
-	return c.replace(doc, func(map[string]any) {})
+	return c.replace(doc, func(map[string]any) {}, keepCommands)
+}
+
+// Reinstate is Replace for a configuration that was this install's own, so its
+// jobs bring the commands they had.
+func (c *Config) Reinstate(doc []byte) (*Config, error) {
+	asWritten := func(*Config, map[string]any) {}
+	return c.replace(doc, func(map[string]any) {}, asWritten)
 }
 
 // Restore writes a backup of the configuration alone over this one. The jobs
@@ -1405,10 +1412,10 @@ func (c *Config) Restore(doc []byte) (*Config, error) {
 	return c.replace(doc, func(into map[string]any) {
 		c.settleIDs(into)
 		c.keepDatabases(into)
-	})
+	}, keepCommands)
 }
 
-func (c *Config) replace(doc []byte, settle func(map[string]any)) (*Config, error) {
+func (c *Config) replace(doc []byte, settle func(map[string]any), commands func(onDisk *Config, doc map[string]any)) (*Config, error) {
 	// Parsed here only to give a clear error for something that is not JSON.
 	var probe map[string]any
 	if err := json.Unmarshal(doc, &probe); err != nil {
@@ -1432,7 +1439,7 @@ func (c *Config) replace(doc []byte, settle func(map[string]any)) (*Config, erro
 			giveBrakes(j, unsetBrakes())
 		}
 		settle(into)
-	})
+	}, commands)
 }
 
 // SettingsAsMap returns the file's top-level keys apart from the jobs, in
@@ -1459,13 +1466,13 @@ func (c *Config) save(edit func(map[string]any)) (*Config, error) {
 	if err != nil {
 		return nil, err
 	}
-	return c.write(base, edit)
+	return c.write(base, edit, keepCommands)
 }
 
 // write applies one edit to base, writes the result beside the real file,
 // validates it with Load and only then renames it into place, so a crash or a
 // refused edit leaves the old file intact.
-func (c *Config) write(base *Config, edit func(map[string]any)) (*Config, error) {
+func (c *Config) write(base *Config, edit func(map[string]any), commands func(onDisk *Config, doc map[string]any)) (*Config, error) {
 	var doc map[string]any
 	if err := json.Unmarshal(base.raw, &doc); err != nil {
 		return nil, fmt.Errorf("re-read the configuration: %w", err)
@@ -1479,7 +1486,7 @@ func (c *Config) write(base *Config, edit func(map[string]any)) (*Config, error)
 	c.startBrakes(doc, base)
 	settleGroupIDs(doc)
 	base.followRenames(doc)
-	keepCommands(base, doc)
+	commands(base, doc)
 
 	next, err := json.MarshalIndent(doc, "", "  ")
 	if err != nil {

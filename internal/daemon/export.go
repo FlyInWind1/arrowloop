@@ -2,9 +2,12 @@ package daemon
 
 import (
 	"archive/tar"
+	"bytes"
 	"context"
+	"encoding/hex"
 	"errors"
 	"fmt"
+	"hash"
 	"io"
 	"io/fs"
 	"os"
@@ -29,7 +32,7 @@ func (r *Runner) Export(ctx context.Context, by string) (io.ReadCloser, int64, e
 	}
 	f, err := os.Create(filepath.Join(stage, "backup.tar"))
 	if err == nil {
-		err = pack(ctx, cfg, stage, f)
+		err = r.pack(ctx, cfg, stage, f)
 	}
 	var n int64
 	if err == nil {
@@ -49,17 +52,30 @@ func (r *Runner) Export(ctx context.Context, by string) (io.ReadCloser, int64, e
 	return staged{File: f, dir: stage}, n, nil
 }
 
-func pack(ctx context.Context, cfg *job.Config, stage string, w io.Writer) error {
-	tw := tar.NewWriter(w)
-	name := "arrowloop.json"
-	if cfg.Path() != "" {
-		name = filepath.Base(cfg.Path())
+// proofName is the last file of an export: the code over the ones before it
+// that shows which install made them.
+const proofName = "arrowloop.proof"
+
+// proof starts that code, or is nil on an engine without the install's key.
+func (r *Runner) proof() hash.Hash {
+	r.backups.mu.Lock()
+	defer r.backups.mu.Unlock()
+	if r.backups.lock == nil {
+		return nil
 	}
+	return r.backups.lock.Proof()
+}
+
+// prove adds a file of an export to its proof, with its name and length so
+// that nothing can move from one file to the next.
+func prove(proof io.Writer, name string, size int64) {
+	fmt.Fprintf(proof, "%d:%s%d:", len(name), name, size)
+}
+
+func (r *Runner) pack(ctx context.Context, cfg *job.Config, stage string, w io.Writer) error {
+	tw, proof := tar.NewWriter(w), r.proof()
 	raw := cfg.Raw()
-	if err := tw.WriteHeader(&tar.Header{Name: name, Mode: 0o600, Size: int64(len(raw)), ModTime: time.Now()}); err != nil {
-		return err
-	}
-	if _, err := tw.Write(raw); err != nil {
+	if err := addFile(tw, proof, configName(cfg), int64(len(raw)), time.Now(), bytes.NewReader(raw)); err != nil {
 		return err
 	}
 	for i, j := range cfg.Jobs {
@@ -72,7 +88,13 @@ func pack(ctx context.Context, cfg *job.Config, stage string, w io.Writer) error
 		if err != nil {
 			return err
 		}
-		if err := addFile(tw, entryName(cfg.Dir(), j.State), snap); err != nil {
+		if err := addDatabase(tw, proof, entryName(cfg.Dir(), j.State), snap); err != nil {
+			return err
+		}
+	}
+	if proof != nil {
+		sum := hex.EncodeToString(proof.Sum(nil))
+		if err := addFile(tw, nil, proofName, int64(len(sum)), time.Now(), strings.NewReader(sum)); err != nil {
 			return err
 		}
 	}
@@ -88,7 +110,7 @@ func entryName(dir, path string) string {
 	return "state/" + filepath.Base(path)
 }
 
-func addFile(tw *tar.Writer, name, path string) error {
+func addDatabase(tw *tar.Writer, proof hash.Hash, name, path string) error {
 	src, err := os.Open(path)
 	if err != nil {
 		return err
@@ -98,10 +120,18 @@ func addFile(tw *tar.Writer, name, path string) error {
 	if err != nil {
 		return err
 	}
-	if err := tw.WriteHeader(&tar.Header{Name: name, Mode: 0o600, Size: info.Size(), ModTime: info.ModTime()}); err != nil {
+	return addFile(tw, proof, name, info.Size(), info.ModTime(), src)
+}
+
+func addFile(tw *tar.Writer, proof hash.Hash, name string, size int64, changed time.Time, body io.Reader) error {
+	if err := tw.WriteHeader(&tar.Header{Name: name, Mode: 0o600, Size: size, ModTime: changed}); err != nil {
 		return err
 	}
-	_, err = io.Copy(tw, src)
+	if proof != nil {
+		prove(proof, name, size)
+		body = io.TeeReader(body, proof)
+	}
+	_, err := io.Copy(tw, body)
 	return err
 }
 
