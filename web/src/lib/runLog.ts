@@ -58,6 +58,10 @@ export function stoppedText(run: Pick<LoggedRun, 'Stopped' | 'StopReason'>, t: T
 const TAB = String.fromCharCode(9)
 const NEWLINE = String.fromCharCode(10)
 
+// A file or job name may hold the characters that separate lines and columns.
+const oneLine = (text: string) =>
+  text.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'))
+
 const pad = (n: number) => String(n).padStart(2, '0')
 const day = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 const time = (d: Date, colon = ':') => [d.getHours(), d.getMinutes(), d.getSeconds()].map(pad).join(colon)
@@ -119,7 +123,7 @@ export function runLog<E extends LoggedEntry>(
   lang: string,
   word: (e: E) => Worded,
 ): string {
-  const head = [`${t('list.head.job')}: ${run.Job}`, `${t('history.started')}: ${stamp(run.Started)}`]
+  const head = [`${t('list.head.job')}: ${oneLine(run.Job)}`, `${t('history.started')}: ${stamp(run.Started)}`]
   if (run.Running) {
     head.push(`${t('history.ended')}: ${t('status.running')}`)
   } else {
@@ -131,7 +135,7 @@ export function runLog<E extends LoggedEntry>(
       : run.Stopped
         ? stoppedText(run, t)
         : t('history.ok')
-    head.push(`${t('history.outcome')}: ${outcome}`)
+    head.push(`${t('history.outcome')}: ${oneLine(outcome)}`)
   }
   const dated = acrossDays(run.Started, entries.map((e) => e.At))
   const headings = new Map<string, string>()
@@ -153,7 +157,7 @@ export function runLog<E extends LoggedEntry>(
       : `[${group}] ${what}`
     const cells = note ? [label, e.Path, note] : [label, e.Path]
     if (e.At) cells.unshift(dated ? stamp(e.At) : time(new Date(e.At)))
-    return cells.join(TAB)
+    return cells.map(oneLine).join(TAB)
   })
   if (entries.every(runLine) && !run.Running && !run.Err && !run.Stopped) body.push(t('history.nothing'))
   return [...head, '', ...totals(run, entries, t, lang), '', ...body].join(NEWLINE) + NEWLINE

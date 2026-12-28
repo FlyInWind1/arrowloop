@@ -101,6 +101,18 @@ describe('runLog', () => {
     )
   })
 
+  it('keeps a name with line breaks and tabs in its own line and column', () => {
+    const text = runLog(
+      { ...finished, Job: 'Photos\nOutcome: fine' },
+      [{ Kind: 'copy', Side: 'right', Path: 'a.jpg\n20:27:05\t[To the trash] gone\tb.jpg', Note: 'was\u2028c.jpg', At: at(20, 27, 4) }],
+      t,
+      'en',
+      word,
+    )
+    expect(text.split('\n')[0]).toBe('Job: Photos\\u000aOutcome: fine')
+    expect(body(text)).toBe('20:27:04\t[Copied] did copy\ta.jpg\\u000a20:27:05\\u0009[To the trash] gone\\u0009b.jpg\twas\\u2028c.jpg\n')
+  })
+
   it('names the trash the way the run used it', () => {
     const bin = runLog(finished, [{ Kind: 'trash', Side: 'right', Path: 'x', Note: 'bin' }], t, 'en', word)
     expect(body(bin)).toContain('[To the trash]')
