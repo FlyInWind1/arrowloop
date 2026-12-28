@@ -101,6 +101,19 @@ func TestAServerThatRefusesTheSignInFailsTheWakeUp(t *testing.T) {
 	}
 }
 
+func TestTheReasonOfAWakeUpNamesTheJobAndHoldsNoLogin(t *testing.T) {
+	host := &slowHost{root: t.TempDir(), perSecond: 1 << 20}
+	r := dueTo(t, strings.Replace(host.start(t), "user=tester", "user=stranger", 1))
+	due := r.RunDue(context.Background())
+
+	if !strings.HasPrefix(due.Reason, r.config().Jobs[0].Name+": ") {
+		t.Errorf("reason %q does not start with the job's name", due.Reason)
+	}
+	if strings.Contains(due.Reason, "stranger") || strings.Contains(due.Reason, "pass=") {
+		t.Errorf("reason %q holds the login", due.Reason)
+	}
+}
+
 // germanRefusal is a refused connection as a Windows set to German words it.
 type germanRefusal struct{}
 

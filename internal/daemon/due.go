@@ -3,7 +3,6 @@ package daemon
 import (
 	"context"
 	"errors"
-	"fmt"
 	"io/fs"
 	"maps"
 	"os"
@@ -19,6 +18,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/history"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
 	"github.com/junkerderprovinz/arrowloop/internal/scan"
+	"github.com/junkerderprovinz/arrowloop/internal/scrub"
 )
 
 // Due is the jobs whose schedule has come round since they last succeeded. On
@@ -313,7 +313,8 @@ func (r *Runner) runDue(ctx context.Context, change *Change) Due {
 		case err != nil:
 			out.Failed++
 			if out.Reason == "" {
-				out.Reason = fmt.Sprintf("%s: %v", name, err)
+				// The phone shows it in a notification.
+				out.Reason = name + ": " + scrub.Knowing(r.config().Jobs)(err.Error())
 			}
 		default:
 			if rec.Offline {
