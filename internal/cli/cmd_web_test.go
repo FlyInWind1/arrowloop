@@ -16,6 +16,7 @@ import (
 
 	"github.com/rclone/rclone/fs/config"
 
+	"github.com/junkerderprovinz/arrowloop/internal/container"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
 	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
 	"github.com/junkerderprovinz/arrowloop/internal/remotes"
@@ -71,9 +72,9 @@ func TestAPodmanContainerSaysItIsAContainer(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "run", ".containerenv"), nil, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	was := containerRoot
-	containerRoot = dir
-	t.Cleanup(func() { containerRoot = was })
+	was := container.Root
+	container.Root = dir
+	t.Cleanup(func() { container.Root = was })
 	if got := deployment(); got != "container" {
 		t.Errorf("deployment = %q, want container", got)
 	}

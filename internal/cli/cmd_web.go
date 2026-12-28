@@ -18,9 +18,11 @@ import (
 	"github.com/gofrs/flock"
 
 	"github.com/junkerderprovinz/arrowloop/internal/boot"
+	"github.com/junkerderprovinz/arrowloop/internal/container"
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
 	"github.com/junkerderprovinz/arrowloop/internal/direct"
 	"github.com/junkerderprovinz/arrowloop/internal/hold"
+	"github.com/junkerderprovinz/arrowloop/internal/job"
 	"github.com/junkerderprovinz/arrowloop/internal/lockbox"
 	"github.com/junkerderprovinz/arrowloop/internal/mediastore"
 	"github.com/junkerderprovinz/arrowloop/internal/pairing"
@@ -371,16 +373,12 @@ func writeStarterConfig(path string) error {
 			return fmt.Errorf("create %s: %w", dir, err)
 		}
 	}
-	if err := os.WriteFile(path, []byte(starterConfig), 0o644); err != nil {
+	if err := os.WriteFile(path, []byte(starterConfig), job.FileMode()); err != nil {
 		return fmt.Errorf("write a starter configuration to %s: %w", path, err)
 	}
 	logf("no configuration found, wrote a starter one to %s", path)
 	return nil
 }
-
-// containerRoot is where deployment looks for the files Docker and Podman
-// put into a container.
-var containerRoot = "/"
 
 // deployment is what this instance tells the others of its group it is. The
 // phone app starts this same command, built for linux, and is the only one
@@ -389,10 +387,8 @@ func deployment() string {
 	if runtime.GOOS == "android" || os.Getenv(web.AppTokenEnv) != "" {
 		return "phone"
 	}
-	for _, marker := range []string{".dockerenv", "run/.containerenv"} {
-		if _, err := os.Stat(filepath.Join(containerRoot, marker)); err == nil {
-			return "container"
-		}
+	if container.Inside() {
+		return "container"
 	}
 	return "server"
 }

@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"io/fs"
 	"os"
 	"path"
 	"path/filepath"
@@ -21,6 +22,7 @@ import (
 
 	"github.com/junkerderprovinz/arrowloop/internal/appdata"
 	"github.com/junkerderprovinz/arrowloop/internal/autobackup"
+	"github.com/junkerderprovinz/arrowloop/internal/container"
 	"github.com/junkerderprovinz/arrowloop/internal/engine"
 	"github.com/junkerderprovinz/arrowloop/internal/filter"
 	"github.com/junkerderprovinz/arrowloop/internal/jobid"
@@ -742,6 +744,17 @@ func withoutRetired(data []byte) ([]byte, []string) {
 	}
 	sort.Strings(found)
 	return out, found
+}
+
+// FileMode is who may read a configuration file. It holds the tokens of the
+// notification channels, so on a computer it is for its owner alone. In a
+// container the owner edits it through a share of the settings folder, often as
+// another user.
+func FileMode() fs.FileMode {
+	if container.Inside() {
+		return 0o644
+	}
+	return 0o600
 }
 
 // Retired reports the retired fields found in the file this was loaded from.
@@ -1522,7 +1535,7 @@ func (c *Config) write(base *Config, edit func(map[string]any), commands func(on
 	}
 	next = append(next, '\n')
 
-	err = sealed.Replace(c.path, next, 0o644, func(tmp string) error {
+	err = sealed.Replace(c.path, next, FileMode(), func(tmp string) error {
 		checked, err := load(tmp)
 		if err != nil {
 			return err
