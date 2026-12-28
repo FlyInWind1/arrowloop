@@ -825,6 +825,11 @@ func load(path string) (*Config, error) {
 	if err != nil {
 		return nil, fmt.Errorf("read config: %w", err)
 	}
+	return parse(path, data)
+}
+
+// parse reads data as the configuration at path.
+func parse(path string, data []byte) (*Config, error) {
 	var cfg Config
 	cleaned, dropped := withoutRetired(data)
 	cleaned, converted := inTodaysShape(cleaned)
@@ -1473,24 +1478,55 @@ func (c *Config) Reinstate(doc []byte) (*Config, error) {
 // Restore writes a backup of the configuration alone over this one. The jobs
 // keep the databases they use here when the backup names ones that are gone.
 func (c *Config) Restore(doc []byte) (*Config, error) {
-	return c.replace(doc, func(into map[string]any) {
-		c.settleIDs(into)
-		c.keepDatabases(into)
-	}, keepCommands)
+	return c.replace(doc, c.settleRestored, keepCommands)
+}
+
+// Restored is the configuration Restore would leave, without writing it.
+func (c *Config) Restored(doc []byte) (*Config, error) {
+	base, edit, err := c.replacement(doc, c.settleRestored)
+	if err != nil {
+		return nil, err
+	}
+	next, err := c.edited(base, edit, keepCommands)
+	if err != nil {
+		return nil, err
+	}
+	restored, err := parse(c.path, next)
+	if err != nil {
+		return nil, err
+	}
+	if err := base.newlyRefused(restored); err != nil {
+		return nil, err
+	}
+	return restored, nil
+}
+
+func (c *Config) settleRestored(doc map[string]any) {
+	c.settleIDs(doc)
+	c.keepDatabases(doc)
 }
 
 func (c *Config) replace(doc []byte, settle func(map[string]any), commands func(onDisk *Config, doc map[string]any)) (*Config, error) {
+	base, edit, err := c.replacement(doc, settle)
+	if err != nil {
+		return nil, err
+	}
+	return c.write(base, edit, commands)
+}
+
+// replacement is the edit that puts doc in the place of base, the whole file.
+func (c *Config) replacement(doc []byte, settle func(map[string]any)) (base *Config, edit func(map[string]any), err error) {
 	// Parsed here only to give a clear error for something that is not JSON.
 	var probe map[string]any
 	if err := json.Unmarshal(doc, &probe); err != nil {
-		return nil, fmt.Errorf("this is not a configuration file: %w", err)
+		return nil, nil, fmt.Errorf("this is not a configuration file: %w", err)
 	}
-	base, err := c.OnDisk()
+	base, err = c.OnDisk()
 	if err != nil {
 		// A restore is how a file that does not load is put right.
 		base = c
 	}
-	return c.write(base, func(into map[string]any) {
+	return base, func(into map[string]any) {
 		for k := range into {
 			delete(into, k)
 		}
@@ -1503,7 +1539,7 @@ func (c *Config) replace(doc []byte, settle func(map[string]any), commands func(
 			giveBrakes(j, unsetBrakes())
 		}
 		settle(into)
-	}, commands)
+	}, nil
 }
 
 // SettingsAsMap returns the file's top-level keys apart from the jobs, in
@@ -1537,6 +1573,45 @@ func (c *Config) save(edit func(map[string]any)) (*Config, error) {
 // validates it with Load and only then renames it into place, so a crash or a
 // refused edit leaves the old file intact.
 func (c *Config) write(base *Config, edit func(map[string]any), commands func(onDisk *Config, doc map[string]any)) (*Config, error) {
+	next, err := c.edited(base, edit, commands)
+	if err != nil {
+		return nil, err
+	}
+	err = sealed.Replace(c.path, next, FileMode(), func(tmp string) error {
+		checked, err := load(tmp)
+		if err != nil {
+			return err
+		}
+		return base.newlyRefused(checked)
+	})
+	if err != nil {
+		return nil, err
+	}
+	saved, err := Load(c.path)
+	if err != nil {
+		return nil, err
+	}
+	saved.guessed = c.guessed
+	return saved, nil
+}
+
+// newlyRefused is why a job of next cannot run. A job refused for the same
+// reason in c does not count, since the edit may be about something else
+// entirely.
+func (c *Config) newlyRefused(next *Config) error {
+	for _, j := range next.Jobs {
+		if j.refused == nil {
+			continue
+		}
+		if was, ok := c.Find(j.Name); !ok || was.refused == nil || was.refused.Error() != j.refused.Error() {
+			return j.refused
+		}
+	}
+	return nil
+}
+
+// edited is the file with one edit applied to base.
+func (c *Config) edited(base *Config, edit func(map[string]any), commands func(onDisk *Config, doc map[string]any)) ([]byte, error) {
 	var doc map[string]any
 	if err := json.Unmarshal(base.raw, &doc); err != nil {
 		return nil, fmt.Errorf("re-read the configuration: %w", err)
@@ -1556,34 +1631,7 @@ func (c *Config) write(base *Config, edit func(map[string]any), commands func(on
 	if err != nil {
 		return nil, fmt.Errorf("write the configuration: %w", err)
 	}
-	next = append(next, '\n')
-
-	err = sealed.Replace(c.path, next, FileMode(), func(tmp string) error {
-		checked, err := load(tmp)
-		if err != nil {
-			return err
-		}
-		// A job refused for the same reason before the edit does not block it,
-		// since the edit may be about something else entirely.
-		for _, j := range checked.Jobs {
-			if j.refused == nil {
-				continue
-			}
-			if was, ok := base.Find(j.Name); !ok || was.refused == nil || was.refused.Error() != j.refused.Error() {
-				return j.refused
-			}
-		}
-		return nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	saved, err := Load(c.path)
-	if err != nil {
-		return nil, err
-	}
-	saved.guessed = c.guessed
-	return saved, nil
+	return append(next, '\n'), nil
 }
 
 // OnDisk is the configuration as its file reads now. The file is edited by

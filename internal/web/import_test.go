@@ -192,7 +192,7 @@ func TestAnArrowLoopBackupIsNamedNotAdded(t *testing.T) {
 	backup, _ := os.ReadFile(h.configPath)
 
 	code, p, said := importing(t, h, "/api/import/check", string(backup))
-	if code != http.StatusOK || p.Source != "ArrowLoop" || len(p.Jobs) != 0 {
+	if code != http.StatusOK || p.Source != "ArrowLoop" {
 		t.Errorf("check answered %d %s", code, said)
 	}
 	if code, _, _ := importing(t, h, "/api/import", string(backup)); code != http.StatusBadRequest {

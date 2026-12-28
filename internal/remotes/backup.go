@@ -1,9 +1,12 @@
 package remotes
 
 import (
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"maps"
+	"slices"
+	"strings"
 
 	"github.com/rclone/rclone/fs/config"
 	"github.com/rclone/rclone/fs/fspath"
@@ -57,17 +60,8 @@ func PutSections(sections map[string]map[string]string) error {
 	defer editing.Unlock()
 	data := config.LoadedData()
 	for name, section := range sections {
-		kept := maps.Clone(section)
-		maps.DeleteFunc(kept, func(key, value string) bool {
-			return checkCommands(name, map[string]string{key: value}) != nil
-		})
-		// A command elsewhere may refer to a key the backup lacks.
-		if checkEdit(func(conf *goconfig.ConfigFile) {
-			conf.DeleteSection(name)
-			for key, value := range kept {
-				conf.SetValue(name, key, value)
-			}
-		}) != nil {
+		kept, ok := restorable(name, section)
+		if !ok {
 			continue
 		}
 		data.DeleteSection(name)
@@ -79,6 +73,84 @@ func PutSections(sections map[string]map[string]string) error {
 		return fmt.Errorf("write rclone's configuration: %w", err)
 	}
 	return nil
+}
+
+// restorable is what PutSections writes of a target, and false for one it
+// leaves out.
+func restorable(name string, section map[string]string) (map[string]string, bool) {
+	kept := maps.Clone(section)
+	maps.DeleteFunc(kept, func(key, value string) bool {
+		return checkCommands(name, map[string]string{key: value}) != nil
+	})
+	// A command elsewhere may refer to a key the backup lacks.
+	err := checkEdit(func(conf *goconfig.ConfigFile) {
+		conf.DeleteSection(name)
+		for key, value := range kept {
+			conf.SetValue(name, key, value)
+		}
+	})
+	return kept, err == nil
+}
+
+// Change is what a restore does to a target.
+type Change int
+
+const (
+	Stays Change = iota
+	Arrives
+	Changes
+)
+
+// Restored is a target as it stands after a restore. Leads holds the settings
+// that say where it goes, without the password of a login in them.
+type Restored struct {
+	Name, Label, Type string
+	Change            Change
+	Leads             map[string]string
+}
+
+// leads are the settings that name a target's server, or the targets one that
+// wraps others stands on.
+var leads = []string{"host", "url", "endpoint", "api_url", "namenode", "remote", "upstreams"}
+
+// AfterRestore lists the targets there would be once PutSections has written
+// sections, in the order of their labels, and writes nothing. The ones linked
+// on every start are left out.
+func AfterRestore(sections map[string]map[string]string) []Restored {
+	editing.Lock()
+	defer editing.Unlock()
+	data := config.LoadedData()
+	after := Sections()
+	change := map[string]Change{}
+	for name, section := range sections {
+		kept, ok := restorable(name, section)
+		if !ok {
+			continue
+		}
+		if was, had := after[name]; !had && !slices.Contains(data.GetSectionList(), name) {
+			change[name] = Arrives
+		} else if !maps.Equal(was, kept) {
+			change[name] = Changes
+		}
+		after[name] = kept
+	}
+	out := make([]Restored, 0, len(after))
+	for name, section := range after {
+		r := Restored{Name: name, Label: section[LabelKey], Type: section["type"], Change: change[name], Leads: map[string]string{}}
+		if r.Label == "" {
+			r.Label = name
+		}
+		for _, key := range leads {
+			if value := section[key]; value != "" {
+				r.Leads[key] = withheld(key, value)
+			}
+		}
+		out = append(out, r)
+	}
+	slices.SortFunc(out, func(a, b Restored) int {
+		return cmp.Or(cmp.Compare(strings.ToLower(a.Label), strings.ToLower(b.Label)), cmp.Compare(a.Name, b.Name))
+	})
+	return out
 }
 
 // AddToBackup puts every target into a backup's doc, locked with password

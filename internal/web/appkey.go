@@ -197,36 +197,48 @@ func (s *Server) restoreBackup(w http.ResponseWriter, r *http.Request) {
 func (s *Server) restore(w http.ResponseWriter, doc []byte, password string) {
 	s.saving.Lock()
 	defer s.saving.Unlock()
-	doc, err := security.OpenBackup(doc, password)
-	if err != nil {
-		refuseBackup(w, err)
-		return
-	}
-	doc, off, err := fromPhone(doc, s.Runner.Config())
-	if err != nil {
-		writeError(w, http.StatusBadRequest, err)
-		return
-	}
-	doc, key, targets, err := openBackup(doc, password)
+	b, err := unpackBackup(doc, password, s.Runner.Config())
 	if err != nil {
 		refuseBackup(w, err)
 		return
 	}
 	s.backUpFirst()
-	next, err := s.Runner.Config().Restore(doc)
+	next, err := s.Runner.Config().Restore(b.config)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err)
 		return
 	}
 	s.Runner.Reload(next)
-	if err := s.keepBackup(key, targets); err != nil {
+	if err := s.keepBackup(b.key, b.targets); err != nil {
 		writeError(w, http.StatusInternalServerError, err)
 		return
 	}
-	if len(off) > 0 {
-		s.logf("the restored notification channels %s stay off until their secrets are typed again", strings.Join(off, ", "))
+	if len(b.off) > 0 {
+		s.logf("the restored notification channels %s stay off until their secrets are typed again", strings.Join(b.off, ", "))
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"jobs": len(next.Jobs)})
+}
+
+// backup is a backup taken apart: the configuration, the key and the targets
+// it brings, and the notification channels that come back switched off.
+type backup struct {
+	config  []byte
+	key     []byte
+	targets map[string]map[string]string
+	off     []string
+}
+
+func unpackBackup(doc []byte, password string, stored *job.Config) (backup, error) {
+	doc, err := security.OpenBackup(doc, password)
+	if err != nil {
+		return backup{}, err
+	}
+	doc, off, err := fromPhone(doc, stored)
+	if err != nil {
+		return backup{}, err
+	}
+	config, key, targets, err := openBackup(doc, password)
+	return backup{config, key, targets, off}, err
 }
 
 // fromPhone turns the file the phone app exports, the answers of GET
