@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     padding: space.lg,
   },
-  card: { width: "100%", maxWidth: 420, maxHeight: "88%", overflow: "hidden" },
+  card: { width: "100%", maxWidth: 420, maxHeight: "100%", overflow: "hidden" },
   lead: { height: LEAD, alignItems: "center", justifyContent: "center" },
   titleRow: { paddingHorizontal: space.lg, paddingTop: space.lg },
   title: { alignSelf: "flex-start", paddingHorizontal: space.md, paddingVertical: 3 },

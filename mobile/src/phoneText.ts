@@ -41,7 +41,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.whichStays': 'Welche Fassung bleibt?',
     'compare.both': 'Beide',
     'backup.tokens': 'Du hast kein Passwort, deshalb stehen die Tokens deiner Benachrichtigungen lesbar in der Datei. Speichere sie dort, wo nur du sie öffnen kannst.',
-    'phone.startRevoke': 'Erlaubnisse für Automatisierungen zurücknehmen',
+    'phone.startRevoke': 'Erlaubnis zum Starten zurücknehmen',
     'phone.startRevokeHint': 'Apps wie Tasker dürfen die Aufträge starten, die du für sie ausgewählt hast. Hiermit nimmst du allen diese Erlaubnis. In jeder App, die weiter starten soll, wählst du danach neu aus.',
   },
   ar: {

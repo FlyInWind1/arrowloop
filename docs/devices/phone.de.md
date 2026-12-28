@@ -73,4 +73,4 @@ So ein Start zählt wie einer von dir, die Regeln für Akku und Netz weiter oben
 
 Schalte die **Hintergrundaktivität** ein, sonst verzögert Android den Start vielleicht. Hast du ArrowLoop neu installiert, öffne jede Aktion einmal und wähl den Auftrag noch einmal aus.
 
-Willst du all diesen Apps die Erlaubnis zum Starten wieder nehmen, öffne **Einstellungen > Allgemein** und tipp in der Karte **Dieses Telefon** auf **Erlaubnisse für Automatisierungen zurücknehmen**. Die Aktionen starten dann nichts mehr, bis du den Auftrag darin neu auswählst.
+Willst du all diesen Apps die Erlaubnis zum Starten wieder nehmen, öffne **Einstellungen > Allgemein** und tipp in der Karte **Dieses Telefon** auf **Erlaubnis zum Starten zurücknehmen**. Die Aktionen starten dann nichts mehr, bis du den Auftrag darin neu auswählst.

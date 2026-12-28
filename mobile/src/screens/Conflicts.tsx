@@ -194,10 +194,10 @@ export function Conflicts() {
                 );
               })}
             </View>
+            <Caption>{otherVersionText(t, job?.noTrash)}</Caption>
             <ButtonRow>
               <Button label={t("conflict.answerBoth")} glyph={GLYPH.both} disabled={busy} onPress={() => void decide([c], "both")} />
             </ButtonRow>
-            <Caption>{otherVersionText(t, job?.noTrash)}</Caption>
           </Card>
         );
       })}
