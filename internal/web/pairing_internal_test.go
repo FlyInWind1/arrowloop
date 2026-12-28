@@ -30,6 +30,7 @@ var groupAllowlist = []string{
 	"DELETE /api/connect/members/{id}",
 	"POST /api/connect/devices/{id}/approve",
 	"POST /api/connect/devices/{id}/refuse",
+	"POST " + changedPhraseKeyPath,
 	"POST " + changedPhrasePath,
 	"GET /api/peer/v1/shares",
 	"GET /api/peer/v1/list",

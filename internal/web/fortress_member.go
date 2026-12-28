@@ -5,7 +5,6 @@ import (
 	"cmp"
 	"context"
 	"crypto/hmac"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -378,36 +377,16 @@ func (s *Server) forgetTakenOut(old *group.Group) {
 	}
 }
 
-// changedPhrasePath is where an instance of the pairing takes the phrase the
-// fortress changed to when the fortress did not reach it, such as one that
-// took the phrase moments before and is not there yet. It answers in the
-// pairing and, while its instances move, under the app's own phrase.
-const changedPhrasePath = "/api/fortress/changed-phrase"
-
-// changedPhrase carries the phrase the fortress changed from as well, which
-// shows that the sender held the one it replaces, so that no sibling can turn
-// an instance back to an older phrase or into another fortress.
-type changedPhrase struct {
-	From   []byte `json:"from"`
-	Secret []byte `json:"secret"`
-}
-
 // passChange hands st's fortress phrase to those of ids that g reaches now,
 // where it replaces st.FortressPrevious, and returns the ids that took it.
 func (s *Server) passChange(ctx context.Context, g *group.Group, ids []string, st pairing.State) []string {
 	if st.FortressPrevious == nil {
 		return nil
 	}
-	body, err := json.Marshal(changedPhrase{From: st.FortressPrevious, Secret: st.Secret})
-	if err != nil {
-		return nil
-	}
+	change := changedPhrase{From: st.FortressPrevious, Secret: st.Secret}
 	var took []string
 	for _, id := range ids {
-		ctx, cancel := context.WithTimeout(ctx, relayTimeout)
-		status, _, err := g.Call(ctx, id, http.MethodPost, changedPhrasePath, body)
-		cancel()
-		if err == nil && status == http.StatusNoContent {
+		if change.hand(ctx, g, id) {
 			took = append(took, id)
 		}
 	}
@@ -430,22 +409,33 @@ func online(ms []group.Member, except []string) []string {
 // phrase while they move into the fortress.
 func (s *Server) moversHandler() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodPost || r.URL.Path != changedPhrasePath {
+		switch {
+		case r.Method == http.MethodPost && r.URL.Path == changedPhraseKeyPath:
+			s.offerChangeKey(w, r)
+		case r.Method == http.MethodPost && r.URL.Path == changedPhrasePath:
+			s.takeChangedPhrase(w, r)
+		default:
 			writeError(w, http.StatusNotFound, fmt.Errorf("no such address for the group: %s %s", r.Method, r.URL.Path))
-			return
 		}
-		s.takeChangedPhrase(w, r)
 	})
 }
 
 func (s *Server) takeChangedPhrase(w http.ResponseWriter, r *http.Request) {
-	if c, ok := group.CallerOf(r.Context()); !ok || c.Kind != member.KindInstance {
-		writeError(w, http.StatusForbidden, errors.New("only an instance of the group hands on a phrase"))
+	from, ok := s.handsOnPhrase(w, r)
+	if !ok {
 		return
 	}
-	var req changedPhrase
-	if !readBody(w, r, &req) {
+	var sent sealedChange
+	if !readBody(w, r, &sent) {
 		return
+	}
+	req := sent.changedPhrase
+	if sent.Sealed != nil {
+		var err error
+		if req, err = s.changeKeys.open(from, sent.Sealed); err != nil {
+			writeError(w, http.StatusBadRequest, err)
+			return
+		}
 	}
 	if len(req.Secret) != phrase.SecretLen {
 		writeError(w, http.StatusBadRequest, errors.New("that is no phrase"))
@@ -619,6 +609,7 @@ func (s *Server) changeFortressPhrase(ctx context.Context) (string, []leftMember
 	if f == nil {
 		return "", nil, errNoFortress
 	}
+	since := s.Pairing.Get().PhraseSince
 	s.liveMu.Lock()
 	s.changing = true
 	s.liveMu.Unlock()
@@ -635,12 +626,13 @@ func (s *Server) changeFortressPhrase(ctx context.Context) (string, []leftMember
 	// first moments ago.
 	st := s.Pairing.Get()
 	paired := f.Pairing()
-	took = append(took, s.passChange(ctx, paired, online(paired.Members(), took), st)...)
+	took = append(took, s.passChange(ctx, paired, online(metBeforeRemoval(paired, since), took), st)...)
 	s.liveMu.Lock()
 	old := s.movers
 	s.liveMu.Unlock()
 	var moving []group.Member
 	if old != nil {
+		s.forgetTakenOut(old)
 		moving = f.Left(old)
 		took = append(took, s.passChange(ctx, old, online(moving, took), st)...)
 	}

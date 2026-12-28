@@ -81,6 +81,9 @@ type State struct {
 	// from two instances that each made a phrase of their own by them.
 	JoinedAt     time.Time
 	MemberSeenAt time.Time
+	// PhraseSince is when this instance took the phrase it holds. A member
+	// removed after that still knows the phrase.
+	PhraseSince time.Time
 
 	// Fortress is whether Secret is the phrase of a fortress, which the
 	// pairing derives its keys from as well.
@@ -159,6 +162,7 @@ type onDisk struct {
 	Name         string    `json:"name,omitempty"`
 	JoinedAt     time.Time `json:"joinedAt,omitzero"`
 	MemberSeenAt time.Time `json:"memberSeenAt,omitzero"`
+	PhraseSince  time.Time `json:"phraseSince,omitzero"`
 	Group        string    `json:"group,omitempty"`
 
 	Fortress         bool      `json:"fortress,omitempty"`
@@ -230,8 +234,14 @@ func (s *Store) read(body []byte) (outdated bool, err error) {
 	}
 	st := State{
 		RelayMode: d.RelayMode, RelayURL: d.RelayURL, RelayProxy: d.RelayProxy, RelayServe: d.RelayServe, RelayServeURL: d.ServeURL, RelayFrom: d.RelayFrom, RelayChosen: d.RelayChosen, Name: d.Name,
-		JoinedAt: d.JoinedAt, MemberSeenAt: d.MemberSeenAt, Fortress: d.Fortress, FortressChanged: d.FortressChanged,
+		JoinedAt: d.JoinedAt, MemberSeenAt: d.MemberSeenAt, PhraseSince: d.PhraseSince, Fortress: d.Fortress, FortressChanged: d.FortressChanged,
 		RemovedHere: d.RemovedHere,
+	}
+	if st.PhraseSince.IsZero() {
+		st.PhraseSince = st.JoinedAt
+		if st.FortressChanged.After(st.JoinedAt) {
+			st.PhraseSince = st.FortressChanged
+		}
 	}
 	if d.Removed != "" {
 		plain, err := security.Unseal(s.key, d.Removed)
@@ -324,6 +334,7 @@ func (s *Store) Update(fn func(*State) error) error {
 		kept = blobs{}
 		next.PairingPrevious, next.FortressPrevious, next.MoveFrom = nil, nil, nil
 		next.FortressChanged, next.Removed = time.Time{}, nil
+		next.PhraseSince = time.Now().Round(0)
 		// The member this relay came from stays behind in the group before.
 		if next.RelayFrom != "" {
 			next.RelayMode, next.RelayURL, next.RelayFrom, next.RelayChosen = ModeProject, "", "", time.Time{}
@@ -354,7 +365,7 @@ func (s *Store) EnterFortress(secret []byte) error {
 		kept.moving = bytes.Clone(s.b.group)
 	}
 	next.Secret, next.Fortress, next.FortressPrevious, next.FortressChanged = bytes.Clone(secret), true, nil, time.Time{}
-	next.Removed, next.RemovedHere = nil, false
+	next.Removed, next.RemovedHere, next.PhraseSince = nil, false, time.Now().Round(0)
 	if err := s.write(next, kept); err != nil {
 		return err
 	}
@@ -371,6 +382,7 @@ func (s *Store) ChangeFortressSecret(secret []byte) error {
 	next := s.now.clone()
 	next.FortressPrevious, next.PairingPrevious, next.Secret = next.Secret, bytes.Clone(next.Secret), bytes.Clone(secret)
 	next.FortressChanged, next.Removed = time.Now().Round(0), nil
+	next.PhraseSince = next.FortressChanged
 	if err := s.write(next, s.b); err != nil {
 		return err
 	}
@@ -452,7 +464,7 @@ func (g blobStore) Save(raw []byte) error {
 func (s *Store) write(st State, b blobs) error {
 	d := onDisk{
 		RelayMode: st.RelayMode, RelayURL: st.RelayURL, RelayProxy: st.RelayProxy, RelayServe: st.RelayServe, ServeURL: st.RelayServeURL, RelayFrom: st.RelayFrom, RelayChosen: st.RelayChosen, Name: st.Name,
-		JoinedAt: st.JoinedAt, MemberSeenAt: st.MemberSeenAt, Fortress: st.Fortress, FortressChanged: st.FortressChanged,
+		JoinedAt: st.JoinedAt, MemberSeenAt: st.MemberSeenAt, PhraseSince: st.PhraseSince, Fortress: st.Fortress, FortressChanged: st.FortressChanged,
 		RemovedHere: st.RemovedHere,
 	}
 	if len(st.Removed) > 0 {

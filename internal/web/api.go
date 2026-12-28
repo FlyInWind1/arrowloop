@@ -206,6 +206,8 @@ type Server struct {
 	toldRelay map[string]relayWord
 	telling   rounds
 
+	changeKeys changeKeys
+
 	// watchers are told when the group changes; see WatchGroup.
 	watchMu  sync.Mutex
 	watchers map[chan struct{}]struct{}

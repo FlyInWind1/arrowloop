@@ -1133,6 +1133,7 @@ func groupRoutes() []groupRoute {
 		{"DELETE /api/connect/members/{id}", (*Server).groupRemoveMember},
 		{"POST /api/connect/devices/{id}/approve", (*Server).groupApproveMember},
 		{"POST /api/connect/devices/{id}/refuse", (*Server).groupRefuseMember},
+		{"POST " + changedPhraseKeyPath, (*Server).offerChangeKey},
 		{"POST " + changedPhrasePath, (*Server).takeChangedPhrase},
 		{"GET " + shares.CallPath + "shares", (*Server).peerCall},
 		{"GET " + shares.CallPath + "list", (*Server).peerCall},

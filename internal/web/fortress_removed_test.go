@@ -1,10 +1,13 @@
 package web_test
 
 import (
+	"bytes"
+	"context"
 	"encoding/json"
 	"io"
 	"net/http"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -12,10 +15,13 @@ import (
 	"github.com/junkerderprovinz/parleyport/kit/fortress"
 	"github.com/junkerderprovinz/parleyport/kit/group"
 	"github.com/junkerderprovinz/parleyport/kit/member"
+	"github.com/junkerderprovinz/parleyport/kit/phrase"
 
 	"github.com/junkerderprovinz/arrowloop/internal/pairing"
 	"github.com/junkerderprovinz/arrowloop/internal/web"
 )
+
+const changedPhrase = "/api/fortress/changed-phrase"
 
 // pairedOnly is an instance in the pairing of a phrase and not in its
 // fortress. It answers every call with 404 and keeps what it was asked.
@@ -57,11 +63,27 @@ func newIdentity(t *testing.T) member.Identity {
 	return id
 }
 
+// asked reports whether p was called at a path below path, and with what.
+func (p *pairedOnly) asked(path string) (bool, []byte) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	var all []byte
+	found := false
+	for at, body := range p.bodies {
+		if strings.HasPrefix(at, path) {
+			found, all = true, append(all, body...)
+		}
+	}
+	return found, all
+}
+
+// trust lets instance id in on p, which answers and hears nobody else.
 func (p *pairedOnly) trust(t *testing.T, id string) {
 	t.Helper()
 	eventually(t, "the other instance to be let in", func() bool { return p.Approve(id) == nil })
 }
 
+// approve lets p and n in on each other.
 func (n *node) approve(t *testing.T, p *pairedOnly) {
 	t.Helper()
 	eventually(t, "the instance to wait for approval", func() bool {
@@ -118,6 +140,117 @@ func TestAnInstanceTakenOutOfThePairingAloneClosesTheFortressToNewKeys(t *testin
 				t.Error("the phrase alone brought the instance back into the pairing")
 			}
 		})
+	}
+}
+
+func TestANewPhraseGoesOnlyToInstancesMetBeforeTheLastRemoval(t *testing.T) {
+	n, url, secret := inFortressOnRelay(t)
+	early := openPairedOnly(t, url, "Attic", secret, newIdentity(t))
+	n.approve(t, early)
+	_, otherID := openFortress(t, url, nil, "firesquire", "Tower", func(c *fortress.Config) { c.Secret = secret })
+	eventually(t, "the other app to be listed", func() bool { return meets(t, n, otherID) })
+	if status, body := n.send(t, http.MethodDelete, "/api/fortress/members/"+otherID, ""); status != http.StatusOK {
+		t.Fatalf("remove = %d %s", status, body)
+	}
+	late := openPairedOnly(t, url, "Shed", secret, newIdentity(t))
+	n.approve(t, late)
+
+	_, left := n.changePhrase(t)
+	if asked, _ := early.asked(changedPhrase); !asked {
+		t.Error("an instance met before the removal was not offered the new phrase")
+	}
+	if asked, _ := late.asked(changedPhrase); asked {
+		t.Error("an instance met after the removal was offered the new phrase")
+	}
+	if !slices.Contains(left, "Shed") {
+		t.Errorf("the change left %v on the old phrase, want Shed among them", left)
+	}
+}
+
+func TestANewPhraseNeverTravelsUnderTheOldOneAlone(t *testing.T) {
+	n, url, secret := inFortressOnRelay(t)
+	p := openPairedOnly(t, url, "Attic", secret, newIdentity(t))
+	n.approve(t, p)
+
+	words, left := n.changePhrase(t)
+	next, err := phrase.Decode(words)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, sent := p.asked(changedPhrase)
+	var plain struct{ Secret []byte }
+	if _ = json.Unmarshal(sent, &plain); bytes.Equal(plain.Secret, next) {
+		t.Error("the new phrase went out to an instance that offered no key for it")
+	}
+	if !slices.Contains(left, "Attic") {
+		t.Errorf("the change left %v on the old phrase, want Attic among them", left)
+	}
+}
+
+func TestAnInstanceOutsideTheFortressTakesTheNewPhraseThroughThePairing(t *testing.T) {
+	url := testRelay(t)
+	a, b := newNode(t, url), newNode(t, url)
+	aID, bID := pair(t, a, b)
+	a.join(t, newWords(t))
+	eventually(t, "the two to meet in the fortress", func() bool { return meets(t, a, bID) && meets(t, b, aID) })
+	b.post(t, "/api/fortress/step-out")
+	eventually(t, "the pairing to go on", func() bool {
+		rows := a.instances(t)
+		return len(rows) == 1 && rows[0].State == "ok" && !meets(t, a, bID)
+	})
+
+	words, left := a.changePhrase(t)
+	if len(left) != 0 {
+		t.Errorf("the change left %v on the old phrase", left)
+	}
+	if got := b.shownPhrase(t); got != words {
+		t.Errorf("the instance that stepped out holds %q, want the new phrase", got)
+	}
+	if v := b.standing(t); v.Joined || !v.SteppedOut {
+		t.Errorf("after the change = %+v, want still stepped out", v)
+	}
+}
+
+func TestAnInstanceTakenOutDuringTheMoveNeitherHandsOnNorHearsAPhrase(t *testing.T) {
+	url := testRelay(t)
+	a, b := newNode(t, url), newNode(t, url)
+	aID, bID := pair(t, a, b)
+	own := b.server.Pairing.Get()
+	id, err := member.FromSeed(member.KindInstance, own.Member)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b.server.StopPairing()
+	a.join(t, newWords(t))
+	taken := openPairedOnly(t, url, "Attic", own.Secret, id)
+	taken.trust(t, aID)
+	eventually(t, "the group from before to answer", func() bool {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		status, _, err := taken.Call(ctx, aID, http.MethodGet, "/", nil)
+		return err == nil && status == http.StatusNotFound
+	})
+	a.takeOut(t, bID)
+
+	held := a.server.Pairing.Get().Secret
+	body, err := json.Marshal(map[string][]byte{"from": held, "secret": bytes.Repeat([]byte{7}, phrase.SecretLen)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	for _, path := range []string{changedPhrase + "/key", changedPhrase} {
+		if status, answer, err := taken.Call(ctx, aID, http.MethodPost, path, body); err == nil && status < 300 {
+			t.Errorf("%s from an instance taken out = %d %s", path, status, answer)
+		}
+	}
+	if !bytes.Equal(a.server.Pairing.Get().Secret, held) {
+		t.Fatal("an instance taken out changed the fortress phrase")
+	}
+
+	a.changePhrase(t)
+	if asked, _ := taken.asked(changedPhrase); asked {
+		t.Error("an instance taken out was offered the new phrase")
 	}
 }
 
