@@ -78,7 +78,11 @@ func tunnelState(t *testing.T, m *Manager, id string) TunnelState {
 }
 
 // tunOf is the WireGuard tunnel of id, up or not.
-func tunOf(m *Manager, id string) *vpn.Tunnel { return m.wire(id).tun }
+func tunOf(m *Manager, id string) *vpn.Tunnel {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.wire(id).tun
+}
 
 func ctxFor(t *testing.T) context.Context {
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
@@ -613,6 +617,59 @@ func TestTrustingWifiOnATunnelThatIsNotSetUpIsRefused(t *testing.T) {
 	var ref *Refusal
 	if _, err := m.TrustWifi("elsewhere", []string{"Home"}); !errors.As(err, &ref) || ref.Status != http.StatusNotFound {
 		t.Errorf("trusting wifi on an unknown tunnel = %v", err)
+	}
+}
+
+// answering is a tunnel's far end whose web server says name.
+func answering(t *testing.T, name string) *vpntest.Server {
+	return vpntest.Start(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { io.WriteString(w, name) }))
+}
+
+func TestARunAfterAChangedLoginTakesTheNewTunnel(t *testing.T) {
+	for name, change := range map[string]func(m *Manager, config string) error{
+		"saved": func(m *Manager, config string) error {
+			_, err := m.Save(Custom, map[string]string{"config": config})
+			return err
+		},
+		"removed and added again": func(m *Manager, config string) error {
+			if _, err := m.Forget(Custom); err != nil {
+				return err
+			}
+			_, _, err := m.Add(Custom, map[string]string{"config": config})
+			return err
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			m := withOwnConfig(t, answering(t, "old"))
+			photos, err := m.Acquire(ctxFor(t), Custom, "photos")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer photos.Release()
+			if err := change(m, answering(t, "new").Config()); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := m.Join(Custom, "listing"); !errors.Is(err, ErrNotUp) {
+				t.Errorf("a look after the change = %v, want ErrNotUp", err)
+			}
+
+			music, err := m.Acquire(ctxFor(t), Custom, "music")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer music.Release()
+			if got, err := fetch(t, music.Proxy(), "http://10.2.0.1/"); err != nil || got != "new" {
+				t.Errorf("the run after the change reached %q, %v", got, err)
+			}
+			if got, err := fetch(t, photos.Proxy(), "http://10.2.0.1/"); err != nil || got != "old" {
+				t.Errorf("the run already going reached %q, %v", got, err)
+			}
+
+			m.Close()
+			if got, err := fetch(t, photos.Proxy(), "http://10.2.0.1/"); err == nil {
+				t.Errorf("the old tunnel outlives the program's end: %q", got)
+			}
+		})
 	}
 }
 

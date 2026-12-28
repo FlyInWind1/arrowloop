@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net"
 	"net/http"
 	"net/url"
@@ -118,6 +119,9 @@ type Manager struct {
 
 	mu    sync.Mutex
 	wires map[string]*wire
+	// retired are the bring-ups on a login that was changed or removed since,
+	// which the runs already on them keep; guarded by mu.
+	retired map[*bringUp]bool
 	// name turns the job a run holds a tunnel for into what it is called
 	// now; guarded by mu.
 	name func(job string) string
@@ -189,7 +193,7 @@ func New(opts Options) (*Manager, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Manager{opts: opts, store: st, providers: catalogue(), wires: map[string]*wire{}}, nil
+	return &Manager{opts: opts, store: st, providers: catalogue(), wires: map[string]*wire{}, retired: map[*bringUp]bool{}}, nil
 }
 
 func (m *Manager) provider(id string) *Provider {
@@ -201,15 +205,25 @@ func (m *Manager) provider(id string) *Provider {
 }
 
 // wire is tunnel id's connection, made the first time it is asked for.
+// The caller holds mu.
 func (m *Manager) wire(id string) *wire {
-	m.mu.Lock()
-	defer m.mu.Unlock()
 	w := m.wires[id]
 	if w == nil {
 		w = &wire{tun: vpn.New(m.opts.Tunnel)}
 		m.wires[id] = w
 	}
 	return w
+}
+
+// retire keeps the next run on tunnel id from joining a connection made with
+// the login it had until now.
+func (m *Manager) retire(id string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if w := m.wires[id]; w != nil && w.up != nil {
+		m.retired[w.up] = true
+	}
+	delete(m.wires, id)
 }
 
 // placeOf names where a login leads: the location it names, or the host of
@@ -251,8 +265,8 @@ func (m *Manager) Acquire(ctx context.Context, tunnel, holder string) (*Lease, e
 	if !ok || m.provider(t.Provider) == nil {
 		return nil, ErrNotSetUp
 	}
-	w := m.wire(tunnel)
 	m.mu.Lock()
+	w := m.wire(tunnel)
 	b := w.up
 	if b == nil || failedBringUp(b) {
 		bctx, cancel := context.WithCancel(context.Background())
@@ -322,8 +336,11 @@ func (m *Manager) release(holder string, b *bringUp) {
 		delete(b.holders, holder)
 	}
 	last := !b.held()
-	if last && b.w.up == b {
-		b.w.up = nil
+	if last {
+		delete(m.retired, b)
+		if b.w.up == b {
+			b.w.up = nil
+		}
 	}
 	m.mu.Unlock()
 	if last {
@@ -622,10 +639,10 @@ func (m *Manager) Save(id string, fields map[string]string) (State, error) {
 		if err := m.store.save(id, placeOf(login), login); err != nil {
 			return State{}, err
 		}
+		m.retire(id)
 	}
-	w := m.wire(id)
 	m.mu.Lock()
-	w.fail = nil
+	m.wire(id).fail = nil
 	m.mu.Unlock()
 	return m.State(), nil
 }
@@ -669,6 +686,7 @@ func (m *Manager) Forget(id string) (State, error) {
 	if err := m.store.forget(id); err != nil {
 		return State{}, err
 	}
+	m.retire(id)
 	if p := m.provider(t.Provider); p != nil && p.forget != nil && len(login) > 0 {
 		go func() {
 			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
@@ -722,7 +740,7 @@ func (m *Manager) lookUpExitIP(ctx context.Context, proxyURL string) (string, er
 // Close takes every tunnel down, whoever still holds it, as the program ends.
 func (m *Manager) Close() {
 	m.mu.Lock()
-	var ups []*bringUp
+	ups := slices.Collect(maps.Keys(m.retired))
 	for _, w := range m.wires {
 		if w.up != nil {
 			ups = append(ups, w.up)
