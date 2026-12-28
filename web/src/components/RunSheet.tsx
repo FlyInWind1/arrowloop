@@ -12,6 +12,7 @@ import { download } from '../lib/download'
 import { entryLabel, entryNote } from '../lib/entryLabel'
 import { Button } from '../lib/glimstone/Button'
 import { useSpelling, useT } from '../lib/i18n'
+import { own } from '../lib/own'
 import { useLive } from '../lib/live'
 import { useLiveTick } from '../lib/liveTick'
 import { usePlaces } from '../lib/places'
@@ -136,7 +137,7 @@ export function RunSheet({ run, onClose }: { run: Run; onClose: () => void }) {
           started={run.Started}
           tick={run.Running ? tick : 0}
           running={!!run.Running}
-          moving={run.Running ? moving[run.Job] : undefined}
+          moving={run.Running ? own(moving, run.Job) : undefined}
           onEntries={setEntries}
         />
       </div>

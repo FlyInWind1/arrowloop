@@ -1,4 +1,5 @@
 import type { Working } from "../../web/src/lib/working";
+import { own } from "../../web/src/lib/own.ts";
 import type { Moving } from "./api";
 
 /** The part of a run's progress the engine can tell a screen that opened late. */
@@ -28,7 +29,7 @@ export function caughtUp<S>(heard: Record<string, Counts<S>>, working: readonly 
   const out = { ...heard };
   for (const run of working) {
     if (run.queued || run.preview) continue;
-    const was = heard[run.job];
+    const was = own(heard, run.job);
     if (was && !was.joined && (was.stage ?? "") === (run.stage ?? "") && was.done >= (run.done ?? 0)) continue;
     out[run.job] = {
       done: run.done ?? 0,

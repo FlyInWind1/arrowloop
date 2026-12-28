@@ -32,6 +32,7 @@ import { sideName } from '../lib/entryLabel'
 import { failureLine, sayFailure } from '../lib/failure'
 import { unreachedLine } from '../lib/outOfReach'
 import { useT } from '../lib/i18n'
+import { own } from '../lib/own'
 import { jobStatus } from '../lib/jobList'
 import { byJobOrder, stepJob } from '../lib/jobOrder'
 import { arrange, arrangedItems, headingOf, itemState, moveGroup, rowId, type Arranged, type JobGroup } from '../lib/jobGroups'
@@ -373,7 +374,7 @@ export function Jobs({
       held: findings.find((f) => f.held && f.job === name),
       note: findings.find((f) => !f.held && f.job === name),
       conflict: conflicted.has(name),
-      event: progress[name],
+      event: own(progress, name),
       onAnswered: onSaved,
       more: [...menu.more(j), ...moves({ first: slot === 0, last: slot === ids.length - 1 }, (by) => stepTo(name, by))],
       look: drag.look(name),
@@ -781,7 +782,7 @@ function JobList({
       const held = row.other ? undefined : findings.find((f) => f.held && f.job === row.name)
       const note = row.other ? undefined : findings.find((f) => !f.held && f.job === row.name)
       const status = jobStatus(row.job, { held: !!held, conflict: !row.other && conflicted.has(row.name), notes: !!note })
-      return <JobStatusLine job={row.job} status={status} heldFinding={held?.id} noteFinding={note?.id} event={row.other ? undefined : progress[row.name]} />
+      return <JobStatusLine job={row.job} status={status} heldFinding={held?.id} noteFinding={note?.id} event={row.other ? undefined : own(progress, row.name)} />
     }
     if (column.key === 'actions') {
       return row.other ? (

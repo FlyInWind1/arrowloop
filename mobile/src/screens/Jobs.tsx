@@ -29,6 +29,7 @@ import { arrange, arrangedItems, headingOf, itemState, moveGroup, rowId, type Jo
 import { colorsInUse, filtering, listShown, NO_FILTER, type Facts } from "../../../web/src/lib/jobListView";
 import { byJobOrder, stepJob } from "../../../web/src/lib/jobOrder";
 import { nextRunLine } from "../../../web/src/lib/timeLeft";
+import { own } from "../../../web/src/lib/own";
 import { mayRun, mayRunAll } from "../fileAccess";
 import { listRuns, type ListRun } from "../listRuns";
 import { useT, type T } from "../i18n";
@@ -505,7 +506,7 @@ export function Jobs() {
       index,
       own: chosen(settings.get(item.name)?.color) ?? chosen(group?.color),
       busy: busy === item.name,
-      progress: progress[item.name],
+      progress: own(progress, item.name),
       onOpen: () => nav.navigate("JobDetail", { name: item.name }),
       onAct: () => act(item),
       moving: moving(item.name),

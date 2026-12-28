@@ -10,6 +10,7 @@ import { api, type Job, type LatestRun, type RunEvent, type Touch, type Volume }
 import { desk, inDesktopWindow, resizeFromEdges } from '../lib/desk'
 import { entryAction, entryLabel, entryRoute } from '../lib/entryLabel'
 import { useT } from '../lib/i18n'
+import { own } from '../lib/own'
 import { stageKey } from '../lib/readingStage'
 import { stepKey } from '../lib/runStep'
 import { wireTooltips } from '../lib/tooltip'
@@ -201,7 +202,7 @@ export function Activity() {
             <h2 className="text-meta text-stone-textSub">{t('overview.running')}</h2>
             <ul className="flex flex-col gap-2">
               {running.map((j) => (
-                <RunningRow key={j.name} job={j} event={progress[j.name]} />
+                <RunningRow key={j.name} job={j} event={own(progress, j.name)} />
               ))}
             </ul>
           </section>

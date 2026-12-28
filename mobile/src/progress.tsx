@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { percent, shareOf } from "../../web/src/lib/progressShare";
+import { own } from "../../web/src/lib/own";
 import { stepKey } from "../../web/src/lib/runStep";
 import { speed as perSecond } from "../../web/src/lib/speed";
 import { api, type Job, type Moving, type RunEvent } from "./api";
@@ -85,7 +86,7 @@ export function useRunProgress(): Record<string, Progress> {
   );
 
   useEngineStream(true, (event) => {
-    const was = heard.current[event.job];
+    const was = own(heard.current, event.job);
     if (event.phase === "moving") {
       // The engine omits an empty list (internal/daemon/runner.go).
       const moving = { speed: event.speed ?? 0, moving: event.moving ?? [], rate: event.rate ?? 0, share: event.share };

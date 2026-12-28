@@ -30,6 +30,7 @@ import { dayTimeWithin } from '../lib/dayTime'
 import { sideName } from '../lib/entryLabel'
 import { useGoTo } from '../lib/goTo'
 import { useT } from '../lib/i18n'
+import { own } from '../lib/own'
 import { jobStatus } from '../lib/jobList'
 import { jobMenu } from '../lib/jobMenu'
 import { useLive } from '../lib/live'
@@ -151,7 +152,7 @@ export function JobPage({ name }: { name: string }) {
           </ul>
         </Card>
       )}
-      <RunsCard job={job} event={live.progress[name]} speed={live.speeds[name]} />
+      <RunsCard job={job} event={own(live.progress, name)} speed={own(live.speeds, name)} />
       <FilesCard job={job} />
       {/* A card asked for again starts afresh, as its button would. */}
       <section id={JOB_CARDS.preview} tabIndex={-1} data-new="preview-progress" className="outline-none">

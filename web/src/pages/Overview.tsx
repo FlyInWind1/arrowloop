@@ -23,6 +23,7 @@ import type { Finding } from '../lib/anomalies'
 import { api, type Job, type OpenConflict, type RunEvent, type Run } from '../lib/api'
 import { dayTime, dayTimeWithin } from '../lib/dayTime'
 import { useT, type TranslationKey } from '../lib/i18n'
+import { own } from '../lib/own'
 import { useNarrow } from '../lib/narrow'
 import { jobStatus } from '../lib/jobList'
 import type { NavCounts } from '../lib/navModel'
@@ -137,7 +138,7 @@ export function Overview({
                   held={findings.find((f) => f.held && f.job === job.name)}
                   note={findings.find((f) => !f.held && f.job === job.name)}
                   conflict={conflicts.some((c) => c.job === job.name)}
-                  event={progress[job.name]}
+                  event={own(progress, job.name)}
                   onAnswered={onSaved}
                 />
               ))}

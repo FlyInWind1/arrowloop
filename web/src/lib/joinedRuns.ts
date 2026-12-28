@@ -1,5 +1,6 @@
 import type { RunEvent } from './api'
 import type { Working } from './working'
+import { own } from './own'
 
 const counted = (run: Working) => !run.queued && !run.preview
 
@@ -28,7 +29,7 @@ export function joinedRuns(progress: Record<string, RunEvent>, working: readonly
 
 /** The runs' progress with the share a `moving` frame brings, which grows between two finished files. */
 export function movedShare(progress: Record<string, RunEvent>, ev: RunEvent): Record<string, RunEvent> {
-  const was = progress[ev.job]
+  const was = own(progress, ev.job)
   if (!was || was.share === ev.share) return progress
   return { ...progress, [ev.job]: { ...was, share: ev.share } }
 }

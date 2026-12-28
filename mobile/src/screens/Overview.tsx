@@ -32,6 +32,7 @@ import { WayGlyph, wayLabel, wayOf } from "../way";
 import { failing, headOf, lastAndNext, type Headline } from "../../../web/src/lib/overviewHead";
 import { sumInstances } from "../../../web/src/lib/instanceSum";
 import { runLength } from "../../../web/src/lib/runLength";
+import { own } from "../../../web/src/lib/own";
 import {
   Badge,
   Body,
@@ -136,7 +137,7 @@ export function Overview() {
             key={job.name}
             job={job}
             index={jobs.indexOf(job)}
-            at={progress[job.name]}
+            at={own(progress, job.name)}
             remotes={remotes ?? []}
             onOpen={() => openJob(job.name)}
           />

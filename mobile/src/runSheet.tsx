@@ -6,6 +6,7 @@ import { arrived, heardMoving } from "../../web/src/lib/inTransfer";
 import { runLength } from "../../web/src/lib/runLength";
 import { acrossDays, runLog, runLogName, stoppedText } from "../../web/src/lib/runLog";
 import { sameRun } from "../../web/src/lib/sameRun";
+import { own } from "../../web/src/lib/own";
 import { api, failed, type Entry, type Job, type Moving, type Run } from "./api";
 import { clock, lineTime } from "./clock";
 import { engine } from "./engine";
@@ -110,7 +111,7 @@ export function RunSheet({ opened, jobs, onClose }: { opened: Opened | null; job
   const length = run ? runLength(run, t, lang, Date.now()) : null;
   const line = !run ? "" : failed(run) ? failureLine(run.Err, run.Failure, t, lang) : counters(run, t, lang);
   const job = jobs.find((j) => j.name === opened?.job);
-  const transfer = run?.Running && opened ? transferGroup(t, moving[opened.job] ?? [], entries ?? []) : null;
+  const transfer = run?.Running && opened ? transferGroup(t, own(moving, opened.job) ?? [], entries ?? []) : null;
 
   const dated = run ? acrossDays(run.Started, (entries ?? []).map((e) => e.At)) : false;
 
