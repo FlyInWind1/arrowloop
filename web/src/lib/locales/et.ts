@@ -979,8 +979,6 @@ const et: Translations = {
   'about.paypal': 'PayPal',
   'about.cryptoTitle': 'Anneta krüptoga',
   'about.donateAppeal': 'Viska rüütlile münt. See aitab päriselt ja hoiab sepikojas tule põlemas. Kõik, mida ma teen, on tasuta ja reklaamideta.',
-  'about.donateAppealCrypto': 'Viska rüütlile valuutat. See aitab päriselt ja hoiab sepikojas tule põlemas. Kõik, mida ma teen, on tasuta ja reklaamideta.',
-  'about.cryptoIntro': 'Vali valuuta ja võrk, seejärel skanni kood või kopeeri aadress.',
   'about.cryptoNetworks': 'Võrgud',
   'about.cryptoNoTag': 'Destination tag\'i ega memo pole vaja.',
   'about.coffeeIntro': 'Makse käib otse Buy Me a Coffee kaudu. Kontot pole sul vaja.',

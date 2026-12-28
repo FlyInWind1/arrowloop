@@ -979,8 +979,6 @@ const fi: Translations = {
   'about.paypal': 'PayPal',
   'about.cryptoTitle': 'Lahjoita kryptolla',
   'about.donateAppeal': 'Heitä kolikko ritarillesi. Se auttaa oikeasti ja pitää ahjon tulen palamassa. Kaikki, mitä teen, on ilmaista ja mainoksetonta.',
-  'about.donateAppealCrypto': 'Heitä valuuttaa ritarillesi. Se auttaa oikeasti ja pitää ahjon tulen palamassa. Kaikki, mitä teen, on ilmaista ja mainoksetonta.',
-  'about.cryptoIntro': 'Valitse valuutta ja verkko, skannaa sitten koodi tai kopioi osoite.',
   'about.cryptoNetworks': 'Verkot',
   'about.cryptoNoTag': 'Destination tagia tai memoa ei tarvita.',
   'about.coffeeIntro': 'Maksu hoidetaan suoraan Buy Me a Coffeen kautta. Et tarvitse tiliä.',

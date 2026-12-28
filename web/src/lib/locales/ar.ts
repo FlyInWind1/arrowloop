@@ -979,8 +979,6 @@ const ar: Translations = {
   'about.paypal': 'PayPal',
   'about.cryptoTitle': 'التبرّع بالعملات المشفّرة',
   'about.donateAppeal': 'ألقِ عملة لفارسك. هذا يساعدني حقًا ويبقي نار الحدادة مشتعلة. كل ما أصنعه مجاني ولا يعرض إعلانات.',
-  'about.donateAppealCrypto': 'ألقِ عملة رقمية لفارسك. هذا يساعدني حقًا ويبقي نار الحدادة مشتعلة. كل ما أصنعه مجاني ولا يعرض إعلانات.',
-  'about.cryptoIntro': 'اختر العملة الرقمية والشبكة، ثم امسح الرمز أو انسخ العنوان.',
   'about.cryptoNetworks': 'الشبكات',
   'about.cryptoNoTag': 'لا حاجة إلى Destination Tag ولا إلى Memo.',
   'about.coffeeIntro': 'تتم عملية الدفع مباشرةً عبر Buy Me a Coffee. لا تحتاج إلى حساب.',

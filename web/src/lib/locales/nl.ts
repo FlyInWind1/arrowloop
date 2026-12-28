@@ -979,8 +979,6 @@ const nl: Translations = {
   'about.paypal': 'PayPal',
   'about.cryptoTitle': 'Doneren met crypto',
   'about.donateAppeal': 'Gooi een munt naar je ridder. Het helpt echt en houdt het vuur in de smidse brandend. Alles wat ik maak, is gratis en zonder advertenties.',
-  'about.donateAppealCrypto': 'Gooi een valuta naar je ridder. Het helpt echt en houdt het vuur in de smidse brandend. Alles wat ik maak, is gratis en zonder advertenties.',
-  'about.cryptoIntro': 'Kies een valuta en een netwerk en scan dan de code of kopieer het adres.',
   'about.cryptoNetworks': 'Netwerken',
   'about.cryptoNoTag': 'Een destination tag of memo is niet nodig.',
   'about.coffeeIntro': 'De betaling loopt rechtstreeks via Buy Me a Coffee. Je hebt geen account nodig.',

@@ -9,12 +9,19 @@ export interface ChoiceFit {
   shown: "even" | "content" | "list";
   even: number;
   content: number;
+  /** The labels fit only without their glyphs. */
+  words?: true;
 }
 
-export function choiceFit(segments: number[], room: number): ChoiceFit {
+/** `words` is what each segment needs without its glyph, for a selector that shows both. */
+export function choiceFit(segments: number[], room: number, words?: number[]): ChoiceFit {
   const groove = (segments.length - 1) * WELL_GAP + 2 * WELL_PAD;
   const even = Math.max(...segments) * segments.length + groove;
   const content = segments.reduce((sum, width) => sum + width, groove);
+  if (words && content > room) {
+    const bare = choiceFit(words, room);
+    if (bare.shown !== "list") return { ...bare, words: true };
+  }
   return { shown: even <= room ? "even" : content <= room ? "content" : "list", even, content };
 }
 

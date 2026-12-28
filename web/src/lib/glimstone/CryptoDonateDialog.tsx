@@ -33,11 +33,6 @@ export interface CryptoDonateDialogProps {
   onPick: (coin: CryptoCoin, network: CryptoNetwork) => void;
   text: {
     title: string;
-    /** The app's appeal, the same in every giving window. */
-    appeal: string;
-    /** One sentence saying what to do: pick a currency and a network, then scan
-     *  or copy. */
-    intro: string;
     /** The label over the chain row ("Networks"). */
     networks: string;
     copyLabel: string;
@@ -126,10 +121,9 @@ export function CryptoDonateDialog({
       >
         <WindowLead
           id="cryptodonate-title"
+          named
           picture={<CoinLogo coin={coin} tile={tile} renderMark={renderMark} />}
           title={text.title}
-          sub={text.appeal}
-          hint={text.intro}
         />
 
         <div className="glim-give-body glim-give-body--scroll">

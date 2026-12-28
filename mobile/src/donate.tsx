@@ -34,7 +34,7 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
     return () => clearTimeout(id);
   }, [copied]);
 
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   // As large as a phone held up to this one reads at a glance, less the room
   // the window and its two wells take on either side.
   const qr = Math.min(QR_MAX, width - 6 * space.lg);
@@ -42,6 +42,8 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
   // The mark stands at half the tile's height, as on the web.
   const [tile, setTile] = useState(0);
   const mark = tile > 0 ? Math.round(tile / 2) : 22;
+  const lead = coinTile(coin.id) ?? { color: accent, ink: contrastOn(accent) };
+  const leadMark = coinMarkXml(coin.id, scheme, lead.ink);
 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
@@ -51,15 +53,26 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
           onPress={() => {}}
           style={[styles.card, { backgroundColor: p.surface, ...corners.card }]}
         >
-          {/* The title is a filled badge on the top edge, like a card's notch.
-              No corner X, since the footer already closes. */}
-          <View style={styles.titleRow}>
-            <View style={[styles.title, { backgroundColor: accent, ...corners.pill }]}>
-              <Text style={[styles.titleText, { color: contrastOn(accent) }]} numberOfLines={2}>
-                {t("about.cryptoTitle")}
-              </Text>
+          {/* The picked coin's mark stands for the title. A screen too short for
+              the band spells the title out. */}
+          {height < SHORT ? (
+            <View style={styles.titleRow}>
+              <View style={[styles.title, { backgroundColor: accent, ...corners.pill }]}>
+                <Text style={[styles.titleText, { color: contrastOn(accent) }]} numberOfLines={2}>
+                  {t("about.cryptoTitle")}
+                </Text>
+              </View>
             </View>
-          </View>
+          ) : (
+            <View
+              accessible
+              accessibilityRole="header"
+              accessibilityLabel={t("about.cryptoTitle")}
+              style={[styles.lead, { backgroundColor: lead.color }]}
+            >
+              {leadMark ? <SvgXml xml={leadMark} width={LEAD_MARK} height={LEAD_MARK} /> : null}
+            </View>
+          )}
 
           {/* The middle shrinks on a short screen, so the footer stays visible. */}
           <ScrollView
@@ -67,9 +80,6 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
             contentContainerStyle={styles.body}
             keyboardShouldPersistTaps="handled"
           >
-            <Text style={[styles.intro, { color: p.text }]}>{t("about.donateAppealCrypto")}</Text>
-            <Text style={[styles.intro, { color: p.textSub }]}>{t("about.cryptoIntro")}</Text>
-
             <View style={[styles.answer, { backgroundColor: p.surface2, ...corners.control }]}>
               <QR value={network.address} size={qr} />
 
@@ -230,6 +240,11 @@ export function QR({ value, size }: { value: string; size: number }) {
 /** The largest the QR code grows, which the window's widest card still holds. */
 const QR_MAX = 260;
 
+/** GlimStone's sizes for the band on a phone, and the screen height under which it goes. */
+const LEAD = 104;
+const LEAD_MARK = 52;
+const SHORT = 480;
+
 // The donation window keeps its own two small sizes outside the type scale, so
 // a change to the scale leaves it as it is.
 const CAPTION = 11;
@@ -243,12 +258,12 @@ const styles = StyleSheet.create({
     padding: space.lg,
   },
   card: { width: "100%", maxWidth: 420, maxHeight: "88%", overflow: "hidden" },
+  lead: { height: LEAD, alignItems: "center", justifyContent: "center" },
   titleRow: { paddingHorizontal: space.lg, paddingTop: space.lg },
   title: { alignSelf: "flex-start", paddingHorizontal: space.md, paddingVertical: 3 },
   titleText: { fontSize: CAPTION, fontWeight: "500", textTransform: "uppercase", letterSpacing: 1.2 },
   scroll: { flexGrow: 0, flexShrink: 1 },
   body: { padding: space.lg, gap: space.md },
-  intro: { fontSize: text.body, lineHeight: text.body + 6 },
   chosen: { fontWeight: "600" },
 
   answer: { padding: space.lg, gap: space.md, alignItems: "center" },

@@ -979,8 +979,6 @@ const id: Translations = {
   'about.paypal': 'PayPal',
   'about.cryptoTitle': 'Donasi dengan kripto',
   'about.donateAppeal': 'Lemparkan koin untuk ksatriamu. Itu benar-benar membantu dan menjaga api di tempat tempa tetap menyala. Semua yang kubuat gratis dan tanpa iklan.',
-  'about.donateAppealCrypto': 'Lemparkan mata uang untuk ksatriamu. Itu benar-benar membantu dan menjaga api di tempat tempa tetap menyala. Semua yang kubuat gratis dan tanpa iklan.',
-  'about.cryptoIntro': 'Pilih mata uang kripto dan jaringan, lalu pindai kode atau salin alamatnya.',
   'about.cryptoNetworks': 'Jaringan',
   'about.cryptoNoTag': 'Tidak perlu destination tag maupun memo.',
   'about.coffeeIntro': 'Pembayaran berlangsung langsung lewat Buy Me a Coffee. Kamu tidak perlu akun.',

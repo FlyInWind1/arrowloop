@@ -20,6 +20,7 @@ import { Glyph, GLYPH } from "./glyphs";
 import { menuPlace, menuRoom } from "./layout";
 import { needOf, Ruler, widthOf } from "./ruler";
 import { segmentFace } from "./segmentFace";
+import type { LabelMode } from "./settings";
 import { endEdge, space, text, TOUCH } from "./theme";
 import { Choice, GreyPress, InfoBubble, OnWell, useTheme } from "./ui";
 
@@ -27,6 +28,7 @@ type Option<T extends string> = { value: T; label: string; hint?: string; glyph?
 
 /** The sizes of a segment of Choice, which the ruler has to repeat to measure it. */
 const SEGMENT_PAD = 6;
+const SEGMENT_GAP = 4;
 const BUBBLE = 18;
 
 interface ChoiceRowProps<T extends string> {
@@ -51,6 +53,7 @@ export function ChoiceRow<T extends string>(props: ChoiceRowProps<T>) {
 }
 
 function PlacedChoice<T extends string>({ label, hint, options, value, onChange, hue, disabled }: ChoiceRowProps<T>) {
+  const { labels } = useTheme();
   const { place } = useContext(Group)!;
   const row = useRef<View>(null);
   const line = useRef<View>(null);
@@ -62,7 +65,7 @@ function PlacedChoice<T extends string>({ label, hint, options, value, onChange,
   };
   useLayoutEffect(measure);
 
-  const fit = choiceFit(widths, room);
+  const fit = choiceFit(widths, room, wordWidths(options, widths, labels));
   const below = place({ room, name, box: fit.content, own: true }).below;
   const width = below ? lineWidth(fit) : besideWidth(fit, room, name);
   const choice = (
@@ -70,7 +73,7 @@ function PlacedChoice<T extends string>({ label, hint, options, value, onChange,
       hue={hue}
       value={value}
       onChange={onChange}
-      options={options}
+      options={fit.words ? withoutGlyphs(options) : options}
       disabled={disabled}
       byContent={width === fit.content}
       style={{ width }}
@@ -98,6 +101,15 @@ function PlacedChoice<T extends string>({ label, hint, options, value, onChange,
     </View>
   );
 }
+
+/** What each segment needs without its glyph, where the labels show both. */
+function wordWidths(options: Option<string>[], widths: number[], labels: LabelMode): number[] | undefined {
+  const faces = options.map((o) => segmentFace(o, labels));
+  if (!faces.some((f) => f.glyph && f.word)) return undefined;
+  return widths.map((w, i) => (faces[i]?.glyph && faces[i].word ? w - GLYPH - SEGMENT_GAP : w));
+}
+
+const withoutGlyphs = <T extends string>(options: Option<T>[]) => options.map((o) => ({ ...o, glyph: undefined }));
 
 /** A selector's segments as wide as they need, for a ruler. */
 function SegmentGauges<T extends string>({ options, views }: { options: Option<T>[]; views: RefObject<Map<T, View>> }) {
@@ -131,6 +143,7 @@ function SegmentGauges<T extends string>({ options, views }: { options: Option<T
  * where they do not fit on the line. `label` is only read out, with the list.
  */
 export function Selector<T extends string>({ label, options, value, onChange, hue, disabled }: Omit<ChoiceRowProps<T>, "hint">) {
+  const { labels } = useTheme();
   const line = useRef<View>(null);
   const segments = useRef(new Map<T, View>());
   const [{ room, widths }, setSizes] = useState({ room: 0, widths: [0] });
@@ -140,7 +153,7 @@ export function Selector<T extends string>({ label, options, value, onChange, hu
   };
   useLayoutEffect(measure);
 
-  const fit = choiceFit(widths, room);
+  const fit = choiceFit(widths, room, wordWidths(options, widths, labels));
   const width = lineWidth(fit);
   return (
     <View ref={line} onLayout={measure}>
@@ -154,7 +167,7 @@ export function Selector<T extends string>({ label, options, value, onChange, hu
           hue={hue}
           value={value}
           onChange={onChange}
-          options={options}
+          options={fit.words ? withoutGlyphs(options) : options}
           disabled={disabled}
           byContent={width === fit.content}
           style={{ width }}
@@ -350,7 +363,7 @@ export function DropButton({
 
 const styles = StyleSheet.create({
   rulerLine: { flexDirection: "row", alignItems: "center", gap: space.sm },
-  rulerSegment: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: SEGMENT_PAD },
+  rulerSegment: { flexDirection: "row", alignItems: "center", gap: SEGMENT_GAP, paddingHorizontal: SEGMENT_PAD },
   name: { fontSize: text.body },
   // At the chosen weight, the widest a label gets.
   segmentText: { fontSize: text.meta, fontWeight: "600" },

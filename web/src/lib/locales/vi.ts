@@ -979,8 +979,6 @@ const vi: Translations = {
   'about.paypal': 'PayPal',
   'about.cryptoTitle': 'Ủng hộ bằng tiền mã hoá',
   'about.donateAppeal': 'Hãy tung một đồng cho hiệp sĩ của bạn. Nó thật sự giúp ích và giữ cho lửa trong lò rèn luôn cháy. Mọi thứ mình làm đều miễn phí và không có quảng cáo.',
-  'about.donateAppealCrypto': 'Hãy tung một loại tiền tệ cho hiệp sĩ của bạn. Nó thật sự giúp ích và giữ cho lửa trong lò rèn luôn cháy. Mọi thứ mình làm đều miễn phí và không có quảng cáo.',
-  'about.cryptoIntro': 'Chọn một loại tiền và một mạng, rồi quét mã hoặc sao chép địa chỉ.',
   'about.cryptoNetworks': 'Mạng',
   'about.cryptoNoTag': 'Không cần destination tag hay memo.',
   'about.coffeeIntro': 'Việc thanh toán diễn ra trực tiếp qua Buy Me a Coffee. Bạn không cần tài khoản.',

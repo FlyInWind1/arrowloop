@@ -979,8 +979,6 @@ const ro: Translations = {
   'about.paypal': 'PayPal',
   'about.cryptoTitle': 'Donează în cripto',
   'about.donateAppeal': 'Aruncă o monedă cavalerului tău. Chiar ajută și ține aprins focul din fierărie. Tot ce fac este gratuit și fără reclame.',
-  'about.donateAppealCrypto': 'Aruncă puțină valută cavalerului tău. Chiar ajută și ține aprins focul din fierărie. Tot ce fac este gratuit și fără reclame.',
-  'about.cryptoIntro': 'Alege o criptomonedă și o rețea, apoi scanează codul sau copiază adresa.',
   'about.cryptoNetworks': 'Rețele',
   'about.cryptoNoTag': 'Nu sunt necesare destination tag sau memo.',
   'about.coffeeIntro': 'Plata se face direct prin Buy Me a Coffee. Nu ai nevoie de cont.',

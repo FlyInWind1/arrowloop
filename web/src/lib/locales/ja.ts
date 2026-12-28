@@ -979,8 +979,6 @@ const ja: Translations = {
   'about.paypal': 'PayPal',
   'about.cryptoTitle': '暗号資産で寄付',
   'about.donateAppeal': 'あなたの騎士にコインを一枚投げてください。本当に助かりますし、鍛冶場の火を燃やし続けられます。私が作るものはすべて無料で、広告もありません。',
-  'about.donateAppealCrypto': 'あなたの騎士に通貨をひとつ投げてください。本当に助かりますし、鍛冶場の火を燃やし続けられます。私が作るものはすべて無料で、広告もありません。',
-  'about.cryptoIntro': '通貨とネットワークを選び、コードを読み取るかアドレスをコピーしてください。',
   'about.cryptoNetworks': 'ネットワーク',
   'about.cryptoNoTag': 'destination tag も memo も不要です。',
   'about.coffeeIntro': 'お支払いは Buy Me a Coffee で直接行われます。アカウントは不要です。',

@@ -979,8 +979,6 @@ const ms: Translations = {
   'about.paypal': 'PayPal',
   'about.cryptoTitle': 'Derma dengan kripto',
   'about.donateAppeal': 'Lemparkan syiling kepada kesateriamu. Ia betul-betul membantu dan memastikan api di bengkel tempa terus menyala. Semua yang aku bina percuma dan tanpa iklan.',
-  'about.donateAppealCrypto': 'Lemparkan mata wang kepada kesateriamu. Ia betul-betul membantu dan memastikan api di bengkel tempa terus menyala. Semua yang aku bina percuma dan tanpa iklan.',
-  'about.cryptoIntro': 'Pilih mata wang dan rangkaian, kemudian imbas kod atau salin alamat.',
   'about.cryptoNetworks': 'Rangkaian',
   'about.cryptoNoTag': 'Destination tag dan memo tidak diperlukan.',
   'about.coffeeIntro': 'Pembayaran dibuat terus melalui Buy Me a Coffee. Kamu tidak perlukan akaun.',

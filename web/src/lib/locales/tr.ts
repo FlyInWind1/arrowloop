@@ -979,8 +979,6 @@ const tr: Translations = {
   'about.paypal': 'PayPal',
   'about.cryptoTitle': 'Kripto ile bağış',
   'about.donateAppeal': 'Şövalyene bir sikke at. Gerçekten çok yardımcı oluyor ve demirci ocağındaki ateşi harlı tutuyor. Yaptığım her şey ücretsiz ve reklamsız.',
-  'about.donateAppealCrypto': 'Şövalyene biraz döviz at. Gerçekten çok yardımcı oluyor ve demirci ocağındaki ateşi harlı tutuyor. Yaptığım her şey ücretsiz ve reklamsız.',
-  'about.cryptoIntro': 'Bir kripto para ve ağ seç, sonra kodu tara veya adresi kopyala.',
   'about.cryptoNetworks': 'Ağlar',
   'about.cryptoNoTag': 'Destination tag da memo da gerekmiyor.',
   'about.coffeeIntro': 'Ödeme doğrudan Buy Me a Coffee üzerinden yapılır. Hesaba ihtiyacın yok.',

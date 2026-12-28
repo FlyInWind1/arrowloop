@@ -2454,6 +2454,8 @@
     --art-cut: var(--stone-text);
     --art-ok: var(--status-ok-solid);
     --art-ok-shade: color-mix(in oklab, var(--status-ok-solid) 78%, black);
+    --art-warn: var(--status-warn-solid);
+    --art-fail: var(--status-fail-solid);
   }
   [data-oled] .glim-art {
     --art-stone-shade: color-mix(in oklab, var(--art-stone) 55%, var(--art-deep));
@@ -2476,6 +2478,10 @@
   .glim-art-stroke-ok { stroke: var(--art-ok); }
   .glim-art-fill-ok-shade { fill: var(--art-ok-shade); }
   .glim-art-stroke-ok-shade { stroke: var(--art-ok-shade); }
+  .glim-art-fill-warn { fill: var(--art-warn); }
+  .glim-art-stroke-warn { stroke: var(--art-warn); }
+  .glim-art-fill-fail { fill: var(--art-fail); }
+  .glim-art-stroke-fail { stroke: var(--art-fail); }
   .glim-art-stop-accent { stop-color: var(--art-accent); }
   .glim-art-stop-accent-shade { stop-color: var(--art-accent-shade); }
   .glim-art-stop-stone { stop-color: var(--art-stone); }
@@ -6141,7 +6147,7 @@
      without scrolling, and keeps enough size for a camera. --give-rest is what
      the rest of the window and the room around it take. */
   .glim-give-qr {
-    width: clamp(8rem, 100vh - var(--give-rest, 46.5rem), 15rem);
+    width: clamp(8rem, 100vh - var(--give-rest, 38.5rem), 15rem);
     max-width: 100%;
     height: auto;
     aspect-ratio: 1;
@@ -6726,6 +6732,9 @@
     background-color: transparent;
   }
   .glim-sel--listed > :not(.glim-sel-list) { display: none; }
+  /* A strip short of room drops its glyphs before its words. A segment that
+     only ever shows its glyph keeps it. */
+  .glim-sel--words .glim-sel-seg:has(> [data-sel-label]) > :not([data-sel-label]) { display: none; }
   .glim-sel-list {
     flex: 1 1 0;
     min-width: 0;
@@ -8365,7 +8374,7 @@
     margin-inline-start: var(--space-3);
     vertical-align: middle;
   }
-  /* A logo that spells its name out is the title already, so the heading is
+  /* The logo of a giving window stands for its title, so the heading is
      left to screen readers wherever the logo is in view. */
   @media not all and (max-height: 30rem) {
     .glim-window-question--drawn {
@@ -8376,6 +8385,7 @@
       clip-path: inset(50%);
       white-space: nowrap;
     }
+    .glim-window-ask:not(:has(> .glim-window-sub)):has(.glim-window-question--drawn) { padding: 0; }
   }
   .glim-window--picture > :is(.glim-window-body, .glim-give-body) { padding-top: var(--space-8); }
   .glim-window--picture > .glim-modal-foot { padding-inline: var(--space-10); }
@@ -8407,7 +8417,7 @@
      height of the scrim, and on a short screen its logo gives up some first. */
   .glim-window--picture:has(> .glim-give-body) { max-height: 100%; }
   @media (max-height: 58rem) {
-    .glim-window--picture:has(> .glim-give-body) { --give-rest: 44rem; }
+    .glim-window--picture:has(> .glim-give-body) { --give-rest: 36rem; }
     .glim-window--picture:has(> .glim-give-body) > .glim-window-picture { min-height: 6.5rem; }
     .glim-window--picture:has(> .glim-give-body) .glim-window-logo:not(.glim-window-logo--wordmark) svg { width: 3.25rem; height: 3.25rem; }
   }

@@ -979,8 +979,6 @@ const bg: Translations = {
   'about.paypal': 'PayPal',
   'about.cryptoTitle': 'Дарение с крипто',
   'about.donateAppeal': 'Хвърли монета на своя рицар. Наистина помага и поддържа огъня в ковачницата. Всичко, което правя, е безплатно и без реклами.',
-  'about.donateAppealCrypto': 'Хвърли валута на своя рицар. Наистина помага и поддържа огъня в ковачницата. Всичко, което правя, е безплатно и без реклами.',
-  'about.cryptoIntro': 'Избери валута и мрежа, после сканирай кода или копирай адреса.',
   'about.cryptoNetworks': 'Мрежи',
   'about.cryptoNoTag': 'Не са нужни destination tag или memo.',
   'about.coffeeIntro': 'Плащането минава директно през Buy Me a Coffee. Не ти трябва акаунт.',

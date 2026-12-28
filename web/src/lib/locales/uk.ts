@@ -979,8 +979,6 @@ const uk: Translations = {
   'about.paypal': 'PayPal',
   'about.cryptoTitle': 'Підтримати криптовалютою',
   'about.donateAppeal': 'Кинь монету своєму лицарю. Це справді допомагає й підтримує вогонь у кузні. Усе, що я роблю, безкоштовне й без реклами.',
-  'about.donateAppealCrypto': 'Кинь валюту своєму лицарю. Це справді допомагає й підтримує вогонь у кузні. Усе, що я роблю, безкоштовне й без реклами.',
-  'about.cryptoIntro': 'Обери валюту та мережу, потім скануй код або скопіюй адресу.',
   'about.cryptoNetworks': 'Мережі',
   'about.cryptoNoTag': 'Ані destination tag, ані memo не потрібні.',
   'about.coffeeIntro': 'Оплата йде напряму через Buy Me a Coffee. Обліковий запис не потрібен.',

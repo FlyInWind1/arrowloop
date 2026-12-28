@@ -979,8 +979,6 @@ const hi: Translations = {
   'about.paypal': 'PayPal',
   'about.cryptoTitle': 'क्रिप्टो से दान करें',
   'about.donateAppeal': 'अपने नाइट को एक सिक्का दो. इससे सच में मदद मिलती है और भट्ठी की आग जलती रहती है. मेरा बनाया सब कुछ मुफ़्त है और इसमें कोई विज्ञापन नहीं है.',
-  'about.donateAppealCrypto': 'अपने नाइट को कोई मुद्रा दो. इससे सच में मदद मिलती है और भट्ठी की आग जलती रहती है. मेरा बनाया सब कुछ मुफ़्त है और इसमें कोई विज्ञापन नहीं है.',
-  'about.cryptoIntro': 'एक मुद्रा और नेटवर्क चुनें, फिर कोड स्कैन करें या पता कॉपी करें।',
   'about.cryptoNetworks': 'नेटवर्क',
   'about.cryptoNoTag': 'destination tag या memo की ज़रूरत नहीं है।',
   'about.coffeeIntro': 'भुगतान सीधे Buy Me a Coffee के ज़रिए होता है। आपको खाते की ज़रूरत नहीं है।',

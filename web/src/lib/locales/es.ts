@@ -979,8 +979,6 @@ const es: Translations = {
   'about.paypal': 'PayPal',
   'about.cryptoTitle': 'Donar con cripto',
   'about.donateAppeal': 'Echa una moneda a tu caballero. Me ayuda de verdad y mantiene vivo el fuego de la forja. Todo lo que hago es gratis y sin anuncios.',
-  'about.donateAppealCrypto': 'Echa una divisa a tu caballero. Me ayuda de verdad y mantiene vivo el fuego de la forja. Todo lo que hago es gratis y sin anuncios.',
-  'about.cryptoIntro': 'Elige una criptomoneda y una red, luego escanea el código o copia la dirección.',
   'about.cryptoNetworks': 'Redes',
   'about.cryptoNoTag': 'No hacen falta destination tag ni memo.',
   'about.coffeeIntro': 'El pago se hace directamente en Buy Me a Coffee. No necesitas una cuenta.',

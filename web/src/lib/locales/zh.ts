@@ -979,8 +979,6 @@ const zh: Translations = {
   'about.paypal': 'PayPal',
   'about.cryptoTitle': '用加密货币捐赠',
   'about.donateAppeal': '给你的骑士打赏一枚硬币吧。这真的很有帮助，能让锻炉里的火一直烧着。我做的东西全部免费，也没有广告。',
-  'about.donateAppealCrypto': '给你的骑士打赏一种货币吧。这真的很有帮助，能让锻炉里的火一直烧着。我做的东西全部免费，也没有广告。',
-  'about.cryptoIntro': '先选择币种和网络，然后扫码或复制地址。',
   'about.cryptoNetworks': '网络',
   'about.cryptoNoTag': '无需 destination tag，也无需 memo。',
   'about.coffeeIntro': '付款直接通过 Buy Me a Coffee 完成，不需要账号。',

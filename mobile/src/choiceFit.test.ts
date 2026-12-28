@@ -13,6 +13,17 @@ test("labels of very different lengths take their own widths before they give wa
   assert.equal(choiceFit([140, 160, 140], 300).shown, "list");
 });
 
+test("a selector short of room drops its glyphs before it becomes a list", () => {
+  assert.equal(choiceFit([140, 160, 140], 300, [120, 140, 120]).shown, "list");
+  const fit = choiceFit([110, 120, 90], 300, [90, 100, 70]);
+  assert.deepEqual(fit, { shown: "content", even: 308, content: 268, words: true });
+  assert.equal(lineWidth(fit), 268);
+});
+
+test("a selector keeps its glyphs while they fit beside its words", () => {
+  assert.equal(choiceFit([60, 80, 70], 300, [40, 60, 50]).words, undefined);
+});
+
 test("on a line of its own a selector ends where its segments do", () => {
   assert.equal(lineWidth(choiceFit([60, 80, 70], 300)), 248);
   assert.equal(lineWidth(choiceFit([40, 160, 40], 300)), 248);

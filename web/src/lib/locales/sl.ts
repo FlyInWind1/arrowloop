@@ -979,8 +979,6 @@ const sl: Translations = {
   'about.paypal': 'PayPal',
   'about.cryptoTitle': 'Podpri s kripto',
   'about.donateAppeal': 'Vrzi kovanec svojemu vitezu. Res pomaga in ohranja ogenj v kovačnici. Vse, kar naredim, je brezplačno in brez oglasov.',
-  'about.donateAppealCrypto': 'Vrzi valuto svojemu vitezu. Res pomaga in ohranja ogenj v kovačnici. Vse, kar naredim, je brezplačno in brez oglasov.',
-  'about.cryptoIntro': 'Izberi valuto in omrežje, nato skeniraj kodo ali kopiraj naslov.',
   'about.cryptoNetworks': 'Omrežja',
   'about.cryptoNoTag': 'Destination tag in memo nista potrebna.',
   'about.coffeeIntro': 'Plačilo poteka neposredno prek Buy Me a Coffee. Računa ne potrebuješ.',

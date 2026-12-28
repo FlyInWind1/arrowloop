@@ -979,8 +979,6 @@ const da: Translations = {
   'about.paypal': 'PayPal',
   'about.cryptoTitle': 'Doner med krypto',
   'about.donateAppeal': 'Kast en mønt til din ridder. Det hjælper virkelig og holder ilden i smedjen brændende. Alt, hvad jeg laver, er gratis og uden reklamer.',
-  'about.donateAppealCrypto': 'Kast en valuta til din ridder. Det hjælper virkelig og holder ilden i smedjen brændende. Alt, hvad jeg laver, er gratis og uden reklamer.',
-  'about.cryptoIntro': 'Vælg en valuta og et netværk, og scan så koden eller kopiér adressen.',
   'about.cryptoNetworks': 'Netværk',
   'about.cryptoNoTag': 'Hverken destination tag eller memo er nødvendigt.',
   'about.coffeeIntro': 'Betalingen går direkte gennem Buy Me a Coffee. Du behøver ikke en konto.',

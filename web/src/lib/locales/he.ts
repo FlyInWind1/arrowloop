@@ -979,8 +979,6 @@ const he: Translations = {
   'about.paypal': 'PayPal',
   'about.cryptoTitle': 'תרומה בקריפטו',
   'about.donateAppeal': 'השלך מטבע לאביר שלך. זה באמת עוזר ושומר על האש בנפחייה בוערת. כל מה שאני בונה חינמי ובלי פרסומות.',
-  'about.donateAppealCrypto': 'השלך מטבע דיגיטלי לאביר שלך. זה באמת עוזר ושומר על האש בנפחייה בוערת. כל מה שאני בונה חינמי ובלי פרסומות.',
-  'about.cryptoIntro': 'בחר מטבע דיגיטלי ורשת, ואז סרוק את הקוד או העתק את הכתובת.',
   'about.cryptoNetworks': 'רשתות',
   'about.cryptoNoTag': 'אין צורך ב-destination tag ולא ב-memo.',
   'about.coffeeIntro': 'התשלום מתבצע ישירות דרך Buy Me a Coffee. לא צריך חשבון.',
