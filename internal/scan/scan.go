@@ -513,6 +513,9 @@ func (e *Entry) Content(ctx context.Context) string {
 	return sum
 }
 
+// Sum is the checksum Hash or Content has read, and empty before.
+func (e *Entry) Sum() string { return cmp.Or(e.hashsum, e.content) }
+
 // ReadSum reads a file to its end and returns its MD5.
 func ReadSum(ctx context.Context, obj fs.Object) (string, error) {
 	return detach.Until(ctx, func() (string, error) {

@@ -145,6 +145,27 @@ func TestApprovingRunsExactlyTheShownChange(t *testing.T) {
 	}
 }
 
+func TestApprovingHoldsAgainOnceAShownFileWasRewritten(t *testing.T) {
+	r, left, right := syncedPair(t)
+	for i := range 30 {
+		write(t, filepath.Join(left, fmt.Sprintf("datei-%02d.txt", i)), "harmless")
+	}
+	f := held(t, r)
+	write(t, filepath.Join(left, "datei-07.txt"), "something else")
+	if _, err := r.Approve(context.Background(), f.ID, f.Mark); !errors.Is(err, ErrHeld) {
+		t.Fatalf("approving other content than was shown ended with %v, want it held again", err)
+	}
+	if got, err := os.ReadFile(filepath.Join(right, "datei-07.txt")); err != nil || string(got) != "first" {
+		t.Errorf("the right side holds %q (%v), want what it had", got, err)
+	}
+	if _, err := r.Approve(context.Background(), f.ID, ""); err != nil {
+		t.Fatalf("approving the new figures: %v", err)
+	}
+	if got, err := os.ReadFile(filepath.Join(right, "datei-07.txt")); err != nil || string(got) != "something else" {
+		t.Errorf("the right side holds %q (%v), want the approved content", got, err)
+	}
+}
+
 // A run that was allowed can take long, and the note asking for it must not
 // stand there as if nothing had been answered while its files move.
 func TestApprovingClosesTheFindingBeforeTheFilesMove(t *testing.T) {

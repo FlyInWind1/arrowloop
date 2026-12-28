@@ -12,6 +12,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"maps"
 	"math"
 	"slices"
 	"sort"
@@ -505,7 +506,8 @@ type BrakeError struct {
 	OnLeft  int
 	OnRight int
 
-	// Mark identifies exactly this set of changes; see Options.Approved.
+	// Mark identifies exactly this set of changes to these versions of the
+	// files; see Options.Approved.
 	Mark string
 }
 
@@ -528,6 +530,9 @@ type EmptySideError struct {
 	Known int
 	// Held is what the other side holds, given when there is no record.
 	Held int
+
+	// files sums up what the other side would lose.
+	files string
 }
 
 func (e *EmptySideError) Error() string {
@@ -541,7 +546,7 @@ func (e *EmptySideError) Error() string {
 
 // Mark identifies this refusal; see Options.Approved.
 func (e *EmptySideError) Mark() string {
-	return fmt.Sprintf("empty:%s:%d:%d", e.Side, e.Known, e.Held)
+	return fmt.Sprintf("empty:%s:%d:%d:%s", e.Side, e.Known, e.Held, e.files)
 }
 
 // GoneError is returned when the folder a side lives in on this machine is not
@@ -620,6 +625,11 @@ func Build(ctx context.Context, left, right *scan.Listing, prev map[string]state
 	// which is what they were shown, so the brakes stay out of that run too.
 	emptied := emptySide(left, right, from, to, len(prev), opt)
 	if emptied != nil && !opt.Unbraked && !opt.AllowEmpty {
+		full := left
+		if emptied.Side == Left {
+			full = right
+		}
+		emptied.files = opt.sumLost(full.Files, prev, mirror)
 		if !slices.Contains(opt.Approved, emptied.Mark()) {
 			return nil, emptied
 		}
@@ -822,7 +832,7 @@ func Build(ctx context.Context, left, right *scan.Listing, prev map[string]state
 // confirmed, unless this plan is the one to confirm or somebody approved them
 // when a brake refused them.
 func holdDeletes(p *Plan, opt Options) {
-	if !opt.ConfirmDeletes || opt.Confirming || opt.Unbraked || slices.Contains(opt.Approved, weigh(p, BrakeDelete).Mark) {
+	if !opt.ConfirmDeletes || opt.Confirming || opt.Unbraked || slices.Contains(opt.Approved, weigh(p, BrakeDelete, opt).Mark) {
 		return
 	}
 	p.holding = true
@@ -1212,6 +1222,34 @@ func detectRenames(ctx context.Context, p *Plan, dir Direction) {
 	p.Actions = kept
 }
 
+// sumLost sums up the files a side would lose to an empty one: those both sides
+// had, and in a mirror every other one too.
+func (o Options) sumLost(files scan.Side, prev map[string]state.Entry, mirror bool) string {
+	sum := sha256.New()
+	for _, p := range slices.Sorted(maps.Keys(files)) {
+		if _, known := prev[p]; known || mirror {
+			fmt.Fprintf(sum, "%s\x00%s\n", p, o.stamp(files[p]))
+		}
+	}
+	return hex.EncodeToString(sum.Sum(nil)[:12])
+}
+
+// stamp tells one version of a file from another, for a mark that has to come
+// out the same while nothing changes. A checksum counts only where comparing
+// the sides has read it, and a time only where the job goes by it, since some
+// backends make up a new one for every listing.
+func (o Options) stamp(e *scan.Entry) string {
+	switch {
+	case e == nil:
+		return ""
+	case e.Sum() != "":
+		return fmt.Sprintf("%d %s", e.Size, e.Sum())
+	case o.CompareBy != CompareAuto && !e.Local() && e.Size >= 0:
+		return strconv.FormatInt(e.Size, 10)
+	}
+	return fmt.Sprintf("%d %d", e.Size, e.Mod.Unix())
+}
+
 // checkBrakes weighs the plan against both brakes, deletions first, since they
 // are the ones a trash has to catch.
 func checkBrakes(p *Plan, known int, opt Options) error {
@@ -1225,7 +1263,7 @@ func checkBrakes(p *Plan, known int, opt Options) error {
 		if brake.percent <= 0 || brake.kind == BrakeDelete && opt.ConfirmDeletes {
 			continue
 		}
-		e := weigh(p, brake.kind)
+		e := weigh(p, brake.kind, opt)
 		if e.Count <= opt.BrakeFloor || e.Count*100 <= known*brake.percent || slices.Contains(opt.Approved, e.Mark) {
 			continue
 		}
@@ -1290,7 +1328,7 @@ func (a Action) from() *scan.Entry {
 }
 
 // weigh collects what one brake counts in a plan.
-func weigh(p *Plan, kind Brake) *BrakeError {
+func weigh(p *Plan, kind Brake, opt Options) *BrakeError {
 	e := &BrakeError{Kind: kind}
 	sum := sha256.New()
 	fmt.Fprintf(sum, "%s\n", kind)
@@ -1310,7 +1348,7 @@ func weigh(p *Plan, kind Brake) *BrakeError {
 		}
 		e.Paths = append(e.Paths, path)
 		// Actions come in path order, so the same set always sums the same.
-		fmt.Fprintf(sum, "%s\x00%s\n", side, a.Path)
+		fmt.Fprintf(sum, "%s\x00%s\x00%s\x00%s\n", side, a.Path, opt.stamp(a.LeftNow), opt.stamp(a.RightNow))
 	}
 	e.Mark = hex.EncodeToString(sum.Sum(nil)[:12])
 	return e

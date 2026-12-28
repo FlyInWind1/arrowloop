@@ -199,3 +199,54 @@ func TestTakeBackLeavesConflictsAlone(t *testing.T) {
 		t.Errorf("took back %d overwrites, want the 11 that are no conflict", len(back.Actions))
 	}
 }
+
+func TestApprovalCoversOnlyTheVersionsShown(t *testing.T) {
+	for name, c := range map[string]struct {
+		deleted, changed int
+		touch            func(left, right scan.Side)
+	}{
+		"the new version was rewritten":    {0, 30, func(left, _ scan.Side) { left["f00.txt"] = live("f00.txt", 77, 0) }},
+		"the new version has another time": {0, 30, func(left, _ scan.Side) { left["f00.txt"] = live("f00.txt", 99, time.Hour) }},
+		"the version to go was rewritten":  {0, 30, func(_, right scan.Side) { right["f00.txt"] = live("f00.txt", 77, 0) }},
+		"the file to delete was rewritten": {30, 0, func(_, right scan.Side) { right["f00.txt"] = live("f00.txt", 77, 0) }},
+	} {
+		t.Run(name, func(t *testing.T) {
+			left, right, prev := tree(c.deleted, c.changed)
+			opt := noQuiet()
+			opt.Direction, opt.Mode = LeftToRight, ModeMirror
+			opt.Approved = []string{refused(t, left, right, prev, opt).Mark}
+			if _, err := Build(context.Background(), listing(left), listing(right), prev, opt); err != nil {
+				t.Fatalf("the approved change was refused again: %v", err)
+			}
+			c.touch(left, right)
+			refused(t, left, right, prev, opt)
+		})
+	}
+}
+
+// Some storages make up the times they give, and a job that ignores them could
+// never be let run if they counted.
+func TestApprovalIgnoresTimesTheJobDoesNotGoBy(t *testing.T) {
+	left, right, prev := tree(0, 30)
+	opt := noQuiet()
+	opt.CompareBy = CompareSize
+	opt.Approved = []string{refused(t, left, right, prev, opt).Mark}
+	left["f00.txt"] = live("f00.txt", 99, time.Hour)
+	if _, err := Build(context.Background(), listing(left), listing(right), prev, opt); err != nil {
+		t.Errorf("another time for the same file: %v", err)
+	}
+}
+
+func TestApprovalOfAnEmptySideCoversOnlyTheFilesShown(t *testing.T) {
+	_, right, prev := tree(0, 0)
+	opt := noQuiet()
+	var empty *EmptySideError
+	if _, err := Build(context.Background(), listing(scan.Side{}), listing(right), prev, opt); !asEmpty(err, &empty) {
+		t.Fatalf("got %v, want the empty side refused", err)
+	}
+	opt.Approved = []string{empty.Mark()}
+	right["f00.txt"] = live("f00.txt", 77, 0)
+	if _, err := Build(context.Background(), listing(scan.Side{}), listing(right), prev, opt); !asEmpty(err, &empty) {
+		t.Errorf("a file rewritten since: got %v, want the empty side refused again", err)
+	}
+}
