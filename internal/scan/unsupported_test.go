@@ -56,6 +56,27 @@ func TestAKeptSymlinkIsListedAndNotNamed(t *testing.T) {
 	}
 }
 
+func TestAFollowedSymlinkIsNotNamed(t *testing.T) {
+	root := sideWithSubfolder(t).Root()
+	symlinkOrSkip(t, filepath.Join("..", "top.txt"), filepath.Join(root, "Projects", "link.txt"))
+	t.Setenv("RCLONE_COPY_LINKS", "true")
+	side, err := fs.NewFs(context.Background(), root)
+	if err != nil {
+		t.Fatalf("fs: %v", err)
+	}
+
+	l, err := List(context.Background(), side, Options{})
+	if err != nil {
+		t.Fatalf("list: %v", err)
+	}
+	if l.Files["Projects/link.txt"] == nil {
+		t.Fatalf("the followed link was not listed: %+v", l.Files)
+	}
+	if len(l.Unsupported) != 0 {
+		t.Fatalf("unsupported %+v, want none", l.Unsupported)
+	}
+}
+
 func TestAnExcludedSymlinkIsNotNamed(t *testing.T) {
 	side := sideWithSubfolder(t)
 	symlinkOrSkip(t, filepath.Join(side.Root(), "top.txt"), filepath.Join(side.Root(), "Projects", "link.txt"))

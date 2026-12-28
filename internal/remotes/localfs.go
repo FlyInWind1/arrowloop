@@ -2,6 +2,7 @@ package remotes
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -15,6 +16,7 @@ import (
 	"github.com/rclone/rclone/lib/encoder"
 
 	"github.com/junkerderprovinz/arrowloop/internal/ownfiles"
+	"github.com/junkerderprovinz/arrowloop/internal/scan"
 )
 
 func init() {
@@ -25,7 +27,8 @@ func init() {
 				return nil, err
 			}
 			var opt struct {
-				Enc encoder.MultiEncoder `config:"encoding"`
+				Enc         encoder.MultiEncoder `config:"encoding"`
+				FollowLinks bool                 `config:"copy_links"`
 			}
 			if err := configstruct.Set(m, &opt); err != nil {
 				return nil, err
@@ -34,23 +37,24 @@ func init() {
 			if err == rclonefs.ErrorIsFile {
 				at = filepath.Dir(at)
 			}
-			return newLocalFs(f, at, opt.Enc), err
+			return newLocalFs(f, at, opt.Enc, opt.FollowLinks), err
 		}
 	})
 }
 
 // localFs is rclone's local backend without the right to change ArrowLoop's
-// own files. A plain path, an alias and every backend that wraps another one
-// open their local folders through it.
+// own files or to write through a linked folder. A plain path, an alias and
+// every backend that wraps another one open their local folders through it.
 type localFs struct {
 	rclonefs.Fs
 	root     string
 	enc      encoder.MultiEncoder
+	follow   bool
 	features rclonefs.Features
 }
 
-func newLocalFs(inner rclonefs.Fs, root string, enc encoder.MultiEncoder) *localFs {
-	f := &localFs{Fs: inner, root: root, enc: enc, features: *inner.Features()}
+func newLocalFs(inner rclonefs.Fs, root string, enc encoder.MultiEncoder, follow bool) *localFs {
+	f := &localFs{Fs: inner, root: root, enc: enc, follow: follow, features: *inner.Features()}
 	was := f.features
 	f.features.PutStream = f.Put
 	// Without it rclone moves a folder file by file, and each file is checked.
@@ -116,7 +120,23 @@ func (f *localFs) path(remote string) string {
 	return filepath.Join(f.root, filepath.FromSlash(f.enc.FromStandardPath(name)))
 }
 
-func (f *localFs) check(remote string) error { return ownfiles.Check(f.path(remote)) }
+func (f *localFs) check(remote string) error {
+	if err := ownfiles.Check(f.path(remote)); err != nil || f.follow {
+		return err
+	}
+	for i := strings.LastIndexByte(remote, '/'); i > 0; i = strings.LastIndexByte(remote[:i], '/') {
+		dir := remote[:i]
+		// Someone may keep the trash and the old versions on another drive.
+		if dir == scan.MetaDir {
+			continue
+		}
+		info, err := os.Lstat(filepath.Join(f.root, filepath.FromSlash(f.enc.FromStandardPath(dir))))
+		if err == nil && info.Mode()&os.ModeSymlink != 0 {
+			return fmt.Errorf("%s is a link to another folder, and nothing is changed through a link", dir)
+		}
+	}
+	return nil
+}
 
 func (f *localFs) object(o rclonefs.Object, err error) (rclonefs.Object, error) {
 	if inner, ok := o.(*local.Object); ok && inner != nil {

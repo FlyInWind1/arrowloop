@@ -6,7 +6,9 @@ import (
 	"errors"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"runtime"
 	"testing"
 	"time"
 
@@ -201,5 +203,90 @@ func TestAKeptLinkLeadsNoChangeOutOfTheJobsFolder(t *testing.T) {
 	}
 	if body, err := os.ReadFile(filepath.Join(outside, "keep")); err != nil || string(body) != "own" {
 		t.Errorf("the file outside holds %q (%v)", body, err)
+	}
+}
+
+func TestAFolderThatIsALinkTakesNoChange(t *testing.T) {
+	ctx := context.Background()
+	top := t.TempDir()
+	side, outside := filepath.Join(top, "side"), filepath.Join(top, "outside")
+	for _, d := range []string{side, outside} {
+		if err := os.Mkdir(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(outside, "keep"), []byte("own"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"d", "e" + rclonefs.LinkSuffix, ".arrowloop"} {
+		linkFolder(t, filepath.Join(side, name), outside)
+	}
+	f := openFs(t, side)
+	if err := put(f, "a", "planted"); err != nil {
+		t.Fatal(err)
+	}
+	a, err := f.NewObject(ctx, "a")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for name, change := range map[string]func() error{
+		"put":           func() error { return put(f, "d/planted", "planted") },
+		"put deeper":    func() error { return put(f, "d/sub/planted", "planted") },
+		"put by suffix": func() error { return put(f, "e"+rclonefs.LinkSuffix+"/planted", "planted") },
+		"mkdir":         func() error { return f.Mkdir(ctx, "d/planted") },
+		"move": func() error {
+			_, err := f.Features().Move(ctx, a, "d/keep")
+			return err
+		},
+		"remove": func() error {
+			o, err := f.NewObject(ctx, "d/keep")
+			if err != nil {
+				return err
+			}
+			return o.Remove(ctx)
+		},
+	} {
+		if err := change(); err == nil {
+			t.Errorf("%s went through the link", name)
+		}
+	}
+	entries, err := os.ReadDir(outside)
+	if err != nil || len(entries) != 1 {
+		t.Errorf("the folder outside holds %v (%v)", entries, err)
+	}
+	if body, err := os.ReadFile(filepath.Join(outside, "keep")); err != nil || string(body) != "own" {
+		t.Errorf("the file outside holds %q (%v)", body, err)
+	}
+
+	if err := put(f, ".arrowloop/trash/a", "old"); err != nil {
+		t.Errorf("the trash of someone who keeps it on another drive: %v", err)
+	}
+}
+
+func TestALinkIsWrittenThroughWhereLinksAreFollowed(t *testing.T) {
+	side, outside := t.TempDir(), t.TempDir()
+	linkFolder(t, filepath.Join(side, "d"), outside)
+	t.Setenv("RCLONE_COPY_LINKS", "true")
+	if err := put(openFs(t, side), "d/a", "a"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(outside, "a")); err != nil {
+		t.Error(err)
+	}
+}
+
+// linkFolder makes a link to a folder, on Windows a junction, which anyone may
+// create there.
+func linkFolder(t *testing.T, at, target string) {
+	t.Helper()
+	if runtime.GOOS != "windows" {
+		if err := os.Symlink(target, at); err != nil {
+			t.Fatal(err)
+		}
+		return
+	}
+	if out, err := exec.Command("cmd", "/c", "mklink", "/J", at, target).CombinedOutput(); err != nil {
+		t.Fatalf("make a junction: %v: %s", err, out)
 	}
 }

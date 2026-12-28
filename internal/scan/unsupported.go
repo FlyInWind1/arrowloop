@@ -46,7 +46,7 @@ func (p pruned) noteUnsupported(dir string, listed rclonefs.DirEntries) {
 			continue
 		}
 		if carried == nil {
-			carried = translatedLinks(listed)
+			carried = carriedNames(listed)
 		}
 		if carried[rel] {
 			continue
@@ -57,16 +57,15 @@ func (p pruned) noteUnsupported(dir string, listed rclonefs.DirEntries) {
 	}
 }
 
-// translatedLinks returns the paths of the links a listing holds as
-// ".rclonelink" files.
-func translatedLinks(listed rclonefs.DirEntries) map[string]bool {
-	links := map[string]bool{}
+// carriedNames returns the paths a listing holds, a kept link under the name
+// it has on the disk. A backend told to follow links lists one as the file or
+// folder it leads to.
+func carriedNames(listed rclonefs.DirEntries) map[string]bool {
+	names := map[string]bool{}
 	for _, entry := range listed {
-		if name, ok := strings.CutSuffix(entry.Remote(), rclonefs.LinkSuffix); ok {
-			links[name] = true
-		}
+		names[strings.TrimSuffix(entry.Remote(), rclonefs.LinkSuffix)] = true
 	}
-	return links
+	return names
 }
 
 // unsupportedKind names the entry type, or returns "" for something the engine

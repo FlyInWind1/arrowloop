@@ -338,16 +338,21 @@ func passOverSealed(left, right *scan.Listing, visible map[string]state.Entry, f
 	return skips, nil
 }
 
-// leaveUnread takes each folder a side could not read out of both listings and
-// out of the record, so the run neither copies into it nor removes anything
-// under it on either side. Its record rows stay for the next run that can read
-// it. within reports whether a path lies in one of those folders.
+// leaveUnread takes each folder a side could not read, and each entry it
+// cannot carry, out of both listings and out of the record, so the run neither
+// copies into it nor removes anything under it on either side. Its record rows
+// stay for the next run that can read it. A folder replaced by a link counts
+// too, since a copy into it would land where the link leads. within reports
+// whether a path lies in one of those folders.
 func leaveUnread(left, right *scan.Listing, visible map[string]state.Entry, fold bool) (skips []plan.Skip, within func(string) bool) {
 	var trees []string
 	for _, side := range []plan.Side{plan.Left, plan.Right} {
 		listing := left
 		if side == plan.Right {
 			listing = right
+		}
+		for _, u := range listing.Unsupported {
+			trees = append(trees, pathid.Key(u.Path, fold))
 		}
 		for _, u := range listing.Unreadable {
 			trees = append(trees, pathid.Key(u.Path, fold))
