@@ -1,39 +1,38 @@
 import type { Plan } from "./api";
-import { toConfirm } from "../../web/src/lib/confirmDeletes.ts";
 import { canFlip } from "../../web/src/lib/flip.ts";
 
 /** Which version of a conflicted file a run keeps. */
 export type Keep = "both" | "left" | "right";
 
 export interface FlipRun {
-  only?: string[];
-  shown?: Record<string, { kind: string; from?: string; to?: string }>;
+  only: string[];
+  shown: Record<string, { kind: string; from?: string; to?: string }>;
   flip?: string[];
   resolve?: Record<string, Keep>;
 }
 
 /**
- * What a run of the previewed plan sends once rows are turned around, left
- * out or conflicts answered: every row that runs, held to what it showed, and
- * the turned ones by name, then the answers. With nothing turned, left out,
- * waiting or answered the plain run is enough.
+ * What a run of the previewed plan sends: every row that runs, held to what it
+ * showed, so files changed since the preview wait for the next one, then the
+ * turned rows by name and the answers to conflicts.
  */
 export function flipRun(
   plan: Plan,
   flipped: Set<string>,
-  answers: Record<string, Keep> = {},
+  answers: Map<string, Keep> = new Map(),
   off: Set<string> = new Set(),
-): FlipRun | undefined {
+): FlipRun {
   const rows = [...plan.actions, ...(plan.dirs ?? [])].filter((a) => !off.has(a.path));
   const flip = rows.filter((a) => flipped.has(a.path) && canFlip(a)).map((a) => a.path);
-  const resolve: Record<string, Keep> = {};
-  for (const a of plan.actions) {
-    const keep = answers[a.path];
-    if (a.kind === "conflict" && keep && !off.has(a.path)) resolve[a.path] = keep;
-  }
-  const answered = Object.keys(resolve).length > 0 ? { resolve } : {};
-  if (flip.length === 0 && off.size === 0 && toConfirm(plan).size === 0) return answered.resolve ? answered : undefined;
-  const shown: NonNullable<FlipRun["shown"]> = {};
-  for (const a of rows) shown[a.path] = { kind: a.kind, from: a.from, to: a.to };
-  return { only: rows.map((a) => a.path), shown, ...(flip.length > 0 ? { flip } : {}), ...answered };
+  const resolve = plan.actions.flatMap((a) => {
+    const keep = answers.get(a.path);
+    return a.kind === "conflict" && keep && !off.has(a.path) ? [[a.path, keep] as const] : [];
+  });
+  return {
+    only: rows.map((a) => a.path),
+    // fromEntries, since assigning to a file named __proto__ would lose it.
+    shown: Object.fromEntries(rows.map((a) => [a.path, { kind: a.kind, from: a.from, to: a.to }])),
+    ...(flip.length > 0 ? { flip } : {}),
+    ...(resolve.length > 0 ? { resolve: Object.fromEntries(resolve) } : {}),
+  };
 }

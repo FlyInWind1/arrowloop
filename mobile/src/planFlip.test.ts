@@ -20,36 +20,43 @@ const plan: Plan = {
   agreed: 0,
 };
 
-test("a plan with nothing turned around runs as it always did", () => {
-  assert.equal(flipRun(plan, new Set()), undefined);
+const rows = {
+  only: ["new.txt", "both.txt", "photos"],
+  shown: {
+    "new.txt": { kind: "copy", from: "right", to: "left" },
+    "both.txt": { kind: "conflict", from: undefined, to: undefined },
+    photos: { kind: "mkdir", from: undefined, to: "left" },
+  },
+};
+
+test("a run from the preview does what the preview showed and nothing else", () => {
+  assert.deepEqual(flipRun(plan, new Set()), rows);
 });
 
 test("a conflict cannot be turned around", () => {
-  assert.equal(flipRun(plan, new Set(["both.txt"])), undefined);
+  assert.deepEqual(flipRun(plan, new Set(["both.txt"])), rows);
 });
 
 test("a turned row is named, and every row is held to what it showed", () => {
-  assert.deepEqual(flipRun(plan, new Set(["new.txt"])), {
-    only: ["new.txt", "both.txt", "photos"],
-    shown: {
-      "new.txt": { kind: "copy", from: "right", to: "left" },
-      "both.txt": { kind: "conflict", from: undefined, to: undefined },
-      photos: { kind: "mkdir", from: undefined, to: "left" },
-    },
-    flip: ["new.txt"],
-  });
+  assert.deepEqual(flipRun(plan, new Set(["new.txt"])), { ...rows, flip: ["new.txt"] });
 });
 
-test("a conflict's answer goes with the run without holding the other rows", () => {
-  assert.deepEqual(flipRun(plan, new Set(), { "both.txt": "left" }), { resolve: { "both.txt": "left" } });
+test("a conflict's answer goes with the run", () => {
+  assert.deepEqual(flipRun(plan, new Set(), new Map([["both.txt", "left"]])), { ...rows, resolve: { "both.txt": "left" } });
 });
 
 test("an answer and a turned row go together", () => {
-  assert.deepEqual(flipRun(plan, new Set(["new.txt"]), { "both.txt": "both" })?.resolve, { "both.txt": "both" });
+  assert.deepEqual(flipRun(plan, new Set(["new.txt"]), new Map([["both.txt", "both"]])).resolve, { "both.txt": "both" });
 });
 
 test("an answer for a row that is not a conflict is not sent", () => {
-  assert.equal(flipRun(plan, new Set(), { "new.txt": "left" }), undefined);
+  assert.deepEqual(flipRun(plan, new Set(), new Map([["new.txt", "left"]])), rows);
+});
+
+test("a file can have a name JavaScript keeps for itself", () => {
+  const odd: Plan = { ...plan, actions: [{ path: "__proto__", kind: "conflict", reason: reason("changedBoth") }], dirs: [] };
+  const sent = JSON.stringify(flipRun(odd, new Set(), new Map([["__proto__", "left"]])));
+  assert.equal(sent, '{"only":["__proto__"],"shown":{"__proto__":{"kind":"conflict"}},"resolve":{"__proto__":"left"}}');
 });
 
 test("a conflict in the preview is answered on the ground it shares with its row, without an outline", () => {
@@ -84,18 +91,18 @@ const asking: Plan = {
 };
 
 test("deletions left unticked stay out of the run, which names every other row", () => {
-  const sent = flipRun(asking, new Set(), {}, new Set(["gone.txt", "emptied"]));
+  const sent = flipRun(asking, new Set(), new Map(), new Set(["gone.txt", "emptied"]));
   assert.deepEqual(sent, { only: ["new.txt"], shown: { "new.txt": { kind: "copy", from: "left", to: "right" } } });
 });
 
 test("a ticked deletion is named with what it showed, so it runs", () => {
-  const sent = flipRun(asking, new Set(), {}, new Set(["emptied"]));
-  assert.deepEqual(sent?.only, ["new.txt", "gone.txt"]);
-  assert.deepEqual(sent?.shown?.["gone.txt"], { kind: "delete", from: undefined, to: "right" });
+  const sent = flipRun(asking, new Set(), new Map(), new Set(["emptied"]));
+  assert.deepEqual(sent.only, ["new.txt", "gone.txt"]);
+  assert.deepEqual(sent.shown["gone.txt"], { kind: "delete", from: undefined, to: "right" });
 });
 
 test("a row left out is missing from the run, and a conflict left out sends no answer", () => {
-  assert.deepEqual(flipRun(plan, new Set(), { "both.txt": "left" }, new Set(["new.txt", "both.txt"])), {
+  assert.deepEqual(flipRun(plan, new Set(), new Map([["both.txt", "left"]]), new Set(["new.txt", "both.txt"])), {
     only: ["photos"],
     shown: { photos: { kind: "mkdir", from: undefined, to: "left" } },
   });

@@ -50,7 +50,7 @@ export function Plan() {
   const [listed, setListed] = useState<Job>();
   const [flipped, setFlipped] = useState<Set<string>>(new Set());
   const [off, setOff] = useState<Set<string>>(new Set());
-  const [answers, setAnswers] = useState<Record<string, Keep>>({});
+  const [answers, setAnswers] = useState<Map<string, Keep>>(new Map());
 
   useEffect(() => {
     const leaving = new AbortController();
@@ -183,8 +183,8 @@ export function Plan() {
                     <ConflictFrame
                       sideOf={sideOf}
                       out={item.out}
-                      keep={answers[action.path] ?? action.resolve ?? "both"}
-                      onKeep={(keep) => setAnswers((was) => ({ ...was, [action.path]: keep }))}
+                      keep={answers.get(action.path) ?? action.resolve ?? "both"}
+                      onKeep={(keep) => setAnswers((was) => new Map(was).set(action.path, keep))}
                     >
                       {line}
                     </ConflictFrame>
