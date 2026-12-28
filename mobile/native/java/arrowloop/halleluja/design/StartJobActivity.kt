@@ -13,6 +13,7 @@ import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.util.Log
 import android.util.TypedValue
 import android.view.Gravity
@@ -40,8 +41,10 @@ class StartJobActivity : Activity() {
 
     private lateinit var look: Look
 
-    /** Whether the lock was given, which a turn of the screen keeps. */
+    /** Whether the lock was given, which holds through a turn of the screen and AWAY_MS elsewhere. */
     private var unlocked = false
+    private var asking = false
+    private var leftAt = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -60,29 +63,45 @@ class StartJobActivity : Activity() {
             isAppearanceLightNavigationBars = look.light
         }
 
-        // The app's own lock guards the job names here too.
-        unlocked = savedInstanceState?.getBoolean(UNLOCKED) == true
+        unlocked = SystemClock.elapsedRealtime() < (savedInstanceState?.getLong(UNLOCKED_UNTIL) ?: 0L)
+        // Recreated while the prompt is up, the prompt's answer is still to come.
+        asking = savedInstanceState?.getBoolean(ASKING) == true
+        if (!asking && (unlocked || !ask())) show()
+    }
+
+    /** Asks for the app's own lock, which guards the job names here too, or returns false where there is none. */
+    private fun ask(): Boolean {
         val keyguard = getSystemService(KeyguardManager::class.java)
-        if (look.lock && !unlocked && keyguard?.isDeviceSecure == true) {
-            // Recreated while the prompt is up, the prompt's answer is still to come.
-            if (savedInstanceState != null) return
-            @Suppress("DEPRECATION")
-            val ask = keyguard.createConfirmDeviceCredentialIntent(null, null)
-            if (ask != null) {
-                startActivityForResult(ask, UNLOCK)
-                return
-            }
-        }
-        show()
+        if (!look.lock || keyguard?.isDeviceSecure != true) return false
+        @Suppress("DEPRECATION")
+        val prompt = keyguard.createConfirmDeviceCredentialIntent(null, null) ?: return false
+        asking = true
+        startActivityForResult(prompt, UNLOCK)
+        return true
+    }
+
+    override fun onStop() {
+        super.onStop()
+        leftAt = SystemClock.elapsedRealtime()
+    }
+
+    override fun onRestart() {
+        super.onRestart()
+        if (!unlocked || SystemClock.elapsedRealtime() - leftAt < AWAY_MS) return
+        unlocked = false
+        setContentView(View(this))
+        if (!ask()) show()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putBoolean(UNLOCKED, unlocked)
+        outState.putLong(UNLOCKED_UNTIL, if (unlocked) SystemClock.elapsedRealtime() + AWAY_MS else 0L)
+        outState.putBoolean(ASKING, asking)
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (requestCode != UNLOCK) return
+        asking = false
         if (resultCode != RESULT_OK) {
             finish()
             return
@@ -261,7 +280,11 @@ class StartJobActivity : Activity() {
     companion object {
         private const val TAG = "ArrowLoop"
         private const val UNLOCK = 1
-        private const val UNLOCKED = "unlocked"
+        private const val UNLOCKED_UNTIL = "unlockedUntil"
+        private const val ASKING = "asking"
+
+        /** Time away before the lock closes again, as in App.tsx. */
+        private const val AWAY_MS = 60_000L
 
         /** Where EngineModule.setLook keeps what the app hands over. */
         const val PREFS = "look"
