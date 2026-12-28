@@ -25,6 +25,8 @@ export type FortressMember = {
   host?: string
   /** Whether its pages open from here through the fortress. */
   pages: boolean
+  /** Whether the pairing lists it as well. An older engine does not say. */
+  paired?: boolean
 }
 
 /** What one app may do at another, as one switch. */
@@ -118,25 +120,33 @@ function deviceKind(m: FortressMember): FortressInstanceView['deviceKind'] {
   return 'server'
 }
 
+/** A name as a reader takes it in, whatever its case, spacing and invisible characters. */
+const asRead = (name = '') => name.normalize('NFKC').replace(/\p{Cf}/gu, '').replace(/\s+/g, ' ').trim().toLowerCase()
+
 /**
- * Whether another member claims m's app on m's server or device. One of the
- * two could be pretending, so Open asks first.
+ * Whether another member claims m's app or its name on m's server or device.
+ * One of the two could be pretending, so Open asks first.
  */
 function doubted(m: FortressMember, members: FortressMember[]): boolean {
-  return members.some((o) => o.id !== m.id && !!m.app && o.app === m.app && ((!!m.host && o.host === m.host) || o.device === m.device))
+  const alike = (a?: string, b?: string) => asRead(a) !== '' && asRead(a) === asRead(b)
+  return members.some(
+    (o) => o.id !== m.id && !!m.app && (o.app === m.app || alike(o.name, m.name)) && (alike(o.host, m.host) || asRead(o.device) === asRead(m.device)),
+  )
 }
 
 /** The card a member goes on: its app's, or one of its own under its device's name for a member that never said its app. */
 const cardOf = (m: FortressMember) => m.app || m.id
 
 /**
- * The other apps of the fortress, each with its instances, sorted by name. A
- * member that never said its app has nothing to open.
+ * The other apps of the fortress, each with its instances, sorted by name. The
+ * instances of ArrowLoop itself stand on the pairing cards, except one that
+ * only says it is ArrowLoop. A member that never said its app has nothing to
+ * open.
  */
 export function fortressApps(members: FortressMember[], ago: (unix: number) => string): FortressAppView[] {
   const apps = new Map<string, FortressAppView>()
   for (const m of members) {
-    if (m.app === SELF.id) continue
+    if (m.app === SELF.id && m.paired !== false) continue
     const key = cardOf(m)
     const app = apps.get(key) ?? { id: key, name: m.app ? m.name || m.app : m.device || m.id.slice(-8), instances: [] }
     app.instances.push({

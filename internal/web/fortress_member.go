@@ -756,6 +756,9 @@ type fortressMemberView struct {
 	// open from here through the fortress.
 	Host  string `json:"host,omitempty"`
 	Pages bool   `json:"pages"`
+	// Paired means the pairing lists it as well. The app id is the member's own
+	// word, so it does not tell an instance of this app from another member.
+	Paired bool `json:"paired"`
 }
 
 type fortressPermissionView struct {
@@ -782,6 +785,13 @@ func (s *Server) fortressView() fortressView {
 	v.Joined = true
 	v.PhraseChanged = f.PhraseChanged()
 	v.Members = memberViews(f.Members())
+	paired := map[string]bool{}
+	for _, m := range s.instances() {
+		paired[m.ID] = m.Online() || m.State == group.StateApproved || m.State == group.StatePending
+	}
+	for i := range v.Members {
+		v.Members[i].Paired = paired[v.Members[i].ID]
+	}
 	own := string(pairing.Domain)
 	for _, p := range f.Permissions() {
 		if p.From == own || p.To == own {

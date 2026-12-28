@@ -80,6 +80,39 @@ func (n *node) approvedIn(t *testing.T, id string) bool {
 	return false
 }
 
+// The pairing cards leave a member they do not list to the fortress, whatever
+// app it calls itself.
+func TestTheFortressTellsPairedInstancesFromMembersThatOnlyClaimTheApp(t *testing.T) {
+	url := testRelay(t)
+	a, b := newNode(t, url), newNode(t, url)
+	_, bID := pair(t, a, b)
+	words := newWords(t)
+	secret, err := phrase.Decode(words)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.join(t, words)
+	_, strangerID := openFortress(t, url, nil, "arrowloop", "Attic", func(c *fortress.Config) { c.Secret = secret })
+
+	eventually(t, "the fortress to list both, only one of them as paired", func() bool {
+		var view struct {
+			Members []struct {
+				ID, App string
+				Paired  bool
+			}
+		}
+		a.get(t, "/api/fortress", &view)
+		paired := map[string]bool{}
+		for _, m := range view.Members {
+			if m.App == "arrowloop" {
+				paired[m.ID] = m.Paired
+			}
+		}
+		stranger, listed := paired[strangerID]
+		return len(paired) == 2 && paired[bID] && listed && !stranger
+	})
+}
+
 func TestAContainerOnUnraidGoesByTheServerName(t *testing.T) {
 	t.Setenv("HOST_HOSTNAME", "Tower")
 	a := newNode(t, testRelay(t))

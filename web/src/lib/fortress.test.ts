@@ -7,17 +7,17 @@ const t = (key: keyof typeof en, vars: Record<string, string | number> = {}) =>
   en[key].replace(/\{(\w+)\}/g, (all, name: string) => (name in vars ? String(vars[name]) : all))
 
 function member(over: Partial<FortressMember>): FortressMember {
-  return { id: 'm1', app: 'bombvault', name: 'BombVault', version: '9.1.0', device: 'Tower', deployment: 'container', kind: 'instance', online: true, relay: false, pages: true, ...over }
+  return { id: 'm1', app: 'bombvault', name: 'BombVault', version: '9.1.0', device: 'Tower', deployment: 'container', kind: 'instance', online: true, relay: false, pages: true, paired: false, ...over }
 }
 
 describe('the other apps of the fortress', () => {
-  it('groups the instances by app, leaves ArrowLoop out and sorts by name', () => {
+  it('groups the instances by app, leaves the paired ArrowLoop out and sorts by name', () => {
     const apps = fortressApps(
       [
         member({ id: 'k1', app: 'knightloader', name: 'KnightLoader', device: 'Desk' }),
         member({ id: 'b1' }),
         member({ id: 'b2', device: 'Cellar', online: false, lastSeen: 1_700_000_000 }),
-        member({ id: 'a1', app: 'arrowloop', name: 'ArrowLoop', device: 'Laptop' }),
+        member({ id: 'a1', app: 'arrowloop', name: 'ArrowLoop', device: 'Laptop', paired: true }),
       ],
       () => 'an hour ago',
     )
@@ -26,6 +26,11 @@ describe('the other apps of the fortress', () => {
       ['Tower', 'connected', undefined],
       ['Cellar', 'away', 'an hour ago'],
     ])
+  })
+
+  it('lists a member that calls itself ArrowLoop and is not paired, so it can be removed', () => {
+    const apps = fortressApps([member({ id: 'a1', app: 'arrowloop', name: 'ArrowLoop', device: 'Attic' })], () => '')
+    expect(apps.map((a) => [a.id, a.instances.map((i) => i.device)])).toEqual([['arrowloop', ['Attic']]])
   })
 
   it('shows a member that never said its app by its device, away and with nothing to open', () => {
@@ -62,7 +67,7 @@ describe('the other apps of the fortress', () => {
 
 describe('opening another app', () => {
   it('offers Open on every instance and names each by the end of its id', () => {
-    const [app] = fortressApps([member({ id: '0123456789abcdef' }), member({ id: 'fedcba9876543210', app: 'tollroll', deployment: 'plugin', pages: false })], () => '')
+    const [app] = fortressApps([member({ id: '0123456789abcdef' }), member({ id: 'fedcba9876543210', app: 'tollroll', name: 'TollRoll', deployment: 'plugin', pages: false })], () => '')
     expect(app.instances[0]).toMatchObject({ open: {}, print: '89abcdef', doubt: false })
   })
 
@@ -84,6 +89,22 @@ describe('opening another app', () => {
       ['b3', false],
     ])
     expect(apps.find((a) => a.id === 'knightloader')!.instances.map((i) => i.doubt)).toEqual([true, true, false])
+  })
+})
+
+describe('two apps under one name', () => {
+  it('asks first where another app goes by the same name in the same place, however that is written', () => {
+    const apps = fortressApps(
+      [
+        member({ id: 'b1', host: 'Tower' }),
+        member({ id: 'x1', app: 'bombvault2', name: ' bombvault\u200b', host: 'tower ', device: 'Elsewhere' }),
+        member({ id: 'x2', app: 'bombvault3', name: 'BombVault', device: 'Attic' }),
+        member({ id: 'k1', app: 'knightloader', name: 'KnightLoader' }),
+      ],
+      () => '',
+    )
+    const doubt = Object.fromEntries(apps.flatMap((a) => a.instances.map((i) => [i.id, i.doubt])))
+    expect(doubt).toEqual({ b1: true, x1: true, x2: false, k1: false })
   })
 })
 
