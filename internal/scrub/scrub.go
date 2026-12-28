@@ -20,12 +20,13 @@ func Text(text string) string { return Home(withoutHookOutput(Secrets(text))) }
 // Secrets takes out the parameters and passwords alone, for a text that stays
 // on the machine.
 func Secrets(text string) string {
+	text = brokenAddress.ReplaceAllString(text, `$1"***"`)
 	text = quotedText.ReplaceAllStringFunc(text, func(q string) string {
 		plain, err := strconv.Unquote(q)
 		if err != nil {
 			return q
 		}
-		if shown := WithoutParameters(plain); shown != plain {
+		if shown := quotedUserinfo.ReplaceAllString(WithoutParameters(plain), "$1:***@"); shown != plain {
 			return strconv.Quote(shown)
 		}
 		return q
@@ -81,8 +82,17 @@ func unquoted(q string) string { return q[1 : len(q)-1] }
 var quotedText = regexp.MustCompile(`"(?:[^"\\]|\\.)*"`)
 
 // userinfo finds the password part of an address, as a remote's error may
-// quote one.
-var userinfo = regexp.MustCompile(`([a-zA-Z][a-zA-Z0-9+.-]*://[^/\s:@]*):[^/\s@]*@`)
+// quote one. A password can hold an @ or a slash itself, so it ends at the
+// last @ of the word.
+var userinfo = regexp.MustCompile(`([a-zA-Z][a-zA-Z0-9+.-]*://[^/\s:"]*):(?:[^\s"]*|[^/\s@]*)@`)
+
+// quotedUserinfo is the same in a quoted address, whose end is known, so the
+// password can hold a space too.
+var quotedUserinfo = regexp.MustCompile(`(?s)^([a-zA-Z][a-zA-Z0-9+.-]*://[^/\s:]*):.*@`)
+
+// brokenAddress is Go's error for an address it cannot read. It repeats the
+// part that broke, which for an address with a login may be the password.
+var brokenAddress = regexp.MustCompile(`(parse "(?:[^"\\]|\\.)*@(?:[^"\\]|\\.)*": [^"\n]*)"(?:[^"\\]|\\.)*"`)
 
 // hookStatus is the part of a failed command's error that says how it ended.
 // What follows it is the command's own output.

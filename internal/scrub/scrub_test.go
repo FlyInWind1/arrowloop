@@ -88,6 +88,25 @@ func TestATokenOrPasswordInAnErrorIsLeftOut(t *testing.T) {
 	}
 }
 
+func TestAPasswordThatBreaksItsAddressIsLeftOut(t *testing.T) {
+	for in, want := range map[string]string{
+		`parse "https://bob:pa/ss@host/dav": invalid port ":pa" after host`:       `parse "https://bob:***@host/dav": invalid port "***" after host`,
+		`parse "https://bob:pa ss@host/dav": invalid character " " in host name`:  `parse "https://bob:***@host/dav": invalid character "***" in host name`,
+		`parse "https://bob:p%zz@host/dav": invalid URL escape "%zz"`:             `parse "https://bob:***@host/dav": invalid URL escape "***"`,
+		`parse "https://bob:p\"a/ss@host/dav": invalid port ":p\"a" after host`:   `parse "https://bob:***@host/dav": invalid port "***" after host`,
+		`parse "https://host:port/dav": invalid port ":port" after host`:          `parse "https://host:port/dav": invalid port ":port" after host`,
+		"could not reach ftp://bob:pa@ss@host/path":                               "could not reach ftp://bob:***@host/path",
+		"could not reach ftp://bob:pa/ss@host/path":                               "could not reach ftp://bob:***@host/path",
+		"could not reach ftp://bob@example.org:pass@host/path":                    "could not reach ftp://bob@example.org:***@host/path",
+		`{"url":"https://nas.example:5001/dav","mail":"bob@example.org"}`:         `{"url":"https://nas.example:5001/dav","mail":"bob@example.org"}`,
+		"could not reach https://nas.example:5001/dav, ask bob@example.org about": "could not reach https://nas.example:5001/dav, ask bob@example.org about",
+	} {
+		if got := Text(in); got != want {
+			t.Errorf("Text(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
 func TestWhatAHookPrintedIsLeftOut(t *testing.T) {
 	got := Text("photos: the command before the run failed, so the run did not start: exit status 3: HOOKSECRET")
 	if strings.Contains(got, "HOOKSECRET") || !strings.Contains(got, "exit status 3") {
