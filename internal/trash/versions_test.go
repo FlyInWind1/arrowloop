@@ -3,12 +3,16 @@ package trash
 import (
 	"context"
 	"errors"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
+	_ "github.com/rclone/rclone/backend/ftp"
 	rclonefs "github.com/rclone/rclone/fs"
 
+	"github.com/junkerderprovinz/arrowloop/internal/ftptest"
 	"github.com/junkerderprovinz/arrowloop/internal/scan"
 )
 
@@ -319,5 +323,109 @@ func TestRestoringAVersionReplacesALiveFileOfTheSameSizeAndTime(t *testing.T) {
 	}
 	if body, _ := s.read(t, "notes.txt"); body != "good" {
 		t.Errorf("the live file holds %q after the restore, want the version", body)
+	}
+}
+
+// takenNames answers that every version of a file exists.
+type takenNames struct {
+	rclonefs.Fs
+	asked  int
+	answer func()
+}
+
+func (f *takenNames) NewObject(ctx context.Context, remote string) (rclonefs.Object, error) {
+	if f.asked++; f.answer != nil {
+		f.answer()
+	}
+	return f.Fs.NewObject(ctx, "docs/notes.txt")
+}
+
+func TestTheSearchForAFreeNameEnds(t *testing.T) {
+	s := newSide(t)
+	s.put(t, "docs/notes.txt", "the live text", time.Time{})
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	full := &takenNames{Fs: s.fs}
+	if _, err := freeAside(ctx, full, "docs/notes.txt", time.Now()); err == nil || ctx.Err() != nil {
+		t.Errorf("with every name taken the search gave %v after %d looks", err, full.asked)
+	}
+
+	stopped, stop := context.WithCancel(context.Background())
+	full = &takenNames{Fs: s.fs, answer: stop}
+	if _, err := freeAside(stopped, full, "docs/notes.txt", time.Now()); !errors.Is(err, context.Canceled) || full.asked != 1 {
+		t.Errorf("a stopped search gave %v after %d looks", err, full.asked)
+	}
+}
+
+// stuck never answers a look at a file until it is let go.
+type stuck struct {
+	rclonefs.Fs
+	asked, release chan struct{}
+}
+
+func (f *stuck) NewObject(ctx context.Context, remote string) (rclonefs.Object, error) {
+	f.asked <- struct{}{}
+	<-f.release
+	return nil, errors.New("the server went away")
+}
+
+func TestARestoreDoesNotWaitForOneOnAnotherSide(t *testing.T) {
+	slow := &stuck{Fs: newSide(t).fs, asked: make(chan struct{}, 1), release: make(chan struct{})}
+	ended := make(chan struct{})
+	go func() {
+		_ = RestoreVersion(context.Background(), slow, "docs/notes.txt", "20260907-101500", time.Now())
+		close(ended)
+	}()
+	<-slow.asked
+	defer func() { close(slow.release); <-ended }()
+
+	s := newSide(t)
+	s.put(t, ".arrowloop/versions/docs/notes.txt/20260907-101500.txt", "the old text", time.Time{})
+	done := make(chan error, 1)
+	go func() {
+		done <- RestoreVersion(context.Background(), s.fs, "docs/notes.txt", "20260907-101500", time.Now())
+	}()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Error(err)
+		}
+	case <-time.After(10 * time.Second):
+		t.Error("the restore waited for the other side")
+	}
+}
+
+func TestAVersionComesBackOverASingleFTPConnection(t *testing.T) {
+	s := newSide(t)
+	s.put(t, ".arrowloop/versions/docs/notes.txt/20260907-101500.txt", "the old text", time.Time{})
+	s.put(t, "docs/notes.txt", "the live text", time.Time{})
+	remote := strings.TrimSuffix(ftptest.Start(t, s.root, 1).Remote(t), ":") + ",concurrency=1:"
+	f, err := rclonefs.NewFs(context.Background(), remote)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	now := time.Date(2026, 9, 8, 7, 6, 5, 0, time.UTC)
+	done := make(chan error, 1)
+	go func() {
+		done <- RestoreVersion(context.Background(), f, "docs/notes.txt", "20260907-101500", now)
+	}()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(30 * time.Second):
+		t.Fatal("the restore never ended")
+	}
+	if body, _ := s.read(t, "docs/notes.txt"); body != "the old text" {
+		t.Errorf("the live file holds %q", body)
+	}
+	if body, _ := s.read(t, ".arrowloop/versions/docs/notes.txt/20260908-070605.txt"); body != "the live text" {
+		t.Errorf("the replaced file was kept as %q", body)
+	}
+	if left, _ := filepath.Glob(filepath.Join(os.TempDir(), "arrowloop-restore-*")); len(left) != 0 {
+		t.Errorf("the way between left %v behind", left)
 	}
 }

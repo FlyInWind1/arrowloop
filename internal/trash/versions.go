@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
 	"path"
 	"sort"
 	"strings"
@@ -90,9 +91,9 @@ func pruneVersions(ctx context.Context, f fs.Fs, rel string, keep int) error {
 	return nil
 }
 
-// restoring keeps two restores from picking the same free name before either
-// has copied anything under it.
-var restoring sync.Mutex
+// restoring holds a lock per side, which keeps two restores from picking the
+// same free name before either has copied anything under it.
+var restoring sync.Map
 
 // RestoreVersion puts a kept version back as the live file. Unlike Restore it
 // may replace an existing file, because it first copies that file into the
@@ -112,8 +113,9 @@ func RestoreVersion(ctx context.Context, f fs.Fs, rel, runID string, now time.Ti
 		return fmt.Errorf("%w: %q is its own version", ErrNotAName, dest)
 	}
 
-	restoring.Lock()
-	defer restoring.Unlock()
+	lock, _ := restoring.LoadOrStore(fs.ConfigString(f), &sync.Mutex{})
+	lock.(*sync.Mutex).Lock()
+	defer lock.(*sync.Mutex).Unlock()
 
 	// Looked up first, so a wrong run identifier does not leave a copy of the
 	// live file in the history.
@@ -130,7 +132,7 @@ func RestoreVersion(ctx context.Context, f fs.Fs, rel, runID string, now time.Ti
 		if err != nil {
 			return err
 		}
-		if err := operations.CopyFile(ctx, f, f, aside, dest); err != nil {
+		if err := copyWithin(ctx, f, aside, dest); err != nil {
 			return fmt.Errorf("keep the current %q before replacing it: %w", dest, err)
 		}
 	}
@@ -138,18 +140,58 @@ func RestoreVersion(ctx context.Context, f fs.Fs, rel, runID string, now time.Ti
 	// rclone takes a live file of the version's size and time for the version.
 	ctx, ci := fs.AddConfig(ctx)
 	ci.IgnoreTimes = true
-	if err := operations.CopyFile(ctx, f, f, dest, src); err != nil {
+	if err := copyWithin(ctx, f, dest, src); err != nil {
 		return err
 	}
 	mediastore.Changed(f, dest)
 	return nil
 }
 
+// spool is the name of the folder a file waits in on its way through this
+// machine.
+const spool = "arrowloop-restore-*"
+
+// copyWithin copies a file of f to another name on f. An FTP target limited to
+// one connection reads and writes over the same one, so the write would wait
+// for good for the read to end, and the file goes through this machine instead.
+func copyWithin(ctx context.Context, f fs.Fs, dst, src string) error {
+	if !oneConnection(f) {
+		return operations.CopyFile(ctx, f, f, dst, src)
+	}
+	dir, err := os.MkdirTemp("", spool)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = os.RemoveAll(dir) }()
+	here, err := fs.NewFs(ctx, dir)
+	if err != nil {
+		return err
+	}
+	if err := operations.CopyFile(ctx, here, f, "file", src); err != nil {
+		return err
+	}
+	return operations.CopyFile(ctx, f, here, dst, "file")
+}
+
+func oneConnection(f fs.Fs) bool {
+	info, _, _, cfg, err := fs.ConfigFs(fs.ConfigStringFull(fs.UnWrapFs(f)))
+	if err != nil || info.Name != "ftp" {
+		return false
+	}
+	most, _ := cfg.Get("concurrency")
+	return most == "1"
+}
+
+// asideTries is how many seconds freeAside looks ahead, each a request to the
+// side.
+const asideTries = 60
+
 // freeAside names the version that keeps the live file at dest, stamped now or
 // the first free second after it. A name only resolves to the second, and a
 // copy onto a taken one would replace that version.
 func freeAside(ctx context.Context, f fs.Fs, dest string, now time.Time) (string, error) {
-	for at := now.UTC(); ; at = at.Add(time.Second) {
+	at := now.UTC()
+	for range asideTries {
 		aside, err := Versions.at(dest, at.Format(RunIDLayout))
 		if err != nil {
 			return "", err
@@ -160,5 +202,10 @@ func freeAside(ctx context.Context, f fs.Fs, dest string, now time.Time) (string
 		case err != nil && !errors.Is(err, fs.ErrorIsDir):
 			return "", fmt.Errorf("look for a free name to keep %q under: %w", dest, err)
 		}
+		if err := ctx.Err(); err != nil {
+			return "", err
+		}
+		at = at.Add(time.Second)
 	}
+	return "", fmt.Errorf("the current %q cannot be kept, since every name for the next minute is taken by another version: try again later", dest)
 }

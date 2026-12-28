@@ -1,6 +1,7 @@
 // Package ftptest serves a folder over FTP for tests, with a cap on the logins
 // it takes at once like the one the FTP server apps on phones have. It speaks
-// just enough of the protocol for rclone to list the folder and read its files.
+// just enough of the protocol for rclone to list the folder and to read, write
+// and move its files.
 package ftptest
 
 import (
@@ -133,6 +134,8 @@ type session struct {
 	// data waits for the client to open the connection the next listing
 	// goes over.
 	data net.Listener
+	// from is the file the next RNTO renames.
+	from string
 }
 
 func (s *Server) serve(conn net.Conn) {
@@ -191,6 +194,17 @@ func (s *Server) serve(conn net.Conn) {
 			c.modified(arg)
 		case "RETR":
 			c.retrieve(arg)
+		case "STOR":
+			c.store(arg)
+		case "MKD":
+			c.done(os.Mkdir(c.local(arg), 0o755))
+		case "DELE":
+			c.done(os.Remove(c.local(arg)))
+		case "RNFR":
+			c.from = c.local(arg)
+			c.reply("350 where to")
+		case "RNTO":
+			c.done(os.Rename(c.from, c.local(arg)))
 		default:
 			c.reply("502 not implemented")
 		}
@@ -314,6 +328,43 @@ func (c *session) retrieve(name string) {
 		return
 	}
 	c.reply("226 done")
+}
+
+func (c *session) store(name string) {
+	listener, ok := c.takeData()
+	if !ok {
+		return
+	}
+	defer listener.Close()
+
+	f, err := os.Create(c.local(name))
+	if err != nil {
+		c.reply("550 no such folder")
+		return
+	}
+	defer f.Close()
+	c.reply("150 send it")
+	conn, err := listener.Accept()
+	if err != nil {
+		c.reply("425 no data connection")
+		return
+	}
+	_, err = io.Copy(f, conn)
+	conn.Close()
+	if err != nil {
+		c.reply("426 the file was cut short")
+		return
+	}
+	c.reply("226 done")
+}
+
+// done answers a command that changes one entry.
+func (c *session) done(err error) {
+	if err != nil {
+		c.reply("550 not done")
+		return
+	}
+	c.reply("250 done")
 }
 
 func (c *session) stat(name string) {
