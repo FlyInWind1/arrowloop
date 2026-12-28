@@ -20,16 +20,9 @@ func (r *Runner) RunAutomatically(ctx context.Context, name string) (history.Run
 	if !ok {
 		return history.Run{}, fmt.Errorf("no job called %q", name)
 	}
-	if cond := r.condition(); cond != nil {
-		if err := cond(ctx, j); err != nil {
-			var hold job.NetworkHold
-			if errors.As(err, &hold) {
-				r.offNetwork.note(j.Key(), time.Now())
-			}
-			return history.Run{}, fmt.Errorf("%w: %w", ErrHeldBack, err)
-		}
+	if err := r.heldBack(ctx, j); err != nil {
+		return history.Run{}, err
 	}
-	r.offNetwork.clear(j.Key())
 	// A drive in a drawer is remembered rather than logged as a failure, so
 	// the interface can say it is waiting. A before command may be what
 	// mounts it, so such a job finds out from the run.
@@ -57,4 +50,20 @@ func (r *Runner) RunAutomatically(ctx context.Context, name string) (history.Run
 		return r.execute(ctx, j, only, nil, nil, nil, live)
 	})
 	return rec, err
+}
+
+// heldBack asks this machine's condition about an automatic run of j, and
+// remembers a job the network holds so it runs once the network allows it.
+func (r *Runner) heldBack(ctx context.Context, j job.Job) error {
+	if cond := r.condition(); cond != nil {
+		if err := cond(ctx, j); err != nil {
+			var hold job.NetworkHold
+			if errors.As(err, &hold) {
+				r.offNetwork.note(j.Key(), time.Now())
+			}
+			return fmt.Errorf("%w: %w", ErrHeldBack, err)
+		}
+	}
+	r.offNetwork.clear(j.Key())
+	return nil
 }

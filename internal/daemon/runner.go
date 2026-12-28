@@ -422,6 +422,12 @@ func (r *Runner) runClaimed(ctx context.Context, ref string, auto bool, ans answ
 	if j.Left == "" || j.Right == "" {
 		return history.Run{}, nil, fmt.Errorf("%w: %s", ErrHalfWritten, j.Name)
 	}
+	// The machine may be on another network by now as well.
+	if auto {
+		if err := r.heldBack(ctx, j); err != nil {
+			return history.Run{}, nil, err
+		}
+	}
 	name := j.Name
 
 	// The engine's own writes must not come back as a change.

@@ -23,7 +23,8 @@ func TestARunTheNetworkLeftIsOwedAgainOnceTheNetworkIsBack(t *testing.T) {
 	asked := 0
 	r.SetCondition(func(context.Context, job.Job) error {
 		asked++
-		if asked > 1 && !online {
+		// The first two come before the run starts.
+		if asked > 2 && !online {
 			return job.ErrNoNetwork
 		}
 		return nil

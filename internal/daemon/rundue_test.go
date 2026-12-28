@@ -53,7 +53,8 @@ func TestAWakeUpNamesWhatEachDueJobCameTo(t *testing.T) {
 }
 
 // failingDue is a wake-up's runner with one due job whose run fails, and a
-// condition that lets the run start and then answers with after.
+// condition that lets the run start, which asks it twice, and then answers with
+// after.
 func failingDue(t *testing.T, after error) *daemon.Runner {
 	t.Helper()
 	cfg, hist, _, right := fixture(t, func(dir, left, right string) string {
@@ -71,7 +72,7 @@ func failingDue(t *testing.T, after error) *daemon.Runner {
 	asked := 0
 	r.SetCondition(func(context.Context, job.Job) error {
 		asked++
-		if asked == 1 {
+		if asked <= 2 {
 			return nil
 		}
 		return after

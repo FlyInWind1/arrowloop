@@ -19,8 +19,9 @@ import (
 // failure.
 var ErrHeldBack = errors.New("held back by a condition on this machine")
 
-// Condition is asked before every automatic run, and never before a run
-// somebody started by hand. An error holds the run.
+// Condition is asked before every automatic run and again once a run that had
+// to wait for others gets its turn, but never before one somebody started by
+// hand. An error holds the run.
 //
 // It is a function because only the app around the engine can tell the battery,
 // a metered connection or the wifi; the container leaves it nil.
