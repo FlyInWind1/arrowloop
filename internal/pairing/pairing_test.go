@@ -325,3 +325,33 @@ func TestWhereARelayCameFromSurvivesARestart(t *testing.T) {
 		t.Errorf("after a restart = %+v", got)
 	}
 }
+
+func TestAnotherPhraseDropsTheRelayTakenOverFromAMember(t *testing.T) {
+	chosen := time.Date(2026, 12, 20, 10, 0, 0, 0, time.UTC)
+	for _, tc := range []struct {
+		what     string
+		relay    State
+		wantMode string
+		wantURL  string
+	}{
+		{"taken over", State{RelayMode: ModeOwn, RelayURL: "wss://relay.example.org", RelayFrom: "cellar", RelayChosen: chosen}, ModeProject, ""},
+		{"entered here", State{RelayMode: ModeOwn, RelayURL: "wss://relay.example.org", RelayChosen: chosen}, ModeOwn, "wss://relay.example.org"},
+	} {
+		s := paired(t, t.TempDir())
+		if err := s.Update(func(st *State) error {
+			st.RelayMode, st.RelayURL, st.RelayFrom, st.RelayChosen = tc.relay.RelayMode, tc.relay.RelayURL, tc.relay.RelayFrom, tc.relay.RelayChosen
+			return nil
+		}); err != nil {
+			t.Fatal(err)
+		}
+		if st := s.Get(); st.RelayURL != "wss://relay.example.org" {
+			t.Fatalf("a relay %s was dropped within the group", tc.what)
+		}
+		if err := s.Update(func(st *State) error { st.Secret = nil; return nil }); err != nil {
+			t.Fatal(err)
+		}
+		if st := s.Get(); st.Mode() != tc.wantMode || st.RelayURL != tc.wantURL || st.RelayFrom != "" {
+			t.Errorf("a relay %s reads %q %q from %q after leaving the group", tc.what, st.Mode(), st.RelayURL, st.RelayFrom)
+		}
+	}
+}

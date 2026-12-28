@@ -619,6 +619,7 @@ func (s *Server) joinGroup(w http.ResponseWriter, r *http.Request) {
 		}
 		if err := s.Pairing.Update(func(st *pairing.State) error {
 			st.RelayMode, st.RelayURL = pairing.ModeOwn, own
+			st.RelayFrom, st.RelayChosen = "", time.Time{}
 			return nil
 		}); err != nil {
 			writeError(w, http.StatusInternalServerError, err)

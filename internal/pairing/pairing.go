@@ -309,7 +309,8 @@ func (st State) clone() State {
 
 // Update applies fn to a copy of the state and writes the result. When fn
 // returns an error, or the write fails, nothing changes. Another secret, or
-// none, starts the group's state over.
+// none, starts the group's state over and drops a relay taken over from a
+// member.
 func (s *Store) Update(fn func(*State) error) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -323,6 +324,10 @@ func (s *Store) Update(fn func(*State) error) error {
 		kept = blobs{}
 		next.PairingPrevious, next.FortressPrevious, next.MoveFrom = nil, nil, nil
 		next.FortressChanged, next.Removed = time.Time{}, nil
+		// The member this relay came from stays behind in the group before.
+		if next.RelayFrom != "" {
+			next.RelayMode, next.RelayURL, next.RelayFrom, next.RelayChosen = ModeProject, "", "", time.Time{}
+		}
 	}
 	if err := s.write(next, kept); err != nil {
 		return err
