@@ -890,8 +890,12 @@ func followedBy(g *group.Group) string {
 	return addr
 }
 
-func (s *Server) readRelay(w http.ResponseWriter, _ *http.Request) {
-	writeJSON(w, http.StatusOK, s.relayView())
+func (s *Server) readRelay(w http.ResponseWriter, r *http.Request) {
+	v := s.relayView()
+	if proxy, err := url.Parse(v.RelayProxy); err == nil && fromGuest(r) {
+		v.RelayProxy = proxy.Redacted()
+	}
+	writeJSON(w, http.StatusOK, v)
 }
 
 func (s *Server) writeRelay(w http.ResponseWriter, r *http.Request) {

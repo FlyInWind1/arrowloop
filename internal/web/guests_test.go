@@ -166,3 +166,16 @@ func TestAWindowSetsTheSettingsOfAnInstanceWithoutHostNames(t *testing.T) {
 		t.Errorf("empty values for what was never set = %d %s", resp.StatusCode, said)
 	}
 }
+
+func TestTheRelayProxysPasswordStaysWithTheOwner(t *testing.T) {
+	h := newHarness(t)
+	n := nodeWith(t, setup{relay: testRelay(t)}, h)
+	n.saveRelay(t, `{"relayProxy":"socks5://someone:hunter2@127.0.0.1:9050"}`)
+	if status, body := n.send(t, http.MethodGet, "/api/relay/config", ""); status != http.StatusOK || !strings.Contains(string(body), "hunter2") {
+		t.Errorf("the owner reads the relay as %d %s", status, body)
+	}
+	resp, body := doJSON(t, windowOn(t, h).srv, http.MethodGet, "/api/relay/config", "")
+	if resp.StatusCode != http.StatusOK || strings.Contains(body, "hunter2") || !strings.Contains(body, "127.0.0.1:9050") {
+		t.Errorf("a window reads the relay as %d %s", resp.StatusCode, body)
+	}
+}
