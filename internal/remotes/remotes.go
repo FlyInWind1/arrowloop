@@ -203,6 +203,13 @@ func Save(name, backend string, settings map[string]string) error {
 	existed := data.HasSection(name)
 	saved := func(k string) string { v, _ := data.GetValue(name, k); return strings.TrimSpace(v) }
 	oldServer, oldPin := serverOf(saved), saved(hostKeysKey)
+	if was, _ := data.GetValue(name, "type"); existed && was != backend {
+		for _, k := range data.GetKeyList(name) {
+			if IsSecret(was, k) {
+				data.DeleteKey(name, k)
+			}
+		}
+	}
 	data.SetValue(name, "type", backend)
 	if relabel {
 		setLabel(data, name, label)

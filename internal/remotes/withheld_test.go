@@ -224,3 +224,19 @@ func fakeAddress(t *testing.T) *string {
 	})
 	return seen
 }
+
+func TestATargetOfAnotherTypeShowsNoSecretOfTheOldOne(t *testing.T) {
+	const sas = "https://box.example.invalid/?sig=letmein"
+	saved(t, "box", "azureblob", map[string]string{"account": "someone", "sas_url": sas})
+	if err := Save("box", "sftp", map[string]string{"host": "files.example.invalid"}); err != nil {
+		t.Fatal(err)
+	}
+	for key, value := range shown(t, "box") {
+		if strings.Contains(value, "letmein") {
+			t.Errorf("%s shows %q", key, value)
+		}
+	}
+	if got := stored("box", "sas_url"); got != "" {
+		t.Errorf("the sftp target still holds the sas_url %q", got)
+	}
+}
