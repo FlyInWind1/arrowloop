@@ -11,6 +11,7 @@ import (
 	"io"
 	"io/fs"
 	"net/http"
+	"net/url"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -1074,9 +1075,10 @@ func (s spa) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	name := path[1:]
 
-	// Inside a page from another address a click meant for that page could
-	// land here.
-	w.Header().Set("Content-Security-Policy", "frame-ancestors 'self'")
+	// Inside a page from elsewhere a click meant for that page could land here.
+	// A dashboard on the same machine, at a port of its own, may show it.
+	host := (&url.URL{Host: r.Host}).Hostname()
+	w.Header().Set("Content-Security-Policy", fmt.Sprintf("frame-ancestors 'self' http://%[1]s:* https://%[1]s:*", host))
 	f, ok := s.open(name)
 	if !ok {
 		// A browser holding a stale index.html asks for a bundle that no

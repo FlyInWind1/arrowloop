@@ -227,13 +227,14 @@ func TestThePageUnderAPrefixHasAValidatorOfItsOwn(t *testing.T) {
 	}
 }
 
-func TestThePageIsFramedOnlyByItsOwnAddress(t *testing.T) {
+func TestThePageIsFramedOnlyByPagesOfItsOwnHost(t *testing.T) {
 	h := newHarness(t)
 	for what, ui := range map[string]fstest.MapFS{"the page": uiFS(), "a build without one": {}} {
 		s := &web.Server{History: h.history, Runner: h.runner, UI: ui, Placeholder: []byte("<html></html>")}
 		rec := httptest.NewRecorder()
-		s.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
-		if got := rec.Header().Get("Content-Security-Policy"); got != "frame-ancestors 'self'" {
+		s.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "http://192.168.1.10:8422/", nil))
+		want := "frame-ancestors 'self' http://192.168.1.10:* https://192.168.1.10:*"
+		if got := rec.Header().Get("Content-Security-Policy"); got != want {
 			t.Errorf("%s came with the policy %q", what, got)
 		}
 	}
