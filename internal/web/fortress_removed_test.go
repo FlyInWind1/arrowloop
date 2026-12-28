@@ -12,6 +12,29 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/web"
 )
 
+func TestAnInstanceThatSteppedOutFollowsItsPairingAndStaysOut(t *testing.T) {
+	url := testRelay(t)
+	a, b := newNode(t, url), newNode(t, url)
+	aID, bID := pair(t, a, b)
+	eventually(t, "the two to meet in the fortress", func() bool { return meets(t, a, bID) && meets(t, b, aID) })
+	b.post(t, "/api/fortress/step-out")
+	eventually(t, "the pairing to go on", func() bool { return a.approvedIn(t, bID) && b.approvedIn(t, aID) })
+
+	words := newWords(t)
+	a.join(t, words)
+	eventually(t, "the instance that stepped out to take the phrase", func() bool { return b.fortress(t).Phrase })
+	eventually(t, "the pairing to go on under it", func() bool { return a.approvedIn(t, bID) && b.approvedIn(t, aID) })
+	if v := b.standing(t); v.Joined || !v.SteppedOut {
+		t.Errorf("after following the pairing = %+v, want still stepped out", v)
+	}
+	if v := b.post(t, "/api/fortress/rejoin"); !v.Joined || v.SteppedOut {
+		t.Errorf("after rejoining = %+v, want in", v)
+	}
+	if got := b.shownPhrase(t); got != words {
+		t.Errorf("after rejoining it holds %q, want the fortress phrase", got)
+	}
+}
+
 func TestTheServedRelayDropsThePhraseFromBeforeOnceTheMoveEnds(t *testing.T) {
 	web.ShortenMoveWait(t, 100*time.Millisecond)
 	url := testRelay(t)

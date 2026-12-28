@@ -291,12 +291,22 @@ func (k fortressKeeper) Keep(secret []byte) error {
 }
 
 // movedKeeper takes the fortress phrase an instance of the pairing hands over
-// on joining the fortress, so that this one follows it there.
+// on joining the fortress, so that this one follows it there. One that stepped
+// out follows with its pairing alone, since only its owner takes it back in.
 type movedKeeper struct{ s *Server }
 
 func (k movedKeeper) Keep(secret []byte) error {
+	out, err := kitfortress.SteppedOut(k.s.Pairing.FortressStore())
+	if err != nil {
+		return err
+	}
 	if err := k.s.Pairing.EnterFortress(secret); err != nil {
 		return err
+	}
+	if out {
+		if err := kitfortress.MarkOut(k.s.Pairing.FortressStore()); err != nil {
+			return err
+		}
 	}
 	k.s.logf("fortress: another instance of the group joined a fortress, and this one follows it")
 	go k.s.applyGroup()
