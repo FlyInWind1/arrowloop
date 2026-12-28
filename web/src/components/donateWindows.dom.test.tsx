@@ -24,4 +24,9 @@ describe('the donate windows', () => {
     render(<div className="glim-settings">{window}</div>)
     expect(backdropParent()).toBe(document.body)
   })
+
+  it('keeps the address of this install from the coffee page', () => {
+    render(<CoffeeDonate onClose={() => {}} />)
+    expect(document.querySelector('iframe')?.getAttribute('referrerpolicy')).toBe('no-referrer')
+  })
 })
