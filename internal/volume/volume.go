@@ -14,11 +14,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
+	"path"
 	"path/filepath"
 	"runtime"
 	"sort"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/junkerderprovinz/arrowloop/internal/hidden"
@@ -49,6 +52,9 @@ type Volume struct {
 	ID    string `json:"id"`
 	Label string `json:"label"`
 	Mount string `json:"mount"`
+
+	// twin is a second place with the same identity, as on a cloned drive.
+	twin string
 }
 
 // ErrNotAttached says a volume is known but not currently here. A job whose
@@ -90,8 +96,13 @@ func Mark(mount, label string) (Marker, error) {
 }
 
 func writeMarker(mount string, m Marker) error {
+	root, err := os.OpenRoot(mount)
+	if err != nil {
+		return fmt.Errorf("open %s: %w", mount, err)
+	}
+	defer root.Close()
 	full := filepath.Join(mount, filepath.FromSlash(markerPath))
-	if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+	if err := root.MkdirAll(path.Dir(markerPath), 0o755); err != nil {
 		return fmt.Errorf("prepare %s: %w", filepath.Dir(full), err)
 	}
 	hidden.Folder(filepath.Dir(full))
@@ -99,7 +110,7 @@ func writeMarker(mount string, m Marker) error {
 	if err != nil {
 		return err
 	}
-	if err := os.WriteFile(full, append(body, '\n'), 0o644); err != nil {
+	if err := root.WriteFile(markerPath, append(body, '\n'), 0o644); err != nil {
 		return fmt.Errorf("write %s: %w", full, err)
 	}
 	return nil
@@ -114,9 +125,14 @@ func readMarker(mount string) (Marker, error) {
 // marker to the current path. When neither exists it returns the error for the
 // current path.
 func readMarkerFrom(mount string) (Marker, string, error) {
+	root, err := os.OpenRoot(mount)
+	if err != nil {
+		return Marker{}, "", err
+	}
+	defer root.Close()
 	var first error
 	for _, rel := range [...]string{markerPath, legacyMarkerPath} {
-		body, err := os.ReadFile(filepath.Join(mount, filepath.FromSlash(rel)))
+		body, err := readSmall(root, rel)
 		if err != nil {
 			if first == nil {
 				first = err
@@ -135,6 +151,28 @@ func readMarkerFrom(mount string) (Marker, string, error) {
 	return Marker{}, "", first
 }
 
+// maxMarker is far more than a marker with a long label takes.
+const maxMarker = 16 << 10
+
+// readSmall reads a marker. The drive may be a stranger's, so the file has to
+// lie on it, be a regular one and stay within maxMarker.
+func readSmall(root *os.Root, name string) ([]byte, error) {
+	// Opening a pipe without the flag waits for somebody to write to it.
+	f, err := root.OpenFile(name, os.O_RDONLY|syscall.O_NONBLOCK, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	info, err := f.Stat()
+	if err != nil {
+		return nil, err
+	}
+	if !info.Mode().IsRegular() || info.Size() > maxMarker {
+		return nil, fmt.Errorf("%s is not a marker", f.Name())
+	}
+	return io.ReadAll(io.LimitReader(f, maxMarker))
+}
+
 // Candidates lists the mount points a marked volume could be sitting on. It is
 // a variable so tests can point it at their own directories.
 var Candidates = platformCandidates
@@ -142,19 +180,36 @@ var Candidates = platformCandidates
 // Attached lists every marked volume that is here right now.
 func Attached() []Volume {
 	var out []Volume
-	seen := map[string]bool{}
+	seen := map[string]int{}
 	for _, mount := range places() {
 		m, err := readMarker(mount)
-		if err != nil || seen[m.ID] {
+		if err != nil {
 			continue
 		}
-		seen[m.ID] = true
-		v := Volume{ID: m.ID, Label: m.Label, Mount: mount}
-		remember(v)
-		out = append(out, v)
+		if i, ok := seen[m.ID]; ok {
+			if out[i].twin == "" && !sameFolder(out[i].Mount, mount) {
+				out[i].twin = mount
+			}
+			continue
+		}
+		seen[m.ID] = len(out)
+		out = append(out, Volume{ID: m.ID, Label: m.Label, Mount: mount})
+	}
+	for _, v := range out {
+		if v.twin == "" {
+			remember(v)
+		}
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Label < out[j].Label })
 	return out
+}
+
+// sameFolder reports whether two mounts lead to one folder, as a drive mounted
+// twice does.
+func sameFolder(a, b string) bool {
+	one, errOne := os.Stat(a)
+	other, errOther := os.Stat(b)
+	return errOne == nil && errOther == nil && os.SameFile(one, other)
 }
 
 // places lists where Attached looks: the candidates first, then where each
@@ -177,12 +232,17 @@ func places() []string {
 	return out
 }
 
-// Find locates a volume by its identity.
+// Find locates a volume by its identity. Two drives with one identity are an
+// error rather than a guess, because a job would write to the wrong one.
 func Find(id string) (Volume, error) {
 	for _, v := range Attached() {
-		if v.ID == id {
-			return v, nil
+		if v.ID != id {
+			continue
 		}
+		if v.twin != "" {
+			return Volume{}, fmt.Errorf("two attached drives carry the identity of %q: %s and %s; detach one of them, or delete the file %s on the copy and register it as a drive of its own", v.Label, v.Mount, v.twin, markerPath)
+		}
+		return v, nil
 	}
 	return Volume{}, fmt.Errorf("%w: %s", ErrNotAttached, id)
 }

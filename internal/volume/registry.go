@@ -3,6 +3,7 @@ package volume
 import (
 	"encoding/json"
 	"os"
+	"path"
 	"path/filepath"
 	"sort"
 	"sync"
@@ -94,22 +95,32 @@ func Forget(id string) {
 	writeRegistry(kept)
 }
 
-// unmark removes the identity file from the volume with this id, if it is
-// attached.
+// unmark removes the identity file from every attached drive with this id.
 func unmark(id string) {
 	for _, v := range Attached() {
 		if v.ID != id {
 			continue
 		}
-		for _, rel := range []string{markerPath, legacyMarkerPath} {
-			full := filepath.Join(v.Mount, filepath.FromSlash(rel))
-			if err := os.Remove(full); err == nil {
-				// The directory goes too, but only when empty: the trash
-				// lives under it.
-				_ = os.Remove(filepath.Dir(full))
-			}
+		removeMarker(v.Mount)
+		if v.twin != "" {
+			removeMarker(v.twin)
 		}
 		return
+	}
+}
+
+func removeMarker(mount string) {
+	root, err := os.OpenRoot(mount)
+	if err != nil {
+		return
+	}
+	defer root.Close()
+	for _, rel := range []string{markerPath, legacyMarkerPath} {
+		if err := root.Remove(rel); err == nil {
+			// The directory goes too, but only when empty: the trash lives
+			// under it.
+			_ = root.Remove(path.Dir(rel))
+		}
 	}
 }
 

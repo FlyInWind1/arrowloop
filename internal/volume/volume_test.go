@@ -280,3 +280,88 @@ func TestADriveIsFoundWhereItWasLastSeen(t *testing.T) {
 		t.Errorf("found at %q, want %q", v.Mount, mount)
 	}
 }
+
+func TestAMarkerTooLargeToBeOneIsNotRead(t *testing.T) {
+	mount := t.TempDir()
+	m, err := Mark(mount, "Backup")
+	if err != nil {
+		t.Fatalf("mark: %v", err)
+	}
+	withCandidates(t, mount)
+	marker := filepath.Join(mount, filepath.FromSlash(markerPath))
+	body, err := os.ReadFile(marker)
+	if err != nil {
+		t.Fatalf("read the marker: %v", err)
+	}
+	if err := os.WriteFile(marker, append(body, strings.Repeat(" ", 1<<20)...), 0o644); err != nil {
+		t.Fatalf("write the marker: %v", err)
+	}
+	if v, err := Find(m.ID); err == nil {
+		t.Errorf("a marker of a megabyte was read: %+v", v)
+	}
+}
+
+func TestMarkingADriveWritesNothingOutsideIt(t *testing.T) {
+	outside := t.TempDir()
+	link := func(target, at string) string {
+		mount := t.TempDir()
+		at = filepath.Join(mount, filepath.FromSlash(at))
+		if err := os.MkdirAll(filepath.Dir(at), 0o755); err != nil {
+			t.Fatalf("mkdir: %v", err)
+		}
+		if err := os.Symlink(target, at); err != nil {
+			t.Skipf("no links here: %v", err)
+		}
+		return mount
+	}
+	for name, mount := range map[string]string{
+		"the file":   link(filepath.Join(outside, "new.json"), markerPath),
+		"the folder": link(outside, ".arrowloop"),
+	} {
+		if m, err := Mark(mount, "Backup"); err == nil {
+			t.Errorf("%s leads off the drive, and it was marked %+v", name, m)
+		}
+	}
+	if left, err := os.ReadDir(outside); err != nil || len(left) != 0 {
+		t.Errorf("written outside the drive: %v, %v", left, err)
+	}
+}
+
+func TestForgettingADriveRemovesNothingOutsideIt(t *testing.T) {
+	outside, mount := t.TempDir(), t.TempDir()
+	m, err := Mark(outside, "Backup")
+	if err != nil {
+		t.Fatalf("mark: %v", err)
+	}
+	if err := os.Symlink(filepath.Join(outside, ".arrowloop"), filepath.Join(mount, ".arrowloop")); err != nil {
+		t.Skipf("no links here: %v", err)
+	}
+	withCandidates(t, mount)
+	Forget(m.ID)
+	if _, err := os.Stat(filepath.Join(outside, filepath.FromSlash(markerPath))); err != nil {
+		t.Errorf("a marker outside the drive went: %v", err)
+	}
+}
+
+// Which of two drives with one identity a job means is nobody's guess.
+func TestTwoAttachedDrivesWithOneIdentityAreRefused(t *testing.T) {
+	first, second := t.TempDir(), t.TempDir()
+	m, err := Mark(first, "Backup")
+	if err != nil {
+		t.Fatalf("mark: %v", err)
+	}
+	if err := os.CopyFS(second, os.DirFS(first)); err != nil {
+		t.Fatalf("copy the drive: %v", err)
+	}
+	withCandidates(t, first, second)
+
+	_, err = Resolve(Prefix + m.ID + "/photos")
+	if err == nil || errors.Is(err, ErrNotAttached) || !strings.Contains(err.Error(), first) || !strings.Contains(err.Error(), second) {
+		t.Errorf("got %v, want an error that names both places", err)
+	}
+
+	withCandidates(t, first, first)
+	if _, err := Resolve(Prefix + m.ID); err != nil {
+		t.Errorf("one drive offered twice was refused: %v", err)
+	}
+}
