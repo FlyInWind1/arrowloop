@@ -65,6 +65,13 @@ func AtHome(name string) bool {
 	return !strings.Contains(name, ".") || slices.ContainsFunc(homeSuffixes, func(s string) bool { return strings.HasSuffix(name, s) })
 }
 
+// AtThisMachine reports whether name leads here whatever a network says: an IP
+// address, or a localhost name, which a browser resolves by itself.
+func AtThisMachine(name string) bool {
+	_, err := netip.ParseAddr(name)
+	return err == nil || name == "localhost" || strings.HasSuffix(name, ".localhost")
+}
+
 // ErrNoName is why Clean refuses what somebody typed.
 var ErrNoName = errors.New("not a host name")
 

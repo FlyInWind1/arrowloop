@@ -177,7 +177,7 @@ func TestWithoutAPasswordEveryRouteIsOpen(t *testing.T) {
 		{http.MethodPost, "/api/jobs/photos/trash/right/delete"},
 		{http.MethodPost, "/api/jobs/photos/trash/left/prune"},
 	} {
-		if code := send(t, srv, c.method, c.path, json, "tower.local"); code == http.StatusForbidden {
+		if code := send(t, srv, c.method, c.path, json, "localhost"); code == http.StatusForbidden {
 			t.Errorf("%s %s answered %d without a password", c.method, c.path, code)
 		}
 	}

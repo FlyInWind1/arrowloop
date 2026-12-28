@@ -97,6 +97,9 @@ type setup struct {
 	route func(http.Handler) (*direct.Route, error)
 	// ui is the built interface the instance serves.
 	ui fs.FS
+	// at is the address requests arrive at, in place of the test server's own
+	// on this machine.
+	at net.IP
 }
 
 func nodeWith(t *testing.T, su setup, h *harness) *node {
@@ -142,6 +145,12 @@ func nodeWith(t *testing.T, su setup, h *harness) *node {
 	handler := s.Handler()
 	if su.guard {
 		handler = s.Guard(handler)
+	}
+	if su.at != nil {
+		inner := handler
+		handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			inner.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), http.LocalAddrContextKey, &net.TCPAddr{IP: su.at, Port: 8422})))
+		})
 	}
 	h.srv.Config.Handler = handler
 	if su.lan != nil {

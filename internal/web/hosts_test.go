@@ -29,7 +29,32 @@ const (
 func openNode(t *testing.T) *node {
 	t.Helper()
 	t.Setenv(web.PasswordHashEnv, "")
-	return nodeWith(t, setup{relay: testRelay(t), guard: true, ui: shownUI}, newHarness(t))
+	return nodeWith(t, setup{relay: testRelay(t), guard: true, ui: shownUI, at: net.IPv4(192, 168, 1, 5)}, newHarness(t))
+}
+
+func TestOnlyThisMachinesNamesWorkOverLoopback(t *testing.T) {
+	t.Setenv(web.PasswordHashEnv, "")
+	n := nodeWith(t, setup{relay: testRelay(t), guard: true, ui: shownUI}, newHarness(t))
+	for _, host := range []string{"127.0.0.1:8422", "[::1]:8422", "localhost:8422", "arrowloop.localhost"} {
+		if status, body := n.under(t, host, http.MethodGet, "/api/jobs", ""); status != http.StatusOK {
+			t.Errorf("%s = %d %s", host, status, body)
+		}
+	}
+	homes := []string{"tower", "tower.local", "portal.lan", "nas.tail1234.ts.net"}
+	for _, host := range homes {
+		if status, body := n.under(t, host, http.MethodGet, "/api/jobs", ""); !refusedName(status, body) {
+			t.Errorf("%s = %d %s before anybody allowed it", host, status, body)
+		}
+		if status, _ := n.under(t, host, http.MethodGet, "/", ""); status != http.StatusOK {
+			t.Errorf("the page that asks for %s = %d", host, status)
+		}
+		if status, body := n.under(t, "127.0.0.1:8422", http.MethodPost, "/api/hosts", `{"host":"`+host+`"}`); status != http.StatusOK {
+			t.Errorf("allowing %s = %d %s", host, status, body)
+		}
+		if status, body := n.under(t, host, http.MethodGet, "/api/jobs", ""); status != http.StatusOK {
+			t.Errorf("%s = %d %s after it was allowed", host, status, body)
+		}
+	}
 }
 
 // under makes one request as the page of a browser that reached n as host.
@@ -241,7 +266,7 @@ func TestWhatChecksItsCallerItselfAnswersUnderAnyName(t *testing.T) {
 func TestPairedInstancesReachEachOtherAndTheirWindowsUnderAnyName(t *testing.T) {
 	t.Setenv(web.PasswordHashEnv, "")
 	url := testRelay(t)
-	a := nodeWith(t, setup{relay: url, guard: true, ui: shownUI}, newHarness(t))
+	a := nodeWith(t, setup{relay: url, guard: true, ui: shownUI, at: net.IPv4(192, 168, 1, 5)}, newHarness(t))
 	b := nodeWith(t, setup{relay: url, guard: true, ui: shownUI}, newHarness(t))
 	_, bID := pair(t, a, b)
 	eventually(t, "the other instance answering", func() bool {
@@ -311,7 +336,7 @@ func TestWhatIsNoNameOrWorksAnywayIsNotAllowed(t *testing.T) {
 	n := openNode(t)
 	for host, code := range map[string]string{
 		"": "hostNoName", "*.example.com": "hostNoName", "files example.com": "hostNoName",
-		"192.168.1.5": "hostWorksAnyway", "tower.local": "hostWorksAnyway", "http://tower:8422/": "hostWorksAnyway",
+		"192.168.1.5": "hostWorksAnyway", "localhost": "hostWorksAnyway", "http://arrowloop.localhost:8422/": "hostWorksAnyway",
 	} {
 		if status, body := n.under(t, homeName, http.MethodPost, "/api/hosts", `{"host":"`+host+`"}`); status != http.StatusBadRequest || codeOf(t, body) != code {
 			t.Errorf("allowing %q = %d %s, want %s", host, status, body, code)
@@ -367,7 +392,7 @@ func TestWithAPasswordAnyNameSignsIn(t *testing.T) {
 
 func TestWithTheSignInTurnedOffOnlyACredentialPassesUnderAnUnknownName(t *testing.T) {
 	setOpenPassword(t)
-	n := nodeWith(t, setup{relay: testRelay(t), guard: true}, newHarness(t))
+	n := nodeWith(t, setup{relay: testRelay(t), guard: true, at: net.IPv4(192, 168, 1, 5)}, newHarness(t))
 	n.signInUnder(t, homeName, strangeName)
 	status, body := n.under(t, homeName, http.MethodPost, signin.APIPrefix+"me/tokens", `{"name":"script","scopes":["all"]}`)
 	var made struct{ Value string }

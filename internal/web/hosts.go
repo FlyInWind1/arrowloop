@@ -2,6 +2,7 @@ package web
 
 import (
 	"fmt"
+	"net"
 	"net/http"
 	"os"
 	"path"
@@ -67,10 +68,22 @@ func (s *Server) unknownName(r *http.Request) (string, bool) {
 		return "", false
 	}
 	name, ok := hostname.Of(r.Host)
-	if ok && (hostname.AtHome(name) || slices.Contains(s.allowedHosts(), name)) {
+	works := hostname.AtHome
+	if overLoopback(r) {
+		// The network does not reach this port, and whoever answers for its
+		// names could point one here to get in through this machine's browser.
+		works = hostname.AtThisMachine
+	}
+	if ok && (works(name) || slices.Contains(s.allowedHosts(), name)) {
 		return "", false
 	}
 	return name, true
+}
+
+// overLoopback reports whether r came in from this machine itself.
+func overLoopback(r *http.Request) bool {
+	addr, ok := r.Context().Value(http.LocalAddrContextKey).(*net.TCPAddr)
+	return ok && addr.IP.IsLoopback()
 }
 
 // telling reports whether a request goes to the API, apart from the health
@@ -195,7 +208,7 @@ func (s *Server) allowHost(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if hostname.AtHome(name) {
+	if hostname.AtThisMachine(name) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"code": hostWorksAnyway, "error": name + " works without being allowed"})
 		return
 	}

@@ -35,7 +35,7 @@ func (o Options) cmdAllowHost(args []string) error {
 	if err != nil {
 		return err
 	}
-	if hostname.AtHome(name) {
+	if hostname.AtThisMachine(name) {
 		_, err := fmt.Fprintf(o.Stdout, "%s works without being allowed\n", name)
 		return err
 	}
