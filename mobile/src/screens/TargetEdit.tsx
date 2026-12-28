@@ -1,5 +1,5 @@
 import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { api, EngineError, type Backend, type Provider, type Remote, type SetupQuestion, type TryAnswer } from "../api";
 import { ButtonRow } from "../buttonRow";
@@ -10,7 +10,13 @@ import type { Nav, MoreStack } from "../nav";
 import { PEER, PeerField } from "../sharedFolders";
 import { saveTarget } from "../targetSave";
 import { CERTIFICATE_KEY, trusting } from "../../../web/src/lib/certificate";
-import { serverIn } from "../../../web/src/lib/hostKey";
+import {
+  HOST_KEYS,
+  keyUnconfirmed,
+  serverIn,
+  withoutStrangeKey,
+  type ServerKey,
+} from "../../../web/src/lib/hostKey";
 import { unpairedClient } from "../../../web/src/lib/clientPair";
 import { FLAGS_KEY } from "../../../web/src/lib/rcloneFlags";
 import { failureLine } from "../../../web/src/lib/failure";
@@ -25,7 +31,7 @@ import { withTargetIds } from "../../../web/src/lib/wrappedTarget";
 import { TargetIdRow, UpstreamsField, WrapField } from "../wrappedTarget";
 import { ProviderMark } from "../glyphs";
 import { space } from "../theme";
-import { Body, Button, Caption, Empty, Page, Pair, PickRow, Section, Title, Toggle, useTheme } from "../ui";
+import { Body, Button, Caption, Empty, Page, Pair, PickRow, Section, Title, Toggle, usePageScroll, useTheme } from "../ui";
 
 type Option = NonNullable<Backend["options"]>[number];
 
@@ -123,6 +129,17 @@ export function TargetEdit() {
   const [refused, setRefused] = useState(0);
   // What rclone's setup left to choose at the last test.
   const [question, setQuestion] = useState<SetupQuestion | null>(null);
+  // The server key the last test read and nobody confirmed, and the one
+  // confirmed here.
+  const [offered, setOffered] = useState<ServerKey | null>(null);
+  const [confirmed, setConfirmed] = useState<ServerKey | null>(null);
+  const scroll = usePageScroll();
+  const { reveal } = scroll;
+  const asked = useRef<View>(null);
+  const cert = tried?.certificate;
+  useEffect(() => {
+    if (offered || cert) reveal(asked);
+  }, [offered, cert, reveal]);
   // Unset until somebody opens or closes the fold.
   const [othersOpen, setOthersOpen] = useState<boolean | null>(null);
 
@@ -136,24 +153,38 @@ export function TargetEdit() {
     if (!answer.ok) setRefused((n) => n + 1);
   };
 
-  const tryIt = async (sent = values) => {
+  // Answers whether the test stopped at a server key to confirm.
+  const tryIt = async (next = values) => {
+    const sent = withoutStrangeKey(next, confirmed, existing?.settings);
     setTrying(true);
     setTried(null);
+    setOffered(null);
     try {
-      answered(
-        await api.tryRemote(
-          backendName,
-          { ...(provider?.preset ?? {}), ...prune(sent) },
-          // Lets the engine fill in the withheld secrets of a saved target.
-          editing,
-        ),
-        serverIn(sent),
+      const answer = await api.tryRemote(
+        backendName,
+        { ...(provider?.preset ?? {}), ...prune(sent) },
+        // Lets the engine fill in the withheld secrets of a saved target.
+        editing,
       );
+      if (answer.hostKeyPin) {
+        setOffered({ server: serverIn(sent), fingerprint: answer.hostKey ?? "", pin: answer.hostKeyPin });
+        return true;
+      }
+      answered(answer, serverIn(sent));
     } catch (e) {
       answered({ ok: false, reason: (e as Error).message });
     } finally {
       setTrying(false);
     }
+    return false;
+  };
+
+  // Holds the target to the server key shown, and tests again with it.
+  const confirmServer = (key: ServerKey) => {
+    const next = { ...values, [HOST_KEYS]: key.pin };
+    setConfirmed(key);
+    setValues(next);
+    void tryIt(next);
   };
 
   const othersShown = othersOpen ?? anySaved(existing?.settings ?? [], [...others.map((o) => o.name), FLAGS_KEY]);
@@ -258,9 +289,11 @@ export function TargetEdit() {
     setError("");
     setNameError("");
     try {
+      const held = withoutStrangeKey(values, confirmed, existing?.settings);
+      if (keyUnconfirmed(backendName, held, existing?.settings) && (await tryIt(held))) return;
       const done = await saveTarget(api, existing?.name, name, {
         type: backendName,
-        settings: { ...(provider?.preset ?? {}), ...settingsToSave(values, existing?.settings ?? []) },
+        settings: { ...(provider?.preset ?? {}), ...settingsToSave(held, existing?.settings ?? []) },
         needsToken: backend?.needsToken,
       });
       if ("refused" in done) {
@@ -284,7 +317,7 @@ export function TargetEdit() {
   };
 
   return (
-    <Page>
+    <Page scroll={scroll}>
       <View style={styles.head}>
         {provider ? (
           <ProviderMark name={provider.mark} width={MARK_W} height={MARK_H} color={p.textSub} scheme={scheme} />
@@ -382,35 +415,54 @@ export function TargetEdit() {
       {/* Only the reason: the button itself shows the verdict. Kept mounted,
           since TalkBack announces a live region when its text changes. */}
       <View accessibilityLiveRegion="polite">{reason ? <Body>{reason}</Body> : null}</View>
+      {offered && offered.server === serverIn(values) ? (
+        <View ref={asked}>
+          <Section title={t("targets.server.ask")}>
+            <Body>{t("targets.server.compare")}</Body>
+            <Pair label={t("targets.certificate.fingerprint")} value={offered.fingerprint} />
+            <ButtonRow>
+              <Button
+                label={t("targets.server.confirm")}
+                labelKey="targets.server.confirm"
+                glyph="IconShieldOn"
+                busy={trying}
+                onPress={() => confirmServer(offered)}
+              />
+            </ButtonRow>
+          </Section>
+        </View>
+      ) : null}
       {tried?.hostKey && tried.server === serverIn(values) ? (
         <Section title={t("targets.hostKey")} hint={t("targets.hostKeyHint")}>
           <Body>{tried.hostKey}</Body>
         </Section>
       ) : null}
       {refusedCert ? (
-        <Section title={t(refusedCert.changed ? "targets.certificate.changed" : "targets.certificate.untrusted")}>
-          <Body>{t(refusedCert.changed ? "targets.certificate.changedHint" : "targets.certificate.untrustedHint")}</Body>
-          <Pair label={t("targets.certificate.fingerprint")} value={refusedCert.fingerprint} />
-          {refusedCert.subject ? (
-            <Pair label={t("targets.certificate.subject")} value={refusedCert.subject} />
-          ) : null}
-          {refusedCert.issuer ? <Pair label={t("targets.certificate.issuer")} value={refusedCert.issuer} /> : null}
-          {refusedCert.notAfter ? (
-            <Pair
-              label={t("targets.certificate.validUntil")}
-              value={new Date(refusedCert.notAfter).toLocaleDateString(lang)}
-            />
-          ) : null}
-          <ButtonRow>
-            <Button
-              label={t("targets.certificate.trust")}
-              labelKey="targets.certificate.trust"
-              glyph="IconShieldOn"
-              busy={trying}
-              onPress={() => trust(trusting(refusedCert))}
-            />
-          </ButtonRow>
-        </Section>
+        <View ref={asked}>
+          <Section title={t(refusedCert.changed ? "targets.certificate.changed" : "targets.certificate.untrusted")}>
+            <Body>{t(refusedCert.changed ? "targets.certificate.changedHint" : "targets.certificate.untrustedHint")}</Body>
+            <Pair label={t("targets.certificate.fingerprint")} value={refusedCert.fingerprint} />
+            {refusedCert.subject ? (
+              <Pair label={t("targets.certificate.subject")} value={refusedCert.subject} />
+            ) : null}
+            {refusedCert.issuer ? <Pair label={t("targets.certificate.issuer")} value={refusedCert.issuer} /> : null}
+            {refusedCert.notAfter ? (
+              <Pair
+                label={t("targets.certificate.validUntil")}
+                value={new Date(refusedCert.notAfter).toLocaleDateString(lang)}
+              />
+            ) : null}
+            <ButtonRow>
+              <Button
+                label={t("targets.certificate.trust")}
+                labelKey="targets.certificate.trust"
+                glyph="IconShieldOn"
+                busy={trying}
+                onPress={() => trust(trusting(refusedCert))}
+              />
+            </ButtonRow>
+          </Section>
+        </View>
       ) : pinned ? (
         <Section title={t("targets.certificate.trusted")} hint={t("targets.certificate.trustedHint")}>
           <Body>{pinned}</Body>

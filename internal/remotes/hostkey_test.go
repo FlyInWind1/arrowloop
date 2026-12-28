@@ -75,51 +75,45 @@ func savedPin(name string) string {
 	return pin
 }
 
-func TestATestShowsTheServersKeyAndTheSavePinsIt(t *testing.T) {
+// confirm tests form and takes the server's key into it, as somebody does who
+// recognizes the server.
+func confirm(t *testing.T, name string, form map[string]string) remotes.Tried {
+	t.Helper()
+	got, err := remotes.Try(context.Background(), name, "sftp", form)
+	if err != nil {
+		t.Fatalf("the first test: %v", err)
+	}
+	if !got.Unconfirmed || got.HostKey == nil {
+		t.Fatalf("the first test answered %+v, want the key to confirm", got)
+	}
+	form["host_keys"] = got.HostKey.Pin
+	return got
+}
+
+func TestATestSignsInOnlyOnceTheServersKeyIsConfirmed(t *testing.T) {
 	freshConfig(t)
 	form, fingerprint := sftpServer(t)
+	form["pass"] = "mistyped"
+	if got := confirm(t, "", form); got.HostKey.Fingerprint != fingerprint {
+		t.Fatalf("the test showed %s, want the server's %s", got.HostKey.Fingerprint, fingerprint)
+	}
 
+	if _, err := remotes.Try(context.Background(), "", "sftp", form); err == nil {
+		t.Fatal("the confirmed test passed with a wrong password")
+	}
+	form["pass"] = "letmein"
 	got, err := remotes.Try(context.Background(), "", "sftp", form)
 	if err != nil {
 		t.Fatalf("try: %v", err)
 	}
-	if key := got.HostKey; key == nil || key.Fingerprint != fingerprint {
-		t.Fatalf("the test showed %+v, want the server's %s", got.HostKey, fingerprint)
+	if got.Unconfirmed || got.HostKey == nil || got.HostKey.Fingerprint != fingerprint {
+		t.Fatalf("the confirmed test answered %+v, want the server held to %s", got, fingerprint)
 	}
-	if err := remotes.Save("box", "sftp", form); err != nil {
-		t.Fatal(err)
-	}
-	if !strings.HasPrefix(savedPin("box"), "ssh-ed25519 ") {
-		t.Fatalf("the saved target is pinned to %q, want the server's key", savedPin("box"))
-	}
-}
-
-// The key somebody compared with the provider's stays the one to pin when the
-// password is corrected after the test, whatever the server shows by then.
-func TestTheKeyATestShowedIsPinnedAfterAnotherSettingChanged(t *testing.T) {
-	freshConfig(t)
-	form, _ := sftpServer(t)
-	form["pass"] = "mistyped"
-	got, err := remotes.Try(context.Background(), "", "sftp", form)
-	if err == nil || got.HostKey == nil {
-		t.Fatalf("the test with a wrong password answered %v and showed %+v, want a refusal and the key", err, got.HostKey)
-	}
-
-	form["pass"] = "letmein"
 	if err := remotes.Save("box", "sftp", form); err != nil {
 		t.Fatal(err)
 	}
 	if savedPin("box") != got.HostKey.Pin {
-		t.Errorf("the saved target is pinned to %q, want the key the test showed", savedPin("box"))
-	}
-
-	other, _ := sftpServer(t)
-	other["pass"] = "letmein"
-	if err := remotes.Save("elsewhere", "sftp", other); err != nil {
-		t.Fatal(err)
-	}
-	if savedPin("elsewhere") != "" {
-		t.Errorf("a server no test reached is pinned to %q", savedPin("elsewhere"))
+		t.Errorf("the saved target is pinned to %q, want the confirmed key", savedPin("box"))
 	}
 }
 
@@ -128,21 +122,17 @@ func TestTheKeyATestShowedIsPinnedAfterAnotherSettingChanged(t *testing.T) {
 func TestATargetMovedToAnotherServerIsPinnedToThatServersKey(t *testing.T) {
 	freshConfig(t)
 	form, _ := sftpServer(t)
-	if _, err := remotes.Try(context.Background(), "", "sftp", form); err != nil {
-		t.Fatalf("try: %v", err)
-	}
+	confirm(t, "", form)
 	if err := remotes.Save("box", "sftp", form); err != nil {
 		t.Fatal(err)
 	}
 
-	moved, _ := sftpServer(t)
+	moved, fingerprint := sftpServer(t)
 	moved["host_keys"] = savedPin("box")
-	moved["pass"] = "mistyped"
-	got, _ := remotes.Try(context.Background(), "box", "sftp", moved)
-	if got.HostKey == nil {
-		t.Fatal("the test showed no key of the new server")
+	got := confirm(t, "box", moved)
+	if got.HostKey.Fingerprint != fingerprint {
+		t.Fatalf("the test showed %s, want the new server's %s", got.HostKey.Fingerprint, fingerprint)
 	}
-	moved["pass"] = "letmein"
 	if err := remotes.Save("box", "sftp", moved); err != nil {
 		t.Fatal(err)
 	}
@@ -165,12 +155,11 @@ func TestAServerAtAnIPv6AddressIsReached(t *testing.T) {
 	if err := remotes.Check(context.Background(), "box"); err != nil {
 		t.Fatalf("check: %v", err)
 	}
-	got, err := remotes.Try(context.Background(), "", "sftp", form)
-	if err != nil {
-		t.Fatalf("try: %v", err)
+	if got := confirm(t, "", form); got.HostKey.Fingerprint != fingerprint {
+		t.Fatalf("the test showed %s, want the server's %s", got.HostKey.Fingerprint, fingerprint)
 	}
-	if key := got.HostKey; key == nil || key.Fingerprint != fingerprint {
-		t.Fatalf("the test showed %+v, want the server's %s", got.HostKey, fingerprint)
+	if _, err := remotes.Try(context.Background(), "", "sftp", form); err != nil {
+		t.Fatalf("try: %v", err)
 	}
 }
 
@@ -323,12 +312,9 @@ func TestAKeyReadBeforeTheSaveDoesNotReplaceTheOneThatWasCompared(t *testing.T) 
 	go func() { checked <- remotes.Check(context.Background(), "box") }()
 	<-called
 
-	got, err := remotes.Try(context.Background(), "box", "sftp", form)
-	if err != nil {
-		t.Fatalf("try: %v", err)
-	}
-	if got.HostKey == nil || got.HostKey.Fingerprint != fingerprint {
-		t.Fatalf("the test showed %+v, want %s", got.HostKey, fingerprint)
+	got := confirm(t, "box", form)
+	if got.HostKey.Fingerprint != fingerprint {
+		t.Fatalf("the test showed %s, want %s", got.HostKey.Fingerprint, fingerprint)
 	}
 	if err := remotes.Save("box", "sftp", form); err != nil {
 		t.Fatal(err)

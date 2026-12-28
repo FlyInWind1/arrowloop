@@ -12,6 +12,8 @@ globalThis.ResizeObserver ??= class {
   unobserve() {}
 } as unknown as typeof ResizeObserver
 
+Element.prototype.scrollIntoView ??= () => undefined
+
 const option = (name: string): Backend['options'][number] => ({
   name,
   help: '',

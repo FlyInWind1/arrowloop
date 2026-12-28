@@ -28,7 +28,15 @@ Klick auf **Server** und dann auf **SMB**, wenn du einen freigegebenen Ordner nu
 
 Gib den Server ohne `http://` und ohne Ordner ein. Die Freigabe oder den Ordner wählst du im Auftrag.
 
-Bei SFTP zeigt der Test den **Serverschlüssel**. ArrowLoop merkt ihn sich beim Speichern und lehnt den Server ab, falls sich der Schlüssel einmal ändert. Hast du den Server selbst neu aufgesetzt, öffne das Ziel, leere unter **Weitere Einstellungen** das Feld **Festgelegte Host-Schlüssel**, teste noch einmal und speichere.
+Beim ersten Test eines neuen SFTP-Servers fragt ArrowLoop **Ist das dein Server?** und zeigt seinen **SHA-256-Fingerabdruck**, eine Zeile aus Buchstaben und Ziffern, die nur zu diesem einen Server gehört. Dein Passwort ist da noch nicht gesendet. Vergleich die Zeile mit der auf den Hilfeseiten deines Anbieters. Bei einem eigenen Server öffnest du auf diesem Server ein Terminal und gibst ein:
+
+```
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+Sind beide gleich, klick auf **Das ist mein Server** und speichere das Ziel. Sind sie verschieden, bestätige nicht und frag deinen Anbieter.
+
+ArrowLoop lehnt den Server ab, falls er einmal einen anderen Fingerabdruck zeigt. Hast du ihn selbst neu aufgesetzt, öffne das Ziel und leere unter **Weitere Einstellungen** das Feld **Festgelegte Host-Schlüssel**, in dem der bestätigte Schlüssel steht. Dann teste noch einmal, bestätige den neuen Fingerabdruck und speichere.
 
 ![Das Formular eines SFTP-Ziels mit Server, Benutzername, Passwort, Port und Schlüsseldatei.](../assets/screenshots/target-form.webp)
 

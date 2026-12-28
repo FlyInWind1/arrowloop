@@ -28,7 +28,15 @@ Click **Server**, then **SMB** if you want to use a shared folder. Pick **SFTP**
 
 Enter the server without `http://` and without a folder. You pick the share or folder in the job.
 
-For SFTP, the test shows the **Server key**. ArrowLoop remembers it when you save and refuses the server if the key ever changes. If you reinstalled the server yourself, open the target, empty **Pinned host keys** under **Other settings**, test it again and save.
+The first test of a new SFTP server asks **Is this your server?** and shows its **SHA-256 fingerprint**, a line of letters and digits that belongs to this one server. Your password has not been sent at this point. Compare the line with the one on your provider's help pages. For your own server, open a terminal on that server and type:
+
+```
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+If both are the same, click **This is my server** and save the target. If they differ, do not confirm and ask your provider.
+
+ArrowLoop refuses the server if it ever shows another fingerprint. If you reinstalled the server yourself, open the target and empty **Pinned host keys** under **Other settings**, where the key you confirmed is kept. Then test it again, confirm the new fingerprint and save.
 
 ![The form of an SFTP target with server, user name, password, port and key file.](../assets/screenshots/target-form.webp)
 

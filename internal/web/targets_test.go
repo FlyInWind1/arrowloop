@@ -1,14 +1,19 @@
 package web_test
 
 import (
+	"crypto/ed25519"
+	"crypto/rand"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	_ "github.com/rclone/rclone/backend/http"
@@ -18,6 +23,7 @@ import (
 	_ "github.com/rclone/rclone/backend/smb"
 	_ "github.com/rclone/rclone/backend/webdav"
 	"github.com/rclone/rclone/fs/config"
+	"golang.org/x/crypto/ssh"
 
 	"github.com/junkerderprovinz/arrowloop/internal/certpin"
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
@@ -459,6 +465,71 @@ func TestACheckRefusedOverTheCertificateShowsTheCertificate(t *testing.T) {
 	}
 	if got.Failure == nil || got.Failure.Code != failure.CertificateUntrusted {
 		t.Errorf("failure = %+v, want %s", got.Failure, failure.CertificateUntrusted)
+	}
+}
+
+func TestACheckAsksForTheServersKeyBeforeItSignsIn(t *testing.T) {
+	h := newHarness(t)
+	withRcloneConfig(t)
+	_, private, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	key, err := ssh.NewSignerFromKey(private)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var signIns atomic.Int32
+	server := &ssh.ServerConfig{PasswordCallback: func(ssh.ConnMetadata, []byte) (*ssh.Permissions, error) {
+		signIns.Add(1)
+		return nil, errors.New("no")
+	}}
+	server.AddHostKey(key)
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln.Close()
+	go func() {
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			go func() {
+				defer c.Close()
+				_, _, _, _ = ssh.NewServerConn(c, server)
+			}()
+		}
+	}()
+	_, port, _ := net.SplitHostPort(ln.Addr().String())
+
+	ask := func(settings map[string]string) (got struct {
+		OK         bool   `json:"ok"`
+		HostKey    string `json:"hostKey"`
+		HostKeyPin string `json:"hostKeyPin"`
+	}) {
+		t.Helper()
+		body, _ := json.Marshal(map[string]any{"type": "sftp", "settings": settings})
+		resp := h.post(t, "/api/remotes-check", string(body))
+		defer resp.Body.Close()
+		if err := json.NewDecoder(resp.Body).Decode(&got); err != nil {
+			t.Fatal(err)
+		}
+		return got
+	}
+	settings := map[string]string{"host": "127.0.0.1", "port": port, "user": "demo", "pass": "demo"}
+	first := ask(settings)
+	if first.OK || first.HostKeyPin == "" || first.HostKey != ssh.FingerprintSHA256(key.PublicKey()) {
+		t.Fatalf("the first check answered %+v, want the server's key to confirm", first)
+	}
+	if n := signIns.Load(); n != 0 {
+		t.Fatalf("the password was sent %d times before the key was confirmed", n)
+	}
+
+	settings["host_keys"] = first.HostKeyPin
+	if second := ask(settings); second.HostKeyPin != "" || signIns.Load() == 0 {
+		t.Errorf("the confirmed check answered %+v after %d sign-ins, want it to sign in", second, signIns.Load())
 	}
 }
 

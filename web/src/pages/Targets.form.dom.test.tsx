@@ -13,6 +13,8 @@ globalThis.ResizeObserver ??= class {
   unobserve() {}
 } as unknown as typeof ResizeObserver
 
+Element.prototype.scrollIntoView ??= () => undefined
+
 type Option = Backend['options'][number]
 const option = (name: string, extra: Partial<Option> = {}): Option => ({
   name,
@@ -174,6 +176,47 @@ describe('the target form', () => {
     expect(within(dialog).getByText('SHA256:home')).toBeTruthy()
     type('Port', '2222')
     expect(within(dialog).queryByText('SHA256:home')).toBeNull()
+  })
+
+  it('asks whether the server is yours before it signs in', async () => {
+    const key = { ok: false, reason: 'confirm', hostKey: 'SHA256:home', hostKeyPin: 'ssh-ed25519 A' }
+    tryRemote.mockImplementation((_type, settings) => Promise.resolve(settings.host_keys ? { ok: true, hostKey: 'SHA256:home' } : key))
+    const dialog = await add('SFTP')
+    const type = (label: string | RegExp, value: string) => fireEvent.change(within(dialog).getByLabelText(label), { target: { value } })
+    type('Server', 'nas.home')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    expect(await within(dialog).findByText('SHA256:home')).toBeTruthy()
+    expect(within(dialog).getByRole('button', { name: 'Test connection' })).toBeTruthy()
+    expect(saveRemote).not.toHaveBeenCalled()
+
+    fireEvent.click(within(dialog).getByRole('button', { name: en['targets.server.confirm'] }))
+    await waitFor(() => expect(tryRemote).toHaveBeenCalledTimes(2))
+    expect(tryRemote.mock.calls[1][1]).toMatchObject({ host: 'nas.home', host_keys: 'ssh-ed25519 A' })
+    await waitFor(() => expect(within(dialog).queryByRole('button', { name: en['targets.server.confirm'] })).toBeNull())
+    expect((await saved(dialog)).host_keys).toBe('ssh-ed25519 A')
+  })
+
+  it('asks again once a confirmed server is exchanged for another', async () => {
+    tryRemote.mockImplementation((_type, settings) =>
+      Promise.resolve(settings.host_keys ? { ok: true } : { ok: false, hostKey: `SHA256:${settings.host}`, hostKeyPin: `ssh-ed25519 ${settings.host}` }),
+    )
+    const dialog = await add('SFTP')
+    const host = within(dialog).getByLabelText('Server')
+    fireEvent.change(host, { target: { value: 'nas.home' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Test connection' }))
+    fireEvent.click(await within(dialog).findByRole('button', { name: en['targets.server.confirm'] }))
+    await waitFor(() => expect(tryRemote).toHaveBeenCalledTimes(2))
+    fireEvent.change(host, { target: { value: 'elsewhere' } })
+    fireEvent.click(await within(dialog).findByRole('button', { name: 'Save' }))
+    expect(await within(dialog).findByText('SHA256:elsewhere')).toBeTruthy()
+    expect(saveRemote).not.toHaveBeenCalled()
+  })
+
+  it('saves a target whose server is switched off without asking', async () => {
+    tryRemote.mockResolvedValue({ ok: false, reason: 'no route to host' })
+    const dialog = await add('SFTP')
+    fireEvent.change(within(dialog).getByLabelText('Server'), { target: { value: 'nas.home' } })
+    expect((await saved(dialog)).host).toBe('nas.home')
   })
 
   it('does not show the key of a server the form left while its test ran', async () => {

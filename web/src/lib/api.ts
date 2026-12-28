@@ -127,7 +127,9 @@ export type Duplicates = {
 /** Whether a target answers, in rclone's words and as a kind the page can say itself. */
 /**
  * A test's verdict. hostKey is the fingerprint of the key an SFTP server was
- * held to, certificate the server certificate the test refused.
+ * held to, certificate the server certificate the test refused. With
+ * hostKeyPin the test stopped before it signed in, until the settings name that
+ * key.
  */
 export type CheckAnswer = {
   ok: boolean
@@ -139,6 +141,7 @@ export type CheckAnswer = {
   failure?: Failure
   question?: SetupQuestion
   hostKey?: string
+  hostKeyPin?: string
   certificate?: RefusedCertificate
 }
 

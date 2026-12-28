@@ -1,14 +1,12 @@
 package remotes
 
 import (
-	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"maps"
-	"net"
 	"slices"
 	"strings"
 	"sync"
@@ -24,8 +22,9 @@ import (
 // the session a two-factor code opened, cannot be had a second time: Box and
 // Jottacloud void the token a refresh used, and a code works once. So it goes
 // to the saved target the form edits, and the Save of the same form keeps it.
-// An SFTP server's host key is pinned the same way, and returned so the
-// person can compare it with the one the provider publishes.
+// An SFTP server whose key the settings do not name is not signed in to: the
+// key comes back for the person to compare, and the form names it once they
+// know the server.
 func Try(ctx context.Context, name, backend string, form map[string]string) (Tried, error) {
 	// Checked before the setup, which may spend a login token that works once.
 	if _, err := readForm(name, backend, form); err != nil {
@@ -55,22 +54,17 @@ func Try(ctx context.Context, name, backend string, form map[string]string) (Tri
 	}
 
 	var shown *HostKey
-	learned := map[string]string{}
 	if backend == "sftp" {
-		pinned, read, err := pinTry(ctx, name, settings)
-		if err != nil {
+		var confirmed bool
+		if shown, confirmed, err = serverKey(ctx, name, settings); err != nil {
 			return Tried{}, err
 		}
-		shown = pinned
-		if read {
-			learned[hostKeysKey] = pinned.Pin
-			server := serverOf(func(k string) string { return strings.TrimSpace(settings[k]) })
-			tried.keep(server, map[string]string{hostKeysKey: pinned.Pin})
+		if !confirmed {
+			return Tried{HostKey: shown, Unconfirmed: true}, nil
 		}
 	}
 
-	wrote, err := checkSettings(ctx, backend, settings)
-	maps.Copy(learned, wrote)
+	learned, err := checkSettings(ctx, backend, settings)
 	if len(learned) > 0 {
 		if carryBack(name, backend, set, learned) {
 			// The target renews its own sign-in from here on, and an older one
@@ -86,17 +80,19 @@ func Try(ctx context.Context, name, backend string, form map[string]string) (Tri
 type Tried struct {
 	// HostKey is the key an SFTP server was held to.
 	HostKey *HostKey
+	// Unconfirmed says that the settings do not name HostKey yet, so the test
+	// stopped before it signed in.
+	Unconfirmed bool
 	// Question is a choice rclone's setup leaves open. The target is checked
 	// once it is answered.
 	Question *Question
 }
 
-// pinTry pins sftp settings that do not say how to check the server to the
-// key it shows now, and returns the key the check will hold the server to.
-// read says the key was read rather than pinned already. A pin belongs to the
-// server it was read from, so a form that names another host or port than
-// the saved target is pinned afresh.
-func pinTry(ctx context.Context, name string, settings map[string]string) (key *HostKey, read bool, err error) {
+// serverKey returns the key sftp settings hold their server to, or, not
+// confirmed, the one the server shows now where they do not say how to check
+// it. A pin belongs to the server it was read from, so the saved target's does
+// not count for a form that names another host or port.
+func serverKey(ctx context.Context, name string, settings map[string]string) (key *HostKey, confirmed bool, err error) {
 	data := config.LoadedData()
 	saved := func(k string) string { v, _ := data.GetValue(name, k); return v }
 	if name != "" && data.HasSection(name) && settings[hostKeysKey] == saved(hostKeysKey) &&
@@ -107,19 +103,18 @@ func pinTry(ctx context.Context, name string, settings map[string]string) (key *
 	get := func(k string) string { return strings.TrimSpace(settings[k]) }
 	if pins := get(hostKeysKey); pins != "" {
 		if got, ok := pinnedKey(pins); ok {
-			return &got, false, nil
+			return &got, true, nil
 		}
-		return nil, false, nil
+		return nil, true, nil
 	}
 	if checksHostKey(get) || get("host") == "" {
-		return nil, false, nil
+		return nil, true, nil
 	}
 	got, err := readHostKey(ctx, get)
 	if err != nil {
 		return nil, false, err
 	}
-	settings[hostKeysKey] = got.Pin
-	return &got, true, nil
+	return &got, false, nil
 }
 
 // carryBack writes what a check learned into the saved target the form edits,
@@ -306,12 +301,6 @@ func formKey(name, backend string, form map[string]string) string {
 		fmt.Fprintf(h, "\x00%q=%q", k, form[k])
 	}
 	return formsOf(name) + hex.EncodeToString(h.Sum(nil))
-}
-
-// serverOf names the server of an sftp target, whatever else its settings say.
-// The key somebody compared belongs to it, also once a password is corrected.
-func serverOf(get func(string) string) string {
-	return "sftp " + net.JoinHostPort(strings.Trim(get("host"), "[]"), cmp.Or(get("port"), "22"))
 }
 
 // formsOf is what formKey starts with for every form of the target called name.

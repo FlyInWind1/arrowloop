@@ -83,12 +83,11 @@ func TestAnSFTPTargetBehindASocksProxyIsReachedOnlyThroughIt(t *testing.T) {
 	form["host"], form["port"] = "box.onion", "22"
 	form["socks_proxy"] = proxyAddr
 
-	got, err := remotes.Try(context.Background(), "", "sftp", form)
-	if err != nil {
-		t.Fatalf("try: %v", err)
+	if got := confirm(t, "", form); got.HostKey.Fingerprint != fingerprint {
+		t.Fatalf("the test showed %s, want the server's %s", got.HostKey.Fingerprint, fingerprint)
 	}
-	if key := got.HostKey; key == nil || key.Fingerprint != fingerprint {
-		t.Fatalf("the test showed %+v, want the server's %s", got.HostKey, fingerprint)
+	if _, err := remotes.Try(context.Background(), "", "sftp", form); err != nil {
+		t.Fatalf("try: %v", err)
 	}
 	if used.Load() == 0 {
 		t.Fatal("the server was reached without the proxy")

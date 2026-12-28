@@ -64,7 +64,7 @@ import { SecretRow } from './settings/rows'
 import { ShareRow, useSharedFoldersHere } from './settings/SharesCard'
 import { failureLine, type Failure } from '../lib/failure'
 import { CERTIFICATE_KEY, trusting, type RefusedCertificate } from '../lib/certificate'
-import { serverIn } from '../lib/hostKey'
+import { HOST_KEYS, keyUnconfirmed, serverIn, withoutStrangeKey, type ServerKey } from '../lib/hostKey'
 import { FLAGS_KEY } from '../lib/rcloneFlags'
 import { anySaved } from '../lib/savedSettings'
 import { checkWord, relayOnlyWhy } from '../lib/targetCheck'
@@ -532,6 +532,9 @@ function useRemoteForm({
   const [tried, setTried] = useState<(CheckAnswer & { server?: string }) | null>(null)
   /** What rclone's setup left to choose at the last test. */
   const [question, setQuestion] = useState<SetupQuestion | null>(null)
+  /** The server key the last test read and nobody confirmed, and the one confirmed here. */
+  const [offered, setOffered] = useState<ServerKey | null>(null)
+  const [confirmed, setConfirmed] = useState<ServerKey | null>(null)
   // Count failed tests and saves, so each one remounts its button and shakes it again.
   const [refused, setRefused] = useState(0)
   const [unsaved, setUnsaved] = useState(0)
@@ -554,11 +557,14 @@ function useRemoteForm({
 
   /**
    * Tests the settings save would send, preset included, without writing
-   * anything (internal/remotes/trycheck.go).
+   * anything (internal/remotes/trycheck.go). It answers whether the test
+   * stopped at a server key to confirm.
    */
-  async function tryIt(sent = values) {
+  async function tryIt(next = values) {
+    const sent = withoutStrangeKey(next, confirmed, existing?.settings)
     setTrying(true)
     setTried(null)
+    setOffered(null)
     try {
       const filled = Object.fromEntries(Object.entries(sent).filter(([, value]) => value !== ''))
       // The name lets the engine fill in the saved secrets this form never
@@ -568,7 +574,11 @@ function useRemoteForm({
       // bubble beside it, and the next test sends the choice.
       if (answer.question) {
         setQuestion(answer.question)
-        return
+        return false
+      }
+      if (answer.hostKeyPin) {
+        setOffered({ server: serverIn(sent), fingerprint: answer.hostKey ?? '', pin: answer.hostKeyPin })
+        return true
       }
       setTried({ ...answer, server: serverIn(sent) })
       if (!answer.ok) setRefused((n) => n + 1)
@@ -578,6 +588,15 @@ function useRemoteForm({
     } finally {
       setTrying(false)
     }
+    return false
+  }
+
+  /** Holds the target to the server key shown, and tests again with it. */
+  function confirmServer(key: ServerKey) {
+    const next = { ...values, [HOST_KEYS]: key.pin }
+    setConfirmed(key)
+    setValues(next)
+    void tryIt(next)
   }
 
   /** Holds the target to the certificate the test refused, and tests again with it. */
@@ -592,10 +611,12 @@ function useRemoteForm({
   async function save() {
     setBusy(true)
     try {
+      const held = withoutStrangeKey(values, confirmed, existing?.settings)
+      if (keyUnconfirmed(kind, held, existing?.settings) && (await tryIt(held))) return
       // An empty field clears its setting, so only filled fields and existing
       // settings are sent, not every untouched option.
       const filled = Object.fromEntries(
-        Object.entries(values).filter(([key, value]) => value !== '' || existing?.settings.some((s) => s.key === key)),
+        Object.entries(held).filter(([key, value]) => value !== '' || existing?.settings.some((s) => s.key === key)),
       )
       const label = name.trim()
       // A rename keeps the id, so the jobs on the target keep their sides.
@@ -760,6 +781,8 @@ function useRemoteForm({
     setValues(start().values)
     setTried(null)
     setQuestion(null)
+    setOffered(null)
+    setConfirmed(null)
     setMoreOpen(undefined)
   }
 
@@ -821,6 +844,9 @@ function useRemoteForm({
             />
           )}
         </FieldRow>
+      )}
+      {offered && offered.server === serverIn(values) && (
+        <ServerOffer fingerprint={offered.fingerprint} busy={trying} onConfirm={() => confirmServer(offered)} />
       )}
       {/* Shown to compare with the fingerprint the provider publishes:
           saving holds the target to this key. */}
@@ -965,6 +991,38 @@ function RemoteForm({
   )
 }
 
+/** Brings the button that answers a question into view, since the test asks below the fold of a small window. */
+function useInView() {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => ref.current?.scrollIntoView({ block: 'nearest' }), [])
+  return ref
+}
+
+/** An SFTP server nobody confirmed yet, before the test signs in to it. */
+function ServerOffer({ fingerprint, busy, onConfirm }: { fingerprint: string; busy: boolean; onConfirm: () => void }) {
+  const { t } = useT()
+  const answer = useInView()
+  return (
+    <SubCard title={t('targets.server.ask')}>
+      <p className="text-subline text-stone-textMuted">{t('targets.server.compare')}</p>
+      <dl className="flex flex-wrap gap-x-4 gap-y-1 text-subline">
+        <dt className="text-stone-textMuted">{t('targets.certificate.fingerprint')}</dt>
+        <dd className="font-mono text-stone-text [overflow-wrap:anywhere]">{fingerprint}</dd>
+      </dl>
+      <div ref={answer} className="flex scroll-mb-4 justify-end">
+        <Button
+          label={t('targets.server.confirm')}
+          labelKey="targets.server.confirm"
+          glyph={<IconShieldOn />}
+          busy={busy}
+          disabled={busy}
+          onClick={onConfirm}
+        />
+      </div>
+    </SubCard>
+  )
+}
+
 /**
  * A server certificate the test refused, with what a person needs to compare
  * it with the one their server shows. Where the engine kept only the
@@ -972,6 +1030,7 @@ function RemoteForm({
  */
 function CertificateOffer({ cert, busy, onTrust }: { cert: RefusedCertificate; busy: boolean; onTrust: () => void }) {
   const { t, lang } = useT()
+  const answer = useInView()
   const rows: [string, string, boolean?][] = [[t('targets.certificate.fingerprint'), cert.fingerprint, true]]
   if (cert.subject) rows.push([t('targets.certificate.subject'), cert.subject])
   if (cert.issuer) rows.push([t('targets.certificate.issuer'), cert.issuer])
@@ -989,7 +1048,7 @@ function CertificateOffer({ cert, busy, onTrust }: { cert: RefusedCertificate; b
           </div>
         ))}
       </dl>
-      <div className="flex justify-end">
+      <div ref={answer} className="flex scroll-mb-4 justify-end">
         <Button
           label={t('targets.certificate.trust')}
           labelKey="targets.certificate.trust"

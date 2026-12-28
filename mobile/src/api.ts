@@ -509,6 +509,7 @@ export interface TryAnswer {
   failure?: Failure;
   question?: SetupQuestion;
   hostKey?: string;
+  hostKeyPin?: string;
   certificate?: RefusedCertificate;
 }
 
@@ -860,7 +861,8 @@ export const api = {
    */
   /**
    * hostKey is the fingerprint of the key an SFTP server was held to,
-   * certificate the server certificate the test refused.
+   * certificate the server certificate the test refused. With hostKeyPin the
+   * test stopped before it signed in, until the settings name that key.
    */
   tryRemote: (type: string, settings: Record<string, string>, remote?: string) =>
     call<TryAnswer>("/api/remotes-check", {

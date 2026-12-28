@@ -410,8 +410,12 @@ func (s *Server) tryRemote(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	answer := map[string]any{"ok": true}
-	if err != nil {
+	switch {
+	case err != nil:
 		answer = refused(err)
+	case got.Unconfirmed:
+		// The form names the key as host_keys once somebody knows the server.
+		answer = map[string]any{"ok": false, "reason": "confirm the server's key and test again", "hostKeyPin": got.HostKey.Pin}
 	}
 	// The key the server was held to, which the page shows to compare.
 	if got.HostKey != nil {
