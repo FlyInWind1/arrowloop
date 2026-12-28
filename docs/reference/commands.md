@@ -54,7 +54,7 @@ ArrowLoop hands the command details of the run in variables. Write `$ARROWLOOP_J
 
 `before` knows only `ARROWLOOP_JOB`, `ARROWLOOP_LEFT` and `ARROWLOOP_RIGHT`.
 
-On Windows, put quotes around a folder, as in `"%ARROWLOOP_LEFT%"`. Without them, a folder with `&` in its name stops the command. In the job's name and the reason, characters such as `&`, `|` and `%` arrive as `_`.
+On Windows, put quotes around a folder, as in `"%ARROWLOOP_LEFT%"`. Without them, a folder with `&` in its name stops the command, and so does one with `)` inside a block such as `if ... ( ... )`. In the job's name and the reason, characters such as `&`, `|` and `%` arrive as `_`. Round brackets in the reason arrive as square ones.
 
 ## Keep in mind {#limits}
 

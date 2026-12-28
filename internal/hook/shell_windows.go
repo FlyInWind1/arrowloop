@@ -64,7 +64,7 @@ func batch(lines string) (string, error) {
 // quote or a line break in the value would end the string it stands in.
 var unquote = strings.NewReplacer(`"`, "'", "\r\n", " ", "\r", " ", "\n", " ")
 
-const cmdSyntax = "&|<>^"
+const cmdSyntax = "&|<>^)"
 
 var plain = strings.NewReplacer("&", "_", "|", "_", "<", "_", ">", "_", "^", "_", "%", "_", "!", "_")
 
@@ -72,41 +72,74 @@ var plain = strings.NewReplacer("&", "_", "|", "_", "<", "_", ">", "_", "^", "_"
 // stand anywhere in a command.
 func Text(s string) string { return plain.Replace(unquote.Replace(s)) }
 
+var brackets = strings.NewReplacer("(", "[", ")", "]")
+
+// Reason is Text for the reason a run failed, which a command often prints
+// inside a block, where a round bracket would end the block.
+func Reason(s string) string { return brackets.Replace(Text(s)) }
+
 // checkValues returns env without the characters that end a string, and an
-// error where the command uses a value with cmd's own syntax outside quotes.
+// error where the command would read a part of a value as its own syntax.
 func checkValues(command string, env map[string]string) (map[string]string, error) {
 	safe := make(map[string]string, len(env))
 	for name, value := range env {
 		value = unquote.Replace(value)
-		if strings.ContainsAny(value, cmdSyntax) && usedUnquoted(command, name) {
+		if syntax := syntaxAround(command, name); syntax != "" && strings.ContainsAny(value, syntax) {
 			return nil, fmt.Errorf(`%s holds one of %s, so it has to stand in quotes in the command: "%%%s%%"`, name, cmdSyntax, name)
+		}
+		if used := quoting(value); used != "" {
+			return nil, fmt.Errorf("%s holds %%%s, which Windows can replace inside a command, so the folder needs another name", name, used)
 		}
 		safe[name] = value
 	}
 	return safe, nil
 }
 
-// usedUnquoted reports whether a line of command uses the variable outside
-// quotes.
-func usedUnquoted(command, name string) bool {
+// syntaxAround returns the characters cmd reads as syntax where command uses
+// the variable, which are none as long as it stands in quotes. A closing
+// bracket is one only after an opening one.
+func syntaxAround(command, name string) string {
+	command = strings.ToUpper(command)
 	use := "%" + strings.ToUpper(name)
-	for line := range strings.Lines(strings.ToUpper(command)) {
-		quoted, escaped := false, false
-		for i, c := range line {
-			switch {
-			case escaped:
-				escaped = false
-			case c == '"':
-				quoted = !quoted
-			case c == '^' && !quoted:
-				escaped = true
-			}
-			if !quoted && strings.HasPrefix(line[i:], use) {
-				return true
-			}
+	found := ""
+	quoted, escaped, block := false, false, false
+	for i, c := range command {
+		switch {
+		case c == '\r' || c == '\n':
+			quoted = false
+		case escaped:
+			escaped = false
+		case c == '"':
+			quoted = !quoted
+		case quoted:
+		case c == '^':
+			escaped = true
+		case c == '(':
+			block = true
+		}
+		if quoted || !strings.HasPrefix(command[i:], use) {
+			continue
+		}
+		if block {
+			return cmdSyntax
+		}
+		found = strings.TrimSuffix(cmdSyntax, ")")
+	}
+	return found
+}
+
+// quoting returns the name of a variable value refers to that holds a quote. A
+// pipe, a for /f or a second cmd reads the line again and puts that quote in,
+// which ends the string the value stands in.
+func quoting(value string) string {
+	parts := strings.Split(value, "%")
+	for _, part := range parts[1:] {
+		name, _, _ := strings.Cut(part, ":")
+		if strings.EqualFold(name, "CMDCMDLINE") || strings.Contains(os.Getenv(name), `"`) {
+			return name
 		}
 	}
-	return false
+	return ""
 }
 
 var resumeProcess = windows.NewLazySystemDLL("ntdll.dll").NewProc("NtResumeProcess")

@@ -98,16 +98,20 @@ func planting(t *testing.T) ([]string, string) {
 		`a" & echo x> ` + planted + ` & rem "`,
 		"a\r\necho x> " + planted,
 		"a%CMDCMDLINE:~-1%&echo x> " + planted,
+		"a%CMDCMDLINE:~-1%&copy nul " + planted,
+		"a) else (copy nul " + planted,
 	}, planted
 }
 
 func TestTextAddsNoCommandOfItsOwn(t *testing.T) {
 	values, planted := planting(t)
-	for _, command := range []string{"echo %WHY%", `echo "%WHY%"`, "echo first\r\necho %WHY%", "call echo %WHY%"} {
+	for _, command := range []string{"echo %WHY%", `echo "%WHY%"`, "echo first\r\necho %WHY%", "call echo %WHY%", "if exist missing ( echo %WHY% )"} {
 		for _, why := range values {
-			_ = Run(context.Background(), command, map[string]string{"WHY": Text(why)})
-			if _, err := os.Stat(planted); err == nil {
-				t.Fatalf("%q ran what the text %q says", command, why)
+			for _, text := range []string{Text(why), Reason(why)} {
+				_ = Run(context.Background(), command, map[string]string{"WHY": text})
+				if _, err := os.Stat(planted); err == nil {
+					t.Fatalf("%q ran what the text %q says", command, why)
+				}
 			}
 		}
 	}
@@ -117,6 +121,8 @@ func TestAPathAddsNoCommandOfItsOwn(t *testing.T) {
 	values, planted := planting(t)
 	for _, command := range []string{
 		"echo %LEFT%", `echo "%LEFT%"`, `echo "a" %left%`, `echo ^"%LEFT%^"`, "echo first\r\necho %LEFT%", "echo %LEFT:x=y%",
+		"echo ^\r\n\"%LEFT%\"", "if exist missing ( echo %LEFT% )", "if exist missing (\r\necho %LEFT%\r\n)",
+		`echo "%LEFT%" | more`, `cmd /c echo "%LEFT%"`, `for /f %i in ('dir /b "%LEFT%"') do echo %i`,
 	} {
 		for _, left := range values {
 			_ = Run(context.Background(), command, map[string]string{"LEFT": left})
@@ -135,6 +141,30 @@ func TestAPathArrivesInQuotesAsItIs(t *testing.T) {
 	}
 	if got, _ := os.ReadFile(seen); strings.TrimSpace(string(got)) != `"`+path+`"` {
 		t.Errorf("the command got %s, want %q", got, path)
+	}
+}
+
+func TestAReasonWithBracketsPrintsInsideABlock(t *testing.T) {
+	seen := filepath.Join(t.TempDir(), "seen")
+	err := Run(context.Background(), `if exist . ( echo %WHY%> "`+seen+`" )`, map[string]string{"WHY": Reason("denied (code 5)")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := os.ReadFile(seen); strings.TrimSpace(string(got)) != "denied [code 5]" {
+		t.Errorf("the command got %q", got)
+	}
+}
+
+func TestAPathWithBracketsNeedsQuotesOnlyInABlock(t *testing.T) {
+	left := map[string]string{"LEFT": `D:\Photos(old)`}
+	if err := Run(context.Background(), "echo %LEFT%", left); err != nil {
+		t.Errorf("outside a block: %v", err)
+	}
+	if err := Run(context.Background(), `if exist . ( echo "%LEFT%" )`, left); err != nil {
+		t.Errorf("in quotes inside a block: %v", err)
+	}
+	if err := Run(context.Background(), "if exist . ( echo %LEFT% )", left); err == nil {
+		t.Error("without quotes inside a block the command ran")
 	}
 }
 

@@ -25,4 +25,7 @@ func run(cmd *exec.Cmd) error {
 // Text returns s, since sh does not read a variable's value as syntax.
 func Text(s string) string { return s }
 
+// Reason returns s for the same reason.
+func Reason(s string) string { return s }
+
 func checkValues(_ string, env map[string]string) (map[string]string, error) { return env, nil }
