@@ -56,7 +56,7 @@ func withoutCommand(t *testing.T, r *daemon.Runner, path string) {
 
 func putBack(t *testing.T, r *daemon.Runner, backup []byte) (photos, music job.Job) {
 	t.Helper()
-	if err := r.Import(context.Background(), bytes.NewReader(backup), int64(len(backup)), "the vault"); err != nil {
+	if err := r.Import(context.Background(), bytes.NewReader(backup), int64(len(backup)), daemon.Sender{App: "the vault"}); err != nil {
 		t.Fatal(err)
 	}
 	photos, _ = r.Config().Find("photos")
@@ -134,7 +134,7 @@ func TestAnImportThatMovesAJobTakesItsCommandAway(t *testing.T) {
 			t.Fatal(err)
 		}
 		backup := tarOf(t, map[string]string{"arrowloop.json": string(moved)})
-		if err := r.Import(context.Background(), bytes.NewReader(backup), int64(len(backup)), "the vault"); err != nil {
+		if err := r.Import(context.Background(), bytes.NewReader(backup), int64(len(backup)), daemon.Sender{App: "the vault"}); err != nil {
 			t.Fatalf("%s: %v", what, err)
 		}
 		photos, ok := r.Config().Find("job-photos")
@@ -150,7 +150,7 @@ func TestAnImportThatMovesAJobTakesItsCommandAway(t *testing.T) {
 func TestAnImportThatFailsLeavesTheCommandsInPlace(t *testing.T) {
 	r, _, path := commanded(t, 1)
 	raw := tarOf(t, map[string]string{"arrowloop.json": `{"jobs":[{"name":"other","left":"","right":"","state":"../letter.db"}]}`})
-	if err := r.Import(context.Background(), bytes.NewReader(raw), int64(len(raw)), "the vault"); !errors.Is(err, daemon.ErrBadBackup) {
+	if err := r.Import(context.Background(), bytes.NewReader(raw), int64(len(raw)), daemon.Sender{App: "the vault"}); !errors.Is(err, daemon.ErrBadBackup) {
 		t.Fatalf("the import answered %v", err)
 	}
 	cfg, err := job.Load(filepath.Clean(path))

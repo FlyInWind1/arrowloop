@@ -19,6 +19,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/job"
 	"github.com/junkerderprovinz/arrowloop/internal/ownfiles"
 	"github.com/junkerderprovinz/arrowloop/internal/sealed"
+	"github.com/junkerderprovinz/arrowloop/internal/security"
 )
 
 // ErrBadBackup and ErrBusy are why Import turns a backup away.
@@ -31,20 +32,66 @@ var (
 // configuration, in the form Export writes.
 const reserveName = "before-import.tar"
 
+// Sender is the app that hands a backup back, and the device it runs on.
+type Sender struct {
+	App    string `json:"app"`
+	Device string `json:"device"`
+}
+
+func (s Sender) String() string {
+	if s.Device == "" {
+		return s.App
+	}
+	return s.App + " on " + s.Device
+}
+
 // Import puts back a backup Export made, once all n bytes of it are read to
 // the end and its configuration holds: until then it changes nothing. What it
-// replaces stays as before-import.tar, no job runs meanwhile, and by names the
-// sender in the log. Commands come back only from a backup this install made,
-// since whoever keeps backups for it could write any into one.
-func (r *Runner) Import(ctx context.Context, backup io.Reader, n int64, by string) error {
-	cfg := r.config()
-	stage, err := liveStages.make(cfg.Dir())
+// replaces stays as before-import.tar, and no job runs meanwhile. Commands come
+// back only from a backup this install made, since whoever keeps backups for it
+// could write any into one. A backup locked with a password this install cannot
+// do without is security.ErrBackupLocked and waits for ImportWaiting.
+func (r *Runner) Import(ctx context.Context, backup io.Reader, n int64, from Sender) error {
+	stage, err := liveStages.make(r.config().Dir())
 	if err != nil {
 		return fmt.Errorf("stage the import: %w", err)
 	}
 	defer liveStages.remove(stage)
 
-	files, own, err := r.receive(backup, n, stage)
+	path := filepath.Join(stage, "backup.tar")
+	if err := receive(backup, n, path); err != nil {
+		return err
+	}
+	f, err := sealed.Open(path)
+	if err != nil {
+		return err
+	}
+	err = r.putBack(ctx, f, "", from, stage)
+	f.Close()
+	switch {
+	case errors.Is(err, security.ErrBackupLocked):
+		if kept := r.keepWaiting(path, from); kept != nil {
+			return kept
+		}
+	case err == nil:
+		// A backup from before this one has nothing left to bring.
+		r.forgetWaiting()
+	}
+	return err
+}
+
+// putBack replaces the configuration and the state databases with those of
+// backup, which it unpacks in stage.
+func (r *Runner) putBack(ctx context.Context, backup io.Reader, password string, from Sender, stage string) error {
+	cfg := r.config()
+	plain, err := r.openExport(backup, password)
+	if errors.Is(err, security.ErrBackupLocked) || errors.Is(err, security.ErrBackupPassword) {
+		return err
+	}
+	if err != nil {
+		return fmt.Errorf("%w: %w", ErrBadBackup, err)
+	}
+	files, own, err := r.unpack(plain, stage)
 	if err != nil {
 		return err
 	}
@@ -112,7 +159,7 @@ func (r *Runner) Import(ctx context.Context, backup io.Reader, n int64, by strin
 	}
 	moved.done()
 	r.Reload(next)
-	r.log("put back the backup from %s: %d jobs", by, len(next.Jobs))
+	r.log("put back the backup from %s: %d jobs", from, len(next.Jobs))
 	for _, j := range lost {
 		r.log("job %q is paused: the backup was not made by this install, so the job came back without its commands", j.Name)
 	}
@@ -187,34 +234,28 @@ func configName(cfg *job.Config) string {
 	return "arrowloop.json"
 }
 
-// receive reads the backup to its end into the stage and unpacks it there.
-// It returns where each file of the backup was put, by its name in the tar, and
-// whether this install made it.
-func (r *Runner) receive(backup io.Reader, n int64, stage string) (files map[string]string, own bool, err error) {
-	tarPath := filepath.Join(stage, "backup.tar")
-	out, err := sealed.Create(tarPath, 0o600)
+// receive reads the backup to its end into a file at path.
+func receive(backup io.Reader, n int64, path string) error {
+	out, err := sealed.Create(path, 0o600)
 	if err != nil {
-		return nil, false, fmt.Errorf("stage the import: %w", err)
+		return fmt.Errorf("stage the import: %w", err)
 	}
 	// One byte past n, so that the read reaches the end, which is where a
 	// damaged stream says so.
 	got, err := io.Copy(out, io.LimitReader(backup, n+1))
 	err = errors.Join(err, out.Close())
-	switch {
-	case err != nil:
-		return nil, false, err
-	case got != n:
-		return nil, false, fmt.Errorf("%w: it said %d bytes and brought %d", ErrBadBackup, n, got)
+	if err == nil && got != n {
+		err = fmt.Errorf("%w: it said %d bytes and brought %d", ErrBadBackup, n, got)
 	}
-	f, err := sealed.Open(tarPath)
-	if err != nil {
-		return nil, false, err
-	}
-	defer f.Close()
+	return err
+}
 
+// unpack unpacks the tar of a backup in stage. It returns where each file of it
+// was put, by its name in the tar, and whether this install made it.
+func (r *Runner) unpack(backup io.Reader, stage string) (files map[string]string, own bool, err error) {
 	proof := r.proof()
 	files = map[string]string{}
-	tr := tar.NewReader(f)
+	tr := tar.NewReader(backup)
 	for {
 		h, err := tr.Next()
 		if err == io.EOF {

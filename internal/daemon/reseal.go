@@ -31,7 +31,7 @@ func (r *Runner) Reseal(ctx context.Context) error {
 		return nil
 	}
 	errs := []error{sealed.Rewrite(cfg.Path())}
-	for _, name := range []string{anomaliesFile, volumesFile, pairing.FileName, vpnconn.FileName, autobackup.LockFile, clearBackupsFile, reserveName} {
+	for _, name := range []string{anomaliesFile, volumesFile, pairing.FileName, vpnconn.FileName, autobackup.LockFile, clearBackupsFile, reserveName, waitingName} {
 		errs = append(errs, sealed.Rewrite(filepath.Join(filepath.Dir(cfg.Path()), name)))
 	}
 	r.backups.mu.Lock()

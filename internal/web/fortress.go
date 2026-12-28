@@ -22,6 +22,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/history"
 	"github.com/junkerderprovinz/arrowloop/internal/pairing"
 	"github.com/junkerderprovinz/arrowloop/internal/plan"
+	"github.com/junkerderprovinz/arrowloop/internal/security"
 )
 
 // logoSVG is the ArrowLoop mark the other apps of the fortress show.
@@ -103,16 +104,20 @@ func (s *Server) FortressExport(ctx context.Context, from kitfortress.Caller) (i
 }
 
 // FortressImport puts back a backup FortressExport handed out, for
-// fortress.Config.Import.
+// fortress.Config.Import. One that needs a password waits for somebody to type
+// it here, and the app hears that ArrowLoop cannot open it: "key_missing" is
+// the code BombVault has words for.
 func (s *Server) FortressImport(ctx context.Context, from kitfortress.Caller, backup io.Reader, n int64) error {
 	s.saving.Lock()
 	defer s.saving.Unlock()
-	err := s.Runner.Import(ctx, backup, n, from.App+" on "+from.Device)
+	err := s.Runner.Import(ctx, backup, n, daemon.Sender{App: s.appName(from), Device: from.Device})
 	switch {
 	case errors.Is(err, daemon.ErrBadBackup):
 		return &kitfortress.Refusal{Code: "bad_backup"}
 	case errors.Is(err, daemon.ErrBusy):
 		return &kitfortress.Refusal{Code: "busy"}
+	case errors.Is(err, security.ErrBackupLocked):
+		return &kitfortress.Refusal{Code: "key_missing"}
 	}
 	return err
 }

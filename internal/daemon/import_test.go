@@ -90,7 +90,7 @@ func imported(t *testing.T) (r *daemon.Runner, backup []byte, dir string) {
 
 func TestAnImportPutsTheConfigurationAndTheStateDatabasesBack(t *testing.T) {
 	r, backup, dir := imported(t)
-	if err := r.Import(context.Background(), bytes.NewReader(backup), int64(len(backup)), "the vault"); err != nil {
+	if err := r.Import(context.Background(), bytes.NewReader(backup), int64(len(backup)), daemon.Sender{App: "the vault"}); err != nil {
 		t.Fatal(err)
 	}
 
@@ -216,7 +216,7 @@ func TestAnImportFromBeforeTheMoveBringsItsDatabaseBack(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := r.Import(context.Background(), bytes.NewReader(backup), int64(len(backup)), "the vault"); err != nil {
+	if err := r.Import(context.Background(), bytes.NewReader(backup), int64(len(backup)), daemon.Sender{App: "the vault"}); err != nil {
 		t.Fatal(err)
 	}
 	photos, _ := r.Config().Find("photos")
@@ -249,7 +249,7 @@ func TestAnImportThatIsNotWholeOrNotABackupChangesNothing(t *testing.T) {
 		"no configuration":       {bytes.NewReader(tarOf(t, map[string]string{"state/photos.db": "x"})), len(tarOf(t, map[string]string{"state/photos.db": "x"})), daemon.ErrBadBackup},
 		"a broken configuration": {bytes.NewReader(tarOf(t, map[string]string{"arrowloop.json": `{"jobs":[{"name":"x"}]}`})), len(tarOf(t, map[string]string{"arrowloop.json": `{"jobs":[{"name":"x"}]}`})), daemon.ErrBadBackup},
 	} {
-		err := r.Import(context.Background(), c.r, int64(c.n), "the vault")
+		err := r.Import(context.Background(), c.r, int64(c.n), daemon.Sender{App: "the vault"})
 		if !errors.Is(err, c.want) {
 			t.Errorf("%s: %v, want %v", what, err, c.want)
 		}
@@ -321,7 +321,7 @@ func TestAnImportRefusesAFileThatWouldLandOutsideItsFolder(t *testing.T) {
 	for what, name := range names {
 		t.Run(what, func(t *testing.T) {
 			raw := withEntry(t, backup, name)
-			err := r.Import(context.Background(), bytes.NewReader(raw), int64(len(raw)), "the vault")
+			err := r.Import(context.Background(), bytes.NewReader(raw), int64(len(raw)), daemon.Sender{App: "the vault"})
 			if !errors.Is(err, daemon.ErrBadBackup) {
 				t.Errorf("an import holding %q: %v, want ErrBadBackup", name, err)
 			}
@@ -370,7 +370,7 @@ func TestAnImportLeavesNoOldWriteAheadLogToReplay(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := r.Import(context.Background(), bytes.NewReader(backup), int64(len(backup)), "the vault"); err != nil {
+	if err := r.Import(context.Background(), bytes.NewReader(backup), int64(len(backup)), daemon.Sender{App: "the vault"}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(photos + "-wal"); err == nil {
@@ -404,7 +404,7 @@ func TestAnImportRefusesADatabaseThatIsNotOneOfArrowLoops(t *testing.T) {
 		"a history outside the folder":    fmt.Sprintf(`{"history":%q,"jobs":[]}`, filepath.ToSlash(outside)),
 	} {
 		raw := tarOf(t, map[string]string{"arrowloop.json": config, "state/letter.db": "evil", "history.db": "evil", "key.json": "evil"})
-		if err := r.Import(context.Background(), bytes.NewReader(raw), int64(len(raw)), "the vault"); !errors.Is(err, daemon.ErrBadBackup) {
+		if err := r.Import(context.Background(), bytes.NewReader(raw), int64(len(raw)), daemon.Sender{App: "the vault"}); !errors.Is(err, daemon.ErrBadBackup) {
 			t.Errorf("%s: %v, want ErrBadBackup", what, err)
 		}
 		for _, p := range []string{outside, history, key} {
@@ -437,7 +437,7 @@ func TestAnImportPutsBackADatabaseAJobHereKeepsElsewhere(t *testing.T) {
 		if name == "a.jpg" {
 			backup := exported(t, r)
 			defer func() {
-				if err := r.Import(context.Background(), bytes.NewReader(backup), int64(len(backup)), "the vault"); err != nil {
+				if err := r.Import(context.Background(), bytes.NewReader(backup), int64(len(backup)), daemon.Sender{App: "the vault"}); err != nil {
 					t.Fatal(err)
 				}
 				if !knows(t, elsewhere, "a.jpg") || knows(t, elsewhere, "b.jpg") {

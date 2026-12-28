@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/junkerderprovinz/arrowloop/internal/autobackup"
+	"github.com/junkerderprovinz/arrowloop/internal/daemon"
 	"github.com/junkerderprovinz/arrowloop/internal/sealed"
 	"github.com/junkerderprovinz/arrowloop/internal/state"
 )
@@ -46,7 +47,7 @@ func TestNothingBesideTheConfigurationNamesAJobOrAFileOnceItIsSealed(t *testing.
 	t.Cleanup(func() { sealed.Use(nil, false) })
 	sealed.Use(key, false)
 	r, backup, dir := imported(t)
-	if err := r.Import(ctx, bytes.NewReader(backup), int64(len(backup)), "the vault"); err != nil {
+	if err := r.Import(ctx, bytes.NewReader(backup), int64(len(backup)), daemon.Sender{App: "the vault"}); err != nil {
 		t.Fatal(err)
 	}
 	r.SetBackupLock(autobackup.OpenLock(dir, key))
@@ -147,7 +148,7 @@ func TestAnImportIntoASealedFolderLeavesItSealed(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := r.Import(ctx, bytes.NewReader(backup), int64(len(backup)), "the vault"); err != nil {
+	if err := r.Import(ctx, bytes.NewReader(backup), int64(len(backup)), daemon.Sender{App: "the vault"}); err != nil {
 		t.Fatal(err)
 	}
 	if got := readable(t, dir, "photos", "a.jpg"); len(got) > 0 {
