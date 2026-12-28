@@ -150,7 +150,8 @@ func run() (err error) {
 		// The API is the whole asset server, the interface included, so
 		// nothing listens on the network.
 		Assets: application.AssetOptions{
-			Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { api.ServeHTTP(w, r) }),
+			Handler:    http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { api.ServeHTTP(w, r) }),
+			Middleware: web.GuardWindow,
 		},
 	}
 	tell := newTeller()

@@ -239,6 +239,42 @@ func TestTheFortressAnswersTheRequestsOfAnOpenedPage(t *testing.T) {
 	}
 }
 
+// The desktop app frames a window on another instance in its own webview, which
+// may leave out where a request comes from.
+func TestAFramedInstanceReachesNothingOfTheDesktopApp(t *testing.T) {
+	reached := false
+	srv := httptest.NewServer(web.GuardWindow(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { reached = true })))
+	t.Cleanup(srv.Close)
+	json := map[string]string{"Content-Type": "application/json"}
+	text := map[string]string{"Content-Type": "text/plain"}
+	null := map[string]string{"Content-Type": "application/json", "Origin": "null"}
+	for _, c := range []struct {
+		method, path string
+		header       map[string]string
+		passes       bool
+	}{
+		{http.MethodPost, "/wails/runtime", json, true},
+		{http.MethodPost, "/wails/runtime", text, false},
+		{http.MethodPost, "/wails/runtime", null, false},
+		{http.MethodGet, "/wails/runtime?object=6&method=2", nil, false},
+		{http.MethodOptions, "/wails/runtime?object=6&method=2", nil, false},
+		{http.MethodGet, "/wails/custom.js", nil, true},
+		{http.MethodPost, "/api/config/restore", json, true},
+		{http.MethodPost, "/api/config/restore", text, false},
+		{http.MethodPost, "/api/config/restore", nil, false},
+		{http.MethodPut, "/api/window", null, false},
+		{http.MethodGet, "/api/jobs", nil, true},
+		{http.MethodPost, "/remote/some-member/some-key/api/jobs/photos/run", null, true},
+		{http.MethodPost, "/fortress/open/0123456789abcdef0123456789abcdef/api/jobs", null, true},
+	} {
+		reached = false
+		code := send(t, srv, c.method, c.path, c.header, "")
+		if reached != c.passes {
+			t.Errorf("%s %s with %v answered %d, want it let through: %v", c.method, c.path, c.header, code, c.passes)
+		}
+	}
+}
+
 // StartJob.post in the phone app sends exactly this when Tasker or MacroDroid
 // starts a job, and StartJobPostTest holds the app's side of it.
 func TestThePhoneStartsAJobAsItsPluginDoes(t *testing.T) {

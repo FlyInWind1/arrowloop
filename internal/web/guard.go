@@ -19,8 +19,7 @@ import (
 // Guard wraps the handler of a server that listens on a network port. A page
 // on any web site can make the browser send a request to that port, so Guard
 // refuses a change another site's page started or sent as anything but JSON.
-// The desktop window does not need it, since nothing but its own page reaches
-// it. On a phone, see AppTokenEnv.
+// The desktop window has GuardWindow instead. On a phone, see AppTokenEnv.
 func (s *Server) Guard(next http.Handler) http.Handler {
 	crossOrigin := http.NewCrossOriginProtection()
 	crossOrigin.SetDenyHandler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -66,6 +65,46 @@ func (s *Server) Guard(next http.Handler) http.Handler {
 		}
 		guarded.ServeHTTP(w, r)
 	})
+}
+
+// desktopRuntime is where Wails takes the calls that move, close and quit the
+// desktop app. It answers a GET or a preflight as well, from the query.
+const desktopRuntime = "/wails/runtime"
+
+// GuardWindow wraps everything the desktop app's webview asks for, the calls
+// to Wails included. The page of a window on another instance is framed there
+// and sends its requests to the same place. Not every webview names the origin
+// of a request, so a change has to be JSON too, which such a page may send only
+// after a preflight nobody grants.
+func GuardWindow(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if openedPath(r.URL.Path) || windowPath(r.URL.Path) {
+			next.ServeHTTP(w, r)
+			return
+		}
+		runtime := path.Clean("/"+r.URL.Path) == desktopRuntime
+		if runtime && r.Method != http.MethodPost {
+			writeError(w, http.StatusMethodNotAllowed, errors.New("the app's window is called with POST"))
+			return
+		}
+		if changes(r.Method) && (fromWindow(r) || !isJSON(r.Header.Get("Content-Type"))) {
+			refuseWindow(w)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+// fromWindow reports whether r comes from the page of a window on another
+// instance, which runs in an origin of its own that the browser names null. A
+// page of this interface sends null as well behind a proxy that hides the
+// referrer, but from the same origin.
+func fromWindow(r *http.Request) bool {
+	return r.Header.Get("Origin") == "null" && r.Header.Get("Sec-Fetch-Site") != "same-origin"
+}
+
+func refuseWindow(w http.ResponseWriter) {
+	writeJSON(w, http.StatusForbidden, map[string]string{"code": "notFromWindow", "error": "a window on another instance changes nothing of this one"})
 }
 
 // signInPath reports whether a request goes to the sign-in, which sends a
