@@ -1,9 +1,16 @@
 // Shaped by what the helpers read rather than by the API types, so the phone,
 // whose api.ts declares its own, can share them.
 
+import type { Translate } from './i18n.data'
+
 type Named = { job: string; copy: string }
 type Dated = Named & { plain: string; at: string; left: { mod: string }; right: { mod: string } }
 type Listing<C> = { conflicts: C[]; unread: { job: string; error: string }[] }
+
+/** What becomes of the version somebody does not keep. */
+export function otherVersionText(t: Translate, noTrash = false): string {
+  return noTrash ? `${t('edit.part.deleted')}: ${t('edit.part.forGood')}` : t('conflict.otherToTrash')
+}
 
 /** Names one conflict across jobs, since two jobs can set aside the same path. */
 export function conflictKey(c: Named): string {

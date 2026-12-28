@@ -10,7 +10,7 @@ import { SideRow, sideMark } from "../sideRow";
 import { bytes } from "../../../web/src/lib/bytes";
 import { mixHex, softOn, space, text } from "../theme";
 import { useReadAgain } from "../useEngine";
-import { CONFLICT_KINDS, conflictKey, conflictKind, decisionsByJob, newerSide, type ConflictKind } from "../../../web/src/lib/conflicts";
+import { CONFLICT_KINDS, conflictKey, conflictKind, decisionsByJob, newerSide, otherVersionText, type ConflictKind } from "../../../web/src/lib/conflicts";
 import { failureLine, type Failure } from "../../../web/src/lib/failure";
 import { jobNamesInOrder } from "../../../web/src/lib/jobOrder";
 import { JobChips } from "../jobChips";
@@ -197,7 +197,7 @@ export function Conflicts() {
             <ButtonRow>
               <Button label={t("conflict.answerBoth")} glyph={GLYPH.both} disabled={busy} onPress={() => void decide([c], "both")} />
             </ButtonRow>
-            {job?.noTrash ? null : <Caption>{t("conflict.otherToTrash")}</Caption>}
+            <Caption>{otherVersionText(t, job?.noTrash)}</Caption>
           </Card>
         );
       })}
@@ -222,7 +222,7 @@ export function Conflicts() {
               );
             })}
           </ButtonRow>
-          {single && !single.noTrash ? <Caption>{t("conflict.otherToTrash")}</Caption> : null}
+          {single ? <Caption>{otherVersionText(t, single.noTrash)}</Caption> : null}
         </Card>
       ) : null}
       <Sheet open={filtering} title={t("history.filter")} onClose={() => setFiltering(false)}>

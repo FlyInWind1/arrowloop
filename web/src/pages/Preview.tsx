@@ -18,6 +18,7 @@ import { actionName } from '../lib/actionName'
 import { actionLanes, dueKey, dueSide, markKey, takesAway, type Lanes, type Mark } from '../lib/actionLanes'
 import { leftOut, passedBy, toConfirm } from '../lib/confirmDeletes'
 import { bytes } from '../lib/bytes'
+import { otherVersionText } from '../lib/conflicts'
 import { dayTime } from '../lib/dayTime'
 import { allTo, canFlip, flippedLanes } from '../lib/flip'
 import {
@@ -231,6 +232,7 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
             </li>
           ))}
         </Rows>
+                noTrash={config?.noTrash}
       )}
       <p className="text-subline text-stone-textMuted">
         {t('preview.unchanged', { count: plan.unchanged })}
@@ -343,6 +345,7 @@ function Row({
   action: Action
   ticked: boolean
   /** A deletion to confirm, which turning it around answers as well. */
+  noTrash,
   waits: boolean
   onToggle: () => void
   resolution: Resolution
@@ -357,6 +360,8 @@ function Row({
   const { t } = useT()
   const reason = useReason()
   const turn = flipped && !!onFlip
+  /** The job keeps no trash for the version that gives way. */
+  noTrash?: boolean
   const lanes = turn ? flippedLanes(action) : actionLanes(action)
   const clash = lanes.arrow === 'conflict'
   const name = actionName(action)
@@ -417,7 +422,7 @@ function Row({
         )}
         {side('right')}
       </div>
-      {clash && ticked && <Answers resolution={resolution} onResolve={onResolve} sides={sides} />}
+      {clash && ticked && <Answers resolution={resolution} onResolve={onResolve} sides={sides} noTrash={noTrash} />}
     </div>
   )
 }
@@ -537,10 +542,12 @@ function Answers({
   resolution: Resolution
   onResolve: (next: Resolution) => void
   sides: [string, string]
+  noTrash,
 }) {
   const { t } = useT()
   const keep = (value: Resolution, label: string, labelKey: TranslationKey, hint: TranslationKey) => (
     <Button
+  noTrash?: boolean
       label={label}
       labelKey={labelKey}
       aria-label={label}
@@ -551,7 +558,7 @@ function Answers({
       after={
         // Reading the explanation must not choose the answer.
         <span className="inline-flex" onClick={(e) => e.stopPropagation()}>
-          <InfoBubble tip={t(hint)} onAccent />
+          <InfoBubble tip={noTrash && value !== 'both' ? otherVersionText(t, true) : t(hint)} onAccent />
         </span>
       }
     />

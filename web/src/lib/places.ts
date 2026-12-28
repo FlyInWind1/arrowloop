@@ -2,8 +2,9 @@ import { createContext, useContext } from 'react'
 
 import type { Drive, Job } from './entryLabel'
 
-// The direction tells the preview whether a job writes both ways.
-type PlacedJob = Job & { direction?: string }
+// The direction tells the preview whether a job writes both ways, and noTrash
+// whether a version it replaces can be had back.
+type PlacedJob = Job & { direction?: string; noTrash?: boolean }
 
 /**
  * The jobs, drives and targets the log needs to name a side, provided once by

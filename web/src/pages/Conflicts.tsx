@@ -15,7 +15,7 @@ import { Button } from '../lib/glimstone/Button'
 import { Card } from '../lib/glimstone/Card'
 import { ConfirmWindow } from '../components/ConfirmWindow'
 import { ApiError, api, type ConflictListing, type Job, type OpenConflict, type Resolution, type SideVersion } from '../lib/api'
-import { CONFLICT_KINDS, conflictKey, conflictKind, decisionsByJob, type ConflictKind } from '../lib/conflicts'
+import { CONFLICT_KINDS, conflictKey, conflictKind, decisionsByJob, otherVersionText, type ConflictKind } from '../lib/conflicts'
 import { matchesQuery } from '../lib/fold'
 import { sideName } from '../lib/entryLabel'
 import { failureLine } from '../lib/failure'
@@ -50,7 +50,8 @@ const WHY: Record<string, TranslationKey> = {
  * each. A card says which file it is, which job found it and why, and sets the
  * two sides next to each other, each with a button that keeps it; under them
  * a third keeps both files. A choice runs the job's decision at once, and the
- * version that loses goes to the trash, so a wrong click is undone from there.
+ * version that loses goes to the trash, so a wrong click is undone from there,
+ * unless the job keeps none.
  * From two conflicts up, one answer for all of them waits in the corner and
  * asks first, naming how many it decides. The sort row over the cards sorts by
  * file or by when the conflict was found and filters by job, and typing
@@ -104,6 +105,12 @@ export function Conflicts({
   const sign = sort.dir === 'asc' ? 1 : -1
   const sorted = [...shown].sort((a, b) => sign * (sort.by === 'found' ? Date.parse(a.at) - Date.parse(b.at) : a.plain.localeCompare(b.plain)))
   const unread = (listing?.unread ?? []).filter((u) => !job || u.job === job)
+
+  // The jobs where the answer waiting to be confirmed deletes versions for good.
+  const bare = new Set(
+    asking && asking.keep !== 'both' ? shown.map((c) => c.job).filter((name) => live.jobs.find((j) => j.name === name)?.noTrash) : [],
+  )
+  const someKept = shown.some((c) => !bare.has(c.job))
 
   async function decide(rows: OpenConflict[], keep: Resolution) {
     setBusy(new Set(rows.map(conflictKey)))
@@ -221,7 +228,12 @@ export function Conflicts({
       {asking && (
         <ConfirmWindow
           title={t(asking.all)}
-          message={t('conflicts.allConfirm', { count: shown.length }) + ' ' + t('conflicts.chooseHint')}
+          message={
+            t('conflicts.allConfirm', { count: shown.length }) +
+            ' ' +
+            (someKept ? t('conflicts.chooseHint') : otherVersionText(t, true)) +
+            (someKept && bare.size > 0 ? ` ${[...bare].join(', ')}: ${t('edit.part.forGood')}` : '')
+          }
           confirmLabel={t(asking.all)}
           confirmLabelKey={asking.all}
           confirmAsk={{ verb: 'overwrite' }}
@@ -294,7 +306,7 @@ function ConflictCard({
     keep: t('conflict.keepThis'),
     keepSide: t('conflict.keepSide', { side: '{side}' }),
     keepBoth: t('conflict.answerBoth'),
-    otherToTrash: t('conflict.otherToTrash'),
+    otherToTrash: otherVersionText(t, job?.noTrash),
   }
   return (
     <li>

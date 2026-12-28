@@ -58,6 +58,8 @@ export type Job = {
   includesNothing?: boolean
   /** The VPN of the settings the job's runs go through. */
   vpn?: string
+  /** What it replaces or deletes is gone for good. */
+  noTrash?: boolean
 }
 
 export type { Reason } from './i18n'

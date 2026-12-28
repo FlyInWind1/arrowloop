@@ -37,10 +37,10 @@ const listing: ConflictListing = { conflicts: ['a.txt', 'b.txt', 'c.txt', 'd.txt
 
 const docs = { name: 'docs', left: '/home/me/Docs', right: '/srv/backup/Docs' } as Job
 
-function page(conflicts = listing.conflicts) {
+function page(conflicts = listing.conflicts, jobs = [docs]) {
   render(
     <ToastProvider>
-      <LiveJobs.Provider value={{ jobs: [docs], findings: [], conflicted: [], progress: {}, speeds: {}, moving: {}, onSaved: () => undefined }}>
+      <LiveJobs.Provider value={{ jobs, findings: [], conflicted: [], progress: {}, speeds: {}, moving: {}, onSaved: () => undefined }}>
         <Conflicts listing={{ conflicts, unread: [] }} job="" onJob={() => undefined} onChanged={() => undefined} onCheck={() => undefined} />
       </LiveJobs.Provider>
     </ToastProvider>,
@@ -152,6 +152,27 @@ describe('the conflicts list', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Really / }))
     await waitFor(() => expect(decide).toHaveBeenCalled())
     expect(decide.mock.calls[0][1]).toHaveLength(4)
+  })
+
+  it('says that the other version is gone for good on a job without a trash', async () => {
+    page([conflict('a.txt'), conflict('b.txt')], [{ ...docs, noTrash: true }])
+    expect(within(card('a.txt')).getByText('Deleted files: Gone for good')).toBeTruthy()
+    expect(within(card('a.txt')).queryByText(/trash/)).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'More' }))
+    fireEvent.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Keep left for all' }))
+    const ask = await screen.findByRole('dialog', { name: 'Keep left for all' })
+    expect(ask.textContent).toContain('Deleted files: Gone for good')
+    expect(ask.textContent).not.toContain('trash')
+  })
+
+  it('names the jobs without a trash where only some of the conflicts shown have one', async () => {
+    page([conflict('a.txt'), conflict('song.mp3', 'music')], [docs, { ...docs, name: 'music', noTrash: true }])
+    fireEvent.click(screen.getByRole('button', { name: 'More' }))
+    fireEvent.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Keep left for all' }))
+    const ask = await screen.findByRole('dialog', { name: 'Keep left for all' })
+    expect(ask.textContent).toContain('to the trash')
+    expect(ask.textContent).toContain('music: Gone for good')
   })
 
   it('offers no answer for all while one conflict waits', () => {
