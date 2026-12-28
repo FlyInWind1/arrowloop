@@ -15,6 +15,8 @@ import (
 	"time"
 
 	"github.com/rclone/rclone/fs"
+
+	"github.com/junkerderprovinz/arrowloop/internal/ownsocket"
 )
 
 const (
@@ -32,7 +34,7 @@ var app teller
 // UseSocket names the socket the phone app listens on. Without one there is no
 // media store to tell, and Changed does nothing.
 func UseSocket(socket string) {
-	app.connect(func() (net.Conn, error) { return net.DialTimeout("unix", socket, patience) })
+	app.connect(func() (net.Conn, error) { return ownsocket.Dial(socket) })
 }
 
 // Changed notes files of f that were written, moved or removed. Only a local

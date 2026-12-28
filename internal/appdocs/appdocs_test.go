@@ -15,6 +15,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/pkg/sftp"
 	_ "github.com/rclone/rclone/backend/local"
 	_ "github.com/rclone/rclone/backend/sftp"
 	rclonefs "github.com/rclone/rclone/fs"
@@ -297,5 +298,27 @@ func TestALockedFolderLeavesTheOtherSideAlone(t *testing.T) {
 	}
 	if _, err := os.Stat(kept); err != nil {
 		t.Fatalf("the file on the other side: %v", err)
+	}
+}
+
+// An app names its documents as it likes, and a client joins the names to
+// paths.
+func TestAListingWithANameThatIsAPathFails(t *testing.T) {
+	for _, name := range []string{"..", ".", "", "x/..", "a/b", "a\x00b"} {
+		h := &handler{app: &client{dial: func() (net.Conn, error) {
+			ours, theirs := net.Pipe()
+			go func() {
+				defer theirs.Close()
+				if _, err := bufio.NewReader(theirs).ReadBytes('\n'); err != nil {
+					return
+				}
+				reply, _ := json.Marshal(answer{Entries: []entry{{Name: "notes.txt"}, {Name: name, Dir: true}}})
+				theirs.Write(append(reply, '\n'))
+			}()
+			return ours, nil
+		}}}
+		if _, err := h.Filelist(sftp.NewRequest("List", "/rime")); err == nil {
+			t.Errorf("a folder with an entry called %q was listed", name)
+		}
 	}
 }

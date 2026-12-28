@@ -2,10 +2,12 @@ package appdocs
 
 import (
 	"errors"
+	"fmt"
 	"io"
 	"io/fs"
 	"os"
 	"path"
+	"strings"
 	"time"
 
 	"github.com/pkg/sftp"
@@ -137,6 +139,11 @@ func (h *handler) Filelist(r *sftp.Request) (sftp.ListerAt, error) {
 		}
 		infos := make(listing, len(a.Entries))
 		for i, e := range a.Entries {
+			// The other app names its documents, and a client joins the names
+			// to the paths it writes to.
+			if e.Name == "" || e.Name == "." || e.Name == ".." || strings.ContainsAny(e.Name, "/\x00") {
+				return nil, fmt.Errorf("%s holds a document called %q, which cannot be a file name", p, e.Name)
+			}
 			infos[i] = info{e}
 		}
 		return infos, nil

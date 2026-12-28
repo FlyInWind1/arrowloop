@@ -17,6 +17,7 @@ import (
 	"github.com/pkg/sftp"
 
 	"github.com/junkerderprovinz/arrowloop/internal/appdata"
+	"github.com/junkerderprovinz/arrowloop/internal/ownsocket"
 	"github.com/junkerderprovinz/arrowloop/internal/remotes"
 )
 
@@ -26,7 +27,7 @@ var Shared = appdata.Target{Name: "Apps", Marker: remotes.SharedFoldersMarker}
 // Offer serves the folders the app answers for on socket and points the
 // target at them. Files pass through spool on their way.
 func Offer(socket, spool, knownHosts string) error {
-	app := &client{dial: func() (net.Conn, error) { return net.Dial("unix", socket) }}
+	app := &client{dial: func() (net.Conn, error) { return ownsocket.Dial(socket) }}
 	return offer(app, spool, knownHosts)
 }
 
