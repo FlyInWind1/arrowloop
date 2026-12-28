@@ -63,8 +63,8 @@ interface EngineNativeModule {
   openMakerRules(): Promise<void>;
   /** The package of the store that installed the app, "" for an APK installed by hand. */
   installer(): Promise<string>;
-  /** Copies to the clipboard; React Native's own Clipboard is deprecated. */
-  copy(value: string): Promise<void>;
+  /** Copies to the clipboard; React Native's own Clipboard is deprecated. Android shows no secret it copied. */
+  copy(value: string, secret: boolean): Promise<void>;
   /** Whether the Android Keystore lost the engine's key and nobody has read so yet. */
   lostKey(): Promise<boolean>;
   readLostKey(): Promise<void>;
@@ -304,7 +304,7 @@ export const engine = {
   hasMakerRules: () => (native ? native.hasMakerRules() : Promise.resolve(false)),
   openMakerRules: () => (native ? native.openMakerRules() : missing()),
   installer: () => (native ? native.installer() : Promise.resolve("")),
-  copy: (value: string) => (native ? native.copy(value) : missing()),
+  copy: (value: string, secret = false) => (native ? native.copy(value, secret) : missing()),
   lostKey: () => (native ? native.lostKey() : Promise.resolve(false)),
   readLostKey: () => (native ? native.readLostKey() : Promise.resolve()),
   systemAccent: (): Promise<AccentTones | null> => (native ? native.systemAccent() : Promise.resolve(null)),

@@ -170,6 +170,12 @@ export function Pairing() {
   );
 }
 
+/** Asks for the phone's lock where one is set, before words are shown. */
+async function unlocked(title: string, why: string): Promise<boolean> {
+  if (!(await engine.hasDeviceLock().catch(() => false))) return true;
+  return engine.confirmDeviceLock(title, why).catch(() => false);
+}
+
 /**
  * The phrase card while the phone is in a fortress, whose phrase pairs it:
  * Show phrase and Change in one row. The words show behind the password where
@@ -222,11 +228,6 @@ function FortressPhraseCard({ fortress, onRefresh }: { fortress: FortressInfo; o
       onRefresh();
     });
 
-  async function unlocked(): Promise<boolean> {
-    if (!(await engine.hasDeviceLock().catch(() => false))) return true;
-    return engine.confirmDeviceLock(text.phraseTitle, text.phraseBody).catch(() => false);
-  }
-
   function start(what: "show" | "change") {
     setSaid(null);
     if (fortress.passwordSet) {
@@ -234,13 +235,13 @@ function FortressPhraseCard({ fortress, onRefresh }: { fortress: FortressInfo; o
       setPassword("");
       return;
     }
-    void unlocked().then((ok) => {
+    void unlocked(text.phraseTitle, text.phraseBody).then((ok) => {
       if (ok) void (what === "show" ? show() : change());
     });
   }
 
   const copy = (phrase: string) =>
-    void engine.copy(phrase).then(
+    void engine.copy(phrase, true).then(
       () => setCopied(true),
       () => {},
     );
@@ -419,6 +420,7 @@ function PhraseCard({
 
   const reveal = () =>
     run(async () => {
+      if (!(await unlocked(t("pairing.phraseTitle"), t("pairing.wordsTip")))) return;
       setShown(await api.revealPhrase());
       setCopied(false);
     });
@@ -433,7 +435,7 @@ function PhraseCard({
     });
 
   const copy = (phrase: string) =>
-    void engine.copy(phrase).then(
+    void engine.copy(phrase, true).then(
       () => setCopied(true),
       () => {},
     );

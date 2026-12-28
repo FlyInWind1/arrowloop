@@ -18,6 +18,7 @@ import android.icu.util.MeasureUnit
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import android.os.PersistableBundle
 import android.os.PowerManager
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
@@ -790,16 +791,21 @@ class EngineModule(private val context: ReactApplicationContext) :
     /**
      * Copies a string to the clipboard, since React Native's own Clipboard is
      * deprecated. The label, shown in the clipboard history, is the app's name.
+     * A secret is marked as one, so Android and keyboards do not show it.
      */
     @ReactMethod
-    fun copy(value: String, promise: Promise) {
+    fun copy(value: String, secret: Boolean, promise: Promise) {
         val clipboard = context.getSystemService(ClipboardManager::class.java)
         if (clipboard == null) {
             promise.reject("clipboard", "this phone has no clipboard service")
             return
         }
         try {
-            clipboard.setPrimaryClip(ClipData.newPlainText("ArrowLoop", value))
+            val clip = ClipData.newPlainText("ArrowLoop", value)
+            if (secret) {
+                clip.description.extras = PersistableBundle().apply { putBoolean(EXTRA_IS_SENSITIVE, true) }
+            }
+            clipboard.setPrimaryClip(clip)
             promise.resolve(null)
         } catch (e: Exception) {
             promise.reject("clipboard", e.message ?: "could not copy")
@@ -919,6 +925,9 @@ class EngineModule(private val context: ReactApplicationContext) :
         val OLD_BACKUP_NAME = if (BuildConfig.SIDE_BY_SIDE) "arrowloop-test-einstellungen.json" else "arrowloop-einstellungen.json"
         /** The event src/systemAccent.ts listens to for a new palette. */
         const val ACCENT_EVENT = "systemAccentChanged"
+
+        /** ClipDescription.EXTRA_IS_SENSITIVE, which has a name only since Android 13. */
+        private const val EXTRA_IS_SENSITIVE = "android.content.extra.IS_SENSITIVE"
         private const val UNLOCK_REQUEST = 8422
         private const val PICK_REQUEST = 8425
         private const val FILE_REQUEST = 8426

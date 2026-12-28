@@ -242,7 +242,7 @@ function EncryptionSection({ appKey, onKey, hue }: { appKey: AppKey; onKey: (key
             label={words.copy}
             labelKey="signIn.copy"
             confirm={copied}
-            onPress={() => void engine.copy(list).then(() => setCopied((n) => n + 1))}
+            onPress={() => void engine.copy(list, true).then(() => setCopied((n) => n + 1))}
           />
           <Button
             label={words.download}
