@@ -1606,12 +1606,19 @@ func (s *Server) writeConfig(w http.ResponseWriter, r *http.Request) {
 	s.saving.Lock()
 	defer s.saving.Unlock()
 	cfg := s.Runner.Config()
-	stored, err := cfg.JobsAsMaps()
+	// The save gives each job the commands it has in the file, so whether it
+	// runs any is looked up there.
+	saved, err := cfg.OnDisk()
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	stored, err := saved.JobsAsMaps()
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, err)
 		return
 	}
-	if err := fitGuestJobs(r, cfg, body.Jobs, stored); err != nil {
+	if err := fitGuestJobs(r, saved, body.Jobs, stored); err != nil {
 		s.writeRefusal(w, err)
 		return
 	}

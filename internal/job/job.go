@@ -1485,7 +1485,7 @@ func (c *Config) replace(doc []byte, settle func(map[string]any), commands func(
 	if err := json.Unmarshal(doc, &probe); err != nil {
 		return nil, fmt.Errorf("this is not a configuration file: %w", err)
 	}
-	base, err := c.onDisk()
+	base, err := c.OnDisk()
 	if err != nil {
 		// A restore is how a file that does not load is put right.
 		base = c
@@ -1526,7 +1526,7 @@ func (c *Config) SettingsAsMap() (map[string]any, error) {
 
 // save applies one edit to the document as the file reads now.
 func (c *Config) save(edit func(map[string]any)) (*Config, error) {
-	base, err := c.onDisk()
+	base, err := c.OnDisk()
 	if err != nil {
 		return nil, err
 	}
@@ -1586,10 +1586,10 @@ func (c *Config) write(base *Config, edit func(map[string]any), commands func(on
 	return saved, nil
 }
 
-// onDisk is the configuration as its file reads now. The file is edited by
+// OnDisk is the configuration as its file reads now. The file is edited by
 // hand while the engine runs, and commands are set nowhere else. A file that
 // no longer loads is somebody's unfinished edit and is not saved over.
-func (c *Config) onDisk() (*Config, error) {
+func (c *Config) OnDisk() (*Config, error) {
 	data, err := sealed.ReadFile(c.path)
 	if err != nil {
 		return nil, fmt.Errorf("read config: %w", err)

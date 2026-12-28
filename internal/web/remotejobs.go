@@ -82,7 +82,13 @@ func (s *Server) groupSaveJob(w http.ResponseWriter, r *http.Request) {
 
 	s.saving.Lock()
 	defer s.saving.Unlock()
-	cfg := s.Runner.Config()
+	// The save gives the job the commands it has in the file, so whether it
+	// runs any is looked up there.
+	cfg, err := s.Runner.Config().OnDisk()
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err)
+		return
+	}
 	jobs, err := cfg.JobsAsMaps()
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, err)
@@ -99,7 +105,7 @@ func (s *Server) groupSaveJob(w http.ResponseWriter, r *http.Request) {
 	if err == nil {
 		jobs[at] = entry
 		var next *job.Config
-		if next, err = cfg.SaveJobs(jobs); err == nil {
+		if next, err = s.Runner.Config().SaveJobs(jobs); err == nil {
 			s.Runner.Reload(next)
 			cfg = next
 		}

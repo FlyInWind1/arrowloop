@@ -3,6 +3,7 @@ package web_test
 import (
 	"encoding/json"
 	"net/http"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -201,5 +202,39 @@ func TestTheRootTargetIsNoWayAroundTheSettingsFolder(t *testing.T) {
 				t.Errorf("%s made a job on %s: %d %s", who, side, status, said)
 			}
 		}
+	}
+}
+
+func TestACommandAddedToTheFileKeepsTheJobWhereItIs(t *testing.T) {
+	config, left, _ := apart(t)
+	h := engineFor(t, config)
+	ownFolder(t, h)
+	raw := readFile(t, h.configPath)
+	withHook := strings.NewReplacer(`"name":"photos"`, `"name":"photos","before":"echo hi"`, `"name": "photos"`, `"name": "photos", "before": "echo hi"`).Replace(raw)
+	if err := os.WriteFile(h.configPath, []byte(withHook), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	job := jobNamed(t, windowOn(t, h), "photos")
+	job["left"] = filepath.ToSlash(left) + "/elsewhere"
+	if status, said := windowOn(t, h).saveJobs(t, job); status != http.StatusBadRequest || !strings.Contains(said, "runs commands") {
+		t.Errorf("another side from a window = %d %s", status, said)
+	}
+	if after := readFile(t, h.configPath); after != withHook {
+		t.Errorf("the refused change reached the file:\n%s", after)
+	}
+}
+
+func TestACommandAddedToTheFileKeepsTheJobFromThePairedInstance(t *testing.T) {
+	config, left, _ := apart(t)
+	a, b, _, bID := pairedPair(t, config)
+	got := openOn(t, a, bID, "photos")
+	raw := readFile(t, b.configPath)
+	withHook := strings.NewReplacer(`"name":"photos"`, `"name":"photos","before":"echo hi"`, `"name": "photos"`, `"name": "photos", "before": "echo hi"`).Replace(raw)
+	if err := os.WriteFile(b.configPath, []byte(withHook), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	got.Job["left"] = filepath.ToSlash(left) + "/elsewhere"
+	if status, said := saveOn(t, a, bID, "photos", got.Job); status != http.StatusBadRequest || !strings.Contains(said, "runs commands") {
+		t.Errorf("another side from a paired instance = %d %s", status, said)
 	}
 }
