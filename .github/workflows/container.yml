@@ -114,7 +114,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: junkerderprovinz/junkerderprovinz/.github/workflows/release-state.yml@0914273a43ac37d663d71be4605570114809b7cf # main
+    uses: junkerderprovinz/junkerderprovinz/.github/workflows/release-state.yml@7771a004f1ccc88a619b284acfc942f1bdedcb8d # main
 
   push:
     name: Build and push
