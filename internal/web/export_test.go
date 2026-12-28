@@ -3,6 +3,7 @@ package web
 import (
 	"context"
 	"encoding/json"
+	"net/http"
 	"os"
 	"path/filepath"
 	"testing"
@@ -164,3 +165,9 @@ func (s *Server) PassChangeAgain(ctx context.Context) []string {
 // ApplyGroup opens the group again under what the pairing holds, as a phrase
 // another member hands over does.
 func (s *Server) ApplyGroup() { s.applyGroup() }
+
+// RemoteUI is s's interface as a window of another instance reaches it.
+func RemoteUI(s *Server) http.Handler { return s.remoteUI() }
+
+// Link makes a symlink, or on Windows without the right to one, a junction.
+func Link(target, at string) error { return link(target, at) }

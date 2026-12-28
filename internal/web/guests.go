@@ -1,0 +1,216 @@
+package web
+
+import (
+	"context"
+	"fmt"
+	"net/http"
+	"slices"
+	"strings"
+
+	rclonefs "github.com/rclone/rclone/fs"
+	"github.com/rclone/rclone/fs/fspath"
+
+	kitfortress "github.com/junkerderprovinz/parleyport/kit/fortress"
+	"github.com/junkerderprovinz/parleyport/kit/group"
+
+	"github.com/junkerderprovinz/arrowloop/internal/job"
+	"github.com/junkerderprovinz/arrowloop/internal/ownfiles"
+	"github.com/junkerderprovinz/arrowloop/internal/scrub"
+	"github.com/junkerderprovinz/arrowloop/internal/volume"
+)
+
+// guest is who sends a request in the owner's stead.
+type guest int
+
+const (
+	// program is one that sends the token from APITokenEnv.
+	program guest = iota + 1
+	// window is a window another instance opened on this one.
+	window
+)
+
+type guestKey struct{}
+
+func asGuest(r *http.Request, g guest) *http.Request {
+	return r.WithContext(context.WithValue(r.Context(), guestKey{}, g))
+}
+
+func guestOf(r *http.Request) guest {
+	g, _ := r.Context().Value(guestKey{}).(guest)
+	return g
+}
+
+// fromGuest reports whether a request comes from anything but this instance's
+// own interface: a program, a window, or a page the fortress opened.
+func fromGuest(r *http.Request) bool {
+	_, opened := kitfortress.Opened(r)
+	return opened || guestOf(r) != 0
+}
+
+// seesNoLogin reports whether r is answered without the parameters of the
+// sides, which can hold a login.
+func seesNoLogin(r *http.Request) bool {
+	_, member := group.CallerOf(r.Context())
+	return member || guestOf(r) != 0
+}
+
+// fitGuestJobs makes the job list a guest sends what it may save over stored,
+// the jobs as the file holds them, or says what it may not change.
+func fitGuestJobs(r *http.Request, cfg *job.Config, sent, stored []map[string]any) error {
+	if !fromGuest(r) {
+		return nil
+	}
+	for _, entry := range sent {
+		if err := namedOnce(entry, "id", "name", "left", "right"); err != nil {
+			return err
+		}
+		var was map[string]any
+		for _, key := range []string{"id", "name"} {
+			ref, _ := field(entry, key).(string)
+			if at := jobAt(cfg, stored, ref); was == nil && at >= 0 {
+				was = stored[at]
+			}
+		}
+		if guestOf(r) == window {
+			keepSides(entry, was)
+			if err := keepsCommandSides(entry, was); err != nil {
+				return err
+			}
+		}
+		if err := offSettings(entry, was); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// offSettings refuses a job on ArrowLoop's own settings folder unless both
+// sides are as stored. A nil stored is a new job.
+func offSettings(entry, stored map[string]any) error {
+	moved := false
+	var sides []string
+	for key, v := range entry {
+		for _, side := range []string{"left", "right"} {
+			if strings.EqualFold(key, side) {
+				text, _ := v.(string)
+				sides = append(sides, text)
+				moved = moved || stored == nil || v != field(stored, side)
+			}
+		}
+	}
+	if !moved {
+		return nil
+	}
+	for _, side := range sides {
+		if onSettings(side) {
+			return private(side)
+		}
+	}
+	return nil
+}
+
+// onSettings reports whether a side is, holds or lies in ArrowLoop's own
+// settings folder.
+func onSettings(side string) bool {
+	return slices.ContainsFunc(localFolders(side, 8), func(dir string) bool {
+		return ownfiles.Check(dir) != nil || ownfiles.In(dir)
+	})
+}
+
+// localFolders are the folders on this machine a side lands in, also on a
+// marked drive and through targets that wrap others, at most deep of them in a
+// row, since they can wrap each other in a circle.
+func localFolders(side string, deep int) []string {
+	side = strings.TrimSpace(side)
+	if side == "" || deep == 0 {
+		return nil
+	}
+	if strings.HasPrefix(side, volume.Prefix) {
+		// The settings are on no drive that is away.
+		dir, err := volume.Resolve(side)
+		if err != nil {
+			return nil
+		}
+		return []string{dir}
+	}
+	backend, _, at, settings, err := rclonefs.ConfigFs(side)
+	if err != nil {
+		return nil
+	}
+	if backend.Name == "local" {
+		if at == "" {
+			return nil
+		}
+		return []string{at}
+	}
+	var out []string
+	through := func(remote, at string) {
+		out = append(out, localFolders(fspath.JoinRootPath(remote, at), deep-1)...)
+	}
+	if remote, _ := settings.Get("remote"); remote != "" {
+		through(remote, at)
+	}
+	var upstreams rclonefs.SpaceSepList
+	if list, _ := settings.Get("upstreams"); upstreams.Set(list) != nil {
+		return out
+	}
+	for _, upstream := range upstreams {
+		if backend.Name != "combine" {
+			for _, mode := range []string{":ro", ":nc", ":writeback"} {
+				upstream = strings.TrimSuffix(upstream, mode)
+			}
+			through(upstream, at)
+			continue
+		}
+		name, remote, _ := strings.Cut(upstream, "=")
+		if top, rest, _ := strings.Cut(at, "/"); top == "" || top == name {
+			through(remote, rest)
+		}
+	}
+	return out
+}
+
+// keepSides puts a stored side back where entry holds it as forOthers shows
+// it.
+func keepSides(entry, stored map[string]any) {
+	for _, key := range []string{"left", "right"} {
+		was, _ := field(stored, key).(string)
+		for k, v := range entry {
+			if side, _ := v.(string); strings.EqualFold(k, key) && was != "" && strings.TrimSpace(side) == scrub.WithoutParameters(strings.TrimSpace(was)) {
+				entry[k] = was
+			}
+		}
+	}
+}
+
+// keepsCommandSides refuses another name or side for a job that runs
+// commands. They read both from the environment, so a side from elsewhere
+// would hand its own path to a command that runs here.
+func keepsCommandSides(entry, stored map[string]any) error {
+	if !runsCommands(stored) {
+		return nil
+	}
+	for _, key := range []string{"name", "left", "right"} {
+		if fmt.Sprint(field(entry, key)) != fmt.Sprint(field(stored, key)) {
+			return &refusedSide{code: jobCommands, why: "this job runs commands before or after its runs here, so its name and its sides are changed on this instance itself"}
+		}
+	}
+	return nil
+}
+
+// namedOnce refuses an entry with one of keys in two spellings. Load takes a
+// key in any case, so the second could count while a check reads the first.
+func namedOnce(entry map[string]any, keys ...string) error {
+	for _, key := range keys {
+		n := 0
+		for k := range entry {
+			if strings.EqualFold(k, key) {
+				n++
+			}
+		}
+		if n > 1 {
+			return fmt.Errorf("the job names its %s more than once", key)
+		}
+	}
+	return nil
+}

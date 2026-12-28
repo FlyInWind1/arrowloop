@@ -16,8 +16,8 @@ func TestAConnectionStringLosesItsParameters(t *testing.T) {
 		`C:\Users\me\Pictures,old`: `C:\Users\me\Pictures,old`,
 		"photos,2024/raw":          "photos,2024/raw",
 	} {
-		if got := withoutParameters(in); got != want {
-			t.Errorf("withoutParameters(%q) = %q, want %q", in, got, want)
+		if got := WithoutParameters(in); got != want {
+			t.Errorf("WithoutParameters(%q) = %q, want %q", in, got, want)
 		}
 	}
 }
@@ -28,8 +28,8 @@ func TestAValueIsQuotedOnlyRightAfterItsEqualsSign(t *testing.T) {
 		`nas,pass="a""b:c":share`:  "nas:share",
 		`nas,pass='never closed:x`: "nas",
 	} {
-		if got := withoutParameters(in); got != want {
-			t.Errorf("withoutParameters(%q) = %q, want %q", in, got, want)
+		if got := WithoutParameters(in); got != want {
+			t.Errorf("WithoutParameters(%q) = %q, want %q", in, got, want)
 		}
 	}
 }

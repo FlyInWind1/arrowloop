@@ -57,14 +57,24 @@ var closedPrefixes = []string{
 }
 
 // closedToOpened reports whether a request of an opened page goes through a
-// closed door. The path is cleaned as in needsSession. Who signed in there
+// closed door. Beside closedPrefixes it changes nothing about the group, the
+// fortress or the relay but the names, and neither reads nor replaces the
+// settings file. The path is cleaned as in needsSession. Who signed in there
 // still reads who they are and signs out.
 func closedToOpened(method, rawPath string) bool {
 	p := path.Clean("/" + rawPath)
 	if p == signin.APIPrefix+"me" && method == http.MethodGet {
 		return false
 	}
-	return slices.ContainsFunc(closedPrefixes, func(c string) bool { return p == c || strings.HasPrefix(p, c+"/") })
+	switch {
+	case slices.ContainsFunc(closedPrefixes, func(c string) bool { return under(p, c) }):
+		return true
+	case p == "/api/connect" || p == "/api/fortress/device":
+		return changes(method) && method != http.MethodPut
+	case under(p, "/api/connect") || under(p, "/api/fortress") || under(p, "/api/relay"):
+		return changes(method)
+	}
+	return p == "/api/config/raw" || p == "/api/config/restore" || strings.HasPrefix(p, "/api/config/backups/")
 }
 
 // fortressUI is this instance's interface as the members of the fortress

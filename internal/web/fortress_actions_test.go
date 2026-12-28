@@ -517,3 +517,22 @@ func TestABackupToolOnTheSameNetworkHandsTheBackupBack(t *testing.T) {
 		t.Errorf("an import of something else: %v, want bad_backup", err)
 	}
 }
+
+// creatorOf puts the engine h runs into a fortress with a downloader that may
+// create jobs, and returns the downloader and the engine's member id.
+func creatorOf(t *testing.T, h *harness) (*fortress.Fortress, string) {
+	t.Helper()
+	tab, err := hostpath.Parse(strings.NewReader(containerMounts))
+	if err != nil {
+		t.Fatal(err)
+	}
+	rel := httptest.NewServer(relay.New())
+	t.Cleanup(rel.Close)
+	t.Cleanup(rel.CloseClientConnections)
+	s := &web.Server{History: h.history, Runner: h.runner, Mounts: func() (hostpath.Table, error) { return tab, nil }}
+	engine, engineID := openFortress(t, rel.URL, nil, "arrowloop", "Tower", func(c *fortress.Config) { c.Actions = s.FortressActions() })
+	loader, loaderID := openFortress(t, rel.URL, nil, "knightloader", "Attic", func(c *fortress.Config) { c.Uses = []string{"jobs.create"} })
+	knows(t, loader, engineID, "arrowloop")
+	knows(t, engine, loaderID, "knightloader")
+	return loader, engineID
+}

@@ -108,6 +108,26 @@ func folders(ctx context.Context, name, dir string) ([]string, error) {
 	return out, nil
 }
 
+// HoldsAnything reports whether a side has a file or a folder in it already.
+func HoldsAnything(ctx context.Context, side string) (bool, error) {
+	ctx, stop := context.WithTimeout(ctx, CheckWait)
+	defer stop()
+	return inTime(ctx, func() (bool, error) {
+		f, err := rclonefs.NewFs(ctx, side)
+		if f != nil {
+			defer release(ctx, f)
+		}
+		if err != nil {
+			return errors.Is(err, rclonefs.ErrorIsFile), checkErr(ctx, err)
+		}
+		entries, err := f.List(ctx, "")
+		if err != nil && !errors.Is(err, rclonefs.ErrorDirNotFound) {
+			return false, checkErr(ctx, err)
+		}
+		return len(entries) > 0, nil
+	})
+}
+
 // MakeFolder creates the folder child inside dir on a target and returns its
 // remote string.
 func MakeFolder(ctx context.Context, name, dir, child string) (string, error) {

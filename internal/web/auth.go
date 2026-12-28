@@ -85,7 +85,7 @@ func (s *Server) Protect(next http.Handler) http.Handler {
 				writeError(w, http.StatusUnauthorized, errors.New("this token does not open this address"))
 				return
 			}
-			next.ServeHTTP(w, r)
+			next.ServeHTTP(w, asGuest(r, program))
 			return
 		}
 		if name, unknown := s.unknownName(r); unknown {

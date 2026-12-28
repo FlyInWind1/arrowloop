@@ -21,6 +21,12 @@ func (s *Server) createJob(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, errors.New("send the job as a JSON object"))
 		return
 	}
+	if fromGuest(r) {
+		if err := offSettings(j, nil); err != nil {
+			s.writeRefusal(w, err)
+			return
+		}
+	}
 	stored, err := s.addJob(j)
 	var bad badJob
 	switch {
@@ -30,6 +36,8 @@ func (s *Server) createJob(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, bad.error)
 	case err != nil:
 		writeError(w, http.StatusInternalServerError, err)
+	case guestOf(r) == window:
+		writeJSON(w, http.StatusCreated, forOthers(stored))
 	default:
 		writeJSON(w, http.StatusCreated, stored)
 	}

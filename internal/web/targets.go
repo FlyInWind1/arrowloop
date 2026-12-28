@@ -10,6 +10,8 @@ import (
 	"runtime"
 	"strings"
 
+	"github.com/rclone/rclone/fs/config/configmap"
+
 	"github.com/junkerderprovinz/arrowloop/internal/certpin"
 	"github.com/junkerderprovinz/arrowloop/internal/failure"
 	"github.com/junkerderprovinz/arrowloop/internal/peerfs"
@@ -157,6 +159,10 @@ func (s *Server) saveRemote(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err)
 		return
 	}
+	if fromGuest(r) && len(s.jobsOn(name)) > 0 && onSettings(":"+body.Type+","+configmap.Simple(body.Settings).String()+":") {
+		s.writeRefusal(w, private(name))
+		return
+	}
 	if remotes.AsksServer(body.Type, body.Settings) {
 		var err error
 		if ctx, err = s.targetVPN(ctx, name, true); err != nil {
@@ -205,7 +211,7 @@ func (s *Server) addRemote(w http.ResponseWriter, r *http.Request) {
 // fromAfar holds a target's form to what another instance's window may change;
 // see remotes.CheckFromAfar.
 func fromAfar(r *http.Request, name, backend string, settings map[string]string) error {
-	if !inWindow(r.Context()) {
+	if guestOf(r) != window {
 		return nil
 	}
 	return remotes.CheckFromAfar(name, backend, settings)

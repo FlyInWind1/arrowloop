@@ -12,7 +12,6 @@ import (
 	"net/http"
 	"net/url"
 	"path"
-	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -85,17 +84,12 @@ func (s *Server) remoteUI() http.Handler {
 					"error": "this is not done from another instance; open ArrowLoop on its own address for it",
 				})
 			default:
-				mux.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), windowKey{}, true)))
+				mux.ServeHTTP(w, asGuest(r, window))
 			}
 		})
 	})
 	return s.remoteMux
 }
-
-type windowKey struct{}
-
-// inWindow reports whether a request comes from another instance's window.
-func inWindow(ctx context.Context) bool { return ctx.Value(windowKey{}) != nil }
 
 // unguardedCaller reports whether a window comes from an instance anybody
 // reaches without signing in while this one has a sign-in, which the window
@@ -110,35 +104,24 @@ func refuseUnguarded(w http.ResponseWriter) {
 
 // closedToWindow reports whether a request of another instance's window goes
 // through a closed door. Beside the sign-in and the doors closed to a page the
-// fortress opened, a window changes nothing about the group, the fortress or
-// the relay but the names, nor about the key, acts on no third instance,
-// replaces or restores none of the settings, updates or restarts nothing, and
-// shows nothing that wants a sign-in from moments ago, also where there is no
-// password: the window counts as a sign-in from long ago.
+// fortress opened, a window changes nothing about the key, acts on no third
+// instance, imports, updates and restarts nothing, and shows nothing that
+// wants a sign-in from moments ago, also where there is no password: the
+// window counts as a sign-in from long ago.
 func closedToWindow(method, rawPath string) bool {
 	p := path.Clean("/" + rawPath)
-	under := func(prefix string) bool { return p == prefix || strings.HasPrefix(p, prefix+"/") }
-	change := changes(method)
 	switch {
 	case signInPath(p) || closedToOpened(method, p):
 		return true
-	case p == "/api/connect" || p == "/api/fortress/device":
-		return change && method != http.MethodPut
-	case under("/api/connect") || under("/api/key") || under("/api/fortress") || under("/api/relay"):
-		return change
-	case strings.HasPrefix(p, "/api/instances/") || strings.HasPrefix(p, "/api/config/backups/"):
-		return true
+	case under(p, "/api/key"):
+		return changes(method)
 	}
-	return slices.Contains(closedToWindows, p) || under("/api/import")
+	return strings.HasPrefix(p, "/api/instances/") || under(p, "/api/import") ||
+		p == "/api/window/update" || p == "/api/window/restart"
 }
 
-// closedToWindows are the paths closedToWindow closes whatever the method.
-var closedToWindows = []string{
-	"/api/config/raw",
-	"/api/config/restore",
-	"/api/window/update",
-	"/api/window/restart",
-}
+// under reports whether p is prefix or lies below it.
+func under(p, prefix string) bool { return p == prefix || strings.HasPrefix(p, prefix+"/") }
 
 // refuseRemote answers a window's call from anything but an instance.
 func refuseRemote(w http.ResponseWriter) {

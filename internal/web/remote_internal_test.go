@@ -394,3 +394,33 @@ func TestAnEventStreamEndsOnceItsInstanceIsUnguardedAndThisOneHasAPassword(t *te
 		t.Error("the refused stream goes on")
 	}
 }
+
+func TestAPageTheFortressOpenedLeavesTheGroupTheRelayAndTheSettingsFileAlone(t *testing.T) {
+	for route, want := range map[string]bool{
+		"DELETE /api/connect":                     true,
+		"POST /api/connect/activate":              true,
+		"POST /api/connect/join":                  true,
+		"POST /api/connect/devices/abc/approve":   true,
+		"PUT /api/relay/config":                   true,
+		"DELETE /api/fortress":                    true,
+		"PUT /api/fortress/permissions":           true,
+		"POST /api/fortress/phrase":               true,
+		"GET /api/config/raw":                     true,
+		"PUT /api/config/raw":                     true,
+		"POST /api/config/restore":                true,
+		"PUT /api/x/../relay/config":              true,
+		"GET /api/connect":                        false,
+		"PUT /api/connect":                        false,
+		"GET /api/relay/config":                   false,
+		"GET /api/fortress":                       false,
+		"PUT /api/fortress/device":                false,
+		"PUT /api/config":                         false,
+		"POST /api/jobs/photos/run":               false,
+		"POST /api/instances/abc/jobs/photos/run": false,
+	} {
+		method, p, _ := strings.Cut(route, " ")
+		if got := closedToOpened(method, p); got != want {
+			t.Errorf("%s closed to an opened page = %v, want %v", route, got, want)
+		}
+	}
+}

@@ -25,7 +25,7 @@ func Secrets(text string) string {
 		if err != nil {
 			return q
 		}
-		if shown := withoutParameters(plain); shown != plain {
+		if shown := WithoutParameters(plain); shown != plain {
 			return strconv.Quote(shown)
 		}
 		return q
@@ -72,7 +72,7 @@ func Knowing(jobs []job.Job) func(string) string {
 }
 
 // Side is a job's side without its connection parameters and home folder.
-func Side(side string) string { return Home(withoutParameters(side)) }
+func Side(side string) string { return Home(WithoutParameters(side)) }
 
 func unquoted(q string) string { return q[1 : len(q)-1] }
 
@@ -116,10 +116,10 @@ var homeFolder = regexp.MustCompile(`(?i)(^|[\s"'(=:,])(?:[a-z]:)?[\\/]+(?:home|
 // Home writes every home folder in s as "~".
 func Home(s string) string { return homeFolder.ReplaceAllString(s, "${1}~") }
 
-// withoutParameters drops the parameters of an rclone connection string, such
+// WithoutParameters drops the parameters of an rclone connection string, such
 // as ":s3,access_key_id=X,secret_access_key=Y:bucket", which can hold a key.
 // A plain path or a named remote comes back as it was.
-func withoutParameters(side string) string {
+func WithoutParameters(side string) string {
 	comma := strings.IndexByte(side, ',')
 	if comma < 0 {
 		return side

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"path"
 	"strings"
+	"time"
 
 	kitfortress "github.com/junkerderprovinz/parleyport/kit/fortress"
 	"github.com/junkerderprovinz/parleyport/kit/hostpath"
@@ -89,7 +90,7 @@ func (s *Server) fortressTargets(context.Context, kitfortress.Caller, []byte) ([
 // fortressCreate adds a job that carries a folder of the calling app, named
 // by its host path, to one of the targets. The folder is the left side, and
 // a mirror or a move runs from it to the target.
-func (s *Server) fortressCreate(_ context.Context, from kitfortress.Caller, body []byte) ([]byte, error) {
+func (s *Server) fortressCreate(ctx context.Context, from kitfortress.Caller, body []byte) ([]byte, error) {
 	var req struct {
 		Name, Source, Target, Mode string
 	}
@@ -136,7 +137,14 @@ func (s *Server) fortressCreate(_ context.Context, from kitfortress.Caller, body
 	if to == nil {
 		return nil, &kitfortress.Refusal{Code: "no_such_target"}
 	}
-	j["left"], j["right"] = left, to.side(name)
+	right := to.side(name)
+	if onSettings(right) {
+		return nil, &kitfortress.Refusal{Code: "no_such_target"}
+	}
+	if s.taken(ctx, right) {
+		return nil, &kitfortress.Refusal{Code: "name_taken"}
+	}
+	j["left"], j["right"] = left, right
 
 	stored, err := s.addJob(j)
 	var bad badJob
@@ -151,4 +159,30 @@ func (s *Server) fortressCreate(_ context.Context, from kitfortress.Caller, body
 	s.logf("%s on %s added the job %s, from %s to %s", from.App, from.Device, name, left, to.Where)
 	id, _ := stored["id"].(string)
 	return json.Marshal(map[string]string{"job": name, "id": id})
+}
+
+// lookWait is how long taken waits for a target, while the other app waits
+// for its answer.
+const lookWait = 5 * time.Second
+
+// taken reports whether something is at a new job's target already, which a
+// mirror would delete and a sync copy back. A target that does not answer
+// counts as free, since the job waits for it as well.
+func (s *Server) taken(ctx context.Context, side string) bool {
+	ctx, cancel := context.WithTimeout(ctx, lookWait)
+	defer cancel()
+	if strings.HasPrefix(side, volume.Prefix) {
+		dir, err := volume.Resolve(side)
+		if err != nil {
+			return false
+		}
+		side = dir
+	} else if target, _, ok := remotes.Split(side); ok {
+		var err error
+		if ctx, err = s.targetVPN(ctx, target, false); err != nil {
+			return false
+		}
+	}
+	there, _ := remotes.HoldsAnything(ctx, side)
+	return there
 }

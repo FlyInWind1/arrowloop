@@ -39,6 +39,7 @@ import (
 	"github.com/junkerderprovinz/arrowloop/internal/pairing"
 	"github.com/junkerderprovinz/arrowloop/internal/plan"
 	"github.com/junkerderprovinz/arrowloop/internal/scan"
+	"github.com/junkerderprovinz/arrowloop/internal/scrub"
 	"github.com/junkerderprovinz/arrowloop/internal/shares"
 	"github.com/junkerderprovinz/arrowloop/internal/systemlog"
 	"github.com/junkerderprovinz/arrowloop/internal/vpnconn"
@@ -541,6 +542,7 @@ func (s *Server) listJobs(w http.ResponseWriter, r *http.Request) {
 		keys[i] = j.Key()
 	}
 	recent, _ := s.History.EachRecent(r.Context(), keys, recentRuns)
+	noLogin := seesNoLogin(r)
 	out := make([]jobView, 0, len(cfg.Jobs))
 	for _, j := range cfg.Jobs {
 		key := j.Key()
@@ -554,6 +556,9 @@ func (s *Server) listJobs(w http.ResponseWriter, r *http.Request) {
 		}
 		if v.Recent == nil {
 			v.Recent = []history.Run{}
+		}
+		if noLogin {
+			v.Left, v.Right = scrub.WithoutParameters(v.Left), scrub.WithoutParameters(v.Right)
 		}
 		if when, ok, err := s.History.LastSuccess(r.Context(), key); err == nil && ok {
 			stamp := when.UTC().Format(time.RFC3339)
@@ -1138,11 +1143,22 @@ func (s *Server) readConfig(w http.ResponseWriter, r *http.Request) {
 	if jobs == nil {
 		jobs = []map[string]any{}
 	}
+	if guestOf(r) == window {
+		forOtherWindow(jobs)
+	}
 	groups := s.Runner.Config().Groups
 	if groups == nil {
 		groups = []job.Group{}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"jobs": jobs, "groups": groups})
+}
+
+// forOtherWindow leaves out of jobs what a window of another instance does
+// not see.
+func forOtherWindow(jobs []map[string]any) {
+	for i := range jobs {
+		jobs[i] = forOthers(jobs[i])
+	}
 }
 
 // readRawConfig hands back the configuration file byte for byte, relative
@@ -1547,7 +1563,17 @@ func (s *Server) writeConfig(w http.ResponseWriter, r *http.Request) {
 
 	s.saving.Lock()
 	defer s.saving.Unlock()
-	next, err := s.Runner.Config().SaveJobs(body.Jobs)
+	cfg := s.Runner.Config()
+	stored, err := cfg.JobsAsMaps()
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	if err := fitGuestJobs(r, cfg, body.Jobs, stored); err != nil {
+		s.writeRefusal(w, err)
+		return
+	}
+	next, err := cfg.SaveJobs(body.Jobs)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err)
 		return
@@ -1558,6 +1584,9 @@ func (s *Server) writeConfig(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, err)
 		return
+	}
+	if guestOf(r) == window {
+		forOtherWindow(jobs)
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"jobs": jobs})
 }

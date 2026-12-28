@@ -20,7 +20,9 @@ import (
 
 	"github.com/junkerderprovinz/arrowloop/internal/job"
 	"github.com/junkerderprovinz/arrowloop/internal/ownfiles"
+	"github.com/junkerderprovinz/arrowloop/internal/pairing"
 	"github.com/junkerderprovinz/arrowloop/internal/remotes"
+	"github.com/junkerderprovinz/arrowloop/internal/scrub"
 	"github.com/junkerderprovinz/arrowloop/internal/volume"
 )
 
@@ -66,7 +68,7 @@ func (s *Server) groupReadJob(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, fmt.Errorf("no job called %q", r.PathValue("name")))
 		return
 	}
-	writeJSON(w, http.StatusOK, openedJob{Job: withoutCommands(jobs[at])})
+	writeJSON(w, http.StatusOK, openedJob{Job: forOthers(jobs[at])})
 }
 
 func (s *Server) groupSaveJob(w http.ResponseWriter, r *http.Request) {
@@ -118,7 +120,7 @@ func (s *Server) groupSaveJob(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, errors.New("the job was saved but cannot be read back"))
 		return
 	}
-	writeJSON(w, http.StatusOK, openedJob{Job: withoutCommands(jobs[at])})
+	writeJSON(w, http.StatusOK, openedJob{Job: forOthers(jobs[at])})
 }
 
 func (s *Server) groupPlaces(w http.ResponseWriter, _ *http.Request) {
@@ -180,7 +182,7 @@ func (s *Server) groupBrowse(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, answer)
 }
 
-// writeRefusal answers a change from the group this instance does not take,
+// writeRefusal answers a change from elsewhere this instance does not take,
 // with the code and the values the interface words it by.
 func (s *Server) writeRefusal(w http.ResponseWriter, err error) {
 	var refused *refusedSide
@@ -188,10 +190,14 @@ func (s *Server) writeRefusal(w http.ResponseWriter, err error) {
 		writeError(w, http.StatusBadRequest, err)
 		return
 	}
+	var st pairing.State
+	if s.Pairing != nil {
+		st = s.Pairing.Get()
+	}
 	writeJSON(w, http.StatusBadRequest, map[string]any{
 		"error":  refused.why,
 		"code":   refused.code,
-		"values": map[string]string{"side": refused.side, "name": s.instanceName(s.Pairing.Get())},
+		"values": map[string]string{"side": refused.side, "name": s.instanceName(st)},
 	})
 }
 
@@ -226,14 +232,19 @@ func jobAt(cfg *job.Config, jobs []map[string]any, ref string) int {
 	return -1
 }
 
-// withoutCommands is a job without the commands it runs. They run on this
-// machine and may carry a token, so another member neither sees nor sets them.
-func withoutCommands(entry map[string]any) map[string]any {
+// forOthers is a job as another member sees it: without the commands it runs,
+// which run on this machine and may carry a token, and without the parameters
+// of its sides, which can hold a login. A save leaves both as they are here.
+func forOthers(entry map[string]any) map[string]any {
 	out := make(map[string]any, len(entry))
 	for k, v := range entry {
-		if !job.IsCommandKey(k) {
-			out[k] = v
+		if job.IsCommandKey(k) {
+			continue
 		}
+		if side, ok := v.(string); ok && (strings.EqualFold(k, "left") || strings.EqualFold(k, "right")) {
+			v = scrub.WithoutParameters(side)
+		}
+		out[k] = v
 	}
 	return out
 }
@@ -259,19 +270,10 @@ func fitForOwner(entry, stored map[string]any, reach groupReach) (string, error)
 			entry[key] = v
 		}
 	}
-	// Load takes a key in any case, so a second spelling would be the one
-	// that counts while the checks below read the first.
-	for _, key := range []string{"name", "left", "right"} {
-		n := 0
-		for k := range entry {
-			if strings.EqualFold(k, key) {
-				n++
-			}
-		}
-		if n > 1 {
-			return "", fmt.Errorf("the job names its %s more than once", key)
-		}
+	if err := namedOnce(entry, "name", "left", "right"); err != nil {
+		return "", err
 	}
+	keepSides(entry, stored)
 	name, _ := field(entry, "name").(string)
 	name = strings.TrimSpace(name)
 	if err := checkJobName(name); err != nil {
@@ -284,14 +286,8 @@ func fitForOwner(entry, stored map[string]any, reach groupReach) (string, error)
 	}
 	entry["name"] = name
 
-	// The commands read the sides from the environment, so a side from the
-	// group would hand its own path to a command that runs here.
-	if runsCommands(stored) {
-		for _, key := range []string{"name", "left", "right"} {
-			if fmt.Sprint(field(entry, key)) != fmt.Sprint(field(stored, key)) {
-				return "", &refusedSide{code: jobCommands, why: "this job runs commands before or after its runs here, so its name and its sides are changed on this instance itself"}
-			}
-		}
+	if err := keepsCommandSides(entry, stored); err != nil {
+		return "", err
 	}
 
 	for key, v := range entry {
@@ -311,6 +307,10 @@ func fitForOwner(entry, stored map[string]any, reach groupReach) (string, error)
 			side = filepath.Clean(side)
 		}
 		entry[key] = side
+	}
+	// Browsing may go above the settings folder, a job may not.
+	if err := offSettings(entry, stored); err != nil {
+		return "", err
 	}
 	return name, nil
 }
@@ -439,14 +439,22 @@ func (g groupReach) side(side string) error {
 }
 
 // drive refuses a side on a drive this instance has not marked, or one that
-// climbs off it.
+// climbs or follows a link off it.
 func (g groupReach) drive(side string) error {
 	id, sub, _ := strings.Cut(strings.TrimPrefix(side, volume.Prefix), "/")
 	sub = strings.Trim(sub, "/")
 	if !g.drives[id] || climbs(sub) || (sub != "" && !filepath.IsLocal(filepath.FromSlash(sub))) {
 		return outside(side)
 	}
-	if dir, err := volume.Resolve(volume.Prefix + id + "/" + sub); err == nil && g.isPrivate(dir) {
+	dir, err := volume.Resolve(volume.Prefix + id + "/" + sub)
+	if err != nil {
+		// A drive that is away is looked at when it is back.
+		return nil
+	}
+	if root, err := volume.Resolve(volume.Prefix + id); err != nil || !ownfiles.Within(ownfiles.RealPath(root), ownfiles.RealPath(dir)) {
+		return outside(side)
+	}
+	if g.isPrivate(dir) {
 		return private(side)
 	}
 	return nil
@@ -500,7 +508,7 @@ func (g groupReach) holdsPrivate(dir string) bool {
 
 func private(side string) error {
 	return &refusedSide{code: sidePrivate, side: side, why: fmt.Sprintf(
-		"%s holds this instance's own settings, which no job may take from another instance", side)}
+		"%s holds this instance's own settings, so only this instance itself sets up a job there", side)}
 }
 
 // isShare reports whether p names a network share or a device by its
