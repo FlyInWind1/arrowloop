@@ -201,6 +201,11 @@ func (s *Server) groupTakeRelay(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	if pairing.Ahead(word.Chosen) {
+		s.logf("pairing: %s passed its relay on with a time in the future, so it is not taken; one of the two clocks is wrong", s.callerName(r))
+		writeError(w, http.StatusBadRequest, errors.New("this relay was chosen in the future, so set the clocks of both instances and choose it again"))
+		return
+	}
 	changed := false
 	if err := s.Pairing.Update(func(st *pairing.State) error {
 		changed = st.TakeRelay(c.ID, strings.TrimSpace(word.RelayURL), word.Chosen)

@@ -279,6 +279,17 @@ func TestTheRelayChosenLastWins(t *testing.T) {
 	}
 }
 
+func TestARelayChosenInTheFutureChangesNothing(t *testing.T) {
+	now := time.Now()
+	st := State{RelayMode: ModeOwn, RelayURL: "wss://attic.example.org", RelayChosen: now.Add(-time.Hour)}
+	if st.TakeRelay("cellar", "wss://cellar.example.org", now.Add(24*time.Hour)) {
+		t.Errorf("a relay chosen tomorrow replaced the one chosen here: %+v", st)
+	}
+	if !st.TakeRelay("cellar", "wss://cellar.example.org", now.Add(time.Minute)) {
+		t.Error("a relay from an instance whose clock runs a minute ahead was turned down")
+	}
+}
+
 func TestTheSameRelayChosenHereStaysChosenHere(t *testing.T) {
 	st := State{RelayMode: ModeOwn, RelayURL: "wss://relay.example.org"}
 	if st.TakeRelay("cellar", "wss://relay.example.org", time.Date(2026, 12, 20, 10, 0, 0, 0, time.UTC)) || st.RelayFrom != "" {

@@ -119,12 +119,18 @@ func (s State) Mode() string {
 	return ModeProject
 }
 
+// Ahead reports whether a relay was chosen later than the clocks of two
+// instances can differ, which would win over every choice until that time.
+func Ahead(chosen time.Time) bool {
+	return chosen.After(time.Now().Add(relay.ClockSkew))
+}
+
 // TakeRelay follows the own relay member from chose by hand at chosen, ""
 // for ParleyPort, and reports whether anything changed. A relay chosen before
 // the one this instance has changes nothing, nor does the relay it chose
 // itself, and ParleyPort only moves an instance that follows that member.
 func (s *State) TakeRelay(from, url string, chosen time.Time) bool {
-	if !chosen.After(s.RelayChosen) || url == "" && (from == "" || s.RelayFrom != from) {
+	if !chosen.After(s.RelayChosen) || Ahead(chosen) || url == "" && (from == "" || s.RelayFrom != from) {
 		return false
 	}
 	if s.Mode() == ModeOwn && relay.SameRelay(s.RelayURL, url) && s.RelayFrom == "" {
