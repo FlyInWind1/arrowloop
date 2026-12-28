@@ -19,6 +19,7 @@ vi.mock('./lib/api', async (actual) => ({
     volumes: () => Promise.resolve({ volumes: [] }),
     capabilities: () => capabilities(),
     hosts: () => Promise.resolve({ asks: true, allowed: [], waiting: [] }),
+    waitingBackup: () => Promise.resolve(null),
     conflicts: () => Promise.resolve({ conflicts: [], unread: [] }),
     anomalies: () => Promise.resolve({ open: [], closed: [] }),
     learning: () => Promise.resolve([]),

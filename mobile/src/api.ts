@@ -182,11 +182,19 @@ export interface OtherInstance {
   /** The release it runs, missing for one that does not answer. */
   version?: string;
   address?: string;
-  state: "ok" | "approve" | "waiting" | "away" | "error";
+  /** "locked" when it has a password and this one has none. */
+  state: "ok" | "approve" | "waiting" | "locked" | "away" | "error";
   jobs?: Job[];
   /** Unix seconds, for one that is away. */
   lastSeen?: number;
   error?: string;
+}
+
+/** A backup another app handed back that opens only with the password it was made with. */
+export interface WaitingBackup {
+  app: string;
+  device: string;
+  at: string;
 }
 
 /** A job as the configuration file holds it. */
@@ -811,6 +819,13 @@ export const api = {
   /** Puts a whole saved configuration back, with the password its key is locked with. */
   restoreConfig: (doc: string, password: string) =>
     call<{ jobs: number }>("/api/config/restore", { method: "POST", body: JSON.stringify({ doc, password }) }),
+  /** The backup from another app that waits for its password, null while none does. */
+  waitingBackup: () => call<{ waiting: WaitingBackup | null }>("/api/config/waiting").then((got) => got.waiting),
+  /** Puts that backup back. A refusal leaves everything as it was, the backup included. */
+  restoreWaiting: (password: string) =>
+    call<{ jobs: number }>("/api/config/waiting", { method: "POST", body: JSON.stringify({ password }) }),
+  /** Throws that backup away here. The app that brought it keeps its own. */
+  dropWaiting: () => call<void>("/api/config/waiting", { method: "DELETE" }),
   /** The setup as an automatic backup holds it, locked while a password is set. */
   backup: () => call<unknown>("/api/key/backup", { method: "POST" }).then((doc) => JSON.stringify(doc, null, 2)),
   /** How the install's key is kept. */

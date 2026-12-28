@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"hash"
+	"io"
 	"io/fs"
 	"maps"
 	"path/filepath"
@@ -134,6 +135,34 @@ func (l *Lock) Lock(doc []byte) ([]byte, error) {
 		return doc, err
 	}
 	return security.LockBackup(doc, slices.Collect(maps.Values(f.Locks)), l.mark(doc, f))
+}
+
+// LockExport returns a writer that locks an export on its way to w for the same
+// passwords as a backup and for this install, and w itself while backups are
+// not locked.
+func (l *Lock) LockExport(w io.Writer) (io.WriteCloser, error) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	f, err := l.read()
+	if err != nil {
+		return nil, err
+	}
+	if len(f.Locks) == 0 {
+		return Unlocked{w}, nil
+	}
+	return security.LockExport(w, slices.Collect(maps.Values(f.Locks)), l.key)
+}
+
+// Unlocked passes an export on as it is.
+type Unlocked struct{ io.Writer }
+
+// Close does nothing, since the writer below is the caller's.
+func (Unlocked) Close() error { return nil }
+
+// OpenExport reads an export, locked or not. This install opens its own
+// without a password.
+func (l *Lock) OpenExport(r io.Reader, password string) (io.Reader, error) {
+	return security.OpenExport(r, l.key, password)
 }
 
 // Same reports whether file is doc as Lock would lock it.

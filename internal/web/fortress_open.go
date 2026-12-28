@@ -74,7 +74,7 @@ func closedToOpened(method, rawPath string) bool {
 	case under(p, "/api/connect") || under(p, "/api/fortress") || under(p, "/api/relay") || under(p, "/api/hosts"):
 		return changes(method)
 	}
-	return p == "/api/config/raw" || p == "/api/config/restore" || strings.HasPrefix(p, "/api/config/backups/")
+	return p == "/api/config/raw" || p == "/api/config/restore" || p == "/api/config/waiting" || strings.HasPrefix(p, "/api/config/backups/")
 }
 
 // fortressUI is this instance's interface as the members of the fortress
@@ -90,17 +90,22 @@ func (s *Server) fortressUI() *kitfortress.UI {
 	}
 }
 
-// noteOpened writes down that another app opened the interface, for this
-// instance's log and the fortress's.
-func (s *Server) noteOpened(from kitfortress.Caller) {
-	app := from.App
+// appName is the name the app of a caller goes by, or its id.
+func (s *Server) appName(from kitfortress.Caller) string {
 	if f := s.fortressNow(); f != nil {
 		for _, m := range f.Members() {
 			if m.ID == from.ID && m.App.Name != "" {
-				app = m.App.Name
+				return m.App.Name
 			}
 		}
 	}
+	return from.App
+}
+
+// noteOpened writes down that another app opened the interface, for this
+// instance's log and the fortress's.
+func (s *Server) noteOpened(from kitfortress.Caller) {
+	app := s.appName(from)
 	short := from.ID[max(0, len(from.ID)-8):]
 	s.logf("fortress: %s on %s (%s) opened this interface", app, from.Device, short)
 	if s.History == nil {

@@ -28,6 +28,7 @@ import { mixHex, space, text, TOUCH } from "../theme";
 import { useEngineEvents, useReadAgain } from "../useEngine";
 import { newestRead } from "../newest";
 import { useWaiting } from "../waiting";
+import { WaitingBackupNotice } from "../waitingBackup";
 import { WayGlyph, wayLabel, wayOf } from "../way";
 import { failing, headOf, lastAndNext, type Headline } from "../../../web/src/lib/overviewHead";
 import { sumInstances } from "../../../web/src/lib/instanceSum";
@@ -170,6 +171,7 @@ export function Overview() {
       <Page fab spread>
         {access === false ? <AccessNotice /> : null}
         <KeyLostNotice />
+        <WaitingBackupNotice onRestored={() => void load()} />
 
         <Summary jobs={jobs} />
 

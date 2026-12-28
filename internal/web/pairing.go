@@ -1111,6 +1111,9 @@ func (s *Server) serveDirect(w http.ResponseWriter, r *http.Request) {
 type groupRoute struct {
 	pattern string
 	handle  func(s *Server, w http.ResponseWriter, r *http.Request)
+	// steers says the route shows or changes the jobs here, so an instance
+	// anybody reaches gets no answer while this one has a password.
+	steers bool
 }
 
 // legacyHelloPath is where instances without the kit greet the others.
@@ -1123,35 +1126,39 @@ const legacyHelloPath = "/api/group/hello"
 // on this instance from another one they approved, which shows the whole
 // interface through remoteCallPath. The group answers its own routes before
 // these.
+//
+// The shared folders do not steer: the owner opened each of them to the group,
+// and the jobs of the others run on them. The window's routes look at who asks
+// themselves.
 func groupRoutes() []groupRoute {
 	return []groupRoute{
-		{"GET " + legacyHelloPath, (*Server).groupHello},
-		{"PUT " + takeRelayPath, (*Server).groupTakeRelay},
-		{"GET /api/jobs", (*Server).listJobs},
-		{"GET /api/versions", (*Server).versions},
-		{"POST /api/jobs/{name}/run", (*Server).groupRunJob},
-		{"POST /api/jobs/{name}/stop", (*Server).groupStopJob},
-		{"GET /api/jobs/{name}/config", (*Server).groupReadJob},
-		{"PUT /api/jobs/{name}/config", (*Server).groupSaveJob},
-		{"GET /api/places", (*Server).groupPlaces},
-		{"GET /api/browse", (*Server).groupBrowse},
-		{"DELETE /api/connect/members/{id}", (*Server).groupRemoveMember},
-		{"POST /api/connect/devices/{id}/approve", (*Server).groupApproveMember},
-		{"POST /api/connect/devices/{id}/refuse", (*Server).groupRefuseMember},
-		{"POST " + changedPhraseKeyPath, (*Server).offerChangeKey},
-		{"POST " + changedPhrasePath, (*Server).takeChangedPhrase},
-		{"GET " + shares.CallPath + "shares", (*Server).peerCall},
-		{"GET " + shares.CallPath + "list", (*Server).peerCall},
-		{"GET " + shares.CallPath + "stat", (*Server).peerCall},
-		{"POST " + shares.CallPath + "mkdir", (*Server).peerCall},
-		{"POST " + shares.CallPath + "rmdir", (*Server).peerCall},
-		{"POST " + shares.CallPath + "delete", (*Server).peerCall},
-		{"POST " + shares.CallPath + "mtime", (*Server).peerCall},
-		{"POST " + shares.CallPath + "move", (*Server).peerCall},
-		{"GET " + remoteCallPath, (*Server).groupRemoteCall},
-		{"POST " + remoteCallPath, (*Server).groupRemoteCall},
-		{"GET " + remoteFeedPath, (*Server).groupRemoteFeed},
-		{"POST " + remoteFeedPath, (*Server).groupRemoteFeed},
+		{pattern: "GET " + legacyHelloPath, handle: (*Server).groupHello},
+		{pattern: "PUT " + takeRelayPath, handle: (*Server).groupTakeRelay},
+		{pattern: "GET /api/jobs", handle: (*Server).listJobs, steers: true},
+		{pattern: "GET /api/versions", handle: (*Server).versions},
+		{pattern: "POST /api/jobs/{name}/run", handle: (*Server).groupRunJob, steers: true},
+		{pattern: "POST /api/jobs/{name}/stop", handle: (*Server).groupStopJob, steers: true},
+		{pattern: "GET /api/jobs/{name}/config", handle: (*Server).groupReadJob, steers: true},
+		{pattern: "PUT /api/jobs/{name}/config", handle: (*Server).groupSaveJob, steers: true},
+		{pattern: "GET /api/places", handle: (*Server).groupPlaces, steers: true},
+		{pattern: "GET /api/browse", handle: (*Server).groupBrowse, steers: true},
+		{pattern: "DELETE /api/connect/members/{id}", handle: (*Server).groupRemoveMember},
+		{pattern: "POST /api/connect/devices/{id}/approve", handle: (*Server).groupApproveMember},
+		{pattern: "POST /api/connect/devices/{id}/refuse", handle: (*Server).groupRefuseMember},
+		{pattern: "POST " + changedPhraseKeyPath, handle: (*Server).offerChangeKey},
+		{pattern: "POST " + changedPhrasePath, handle: (*Server).takeChangedPhrase},
+		{pattern: "GET " + shares.CallPath + "shares", handle: (*Server).peerCall},
+		{pattern: "GET " + shares.CallPath + "list", handle: (*Server).peerCall},
+		{pattern: "GET " + shares.CallPath + "stat", handle: (*Server).peerCall},
+		{pattern: "POST " + shares.CallPath + "mkdir", handle: (*Server).peerCall},
+		{pattern: "POST " + shares.CallPath + "rmdir", handle: (*Server).peerCall},
+		{pattern: "POST " + shares.CallPath + "delete", handle: (*Server).peerCall},
+		{pattern: "POST " + shares.CallPath + "mtime", handle: (*Server).peerCall},
+		{pattern: "POST " + shares.CallPath + "move", handle: (*Server).peerCall},
+		{pattern: "GET " + remoteCallPath, handle: (*Server).groupRemoteCall},
+		{pattern: "POST " + remoteCallPath, handle: (*Server).groupRemoteCall},
+		{pattern: "GET " + remoteFeedPath, handle: (*Server).groupRemoteFeed},
+		{pattern: "POST " + remoteFeedPath, handle: (*Server).groupRemoteFeed},
 	}
 }
 
@@ -1160,8 +1167,13 @@ func (s *Server) groupHandler() http.Handler {
 	s.groupOnce.Do(func() {
 		mux := http.NewServeMux()
 		for _, route := range groupRoutes() {
-			handle := route.handle
-			mux.HandleFunc(route.pattern, func(w http.ResponseWriter, r *http.Request) { handle(s, w, r) })
+			mux.HandleFunc(route.pattern, func(w http.ResponseWriter, r *http.Request) {
+				if route.steers && s.unguardedMember(r) {
+					refuseUnguarded(w)
+					return
+				}
+				route.handle(s, w, r)
+			})
 		}
 		mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusNotFound, fmt.Errorf("no such address for the group: %s %s", r.Method, r.URL.Path))
@@ -1169,6 +1181,41 @@ func (s *Server) groupHandler() http.Handler {
 		s.group = mux
 	})
 	return s.group
+}
+
+// guardedParam tells the other instance whether this one is guarded.
+const guardedParam = "guarded"
+
+// sayGuarded adds that to path, the path and query of a call to it.
+func (s *Server) sayGuarded(path string) string {
+	sep := "?"
+	if strings.Contains(path, "?") {
+		sep = "&"
+	}
+	return path + sep + guardedParam + "=" + strconv.FormatBool(s.guarded())
+}
+
+// unguardedMember reports whether a call comes from an instance anybody reaches
+// without signing in while this one has a sign-in. One that does not say counts
+// as such, as a window does, except for a phone or a desktop app: those are
+// always guarded, and may take an update much later than the server.
+func (s *Server) unguardedMember(r *http.Request) bool {
+	if s.open() {
+		return false
+	}
+	switch r.URL.Query().Get(guardedParam) {
+	case "true":
+		return false
+	case "false":
+		return true
+	}
+	c, _ := group.CallerOf(r.Context())
+	for _, m := range s.instances() {
+		if m.ID == c.ID {
+			return m.Deployment != "phone" && m.Deployment != "android" && m.Deployment != "desktop"
+		}
+	}
+	return true
 }
 
 func (s *Server) groupHello(w http.ResponseWriter, _ *http.Request) {
@@ -1300,9 +1347,9 @@ type instanceView struct {
 	Version string `json:"version,omitempty"`
 	Address string `json:"address,omitempty"`
 	// State is "ok" with Jobs, "approve" while it waits for approval here,
-	// "waiting" while this instance waits for approval there, "away" when
-	// neither the network nor the relay reaches it, and "error" when it did
-	// not answer.
+	// "waiting" while this instance waits for approval there, "locked" when it
+	// has a password and this one has none, "away" when neither the network nor
+	// the relay reaches it, and "error" when it did not answer.
 	State string    `json:"state"`
 	Jobs  []jobView `json:"jobs,omitempty"`
 	// LastSeen is Unix seconds, for an instance that is away.
@@ -1339,7 +1386,7 @@ func (s *Server) listInstances(w http.ResponseWriter, r *http.Request) {
 		wg.Go(func() {
 			ctx, cancel := context.WithTimeout(r.Context(), relayTimeout)
 			defer cancel()
-			online[i].State, online[i].Jobs, online[i].Error = memberJobs(ctx, g, online[i].ID)
+			online[i].State, online[i].Jobs, online[i].Error = s.memberJobs(ctx, g, online[i].ID)
 		})
 		wg.Go(func() {
 			ctx, cancel := context.WithTimeout(r.Context(), relayTimeout)
@@ -1352,8 +1399,8 @@ func (s *Server) listInstances(w http.ResponseWriter, r *http.Request) {
 }
 
 // memberJobs is one member's job list, or why there is none.
-func memberJobs(ctx context.Context, g *group.Group, id string) (string, []jobView, string) {
-	status, body, err := g.Call(ctx, id, http.MethodGet, "/api/jobs", nil)
+func (s *Server) memberJobs(ctx context.Context, g *group.Group, id string) (string, []jobView, string) {
+	status, body, err := g.Call(ctx, id, http.MethodGet, s.sayGuarded("/api/jobs"), nil)
 	var untrusted *relay.UntrustedAnswer
 	switch {
 	case errors.As(err, &untrusted) && untrusted.Status == http.StatusForbidden && bytes.Contains(untrusted.Body, []byte(`"memberPending"`)):
@@ -1362,6 +1409,8 @@ func memberJobs(ctx context.Context, g *group.Group, id string) (string, []jobVi
 		return "error", nil, err.Error()
 	case status == http.StatusForbidden && bytes.Contains(body, []byte(`"memberPending"`)):
 		return "waiting", nil, ""
+	case status == http.StatusForbidden && bytes.Contains(body, []byte(`"`+needsSignin+`"`)):
+		return "locked", nil, ""
 	case status != http.StatusOK:
 		return "error", nil, fmt.Sprintf("it answered %d: %s", status, strings.TrimSpace(string(body)))
 	}

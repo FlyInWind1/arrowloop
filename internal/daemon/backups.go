@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -61,6 +62,27 @@ func (r *Runner) SetBackupLock(l *autobackup.Lock) {
 	r.backups.mu.Lock()
 	r.backups.lock = l
 	r.backups.mu.Unlock()
+}
+
+// lockExport returns a writer that locks an export on its way to w while the
+// backups are locked.
+func (r *Runner) lockExport(w io.Writer) (io.WriteCloser, error) {
+	r.backups.mu.Lock()
+	defer r.backups.mu.Unlock()
+	if r.backups.lock == nil {
+		return autobackup.Unlocked{Writer: w}, nil
+	}
+	return r.backups.lock.LockExport(w)
+}
+
+func (r *Runner) openExport(from io.Reader, password string) (io.Reader, error) {
+	r.backups.mu.Lock()
+	lock := r.backups.lock
+	r.backups.mu.Unlock()
+	if lock == nil {
+		return security.OpenExport(from, nil, password)
+	}
+	return lock.OpenExport(from, password)
 }
 
 // LockBackups locks the next backups to the password of account as well, and

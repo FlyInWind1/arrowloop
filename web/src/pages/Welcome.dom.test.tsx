@@ -8,6 +8,7 @@ vi.mock('../lib/api', async (actual) => ({
   ...(await actual<typeof import('../lib/api')>()),
   api: {
     hosts: () => Promise.resolve({ asks: false, allowed: [], waiting: [] }),
+    waitingBackup: () => Promise.resolve(null),
     remotes: () => Promise.resolve({ remotes: Array.from({ length: targets }, (_, i) => ({ name: `t${i}` })) }),
     volumeCandidates: () => Promise.resolve({ candidates: [] }),
     volumes: () => Promise.resolve({ volumes: [] }),

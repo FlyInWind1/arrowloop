@@ -22,9 +22,10 @@ import (
 )
 
 // Export packs this engine's backup for another app to keep: the
-// configuration as the automatic backup writes it and a snapshot of every
-// job's state database, as a tar staged on disk so its length is known before
-// it is sent. Closing it removes the stage, and by names the asker in the log.
+// configuration as it stands in the file and a snapshot of every job's state
+// database, as a tar staged on disk so its length is known before it is sent.
+// It is locked with the password as the automatic backups are. Closing it
+// removes the stage, and by names the asker in the log.
 func (r *Runner) Export(ctx context.Context, by string) (io.ReadCloser, int64, error) {
 	cfg := r.config()
 	stage, err := liveStages.make(cfg.Dir())
@@ -45,16 +46,19 @@ func (r *Runner) Export(ctx context.Context, by string) (io.ReadCloser, int64, e
 	return staged{ReadCloser: f, dir: stage}, n, nil
 }
 
-// packInto packs the backup of cfg into a file at path, in the form package
-// sealed has in use, and returns how many bytes it reads back as.
+// packInto packs the backup of cfg into a file at path, locked where the
+// backups are, and returns how many bytes it reads back as.
 func (r *Runner) packInto(ctx context.Context, cfg *job.Config, stage, path string) (int64, error) {
 	f, err := sealed.Create(path, 0o600)
 	if err != nil {
 		return 0, err
 	}
-	w := &counting{Writer: f}
-	err = r.pack(ctx, cfg, stage, w)
-	return w.n, errors.Join(err, f.Close())
+	n := &counting{Writer: f}
+	w, err := r.lockExport(n)
+	if err == nil {
+		err = errors.Join(r.pack(ctx, cfg, stage, w), w.Close())
+	}
+	return n.n, errors.Join(err, f.Close())
 }
 
 type counting struct {

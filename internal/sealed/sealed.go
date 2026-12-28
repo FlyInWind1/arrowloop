@@ -155,6 +155,12 @@ func Replace(path string, data []byte, perm fs.FileMode, check func(tmp string) 
 	return replace(path, bytes.NewReader(data), perm, check)
 }
 
+// ReplaceFrom does the same with what from reads, for data too large to hold.
+func ReplaceFrom(path string, from io.Reader, perm fs.FileMode) error {
+	defer hold(path)()
+	return replace(path, from, perm, nil)
+}
+
 func replace(path string, from io.Reader, perm fs.FileMode, check func(tmp string) error) error {
 	tmp := path + ".writing"
 	err := write(tmp, from, perm)

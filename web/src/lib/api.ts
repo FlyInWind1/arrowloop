@@ -975,12 +975,16 @@ export type OtherInstance = {
   /** The release it runs, missing for one that does not answer. */
   version?: string
   address?: string
-  state: 'ok' | 'approve' | 'waiting' | 'away' | 'error'
+  /** "locked" when it has a password and this instance has none. */
+  state: 'ok' | 'approve' | 'waiting' | 'locked' | 'away' | 'error'
   jobs?: Job[]
   /** Unix seconds, for one that is away. */
   lastSeen?: number
   error?: string
 }
+
+/** A backup another app handed back that opens only with the password it was made with. */
+export type WaitingBackup = { app: string; device: string; at: string }
 
 /** A job of another instance as it is edited from here: the entry as the file there holds it, without its commands. */
 export type OpenedJob = { job: RawJob }
@@ -1167,6 +1171,13 @@ export const api = {
    * the same rules a hand-written file is.
    */
   restoreConfig: (doc: string, password: string) => post<{ jobs: number }>('/api/config/restore', { doc, password }),
+
+  /** The backup from another app that waits for its password, null while none does. */
+  waitingBackup: () => request<{ waiting: WaitingBackup | null }>('/api/config/waiting').then((r) => r.waiting),
+  /** Puts that backup back. A refusal leaves everything as it was, the backup included. */
+  restoreWaiting: (password: string) => post<{ jobs: number }>('/api/config/waiting', { password }),
+  /** Throws that backup away here. The app that brought it keeps its own. */
+  dropWaiting: () => send('/api/config/waiting', 'DELETE'),
 
   /** What a file from FolderSync or luckyBackup would add, or which kind of file it is. Saves nothing. */
   checkImport: (file: ImportFile) => post<ImportPlan>('/api/import/check', importBody(file)),

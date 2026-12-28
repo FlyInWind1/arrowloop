@@ -15,7 +15,9 @@ import { api, ApiError, type Job, type OtherInstance } from '../lib/api'
 import { inRemoteWindow } from '../lib/base'
 import { capitalized } from '../lib/capitalized'
 import { dayTimeWithin } from '../lib/dayTime'
+import { errorText } from '../lib/errorText'
 import { Badge } from '../lib/glimstone/Badge'
+import { Button } from '../lib/glimstone/Button'
 import { InfoBubble } from '../lib/glimstone/InfoBubble'
 import { SubCard } from '../lib/glimstone/SubCard'
 import { useT, type Translate, type TranslationKey } from '../lib/i18n'
@@ -84,7 +86,8 @@ export function OtherInstances({ firstHue, empty = null, lead }: { firstHue: num
               figures={other.state === 'ok' ? jobFigures(other.jobs ?? [], t) : undefined}
               problem={other.state === 'error' ? instanceNote(other, t, lang) : undefined}
               note={other.state === 'error' ? undefined : instanceNote(other, t, lang) || next(other.jobs ?? [])}
-              onOpen={() => setOpened(other.id)}
+              actions={other.state === 'locked' ? <SetPassword /> : undefined}
+              onOpen={other.state === 'locked' ? undefined : () => setOpened(other.id)}
               opensWhole={narrow}
               text={text}
               hueIndex={firstHue + 1 + i}
@@ -238,6 +241,11 @@ function RemoteWindow({ instance, onClose }: { instance: OtherInstance; onClose:
   return (
     <Dialog title={t('instances.remoteTitle', { name })} width={phone ? 'fit' : 'full'} framed closeOnBackdrop={false} onClose={onClose}>
       {state.failure !== undefined && <p className="text-subline text-stone-textSub">{openFailure(state.failure, t)}</p>}
+      {needsPassword(state.failure) && (
+        <div className="flex justify-end">
+          <SetPassword />
+        </div>
+      )}
       {state.src && phone && <RemoteFrame name={name} src={state.src + look} className="max-w-full rounded-control border-0" style={PHONE} />}
       {state.src && !phone && <RemoteFrame name={name} src={state.src + look} className="min-h-0 w-full flex-1 rounded-control border-0" />}
     </Dialog>
@@ -251,8 +259,25 @@ function RemoteFrame({ name, src, className, style }: { name: string; src: strin
 /** Why another instance's interface did not open. */
 function openFailure(failure: unknown, t: Translate): string {
   if (failure instanceof ApiError && failure.code === 'instanceTooOld') return t('instances.tooOld')
-  if (failure instanceof ApiError && failure.code === 'instanceNeedsSignin') return t('instances.needsSignin')
+  if (needsPassword(failure)) return t('instances.needsSignin')
   return t('instances.error', { reason: failure instanceof Error ? failure.message : String(failure) })
+}
+
+/** Whether another instance keeps to itself because this one has no password. */
+function needsPassword(failure: unknown): boolean {
+  return failure instanceof ApiError && failure.code === 'instanceNeedsSignin'
+}
+
+/** Leads to where this instance gets the password another one asks for. */
+export function SetPassword() {
+  const { t } = useT()
+  return (
+    <Button
+      label={t('signin.tile.password.add')}
+      labelKey="signin.tile.password.add"
+      onClick={() => navigate('/settings/security')}
+    />
+  )
 }
 
 /**
@@ -263,6 +288,7 @@ function StateBadge({ state }: { state: OtherInstance['state'] }) {
   const { t } = useT()
   if (state === 'ok') return <Badge tone="ok">{t('relay.connected')}</Badge>
   if (state === 'approve' || state === 'waiting') return <Badge tone="warn">{t('pairing.pendingTitle')}</Badge>
+  if (state === 'locked') return <Badge tone="warn">{t('instances.locked')}</Badge>
   return <Badge tone="neutral">{t('pairing.notReachable')}</Badge>
 }
 
@@ -304,6 +330,7 @@ export function useOtherInstances(): [OtherInstance[], () => void] {
 export function instanceNote(other: OtherInstance, t: Translate, lang: string): string {
   if (other.state === 'approve') return t('instances.approve')
   if (other.state === 'waiting') return t('instances.waiting')
+  if (other.state === 'locked') return t('instances.needsSignin')
   if (other.state === 'away') return t('instances.away', { time: seenAgo(lang, other.lastSeen ?? 0) })
   if (other.state === 'error') return t('instances.error', { reason: other.error ?? '' })
   return ''
@@ -425,7 +452,7 @@ export function useRemoteRun(instance: OtherInstance, job: Job, onChanged: () =>
       }
       onChanged()
     } catch (e) {
-      push((e as Error).message, 'fail')
+      push(errorText(t, e), 'fail')
     } finally {
       setBusy(false)
     }

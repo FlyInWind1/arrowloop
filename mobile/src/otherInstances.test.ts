@@ -37,7 +37,7 @@ test("the card says whether the instance answers, counts its jobs and names its 
 });
 
 test("the card's foot holds one line beside Open: why the instance shows nothing, else its next run", () => {
-  assert.match(cards, /note=\{instanceNote\(other, t, lang\) \|\| next\(other\.jobs \?\? \[\]\)\}\s*onOpen=\{\(\) => void openInstance\(other\)\}\s*text=\{text\}/);
+  assert.match(cards, /note=\{instanceNote\(other, t, lang\) \|\| next\(other\.jobs \?\? \[\]\)\}\s*onOpen=\{other\.state === "locked" \? undefined : \(\) => void openInstance\(other\)\}\s*text=\{text\}/);
   assert.match(cards, /const text = componentText\(lang\)\.instanceCard;/);
   assert.doesNotMatch(source, /CardFoot/);
   assert.match(source, /const \{ next \} = lastAndNext\(jobs\)/);
@@ -87,6 +87,16 @@ test("an instance whose window does not open shows its jobs with the reason", ()
   assert.match(source, /e\.code === "instanceNeedsSignin"\) return t\("instances\.needsSignin"\)/);
   const window_ = source.slice(source.indexOf("function InstanceWindow("));
   assert.match(window_, /const note = refused \|\| instanceNote\(instance, t, lang\);/);
+});
+
+test("an instance that asks for a password says so and leads to where this phone gets one", () => {
+  assert.match(source, /if \(state === "locked"\) return <Badge label=\{t\("instances\.locked"\)\} tone="warn" \/>;/);
+  assert.match(source, /if \(other\.state === "locked"\) return t\("instances\.needsSignin"\);/);
+  assert.match(cards, /actions=\{other\.state === "locked" \? <SetPassword \/> : undefined\}/);
+  const button = source.slice(source.indexOf("function SetPassword("), source.indexOf("export function ThisInstance("));
+  assert.match(button, /nav\.navigate\("SettingsPage", \{ tile: "security" \}\)/);
+  const window_ = source.slice(source.indexOf("function InstanceWindow("));
+  assert.match(window_, /note === t\("instances\.needsSignin"\) \? <SetPassword \/> : null/);
 });
 
 test("an instance card is as tall as what it holds", () => {

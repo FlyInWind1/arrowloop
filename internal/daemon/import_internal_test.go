@@ -49,11 +49,11 @@ func TestAnImportWaitsUntilNoJobRuns(t *testing.T) {
 	if !r.claim(photos, func(error) {}) {
 		t.Fatal("photos was already claimed")
 	}
-	if err := r.Import(context.Background(), bytes.NewReader(raw), n, "the vault"); !errors.Is(err, ErrBusy) {
+	if err := r.Import(context.Background(), bytes.NewReader(raw), n, Sender{App: "the vault"}); !errors.Is(err, ErrBusy) {
 		t.Fatalf("an import while photos runs: %v, want ErrBusy", err)
 	}
 	r.release(photos)
-	if err := r.Import(context.Background(), bytes.NewReader(raw), n, "the vault"); err != nil {
+	if err := r.Import(context.Background(), bytes.NewReader(raw), n, Sender{App: "the vault"}); err != nil {
 		t.Fatalf("an import once photos is done: %v", err)
 	}
 	r.mu.Lock()
@@ -88,7 +88,10 @@ func TestAReceivedBackupLiesSealedInASealedFolder(t *testing.T) {
 	tw.Close()
 
 	stage := t.TempDir()
-	files, _, err := new(Runner).receive(bytes.NewReader(backup.Bytes()), int64(backup.Len()), stage)
+	if err := receive(bytes.NewReader(backup.Bytes()), int64(backup.Len()), filepath.Join(stage, "backup.tar")); err != nil {
+		t.Fatal(err)
+	}
+	files, _, err := new(Runner).unpack(bytes.NewReader(backup.Bytes()), stage)
 	if err != nil {
 		t.Fatal(err)
 	}
