@@ -182,6 +182,7 @@ func (o Options) cmdDaemon(ctx context.Context, args []string) error {
 		}
 	})
 	box.Serve(runner)
+	o.keepToWifis(runner)
 	defer box.Wait()
 	closeVPN, err := withVPN(runner, box, *configPath, logf)
 	if err != nil {

@@ -20,9 +20,11 @@ import (
 	"github.com/rclone/rclone/lib/atexit"
 
 	"github.com/junkerderprovinz/arrowloop/internal/boot"
+	"github.com/junkerderprovinz/arrowloop/internal/daemon"
 	"github.com/junkerderprovinz/arrowloop/internal/lockbox"
 	"github.com/junkerderprovinz/arrowloop/internal/remotes"
 	"github.com/junkerderprovinz/arrowloop/internal/security"
+	"github.com/junkerderprovinz/arrowloop/internal/wifi"
 )
 
 const usage = `arrowloop synchronises two folders in both directions.
@@ -55,6 +57,10 @@ type Options struct {
 	// KeyStore keeps a secret outside the folder of the configuration file at
 	// path that opens the install's key. Nil leaves that to the machine.
 	KeyStore func(path string) security.KeyStore
+	// Wifi reads the wifi that timed runs are held to, and returns nil on a
+	// machine without an adapter. A server leaves it nil, and there the wifis
+	// a job names hold nothing.
+	Wifi func() wifi.Reader
 
 	Stdout, Stderr io.Writer
 }
@@ -63,6 +69,16 @@ type Options struct {
 // directory, the storage targets beside it.
 func Engine() Options {
 	return Options{Config: "arrowloop.json", Remotes: remotes.Use, Stdout: os.Stdout, Stderr: os.Stderr}
+}
+
+// keepToWifis holds the runner's automatic runs to the wifis their jobs name.
+func (o Options) keepToWifis(runner *daemon.Runner) {
+	if o.Wifi == nil {
+		return
+	}
+	if on := o.Wifi(); on != nil {
+		runner.SetCondition(wifi.Condition(on))
+	}
 }
 
 func (o Options) openBox(configPath string) (*lockbox.Box, error) {

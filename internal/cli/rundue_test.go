@@ -14,11 +14,13 @@ import (
 	"time"
 
 	_ "github.com/rclone/rclone/backend/local"
+	_ "github.com/rclone/rclone/backend/memory"
 
 	"github.com/junkerderprovinz/arrowloop/internal/history"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
 	"github.com/junkerderprovinz/arrowloop/internal/joblock"
 	"github.com/junkerderprovinz/arrowloop/internal/security"
+	"github.com/junkerderprovinz/arrowloop/internal/wifi"
 )
 
 // setup writes a configuration holding jobs over a left folder with one file
@@ -248,4 +250,49 @@ func (w *onLine) Write(p []byte) (int, error) {
 		w.once.Do(w.then)
 	}
 	return len(p), nil
+}
+
+type wifiNamed string
+
+func (w wifiNamed) Read() (wifi.State, error) { return wifi.State{Name: string(w)}, nil }
+func (wifiNamed) Ask() error                  { return nil }
+
+func TestRunDueKeepsAJobToItsWifis(t *testing.T) {
+	const other = "does not run on this wifi"
+	for name, c := range map[string]struct {
+		wifi func() wifi.Reader
+		held bool
+	}{
+		"on another wifi":  {func() wifi.Reader { return wifiNamed("Cafe") }, true},
+		"on its wifi":      {func() wifi.Reader { return wifiNamed("Home") }, false},
+		"without a reader": {nil, false},
+		"without adapter":  {func() wifi.Reader { return nil }, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			o, out := setup(t, map[string]any{"name": "photos", "schedule": "0 3 * * *", "wifis": []string{"Home"}})
+			body, err := os.ReadFile(o.Config)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var cfg map[string]any
+			if err := json.Unmarshal(body, &cfg); err != nil {
+				t.Fatal(err)
+			}
+			cfg["jobs"].([]any)[0].(map[string]any)["right"] = ":memory:photos"
+			if body, err = json.Marshal(cfg); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(o.Config, body, 0o644); err != nil {
+				t.Fatal(err)
+			}
+			o.Wifi = c.wifi
+			Main([]string{"run-due"}, o)
+			if held := strings.Contains(out.String(), other); held != c.held {
+				t.Errorf("printed %q", out)
+			}
+			if got := len(runs(t, o, "photos")); (got == 0) != c.held {
+				t.Errorf("recorded %d runs", got)
+			}
+		})
+	}
 }

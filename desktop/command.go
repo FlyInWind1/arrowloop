@@ -33,6 +33,7 @@ func command(args []string, stdout, stderr io.Writer) int {
 		Config:   path,
 		Remotes:  useRcloneConfig,
 		KeyStore: keyStoreFor,
+		Wifi:     systemWifi,
 		Stdout:   stdout,
 		Stderr:   stderr,
 	})

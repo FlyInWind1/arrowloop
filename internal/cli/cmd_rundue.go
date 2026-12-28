@@ -57,6 +57,7 @@ func (o Options) runDue(ctx context.Context, args []string) error {
 
 	runner := daemon.New(cfg, hist, o.progress)
 	box.Lend(runner)
+	o.keepToWifis(runner)
 	closeVPN, err := withVPN(runner, box, *configPath, o.progress)
 	if err != nil {
 		return err
