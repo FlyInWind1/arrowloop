@@ -1,7 +1,10 @@
 package web
 
 import (
+	"bytes"
+	"compress/gzip"
 	"context"
+	"io"
 	"os"
 	"path/filepath"
 	"testing"
@@ -111,5 +114,39 @@ func TestTheProcessFileReadsTheKernelsCounters(t *testing.T) {
 	p := readProcSelf()
 	if p.threads == 0 || p.rssBytes == 0 {
 		t.Errorf("readProcSelf = %+v, want threads and resident memory", p)
+	}
+}
+
+func TestTheProfileNamesNobodysHomeFolder(t *testing.T) {
+	go spinFor(300 * time.Millisecond)
+	raw := measureCPU(200 * time.Millisecond).Profile
+	zr, err := gzip.NewReader(bytes.NewReader(raw))
+	if err != nil {
+		t.Fatal(err)
+	}
+	plain, err := io.ReadAll(zr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// One more entry in the string table, as the path of the program is.
+	path := `C:\Users\anna\apps\arrowloop.exe`
+	plain = append(append(plain, 6<<3|2, byte(len(path))), path...)
+	var packed bytes.Buffer
+	zw := gzip.NewWriter(&packed)
+	_, _ = zw.Write(plain)
+	_ = zw.Close()
+
+	clean := profileWithoutHome(packed.Bytes())
+	zr, err = gzip.NewReader(bytes.NewReader(clean))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if plain, err = io.ReadAll(zr); err != nil || bytes.Contains(plain, []byte("anna")) || !bytes.Contains(plain, []byte(`~\apps\arrowloop.exe`)) {
+		t.Errorf("the profile still names the folder (%v)", err)
+	}
+	before, _, _ := topOfProfile(raw)
+	after, _, reason := topOfProfile(clean)
+	if reason != "" || len(after) != len(before) || len(after) == 0 || after[0] != before[0] {
+		t.Errorf("the profile reads as %+v (%s), want %+v", after, reason, before)
 	}
 }

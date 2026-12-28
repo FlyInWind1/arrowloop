@@ -19,6 +19,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/junkerderprovinz/arrowloop/internal/scrub"
 )
 
 // diagCPUWindow is how long the bug report profiles the process.
@@ -218,11 +220,7 @@ var errBadProfile = errors.New("the CPU profile does not read as one")
 // a gzipped protocol buffer in the layout of pprof's profile.proto. Only the
 // fields a top list needs are read.
 func readProfile(raw []byte) ([]profileSample, error) {
-	zr, err := gzip.NewReader(bytes.NewReader(raw))
-	if err != nil {
-		return nil, err
-	}
-	b, err := io.ReadAll(zr)
+	b, err := unpackProfile(raw)
 	if err != nil {
 		return nil, err
 	}
@@ -582,4 +580,47 @@ func readTrimmed(path string) string {
 		return ""
 	}
 	return strings.TrimSpace(string(b))
+}
+
+func unpackProfile(raw []byte) ([]byte, error) {
+	zr, err := gzip.NewReader(bytes.NewReader(raw))
+	if err != nil {
+		return nil, err
+	}
+	return io.ReadAll(zr)
+}
+
+// profileWithoutHome is a CPU profile with every home folder in it written as
+// "~". The runtime names the program by its full path there.
+func profileWithoutHome(raw []byte) []byte {
+	b, err := unpackProfile(raw)
+	if err != nil {
+		return nil
+	}
+	var out bytes.Buffer
+	zw := gzip.NewWriter(&out)
+	err = pbFields(b, func(f pbField) error {
+		if f.num == 6 { // string_table
+			f.bytes = []byte(scrub.Home(string(f.bytes)))
+		}
+		_, err := zw.Write(f.encoded())
+		return err
+	})
+	if err != nil || zw.Close() != nil {
+		return nil
+	}
+	return out.Bytes()
+}
+
+func (f pbField) encoded() []byte {
+	b := binary.AppendUvarint(nil, uint64(f.num)<<3|uint64(f.wire))
+	switch f.wire {
+	case 0:
+		return binary.AppendUvarint(b, f.value)
+	case 1:
+		return binary.LittleEndian.AppendUint64(b, f.value)
+	case 2:
+		return append(binary.AppendUvarint(b, uint64(len(f.bytes))), f.bytes...)
+	}
+	return binary.LittleEndian.AppendUint32(b, uint32(f.value))
 }

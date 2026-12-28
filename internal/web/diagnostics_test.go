@@ -13,7 +13,9 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/junkerderprovinz/arrowloop/internal/history"
 	"github.com/junkerderprovinz/arrowloop/internal/logring"
 	"github.com/junkerderprovinz/arrowloop/internal/remotes"
 	"github.com/junkerderprovinz/arrowloop/internal/scrub"
@@ -151,6 +153,7 @@ func TestTheBugReportCarriesNoPlantedSecret(t *testing.T) {
 		loggedPass = "PLANTED-LOGGED-PASSWORD"
 		ownName    = "Annas Attic"
 		otherName  = "Bergers Cellar"
+		hostName   = "loop.anna.example"
 	)
 	t.Setenv(security.KeyEnv, appKey)
 	url := testRelay(t)
@@ -168,7 +171,7 @@ func TestTheBugReportCarriesNoPlantedSecret(t *testing.T) {
 	fortressPhrase := newWords(t)
 	a.join(t, fortressPhrase)
 
-	settings := `{"notify":{"channels":[` +
+	settings := `{"allowedHosts":["` + hostName + `"],"notify":{"channels":[` +
 		`{"id":"mail","kind":"smtp","enabled":true,"smtp":{"host":"mail.example","port":587,"username":"bob","from":"a@example.org","to":"b@example.org","password":"` + smtpPass + `"}},` +
 		`{"id":"room","kind":"matrix","enabled":true,"matrix":{"homeserver":"https://m.example","room":"!r:m.example","token":"` + matrixTok + `"}},` +
 		`{"id":"hook","kind":"discord","enabled":true,"discord":{"url":"https://hooks.example/` + hookURL + `"}},` +
@@ -181,12 +184,18 @@ func TestTheBugReportCarriesNoPlantedSecret(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = remotes.Delete("vault") })
 	logged(t, "10:00:00  photos: rest:https://admin:"+loggedPass+"@backup.example:8000/repo did not answer\n"+
-		"10:00:01  fortress: KnightLoader on "+otherName+" opened this interface\n")
+		"10:00:01  fortress: KnightLoader on "+otherName+" opened this interface\n"+
+		"10:00:02  pairing: the instance "+bID+" saved the job\n")
+	if err := a.history.AddSystemLog(t.Context(), []history.SystemLine{{
+		At: time.Now(), Source: "integration", Text: `pairing: refused the change the instance "` + otherName + `" (` + bID + `) sent`,
+	}}); err != nil {
+		t.Fatal(err)
+	}
 
 	members := bundleFrom(t, a.srv)
 	planted := []string{
 		appKey, smtpPass, matrixTok, hookURL, ntfyTok, remotePass, sidePass, hookCmd, loggedPass,
-		pairingPhrase, fortressPhrase, ownKey, aID, bID, ownName, otherName, "/home/anna",
+		pairingPhrase, fortressPhrase, ownKey, aID, bID, ownName, otherName, hostName, "/home/anna",
 	}
 	for _, m := range members {
 		for _, s := range planted {
@@ -199,11 +208,12 @@ func TestTheBugReportCarriesNoPlantedSecret(t *testing.T) {
 	// members.
 	got := byName(members)
 	for name, want := range map[string]string{
-		"process.json":  security.KeyEnv,
-		"log.txt":       "did not answer",
-		"state.json":    `"active": true`,
-		"jobs.json":     `"~/Pictures"`,
-		"settings.json": `"kind": "ntfy"`,
+		"process.json":   security.KeyEnv,
+		"log.txt":        "did not answer",
+		"state.json":     `"active": true`,
+		"jobs.json":      `"~/Pictures"`,
+		"settings.json":  `"allowedHosts": 1`,
+		"systemlog.json": "refused the change",
 	} {
 		if !strings.Contains(got[name], want) {
 			t.Errorf("%s does not carry %q, so it proves nothing:\n%s", name, want, got[name])

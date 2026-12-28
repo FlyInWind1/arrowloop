@@ -37,7 +37,7 @@ type diagFacts struct {
 	tools   diagTools
 	state   diagState
 	cfg     *job.Config
-	// clean scrubs a text that may quote a job's side.
+	// clean scrubs a text that may quote a job's side or name a member.
 	clean func(string) string
 	// runs are the newest runs with their errors scrubbed.
 	runs    []history.Run
@@ -46,7 +46,10 @@ type diagFacts struct {
 
 func (s *Server) gatherFacts(ctx context.Context) diagFacts {
 	cfg := s.Runner.Config()
-	f := diagFacts{cpu: measureCPU(diagCPUWindow), cfg: cfg, clean: scrub.Knowing(cfg.Jobs)}
+	withoutSides, members := scrub.Knowing(cfg.Jobs), s.memberNames()
+	f := diagFacts{cpu: measureCPU(diagCPUWindow), cfg: cfg, clean: func(text string) string {
+		return withoutNames(withoutSides(text), members)
+	}}
 	f.system = s.systemDiagnostics(f.cpu)
 	f.process = processDiagnostics(f.cpu)
 	f.tools = s.toolsDiagnostics()

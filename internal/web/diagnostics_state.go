@@ -276,22 +276,27 @@ var (
 	errNotAFolder = errors.New("not a folder")
 )
 
-// memberNames are the names the instances of the group and the fortress go
-// by, which the log quotes and the report leaves out.
+// memberNames are the names and the ids the instances of the group and the
+// fortress go by, which the log quotes and the report leaves out. The log also
+// shortens an id to its end.
 func (s *Server) memberNames() []string {
 	if s.Pairing == nil {
 		return nil
 	}
 	names := []string{s.Pairing.Get().Name}
+	add := func(id, name string) {
+		names = append(names, name, id, id[max(0, len(id)-8):])
+	}
+	add(s.groupID(), "")
 	for _, m := range s.instances() {
-		names = append(names, m.Name)
+		add(m.ID, m.Name)
 	}
 	if f := s.fortressNow(); f != nil {
 		for _, m := range f.Members() {
-			names = append(names, m.Device)
+			add(m.ID, m.Device)
 		}
 		for _, m := range f.Behind() {
-			names = append(names, m.Name)
+			add(m.ID, m.Name)
 		}
 	}
 	return slices.DeleteFunc(names, func(n string) bool { return len(strings.TrimSpace(n)) < 3 })

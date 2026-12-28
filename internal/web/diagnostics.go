@@ -150,7 +150,7 @@ func (s *Server) buildDiagnostics(ctx context.Context) []diagFile {
 	cfg, clean := facts.cfg, facts.clean
 	add("system.json", facts.system, nil)
 	add("process.json", facts.process, nil)
-	files = append(files, diagFile{Name: "cpu.pprof", Data: facts.cpu.Profile})
+	files = append(files, diagFile{Name: "cpu.pprof", Data: profileWithoutHome(facts.cpu.Profile)})
 	text("cpu-top.txt", cpuTopText(facts.cpu))
 	text("goroutines.txt", pprofText("goroutine"))
 	text("heap.txt", pprofText("heap"))
@@ -160,6 +160,11 @@ func (s *Server) buildDiagnostics(ctx context.Context) []diagFile {
 	settings, err := cfg.SettingsAsMap()
 	if err == nil {
 		settings = withoutAddresses(withChannels(withoutHome(settings).(map[string]any), cfg.Notify))
+		// Whoever knows such a name can reach an install without a password.
+		for _, k := range keysLike(settings, "allowedHosts") {
+			names, _ := settings[k].([]any)
+			settings[k] = len(names)
+		}
 	}
 	add("settings.json", settings, err)
 	add("jobs.json", s.reportJobs(ctx), nil)
@@ -175,7 +180,7 @@ func (s *Server) buildDiagnostics(ctx context.Context) []diagFile {
 	}
 	add("systemlog.json", lines, err)
 
-	text("log.txt", withoutNames(clean(logring.Default.String()), s.memberNames()))
+	text("log.txt", clean(logring.Default.String()))
 
 	body := files
 	files = []diagFile{{Name: "summary.md", Data: []byte(facts.summaryText())}}
@@ -204,6 +209,7 @@ func diagnosticsManifest(members []diagFile) diagManifest {
 			"the commands of the hooks and what a failed hook printed",
 			"the names of the files behind each finding",
 			"the name of the person in a home folder, written as ~",
+			"the allowed host names, of which only the number is given",
 			"the relay's address, the VPN logins and the wifi networks they trust",
 		},
 		Notes: []string{
