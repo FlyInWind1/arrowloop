@@ -427,9 +427,9 @@ func TestOnlyTheOwnerMakesAJobOnTheBackupFolder(t *testing.T) {
 }
 
 func TestAPairedInstancePointsNoJobAtTheBackupFolder(t *testing.T) {
-	config, _, right := apart(t)
+	config, _, _ := apart(t)
 	config, backups := withBackups(t, config)
-	config = strings.Replace(config, `]`, `,{"name":"copies","left":"`+filepath.ToSlash(backups)+`","right":"`+filepath.ToSlash(right)+`/copies","state":"%[1]s/copies.db","quietPeriod":"0s","disabled":true}]`, 1)
+	config = strings.Replace(config, `}],`, `},{"name":"copies","left":"`+filepath.ToSlash(filepath.Dir(backups))+`","right":"`+filepath.ToSlash(t.TempDir())+`","state":"%[1]s/copies.db","quietPeriod":"0s","disabled":true}],`, 1)
 	a, _, _, bID := pairedPair(t, config)
 	got := openOn(t, a, bID, "photos")
 	got.Job["left"] = filepath.ToSlash(backups)
@@ -439,6 +439,6 @@ func TestAPairedInstancePointsNoJobAtTheBackupFolder(t *testing.T) {
 	copies := openOn(t, a, bID, "copies")
 	copies.Job["schedule"] = "0 5 * * *"
 	if status, body := saveOn(t, a, bID, "copies", copies.Job); status != http.StatusOK {
-		t.Errorf("a new schedule for the owner's job on that folder = %d %s", status, body)
+		t.Errorf("a new schedule for the owner's job around that folder = %d %s", status, body)
 	}
 }
