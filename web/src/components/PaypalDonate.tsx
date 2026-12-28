@@ -53,8 +53,9 @@ export function PaypalDonate({ onClose }: { onClose: () => void }) {
     <PaypalDialog
       text={{
         title: 'PayPal',
-        appeal: t('about.donateAppeal'),
-        intro: t('about.paypalIntro'),
+        // The giving windows go straight from the logo to the giving, as the crypto one does.
+        appeal: '',
+        intro: '',
         frequencyLabel: t('about.paypalFrequency'),
         frequencies: {
           once: t('about.paypalOnce'),

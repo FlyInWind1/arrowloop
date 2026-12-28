@@ -81,6 +81,12 @@ body {
   box-shadow: var(--elevation-bare, none);
 }
 
+/* What an import brings names folders and servers, which need the room of a
+   list rather than of a question. */
+.glim-modal-card.glim-window--small:has(.al-import-plan) {
+  max-width: 45rem;
+}
+
 /* An instance card's strip carries the accent, or the card's own rainbow
    colour, and the logo stands on it in black or white. */
 .glim-instance-mark {

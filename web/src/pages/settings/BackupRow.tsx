@@ -224,10 +224,10 @@ export function BackupRow({ bare = false }: { bare?: boolean }) {
           confirmGlyph={<IconImport />}
           cancelLabel={t('confirm.cancel')}
           extra={
-            <>
+            <div className="al-import-plan">
               {preview.plan.plain && <p className="mt-3 text-subline text-statusWarn">{t('backup.plain')}</p>}
               <Sections sections={importSections(preview.plan, t)} />
-            </>
+            </div>
           }
           onCancel={() => setPreview(null)}
           onConfirm={() => {

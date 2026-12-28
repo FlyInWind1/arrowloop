@@ -24,8 +24,9 @@ export function CoffeeDonate({ onClose }: { onClose: () => void }) {
       widgetUrl={COFFEE_WIDGET}
       text={{
         title: 'Buy Me a Coffee',
-        appeal: t('about.donateAppeal'),
-        intro: t('about.coffeeIntro'),
+        // The giving windows go straight from the logo to the giving, as the crypto one does.
+        appeal: '',
+        intro: '',
         closeLabel: t('common.close'),
       }}
       onClose={onClose}
