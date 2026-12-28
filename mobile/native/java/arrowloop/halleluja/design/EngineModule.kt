@@ -37,6 +37,8 @@ import org.json.JSONException
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.util.Locale
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.FutureTask
@@ -600,9 +602,7 @@ class EngineModule(private val context: ReactApplicationContext) :
             val given = if (path.isBlank()) File(downloads(), BACKUP_NAME) else File(path)
             val file = if (given.isDirectory) File(given, BACKUP_NAME) else given
             file.parentFile?.mkdirs()
-            // Encoded before the file is opened, since opening truncates it.
-            val bytes = json.toByteArray(Charsets.UTF_8)
-            file.writeBytes(bytes)
+            replace(file, json.toByteArray(Charsets.UTF_8))
             promise.resolve(file.absolutePath)
         } catch (e: Exception) {
             promise.reject("export", e.message ?: "could not write the backup")
@@ -936,4 +936,19 @@ class EngineModule(private val context: ReactApplicationContext) :
 
     /** What goes into the place the picker gives, and who hears how it went. */
     private var saving: Pair<() -> ByteArray, Promise>? = null
+}
+
+/**
+ * Puts a fresh file with bytes in the place of file. Any app may have left one
+ * under that name in Downloads, and could read what is written into it.
+ */
+internal fun replace(file: File, bytes: ByteArray) {
+    val fresh = File.createTempFile("arrowloop", ".json", file.parentFile)
+    try {
+        fresh.writeBytes(bytes)
+        Files.move(fresh.toPath(), file.toPath(), StandardCopyOption.ATOMIC_MOVE)
+    } catch (e: IOException) {
+        fresh.delete()
+        throw e
+    }
 }
