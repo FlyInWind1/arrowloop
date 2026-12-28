@@ -700,6 +700,16 @@ type leftMember struct {
 	Device string `json:"device"`
 }
 
+// takeOut removes member id from the pairing g and the fortress f, nil outside
+// one, whether or not each lists it. Either way it holds the phrase, and the
+// fortress lets the phrase alone back in unless it knows of the removal.
+func takeOut(f *kitfortress.Fortress, g *group.Group, id string) error {
+	if f == nil {
+		return g.Remove(id)
+	}
+	return errors.Join(f.Remove(id), g.Remove(id))
+}
+
 // removeFortressMember takes another member out of the fortress, here and at
 // every member in reach, and keeps its name until the phrase changes, since
 // until then the fortress takes no new app. This instance is no other member,
@@ -715,7 +725,7 @@ func (s *Server) removeFortressMember(id string) error {
 		if m.ID != id {
 			continue
 		}
-		if err := f.Remove(id); err != nil {
+		if err := takeOut(f, f.Pairing(), id); err != nil {
 			return err
 		}
 		gone := pairing.Removed{App: m.App.ID, Name: cmp.Or(m.App.Name, m.App.ID), Device: m.Device}

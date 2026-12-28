@@ -2,15 +2,124 @@ package web_test
 
 import (
 	"encoding/json"
+	"io"
 	"net/http"
+	"slices"
+	"sync"
 	"testing"
 	"time"
 
 	"github.com/junkerderprovinz/parleyport/kit/fortress"
+	"github.com/junkerderprovinz/parleyport/kit/group"
+	"github.com/junkerderprovinz/parleyport/kit/member"
 
 	"github.com/junkerderprovinz/arrowloop/internal/pairing"
 	"github.com/junkerderprovinz/arrowloop/internal/web"
 )
+
+// pairedOnly is an instance in the pairing of a phrase and not in its
+// fortress. It answers every call with 404 and keeps what it was asked.
+type pairedOnly struct {
+	*group.Group
+	id string
+
+	mu     sync.Mutex
+	bodies map[string][]byte
+}
+
+func openPairedOnly(t *testing.T, relayURL, name string, secret []byte, id member.Identity) *pairedOnly {
+	t.Helper()
+	p := &pairedOnly{id: id.ID(), bodies: map[string][]byte{}}
+	g, err := group.Open(group.Config{
+		Domain: pairing.Domain, Secret: secret, Identity: id, Self: group.Self{Name: name, Deployment: "server"},
+		Relay: group.RelayOwn, RelayURL: relayURL, Store: &memStore{}, Kinds: []member.Kind{member.KindInstance},
+	}, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		p.mu.Lock()
+		p.bodies[r.URL.Path] = body
+		p.mu.Unlock()
+		http.NotFound(w, r)
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = g.Close() })
+	p.Group = g
+	return p
+}
+
+func newIdentity(t *testing.T) member.Identity {
+	t.Helper()
+	id, err := member.NewIdentity(member.KindInstance)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return id
+}
+
+func (p *pairedOnly) trust(t *testing.T, id string) {
+	t.Helper()
+	eventually(t, "the other instance to be let in", func() bool { return p.Approve(id) == nil })
+}
+
+func (n *node) approve(t *testing.T, p *pairedOnly) {
+	t.Helper()
+	eventually(t, "the instance to wait for approval", func() bool {
+		return slices.ContainsFunc(n.connect(t).Pending, func(m struct {
+			ID string `json:"id"`
+		}) bool {
+			return m.ID == p.id
+		})
+	})
+	if status, body := n.send(t, http.MethodPost, "/api/connect/devices/"+p.id+"/approve", "{}"); status != http.StatusNoContent {
+		t.Fatalf("approve = %d %s", status, body)
+	}
+	own, err := member.FromSeed(member.KindInstance, n.server.Pairing.Get().Member)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.trust(t, own.ID())
+	eventually(t, "the instance to answer", func() bool {
+		return slices.ContainsFunc(n.instances(t), func(r instanceRow) bool { return r.ID == p.id && r.State == "error" })
+	})
+}
+
+func (n *node) takeOut(t *testing.T, id string) {
+	t.Helper()
+	if status, body := n.send(t, http.MethodDelete, "/api/connect/members/"+id, ""); status != http.StatusNoContent {
+		t.Fatalf("take the instance out = %d %s", status, body)
+	}
+}
+
+func TestAnInstanceTakenOutOfThePairingAloneClosesTheFortressToNewKeys(t *testing.T) {
+	for _, tc := range []struct {
+		what string
+		out  func(t *testing.T, n *node, p *pairedOnly)
+	}{
+		{"removed", func(t *testing.T, n *node, p *pairedOnly) {
+			n.approve(t, p)
+			n.takeOut(t, p.id)
+		}},
+		{"refused", func(t *testing.T, n *node, p *pairedOnly) {
+			eventually(t, "the instance to wait for approval", func() bool { return len(n.connect(t).Pending) == 1 })
+			if status, body := n.send(t, http.MethodPost, "/api/connect/devices/"+p.id+"/refuse", "{}"); status != http.StatusNoContent {
+				t.Fatalf("refuse = %d %s", status, body)
+			}
+		}},
+	} {
+		t.Run(tc.what, func(t *testing.T) {
+			n, url, secret := inFortressOnRelay(t)
+			p := openPairedOnly(t, url, "Attic", secret, newIdentity(t))
+			tc.out(t, n, p)
+
+			back, backID := openFortress(t, url, nil, "arrowloop", "Attic", func(c *fortress.Config) { c.Secret = secret })
+			eventually(t, "the phrase alone to be turned away", back.ShutOut)
+			if n.approvedIn(t, backID) {
+				t.Error("the phrase alone brought the instance back into the pairing")
+			}
+		})
+	}
+}
 
 func TestAnInstanceThatSteppedOutFollowsItsPairingAndStaysOut(t *testing.T) {
 	url := testRelay(t)

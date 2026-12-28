@@ -737,7 +737,7 @@ func (s *Server) removeMember(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	tell := s.onlineInstances("")
-	if err := g.Remove(id); err != nil {
+	if err := takeOut(s.fortressNow(), g, id); err != nil {
 		writeError(w, http.StatusBadRequest, err)
 		return
 	}
@@ -779,7 +779,7 @@ func (s *Server) refuseMember(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	tell := s.onlineInstances(id)
-	if err := g.Remove(id); err != nil && !errors.Is(err, group.ErrNoSuchMember) {
+	if err := takeOut(s.fortressNow(), g, id); err != nil && !errors.Is(err, group.ErrNoSuchMember) {
 		writeError(w, http.StatusInternalServerError, err)
 		return
 	}
