@@ -13,7 +13,7 @@ import logo from '../../../../public/favicon.svg?raw'
 const SETTLE_MS = 800
 
 /** The logo the route picture draws for both instances. */
-const MARK = `data:image/svg+xml,${encodeURIComponent(logo)}`
+export const MARK = `data:image/svg+xml,${encodeURIComponent(logo)}`
 
 /**
  * Which relay carries the group: the project's, one of the owner's own, or

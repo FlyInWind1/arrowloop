@@ -37,6 +37,17 @@ func TestAMemberThatNeverSaidItsAppShowsByItsDevice(t *testing.T) {
 	}
 }
 
+func TestAMemberShowsByTheLogoOfItsApp(t *testing.T) {
+	icon := "data:image/svg+xml;base64,PHN2Zy8+"
+	views := web.MemberViews([]fortress.Member{{
+		ID: "instance-tower", Kind: member.KindInstance, Device: "Tower", State: group.StateApproved,
+		App: fortress.App{ID: "bombvault", Name: "BombVault", Version: "10.10.0", Icon: icon},
+	}})
+	if len(views) != 1 || views[0].Logo != icon {
+		t.Errorf("the fortress lists %+v, want BombVault with its logo", views)
+	}
+}
+
 type leftEntry struct {
 	App    string `json:"app"`
 	Device string `json:"device"`

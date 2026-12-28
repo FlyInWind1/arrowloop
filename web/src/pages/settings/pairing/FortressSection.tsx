@@ -31,6 +31,7 @@ import type { Translate } from '../../../lib/i18n.data'
 import { refusalText, seenAgo } from '../../../lib/pairing'
 import { reauthCancelled, withPassword } from '../../../lib/signIn'
 import { useToast } from '../../../lib/toast'
+import { MARK } from './RelayCard'
 
 // The keys ArrowLoop's own buttons use for the same acts, so that they wear
 // the same glyphs.
@@ -277,7 +278,7 @@ export function FortressSection({
       <Fortress
         text={text}
         lang={lang}
-        app={SELF}
+        app={{ ...SELF, logo: MARK }}
         joined={fortress.joined}
         steppedOut={standing === 'steppedOut'}
         onRejoin={onRejoin}

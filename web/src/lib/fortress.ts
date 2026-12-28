@@ -14,6 +14,8 @@ export type FortressMember = {
   app: string
   name: string
   version: string
+  /** The app's logo as a data URI. */
+  logo?: string
   device: string
   deployment: string
   kind: string
@@ -98,7 +100,7 @@ export type FortressInstanceView = {
 }
 
 /** GlimStone's FortressApp. */
-export type FortressAppView = { id: string; name: string; instances: FortressInstanceView[] }
+export type FortressAppView = { id: string; name: string; logo?: string; instances: FortressInstanceView[] }
 
 /** GlimStone's FortressPermission. */
 export type FortressPermissionView = { id: string; from: string; to: string[]; on: boolean; title: string; detail: string; onlyAtReceiver: boolean }
@@ -157,7 +159,7 @@ export function fortressApps(members: FortressMember[], ago: (unix: number) => s
   for (const m of members) {
     if (m.app === SELF.id && m.paired !== false) continue
     const key = cardOf(m)
-    const app = apps.get(key) ?? { id: key, name: m.app ? m.name || m.app : m.device || m.id.slice(-8), instances: [] }
+    const app = apps.get(key) ?? { id: key, name: m.app ? m.name || m.app : m.device || m.id.slice(-8), logo: m.logo, instances: [] }
     app.instances.push({
       id: m.id,
       device: m.device,

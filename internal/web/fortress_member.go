@@ -760,6 +760,7 @@ type fortressMemberView struct {
 	App        string `json:"app"`
 	Name       string `json:"name"`
 	Version    string `json:"version"`
+	Logo       string `json:"logo,omitempty"`
 	Device     string `json:"device"`
 	Deployment string `json:"deployment"`
 	Kind       string `json:"kind"`
@@ -827,7 +828,7 @@ func memberViews(members []kitfortress.Member) []fortressMemberView {
 			Online: m.Online(), Relay: m.Relay && !m.Direct, Host: m.Host,
 		}
 		if m.App.ID != "" {
-			mv.App, mv.Name, mv.Version = m.App.ID, m.App.Name, m.App.Version
+			mv.App, mv.Name, mv.Version, mv.Logo = m.App.ID, m.App.Name, m.App.Version, m.App.Icon
 			mv.Pages = slices.Contains(m.Actions, kitfortress.OpenAction)
 		}
 		if !m.LastSeen.IsZero() {

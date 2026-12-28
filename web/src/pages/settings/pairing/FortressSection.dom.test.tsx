@@ -399,6 +399,20 @@ describe('the fortress on the Pairing tile', () => {
     expect(toasts).toEqual([`Switched off: ${en['fortress.action.backupExport']}`])
   })
 
+  it('shows the logos of both apps beside a permission', async () => {
+    const logo = 'data:image/svg+xml;base64,PHN2Zy8+'
+    const start = joined({
+      members: [{ id: 'b1', app: 'bombvault', name: 'BombVault', version: '9.1.0', device: 'Tower', deployment: 'container', kind: 'instance', online: true, relay: false, pages: true, logo }],
+      permissions: [{ from: 'bombvault', to: 'arrowloop', action: 'backup.export', on: true }],
+    })
+    render(<Page start={start} />)
+    fireEvent.click(await waitFor(() => button('others')))
+    await screen.findByRole('switch', { name: en['fortress.action.backupExport'] })
+    const [from, to] = [...document.querySelectorAll('[data-permission] img')].map((img) => img.getAttribute('src'))
+    expect(from).toBe(logo)
+    expect(to).toMatch(/^data:image\/svg\+xml,/)
+  })
+
   it('lists the permissions without a filter while every one of them involves ArrowLoop', async () => {
     const start = joined({
       members: [{ id: 'b1', app: 'bombvault', name: 'BombVault', version: '9.1.0', device: 'Tower', deployment: 'container', kind: 'instance', online: true, relay: false, pages: true }],
