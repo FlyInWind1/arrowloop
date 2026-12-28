@@ -6,6 +6,7 @@ import { IconAdd, IconPlay, IconStop } from '../components/glyphs'
 import { useConfigErrors } from '../components/JobEditor'
 import { useJobMenu } from '../components/JobMenu'
 import { HostNotices } from '../components/HostNotices'
+import { WaitingBackupNotice } from '../components/WaitingBackupNotice'
 import { InstanceSummary } from '../components/InstanceSummary'
 import { JobStatusLine } from '../components/JobStatusLine'
 import { Menu, type MenuEntry } from '../components/Menu'
@@ -110,6 +111,7 @@ export function Overview({
   return (
     <Stack>
       <HostNotices />
+      <WaitingBackupNotice />
       {head.headline !== 'empty' && (
         <Summary
           headline={head.headline}

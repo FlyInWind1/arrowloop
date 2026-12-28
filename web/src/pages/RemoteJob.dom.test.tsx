@@ -187,4 +187,13 @@ describe('a job of another instance', () => {
     expect(await screen.findByText(/Not reachable/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'More' })).toBeNull()
   })
+
+  it('leads to the password when the instance asks this one for one', async () => {
+    instances.mockResolvedValue([{ id: CELLAR, name: 'Cellar', deployment: 'container', state: 'locked' }])
+    instanceJob.mockRejectedValue(new ApiError('this instance has a password', 403, 'instanceNeedsSignin'))
+    page()
+    expect(await screen.findByText(/^This instance has a password, so it only opens on an instance that has one too/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Set a password' }))
+    expect(window.location.pathname).toBe('/settings/security')
+  })
 })

@@ -5,7 +5,7 @@ import { placeOffers } from '../components/FolderPicker'
 import { IconAction } from '../components/IconAction'
 import { JobEditor, useConfigErrors, type EditedJobs } from '../components/JobEditor'
 import { Menu } from '../components/Menu'
-import { instanceNote } from '../components/OtherInstances'
+import { instanceNote, SetPassword } from '../components/OtherInstances'
 import { RecentRun } from '../components/RecentRun'
 import { Empty, Stack } from '../components/Shell'
 import { api, type InstancePlaces, type Job, type OtherInstance, type RawJob, type Remote } from '../lib/api'
@@ -65,6 +65,11 @@ export function RemoteJob({ instance, name, back }: { instance: string; name: st
     return (
       <Card title={name} hueIndex={0}>
         <Empty art="instances">{note}</Empty>
+        {other?.state === 'locked' && (
+          <div className="flex justify-center">
+            <SetPassword />
+          </div>
+        )}
       </Card>
     )
   }

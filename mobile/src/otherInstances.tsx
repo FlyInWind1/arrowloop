@@ -4,6 +4,7 @@ import { useCallback, useState, type ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Svg, { G, Path } from "react-native-svg";
 import { capitalized } from "../../web/src/lib/capitalized";
+import { errorText } from "../../web/src/lib/errorText";
 import { failureLine } from "../../web/src/lib/failure";
 import { jobStatus, latestRuns } from "../../web/src/lib/jobList";
 import { LOGO_BOX, LOGO_SHAPES } from "../../web/src/lib/logoShapes";
@@ -102,9 +103,10 @@ export function OtherInstances({
                 facts={[other.version, other.address]}
                 figures={other.state === "ok" ? jobFigures(other.jobs ?? [], t) : undefined}
                 note={instanceNote(other, t, lang) || next(other.jobs ?? [])}
-                onOpen={() => void openInstance(other)}
+                onOpen={other.state === "locked" ? undefined : () => void openInstance(other)}
                 text={text}
                 hue={firstHue + 1 + i}
+                actions={other.state === "locked" ? <SetPassword /> : undefined}
               >
                 {jobs.length > 0 ? (
                   <Disclosure label={t("nav.jobs")} open={unfolded.has(other.id)} onToggle={() => toggle(other.id)}>
@@ -133,6 +135,7 @@ function StateBadge({ state }: { state: OtherInstance["state"] }) {
   const { t } = useT();
   if (state === "ok") return <Badge label={t("relay.connected")} tone="ok" />;
   if (state === "approve" || state === "waiting") return <Badge label={t("pairing.pendingTitle")} tone="warn" />;
+  if (state === "locked") return <Badge label={t("instances.locked")} tone="warn" />;
   return <Badge label={t("pairing.notReachable")} tone="neutral" />;
 }
 
@@ -148,6 +151,7 @@ function jobFigures(jobs: Job[], t: T): { value: string; label: string }[] {
 export function instanceNote(other: OtherInstance, t: T, lang: string): string {
   if (other.state === "approve") return t("instances.approve");
   if (other.state === "waiting") return t("instances.waiting");
+  if (other.state === "locked") return t("instances.needsSignin");
   if (other.state === "away") return t("instances.away", { time: seenAt(lang, other.lastSeen ?? 0) });
   if (other.state === "error") return t("instances.error", { reason: other.error ?? "" });
   return "";
@@ -158,6 +162,19 @@ function openFailure(e: unknown, t: T): string {
   if (e instanceof EngineError && e.code === "instanceTooOld") return t("instances.tooOld");
   if (e instanceof EngineError && e.code === "instanceNeedsSignin") return t("instances.needsSignin");
   return t("instances.error", { reason: (e as Error).message });
+}
+
+/** Leads to where this phone gets the password another instance asks for. */
+function SetPassword() {
+  const { t } = useT();
+  const nav = useNavigation<Nav<MoreStack>>();
+  return (
+    <Button
+      label={t("signin.tile.password.add")}
+      labelKey="signin.tile.password.add"
+      onPress={() => nav.navigate("SettingsPage", { tile: "security" })}
+    />
+  );
 }
 
 /**
@@ -248,6 +265,7 @@ function InstanceWindow({
   return (
     <Sheet open title={instance.name || kindName(t, instance.deployment)} onClose={onClose} centred>
       {note ? <Body>{note}</Body> : null}
+      {note === t("instances.needsSignin") ? <SetPassword /> : null}
       {instance.state === "ok" && jobs.length === 0 ? <Empty nested art="jobs" title={t("instances.noJobs")} /> : null}
       {instance.state === "ok" ? jobs.map((job) => <OtherJob key={job.name} instance={instance} job={job} onChanged={onChanged} />) : null}
       {instance.state === "ok" && jobs.length > 0 ? <LatestRuns runs={latestRuns(jobs, RECENT)} /> : null}
@@ -304,7 +322,7 @@ export function useRemoteRun(instance: OtherInstance, job: Job, onChanged: () =>
       }
       onChanged();
     } catch (e) {
-      setSaid({ text: (e as Error).message, ok: false });
+      setSaid({ text: errorText(t, e), ok: false });
     } finally {
       setBusy(false);
     }

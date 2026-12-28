@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 
 import { IconCheck, IconSearch } from '../components/glyphs'
 import { HostNotices } from '../components/HostNotices'
+import { WaitingBackupNotice } from '../components/WaitingBackupNotice'
 import { LOGO_GOLD, LogoMark } from '../components/LogoMark'
 import { api } from '../lib/api'
 import { hueVars } from '../lib/appearance'
@@ -89,6 +90,7 @@ export function Welcome({ fresh }: { fresh: boolean | null }) {
     <div className="mx-auto mt-[6vh] flex w-full max-w-[47.5rem] flex-col items-center gap-[22px] pb-6 text-center">
       <div className="flex w-full flex-col gap-2 text-start empty:hidden">
         <HostNotices />
+        <WaitingBackupNotice />
       </div>
       <LogoMark size={120} style={{ color: LOGO_GOLD }} />
       <h1 className="text-status font-semibold leading-tight text-stone-text">{t('welcome.title')}</h1>

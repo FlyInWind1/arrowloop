@@ -286,6 +286,23 @@ describe('the other instances', () => {
     const window_ = await openWindow()
     expect(await within(window_).findByText(/Set a password here and it opens right here/)).toBeTruthy()
     expect(window_.querySelector('iframe')).toBeNull()
+    fireEvent.click(within(window_).getByRole('button', { name: 'Set a password' }))
+    expect(window.location.pathname).toBe('/settings/security')
+    window.history.replaceState(null, '', '/')
+  })
+
+  it('says on the card that an instance needs a password here and leads to where one is set', async () => {
+    instances.mockResolvedValue([{ ...cellar, state: 'locked', jobs: undefined }])
+    render(<OtherInstances firstHue={0} lead={here} />)
+    await screen.findByText('Cellar')
+    const card = within(cards()[0])
+    expect(card.getByText('Needs a password')).toBeTruthy()
+    expect(card.getByText(/^This instance has a password, so it only opens on an instance that has one too/)).toBeTruthy()
+    expect(card.queryByRole('button', { name: 'Open' })).toBeNull()
+    expect(card.queryByRole('button', { name: 'Jobs' })).toBeNull()
+    fireEvent.click(card.getByRole('button', { name: 'Set a password' }))
+    expect(window.location.pathname).toBe('/settings/security')
+    window.history.replaceState(null, '', '/')
   })
 
   it('says why the window stays empty when the instance does not answer', async () => {
