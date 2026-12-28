@@ -9,7 +9,7 @@ import { useT } from "../i18n";
 import type { Nav, MoreStack } from "../nav";
 import { PEER, PeerField } from "../sharedFolders";
 import { saveTarget } from "../targetSave";
-import { CERTIFICATE_KEY } from "../../../web/src/lib/certificate";
+import { CERTIFICATE_KEY, trusting } from "../../../web/src/lib/certificate";
 import { unpairedClient } from "../../../web/src/lib/clientPair";
 import { FLAGS_KEY } from "../../../web/src/lib/rcloneFlags";
 import { failureLine } from "../../../web/src/lib/failure";
@@ -405,7 +405,7 @@ export function TargetEdit() {
               labelKey="targets.certificate.trust"
               glyph="IconShieldOn"
               busy={trying}
-              onPress={() => trust(refusedCert.fingerprint)}
+              onPress={() => trust(trusting(refusedCert))}
             />
           </ButtonRow>
         </Section>

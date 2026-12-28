@@ -15,4 +15,9 @@ export type RefusedCertificate = {
   notAfter: string
   /** The target trusts another certificate. */
   changed: boolean
+  /** An authority vouches for it, so it passes without being trusted here. */
+  vouched: boolean
 }
+
+/** What CERTIFICATE_KEY becomes once a person trusts the certificate. */
+export const trusting = (cert: RefusedCertificate) => (cert.vouched ? '' : cert.fingerprint)

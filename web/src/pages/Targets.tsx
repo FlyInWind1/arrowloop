@@ -63,7 +63,7 @@ import { PEER, PeerPick } from '../components/PeerTarget'
 import { SecretRow } from './settings/rows'
 import { ShareRow, useSharedFoldersHere } from './settings/SharesCard'
 import { failureLine, type Failure } from '../lib/failure'
-import { CERTIFICATE_KEY, type RefusedCertificate } from '../lib/certificate'
+import { CERTIFICATE_KEY, trusting, type RefusedCertificate } from '../lib/certificate'
 import { FLAGS_KEY } from '../lib/rcloneFlags'
 import { anySaved } from '../lib/savedSettings'
 import { checkWord, relayOnlyWhy } from '../lib/targetCheck'
@@ -833,7 +833,7 @@ function useRemoteForm({
         </p>
       )}
       {refusedCert ? (
-        <CertificateOffer cert={refusedCert} busy={trying} onTrust={() => trust(refusedCert.fingerprint)} />
+        <CertificateOffer cert={refusedCert} busy={trying} onTrust={() => trust(trusting(refusedCert))} />
       ) : (
         pinned && (
           <SubCard

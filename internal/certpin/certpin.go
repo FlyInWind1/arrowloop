@@ -23,6 +23,10 @@ type Certificate struct {
 	Issuer      string    `json:"issuer"`
 	NotBefore   time.Time `json:"notBefore"`
 	NotAfter    time.Time `json:"notAfter"`
+	// Vouched says that an authority vouches for it, so it needs no trust of
+	// its own. Such a certificate is replaced every few months, and a target
+	// held to one would stop each time.
+	Vouched bool `json:"vouched"`
 }
 
 // Describe reads a certificate for the screen.

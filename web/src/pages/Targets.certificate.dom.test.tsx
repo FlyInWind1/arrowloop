@@ -38,6 +38,7 @@ const own: RefusedCertificate = {
   issuer: 'nextcloud.lan',
   notAfter: '2030-06-01T00:00:00Z',
   changed: false,
+  vouched: false,
 }
 
 const refused = (certificate: RefusedCertificate): CheckAnswer => ({
@@ -90,6 +91,21 @@ async function addNextcloud() {
   return screen.findByRole('dialog')
 }
 
+async function editTrusting() {
+  remotes.push({
+    name: 'cloud',
+    type: 'webdav',
+    settings: [
+      { key: 'url', value: 'https://nextcloud.lan/remote.php/webdav', secret: false },
+      { key: 'trusted_certificate', value: 'AB:CD:EF', secret: false },
+    ],
+  })
+  show()
+  await screen.findByText('cloud')
+  fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
+  return screen.findByRole('dialog')
+}
+
 async function saved(dialog: HTMLElement) {
   fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
   await waitFor(() => expect(saveRemote).toHaveBeenCalled())
@@ -123,6 +139,18 @@ describe('a server certificate no authority vouches for', () => {
     expect(within(dialog).queryByText('Certificate not trusted')).toBeNull()
   })
 
+  it('goes back to the authority when one vouches for the new certificate', async () => {
+    tryRemote.mockImplementationOnce(() => Promise.resolve(refused({ ...own, fingerprint: '12:34:56', changed: true, vouched: true })))
+    tryRemote.mockImplementationOnce(() => Promise.resolve({ ok: true }))
+    const dialog = await editTrusting()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Test connection' }))
+
+    fireEvent.click(await within(dialog).findByRole('button', { name: 'Trust this certificate' }))
+    await waitFor(() => expect(tryRemote).toHaveBeenCalledTimes(2))
+    expect(tryRemote.mock.calls[1][1]).not.toHaveProperty('trusted_certificate')
+    expect((await saved(dialog)).trusted_certificate).toBe('')
+  })
+
   it('shows the issuer and expiry even when the certificate names no holder', async () => {
     tryRemote.mockImplementationOnce(() => Promise.resolve(refused({ ...own, subject: '', issuer: 'Caddy Local Authority' })))
     const dialog = await addNextcloud()
@@ -134,18 +162,7 @@ describe('a server certificate no authority vouches for', () => {
   })
 
   it('stays trusted in the editor until it is removed, and removing it clears the setting', async () => {
-    remotes.push({
-      name: 'cloud',
-      type: 'webdav',
-      settings: [
-        { key: 'url', value: 'https://nextcloud.lan/remote.php/webdav', secret: false },
-        { key: 'trusted_certificate', value: 'AB:CD:EF', secret: false },
-      ],
-    })
-    show()
-    await screen.findByText('cloud')
-    fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
-    const dialog = await screen.findByRole('dialog')
+    const dialog = await editTrusting()
 
     const card = within(dialog).getByText('Trusted certificate').closest('section') as HTMLElement
     expect(within(card).getByText('AB:CD:EF')).toBeTruthy()

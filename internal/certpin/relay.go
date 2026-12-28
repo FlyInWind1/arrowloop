@@ -296,7 +296,7 @@ func (s *session) dial(ctx context.Context, addr, host string) (*tls.Conn, error
 		// VerifyConnection holds the server to the pin instead.
 		InsecureSkipVerify: true,
 		VerifyConnection: func(state tls.ConnectionState) error {
-			return s.verify(state.PeerCertificates[0])
+			return s.verify(host, state.PeerCertificates)
 		},
 	})
 	if err := conn.HandshakeContext(ctx); err != nil {
@@ -323,13 +323,28 @@ func (s *session) reach(ctx context.Context, addr string) (net.Conn, error) {
 // verify passes the pinned certificate, whatever host and dates it names, and
 // no other. One an authority vouches for is refused as well: whoever trusted a
 // certificate wants to be asked before another takes its place.
-func (s *session) verify(leaf *x509.Certificate) error {
+func (s *session) verify(host string, chain []*x509.Certificate) error {
+	leaf := chain[0]
 	if Same(Fingerprint(leaf.Raw), s.pin) {
 		return nil
 	}
 	refused := &Untrusted{Certificate: Describe(leaf), Changed: true}
+	refused.Vouched = vouched(host, chain)
 	remember(refused.Certificate)
 	return refused
+}
+
+// trustedRoots are the authorities that can vouch for a certificate, swapped
+// in tests. Nil means the system's.
+var trustedRoots *x509.CertPool
+
+func vouched(host string, chain []*x509.Certificate) bool {
+	intermediates := x509.NewCertPool()
+	for _, c := range chain[1:] {
+		intermediates.AddCert(c)
+	}
+	_, err := chain[0].Verify(x509.VerifyOptions{DNSName: host, Roots: trustedRoots, Intermediates: intermediates})
+	return err == nil
 }
 
 // refusedCerts keeps the certificates the relay refused, since their details

@@ -64,6 +64,30 @@ func issued(t *testing.T, ca *x509.Certificate, caKey *ecdsa.PrivateKey, host st
 	return c
 }
 
+func TestARefusalSaysWhetherAnAuthorityVouchesForTheCertificate(t *testing.T) {
+	ca, caKey := authority(t)
+	trustedRoots = x509.NewCertPool()
+	trustedRoots.AddCert(ca)
+	t.Cleanup(func() { trustedRoots = nil })
+	vouched := issued(t, ca, caKey, "dav.lan")
+	own := selfSigned(t, &x509.Certificate{DNSNames: []string{"dav.lan"}})
+
+	for name, tc := range map[string]struct {
+		host string
+		leaf *x509.Certificate
+		want bool
+	}{
+		"for this host":    {"dav.lan", vouched, true},
+		"for another host": {"files.lan", vouched, false},
+		"not at all":       {"dav.lan", own, false},
+	} {
+		err := (&session{pin: "AA"}).verify(tc.host, []*x509.Certificate{tc.leaf})
+		if refused, ok := Find(errors.New(err.Error())); !ok || refused.Vouched != tc.want {
+			t.Errorf("%s: the refusal reads %+v", name, refused)
+		}
+	}
+}
+
 func TestVerifyPassesThePinAndNothingElse(t *testing.T) {
 	ca, caKey := authority(t)
 	vouched := issued(t, ca, caKey, "dav.lan")
@@ -84,7 +108,7 @@ func TestVerifyPassesThePinAndNothingElse(t *testing.T) {
 		{"an empty pin matches nothing", own, "::", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			err := (&session{pin: tc.pin}).verify(tc.leaf)
+			err := (&session{pin: tc.pin}).verify("dav.lan", []*x509.Certificate{tc.leaf})
 			if tc.pass {
 				if err != nil {
 					t.Fatalf("refused: %v", err)
