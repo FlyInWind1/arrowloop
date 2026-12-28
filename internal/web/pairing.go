@@ -33,6 +33,7 @@ import (
 	"github.com/junkerderprovinz/parleyport/kit/relay"
 
 	"github.com/junkerderprovinz/arrowloop/internal/direct"
+	"github.com/junkerderprovinz/arrowloop/internal/history"
 	"github.com/junkerderprovinz/arrowloop/internal/pairing"
 	"github.com/junkerderprovinz/arrowloop/internal/shares"
 )
@@ -1302,8 +1303,8 @@ type instanceView struct {
 	// "waiting" while this instance waits for approval there, "away" when
 	// neither the network nor the relay reaches it, and "error" when it did
 	// not answer.
-	State string            `json:"state"`
-	Jobs  []json.RawMessage `json:"jobs,omitempty"`
+	State string    `json:"state"`
+	Jobs  []jobView `json:"jobs,omitempty"`
 	// LastSeen is Unix seconds, for an instance that is away.
 	LastSeen int64  `json:"lastSeen,omitempty"`
 	Error    string `json:"error,omitempty"`
@@ -1351,7 +1352,7 @@ func (s *Server) listInstances(w http.ResponseWriter, r *http.Request) {
 }
 
 // memberJobs is one member's job list, or why there is none.
-func memberJobs(ctx context.Context, g *group.Group, id string) (string, []json.RawMessage, string) {
+func memberJobs(ctx context.Context, g *group.Group, id string) (string, []jobView, string) {
 	status, body, err := g.Call(ctx, id, http.MethodGet, "/api/jobs", nil)
 	var untrusted *relay.UntrustedAnswer
 	switch {
@@ -1364,14 +1365,32 @@ func memberJobs(ctx context.Context, g *group.Group, id string) (string, []json.
 	case status != http.StatusOK:
 		return "error", nil, fmt.Sprintf("it answered %d: %s", status, strings.TrimSpace(string(body)))
 	}
-	var jobs []json.RawMessage
-	if err := json.Unmarshal(body, &jobs); err != nil {
+	jobs, err := readJobs(body)
+	if err != nil {
 		return "error", nil, fmt.Sprintf("its job list does not read: %v", err)
 	}
-	if jobs == nil {
-		jobs = []json.RawMessage{}
-	}
 	return "ok", jobs, ""
+}
+
+// readJobs reads the job list of another instance and leaves out what is no
+// job, which the page could not draw.
+func readJobs(body []byte) ([]jobView, error) {
+	var list []json.RawMessage
+	if err := json.Unmarshal(body, &list); err != nil {
+		return nil, err
+	}
+	jobs := []jobView{}
+	for _, raw := range list {
+		var j jobView
+		if json.Unmarshal(raw, &j) != nil || j.Name == "" {
+			continue
+		}
+		if j.Recent == nil {
+			j.Recent = []history.Run{}
+		}
+		jobs = append(jobs, j)
+	}
+	return jobs, nil
 }
 
 // memberRelease is the system a member runs on and its release, each "" from
