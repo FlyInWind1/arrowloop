@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
@@ -28,7 +29,13 @@ func lockedInstall(t *testing.T, b byte, password string) (*daemon.Runner, []byt
 	t.Helper()
 	r, _, _ := commanded(t, b)
 	j, _ := r.Config().Find("photos")
-	if err := os.WriteFile(filepath.Join(j.Left, "a.jpg"), []byte("a"), 0o644); err != nil {
+	photo := filepath.Join(j.Left, "a.jpg")
+	if err := os.WriteFile(photo, []byte("a"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	// A run leaves a file alone that was written a moment ago.
+	hourAgo := time.Now().Add(-time.Hour)
+	if err := os.Chtimes(photo, hourAgo, hourAgo); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := r.Run(context.Background(), "photos"); err != nil {
@@ -183,14 +190,16 @@ func TestAWaitingBackupCanBeThrownAway(t *testing.T) {
 }
 
 func TestAWaitingBackupLiesSealedInASealedFolderAndFollowsItsForm(t *testing.T) {
+	key := bytes.Repeat([]byte{2}, 32)
+	t.Cleanup(func() { sealed.Use(nil, false) })
+	sealed.Use(key, false)
 	_, backup := lockedInstall(t, 1, "open sesame")
 	r := emptied(t, 2)
 	if err := handBack(r, backup); !errors.Is(err, security.ErrBackupLocked) {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { sealed.Use(nil, false) })
 	for _, on := range []bool{true, false} {
-		sealed.Use(bytes.Repeat([]byte{2}, 32), on)
+		sealed.Use(key, on)
 		if err := r.Reseal(context.Background()); err != nil {
 			t.Fatal(err)
 		}

@@ -719,8 +719,9 @@ func newDevice(t *testing.T, url string, secret []byte, kind member.Kind) *older
 			o.mu.Lock()
 			o.calls = append(o.calls, call)
 			o.mu.Unlock()
+			path, _, _ := strings.Cut(call.Path, "?")
 			switch {
-			case call.Method == http.MethodGet && call.Path == "/api/jobs":
+			case call.Method == http.MethodGet && path == "/api/jobs":
 				return http.StatusOK, []byte(`[{"name":"cellar"}]`)
 			case call.Method == http.MethodPost && strings.HasPrefix(call.Path, "/api/connect/devices/"):
 				return http.StatusNoContent, nil

@@ -43,14 +43,14 @@ func TestCheckingABackupListsItsJobsAndSavesNothing(t *testing.T) {
 		t.Fatal(err)
 	}
 	p, _ := checkedRestore(t, h, `{"jobs":[
-		{"name":"Notes","left":"/data/notes","right":"nas:/notes"},
-		{"name":"Camera","left":"/data/dcim","right":"nas:/dcim","direction":"left-to-right","mode":"mirror"}]}`, "")
+		{"name":"Notes","left":"/data/notes","right":"nas:/notes","state":"notes.db"},
+		{"name":"Camera","left":"/data/dcim","right":"nas:/dcim","state":"camera.db","direction":"leftToRight","mode":"mirror"}]}`, "")
 	if len(p.Jobs) != 2 || p.Source != "ArrowLoop" {
 		t.Fatalf("the plan reads %+v", p)
 	}
 	for i, want := range []map[string]any{
-		{"name": "Notes", "left": "/data/notes", "right": "nas:/notes", "direction": "both", "mode": ""},
 		{"name": "Camera", "left": "/data/dcim", "right": "nas:/dcim", "direction": "leftToRight", "mode": "mirror"},
+		{"name": "Notes", "left": "/data/notes", "right": "nas:/notes", "direction": "both", "mode": ""},
 	} {
 		for key, value := range want {
 			if p.Jobs[i][key] != value {
@@ -97,9 +97,9 @@ func TestCheckingABackupShowsServersButNoPassword(t *testing.T) {
 	h, _ := boxServer(t, false)
 	withRcloneConfig(t)
 	p, body := checkedRestore(t, h, `{"jobs":[
-		{"name":"String","left":"/data/a","right":":sftp,host=files.lan,pass=hidden1:/a"},
-		{"name":"Address","left":"/data/b","right":":webdav,url='https://anna:hidden2@dav.lan/x':/b"},
-		{"name":"Target","left":"/data/c","right":"cloud,pass=hidden3:/c"}],
+		{"name":"String","left":"/data/a","right":":sftp,host=files.lan,pass=hidden1:/a","state":"string.db"},
+		{"name":"Address","left":"/data/b","right":":webdav,url='https://anna:hidden2@dav.lan/x':/b","state":"address.db"},
+		{"name":"Target","left":"/data/c","right":"cloud,pass=hidden3:/c","state":"target.db"}],
 		"targets":{"plain":{"cloud":{"type":"webdav","label":"My cloud","url":"https://anna:hidden4@cloud.lan/dav","pass":"hidden5"}}}}`, "")
 	if strings.Contains(body, "hidden") {
 		t.Errorf("a password is in %s", body)
@@ -108,7 +108,7 @@ func TestCheckingABackupShowsServersButNoPassword(t *testing.T) {
 	for _, j := range p.Jobs {
 		rights = append(rights, j["right"].(string))
 	}
-	want := []string{":sftp:/a (files.lan)", ":webdav:/b (https://anna:***@dav.lan/x)", "My cloud:/c"}
+	want := []string{":webdav:/b (https://anna:***@dav.lan/x)", ":sftp:/a (files.lan)", "My cloud:/c"}
 	if !slices.Equal(rights, want) {
 		t.Errorf("the sides read %q, want %q", rights, want)
 	}
