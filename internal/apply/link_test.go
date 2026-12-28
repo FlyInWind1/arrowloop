@@ -758,3 +758,28 @@ func TestAFileSetAsideIsInTheRunLogWhenTheAnswerToItsMoveWasLost(t *testing.T) {
 		t.Errorf("%s holds %q, want the right side's own version", aside[0].Path, got)
 	}
 }
+
+func TestAFileNamedLikeALostConnectionIsOnlyLeftForLater(t *testing.T) {
+	quickly(t)
+	j := newCopyJob(t)
+	const name = "films/connection refused.txt"
+	if err := os.Mkdir(filepath.Join(j.left, "films"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	writeAt(t, filepath.Join(j.left, filepath.FromSlash(name)), "x", j.stamp)
+	j.ends.Right = &flaky{Fs: j.ends.Right, refuse: fmt.Errorf("upload %q: %w", name, os.ErrPermission)}
+
+	res, err := j.run(context.Background(), &plan.Plan{Actions: []plan.Action{{
+		Kind: plan.Copy, Path: name, Src: plan.Left, Dst: plan.Right, SrcPath: name, DstPath: name,
+		LeftNow: j.relocate(t, name).Actions[0].LeftNow,
+	}}})
+	if err != nil {
+		t.Fatalf("run: %v", err)
+	}
+	if n := skips(res); n != 1 {
+		t.Errorf("left %d of 1 refused file for later", n)
+	}
+	if got := connection(res); len(got) != 0 {
+		t.Errorf("a refusal was taken for a lost connection: %v", got)
+	}
+}

@@ -466,7 +466,7 @@ func RunVerified(ctx context.Context, ends Ends, db *state.DB, p *plan.Plan, opt
 		if d.Kind == plan.RemoveDir {
 			continue
 		}
-		if err := t.steady(ctx, ends, []plan.Side{d.Dst}, func(ctx context.Context) error { return applyDir(ctx, ends, db, d) }); err != nil {
+		if err := t.steady(ctx, ends, []plan.Side{d.Dst}, func(ctx context.Context) error { return applyDir(ctx, ends, db, d) }, d.Path); err != nil {
 			if ctx.Err() != nil {
 				return t.res, ctx.Err()
 			}
@@ -495,7 +495,7 @@ func RunVerified(ctx context.Context, ends Ends, db *state.DB, p *plan.Plan, opt
 			t.skip(act.Path, "", why)
 			continue
 		}
-		if err := t.steady(ctx, ends, reaches(act), func(ctx context.Context) error { return one(ctx, ends, rec, act, runID, opt, t) }); err != nil {
+		if err := t.steady(ctx, ends, reaches(act), func(ctx context.Context) error { return one(ctx, ends, rec, act, runID, opt, t) }, files(act)...); err != nil {
 			var dis *DisagreementError
 			if errors.As(err, &dis) || errors.As(err, new(*LostError)) {
 				return t.res, err
@@ -542,7 +542,7 @@ func RunVerified(ctx context.Context, ends Ends, db *state.DB, p *plan.Plan, opt
 		if d.Kind != plan.RemoveDir {
 			continue
 		}
-		if err := t.steady(ctx, ends, []plan.Side{d.Dst}, func(ctx context.Context) error { return applyDir(ctx, ends, db, d) }); err != nil {
+		if err := t.steady(ctx, ends, []plan.Side{d.Dst}, func(ctx context.Context) error { return applyDir(ctx, ends, db, d) }, d.Path); err != nil {
 			if ctx.Err() != nil {
 				return t.res, ctx.Err()
 			}
@@ -602,7 +602,7 @@ func (t *tally) forEach(ctx context.Context, ends Ends, acts []plan.Action, work
 				if act.Kind == plan.Conflict {
 					err = fn(ctx, act)
 				} else {
-					err = t.steady(ctx, ends, reaches(act), func(ctx context.Context) error { return fn(ctx, act) })
+					err = t.steady(ctx, ends, reaches(act), func(ctx context.Context) error { return fn(ctx, act) }, files(act)...)
 				}
 				if err != nil {
 					var dis *DisagreementError
@@ -682,7 +682,7 @@ func (t *tally) settleAgreed(ctx context.Context, ends Ends, rec recorder, acts 
 				t.passed(spelled(act))
 				err := t.steady(ctx, ends, []plan.Side{plan.Left, plan.Right}, func(ctx context.Context) error {
 					return rec.settleSeen(ctx, act.Path, left, right, [2]*scan.Entry{act.LeftNow, act.RightNow})
-				})
+				}, files(act)...)
 				if err == nil || ctx.Err() != nil {
 					continue
 				}

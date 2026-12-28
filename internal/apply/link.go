@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -69,15 +70,16 @@ func (e *LostError) Error() string {
 func (e *LostError) Unwrap() error { return e.Err }
 
 // cutOff reports whether err says a connection did not get through or broke
-// off, which says nothing about the file the step was on.
-func cutOff(err error) bool {
+// off, which says nothing about the file the step was on. names are the files the
+// step worked on, whose names the error may quote.
+func cutOff(err error, names ...string) bool {
 	if err == nil || errors.As(err, new(*LostError)) || fatal(err) {
 		return false
 	}
 	if errors.As(err, new(*stalledError)) {
 		return true
 	}
-	f := failure.OfError(err)
+	f := failure.OfError(err, names...)
 	return f != nil && f.Code == failure.Unreachable
 }
 
@@ -134,7 +136,7 @@ func (l *link) ended() int {
 // stayed away. after is how many waits had ended when the step began: if more
 // have by now, err belongs to an outage that is over, and the step is tried
 // again right away.
-func (l *link) recover(ctx context.Context, side plan.Side, after int, err error, step func(context.Context) error) error {
+func (l *link) recover(ctx context.Context, side plan.Side, after int, err error, step func(context.Context) error, names ...string) error {
 	ctx = once(ctx)
 	l.mu.Lock()
 	if l.gone != nil || l.down != nil || l.over != after {
@@ -170,7 +172,7 @@ func (l *link) recover(ctx context.Context, side plan.Side, after int, err error
 		if ctx.Err() != nil {
 			return err
 		}
-		if !cutOff(err) {
+		if !cutOff(err, names...) {
 			l.say(side, plan.Because("connectionBack"))
 			return err
 		}
@@ -217,10 +219,15 @@ func reaches(act plan.Action) []plan.Side {
 	return []plan.Side{act.Dst}
 }
 
+// files lists the names an action has for its file.
+func files(act plan.Action) []string {
+	return slices.DeleteFunc([]string{act.Path, act.SrcPath, act.DstPath, act.OldDstPath}, func(name string) bool { return name == "" })
+}
+
 // steady runs step, and while it lost the connection to one of the sides it
 // talks to, makes it again after each of the link's waits. The step's progress
-// goes along from try to try.
-func (t *tally) steady(ctx context.Context, ends Ends, sides []plan.Side, step func(context.Context) error) error {
+// goes along from try to try. names are the files the step works on.
+func (t *tally) steady(ctx context.Context, ends Ends, sides []plan.Side, step func(context.Context) error, names ...string) error {
 	ctx = context.WithValue(ctx, progressKey{}, &progress{})
 	var after int
 	try := func(ctx context.Context) error {
@@ -228,8 +235,8 @@ func (t *tally) steady(ctx context.Context, ends Ends, sides []plan.Side, step f
 		return step(ctx)
 	}
 	err := try(ctx)
-	for cutOff(err) && ctx.Err() == nil {
-		err = t.link.recover(ctx, ends.cutFrom(ctx, sides...), after, err, try)
+	for cutOff(err, names...) && ctx.Err() == nil {
+		err = t.link.recover(ctx, ends.cutFrom(ctx, sides...), after, err, try, names...)
 	}
 	return err
 }

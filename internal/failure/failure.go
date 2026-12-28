@@ -7,8 +7,12 @@ package failure
 import (
 	"errors"
 	"io/fs"
+	"os"
+	"path"
+	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -205,8 +209,10 @@ var rules = []rule{
 }
 
 // OfError is Of for an error at hand. It also finds the kind of failure in the
-// system's error underneath, whatever language the system words it in.
-func OfError(err error) *Failure { return of(err.Error(), err) }
+// system's error underneath, whatever language the system words it in. What the
+// files are called says nothing about the failure, so the paths in the system's
+// error are passed over, and names are those the caller worked on.
+func OfError(err error, names ...string) *Failure { return of(err.Error(), err, names...) }
 
 // Reason is the text a run keeps for err. Where only the system's error
 // underneath tells the kind of failure, English words for it go first, so Of
@@ -227,7 +233,7 @@ func Reason(err error) string {
 // interface has no sentence for, which then shows the text as it is.
 func Of(text string) *Failure { return of(text, nil) }
 
-func of(text string, err error) *Failure {
+func of(text string, err error, names ...string) *Failure {
 	if text == "" {
 		return nil
 	}
@@ -287,7 +293,7 @@ func of(text string, err error) *Failure {
 	if m := side.FindStringSubmatch(text); m != nil {
 		params = map[string]string{"side": m[1]}
 	}
-	lower := strings.ToLower(text)
+	lower := strings.ToLower(withoutNames(text, err, names))
 	for _, r := range rules {
 		if !slices.ContainsFunc(errnos[r.code], func(e error) bool { return errors.Is(err, e) }) &&
 			!slices.ContainsFunc(r.marks, func(mark string) bool { return strings.Contains(lower, mark) }) {
@@ -309,6 +315,38 @@ func of(text string, err error) *Failure {
 		return &Failure{Code: r.code, Params: params}
 	}
 	return nil
+}
+
+// withoutNames takes out of text the names of files that hold words of the
+// rules. Anybody who can put a file into a synced folder picks its name, and it
+// would otherwise decide what kind of failure this is.
+func withoutNames(text string, err error, names []string) string {
+	var op *fs.PathError
+	if errors.As(err, &op) {
+		names = append(names, op.Path)
+	}
+	var link *os.LinkError
+	if errors.As(err, &link) {
+		names = append(names, link.Old, link.New)
+	}
+	for _, name := range names {
+		for _, n := range []string{name, path.Base(filepath.ToSlash(name))} {
+			if !marked(n) {
+				continue
+			}
+			quoted := strconv.Quote(n)
+			text = strings.NewReplacer(n, "", quoted[1:len(quoted)-1], "").Replace(text)
+		}
+	}
+	return text
+}
+
+// marked reports whether one of the rules would match name.
+func marked(name string) bool {
+	name = strings.ToLower(name)
+	return slices.ContainsFunc(rules, func(r rule) bool {
+		return slices.ContainsFunc(r.marks, func(mark string) bool { return strings.Contains(name, mark) })
+	})
 }
 
 // absentPath names the folder a job has nothing to work with for. Two of them,

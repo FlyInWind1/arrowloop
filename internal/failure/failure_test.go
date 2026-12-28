@@ -403,3 +403,25 @@ func TestTheReasonARunKeepsIsNamedFromItsTextAlone(t *testing.T) {
 		}
 	}
 }
+
+// Anybody who can put a file into a synced folder picks its name.
+func TestWhatAFileIsCalledDoesNotNameTheFailure(t *testing.T) {
+	op := &os.PathError{Op: "open", Path: "/photos/connection refused/quota exceeded.txt", Err: os.ErrPermission}
+	for _, c := range []struct {
+		err   error
+		names []string
+		want  string
+	}{
+		{op, nil, failure.PermissionDenied},
+		{fmt.Errorf("copy: %w", op), nil, failure.PermissionDenied},
+		{&os.LinkError{Op: "rename", Old: "/a/no such host", New: "/a/x", Err: os.ErrPermission}, nil, failure.PermissionDenied},
+		{errors.New(`couldn't send "a/rate limit.txt": permission denied`), []string{"a/rate limit.txt"}, failure.PermissionDenied},
+		{errors.New("rate limit.txt: permission denied"), []string{"a/rate limit.txt"}, failure.PermissionDenied},
+		{errors.New("dial tcp 192.0.2.7:22: connection refused"), []string{"a/refused.txt"}, failure.Unreachable},
+		{errors.New("dial tcp 192.0.2.7:22: connection refused"), []string{"connection"}, failure.Unreachable},
+	} {
+		if got := failure.OfError(c.err, c.names...); got == nil || got.Code != c.want {
+			t.Errorf("%v: got %+v, want %s", c.err, got, c.want)
+		}
+	}
+}
