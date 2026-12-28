@@ -2,6 +2,7 @@ package web
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -102,6 +103,53 @@ func keepState(entry, stored map[string]any) {
 	if was := field(stored, "state"); was != nil {
 		entry["state"] = was
 	}
+}
+
+// doors are the settings that open what is closed to a guest: the names a
+// website may come under while nobody signs in, and where the history and the
+// backups, which can hold the whole configuration in clear, are written.
+type doors struct {
+	AllowedHosts []string `json:"allowedHosts"`
+	History      string   `json:"history"`
+	AutoBackup   struct {
+		Folder string `json:"folder"`
+	} `json:"autoBackup"`
+}
+
+// changesDoors reports whether a settings update sets one of the doors to
+// anything but what is stored.
+func changesDoors(update, stored map[string]any) bool {
+	for key, v := range update {
+		sent, err := doorsIn(key, v)
+		if err != nil {
+			// Saving refuses a value of the wrong type.
+			continue
+		}
+		have, err := doorsIn(key, field(stored, key))
+		if err != nil || !slices.Equal(sent.AllowedHosts, have.AllowedHosts) || sent.History != have.History || sent.AutoBackup != have.AutoBackup {
+			return true
+		}
+	}
+	return false
+}
+
+// doorsIn reads one setting as Load does, which takes a key in any case.
+func doorsIn(key string, value any) (doors, error) {
+	var d doors
+	raw, err := json.Marshal(map[string]any{key: value})
+	if err == nil {
+		err = json.Unmarshal(raw, &d)
+	}
+	return d, err
+}
+
+// refuseClosed answers a guest at a closed door.
+func refuseClosed(w http.ResponseWriter, r *http.Request) {
+	code, why := closedFromInstance, "this is not done from another instance; open ArrowLoop on its own address for it"
+	if _, opened := kitfortress.Opened(r); opened {
+		code, why = closedThroughFortress, "this is not done through the fortress; open ArrowLoop on its own address for it"
+	}
+	writeJSON(w, http.StatusForbidden, map[string]string{"code": code, "error": why})
 }
 
 // guestSides refuses sides a guest may not give a job, unless they are as

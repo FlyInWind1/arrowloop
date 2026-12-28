@@ -271,10 +271,7 @@ func (s *Server) Handler() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if _, ok := kitfortress.Opened(r); ok {
 			if closedToOpened(r.Method, r.URL.Path) {
-				writeJSON(w, http.StatusForbidden, map[string]string{
-					"code":  closedThroughFortress,
-					"error": "this is not done through the fortress; open ArrowLoop on its own address for it",
-				})
+				refuseClosed(w, r)
 				return
 			}
 			// The fortress hands an opened page's requests over without the
@@ -1444,6 +1441,22 @@ func (s *Server) writeSettings(w http.ResponseWriter, r *http.Request) {
 
 	s.saving.Lock()
 	defer s.saving.Unlock()
+	if fromGuest(r) {
+		cfg, err := s.Runner.FreshConfig()
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, err)
+			return
+		}
+		stored, err := cfg.SettingsAsMap()
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, err)
+			return
+		}
+		if changesDoors(body, stored) {
+			refuseClosed(w, r)
+			return
+		}
+	}
 	current := s.Runner.Config()
 	if err := keepSecrets(body, current); err != nil {
 		writeError(w, http.StatusBadRequest, err)

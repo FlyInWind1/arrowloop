@@ -58,9 +58,9 @@ var closedPrefixes = []string{
 
 // closedToOpened reports whether a request of an opened page goes through a
 // closed door. Beside closedPrefixes it changes nothing about the group, the
-// fortress or the relay but the names, and neither reads nor replaces the
-// settings file. The path is cleaned as in needsSession. Who signed in there
-// still reads who they are and signs out.
+// fortress or the relay but the names, allows no host name, and neither reads
+// nor replaces the settings file. The path is cleaned as in needsSession. Who
+// signed in there still reads who they are and signs out.
 func closedToOpened(method, rawPath string) bool {
 	p := path.Clean("/" + rawPath)
 	if p == signin.APIPrefix+"me" && method == http.MethodGet {
@@ -71,7 +71,7 @@ func closedToOpened(method, rawPath string) bool {
 		return true
 	case p == "/api/connect" || p == "/api/fortress/device":
 		return changes(method) && method != http.MethodPut
-	case under(p, "/api/connect") || under(p, "/api/fortress") || under(p, "/api/relay"):
+	case under(p, "/api/connect") || under(p, "/api/fortress") || under(p, "/api/relay") || under(p, "/api/hosts"):
 		return changes(method)
 	}
 	return p == "/api/config/raw" || p == "/api/config/restore" || strings.HasPrefix(p, "/api/config/backups/")

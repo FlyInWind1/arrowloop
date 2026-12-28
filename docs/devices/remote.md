@@ -16,7 +16,7 @@ To have the page in the sidebar, switch on **Instances** on the **Sidebar** card
 
 ## Open the whole device {#open}
 
-Click **Open** on the card. A window shows that device's interface as if you sat in front of it, with its preview, trash and settings.
+Click **Open** on the card. A window shows that device's interface as if you sat in front of it, with its preview, trash and settings. The password, the backup folder and the allowed host names can only be changed on the device itself.
 
 If the other device has a password, yours needs one too. [Set it](../settings/security.md#password) on your device, it can be a different one. Without it, the window does not open and says so.
 

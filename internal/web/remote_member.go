@@ -79,10 +79,7 @@ func (s *Server) remoteUI() http.Handler {
 			case p == signin.APIPrefix+"options":
 				writeJSON(w, http.StatusOK, openOffer)
 			case closedToWindow(r.Method, p):
-				writeJSON(w, http.StatusForbidden, map[string]string{
-					"code":  closedFromInstance,
-					"error": "this is not done from another instance; open ArrowLoop on its own address for it",
-				})
+				refuseClosed(w, r)
 			default:
 				mux.ServeHTTP(w, asGuest(r, window))
 			}

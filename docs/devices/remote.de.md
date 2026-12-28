@@ -16,7 +16,7 @@ Soll die Seite in der Seitenleiste stehen, schalte in der Karte **Seitenleiste**
 
 ## Das ganze Gerät öffnen {#open}
 
-Klick auf der Karte auf **Öffnen**. Ein Fenster zeigt die Oberfläche des Geräts, als säßest du davor, mit Vorschau, Papierkorb und Einstellungen.
+Klick auf der Karte auf **Öffnen**. Ein Fenster zeigt die Oberfläche des Geräts, als säßest du davor, mit Vorschau, Papierkorb und Einstellungen. Das Passwort, den Sicherungsordner und die erlaubten Hostnamen änderst du nur am Gerät selbst.
 
 Hat das andere Gerät ein Passwort, braucht deines auch eins. [Setz es](../settings/security.md#password) auf deinem Gerät, es darf ein anderes sein. Ohne Passwort öffnet sich das Fenster nicht und sagt dir das.
 

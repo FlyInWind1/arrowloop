@@ -1,6 +1,7 @@
 package web_test
 
 import (
+	"encoding/json"
 	"net/http"
 	"path/filepath"
 	"strings"
@@ -111,5 +112,57 @@ func TestAProgramsJobStartsNoOther(t *testing.T) {
 	}
 	if got := jobNamed(t, h, "own"); got["then"] == nil && got["Then"] == nil {
 		t.Errorf("the owner's job starts none: %v", got)
+	}
+}
+
+func TestAWindowLeavesTheDoorsOfTheInstanceAlone(t *testing.T) {
+	h := newHarness(t)
+	folder := filepath.ToSlash(filepath.Join(h.dir, "kept"))
+	if resp, body := h.put(t, "/api/settings", `{"allowedHosts":["files.example.com"],"autoBackup":{"everyDays":1,"folder":"`+folder+`"}}`); resp.StatusCode != http.StatusOK {
+		t.Fatalf("the owner's settings = %d %s", resp.StatusCode, body)
+	}
+	window := windowOn(t, h)
+	before := readFile(t, h.configPath)
+	for _, body := range []string{
+		`{"allowedHosts":["files.example.com","elsewhere.example"]}`,
+		`{"AllowedHosts":["elsewhere.example"]}`,
+		`{"allowedHosts":null}`,
+		`{"autoBackup":{"everyDays":1,"folder":"` + folder + `/other"}}`,
+		`{"autobackup":{"everyDays":1,"Folder":"` + folder + `/other"}}`,
+		`{"autoBackup":null}`,
+		`{"history":"` + folder + `/history.db"}`,
+	} {
+		if resp, said := window.put(t, "/api/settings", body); resp.StatusCode != http.StatusForbidden || !strings.Contains(said, "closedFromInstance") {
+			t.Errorf("%s from a window = %d %s", body, resp.StatusCode, said)
+		}
+	}
+	for path, method := range map[string]string{"/api/hosts": http.MethodPost, "/api/hosts/dismiss": http.MethodPost, "/api/hosts/files.example.com": http.MethodDelete} {
+		if resp, said := doJSON(t, window.srv, method, path, `{"host":"elsewhere.example"}`); resp.StatusCode != http.StatusForbidden || !strings.Contains(said, "closedFromInstance") {
+			t.Errorf("%s %s from a window = %d %s", method, path, resp.StatusCode, said)
+		}
+	}
+	if after := readFile(t, h.configPath); after != before {
+		t.Errorf("a refused change reached the file:\n%s", after)
+	}
+
+	var settings map[string]any
+	window.get(t, "/api/settings", &settings)
+	settings["language"] = "fr"
+	same, err := json.Marshal(settings)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if resp, said := window.put(t, "/api/settings", string(same)); resp.StatusCode != http.StatusOK {
+		t.Errorf("the settings as a window read them = %d %s", resp.StatusCode, said)
+	}
+	if resp, said := window.put(t, "/api/settings", `{"autoBackup":{"everyDays":7,"folder":"`+folder+`"}}`); resp.StatusCode != http.StatusOK {
+		t.Errorf("another schedule from a window = %d %s", resp.StatusCode, said)
+	}
+}
+
+func TestAWindowSetsTheSettingsOfAnInstanceWithoutHostNames(t *testing.T) {
+	h := newHarness(t)
+	if resp, said := windowOn(t, h).put(t, "/api/settings", `{"allowedHosts":[],"autoBackup":{"everyDays":1,"folder":""}}`); resp.StatusCode != http.StatusOK {
+		t.Errorf("empty values for what was never set = %d %s", resp.StatusCode, said)
 	}
 }
