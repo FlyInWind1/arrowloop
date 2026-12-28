@@ -8,6 +8,8 @@ import (
 	"crypto/x509/pkix"
 	"errors"
 	"math/big"
+	"net"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -123,5 +125,32 @@ func TestVerifyPassesThePinAndNothingElse(t *testing.T) {
 				t.Fatalf("refusal names %s, want the leaf %s", refused.Fingerprint, want)
 			}
 		})
+	}
+}
+
+func TestTheRelayEndsARequestWhoseHeaderDoesNotEnd(t *testing.T) {
+	r, err := start()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { os.Remove(r.caFile) })
+	c, err := net.Dial("tcp", r.addr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+
+	_ = c.SetDeadline(time.Now().Add(10 * time.Second))
+	line := []byte("X: " + strings.Repeat("a", 1<<10) + "\r\n")
+	_, err = c.Write([]byte("CONNECT nas:443 HTTP/1.1\r\n"))
+	for sent := 0; err == nil; sent += len(line) {
+		if sent > 16<<20 {
+			t.Fatal("the relay took 16 MB of header")
+		}
+		_, err = c.Write(line)
+	}
+	var timeout net.Error
+	if errors.As(err, &timeout) && timeout.Timeout() {
+		t.Fatal("the relay stopped reading and kept the connection")
 	}
 }

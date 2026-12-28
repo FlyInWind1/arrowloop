@@ -55,6 +55,10 @@ type session struct {
 // connection to the server and both handshakes.
 const connectWait = time.Minute
 
+// headerLimit bounds a request's header, which is read before the relay knows
+// whether the one asking may use it.
+const headerLimit = 64 << 10
+
 var shared struct {
 	once  sync.Once
 	relay *relay
@@ -172,7 +176,7 @@ func (r *relay) handle(conn net.Conn) {
 	defer conn.Close()
 	deadline := time.Now().Add(connectWait)
 	_ = conn.SetDeadline(deadline)
-	in := bufio.NewReader(conn)
+	in := bufio.NewReader(io.LimitReader(conn, headerLimit))
 	req, err := http.ReadRequest(in)
 	if err != nil {
 		return
