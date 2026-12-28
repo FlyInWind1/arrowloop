@@ -181,6 +181,19 @@ func TestARefusalNamesTheHost(t *testing.T) {
 	}
 }
 
+func TestAnAddressThatIsNoHostNameIsNotRepeated(t *testing.T) {
+	n := openNode(t)
+	for _, host := range []string{"x;reboot.example.com", "$(reboot).example.com", "a'b.example.com"} {
+		_, body := n.under(t, host, http.MethodGet, "/api/jobs", "")
+		if !strings.Contains(body, `"hostNoName"`) || strings.Contains(body, "example.com") {
+			t.Errorf("%s = %s, want a refusal without the name", host, body)
+		}
+	}
+	if v := n.hosts(t); len(v.Waiting) != 0 {
+		t.Errorf("waiting = %v, want none", v.Waiting)
+	}
+}
+
 func TestWithoutAPasswordHomeNamesWorkWithoutAsking(t *testing.T) {
 	n := openNode(t)
 	for _, host := range []string{

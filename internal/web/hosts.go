@@ -89,6 +89,15 @@ func underAPI(p string) bool {
 }
 
 func (s *Server) refuseName(w http.ResponseWriter, name string) {
+	// The page puts the name into a command to copy, and a browser takes
+	// names a shell reads as more than one word.
+	if _, ok := hostname.Of(name); !ok {
+		writeJSON(w, http.StatusForbidden, map[string]string{
+			"code":  hostNoName,
+			"error": "ArrowLoop was opened under an address that is not a host name. Open it at its IP address",
+		})
+		return
+	}
 	s.noteName(name)
 	writeJSON(w, http.StatusForbidden, map[string]string{
 		"code":  unknownHost,
@@ -99,9 +108,6 @@ func (s *Server) refuseName(w http.ResponseWriter, name string) {
 
 // noteName remembers a refused name for the notice on the overview.
 func (s *Server) noteName(name string) {
-	if _, ok := hostname.Of(name); !ok {
-		return
-	}
 	s.hosts.mu.Lock()
 	defer s.hosts.mu.Unlock()
 	if !slices.Contains(s.hosts.quiet, name) {
