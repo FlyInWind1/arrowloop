@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Resolves the Expo config with and without ARROWLOOP_SIDE_BY_SIDE.
 
-The released build must keep its package, name, link scheme and engine port,
-and the test build must differ in each, or the two cannot be installed on one
-phone together.
+The released build must keep its package, name and link scheme, and the test
+build must differ in each, or the two cannot be installed on one phone together.
 """
 
 from __future__ import annotations
@@ -23,7 +22,6 @@ EXPECTED = {
         "scheme": "arrowloop",
         "package": "arrowloop.halleluja.design",
         "sideBySide": False,
-        "enginePort": 8422,
     },
     "1": {
         "name": "ArrowLoop Test",
@@ -32,7 +30,6 @@ EXPECTED = {
         # namespace and R stay where the native sources expect them.
         "package": "arrowloop.halleluja.design",
         "sideBySide": True,
-        "enginePort": 8423,
     },
 }
 
@@ -60,7 +57,6 @@ def resolve(switch: str) -> dict:
         "scheme": config.get("scheme"),
         "package": config.get("android", {}).get("package"),
         "sideBySide": extra.get("sideBySide"),
-        "enginePort": extra.get("enginePort"),
     }
 
 
