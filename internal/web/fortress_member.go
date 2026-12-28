@@ -63,6 +63,8 @@ func (s *Server) openFortressLocked(st pairing.State, id member.Identity, mode g
 			st.FortressPrevious = nil
 		} else {
 			st = s.Pairing.Get()
+			// Members on the relay under that phrase would stay on.
+			s.servedRelay().Revoke()
 		}
 	}
 	out := s.steppedOut()
@@ -338,6 +340,7 @@ func (s *Server) move(ctx context.Context, st pairing.State, id member.Identity,
 				if err := s.Pairing.MoveDone(); err != nil {
 					s.trouble("fortress: could not note that the move into the fortress ended: %v", err)
 				}
+				s.servedRelay().Revoke()
 				s.groupChanged()
 				return
 			}

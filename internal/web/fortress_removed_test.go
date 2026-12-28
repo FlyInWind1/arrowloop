@@ -6,8 +6,43 @@ import (
 	"testing"
 	"time"
 
+	"github.com/junkerderprovinz/parleyport/kit/fortress"
+
 	"github.com/junkerderprovinz/arrowloop/internal/pairing"
+	"github.com/junkerderprovinz/arrowloop/internal/web"
 )
+
+func TestTheServedRelayDropsThePhraseFromBeforeOnceTheMoveEnds(t *testing.T) {
+	web.ShortenMoveWait(t, 100*time.Millisecond)
+	url := testRelay(t)
+	a, b := newNode(t, url), newNode(t, url)
+	pair(t, a, b)
+	own := a.server.Pairing.Get().Secret
+	b.server.StopPairing()
+	a.saveRelay(t, `{"serve":true}`)
+	a.join(t, newWords(t))
+	old := dialServed(t, a, pairing.Domain.GroupKey(own))
+	eventually(t, "the member on the served relay", func() bool { return a.relay(t).ServeClients == 1 })
+
+	a.server.BackdateMove(t, 30*24*time.Hour+time.Minute)
+	eventually(t, "the move to end", func() bool { return a.server.Pairing.Get().MoveFrom == nil })
+	if !closed(old) {
+		t.Error("the served relay kept a connection of the phrase from before the fortress")
+	}
+}
+
+func TestTheServedRelayDropsTheOldFortressPhraseAfterThirtyDays(t *testing.T) {
+	n, _, secret := inFortressOnRelay(t)
+	n.saveRelay(t, `{"serve":true}`)
+	n.changePhrase(t)
+	old := dialServed(t, n, fortress.Domain.GroupKey(secret))
+	eventually(t, "the member on the served relay", func() bool { return n.relay(t).ServeClients == 1 })
+
+	n.server.BackdatePhraseChange(t, 30*24*time.Hour+time.Hour)
+	if !closed(old) {
+		t.Error("the served relay kept a connection of the phrase before the change")
+	}
+}
 
 func TestARelayNamedByACodeReplacesTheOneTakenOverBefore(t *testing.T) {
 	n := newNode(t, "")
