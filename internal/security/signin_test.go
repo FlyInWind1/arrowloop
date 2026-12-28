@@ -14,6 +14,8 @@ import (
 	"testing"
 	"time"
 
+	"golang.org/x/crypto/bcrypt"
+
 	"github.com/junkerderprovinz/parleyport/kit/signin"
 	"github.com/junkerderprovinz/parleyport/kit/signin/filestore"
 )
@@ -438,5 +440,29 @@ func TestASignInFileSealedBeforeAgeIsSealedWithAgeOnOpen(t *testing.T) {
 	}
 	if _, err := OpenSignIn(SignIn{ConfigPath: in.config, Key: otherKey}); err == nil {
 		t.Error("the sign-in opened under another key")
+	}
+}
+
+func TestSigningInRenewsAnOlderHashInSecurityJSON(t *testing.T) {
+	bcrypted, err := bcrypt.GenerateFromPassword([]byte("old password"), bcrypt.MinCost)
+	if err != nil {
+		t.Fatal(err)
+	}
+	in := newInstall(t)
+	in.left(State{PasswordHash: string(bcrypted), PasskeysUnder: Fingerprint(string(bcrypted))})
+	b := visit(t, in.start("", ""))
+	b.refused("another password")
+	b.signIn("old password")
+
+	old, err := Open(in.config, testKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	st := old.Get()
+	if NeedsRehash(st.PasswordHash) || !VerifyPassword(testKey, "old password", st.PasswordHash) {
+		t.Errorf("security.json holds the password as %q", st.PasswordHash)
+	}
+	if st.PasskeysUnder != Fingerprint(st.PasswordHash) {
+		t.Error("the passkeys belong to a password that is gone")
 	}
 }

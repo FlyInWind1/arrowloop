@@ -117,21 +117,24 @@ func OpenSignIn(o SignIn) (*signin.Auth, error) {
 			},
 			Drop: func(context.Context, string, signin.Ending) error { return old.Drop() },
 		},
-		Hooks:  o.hooks(logf),
+		Hooks:  o.hooks(old, logf),
 		Logger: slog.New(&logHandler{logf: logf, codes: o.CodeLog}),
 		Now:    o.Now,
 	})
 }
 
-func (o SignIn) hooks(logf func(string, ...any)) signin.Hooks {
-	var h signin.Hooks
-	if o.Password != nil {
-		h.Password = func(_ context.Context, account, password string) {
-			if err := o.Password(account, password); err != nil {
-				logf("the password of %s does not lock everything yet, signing in tries again: %v", account, err)
-			}
+func (o SignIn) hooks(old *Store, logf func(string, ...any)) signin.Hooks {
+	h := signin.Hooks{Password: func(_ context.Context, account, password string) {
+		if err := old.Rehash(o.Key, password); err != nil {
+			logf("the password in %s keeps its older form, signing in tries again: %v", FileName, err)
 		}
-	}
+		if o.Password == nil {
+			return
+		}
+		if err := o.Password(account, password); err != nil {
+			logf("the password of %s does not lock everything yet, signing in tries again: %v", account, err)
+		}
+	}}
 	if o.Removed != nil {
 		h.Ended = func(_ context.Context, account string, what signin.Ending) error {
 			if what != signin.EndOpened && what != signin.EndRemoved {
@@ -256,6 +259,31 @@ func (s *Store) Drop() error {
 		st.TOTP = TOTP{}
 		st.Passkeys, st.PasskeysUnder, st.PasskeyUser, st.ReadTokens = nil, "", nil, nil
 		st.Epoch++
+		return nil
+	})
+}
+
+// Rehash stores password under key where security.json still holds it in an
+// older form, which can be guessed without the key. The version before reads
+// the new form too.
+func (s *Store) Rehash(key []byte, password string) error {
+	was := s.Get().PasswordHash
+	if was == "" || !NeedsRehash(was) || !VerifyPassword(key, password, was) {
+		return nil
+	}
+	hash, err := HashPassword(key, password)
+	if err != nil {
+		return err
+	}
+	return s.Update(func(st *State) error {
+		// The sign-in may have dropped the password meanwhile.
+		if st.PasswordHash != was {
+			return nil
+		}
+		if st.PasskeysUnder == Fingerprint(was) {
+			st.PasskeysUnder = Fingerprint(hash)
+		}
+		st.PasswordHash = hash
 		return nil
 	})
 }
