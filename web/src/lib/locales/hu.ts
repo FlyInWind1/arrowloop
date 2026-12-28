@@ -2190,6 +2190,7 @@ const hu: Translations = {
   'info.refusedOffline': 'A GitHub nem érhető el.',
   'info.refusedRateLimited': 'A GitHub egyelőre elutasítja a kéréseket erről a címről. Próbálja újra egy óra múlva.',
   'info.refusedBadResponse': 'A GitHub olyasmivel válaszolt, ami nem kiadás.',
+  'info.refusedUnsigned': 'Az új verzióról hiányzik az ArrowLoop aláírása. Lehet, hogy nem eredeti, ezért nem lett telepítve. Kérjük, kézzel se telepítse.',
   'info.help': 'Súgó',
   'info.helpHint': 'A Hibajelentés gomb letölt egy ZIP-fájlt a verziókkal, a beállításokkal és a feladatokkal jelszavak és kulcsok nélkül, a legutóbbi futásokkal, a nyitott rendellenességekkel és a naplóval. Semmi sem megy el. A ZIP-fájlt Ön csatolja egy issue-hoz. A parancsai kimenete, a fájljai neve és a felhasználói mappája neve nem kerül bele, így nyilvános issue-hoz is csatolható.',
   'info.manual': 'Kézikönyv',

@@ -2190,6 +2190,7 @@ const fi: Translations = {
   'info.refusedOffline': 'GitHubiin ei saatu yhteyttä.',
   'info.refusedRateLimited': 'GitHub hylkää tästä osoitteesta tulevat pyynnöt toistaiseksi. Yritä tunnin kuluttua uudelleen.',
   'info.refusedBadResponse': 'GitHub vastasi jollakin, mikä ei ole julkaisu.',
+  'info.refusedUnsigned': 'Uudesta versiosta puuttuu ArrowLoopin allekirjoitus. Se ei ehkä ole aito, joten sitä ei asennettu. Älä asenna sitä käsinkään.',
   'info.help': 'Ohje',
   'info.helpHint': 'Virheraportti-painike lataa ZIP-tiedoston, jossa ovat versiot, asetukset ja työt ilman salasanoja tai avaimia, viimeisimmät ajot, avoimet poikkeamat ja loki. Mitään ei lähetetä. Liität ZIP-tiedoston itse ongelmailmoitukseen. Komentojesi tuloste, tiedostojesi nimet ja käyttäjäkansiosi nimi jäävät pois, joten sen voi liittää julkiseen ilmoitukseen.',
   'info.manual': 'Käyttöohje',

@@ -2190,6 +2190,7 @@ const gl: Translations = {
   'info.refusedOffline': 'Non se puido acceder a GitHub.',
   'info.refusedRateLimited': 'GitHub está rexeitando polo momento as solicitudes desde este enderezo. Téntao de novo dentro dunha hora.',
   'info.refusedBadResponse': 'GitHub respondeu con algo que non é unha versión.',
+  'info.refusedUnsigned': 'Á versión nova fáltalle a sinatura de ArrowLoop. Pode que non sexa auténtica, por iso non se instalou. Por favor, tampouco a instales a man.',
   'info.help': 'Axuda',
   'info.helpHint': 'O botón «Informe de erros» descarga un ficheiro ZIP coas versións, os axustes e as tarefas sen contrasinais nin chaves, as últimas execucións, as anomalías abertas e o rexistro. Non se envía nada. Ti mesmo anexas o ZIP a unha incidencia. O que escriben as túas ordes, os nomes dos teus ficheiros e o nome do teu cartafol de usuario quedan fóra, para que poida ir a unha incidencia pública.',
   'info.manual': 'Manual',

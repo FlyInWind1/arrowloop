@@ -2190,6 +2190,7 @@ const fr: Translations = {
   'info.refusedOffline': 'GitHub est injoignable.',
   'info.refusedRateLimited': 'GitHub refuse pour le moment les requêtes venant de cette adresse. Réessayez dans une heure.',
   'info.refusedBadResponse': 'GitHub a répondu par quelque chose qui n\'est pas une publication.',
+  'info.refusedUnsigned': 'Il manque à la nouvelle version la signature d\'ArrowLoop. Elle n\'est peut-être pas authentique, elle n\'a donc pas été installée. Merci de ne pas l\'installer à la main non plus.',
   'info.help': 'Aide',
   'info.helpHint': 'Le bouton « Rapport de bogue » télécharge un fichier ZIP avec les versions, les réglages et les tâches sans mots de passe ni clés, les dernières exécutions, les anomalies ouvertes et le journal. Rien n\'est envoyé. Vous joignez vous-même le ZIP à un ticket. Ce qu\'affichent vos commandes, les noms de vos fichiers et le nom de votre dossier utilisateur en sont exclus, pour qu\'il puisse aller dans un ticket public.',
   'info.manual': 'Manuel',

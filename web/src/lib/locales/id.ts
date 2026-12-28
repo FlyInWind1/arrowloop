@@ -2190,6 +2190,7 @@ const id: Translations = {
   'info.refusedOffline': 'GitHub tidak dapat dijangkau.',
   'info.refusedRateLimited': 'GitHub sedang menolak permintaan dari alamat ini. Coba lagi satu jam lagi.',
   'info.refusedBadResponse': 'GitHub menjawab dengan sesuatu yang bukan rilis.',
+  'info.refusedUnsigned': 'Versi baru ini tidak memiliki tanda tangan ArrowLoop. Mungkin versi ini tidak asli, jadi tidak dipasang. Mohon jangan memasangnya secara manual juga.',
   'info.help': 'Bantuan',
   'info.helpHint': 'Tombol Laporan bug mengunduh berkas ZIP berisi versi, pengaturan, dan tugas tanpa kata sandi atau kunci, proses terakhir, anomali yang masih terbuka, dan log. Tidak ada yang dikirim. Anda sendiri yang melampirkan berkas ZIP ke sebuah issue. Keluaran perintah Anda, nama berkas Anda, dan nama folder pengguna Anda tidak disertakan, jadi berkas ini boleh dilampirkan ke issue publik.',
   'info.manual': 'Panduan',

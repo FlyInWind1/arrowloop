@@ -2190,6 +2190,7 @@ const ja: Translations = {
   'info.refusedOffline': 'GitHubに接続できませんでした。',
   'info.refusedRateLimited': 'GitHubがこのアドレスからのリクエストを一時的に断っています。1時間ほどしてからもう一度お試しください。',
   'info.refusedBadResponse': 'GitHubからリリースではない応答が返りました。',
+  'info.refusedUnsigned': '新しいバージョンにArrowLoopの署名がありません。本物ではない可能性があるため、インストールしませんでした。手動でもインストールしないでください。',
   'info.help': 'ヘルプ',
   'info.helpHint': '「バグレポート」ボタンは、バージョン、パスワードやキーを除いた設定とジョブ、最近の実行、未解決の異常、ログをまとめたZIPファイルをダウンロードします。何も送信されません。ZIPファイルはIssueに自分で添付してください。コマンドの出力、ファイル名、ユーザーフォルダーの名前は含まれないため、公開のIssueにも添付できます。',
   'info.manual': 'マニュアル',

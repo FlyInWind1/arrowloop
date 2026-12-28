@@ -2190,6 +2190,7 @@ const sk: Translations = {
   'info.refusedOffline': 'GitHub nie je dostupný.',
   'info.refusedRateLimited': 'GitHub momentálne odmieta požiadavky z tejto adresy. Skús to znova o hodinu.',
   'info.refusedBadResponse': 'GitHub odpovedal niečím, čo nie je vydanie.',
+  'info.refusedUnsigned': 'Novej verzii chýba podpis ArrowLoop. Možno nie je pravá, preto sa nenainštalovala. Neinštaluj ju, prosím, ani ručne.',
   'info.help': 'Pomoc',
   'info.helpHint': 'Tlačidlo „Hlásenie o chybe“ stiahne súbor ZIP s verziami, nastaveniami a úlohami bez hesiel a kľúčov, poslednými behmi, otvorenými anomáliami a logom. Nič sa neodosiela. Súbor ZIP priložíš k issue sám. Výstup tvojich príkazov, názvy tvojich súborov a názov tvojho používateľského priečinka v ňom nie sú, takže môže ísť do verejného issue.',
   'info.manual': 'Príručka',

@@ -2190,6 +2190,7 @@ const nl: Translations = {
   'info.refusedOffline': 'GitHub was niet bereikbaar.',
   'info.refusedRateLimited': 'GitHub weigert voorlopig verzoeken van dit adres. Probeer het over een uur opnieuw.',
   'info.refusedBadResponse': 'GitHub antwoordde met iets dat geen release is.',
+  'info.refusedUnsigned': 'In de nieuwe versie ontbreekt de handtekening van ArrowLoop. Misschien is hij niet echt, daarom is hij niet geïnstalleerd. Installeer hem ook niet met de hand.',
   'info.help': 'Hulp',
   'info.helpHint': 'De knop Foutrapport downloadt een ZIP-bestand met de versies, de instellingen en taken zonder wachtwoorden of sleutels, de laatste runs, de openstaande afwijkingen en het logboek. Er wordt niets verstuurd. Je voegt het ZIP-bestand zelf toe aan een issue. De uitvoer van je opdrachten, de namen van je bestanden en de naam van je gebruikersmap blijven erbuiten, zodat het in een openbare issue kan.',
   'info.manual': 'Handleiding',

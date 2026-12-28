@@ -15,7 +15,7 @@ import { InfoComponentsCard, InfoVersionCard } from '../../lib/glimstone/InfoTil
 import { Card } from '../../lib/glimstone/Card'
 import { BrandMark, ReadmeButton } from '../../lib/glimstone/ReadmeButton'
 import { manualPage } from '../../lib/handbook'
-import { useT, type TranslationKey } from '../../lib/i18n'
+import { useT, type Translate, type TranslationKey } from '../../lib/i18n'
 import { shownVersion } from '../../lib/infoTile'
 import { useToast } from '../../lib/toast'
 import { openNewsWindow, useWhatsNew } from '../../lib/whatsNewStore'
@@ -25,7 +25,11 @@ const REFUSED: Record<string, TranslationKey> = {
   offline: 'info.refusedOffline',
   'rate-limited': 'info.refusedRateLimited',
   'bad-response': 'info.refusedBadResponse',
+  unsigned: 'info.refusedUnsigned',
 }
+
+/** Why a check or an update failed, in the reader's words where the code is known. */
+const refusal = (t: Translate, code: string | undefined, message: string) => (code && REFUSED[code] ? t(REFUSED[code]) : message)
 
 /** Where a container learns how to update, which it cannot do from inside. */
 const GUIDE = `${MANUAL}installing/#updates`
@@ -51,11 +55,11 @@ export function routeOf(deployment: Deployment | undefined, windowSettings: Wind
  * What the Version card shows: the desktop app's own update while it has one
  * under way or in place, otherwise what the last check found.
  */
-export function stateOf(route: UpdateRoute, store: string | undefined, checked: UpdateState, desk: DeskUpdate | null): UpdateState {
+export function stateOf(route: UpdateRoute, store: string | undefined, checked: UpdateState, desk: DeskUpdate | null, t: Translate): UpdateState {
   if (route === 'store') return { kind: 'store', store }
   if (desk?.ready) return { kind: 'ready', version: shownVersion(desk.ready) }
   if (desk?.busy) return desk.percent >= 0 ? { kind: 'downloading', percent: desk.percent } : { kind: 'checking' }
-  if (desk?.failed) return { kind: 'failed', reason: desk.failed }
+  if (desk?.failed) return { kind: 'failed', reason: refusal(t, desk.failedCode, desk.failed) }
   return checked
 }
 
@@ -141,8 +145,7 @@ export function InfoPage({
       const got = await api.updateCheck()
       setChecked(got.updateAvailable ? { kind: 'available', version: shownVersion(got.latest) } : { kind: 'current', checkedAt: new Date() })
     } catch (e) {
-      const code = e instanceof ApiError ? e.code : undefined
-      setChecked({ kind: 'failed', reason: code && REFUSED[code] ? t(REFUSED[code]) : (e as Error).message })
+      setChecked({ kind: 'failed', reason: refusal(t, e instanceof ApiError ? e.code : undefined, (e as Error).message) })
     }
   }
 
@@ -154,7 +157,7 @@ export function InfoPage({
 
   const restart = () => api.restart().catch((e: Error) => push(e.message, 'fail'))
 
-  const state = stateOf(route, store, checked, desk)
+  const state = stateOf(route, store, checked, desk, t)
   // A new version's notes are not in this build, so they open on its release page.
   const coming = state.kind === 'available' || state.kind === 'ready' ? state.version : null
   const whatsNew = () => (coming ? openExternal(`${REPO}/releases/tag/v${coming}`) : openNewsWindow())

@@ -2190,6 +2190,7 @@ const ko: Translations = {
   'info.refusedOffline': 'GitHub에 연결할 수 없었습니다.',
   'info.refusedRateLimited': 'GitHub가 지금 이 주소의 요청을 거부하고 있습니다. 한 시간 뒤에 다시 시도하세요.',
   'info.refusedBadResponse': 'GitHub가 릴리스가 아닌 응답을 보냈습니다.',
+  'info.refusedUnsigned': '새 버전에 ArrowLoop의 서명이 없습니다. 진짜가 아닐 수 있어 설치하지 않았습니다. 직접 설치하지도 마세요.',
   'info.help': '도움말',
   'info.helpHint': '‘버그 보고서’ 버튼은 버전, 비밀번호와 키를 뺀 설정과 작업, 최근 실행, 열려 있는 이상 징후, 로그를 담은 ZIP 파일을 내려받습니다. 아무것도 전송되지 않습니다. ZIP 파일은 이슈에 직접 첨부하세요. 명령의 출력, 파일 이름, 사용자 폴더 이름은 빠지므로 공개 이슈에 올려도 됩니다.',
   'info.manual': '설명서',

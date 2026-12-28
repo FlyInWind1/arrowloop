@@ -2190,6 +2190,7 @@ const vi: Translations = {
   'info.refusedOffline': 'Không kết nối được tới GitHub.',
   'info.refusedRateLimited': 'GitHub đang tạm từ chối yêu cầu từ địa chỉ này. Hãy thử lại sau một giờ.',
   'info.refusedBadResponse': 'GitHub trả lời bằng thứ không phải là một bản phát hành.',
+  'info.refusedUnsigned': 'Phiên bản mới thiếu chữ ký của ArrowLoop. Có thể đó không phải bản thật nên đã không được cài đặt. Xin đừng tự cài đặt bằng tay.',
   'info.help': 'Trợ giúp',
   'info.helpHint': 'Nút Báo cáo lỗi tải xuống một tệp ZIP gồm các phiên bản, cài đặt và công việc không kèm mật khẩu hay khóa, các lần chạy gần đây, các bất thường đang mở và nhật ký. Không có gì được gửi đi. Bạn tự đính kèm tệp ZIP vào một issue. Đầu ra của các lệnh, tên các tệp và tên thư mục người dùng của bạn được bỏ ra, nên có thể đính kèm vào một issue công khai.',
   'info.manual': 'Hướng dẫn',

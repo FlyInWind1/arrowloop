@@ -2190,6 +2190,7 @@ const tr: Translations = {
   'info.refusedOffline': 'GitHub\'a ulaşılamadı.',
   'info.refusedRateLimited': 'GitHub şu an bu adresten gelen istekleri geri çeviriyor. Bir saat sonra yeniden deneyin.',
   'info.refusedBadResponse': 'GitHub, sürüm olmayan bir yanıt verdi.',
+  'info.refusedUnsigned': 'Yeni sürümde ArrowLoop\'un imzası eksik. Gerçek olmayabilir, bu yüzden kurulmadı. Lütfen elle de kurmayın.',
   'info.help': 'Yardım',
   'info.helpHint': 'Hata raporu düğmesi sürümleri, parola ve anahtar içermeyen ayarları ve işleri, son çalıştırmaları, açık anormallikleri ve günlüğü içeren bir ZIP dosyası indirir. Hiçbir şey gönderilmez. ZIP dosyasını bir issue\'ya kendiniz eklersiniz. Komutlarınızın çıktısı, dosyalarınızın adları ve kullanıcı klasörünüzün adı dışarıda kalır, böylece dosya herkese açık bir issue\'ya eklenebilir.',
   'info.manual': 'Kılavuz',

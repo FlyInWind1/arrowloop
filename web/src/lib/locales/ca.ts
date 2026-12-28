@@ -2190,6 +2190,7 @@ const ca: Translations = {
   'info.refusedOffline': 'No s\'ha pogut arribar a GitHub.',
   'info.refusedRateLimited': 'De moment GitHub rebutja les peticions d\'aquesta adreça. Torna-ho a provar d\'aquí a una hora.',
   'info.refusedBadResponse': 'GitHub ha respost amb alguna cosa que no és una versió.',
+  'info.refusedUnsigned': 'A la versió nova li falta la signatura d\'ArrowLoop. Potser no és autèntica, per això no s\'ha instal·lat. Si us plau, tampoc no la instal·lis a mà.',
   'info.help': 'Ajuda',
   'info.helpHint': 'El botó «Informe d\'error» baixa un fitxer ZIP amb les versions, els ajustos i les tasques sense contrasenyes ni claus, les últimes execucions, les anomalies obertes i el registre. No s\'envia res. L\'adjuntes tu mateix a una incidència. El que escriuen les teves ordres, els noms dels teus fitxers i el nom de la teva carpeta d\'usuari en queden fora, perquè pugui anar a una incidència pública.',
   'info.manual': 'Manual',

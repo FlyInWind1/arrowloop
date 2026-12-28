@@ -2190,6 +2190,7 @@ const pt: Translations = {
   'info.refusedOffline': 'Não foi possível contactar o GitHub.',
   'info.refusedRateLimited': 'O GitHub está a recusar pedidos deste endereço por agora. Tenta de novo dentro de uma hora.',
   'info.refusedBadResponse': 'O GitHub respondeu com algo que não é uma versão.',
+  'info.refusedUnsigned': 'Falta à versão nova a assinatura do ArrowLoop. Pode não ser autêntica, por isso não foi instalada. Por favor, também não a instales à mão.',
   'info.help': 'Ajuda',
   'info.helpHint': 'O botão «Relatório de erros» descarrega um ficheiro ZIP com as versões, as definições e as tarefas sem palavras-passe nem chaves, as últimas execuções, as anomalias em aberto e o registo. Nada é enviado. Anexas o ZIP tu mesmo a um issue. O que os teus comandos escrevem, os nomes dos teus ficheiros e o nome da tua pasta de utilizador ficam de fora, para que possa ir para um issue público.',
   'info.manual': 'Manual',

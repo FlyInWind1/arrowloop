@@ -1,7 +1,7 @@
 // Package update keeps the desktop app current from ArrowLoop's GitHub
 // releases. It finds a newer published release, downloads this platform's
-// file, checks it against the release's checksums.txt and puts it where the
-// next start picks it up, leaving the running program alone.
+// file, checks it against the release's signed checksums.txt and puts it where
+// the next start picks it up, leaving the running program alone.
 package update
 
 import (
@@ -60,6 +60,9 @@ type Updater struct {
 	// Assets maps "GOOS/GOARCH" to the name of that platform's release file.
 	// A platform without an entry is never updated.
 	Assets map[string]string
+	// Keys are the public keys a release may be signed with, in base64.
+	// Without one, no release is accepted.
+	Keys []string
 	// UninstallKey names the entry under
 	// HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall whose
 	// DisplayVersion follows an update of the installed copy.
@@ -98,6 +101,7 @@ type Release struct {
 	asset   string
 	url     string
 	sumsURL string
+	sigURL  string
 }
 
 type githubRelease struct {
@@ -160,6 +164,8 @@ func (u *Updater) Check(ctx context.Context) (*Release, error) {
 			rel.url = a.URL
 		case ChecksumsFile:
 			rel.sumsURL = a.URL
+		case SignatureFile:
+			rel.sigURL = a.URL
 		}
 	}
 	if rel.url == "" {
@@ -171,6 +177,9 @@ func (u *Updater) Check(ctx context.Context) (*Release, error) {
 // errLimited is GitHub's answer once an address has used up its anonymous API
 // requests for the hour, which many households and carriers share.
 var errLimited = errors.New("GitHub's API limit for this address is used up")
+
+// errMissing is GitHub's answer for a file a release does not have.
+var errMissing = errors.New("no such file")
 
 // limited tells GitHub's rate limit from any other refusal, since both can
 // come as 403.
@@ -220,7 +229,7 @@ func (u *Updater) latestFromWeb(ctx context.Context, name string) (*githubReleas
 		return nil, fmt.Errorf("GET %s: %s without a release to point at", req.URL, resp.Status)
 	}
 	gr := &githubRelease{TagName: path.Base(loc.Path)}
-	for _, file := range []string{name, ChecksumsFile} {
+	for _, file := range []string{name, ChecksumsFile, SignatureFile} {
 		gr.Assets = append(gr.Assets, struct {
 			Name string `json:"name"`
 			URL  string `json:"browser_download_url"`
@@ -229,10 +238,43 @@ func (u *Updater) latestFromWeb(ctx context.Context, name string) (*githubReleas
 	return gr, nil
 }
 
+// Verify reports whether the release's checksums are signed for its version,
+// without downloading the program. A refusal carries ErrSignature.
+func (u *Updater) Verify(ctx context.Context, rel *Release) error {
+	_, err := u.signedSums(ctx, rel)
+	return err
+}
+
+// signedSums downloads checksums.txt and returns it once its signature holds.
+func (u *Updater) signedSums(ctx context.Context, rel *Release) ([]byte, error) {
+	if rel.sumsURL == "" {
+		return nil, fmt.Errorf("release %s has no %s", rel.Version, ChecksumsFile)
+	}
+	unsigned := fmt.Errorf("release %s has no %s: %w", rel.Version, SignatureFile, ErrSignature)
+	if rel.sigURL == "" {
+		return nil, unsigned
+	}
+	sums, err := u.get(ctx, rel.sumsURL, 1<<20)
+	if err != nil {
+		return nil, err
+	}
+	sig, err := u.get(ctx, rel.sigURL, 1<<16)
+	if errors.Is(err, errMissing) {
+		return nil, unsigned
+	}
+	if err != nil {
+		return nil, err
+	}
+	if err := VerifySignature(u.Keys, u.Repo, rel.Version, sums, sig); err != nil {
+		return nil, err
+	}
+	return sums, nil
+}
+
 // Fetch downloads the release's file into the folder the program sits in, so
-// Swap can move it with a rename, and verifies it against checksums.txt. A
-// folder the user cannot write to, as under Program Files or on a read-only
-// mount, fails here before anything is downloaded.
+// Swap can move it with a rename, and verifies it against checksums.txt, whose
+// signature comes first. A folder the user cannot write to, as under Program
+// Files or on a read-only mount, fails here before anything is downloaded.
 func (u *Updater) Fetch(ctx context.Context, rel *Release) (string, error) {
 	target, err := u.target()
 	if err != nil {
@@ -250,10 +292,7 @@ func (u *Updater) Fetch(ctx context.Context, rel *Release) (string, error) {
 		}
 	}()
 
-	if rel.sumsURL == "" {
-		return "", fmt.Errorf("release %s has no %s", rel.Version, ChecksumsFile)
-	}
-	sums, err := u.get(ctx, rel.sumsURL, 1<<20)
+	sums, err := u.signedSums(ctx, rel)
 	if err != nil {
 		return "", err
 	}
@@ -337,6 +376,10 @@ func (u *Updater) open(ctx context.Context, url string) (*http.Response, error) 
 	if limited(resp) {
 		resp.Body.Close()
 		return nil, fmt.Errorf("GET %s: %s: %w", url, resp.Status, errLimited)
+	}
+	if resp.StatusCode == http.StatusNotFound {
+		resp.Body.Close()
+		return nil, fmt.Errorf("GET %s: %s: %w", url, resp.Status, errMissing)
 	}
 	if resp.StatusCode != http.StatusOK {
 		resp.Body.Close()
