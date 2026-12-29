@@ -8,6 +8,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Finding, FindingListing } from '../lib/anomalies'
 import type { Job, Run, TrashSide } from '../lib/api'
 import type { JobLearning } from '../lib/anomalies'
+import type { FileCheckReport } from '../lib/fileCheck'
+import { Places } from '../lib/places'
 import { ToastProvider } from '../lib/toast'
 
 const pruneTrash = vi.fn((_job: string, _side: string, days: number, _mark: string) => Promise.resolve({ entries: days }))
@@ -15,6 +17,7 @@ const history = vi.fn(() => Promise.resolve([] as Run[]))
 
 const answerAnomaly = vi.fn((_id: string, _answer: string, _mark?: string): Promise<unknown> => Promise.resolve({}))
 const learning = vi.fn(() => Promise.resolve([] as JobLearning[]))
+const fileCheck = vi.fn((_job: string): Promise<FileCheckReport> => Promise.resolve({ findings: [] }))
 
 vi.mock('../lib/api', () => ({
   api: {
@@ -22,6 +25,7 @@ vi.mock('../lib/api', () => ({
     config: () => Promise.resolve({ jobs: [] }),
     settings: () => Promise.resolve({}),
     learning: () => learning(),
+    fileCheck: (job: string) => fileCheck(job),
     answerAnomaly: (id: string, answer: string, mark?: string) => answerAnomaly(id, answer, mark),
     history: () => history(),
     log: () => Promise.resolve([]),
@@ -293,6 +297,62 @@ describe('the anomalies', () => {
     const { card, headed } = cardOf(screen.getByText('No open anomalies.'))
     expect(card).toBeTruthy()
     expect(headed).toBe(false)
+  })
+})
+
+describe('damaged files', () => {
+  const damaged: Finding = {
+    id: 'd', job: 'docs', kind: 'damaged', severity: 'critical', held: false, count: 2, paths: ['a.jpg', 'b.jpg'],
+    since: '2027-03-01T03:00:00Z', seen: '2027-03-01T03:00:00Z', open: true,
+  }
+
+  function card(finding = damaged) {
+    wrap(
+      <Places.Provider value={{ jobs: [{ name: 'docs', left: '/home/ada/Docs', right: 'nas:docs' }], drives: [], targets: [] }}>
+        <Anomalies listing={{ open: [finding], closed: [] }} job="" refused={{}} onJob={() => undefined} onChanged={() => undefined} />
+      </Places.Provider>,
+    )
+    return document.getElementById('finding-d') as HTMLElement
+  }
+
+  const rows = (el: HTMLElement) => within(within(el).getByRole('list')).getAllByRole('listitem')
+
+  afterEach(() => fileCheck.mockReset())
+
+  it('are acknowledged or looked at in the job, with no run on offer', () => {
+    const names = within(card()).getAllByRole('button').map((b) => b.textContent?.trim())
+    expect(names).toEqual(['Acknowledge', 'Show more', 'Open job'])
+  })
+
+  it('are listed with what is wrong with each once the card is open', async () => {
+    fileCheck.mockResolvedValue({
+      findings: [
+        { code: 'contentChanged', path: 'a.jpg', side: 'left' },
+        { code: 'unreadable', path: 'b.jpg', side: 'right' },
+      ],
+    })
+    const el = card()
+    expect(fileCheck).not.toHaveBeenCalled()
+    fireEvent.click(within(el).getByRole('button', { name: 'Show more' }))
+    expect(fileCheck).toHaveBeenCalledWith('docs')
+    expect((await within(el).findByText('The copy in Docs is damaged')).closest('li')?.textContent).toContain('a.jpg')
+    expect(within(el).getByText('The copy in nas cannot be read').closest('li')?.textContent).toContain('b.jpg')
+  })
+
+  it('are listed by their paths alone while what is wrong with them is not known', async () => {
+    fileCheck.mockRejectedValue(new Error('gone'))
+    const el = card()
+    fireEvent.click(within(el).getByRole('button', { name: 'Show more' }))
+    await waitFor(() => expect(fileCheck).toHaveBeenCalled())
+    expect(rows(el).map((li) => li.textContent)).toEqual(['a.jpg', 'b.jpg'])
+  })
+
+  it('are all listed, since each one has to be put right by hand', () => {
+    fileCheck.mockReturnValue(new Promise(() => undefined))
+    const paths = Array.from({ length: 12 }, (_, i) => `photos/${i}.jpg`)
+    const el = card({ ...damaged, count: 12, paths })
+    fireEvent.click(within(el).getByRole('button', { name: 'Show more' }))
+    expect(rows(el)).toHaveLength(12)
   })
 })
 

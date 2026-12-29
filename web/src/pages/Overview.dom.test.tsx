@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Finding } from '../lib/anomalies'
 import type { Job, OtherInstance, RawJob, Run } from '../lib/api'
 import type { NavCounts } from '../lib/navModel'
+import { followSettings } from '../lib/anomalyModule'
+import { GoTo } from '../lib/goTo'
 import { OpenJob } from '../lib/openJob'
 import { ToastProvider } from '../lib/toast'
 
@@ -135,6 +137,22 @@ describe('the overview', () => {
   it('leaves the anomalies out while the notes are off', () => {
     page({ anomalies: false, counts: { ...none, findings: 3 } })
     expect(tiles().some((text) => text?.includes('Anomalies'))).toBe(false)
+  })
+
+  it('leads from damaged files to their job while the notes are off', () => {
+    const went = vi.fn()
+    const damaged = { id: 'd', job: 'photos', kind: 'damaged', held: false } as Finding
+    followSettings({ anomalies: { off: true } })
+    render(
+      <ToastProvider>
+        <GoTo.Provider value={went}>
+          <Overview jobs={[job('photos')]} runs={[]} findings={[damaged]} counts={none} anomalies={false} progress={{}} onSaved={() => undefined} />
+        </GoTo.Provider>
+      </ToastProvider>,
+    )
+    fireEvent.click(within(screen.getByTestId('job-status')).getByRole('button'))
+    expect(went).toHaveBeenCalledWith({ tab: 'jobs', job: 'photos' })
+    followSettings({})
   })
 
   it('shows how many jobs are in order and the last run when nothing waits', () => {

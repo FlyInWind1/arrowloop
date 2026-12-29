@@ -128,6 +128,7 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
         { key: 'anomaly.unusual', hint: 'anomaly.unusualHint' },
         { key: 'anomaly.notifyHeld', hint: 'anomaly.notifyHeldHint' },
         { key: 'anomaly.notifyNotes', hint: 'anomaly.notifyNotesHint' },
+        { key: 'settings.autoCheck', hint: 'settings.autoCheckHint' },
       ],
     },
   ],

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { Finding } from '../lib/anomalies'
@@ -10,6 +10,7 @@ import { openJobCard } from '../lib/jobCards'
 import { openPart } from '../lib/jobPartForTests'
 import { LiveJobs } from '../lib/live'
 import type { JobLearning } from '../lib/anomalies'
+import type { FileCheckReport } from '../lib/fileCheck'
 import { ToastProvider } from '../lib/toast'
 
 const pair = (): RawJob[] => [
@@ -22,6 +23,8 @@ const forgetJobState = vi.fn((_name: string) => Promise.resolve({}))
 
 const learning = vi.fn(() => Promise.resolve([] as JobLearning[]))
 const checkJob = vi.fn((_name: string) => Promise.resolve({ ok: true, findings: [] }))
+const fileCheck = vi.fn((_name: string): Promise<FileCheckReport> => Promise.resolve({ findings: [] }))
+const acknowledgeAnomaly = vi.fn((_id: string) => Promise.resolve({ acknowledged: true }))
 const log = vi.fn(() => Promise.resolve([] as unknown[]))
 const history = vi.fn(() => Promise.resolve([] as Run[]))
 const plan = vi.fn((_name: string) => new Promise(() => undefined))
@@ -42,6 +45,8 @@ vi.mock('../lib/api', () => ({
     historyStats: () => Promise.reject(new Error('none')),
     forgetJobState: (name: string) => forgetJobState(name),
     checkJob: (name: string) => checkJob(name),
+    fileCheck: (name: string) => fileCheck(name),
+    acknowledgeAnomaly: (id: string) => acknowledgeAnomaly(id),
     plan: (name: string) => plan(name),
     watch: () => () => undefined,
     verifyJob: () => Promise.resolve({ findings: [], truncated: false }),
@@ -584,6 +589,29 @@ describe('a job page', () => {
     followSettings({})
   })
 
+  it('shows damaged files beside a held run while the anomaly notes are off, and lets both be answered', async () => {
+    const held: Finding = { id: 'f1', job: 'photos', kind: 'delete', severity: 'critical', held: true, since: '2027-03-01T03:00:00Z', seen: '', open: true }
+    const damaged: Finding = { id: 'f3', job: 'photos', kind: 'damaged', severity: 'critical', held: false, count: 1, paths: ['a.jpg'], since: '2027-03-01T03:00:00Z', seen: '', open: true }
+    followSettings({ anomalies: { off: true } })
+    page('photos', [], [held, damaged])
+    expect(await screen.findByRole('button', { name: 'Take back' })).toBeTruthy()
+    const card = document.getElementById('finding-f3') as HTMLElement
+    expect(within(card).getByText('a.jpg')).toBeTruthy()
+    fireEvent.click(within(card).getByRole('button', { name: 'Acknowledge' }))
+    expect(acknowledgeAnomaly).toHaveBeenCalledWith('f3')
+    await waitFor(() => expect(saved).toHaveBeenCalled())
+    followSettings({})
+  })
+
+  it('counts no notes that lead to the Anomalies page while it is hidden', async () => {
+    const damaged: Finding = { id: 'f3', job: 'photos', kind: 'damaged', severity: 'critical', held: false, count: 1, paths: ['a.jpg'], since: '2027-03-01T03:00:00Z', seen: '', open: true }
+    followSettings({ anomalies: { off: true } })
+    page('photos', [], [damaged])
+    await screen.findByText('a.jpg')
+    expect(screen.queryByText('Notes: 1')).toBeNull()
+    followSettings({})
+  })
+
   it('says what a run usually does once the job is learned', async () => {
     learning.mockImplementation(() =>
       Promise.resolve([
@@ -708,5 +736,55 @@ describe("the link between a job's two sides", () => {
   it('leaves Save the only filled accent button', async () => {
     const dialog = await editor('both')
     expect([...dialog.querySelectorAll('.glim-btn--accent')].map((b) => b.textContent)).toEqual([en['edit.save']])
+  })
+})
+
+describe('the monthly check on the job page', () => {
+  const began = '2027-03-01T03:00:00Z'
+  const last = { began, finished: '2027-03-01T04:00:00Z', compared: 1200, unread: 34, found: 0 }
+  const panel = () => document.getElementById('job-check') as HTMLElement
+
+  it('says nothing before the first one has begun', async () => {
+    page()
+    await screen.findByRole('button', { name: 'Check this job' })
+    expect(panel().querySelector('p')).toBeNull()
+  })
+
+  it('says when it was last made and how many files it saw', async () => {
+    page('photos', [], [], { check: { last } })
+    expect(await screen.findByText(/^Last monthly check: /)).toBeTruthy()
+    expect(screen.getByText('Files checked: 1,234')).toBeTruthy()
+    expect(screen.getByText('Compared by size and time only: 34')).toBeTruthy()
+  })
+
+  it('leaves out the files compared by size and time when there were none', async () => {
+    page('photos', [], [], { check: { last: { ...last, unread: 0 } } })
+    expect(await screen.findByText('Files checked: 1,200')).toBeTruthy()
+    expect(screen.queryByText(/size and time only/)).toBeNull()
+  })
+
+  it('says how far a paused one is', async () => {
+    page('photos', [], [], { check: { last, going: { began, running: false, done: 300, total: 4000 } } })
+    expect(await screen.findByText('The monthly check has paused at 300 of 4,000 files and goes on by itself')).toBeTruthy()
+    expect(screen.queryByText(/^Last monthly check/)).toBeNull()
+  })
+
+  it('keeps to the last one until the files of the next are counted', async () => {
+    page('photos', [], [], { check: { last, going: { began, running: true, done: 0, total: 0 } } })
+    expect(await screen.findByText(/^Last monthly check: /)).toBeTruthy()
+    expect(screen.queryByText(/of 0 files/)).toBeNull()
+  })
+
+  it('counts on while it runs', async () => {
+    fileCheck.mockResolvedValue({ going: { began, running: true, done: 900, total: 4000 }, findings: [] })
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      page('photos', [], [], { check: { going: { began, running: true, done: 300, total: 4000 } } })
+      expect(await screen.findByText('The monthly check is running: 300 of 4,000 files')).toBeTruthy()
+      await act(() => vi.advanceTimersByTimeAsync(6000))
+      expect(screen.getByText('The monthly check is running: 900 of 4,000 files')).toBeTruthy()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

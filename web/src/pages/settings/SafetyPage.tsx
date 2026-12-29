@@ -87,6 +87,14 @@ export function SafetyPage() {
               hint={t('anomaly.notifyNotesHint')}
             />
           )}
+          <div data-new="monthly-check">
+            <ToggleRow
+              label={t('settings.autoCheck')}
+              hint={t('settings.autoCheckHint')}
+              checked={!draft.autoCheck?.off}
+              onChange={(next) => patch({ autoCheck: { off: !next } })}
+            />
+          </div>
         </Card>
       </div>
     </Stack>

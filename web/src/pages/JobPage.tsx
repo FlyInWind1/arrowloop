@@ -84,7 +84,7 @@ export function JobPage({ name }: { name: string }) {
   const findings = live.findings.filter((f) => f.job === name)
   const held = findings.find((f) => f.held)
   const notes = findings.filter((f) => !f.held)
-  const toAnswer = held ?? findings.find((f) => f.kind === 'waiting')
+  const toAnswer = [held ?? findings.find((f) => f.kind === 'waiting'), findings.find((f) => f.kind === 'damaged')].filter((f) => f !== undefined)
 
   if (!job) {
     return (
@@ -101,7 +101,7 @@ export function JobPage({ name }: { name: string }) {
       <JobHead
         job={job}
         status={status}
-        notes={notes.length}
+        notes={anomalies === false ? 0 : notes.length}
         heldFinding={held?.id}
         noteFinding={notes[0]?.id}
         actions={
@@ -146,14 +146,15 @@ export function JobPage({ name }: { name: string }) {
         }
       />
 
-      {/* Without the Anomalies page a held run and waiting deletions are answered here. */}
-      {anomalies === false && toAnswer && (
-        <Card title={t(toAnswer.held ? 'job.heldCard' : 'anomaly.kind.waiting')} hueIndex={6}>
-          <ul className="flex flex-col">
-            <FindingCard finding={toAnswer} onJobPage onPreview={() => ask('preview')} onChanged={live.onSaved} />
-          </ul>
-        </Card>
-      )}
+      {/* Without the Anomalies page a held run, waiting deletions and damaged files are answered here. */}
+      {anomalies === false &&
+        toAnswer.map((f) => (
+          <Card key={f.id} title={t(f.held ? 'job.heldCard' : `anomaly.kind.${f.kind}`)} hueIndex={6}>
+            <ul className="flex flex-col">
+              <FindingCard finding={f} onJobPage onPreview={() => ask('preview')} onChanged={live.onSaved} />
+            </ul>
+          </Card>
+        ))}
       <RunsCard job={job} event={own(live.progress, name)} speed={own(live.speeds, name)} />
       <FilesCard job={job} />
       {/* A card asked for again starts afresh, as its button would. */}
@@ -162,7 +163,7 @@ export function JobPage({ name }: { name: string }) {
       </section>
       <section id={JOB_CARDS.check} tabIndex={-1} className="outline-none">
         <Card title={t('job.checkCard')} hueIndex={3}>
-          <CheckPanel key={asked.times.check} job={name} start={asked.start && asked.card === 'check'} />
+          <CheckPanel key={asked.times.check} job={name} start={asked.start && asked.card === 'check'} monthly={job.check} />
         </Card>
       </section>
       <section id={JOB_CARDS.dupes} tabIndex={-1} className="outline-none">
