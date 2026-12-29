@@ -9596,10 +9596,11 @@
     margin: 0;
     overflow-wrap: anywhere;
   }
+  .glim-connection-about:empty { display: none; }
   /* With nothing under the name its badges and the buttons stand in its line,
      and the row keeps the height of one with a status. Under a switch the
-     buttons keep the line below it. */
-  .glim-connection-main:not(:has(.glim-connection-about, .glim-toggle)) {
+     buttons keep the line below it, and in a list the states keep their column. */
+  .glim-connection:not(.glim-connection-list > *) > .glim-connection-main:not(:has(.glim-connection-about:not(:empty), .glim-toggle)) {
     flex-flow: row wrap;
     align-items: center;
     align-content: center;
@@ -9607,8 +9608,8 @@
     gap: var(--space-3) var(--space-6);
     min-height: 4.625rem;
   }
-  .glim-connection-main:not(:has(.glim-connection-about, .glim-toggle)) > :is(.glim-connection-head, .glim-connection-foot) { display: contents; }
-  .glim-connection-main:not(:has(.glim-connection-about, .glim-toggle)) .glim-connection-name { flex-basis: auto; }
+  .glim-connection:not(.glim-connection-list > *) > .glim-connection-main:not(:has(.glim-connection-about:not(:empty), .glim-toggle)) > :is(.glim-connection-head, .glim-connection-foot) { display: contents; }
+  .glim-connection:not(.glim-connection-list > *) > .glim-connection-main:not(:has(.glim-connection-about:not(:empty), .glim-toggle)) .glim-connection-name { flex-basis: auto; }
   /* Rows in a list stand as tall as one with a space meter, their content in
      the middle, so the tiles at their start line up down the card. */
   .glim-connection-list {

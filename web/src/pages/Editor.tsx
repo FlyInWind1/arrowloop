@@ -4,6 +4,7 @@ import { mergeJobs } from '../lib/jobMerge'
 import { byJobOrder } from '../lib/jobOrder'
 
 import { HueChoice } from '@glimstone/react/HueChoice'
+import { NumberField as CountField } from '@glimstone/react/NumberField'
 import { Popover } from '@glimstone/react/Popover'
 import { Selector } from '@glimstone/react/Selector'
 
@@ -35,6 +36,7 @@ import { MOST_VERSIONS } from '../lib/versions.data'
 import { MOD_WINDOW, ownTolerance, TOLERANCE_UNITS } from '../lib/duration'
 import { useT } from '../lib/i18n'
 import { hueOf, ownColor, type JobGroup } from '../lib/jobGroups'
+import { wholeNumber } from './settings/rows'
 import { JobGroupWindow, newGroupId, useHueText } from '../components/JobGroupWindow'
 
 /**
@@ -556,7 +558,17 @@ export function JobForm({
         </FieldRow>
       )}
       <FieldRow label={t('edit.versions')} hint={t('edit.versionsHint')} data-new="keep-versions">
-        <NumberField value={job.keepVersions ?? 0} min={0} max={MOST_VERSIONS} onChange={(n) => patch({ keepVersions: n > 0 ? n : undefined })} label={t('edit.versions')} />
+        {/* As wide as the brakes' fields below, which stand in a group of their own. */}
+        <CountField
+          className="min-w-36 pointer-coarse:min-w-46"
+          value={job.keepVersions ?? 0}
+          min={0}
+          max={MOST_VERSIONS}
+          onChange={(e) => {
+            const n = wholeNumber(e.currentTarget.value)
+            if (n !== null) patch({ keepVersions: n || undefined })
+          }}
+        />
       </FieldRow>
       <JobBrakes job={job} defaults={newJob} patch={patch} />
     </>

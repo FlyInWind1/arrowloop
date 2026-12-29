@@ -550,9 +550,19 @@ body {
 :is(.glim-brand-tile:focus-visible, .group:has(> .glim-brand-tile:focus-visible) > .glim-brand-tile) .glim-mark-hover {
   display: block;
 }
-.group:has(> .glim-brand-tile:focus-visible) > .glim-brand-tile .glim-readme-btn-mark,
-.group:has(> .glim-brand-tile:focus-visible) .glim-readme-btn-hint {
+.group:has(> .glim-brand-tile:focus-visible) > .glim-brand-tile .glim-readme-btn-mark {
   color: var(--tile-ink);
+}
+/* The (i) has a colour of its own, which outranks the ink on its box. */
+.group:has(> .glim-brand-tile:focus-visible) .glim-readme-btn-hint .glim-info-icon {
+  color: var(--tile-ink);
+  opacity: 1;
+}
+@media (hover: hover) {
+  .group:hover .glim-readme-btn-hint .glim-info-icon {
+    color: var(--tile-ink);
+    opacity: 1;
+  }
 }
 
 /* Page actions (components/PageActions.tsx) stick to the bottom of the
