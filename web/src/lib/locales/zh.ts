@@ -830,7 +830,7 @@ const zh: Translations = {
   'reason.snapshotFailed': '{side}有另一个程序开着这个文件，而且无法创建卷影副本来读取它：{error}。',
   'reason.unsupported': '{side}有一个{kind}，这个引擎不带它走。',
   'reason.cloudOnly': '该文件只是云客户端的占位符，客户端未能下载它，因此{what}失败：{error}。请在云客户端中将其设为始终保留在此设备上。下一次运行会再试。',
-  'reason.linkInWay': '文件夹 {folder} 是指向另一个文件夹的链接，运行不会通过链接更改任何内容。请在那里放一个真正的文件夹，或将它排除在任务之外。',
+  'reason.linkInWay': '文件夹{folder}是指向另一个文件夹的链接，运行不会通过链接更改任何内容。请在那里放一个真正的文件夹，或将它排除在任务之外。',
   'reason.sealed': '这个文件夹在{side}已锁定。OneDrive不会把个人保管库交给任何应用，因此跳过这个文件夹。',
   'reason.hidden': '{side}的这个文件夹对所有应用都是关闭的，就像 Android/data 中其他应用的文件夹一样，因此跳过它。',
   'reason.unreadable': '无法在{side}读取这个文件夹，因此本次运行在两侧都不动它。',
