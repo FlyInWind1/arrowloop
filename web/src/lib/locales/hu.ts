@@ -830,6 +830,7 @@ const hu: Translations = {
   'reason.snapshotFailed': 'Egy másik program nyitva tartja a fájlt a {side} oldalon, és nem sikerült árnyékmásolatot készíteni, amelyből olvasni lehetne: {error}.',
   'reason.unsupported': 'A {side} oldalon {kind} van, amit ez a motor nem visz tovább.',
   'reason.cloudOnly': '{what} nem sikerült, mert a fájl csak egy felhőkliens helyőrzője, amelyet a kliens nem tudott letölteni: {error}. A felhőkliensben állítsa be, hogy maradjon ezen az eszközön. A következő futás újra megpróbálja.',
+  'reason.linkInWay': 'A(z) {folder} mappa egy másik mappára mutató hivatkozás, és a futás hivatkozáson keresztül semmit sem módosít. Tegyél oda valódi mappát, vagy hagyd ki a feladatból.',
   'reason.sealed': 'A mappa zárolva van a {side} oldalon. A OneDrive a Személyes tárolóját egyetlen alkalmazásnak sem adja ki, ezért a mappa kimarad.',
   'reason.hidden': 'Ez a mappa a {side} oldalon minden alkalmazás elől el van zárva, mint más alkalmazások mappái az Android/data alatt, ezért kimarad.',
   'reason.unreadable': 'A mappa nem olvasható a {side} oldalon, ezért ez a futás mindkét oldalon érintetlenül hagyja.',

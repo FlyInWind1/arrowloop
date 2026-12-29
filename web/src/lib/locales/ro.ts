@@ -830,6 +830,7 @@ const ro: Translations = {
   'reason.snapshotFailed': 'Un alt program ține fișierul deschis în {side}, și nu s-a putut crea o copie umbră din care să fie citit: {error}.',
   'reason.unsupported': 'În {side} se află {kind}, iar acest motor nu duce așa ceva mai departe.',
   'reason.cloudOnly': '{what} a eșuat, deoarece fișierul este doar un substituent al unui client cloud, care nu l-a putut descărca: {error}. Setați în clientul cloud să rămână pe acest dispozitiv. Rularea următoare va încerca din nou.',
+  'reason.linkInWay': 'Dosarul {folder} este o legătură către alt dosar, iar o rulare nu modifică nimic printr-o legătură. Pune acolo un dosar adevărat sau lasă-l în afara sarcinii.',
   'reason.sealed': 'Dosarul este blocat în {side}. OneDrive nu dă Seiful personal niciunei aplicații, așa că dosarul rămâne pe dinafară.',
   'reason.hidden': 'Acest dosar din {side} este închis pentru orice aplicație, ca dosarele altor aplicații din Android/data, așa că rămâne pe dinafară.',
   'reason.unreadable': 'Dosarul nu a putut fi citit în {side}, așa că această rulare îl lasă neatins pe ambele părți.',

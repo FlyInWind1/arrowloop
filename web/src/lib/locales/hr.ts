@@ -830,6 +830,7 @@ const hr: Translations = {
   'reason.snapshotFailed': 'Drugi program drži datoteku otvorenom {side}, a nije se mogla napraviti sjenovita kopija iz koje bi se čitala: {error}.',
   'reason.unsupported': '{side} se nalazi {kind}, a to ovaj pogon ne prenosi.',
   'reason.cloudOnly': '{what} nije uspjelo jer je datoteka samo rezervirano mjesto klijenta za oblak, koji je nije mogao preuzeti: {error}. U klijentu za oblak postavite da ostane na ovom uređaju. Sljedeće pokretanje pokušat će ponovno.',
+  'reason.linkInWay': 'Mapa {folder} poveznica je na drugu mapu, a izvođenje ništa ne mijenja preko poveznice. Stavi ondje pravu mapu ili je izostavi iz zadatka.',
   'reason.sealed': 'Mapa je zaključana {side}. OneDrive ne daje svoj Osobni trezor nijednoj aplikaciji, pa mapa ostaje izvan.',
   'reason.hidden': 'Ova mapa {side} zatvorena je za sve aplikacije, kao mape drugih aplikacija u Android/data, pa ostaje izvan.',
   'reason.unreadable': 'Mapu nije bilo moguće pročitati {side}, pa je ovo pokretanje ostavlja netaknutom na obje strane.',

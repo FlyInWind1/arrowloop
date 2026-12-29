@@ -160,6 +160,13 @@ func IsReserved(rel string) bool {
 // as when a drive is pulled out or a share drops.
 var ErrGone = errors.New("the side went away while it was being read")
 
+// LinkError refuses a change below a folder that is a link to somewhere else.
+type LinkError struct{ Folder string }
+
+func (e *LinkError) Error() string {
+	return e.Folder + " is a link to another folder, and nothing is changed through a link"
+}
+
 // List walks one side and returns every file in it. Hashes are not computed
 // here, since size and modification time settle most files; Hash fetches one
 // only where it decides something.

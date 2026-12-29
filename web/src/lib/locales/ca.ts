@@ -830,6 +830,7 @@ const ca: Translations = {
   'reason.snapshotFailed': 'Un altre programa manté obert el fitxer a la banda {side}, i no s\'ha pogut crear cap còpia d\'ombra per llegir-lo: {error}.',
   'reason.unsupported': 'A la banda {side} hi ha {kind}, que aquest motor no s\'emporta.',
   'reason.cloudOnly': '{what} ha fallat perquè el fitxer només és un marcador d\'un client del núvol que no l\'ha pogut baixar: {error}. Conserveu-lo en aquest dispositiu des del client del núvol. L\'execució següent ho tornarà a provar.',
+  'reason.linkInWay': 'La carpeta {folder} és un enllaç a una altra carpeta, i una execució no canvia res a través d\'un enllaç. Posa-hi una carpeta de debò o deixa-la fora de la tasca.',
   'reason.sealed': 'La carpeta està bloquejada a la banda {side}. OneDrive no dona la seva Caixa forta personal a cap aplicació, així que la carpeta queda fora.',
   'reason.hidden': 'Aquesta carpeta de la banda {side} està tancada per a totes les aplicacions, com les carpetes d\'altres aplicacions a Android/data, així que queda fora.',
   'reason.unreadable': 'No s\'ha pogut llegir la carpeta a la banda {side}, així que aquesta execució la deixa tal com està a les dues bandes.',

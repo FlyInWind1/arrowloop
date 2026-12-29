@@ -830,6 +830,7 @@ const sl: Translations = {
   'reason.snapshotFailed': 'Drug program ima datoteko {side} odprto, in ni bilo mogoče ustvariti senčne kopije, iz katere bi jo prebral: {error}.',
   'reason.unsupported': '{side} je {kind}, tega pa ta pogon ne prenaša.',
   'reason.cloudOnly': '{what} ni uspelo, ker je datoteka le ograda odjemalca v oblaku, ki je ni mogel prenesti: {error}. V odjemalcu v oblaku nastavite, da ostane na tej napravi. Naslednji tek bo poskusil znova.',
+  'reason.linkInWay': 'Mapa {folder} je povezava do druge mape, zagon pa prek povezave ničesar ne spremeni. Tja daj pravo mapo ali jo izpusti iz opravila.',
   'reason.sealed': 'Mapa je {side} zaklenjena. OneDrive svojega Osebnega trezorja ne da nobeni aplikaciji, zato mapa ostane zunaj.',
   'reason.hidden': 'Ta mapa je {side} zaprta za vse aplikacije, tako kot mape drugih aplikacij v Android/data, zato ostane zunaj.',
   'reason.unreadable': 'Mape ni bilo mogoče prebrati {side}, zato jo ta tek na obeh straneh pusti nedotaknjeno.',

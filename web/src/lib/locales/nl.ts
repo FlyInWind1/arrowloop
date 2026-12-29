@@ -830,6 +830,7 @@ const nl: Translations = {
   'reason.snapshotFailed': 'Een ander programma houdt het bestand {side} open, en er kon geen schaduwkopie worden gemaakt om het uit te lezen: {error}.',
   'reason.unsupported': '{side} staat {kind}, en dat neemt deze motor niet mee.',
   'reason.cloudOnly': '{what} is mislukt, omdat het bestand alleen een tijdelijke aanduiding van een cloudclient is, die het niet kon downloaden: {error}. Zet het in de cloudclient op altijd op dit apparaat bewaren. De volgende uitvoering probeert het opnieuw.',
+  'reason.linkInWay': 'De map {folder} is een koppeling naar een andere map, en een run wijzigt niets via een koppeling. Zet er een echte map neer of laat hem buiten de taak.',
   'reason.sealed': 'De map is {side} vergrendeld. OneDrive geeft zijn Persoonlijke kluis aan geen enkele app, dus de map blijft buiten beschouwing.',
   'reason.hidden': 'Deze map {side} is voor elke app gesloten, net als de mappen van andere apps in Android/data, dus hij blijft buiten beschouwing.',
   'reason.unreadable': 'De map kon {side} niet worden gelezen, dus deze uitvoering laat hem aan beide kanten met rust.',

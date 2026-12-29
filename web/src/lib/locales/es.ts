@@ -830,6 +830,7 @@ const es: Translations = {
   'reason.snapshotFailed': 'Otro programa tiene el archivo abierto a la {side}, y no se pudo crear una instantánea de volumen desde la que leerlo: {error}.',
   'reason.unsupported': 'A la {side} hay {kind}, que este motor no se lleva.',
   'reason.cloudOnly': '{what} ha fallado porque el archivo es solo un marcador de un cliente de nube que no pudo descargarlo: {error}. Mantenlo en este dispositivo desde el cliente de nube. La siguiente ejecución lo volverá a intentar.',
+  'reason.linkInWay': 'La carpeta {folder} es un enlace a otra carpeta, y una ejecución no cambia nada a través de un enlace. Pon ahí una carpeta de verdad o déjala fuera de la tarea.',
   'reason.sealed': 'La carpeta está bloqueada a la {side}. OneDrive no entrega su Almacén personal a ninguna aplicación, así que la carpeta se queda fuera.',
   'reason.hidden': 'Esta carpeta de la {side} está cerrada para todas las aplicaciones, como las carpetas de otras aplicaciones en Android/data, así que se queda fuera.',
   'reason.unreadable': 'No se pudo leer la carpeta a la {side}, así que esta ejecución la deja como está en ambos lados.',

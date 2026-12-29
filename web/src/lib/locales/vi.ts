@@ -830,6 +830,7 @@ const vi: Translations = {
   'reason.snapshotFailed': 'Một chương trình khác đang giữ tệp này mở ở bên {side}, và không tạo được bản sao bóng để đọc nó: {error}.',
   'reason.unsupported': 'Ở bên {side} có {kind}, thứ mà bộ máy này không mang theo.',
   'reason.cloudOnly': '{what} thất bại vì tệp chỉ là phần giữ chỗ của ứng dụng đám mây và ứng dụng không tải được tệp xuống: {error}. Hãy đặt trong ứng dụng đám mây để luôn giữ tệp trên thiết bị này. Lần chạy sau sẽ thử lại.',
+  'reason.linkInWay': 'Thư mục {folder} là liên kết đến một thư mục khác, và lần chạy không thay đổi gì qua liên kết. Hãy đặt một thư mục thật ở đó hoặc bỏ nó ra khỏi công việc.',
   'reason.sealed': 'Thư mục này bị khóa ở bên {side}. OneDrive không giao Kho bảo mật cá nhân cho ứng dụng nào, nên thư mục được bỏ qua.',
   'reason.hidden': 'Thư mục này ở bên {side} đóng với mọi ứng dụng, giống thư mục của các ứng dụng khác trong Android/data, nên được bỏ qua.',
   'reason.unreadable': 'Không đọc được thư mục này ở bên {side}, nên lần chạy này để nguyên nó ở cả hai bên.',

@@ -830,6 +830,7 @@ const et: Translations = {
   'reason.snapshotFailed': 'Teine programm hoiab faili lahti ({side} pool), ja varikoopiat, millest seda lugeda, ei õnnestunud teha: {error}.',
   'reason.unsupported': 'Siin on {kind} ({side} pool), mida see mootor kaasa ei võta.',
   'reason.cloudOnly': '{what} ebaõnnestus, sest fail on vaid pilvekliendi kohatäide, mida klient ei suutnud alla laadida: {error}. Määrake pilvekliendis, et fail jääks sellesse seadmesse. Järgmine käivitus proovib uuesti.',
+  'reason.linkInWay': 'Kaust {folder} on link teisele kaustale ja käivitus ei muuda lingi kaudu midagi. Pane sinna päris kaust või jäta see tööst välja.',
   'reason.sealed': 'Kaust on lukus ({side} pool). OneDrive ei anna oma isiklikku seifi (Personal Vault) ühelegi rakendusele, seega jääb kaust välja.',
   'reason.hidden': 'See kaust ({side} pool) on kõigile rakendustele suletud, nagu teiste rakenduste kaustad asukohas Android/data, seega jääb see välja.',
   'reason.unreadable': 'Kausta ei saanud lugeda ({side} pool), seega jätab see käivitus kausta mõlemal poolel puutumata.',

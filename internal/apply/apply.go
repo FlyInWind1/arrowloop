@@ -918,6 +918,10 @@ func whyFailed(ends Ends, suspects []touch, what, ordinary string, err error) pl
 	if errors.As(err, &changed) {
 		return plan.Because("changedDuring", "side", changed.Side.String())
 	}
+	var through *scan.LinkError
+	if errors.As(err, &through) {
+		return plan.Because("linkInWay", "folder", through.Folder)
+	}
 	for _, s := range suspects {
 		if s.held(ends) {
 			return plan.Because("heldOpenDuring", "what", what, "side", s.side.String(), "error", err.Error())

@@ -830,6 +830,7 @@ const pt: Translations = {
   'reason.snapshotFailed': 'Outro programa mantém o ficheiro aberto à {side}, e não foi possível criar uma cópia sombra a partir da qual o ler: {error}.',
   'reason.unsupported': 'À {side} existe {kind}, que este motor não leva.',
   'reason.cloudOnly': '{what} falhou porque o ficheiro é só um marcador de um cliente da nuvem que não o conseguiu transferir: {error}. Mantenha-o sempre neste dispositivo no cliente da nuvem. A execução seguinte volta a tentar.',
+  'reason.linkInWay': 'A pasta {folder} é uma ligação para outra pasta, e uma execução não altera nada através de uma ligação. Põe lá uma pasta verdadeira ou deixa-a fora da tarefa.',
   'reason.sealed': 'A pasta está bloqueada à {side}. O OneDrive não entrega o seu Cofre Pessoal a nenhuma aplicação, por isso a pasta fica de fora.',
   'reason.hidden': 'Esta pasta à {side} está fechada a todas as aplicações, como as pastas de outras aplicações em Android/data, por isso fica de fora.',
   'reason.unreadable': 'Não foi possível ler a pasta à {side}, por isso esta execução deixa-a como está em ambos os lados.',

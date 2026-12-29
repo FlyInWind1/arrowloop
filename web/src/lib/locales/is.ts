@@ -830,6 +830,7 @@ const is: Translations = {
   'reason.snapshotFailed': 'Annað forrit heldur skránni opinni á {side} hlið, og ekki tókst að taka skuggaafrit til að lesa hana úr: {error}.',
   'reason.unsupported': 'Á {side} hlið er {kind}, sem þessi vél flytur ekki með.',
   'reason.cloudOnly': '{what} mistókst, því skráin er aðeins staðgengill frá skýjaforriti sem gat ekki sótt hana: {error}. Láttu skýjaforritið geyma hana á þessu tæki. Næsta keyrsla reynir aftur.',
+  'reason.linkInWay': 'Mappan {folder} er tengill í aðra möppu og keyrsla breytir engu í gegnum tengil. Settu raunverulega möppu þangað eða slepptu henni úr verkinu.',
   'reason.sealed': 'Mappan er læst á {side} hlið. OneDrive afhendir engu forriti persónulega hólfið sitt (Personal Vault), svo mappan er skilin eftir.',
   'reason.hidden': 'Þessi mappa á {side} hlið er lokuð öllum forritum, eins og möppur annarra forrita í Android/data, svo hún er skilin eftir.',
   'reason.unreadable': 'Ekki tókst að lesa möppuna á {side} hlið, svo þessi keyrsla lætur hana í friði á báðum hliðum.',

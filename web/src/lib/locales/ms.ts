@@ -830,6 +830,7 @@ const ms: Translations = {
   'reason.snapshotFailed': 'Program lain menahan fail ini terbuka di sebelah {side}, dan tiada salinan bayang dapat dibuat untuk membacanya: {error}.',
   'reason.unsupported': 'Di sebelah {side} ada {kind}, yang tidak dibawa oleh enjin ini.',
   'reason.cloudOnly': '{what} gagal kerana fail ini hanya pemegang tempat daripada klien awan yang tidak dapat memuat turunnya: {error}. Simpan fail ini pada peranti ini melalui klien awan. Larian berikutnya akan mencuba lagi.',
+  'reason.linkInWay': 'Folder {folder} ialah pautan ke folder lain, dan larian tidak mengubah apa-apa melalui pautan. Letakkan folder sebenar di situ, atau kecualikannya daripada tugas.',
   'reason.sealed': 'Folder ini berkunci di sebelah {side}. OneDrive tidak menyerahkan Peti Besi Peribadinya kepada mana-mana aplikasi, jadi folder ini ditinggalkan.',
   'reason.hidden': 'Folder ini di sebelah {side} tertutup kepada semua aplikasi, seperti folder aplikasi lain dalam Android/data, jadi ia ditinggalkan.',
   'reason.unreadable': 'Folder ini tidak dapat dibaca di sebelah {side}, jadi larian ini membiarkannya seperti sedia ada di kedua-dua belah.',

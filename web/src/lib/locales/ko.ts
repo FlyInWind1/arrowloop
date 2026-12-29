@@ -830,6 +830,7 @@ const ko: Translations = {
   'reason.snapshotFailed': '{side}에서 다른 프로그램이 이 파일을 열어 두고 있고, 읽어 올 섀도 복사본도 만들 수 없었습니다: {error}.',
   'reason.unsupported': '{side}에 있는 {kind}은(는) 이 엔진이 옮기지 않습니다.',
   'reason.cloudOnly': '이 파일은 클라우드 클라이언트의 자리 표시자일 뿐이며 클라이언트가 내려받지 못해서 {what}에 실패했습니다: {error}. 클라우드 클라이언트에서 이 기기에 항상 보관하도록 설정하세요. 다음 실행에서 다시 시도합니다.',
+  'reason.linkInWay': '폴더 {folder}은(는) 다른 폴더로 가는 링크이며, 실행은 링크를 통해서는 아무것도 바꾸지 않습니다. 그 자리에 실제 폴더를 두거나 작업에서 제외하세요.',
   'reason.sealed': '이 폴더는 {side}에서 잠겨 있습니다. OneDrive는 개인 중요 보관소를 어떤 앱에도 내주지 않으므로 이 폴더는 건너뜁니다.',
   'reason.hidden': '{side}의 이 폴더는 Android/data에 있는 다른 앱의 폴더처럼 어떤 앱도 열 수 없으므로 건너뜁니다.',
   'reason.unreadable': '이 폴더는 {side}에서 읽을 수 없어서 이번 실행은 양쪽 모두에서 그대로 둡니다.',

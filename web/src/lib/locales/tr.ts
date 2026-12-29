@@ -830,6 +830,7 @@ const tr: Translations = {
   'reason.snapshotFailed': '{side} tarafta başka bir program dosyayı açık tutuyor ve okunabilecek bir gölge kopya alınamadı: {error}.',
   'reason.unsupported': '{side} tarafta {kind} var ve bu motor bunu taşımıyor.',
   'reason.cloudOnly': '{what} başarısız oldu, çünkü dosya yalnızca bir bulut istemcisinin yer tutucusu ve istemci onu indiremedi: {error}. Bulut istemcisinde dosyayı bu cihazda tutacak şekilde ayarla. Sonraki çalışma yeniden deneyecek.',
+  'reason.linkInWay': '{folder} klasörü başka bir klasöre giden bir bağlantı ve çalıştırma, bağlantı üzerinden hiçbir şeyi değiştirmez. Oraya gerçek bir klasör koy ya da onu işin dışında bırak.',
   'reason.sealed': 'Klasör {side} tarafta kilitli. OneDrive Kişisel Kasa\'sını hiçbir uygulamaya vermez, bu yüzden klasör dışarıda kalır.',
   'reason.hidden': '{side} taraftaki bu klasör, Android/data içindeki diğer uygulamaların klasörleri gibi hiçbir uygulamaya açık değil, bu yüzden dışarıda kalır.',
   'reason.unreadable': 'Klasör {side} tarafta okunamadı, bu yüzden bu çalışma onu iki tarafta da olduğu gibi bırakır.',

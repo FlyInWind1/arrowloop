@@ -830,6 +830,7 @@ const fr: Translations = {
   'reason.snapshotFailed': 'Un autre programme tient le fichier ouvert à {side}, et aucun cliché instantané n\'a pu être pris pour le lire : {error}.',
   'reason.unsupported': 'À {side} se trouve {kind}, que ce moteur n\'emporte pas.',
   'reason.cloudOnly': '{what} a échoué, car le fichier n\'est qu\'un espace réservé d\'un client cloud qui n\'a pas pu le télécharger : {error}. Gardez-le toujours sur cet appareil dans le client cloud. La prochaine exécution réessaiera.',
+  'reason.linkInWay': 'Le dossier {folder} est un lien vers un autre dossier, et une exécution ne modifie rien à travers un lien. Mettez un vrai dossier à sa place ou excluez-le de la tâche.',
   'reason.sealed': 'Le dossier est verrouillé à {side}. OneDrive ne livre son Coffre-fort personnel à aucune application, le dossier est donc laissé de côté.',
   'reason.hidden': 'Ce dossier à {side} est fermé à toutes les applications, comme les dossiers des autres applications dans Android/data, il est donc laissé de côté.',
   'reason.unreadable': 'Le dossier est illisible à {side}, cette exécution le laisse donc tel quel des deux côtés.',

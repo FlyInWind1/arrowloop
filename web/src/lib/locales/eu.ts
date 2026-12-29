@@ -830,6 +830,7 @@ const eu: Translations = {
   'reason.snapshotFailed': 'Beste programa batek fitxategia zabalik dauka ({side}), eta ezin izan da itzal-kopiarik egin hura irakurtzeko: {error}.',
   'reason.unsupported': 'Alde honetan {kind} dago ({side}), eta motor honek ez du halakorik eramaten.',
   'reason.cloudOnly': '{what} huts egin du, fitxategia hodei-bezero baten leku-marka besterik ez delako eta bezeroak ezin izan duelako deskargatu: {error}. Gorde gailu honetan hodei-bezeroan. Hurrengo exekuzioak berriro saiatuko da.',
+  'reason.linkInWay': '{folder} karpeta beste karpeta baterako esteka da, eta exekuzio batek ez du ezer aldatzen esteka baten bidez. Jarri han benetako karpeta bat, edo utzi lanetik kanpo.',
   'reason.sealed': 'Karpeta blokeatuta dago ({side}). OneDrive-k ez dio bere kutxa gotor pertsonala (Personal Vault) inongo aplikaziori ematen, beraz karpeta kanpoan geratzen da.',
   'reason.hidden': 'Karpeta hau ({side}) itxita dago aplikazio guztientzat, beste aplikazioen karpetak Android/data-n bezala, beraz kanpoan geratzen da.',
   'reason.unreadable': 'Karpeta ezin izan da irakurri ({side}), beraz exekuzio honek bere horretan uzten du bi aldeetan.',

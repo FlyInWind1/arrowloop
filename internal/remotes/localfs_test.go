@@ -21,6 +21,7 @@ import (
 	"github.com/rclone/rclone/fs/operations"
 
 	"github.com/junkerderprovinz/arrowloop/internal/ownfiles"
+	"github.com/junkerderprovinz/arrowloop/internal/scan"
 )
 
 const written = "written by ArrowLoop"
@@ -261,6 +262,34 @@ func TestAFolderThatIsALinkTakesNoChange(t *testing.T) {
 
 	if err := put(f, ".arrowloop/trash/a", "old"); err != nil {
 		t.Errorf("the trash of someone who keeps it on another drive: %v", err)
+	}
+}
+
+func TestARefusedWriteNamesTheLinkInItsWay(t *testing.T) {
+	side, outside := t.TempDir(), t.TempDir()
+	link := filepath.Join(side, "a", "d")
+	if err := os.Mkdir(filepath.Dir(link), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	linkFolder(t, link, outside)
+	from := t.TempDir()
+	if err := os.WriteFile(filepath.Join(from, "x"), []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	src, err := openFs(t, from).NewObject(context.Background(), "x")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	_, err = operations.Copy(context.Background(), openFs(t, side), nil, "a/d/x", src)
+	var through *scan.LinkError
+	if !errors.As(err, &through) {
+		t.Fatalf("the refusal reads %v, which names no link", err)
+	}
+	got, err := filepath.EvalSymlinks(filepath.Dir(through.Folder))
+	want, wantErr := filepath.EvalSymlinks(filepath.Dir(link))
+	if err != nil || wantErr != nil || got != want || filepath.Base(through.Folder) != "d" {
+		t.Errorf("the refusal names %s, want %s (%v, %v)", through.Folder, link, err, wantErr)
 	}
 }
 

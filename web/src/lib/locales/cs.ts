@@ -830,6 +830,7 @@ const cs: Translations = {
   'reason.snapshotFailed': 'Jiný program drží soubor {side} otevřený a nepodařilo se vytvořit stínovou kopii, ze které by se dal číst: {error}.',
   'reason.unsupported': '{side} je {kind}, a to tento motor nepřenáší.',
   'reason.cloudOnly': '{what} selhalo, protože soubor je jen zástupce cloudového klienta, který ho nedokázal stáhnout: {error}. V cloudovém klientu ho nastavte, aby zůstal v tomto zařízení. Příští běh to zkusí znovu.',
+  'reason.linkInWay': 'Složka {folder} je odkaz na jinou složku a běh přes odkaz nic nemění. Dej tam skutečnou složku, nebo ji z úlohy vynech.',
   'reason.sealed': 'Složka je {side} zamčená. OneDrive nevydá svůj Osobní trezor žádné aplikaci, proto složka zůstává stranou.',
   'reason.hidden': 'Tato složka je {side} zavřená pro všechny aplikace, stejně jako složky jiných aplikací v Android/data, proto zůstává stranou.',
   'reason.unreadable': 'Složku nelze {side} přečíst, proto ji tento běh na obou stranách nechává beze změny.',

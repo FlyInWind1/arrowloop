@@ -84,6 +84,7 @@ var reasonText = map[string]string{
 	"writtenWhileCopied": "The file was being written on the {side} while it was copied. The next run tries again. {details}",
 	"unsupported":        "The {kind} on the {side} is something this engine does not carry.",
 	"cloudOnly":          "{what} failed because the file is only a placeholder of a cloud client, which could not download it: {error}. Keep the file on this device in the cloud client. The next run tries again.",
+	"linkInWay":          "The folder {folder} is a link to another folder, and a run changes nothing through a link. Put a real folder there, or leave it out of the job.",
 	"sealed":             "The folder is locked on the {side}. OneDrive hands its Personal Vault to no app, so the folder is left out.",
 	"hidden":             "This folder on the {side} is closed to every app, like other apps' folders in Android/data, so it is left out.",
 	"unreadable":         "The folder could not be read on the {side}, so this run leaves it alone on both sides.",

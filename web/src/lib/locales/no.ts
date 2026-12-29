@@ -830,6 +830,7 @@ const no: Translations = {
   'reason.snapshotFailed': 'Et annet program holder filen åpen på {side} side, og det kunne ikke tas en skyggekopi å lese den fra: {error}.',
   'reason.unsupported': 'På {side} side ligger {kind}, som denne motoren ikke tar med.',
   'reason.cloudOnly': '{what} mislyktes fordi filen bare er en plassholder fra en skyklient som ikke klarte å laste den ned: {error}. Sett den til å alltid ligge på denne enheten i skyklienten. Neste kjøring prøver igjen.',
+  'reason.linkInWay': 'Mappen {folder} er en lenke til en annen mappe, og en kjøring endrer ingenting gjennom en lenke. Legg en ekte mappe der, eller hold den utenfor jobben.',
   'reason.sealed': 'Mappen er låst på {side} side. OneDrive gir ikke Personlig hvelv til noen app, så mappen blir utelatt.',
   'reason.hidden': 'Denne mappen på {side} side er stengt for alle apper, som andre appers mapper i Android/data, så den blir utelatt.',
   'reason.unreadable': 'Mappen kunne ikke leses på {side} side, så denne kjøringen lar den være i fred på begge sider.',

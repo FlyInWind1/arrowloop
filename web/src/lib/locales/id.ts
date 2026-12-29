@@ -830,6 +830,7 @@ const id: Translations = {
   'reason.snapshotFailed': 'Program lain menahan berkas ini tetap terbuka di sisi {side}, dan tidak ada salinan bayangan yang bisa dibuat untuk membacanya: {error}.',
   'reason.unsupported': 'Di sisi {side} ada {kind}, yang tidak dibawa oleh mesin ini.',
   'reason.cloudOnly': '{what} gagal karena berkas ini hanya placeholder dari klien cloud yang tidak dapat mengunduhnya: {error}. Simpan berkas ini di perangkat ini lewat klien cloud. Jalannya berikutnya akan mencoba lagi.',
+  'reason.linkInWay': 'Folder {folder} adalah tautan ke folder lain, dan proses tidak mengubah apa pun lewat tautan. Taruh folder sungguhan di sana, atau keluarkan dari tugas.',
   'reason.sealed': 'Folder ini terkunci di sisi {side}. OneDrive tidak memberikan Brankas Pribadi-nya ke aplikasi mana pun, jadi folder ini dilewati.',
   'reason.hidden': 'Folder ini di sisi {side} tertutup untuk semua aplikasi, seperti folder aplikasi lain di Android/data, jadi folder ini dilewati.',
   'reason.unreadable': 'Folder ini tidak dapat dibaca di sisi {side}, jadi jalannya ini membiarkannya apa adanya di kedua sisi.',

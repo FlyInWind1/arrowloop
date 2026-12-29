@@ -18,7 +18,7 @@ func TestEveryReasonThisPackageGivesIsWorded(t *testing.T) {
 	codes := []string{
 		// Given while a run is running.
 		"stepFailed", "removeDirFailed", "recordFailed",
-		"heldOpen", "heldOpenDuring", "unverified", "changedDuring", "inFlux",
+		"heldOpen", "heldOpenDuring", "unverified", "changedDuring", "inFlux", "linkInWay",
 		// Given while a run is deciding.
 		"goneBoth", "appearedSame", "appearedDiffer",
 	}
@@ -42,6 +42,14 @@ func TestAnUnwordedCodeAnswersWithItself(t *testing.T) {
 	}
 	if r.String() == "" {
 		t.Error("an unworded code printed as nothing")
+	}
+}
+
+func TestAFileBehindALinkedFolderSaysWhichLinkIsInTheWay(t *testing.T) {
+	err := fmt.Errorf("copy: %w", &scan.LinkError{Folder: "/data/photos/2019"})
+	r := whyFailed(Ends{}, nil, "copy", "stepFailed", err)
+	if r.Code != "linkInWay" || r.Vars["folder"] != "/data/photos/2019" {
+		t.Errorf("the reason is %q with %v", r.Code, r.Vars)
 	}
 }
 

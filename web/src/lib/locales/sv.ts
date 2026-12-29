@@ -830,6 +830,7 @@ const sv: Translations = {
   'reason.snapshotFailed': 'Ett annat program håller filen öppen på {side} sida, och ingen skuggkopia kunde tas att läsa den från: {error}.',
   'reason.unsupported': 'På {side} sida ligger {kind}, som den här motorn inte tar med.',
   'reason.cloudOnly': '{what} misslyckades eftersom filen bara är en platshållare från en molnklient som inte kunde hämta den: {error}. Ställ in att den alltid ska finnas på den här enheten i molnklienten. Nästa körning försöker igen.',
+  'reason.linkInWay': 'Mappen {folder} är en länk till en annan mapp, och en körning ändrar ingenting genom en länk. Lägg en riktig mapp där eller lämna den utanför jobbet.',
   'reason.sealed': 'Mappen är låst på {side} sida. OneDrive lämnar inte ut sitt Personliga valv till någon app, så mappen hoppas över.',
   'reason.hidden': 'Den här mappen på {side} sida är stängd för alla appar, som andra appars mappar i Android/data, så den hoppas över.',
   'reason.unreadable': 'Mappen kunde inte läsas på {side} sida, så den här körningen lämnar den orörd på båda sidor.',

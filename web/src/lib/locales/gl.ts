@@ -830,6 +830,7 @@ const gl: Translations = {
   'reason.snapshotFailed': 'Outro programa ten o ficheiro aberto na {side}, e non se puido crear unha copia sombra desde a que lelo: {error}.',
   'reason.unsupported': 'Na {side} hai {kind}, que este motor non leva.',
   'reason.cloudOnly': '{what} fallou porque o ficheiro é só un marcador dun cliente da nube que non o puido descargar: {error}. Mantéño neste dispositivo desde o cliente da nube. A seguinte execución tentarao de novo.',
+  'reason.linkInWay': 'O cartafol {folder} é unha ligazón a outro cartafol, e unha execución non cambia nada a través dunha ligazón. Pon alí un cartafol de verdade ou déixao fóra da tarefa.',
   'reason.sealed': 'O cartafol está bloqueado na {side}. OneDrive non lle entrega a súa Caixa forte persoal a ningunha aplicación, así que o cartafol queda fóra.',
   'reason.hidden': 'Este cartafol da {side} está pechado para todas as aplicacións, como os cartafoles doutras aplicacións en Android/data, así que queda fóra.',
   'reason.unreadable': 'Non se puido ler o cartafol na {side}, así que esta execución o deixa tal como está nos dous lados.',

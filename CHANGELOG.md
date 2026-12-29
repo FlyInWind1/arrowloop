@@ -29,6 +29,8 @@ The full notes for each release are in
 - **A running job cannot lose its memory.** Removing a job or making it start over is refused until its run has ended.
 - **The bug report leaves out every device name.** Names of paired devices that were renamed or removed could still stand in it.
 - **`arrowloop run-due` respects a pause.** It started jobs even while automatic runs were paused.
+- **Deleting a job on the phone deletes its memory too.** The record of its past runs used to stay on the phone and take up space.
+- **A link where a folder should be is explained.** If one side has a link in place of a folder, the run list names it and says what to do, in your language.
 
 ## 3.5.0 - 2026-12-29
 

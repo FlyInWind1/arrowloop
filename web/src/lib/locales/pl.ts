@@ -830,6 +830,7 @@ const pl: Translations = {
   'reason.snapshotFailed': 'Inny program trzyma plik otwarty (strona {side}), i nie udało się utworzyć kopii w tle, z której można by go odczytać: {error}.',
   'reason.unsupported': 'Tu jest {kind} (strona {side}), a tego ten silnik nie przenosi.',
   'reason.cloudOnly': '{what} nie powiodło się, bo plik jest tylko symbolem zastępczym klienta chmury, który nie zdołał go pobrać: {error}. Ustaw w kliencie chmury, by plik zostawał na tym urządzeniu. Następne uruchomienie spróbuje ponownie.',
+  'reason.linkInWay': 'Folder {folder} jest dowiązaniem do innego folderu, a przebieg niczego nie zmienia przez dowiązanie. Umieść tam prawdziwy folder albo pomiń go w zadaniu.',
   'reason.sealed': 'Folder jest zablokowany (strona {side}). OneDrive nie wydaje swojego Magazynu osobistego żadnej aplikacji, więc folder zostaje pominięty.',
   'reason.hidden': 'Ten folder (strona {side}) jest zamknięty dla wszystkich aplikacji, tak jak foldery innych aplikacji w Android/data, więc zostaje pominięty.',
   'reason.unreadable': 'Nie udało się odczytać folderu (strona {side}), więc to uruchomienie zostawia go bez zmian po obu stronach.',

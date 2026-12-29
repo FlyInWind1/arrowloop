@@ -830,6 +830,7 @@ const sk: Translations = {
   'reason.snapshotFailed': 'Iný program drží súbor {side} otvorený a nepodarilo sa vytvoriť tieňovú kópiu, z ktorej by sa dal čítať: {error}.',
   'reason.unsupported': '{side} je {kind}, a to tento motor neprenáša.',
   'reason.cloudOnly': '{what} zlyhalo, pretože súbor je len zástupný symbol cloudového klienta, ktorý ho nedokázal stiahnuť: {error}. V cloudovom klientovi ho nastavte, aby zostal v tomto zariadení. Ďalší beh to skúsi znova.',
+  'reason.linkInWay': 'Priečinok {folder} je odkaz na iný priečinok a beh cez odkaz nič nemení. Daj tam skutočný priečinok alebo ho z úlohy vynechaj.',
   'reason.sealed': 'Priečinok je {side} zamknutý. OneDrive nevydá svoj Osobný trezor žiadnej aplikácii, preto priečinok zostáva bokom.',
   'reason.hidden': 'Tento priečinok je {side} zatvorený pre všetky aplikácie, rovnako ako priečinky iných aplikácií v Android/data, preto zostáva bokom.',
   'reason.unreadable': 'Priečinok sa {side} nepodarilo prečítať, preto ho tento beh na oboch stranách necháva bez zmeny.',

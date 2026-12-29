@@ -830,6 +830,7 @@ const it: Translations = {
   'reason.snapshotFailed': 'Un altro programma tiene aperto il file a {side}, e non è stato possibile creare una copia shadow da cui leggerlo: {error}.',
   'reason.unsupported': 'A {side} c\'è {kind}, che questo motore non porta con sé.',
   'reason.cloudOnly': 'Non è stato possibile completare {what} perché il file è solo un segnaposto di un client cloud che non è riuscito a scaricarlo: {error}. Mantienilo sempre su questo dispositivo dal client cloud. La prossima esecuzione riproverà.',
+  'reason.linkInWay': 'La cartella {folder} è un collegamento a un\'altra cartella, e un\'esecuzione non cambia nulla attraverso un collegamento. Metti lì una cartella vera oppure escludila dal lavoro.',
   'reason.sealed': 'La cartella è bloccata a {side}. OneDrive non consegna il suo Archivio personale a nessuna app, quindi la cartella resta fuori.',
   'reason.hidden': 'Questa cartella a {side} è chiusa a tutte le app, come le cartelle delle altre app in Android/data, quindi resta fuori.',
   'reason.unreadable': 'La cartella è illeggibile a {side}, quindi questa esecuzione la lascia com\'è su entrambi i lati.',

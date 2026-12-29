@@ -2,7 +2,6 @@ package remotes
 
 import (
 	"context"
-	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -130,9 +129,10 @@ func (f *localFs) check(remote string) error {
 		if dir == scan.MetaDir {
 			continue
 		}
-		info, err := os.Lstat(filepath.Join(f.root, filepath.FromSlash(f.enc.FromStandardPath(dir))))
+		path := filepath.Join(f.root, filepath.FromSlash(f.enc.FromStandardPath(dir)))
+		info, err := os.Lstat(path)
 		if err == nil && info.Mode()&os.ModeSymlink != 0 {
-			return fmt.Errorf("%s is a link to another folder, and nothing is changed through a link", dir)
+			return &scan.LinkError{Folder: path}
 		}
 	}
 	return nil

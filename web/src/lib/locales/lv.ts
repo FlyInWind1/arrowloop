@@ -830,6 +830,7 @@ const lv: Translations = {
   'reason.snapshotFailed': 'Cita programma tur failu atvērtu ({side} puse), un neizdevās izveidot ēnkopiju, no kuras to nolasīt: {error}.',
   'reason.unsupported': 'Šeit ir {kind} ({side} puse), ko šis dzinējs neņem līdzi.',
   'reason.cloudOnly': '{what} neizdevās, jo fails ir tikai mākoņa klienta vietturis, ko klients nevarēja lejupielādēt: {error}. Mākoņa klientā iestatiet, lai tas paliek šajā ierīcē. Nākamā izpilde mēģinās vēlreiz.',
+  'reason.linkInWay': 'Mape {folder} ir saite uz citu mapi, un palaišana caur saiti neko nemaina. Ieliec tur īstu mapi vai izlaid to no uzdevuma.',
   'reason.sealed': 'Mape ir bloķēta ({side} puse). OneDrive savu Personisko glabātuvi nedod nevienai lietotnei, tāpēc mape tiek izlaista.',
   'reason.hidden': 'Šī mape ({side} puse) ir slēgta visām lietotnēm, tāpat kā citu lietotņu mapes Android/data, tāpēc tā tiek izlaista.',
   'reason.unreadable': 'Mapi nevarēja nolasīt ({side} puse), tāpēc šī izpilde abās pusēs to atstāj neskartu.',

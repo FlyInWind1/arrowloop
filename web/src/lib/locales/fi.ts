@@ -830,6 +830,7 @@ const fi: Translations = {
   'reason.snapshotFailed': 'Toinen ohjelma pitää tiedostoa auki ({side} puoli), eikä varjokopiota, josta sen voisi lukea, saatu tehtyä: {error}.',
   'reason.unsupported': 'Täällä on {kind} ({side} puoli), jota tämä moottori ei kuljeta.',
   'reason.cloudOnly': '{what} epäonnistui, koska tiedosto on vain pilvipalvelun sovelluksen paikkamerkki, jota sovellus ei saanut ladattua: {error}. Aseta se pilvisovelluksessa pysymään tällä laitteella. Seuraava ajo yrittää uudelleen.',
+  'reason.linkInWay': 'Kansio {folder} on linkki toiseen kansioon, eikä ajo muuta mitään linkin kautta. Laita sen tilalle oikea kansio tai jätä se pois työstä.',
   'reason.sealed': 'Kansio on lukittu ({side} puoli). OneDrive ei anna Henkilökohtaista holviaan millekään sovellukselle, joten kansio jää pois.',
   'reason.hidden': 'Tämä kansio ({side} puoli) on suljettu kaikilta sovelluksilta, kuten muiden sovellusten kansiot Android/data-kansiossa, joten se jää pois.',
   'reason.unreadable': 'Kansiota ei voitu lukea ({side} puoli), joten tämä ajo jättää sen rauhaan molemmilla puolilla.',

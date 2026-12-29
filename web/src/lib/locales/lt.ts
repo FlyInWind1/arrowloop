@@ -830,6 +830,7 @@ const lt: Translations = {
   'reason.snapshotFailed': 'Kita programa laiko failą atvertą ({side} pusė), ir nepavyko sukurti šešėlinės kopijos, iš kurios jį būtų galima nuskaityti: {error}.',
   'reason.unsupported': 'Čia yra {kind} ({side} pusė), o šis variklis to neperkelia.',
   'reason.cloudOnly': '{what} nepavyko, nes failas tėra debesies kliento vietos rezervavimo ženklas, kurio klientas negalėjo atsisiųsti: {error}. Debesies kliente nustatykite, kad jis liktų šiame įrenginyje. Kitas paleidimas bandys dar kartą.',
+  'reason.linkInWay': 'Aplankas {folder} yra nuoroda į kitą aplanką, o paleidimas per nuorodą nieko nekeičia. Padėk ten tikrą aplanką arba neįtrauk jo į užduotį.',
   'reason.sealed': 'Aplankas užrakintas ({side} pusė). OneDrive savo Asmeninės saugyklos neatiduoda jokiai programai, todėl aplankas praleidžiamas.',
   'reason.hidden': 'Šis aplankas ({side} pusė) uždarytas visoms programoms, kaip ir kitų programų aplankai Android/data, todėl jis praleidžiamas.',
   'reason.unreadable': 'Aplanko nepavyko perskaityti ({side} pusė), todėl šis paleidimas abiejose pusėse jį palieka nepaliestą.',
