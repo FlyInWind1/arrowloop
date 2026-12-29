@@ -56,6 +56,7 @@ import { TitleBar } from "../titleBar";
 import { useEngineEvents } from "../useEngine";
 import { newestRead } from "../newest";
 import { runButtonOff } from "../runButton";
+import { removeJob } from "../removeJob";
 import { UnlockButton, unlockOf } from "../unlockButton";
 import { useWaiting } from "../waiting";
 import { WayGlyph, wayLabel, wayOf } from "../way";
@@ -224,14 +225,10 @@ export function Jobs() {
 
   const remove = async (job: Job) => {
     try {
-      const config = await api.config();
-      await api.writeConfig({
-        ...config,
-        jobs: config.jobs.filter((j) => j.name !== job.name),
-      });
+      await removeJob(api, job.name);
       await load();
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     }
   };
 

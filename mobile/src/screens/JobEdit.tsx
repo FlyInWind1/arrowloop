@@ -17,6 +17,7 @@ import { JobParts, PartGroup } from "../jobParts";
 import type { JobsStack, Nav } from "../nav";
 import { space, startAlign, text, TOUCH } from "../theme";
 import { useEngineSettings } from "../settings";
+import { errorText } from "../../../web/src/lib/errorText";
 import { useReadAgain } from "../useEngine";
 import { settler } from "../settle";
 import { DEVICE, sideMark } from "../sideRow";
@@ -31,6 +32,7 @@ import { NetworkPart } from "../networkPart";
 import { PatternExamples } from "../patternExamples";
 import { rootWritten } from "../rootTarget";
 import { nextJobOptions } from "../nextJob";
+import { removeJob } from "../removeJob";
 import {
   Badge,
   Caption,
@@ -314,13 +316,10 @@ export function JobEdit() {
     // A typed change still waiting to be written would bring the job back.
     typed.drop();
     try {
-      // Read again, so a change made elsewhere since the screen opened
-      // is not written back.
-      const current = await api.config();
-      await api.writeConfig({ ...current, jobs: current.jobs.filter((j) => j.name !== gone) });
+      await removeJob(api, gone);
       nav.popToTop();
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorText(t, e));
     }
   };
 
