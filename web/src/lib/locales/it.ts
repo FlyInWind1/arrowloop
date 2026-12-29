@@ -2069,7 +2069,7 @@ const it: Translations = {
   'signInSwitch.title': 'Accesso',
   'signInSwitch.label': 'Richiedi l\'accesso',
   'signInSwitch.hint': 'Se è disattivato, ArrowLoop si apre senza password per chiunque sia nella tua rete. Ciò che conserva resta cifrato.',
-  'autoBackup.sealedLine': 'Per ripristinarne uno ti serve la password impostata quando è stato creato.',
+  'autoBackup.sealedLine': 'Per ripristinarne uno ti serve la password impostata quando è stato creato, oppure un codice di recupero.',
   'new.change.onePassword': 'Una sola password protegge tutto. Finché è impostata, ArrowLoop cifra lavori, destinazioni, impostazioni, cronologia e backup, e nella scheda {title} trovi i codici di recupero nel caso la perdessi. La password separata per i backup non c\'è più.',
   'new.change.signInSwitch': 'Con {label} disattivato, chiunque sia nella tua rete apre ArrowLoop senza accedere, mentre tutto ciò che conserva resta cifrato.',
   'new.change.startOver': 'Nel menu di un lavoro c\'è {entry}. Il lavoro dimentica allora le esecuzioni passate, e la successiva confronta i due lati come se fosse la prima. Aiuta dopo aver recuperato una delle cartelle da un backup.',

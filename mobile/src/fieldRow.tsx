@@ -2,7 +2,7 @@ import { useContext, useId, useLayoutEffect, useRef, type ReactNode } from "reac
 import { StyleSheet, Text, View } from "react-native";
 
 import { FieldGroup, Group } from "./fieldGroup";
-import { FIELD_GAP } from "./layout";
+import { FIELD_GAP, longestWord } from "./layout";
 import { needOf, Ruler, widthOf } from "./ruler";
 import { space, text, TOUCH } from "./theme";
 import { InfoBubble, useTheme } from "./ui";
@@ -32,22 +32,25 @@ function PlacedRow({ label, hint, end, gauge, own, children }: FieldRowProps) {
   const { width, below } = place(sizes[id]);
   const row = useRef<View>(null);
   const name = useRef<View>(null);
+  const word = useRef<View>(null);
   const box = useRef<View>(null);
   const measure = () =>
-    report(id, { room: widthOf(row.current), name: needOf(name.current), box: needOf(box.current), own });
+    report(id, { room: widthOf(row.current), name: needOf(name.current), word: needOf(word.current), box: needOf(box.current), own });
   useLayoutEffect(measure);
   useLayoutEffect(() => () => report(id, null), [id, report]);
 
   return (
     <View ref={row} onLayout={measure} style={below ? styles.below : styles.beside}>
       <Ruler>
-        <View ref={name} style={styles.line}>
-          <Text style={styles.name} numberOfLines={1}>
-            {label}
-          </Text>
-          {hint ? <View style={styles.bubble} /> : null}
-          {end}
-        </View>
+        {[label, longestWord(label)].map((words, i) => (
+          <View key={i} ref={i ? word : name} style={styles.line}>
+            <Text style={styles.name} numberOfLines={1}>
+              {words}
+            </Text>
+            {hint ? <View style={styles.bubble} /> : null}
+            {end}
+          </View>
+        ))}
         <View ref={box}>{gauge}</View>
       </Ruler>
       <View style={[styles.line, below ? null : styles.start]}>

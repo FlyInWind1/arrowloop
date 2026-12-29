@@ -2069,7 +2069,7 @@ const lv: Translations = {
   'signInSwitch.title': 'Pierakstīšanās',
   'signInSwitch.label': 'Prasīt pierakstīšanos',
   'signInSwitch.hint': 'Kad tas ir izslēgts, ArrowLoop bez paroles atveras ikvienam tavā tīklā. Tas, ko tas glabā, paliek šifrēts.',
-  'autoBackup.sealedLine': 'Lai atjaunotu dublējumu, vajadzīga parole, kas bija iestatīta tā izveides brīdī.',
+  'autoBackup.sealedLine': 'Lai atjaunotu dublējumu, vajadzīga parole, kas bija iestatīta tā izveides brīdī, vai atkopšanas kods.',
   'new.change.onePassword': 'Viena parole aizsargā visu. Kamēr tā ir iestatīta, ArrowLoop šifrē uzdevumus, galamērķus, iestatījumus, vēsturi un dublējumus, un kartītē {title} ir atkopšanas kodi gadījumam, ja paroli pazaudē. Atsevišķas dublējumu paroles vairs nav.',
   'new.change.signInSwitch': 'Ja {label} ir izslēgts, ikviens tavā tīklā atver ArrowLoop bez pieteikšanās, bet viss, ko tas glabā, paliek šifrēts.',
   'new.change.startOver': 'Uzdevuma izvēlnē ir {entry}. Tad uzdevums aizmirst iepriekšējās izpildes, un nākamā izpilde salīdzina abas puses tā, it kā tā būtu pirmā. Tas palīdz, kad vienu no mapēm esi atjaunojis no dublējuma.',

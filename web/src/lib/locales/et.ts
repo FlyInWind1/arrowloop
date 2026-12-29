@@ -2069,7 +2069,7 @@ const et: Translations = {
   'signInSwitch.title': 'Sisselogimine',
   'signInSwitch.label': 'Nõua sisselogimist',
   'signInSwitch.hint': 'Kui see on väljas, avaneb ArrowLoop kõigile sinu võrgus ilma paroolita. See, mida ta hoiab, jääb krüptituks.',
-  'autoBackup.sealedLine': 'Taastamiseks on vaja parooli, mis kehtis koopia tegemise ajal.',
+  'autoBackup.sealedLine': 'Taastamiseks on vaja parooli, mis kehtis koopia tegemise ajal, või taastekoodi.',
   'new.change.onePassword': 'Üks parool kaitseb kõike. Kuni see on määratud, krüptib ArrowLoop tööd, sihtkohad, seaded, ajaloo ja varukoopiad, ning kaardil {title} on taastekoodid juhuks, kui parooli kaotad. Eraldi varukoopiate parooli enam pole.',
   'new.change.signInSwitch': 'Kui {label} on väljas, avavad kõik sinu võrgus ArrowLoopi ilma sisse logimata, aga kõik, mida ta hoiab, jääb krüptituks.',
   'new.change.startOver': 'Töö menüüs on {entry}. Siis unustab töö oma senised käivitused ja järgmine käivitus võrdleb mõlemat poolt nii, nagu oleks see esimene. See aitab, kui oled ühe kaustadest varukoopiast tagasi pannud.',

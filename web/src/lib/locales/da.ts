@@ -2069,7 +2069,7 @@ const da: Translations = {
   'signInSwitch.title': 'Login',
   'signInSwitch.label': 'Kræv login',
   'signInSwitch.hint': 'Når det er slået fra, åbner ArrowLoop uden adgangskode for alle på dit netværk. Det, der er gemt, er stadig krypteret.',
-  'autoBackup.sealedLine': 'For at gendanne en skal du bruge den adgangskode, der gjaldt, da den blev lavet.',
+  'autoBackup.sealedLine': 'For at gendanne en skal du bruge den adgangskode, der gjaldt, da den blev lavet, eller en gendannelseskode.',
   'new.change.onePassword': 'Én adgangskode beskytter det hele. Så længe den er sat, krypterer ArrowLoop job, mål, indstillinger, historik og sikkerhedskopier, og på kortet {title} finder du gendannelseskoder, hvis du mister den. Den særskilte adgangskode til sikkerhedskopier findes ikke længere.',
   'new.change.signInSwitch': 'Når {label} er slået fra, kan alle på dit netværk åbne ArrowLoop uden at logge ind, mens alt, hvad det gemmer, stadig er krypteret.',
   'new.change.startOver': 'I menuen for et job findes {entry}. Så glemmer jobbet sine tidligere kørsler, og den næste kørsel sammenligner begge sider, som om den var den første. Det hjælper, når du har lagt en af mapperne tilbage fra en sikkerhedskopi.',

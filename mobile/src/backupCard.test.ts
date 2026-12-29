@@ -25,3 +25,9 @@ test("the card says the tokens can be read only where no password locks the file
 test("importing a backup shows its jobs and targets before it asks", () => {
   assert.match(settings, /t\("backup\.confirm", \{ file: file\.name \}\), plan\.plain \? t\("backup\.plain"\) : "", sections\]/);
 });
+
+test("restoring an automatic backup keeps its name through the windows it opens", () => {
+  assert.match(settings, /await api\.autoBackup\(file\) \}, "", "autoBackup\.restore"\)/);
+  assert.match(settings, /title: t\(what\),[\s\S]*?confirmLabel: t\(what\),\s*confirmLabelKey: what,/);
+  assert.match(settings, /title=\{t\(lockTitle\)\}/);
+});

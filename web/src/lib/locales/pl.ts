@@ -2069,7 +2069,7 @@ const pl: Translations = {
   'signInSwitch.title': 'Logowanie',
   'signInSwitch.label': 'Wymagaj logowania',
   'signInSwitch.hint': 'Po wyłączeniu ArrowLoop otwiera się bez hasła dla wszystkich w twojej sieci. To, co przechowuje, pozostaje zaszyfrowane.',
-  'autoBackup.sealedLine': 'Aby przywrócić kopię, potrzebujesz hasła, które obowiązywało przy jej tworzeniu.',
+  'autoBackup.sealedLine': 'Aby przywrócić kopię, potrzebujesz hasła, które obowiązywało przy jej tworzeniu, albo kodu odzyskiwania.',
   'new.change.onePassword': 'Jedno hasło chroni wszystko. Dopóki jest ustawione, ArrowLoop szyfruje zadania, cele, ustawienia, historię i kopie zapasowe, a na karcie {title} znajdziesz kody odzyskiwania na wypadek jego utraty. Osobnego hasła kopii już nie ma.',
   'new.change.signInSwitch': 'Gdy opcja {label} jest wyłączona, każdy w twojej sieci otwiera ArrowLoop bez logowania, a wszystko, co jest w nim zapisane, pozostaje zaszyfrowane.',
   'new.change.startOver': 'W menu zadania jest {entry}. Zadanie zapomina wtedy dawne przebiegi, a następny porówna obie strony tak, jakby był pierwszy. To pomaga, gdy przywrócisz jeden z folderów z kopii zapasowej.',

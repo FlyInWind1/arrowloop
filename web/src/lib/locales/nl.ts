@@ -2069,7 +2069,7 @@ const nl: Translations = {
   'signInSwitch.title': 'Inloggen',
   'signInSwitch.label': 'Inloggen verplicht',
   'signInSwitch.hint': 'Staat dit uit, dan opent ArrowLoop zonder wachtwoord voor iedereen in je netwerk. Wat het bewaart, blijft versleuteld.',
-  'autoBackup.sealedLine': 'Om een back-up terug te zetten heb je het wachtwoord nodig dat gold toen hij werd gemaakt.',
+  'autoBackup.sealedLine': 'Om een back-up terug te zetten heb je het wachtwoord nodig dat gold toen hij werd gemaakt, of een herstelcode.',
   'new.change.onePassword': 'Eén wachtwoord beschermt alles. Zolang het is ingesteld, versleutelt ArrowLoop taken, doelen, instellingen, geschiedenis en back-ups, en op de kaart {title} vind je herstelcodes voor als je het kwijtraakt. Het aparte wachtwoord voor back-ups is verdwenen.',
   'new.change.signInSwitch': 'Staat {label} uit, dan opent iedereen in je netwerk ArrowLoop zonder in te loggen. Alles wat het bewaart, blijft gewoon versleuteld.',
   'new.change.startOver': 'In het menu van een taak staat {entry}. De taak vergeet dan zijn eerdere runs en de volgende run vergelijkt beide kanten alsof het de eerste is. Dat helpt nadat je een van de mappen uit een back-up hebt teruggezet.',

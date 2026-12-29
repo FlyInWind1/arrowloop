@@ -2069,7 +2069,7 @@ const ko: Translations = {
   'signInSwitch.title': '로그인',
   'signInSwitch.label': '로그인 필수',
   'signInSwitch.hint': '끄면 같은 네트워크에 있는 누구나 비밀번호 없이 ArrowLoop을(를) 열 수 있습니다. 저장된 내용은 그대로 암호화되어 있습니다.',
-  'autoBackup.sealedLine': '복원하려면 백업을 만들 때 쓰던 비밀번호가 필요합니다.',
+  'autoBackup.sealedLine': '복원하려면 백업을 만들 때 쓰던 비밀번호나 복구 코드가 필요합니다.',
   'new.change.onePassword': '비밀번호 하나로 모든 것을 보호합니다. 비밀번호가 설정되어 있는 동안 ArrowLoop이 작업, 대상, 설정, 기록, 백업을 암호화하며, 비밀번호를 잃어버릴 때를 대비해 {title} 카드에 복구 코드가 있습니다. 백업 전용 비밀번호는 없어졌습니다.',
   'new.change.signInSwitch': '{label} 스위치를 끄면 같은 네트워크에 있는 누구나 로그인 없이 ArrowLoop을 열 수 있습니다. 저장된 내용은 모두 그대로 암호화되어 있습니다.',
   'new.change.startOver': '작업 메뉴에 {entry} 항목이 있습니다. 그러면 작업이 지난 실행을 잊고, 다음 실행은 처음인 것처럼 양쪽을 비교합니다. 폴더 하나를 백업에서 되돌린 뒤에 도움이 됩니다.',

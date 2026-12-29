@@ -2069,7 +2069,7 @@ const pt: Translations = {
   'signInSwitch.title': 'Início de sessão',
   'signInSwitch.label': 'Exigir início de sessão',
   'signInSwitch.hint': 'Com isto desligado, o ArrowLoop abre sem palavra-passe para todos na tua rede. O que ele guarda continua encriptado.',
-  'autoBackup.sealedLine': 'Para restaurar uma cópia, precisas da palavra-passe que estava definida quando foi feita.',
+  'autoBackup.sealedLine': 'Para restaurar uma cópia, precisas da palavra-passe que estava definida quando foi feita, ou de um código de recuperação.',
   'new.change.onePassword': 'Uma só palavra-passe protege tudo. Enquanto estiver definida, o ArrowLoop encripta tarefas, destinos, definições, histórico e cópias de segurança, e o cartão {title} tem códigos de recuperação para o caso de a perderes. A palavra-passe separada das cópias deixou de existir.',
   'new.change.signInSwitch': 'Com {label} desligado, todos na tua rede abrem o ArrowLoop sem iniciar sessão, mas tudo o que ele guarda continua encriptado.',
   'new.change.startOver': 'O menu de uma tarefa tem {entry}. A tarefa esquece então as execuções anteriores, e a seguinte compara os dois lados como se fosse a primeira. Ajuda depois de teres reposto uma das pastas a partir de uma cópia de segurança.',

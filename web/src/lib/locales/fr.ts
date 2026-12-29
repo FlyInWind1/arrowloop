@@ -2069,7 +2069,7 @@ const fr: Translations = {
   'signInSwitch.title': 'Connexion',
   'signInSwitch.label': 'Exiger la connexion',
   'signInSwitch.hint': 'Quand l\'option est désactivée, ArrowLoop s\'ouvre sans mot de passe pour tout le monde sur votre réseau. Ce qu\'il conserve reste chiffré.',
-  'autoBackup.sealedLine': 'Pour en restaurer une, il vous faut le mot de passe qui était défini au moment de sa création.',
+  'autoBackup.sealedLine': 'Pour en restaurer une, il vous faut le mot de passe qui était défini au moment de sa création, ou un code de récupération.',
   'new.change.onePassword': 'Un seul mot de passe protège tout. Tant qu\'il est défini, ArrowLoop chiffre les tâches, les cibles, les réglages, l\'historique et les sauvegardes, et la carte {title} propose des codes de récupération au cas où vous le perdriez. Le mot de passe à part pour les sauvegardes n\'existe plus.',
   'new.change.signInSwitch': 'Quand {label} est désactivé, tout le monde sur votre réseau ouvre ArrowLoop sans se connecter, et tout ce qu\'il conserve reste chiffré.',
   'new.change.startOver': 'Le menu d\'une tâche propose {entry}. La tâche oublie alors ses exécutions passées, et la suivante compare les deux côtés comme si c\'était la première. C\'est utile après avoir restauré l\'un des dossiers depuis une sauvegarde.',

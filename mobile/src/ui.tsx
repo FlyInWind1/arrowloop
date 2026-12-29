@@ -1452,6 +1452,8 @@ export function Button({
           // button as wide as its word.
           ...(hint ? { paddingEnd: HINT_ROOM } : null),
           ...(showWord ? { gap: BUTTON_FIT[fit].gap } : null),
+          // The question over the row may reach out past it.
+          ...(row && !covers ? { maxWidth: "100%" } : null),
           ...(covers ? { position: "absolute", top: 0, end: 0, width: row?.over?.width, minHeight: row?.over?.height } : null),
           ...(covered && !hint ? { display: "none" } : null),
           transform: [
@@ -1474,7 +1476,7 @@ export function Button({
       ) : null}
       {busy ? <ActivityIndicator color={ink} size="small" /> : showGlyph && !(showWord && fit === "words") ? glyph : null}
       {showWord ? (
-        <Text style={[styles.buttonText, { color: ink }, covers ? styles.buttonAsks : null]} numberOfLines={covers ? 2 : 1}>
+        <Text style={[styles.buttonText, { color: ink }, row ? styles.buttonLines : null]} numberOfLines={row ? 2 : 1}>
           {label}
         </Text>
       ) : null}
@@ -1484,7 +1486,7 @@ export function Button({
   // As on the README buttons, the (i) lies over the button's end as its
   // sibling, so tapping it opens the bubble and not what the button does.
   return (
-    <View style={covered ? styles.covered : { flexGrow: box.flexGrow }}>
+    <View style={covered ? styles.covered : { flexGrow: box.flexGrow, maxWidth: row ? "100%" : undefined }}>
       {button}
       <View style={styles.readmeHint} pointerEvents="box-none">
         <InfoBubble tip={hint} on={tone === "neutral" || tone === "danger" ? undefined : ink} />
@@ -2651,7 +2653,7 @@ const styles = StyleSheet.create({
   },
   smallButton: { minHeight: SMALL_BUTTON, paddingVertical: space.xs },
   buttonText: { fontSize: text.body, fontWeight: "600", flexShrink: 1 },
-  buttonAsks: { textAlign: "center" },
+  buttonLines: { textAlign: "center" },
   covered: { display: "none" },
   confirmDrain: { position: "absolute", top: 0, bottom: 0, start: 0 },
   // The README's proportions: the mark 24 in from the start, the name from 63.

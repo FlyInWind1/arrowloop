@@ -2069,7 +2069,7 @@ const hr: Translations = {
   'signInSwitch.title': 'Prijava',
   'signInSwitch.label': 'Traži prijavu',
   'signInSwitch.hint': 'Kad je ovo isključeno, ArrowLoop se svima na tvojoj mreži otvara bez lozinke. Ono što čuva ostaje šifrirano.',
-  'autoBackup.sealedLine': 'Za vraćanje kopije trebaš lozinku koja je bila postavljena kad je kopija nastala.',
+  'autoBackup.sealedLine': 'Za vraćanje kopije trebaš lozinku koja je bila postavljena kad je kopija nastala ili kôd za oporavak.',
   'new.change.onePassword': 'Jedna lozinka štiti sve. Dok je postavljena, ArrowLoop šifrira zadatke, odredišta, postavke, povijest i sigurnosne kopije, a na kartici {title} su kodovi za oporavak ako je izgubiš. Posebne lozinke za sigurnosne kopije više nema.',
   'new.change.signInSwitch': 'Kad je {label} isključeno, svatko na tvojoj mreži otvara ArrowLoop bez prijave, a sve što čuva ostaje šifrirano.',
   'new.change.startOver': 'U izborniku zadatka nalazi se {entry}. Zadatak tada zaboravlja dosadašnja pokretanja, a sljedeće uspoređuje obje strane kao da je prvo. To pomaže kad jednu od mapa vratiš iz sigurnosne kopije.',

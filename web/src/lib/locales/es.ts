@@ -2069,7 +2069,7 @@ const es: Translations = {
   'signInSwitch.title': 'Inicio de sesión',
   'signInSwitch.label': 'Exigir inicio de sesión',
   'signInSwitch.hint': 'Si está desactivado, ArrowLoop se abre sin contraseña para cualquiera de tu red. Lo que guarda sigue cifrado.',
-  'autoBackup.sealedLine': 'Para restaurar una, necesitas la contraseña que había cuando se hizo.',
+  'autoBackup.sealedLine': 'Para restaurar una, necesitas la contraseña que había cuando se hizo, o un código de recuperación.',
   'new.change.onePassword': 'Una sola contraseña lo protege todo. Mientras la tengas puesta, ArrowLoop cifra las tareas, los destinos, los ajustes, el historial y las copias de seguridad, y en la tarjeta {title} hay códigos de recuperación por si la pierdes. La contraseña aparte para las copias ya no existe.',
   'new.change.signInSwitch': 'Con {label} desactivado, cualquiera de tu red abre ArrowLoop sin iniciar sesión, y todo lo que guarda sigue cifrado.',
   'new.change.startOver': 'El menú de una tarea tiene {entry}. La tarea olvida entonces sus ejecuciones anteriores, y la siguiente compara los dos lados como si fuera la primera. Ayuda después de haber recuperado una de las carpetas desde una copia de seguridad.',

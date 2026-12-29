@@ -2069,7 +2069,7 @@ const hu: Translations = {
   'signInSwitch.title': 'Bejelentkezés',
   'signInSwitch.label': 'Bejelentkezés megkövetelése',
   'signInSwitch.hint': 'Ha ez ki van kapcsolva, a(z) ArrowLoop a hálózatodon mindenkinek jelszó nélkül megnyílik. Amit tárol, az titkosítva marad.',
-  'autoBackup.sealedLine': 'A visszaállításhoz az a jelszó kell, amely a mentés készítésekor volt beállítva.',
+  'autoBackup.sealedLine': 'A visszaállításhoz az a jelszó kell, amely a mentés készítésekor volt beállítva, vagy egy helyreállítási kód.',
   'new.change.onePassword': 'Egyetlen jelszó véd mindent. Amíg be van állítva, az ArrowLoop titkosítja a feladatokat, a célokat, a beállításokat, az előzményeket és a mentéseket, a(z) {title} kártyán pedig helyreállítási kódokat találsz arra az esetre, ha elveszítenéd. A mentések külön jelszava megszűnt.',
   'new.change.signInSwitch': 'Ha a(z) {label} ki van kapcsolva, a hálózatodon mindenki bejelentkezés nélkül nyitja meg az ArrowLoopot, de minden, amit tárol, titkosítva marad.',
   'new.change.startOver': 'A feladat menüjében ott a(z) {entry} pont. A feladat ekkor elfelejti a korábbi futásait, és a következő úgy hasonlítja össze a két oldalt, mintha az első lenne. Ez akkor segít, ha az egyik mappát mentésből állítottad vissza.',

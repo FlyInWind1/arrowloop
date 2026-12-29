@@ -2069,7 +2069,7 @@ const ms: Translations = {
   'signInSwitch.title': 'Log masuk',
   'signInSwitch.label': 'Wajibkan log masuk',
   'signInSwitch.hint': 'Apabila dimatikan, ArrowLoop terbuka kepada semua orang dalam rangkaian anda tanpa kata laluan. Apa yang disimpannya kekal disulitkan.',
-  'autoBackup.sealedLine': 'Untuk memulihkannya, anda memerlukan kata laluan yang digunakan semasa sandaran itu dibuat.',
+  'autoBackup.sealedLine': 'Untuk memulihkannya, anda memerlukan kata laluan yang digunakan semasa sandaran itu dibuat, atau kod pemulihan.',
   'new.change.onePassword': 'Satu kata laluan melindungi semuanya. Selagi ditetapkan, ArrowLoop menyulitkan tugas, destinasi, tetapan, sejarah dan sandaran, dan kad {title} menyediakan kod pemulihan sekiranya kata laluan hilang. Kata laluan sandaran yang berasingan sudah tiada.',
   'new.change.signInSwitch': 'Apabila {label} dimatikan, semua orang dalam rangkaian anda boleh membuka ArrowLoop tanpa log masuk, tetapi semua yang disimpannya kekal disulitkan.',
   'new.change.startOver': 'Menu sesuatu tugas mempunyai {entry}. Tugas itu kemudian melupakan larian lepasnya, dan larian seterusnya membandingkan kedua-dua belah seolah-olah ia yang pertama. Ini membantu selepas anda memulihkan salah satu folder daripada sandaran.',

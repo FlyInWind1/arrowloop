@@ -31,6 +31,7 @@ The full notes for each release are in
 - **`arrowloop run-due` respects a pause.** It started jobs even while automatic runs were paused.
 - **Deleting a job on the phone deletes its memory too.** The record of its past runs used to stay on the phone and take up space.
 - **A link where a folder should be is explained.** If one side has a link in place of a folder, the run list names it and says what to do, in your language.
+- **The phone app fits narrow screens.** Long names in the job form no longer break in the middle of a word, and a long button stays inside its card.
 
 ## 3.5.0 - 2026-12-29
 

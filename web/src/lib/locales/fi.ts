@@ -2069,7 +2069,7 @@ const fi: Translations = {
   'signInSwitch.title': 'Kirjautuminen',
   'signInSwitch.label': 'Vaadi kirjautuminen',
   'signInSwitch.hint': 'Kun tämä on pois päältä, ArrowLoop aukeaa kaikille verkossasi ilman salasanaa. Sen säilyttämät tiedot pysyvät salattuina.',
-  'autoBackup.sealedLine': 'Palauttamiseen tarvitset salasanan, joka oli voimassa, kun varmuuskopio tehtiin.',
+  'autoBackup.sealedLine': 'Palauttamiseen tarvitset salasanan, joka oli voimassa, kun varmuuskopio tehtiin, tai palautuskoodin.',
   'new.change.onePassword': 'Yksi salasana suojaa kaiken. Kun se on asetettu, ArrowLoop salaa työt, kohteet, asetukset, historian ja varmuuskopiot, ja kortilta {title} saat palautuskoodit siltä varalta, että kadotat sen. Erillistä varmuuskopioiden salasanaa ei enää ole.',
   'new.change.signInSwitch': 'Kun {label} on pois päältä, kaikki verkossasi voivat avata ArrowLoopin kirjautumatta. Kaikki sen säilyttämä pysyy silti salattuna.',
   'new.change.startOver': 'Työn valikossa on {entry}. Työ unohtaa silloin aiemmat ajonsa, ja seuraava ajo vertaa molempia puolia kuin se olisi ensimmäinen. Siitä on apua, kun olet palauttanut toisen kansioista varmuuskopiosta.',

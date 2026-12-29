@@ -39,3 +39,11 @@ test("a question lies over the row only where it has no room beside the others",
   assert.equal(questionCovers([cancel], question, beside - 1, "roomy"), true);
   assert.equal(questionCovers([], question, 50, "roomy"), true);
 });
+
+test("a row that has to wrap moves its buttons together only as far as the widest needs for a line", () => {
+  const short = { word: 200, glyph: 18 };
+  assert.equal(buttonRowFit([short, short], 260), "roomy");
+  assert.equal(buttonRowFit([short, short], 250), "tight");
+  assert.equal(buttonRowFit([short, short], 220), "words");
+  assert.equal(buttonRowFit([{ word: 300, glyph: 18, hint: true }], 280), "words");
+});

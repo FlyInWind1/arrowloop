@@ -185,6 +185,7 @@ export function Settings() {
   const [lock, setLock] = useState<PickedFile | null>(null);
   /** Which card an import was started from, so its answer stands there. */
   const [importing, setImporting] = useState<"file" | "kept">("file");
+  const lockTitle = importing === "kept" ? "autoBackup.restore" : "backup.import";
   const [password, setPassword] = useState("");
   const [lockSaid, setLockSaid] = useState("");
   const confirm = useConfirmWindow();
@@ -273,7 +274,7 @@ export function Settings() {
     setBackupSaid("");
     try {
       const file = await engine.pickBackup();
-      if (file) await confirmImport(file, "");
+      if (file) await confirmImport(file, "", "backup.import");
     } catch (e) {
       setBackupSaid(errorText(t, e));
     } finally {
@@ -287,7 +288,7 @@ export function Settings() {
     setBackupBusy(true);
     setBackupSaid("");
     try {
-      await confirmImport({ name: file, text: await api.autoBackup(file) }, "");
+      await confirmImport({ name: file, text: await api.autoBackup(file) }, "", "autoBackup.restore");
     } catch (e) {
       setBackupSaid(errorText(t, e));
     } finally {
@@ -295,7 +296,7 @@ export function Settings() {
     }
   };
 
-  const confirmImport = async (file: PickedFile, key: string) => {
+  const confirmImport = async (file: PickedFile, key: string, what: "backup.import" | "autoBackup.restore") => {
     setBackupBusy(true);
     setBackupSaid("");
     try {
@@ -305,10 +306,10 @@ export function Settings() {
         .join("\n\n");
       if (plan.source === "ArrowLoop") {
         confirm.ask({
-          title: t("backup.import"),
+          title: t(what),
           message: [t("backup.confirm", { file: file.name }), plan.plain ? t("backup.plain") : "", sections].filter(Boolean).join("\n\n"),
-          confirmLabel: t("backup.import"),
-          confirmLabelKey: "backup.import",
+          confirmLabel: t(what),
+          confirmLabelKey: what,
           verb: "overwrite",
           onConfirm: () => void restore(file.text, key),
         });
@@ -1131,7 +1132,7 @@ export function Settings() {
           {backupSaid && importing === "file" ? <Body>{backupSaid}</Body> : null}
           <Sheet
             open={lock !== null}
-            title={t("backup.import")}
+            title={t(lockTitle)}
             centred
             onClose={() => setLock(null)}
             foot={
@@ -1140,7 +1141,7 @@ export function Settings() {
                 onPress={() => {
                   if (lock === null) return;
                   setLock(null);
-                  void confirmImport(lock, password);
+                  void confirmImport(lock, password, lockTitle);
                 }}
               />
             }

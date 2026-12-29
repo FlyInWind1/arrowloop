@@ -169,6 +169,8 @@ export function readmeWidth(room: number, nested: boolean): number {
 export interface FieldSize {
   room: number;
   name: number;
+  /** What the name needs once it wraps, its longest word. */
+  word?: number;
   box: number;
   /** A selector's box, which keeps its own width beside the name. */
   own?: boolean;
@@ -188,13 +190,18 @@ export function fieldPlace(fields: FieldSize[]): { width: number; below: boolean
 /** How much of its length a name keeps to stand on two lines beside its box. */
 const TWO_LINES = 0.6;
 
+/** The longest piece of a name between the places where a line may break. */
+export function longestWord(name: string): string {
+  return name.split(/\s+|(?<=-)/).reduce((longest, word) => (word.length > longest.length ? word : longest), "");
+}
+
 /**
  * Where a short field stands when each row decides for itself: beside its name
- * as long as that fits on two lines there, at the width the others share if it
- * has the room.
+ * as long as that fits on two lines there with no word broken, at the width the
+ * others share if it has the room.
  */
 export function rowPlace(field: FieldSize, others: FieldSize[]): { width: number; below: boolean } {
-  const fits = (f: FieldSize, box: number) => box + FIELD_GAP + f.name * (f.own ? 1 : TWO_LINES) <= f.room;
+  const fits = (f: FieldSize, box: number) => box + FIELD_GAP + (f.own ? f.name : Math.max(f.name * TWO_LINES, f.word ?? 0)) <= f.room;
   const shared = Math.max(field.box, ...others.filter((f) => !f.own && f.room > 0 && fits(f, f.box)).map((f) => f.box));
   return { width: fits(field, shared) ? shared : field.box, below: field.room > 0 && !fits(field, field.box) };
 }

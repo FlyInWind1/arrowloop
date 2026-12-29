@@ -2069,7 +2069,7 @@ const gl: Translations = {
   'signInSwitch.title': 'Inicio de sesión',
   'signInSwitch.label': 'Esixir inicio de sesión',
   'signInSwitch.hint': 'Cando está desactivado, ArrowLoop ábrese sen contrasinal para calquera da túa rede. O que garda segue cifrado.',
-  'autoBackup.sealedLine': 'Para restaurar unha, precisas o contrasinal que había cando se fixo.',
+  'autoBackup.sealedLine': 'Para restaurar unha, precisas o contrasinal que había cando se fixo, ou un código de recuperación.',
   'new.change.onePassword': 'Un só contrasinal protexe todo. Mentres estea posto, ArrowLoop cifra as tarefas, os destinos, os axustes, o historial e as copias de seguranza, e a tarxeta {title} ten códigos de recuperación por se o perdes. Xa non hai un contrasinal á parte para as copias.',
   'new.change.signInSwitch': 'Con {label} desactivado, calquera da túa rede abre ArrowLoop sen iniciar sesión, e todo o que garda segue cifrado.',
   'new.change.startOver': 'O menú dunha tarefa ten {entry}. A tarefa esquece entón as execucións anteriores, e a seguinte compara os dous lados coma se fose a primeira. Axuda despois de recuperares un dos cartafoles desde unha copia de seguranza.',

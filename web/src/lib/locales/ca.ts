@@ -2069,7 +2069,7 @@ const ca: Translations = {
   'signInSwitch.title': 'Inici de sessió',
   'signInSwitch.label': 'Exigeix l\'inici de sessió',
   'signInSwitch.hint': 'Quan està desactivat, ArrowLoop s\'obre sense contrasenya per a tothom de la teva xarxa. El que desa continua xifrat.',
-  'autoBackup.sealedLine': 'Per restaurar-ne una, et cal la contrasenya que hi havia quan es va fer.',
+  'autoBackup.sealedLine': 'Per restaurar-ne una, et cal la contrasenya que hi havia quan es va fer, o un codi de recuperació.',
   'new.change.onePassword': 'Una sola contrasenya ho protegeix tot. Mentre n\'hi ha una, ArrowLoop xifra les tasques, les destinacions, la configuració, l\'historial i les còpies de seguretat, i a la targeta {title} hi ha codis de recuperació per si la perds. La contrasenya a part per a les còpies ja no existeix.',
   'new.change.signInSwitch': 'Amb {label} desactivat, tothom de la teva xarxa obre ArrowLoop sense iniciar la sessió, i tot el que desa continua xifrat.',
   'new.change.startOver': 'El menú d\'una tasca té {entry}. Llavors la tasca oblida les execucions passades, i la següent compara els dos costats com si fos la primera. Va bé després d\'haver recuperat una de les carpetes d\'una còpia de seguretat.',

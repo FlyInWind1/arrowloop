@@ -2069,7 +2069,7 @@ const vi: Translations = {
   'signInSwitch.title': 'Đăng nhập',
   'signInSwitch.label': 'Yêu cầu đăng nhập',
   'signInSwitch.hint': 'Khi tắt, mọi người trong mạng của bạn mở được ArrowLoop mà không cần mật khẩu. Những gì nó lưu vẫn được mã hóa.',
-  'autoBackup.sealedLine': 'Để khôi phục một bản, bạn cần mật khẩu đang dùng lúc bản đó được tạo.',
+  'autoBackup.sealedLine': 'Để khôi phục một bản, bạn cần mật khẩu đang dùng lúc bản đó được tạo, hoặc một mã khôi phục.',
   'new.change.onePassword': 'Một mật khẩu bảo vệ tất cả. Khi đã đặt, ArrowLoop mã hóa công việc, đích, cài đặt, lịch sử và bản sao lưu, còn thẻ {title} có các mã khôi phục phòng khi bạn mất mật khẩu. Mật khẩu sao lưu riêng không còn nữa.',
   'new.change.signInSwitch': 'Khi tắt {label}, mọi người trong mạng của bạn mở ArrowLoop mà không cần đăng nhập, còn mọi thứ nó lưu vẫn được mã hóa.',
   'new.change.startOver': 'Menu của công việc có {entry}. Khi đó công việc quên các lần chạy trước, và lần chạy tiếp theo so sánh hai bên như lần đầu. Việc này hữu ích sau khi bạn khôi phục một trong hai thư mục từ bản sao lưu.',

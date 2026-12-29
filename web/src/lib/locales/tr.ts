@@ -2069,7 +2069,7 @@ const tr: Translations = {
   'signInSwitch.title': 'Giriş',
   'signInSwitch.label': 'Giriş yapılmasını iste',
   'signInSwitch.hint': 'Bu kapalıyken ArrowLoop, ağındaki herkese parolasız açılır. Sakladığı her şey şifreli kalır.',
-  'autoBackup.sealedLine': 'Bir yedeği geri yüklemek için, alındığı sırada geçerli olan parola gerekir.',
+  'autoBackup.sealedLine': 'Bir yedeği geri yüklemek için, alındığı sırada geçerli olan parola ya da bir kurtarma kodu gerekir.',
   'new.change.onePassword': 'Tek bir parola her şeyi korur. Parola olduğu sürece ArrowLoop işleri, hedefleri, ayarları, geçmişi ve yedekleri şifreler. Parolayı kaybedersen diye {title} kartında kurtarma kodları var. Ayrı yedek parolası artık yok.',
   'new.change.signInSwitch': '{label} kapalıyken ağındaki herkes ArrowLoop\'u giriş yapmadan açar, sakladığı her şey ise şifreli kalır.',
   'new.change.startOver': 'Bir işin menüsünde {entry} var. O zaman iş geçmiş çalıştırmalarını unutur ve sonraki çalıştırma iki tarafı ilk kez yapıyormuş gibi karşılaştırır. Klasörlerden birini bir yedekten geri koyduktan sonra bu işe yarar.',

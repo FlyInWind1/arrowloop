@@ -36,10 +36,13 @@ function rowWidth(buttons: ButtonParts[], fit: RowFit): number {
   return buttons.reduce((sum, b) => sum + buttonWidth(b, fit) + ROW_GAP, -ROW_GAP);
 }
 
-/** The first fit that keeps the buttons on one line. A row that none of them helps wraps at its normal size. */
+/** The first fit that keeps the buttons on one line, or else the first that gives each of them a line of its own. */
 export function buttonRowFit(buttons: ButtonParts[], room: number): RowFit {
   if (!room) return "roomy";
-  return (["roomy", "tight", "words"] as const).find((fit) => rowWidth(buttons, fit) <= room) ?? "roomy";
+  const fits = ["roomy", "tight", "words"] as const;
+  return (
+    fits.find((fit) => rowWidth(buttons, fit) <= room) ?? fits.find((fit) => buttons.every((b) => buttonWidth(b, fit) <= room)) ?? "words"
+  );
 }
 
 /** Whether a button's question has no room beside the others, so it lies over the whole row. */

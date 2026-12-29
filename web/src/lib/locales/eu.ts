@@ -2069,7 +2069,7 @@ const eu: Translations = {
   'signInSwitch.title': 'Saio-hasiera',
   'signInSwitch.label': 'Eskatu saioa hastea',
   'signInSwitch.hint': 'Desaktibatuta dagoenean, ArrowLoop pasahitzik gabe irekitzen da zure sareko guztientzat. Gordetzen duena zifratuta geratzen da.',
-  'autoBackup.sealedLine': 'Bat leheneratzeko, egin zenean ezarrita zegoen pasahitza behar duzu.',
+  'autoBackup.sealedLine': 'Bat leheneratzeko, egin zenean ezarrita zegoen pasahitza edo berreskuratze-kode bat behar duzu.',
   'new.change.onePassword': 'Pasahitz bakar batek babesten du dena. Ezarrita dagoen bitartean, ArrowLoop-ek lanak, helburuak, ezarpenak, historia eta babeskopiak zifratzen ditu, eta {title} txartelean berreskuratze-kodeak dituzu, hura galduz gero erabiltzeko. Babeskopien aparteko pasahitza desagertu da.',
   'new.change.signInSwitch': '{label} desaktibatuta dagoenean, zure sareko edonork irekitzen du ArrowLoop saioa hasi gabe, baina gordetzen duen guztia zifratuta geratzen da.',
   'new.change.startOver': 'Lan baten menuan {entry} aukera dago. Orduan lanak aurreko exekuzioak ahazten ditu, eta hurrengoak bi aldeak alderatzen ditu, lehenengoa balitz bezala. Lagungarria da karpetetako bat babeskopia batetik berreskuratu ondoren.',

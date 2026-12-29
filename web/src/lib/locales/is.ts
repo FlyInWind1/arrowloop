@@ -2069,7 +2069,7 @@ const is: Translations = {
   'signInSwitch.title': 'Innskráning',
   'signInSwitch.label': 'Krefjast innskráningar',
   'signInSwitch.hint': 'Þegar slökkt er á þessu opnast ArrowLoop öllum á netinu þínu án lykilorðs. Það sem er geymt er áfram dulkóðað.',
-  'autoBackup.sealedLine': 'Til að endurheimta afrit þarftu lykilorðið sem var í gildi þegar það var tekið.',
+  'autoBackup.sealedLine': 'Til að endurheimta afrit þarftu lykilorðið sem var í gildi þegar það var tekið, eða endurheimtarkóða.',
   'new.change.onePassword': 'Eitt lykilorð ver allt. Á meðan það er stillt dulkóðar ArrowLoop verk, áfangastaði, stillingar, sögu og afrit, og á spjaldinu {title} eru endurheimtarkóðar ef þú skyldir týna því. Sérstaka lykilorðið fyrir afritin er ekki lengur til.',
   'new.change.signInSwitch': 'Þegar slökkt er á {label} opna allir á netinu þínu ArrowLoop án innskráningar, en allt sem það geymir er áfram dulkóðað.',
   'new.change.startOver': 'Í valmynd verks er {entry}. Verkið gleymir þá fyrri keyrslum sínum og næsta keyrsla ber báðar hliðar saman eins og hún sé sú fyrsta. Það hjálpar þegar þú hefur sett aðra möppuna aftur inn úr afriti.',

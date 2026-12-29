@@ -2069,7 +2069,7 @@ const lt: Translations = {
   'signInSwitch.title': 'Prisijungimas',
   'signInSwitch.label': 'Reikalauti prisijungimo',
   'signInSwitch.hint': 'Kai išjungta, ArrowLoop be slaptažodžio atsidaro visiems tavo tinkle. Tai, ką jis saugo, lieka užšifruota.',
-  'autoBackup.sealedLine': 'Norint atkurti kopiją, reikia slaptažodžio, kuris galiojo ją darant.',
+  'autoBackup.sealedLine': 'Norint atkurti kopiją, reikia slaptažodžio, kuris galiojo ją darant, arba atkūrimo kodo.',
   'new.change.onePassword': 'Vienas slaptažodis apsaugo viską. Kol jis nustatytas, ArrowLoop šifruoja užduotis, paskirtis, nustatymus, istoriją ir atsargines kopijas, o kortelėje {title} rasi atkūrimo kodus, jei slaptažodį pamestum. Atskiro atsarginių kopijų slaptažodžio nebėra.',
   'new.change.signInSwitch': 'Kai {label} išjungta, visi tavo tinkle atidaro ArrowLoop neprisijungę, o viskas, ką jis saugo, lieka užšifruota.',
   'new.change.startOver': 'Užduoties meniu yra {entry}. Tada užduotis pamiršta ankstesnius vykdymus, o kitas vykdymas palygina abi puses taip, lyg būtų pirmasis. Tai praverčia, kai vieną iš aplankų atkūrei iš atsarginės kopijos.',

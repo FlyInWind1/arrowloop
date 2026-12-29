@@ -2069,7 +2069,7 @@ const sl: Translations = {
   'signInSwitch.title': 'Prijava',
   'signInSwitch.label': 'Zahtevaj prijavo',
   'signInSwitch.hint': 'Ko je to izklopljeno, se ArrowLoop odpre vsem v tvojem omrežju brez gesla. Vse, kar hrani, ostane šifrirano.',
-  'autoBackup.sealedLine': 'Za obnovitev potrebuješ geslo, ki je veljalo, ko je kopija nastala.',
+  'autoBackup.sealedLine': 'Za obnovitev potrebuješ geslo, ki je veljalo, ko je kopija nastala, ali obnovitveno kodo.',
   'new.change.onePassword': 'Eno geslo varuje vse. Dokler je nastavljeno, ArrowLoop šifrira opravila, cilje, nastavitve, zgodovino in varnostne kopije, na kartici {title} pa so obnovitvene kode, če ga izgubiš. Ločenega gesla za varnostne kopije ni več.',
   'new.change.signInSwitch': 'Ko je stikalo {label} izklopljeno, vsi v tvojem omrežju odprejo ArrowLoop brez prijave. Vse, kar hrani, vseeno ostane šifrirano.',
   'new.change.startOver': 'V meniju opravila je {entry}. Opravilo nato pozabi dosedanje zagone, naslednji pa primerja obe strani, kot da je prvi. To pomaga, ko eno od map obnoviš iz varnostne kopije.',

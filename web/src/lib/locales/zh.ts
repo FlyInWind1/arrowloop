@@ -2069,7 +2069,7 @@ const zh: Translations = {
   'signInSwitch.title': '登录',
   'signInSwitch.label': '需要登录',
   'signInSwitch.hint': '关闭后，你网络中的所有人无需密码就能打开 ArrowLoop。它保存的内容仍然是加密的。',
-  'autoBackup.sealedLine': '恢复备份时，需要输入创建它时所用的密码。',
+  'autoBackup.sealedLine': '恢复备份时，需要输入创建它时所用的密码，或一个恢复码。',
   'new.change.onePassword': '一个密码保护全部内容。设置密码后，ArrowLoop 会加密任务、目标、设置、历史和备份。{title}卡片里有恢复码，以防你忘了密码。单独的备份密码已经取消。',
   'new.change.signInSwitch': '关闭{label}后，你网络中的所有人无需登录就能打开 ArrowLoop，而它保存的所有内容仍然是加密的。',
   'new.change.startOver': '任务的菜单中有 {entry}。选择后，任务会忘记以前的运行，下一次运行会像第一次那样比较两端。当你用备份还原了其中一个文件夹后，这很有用。',

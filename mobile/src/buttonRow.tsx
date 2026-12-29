@@ -20,9 +20,10 @@ const same = (a: ButtonParts | undefined, b: ButtonParts) =>
 /**
  * GlimStone's row of buttons: each as wide as its words, on one line while it
  * can be. Short of room they move closer together, then drop the glyphs beside
- * their words, and only then wrap. A question without room beside the others
- * lies over the whole row, so the second press lands where the first one did.
- * A row narrower than the question lets it reach out over what stands before it.
+ * their words, and only then wrap. A button wider than the whole row puts its
+ * words on two lines. A question without room beside the others lies over the
+ * whole row, so the second press lands where the first one did. A row narrower
+ * than the question lets it reach out over what stands before it.
  */
 export function ButtonRow({
   centred = false,

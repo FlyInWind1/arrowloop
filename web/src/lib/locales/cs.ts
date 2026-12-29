@@ -2069,7 +2069,7 @@ const cs: Translations = {
   'signInSwitch.title': 'Přihlašování',
   'signInSwitch.label': 'Vyžadovat přihlášení',
   'signInSwitch.hint': 'Když je to vypnuté, ArrowLoop se otevře bez hesla každému v tvé síti. Co ukládá, zůstává zašifrované.',
-  'autoBackup.sealedLine': 'K obnovení potřebuješ heslo, které platilo, když záloha vznikla.',
+  'autoBackup.sealedLine': 'K obnovení potřebuješ heslo, které platilo, když záloha vznikla, nebo záchranný kód.',
   'new.change.onePassword': 'Jedno heslo chrání všechno. Dokud je nastavené, ArrowLoop šifruje úlohy, cíle, nastavení, historii i zálohy a na kartě {title} najdeš záchranné kódy pro případ, že ho ztratíš. Samostatné heslo záloh už neexistuje.',
   'new.change.signInSwitch': 'Když je přepínač {label} vypnutý, otevře ArrowLoop každý v tvé síti bez přihlášení. Všechno, co ukládá, přitom zůstává zašifrované.',
   'new.change.startOver': 'V nabídce úlohy je {entry}. Úloha pak zapomene dosavadní běhy a další porovná obě strany, jako by byl první. Pomůže to, když jednu ze složek obnovíš ze zálohy.',

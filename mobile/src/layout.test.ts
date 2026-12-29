@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   fieldPlace,
+  longestWord,
   rowPlace,
   COLUMN,
   EXPANDED,
@@ -263,6 +264,17 @@ test("where each row decides for itself, a long name takes two lines before its 
   const long = { room: 307, name: 200, box: 150 };
   assert.deepEqual(rowPlace(long, [long, { room: 307, name: 40, box: 180 }]), { width: 150, below: false });
   assert.equal(rowPlace({ ...long, own: true }, []).below, true);
+});
+
+test("where each row decides for itself, a name keeps its longest word whole beside the box", () => {
+  const field = { room: 307, name: 160, box: 180 };
+  assert.equal(rowPlace({ ...field, word: 115 }, []).below, false);
+  assert.equal(rowPlace({ ...field, word: 116 }, []).below, true);
+});
+
+test("a name's longest word ends at a space or a hyphen", () => {
+  assert.equal(longestWord("Alte Fassungen je Datei"), "Fassungen");
+  assert.equal(longestWord("Massenänderungs-Bremse"), "Massenänderungs-");
 });
 
 test("a field in a closed part of the card, which has no width, moves none of the others", () => {

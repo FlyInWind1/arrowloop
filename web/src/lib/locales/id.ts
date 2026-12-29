@@ -2069,7 +2069,7 @@ const id: Translations = {
   'signInSwitch.title': 'Proses masuk',
   'signInSwitch.label': 'Wajib masuk',
   'signInSwitch.hint': 'Kalau ini dimatikan, ArrowLoop terbuka tanpa kata sandi bagi semua orang di jaringan Anda. Yang disimpannya tetap terenkripsi.',
-  'autoBackup.sealedLine': 'Untuk memulihkannya, Anda perlu kata sandi yang terpasang saat cadangan itu dibuat.',
+  'autoBackup.sealedLine': 'Untuk memulihkannya, Anda perlu kata sandi yang terpasang saat cadangan itu dibuat, atau kode pemulihan.',
   'new.change.onePassword': 'Satu kata sandi melindungi semuanya. Selama terpasang, ArrowLoop mengenkripsi tugas, tujuan, pengaturan, riwayat, dan cadangan, dan kartu {title} menyediakan kode pemulihan kalau-kalau kata sandi itu hilang. Kata sandi cadangan yang terpisah sudah tidak ada.',
   'new.change.signInSwitch': 'Kalau {label} dimatikan, semua orang di jaringan Anda membuka ArrowLoop tanpa masuk, sementara semua yang disimpannya tetap terenkripsi.',
   'new.change.startOver': 'Menu sebuah tugas memiliki {entry}. Tugas itu lalu melupakan proses sebelumnya, dan proses berikutnya membandingkan kedua sisi seolah-olah yang pertama. Ini membantu setelah Anda mengembalikan salah satu folder dari cadangan.',

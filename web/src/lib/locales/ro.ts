@@ -2069,7 +2069,7 @@ const ro: Translations = {
   'signInSwitch.title': 'Conectare',
   'signInSwitch.label': 'Cere conectarea',
   'signInSwitch.hint': 'Când e oprit, ArrowLoop se deschide fără parolă pentru oricine din rețeaua ta. Ce păstrează rămâne criptat.',
-  'autoBackup.sealedLine': 'Ca să restaurezi o copie, ai nevoie de parola setată când a fost făcută.',
+  'autoBackup.sealedLine': 'Ca să restaurezi o copie, ai nevoie de parola setată când a fost făcută sau de un cod de recuperare.',
   'new.change.onePassword': 'O singură parolă protejează totul. Cât timp e setată, ArrowLoop criptează sarcinile, destinațiile, setările, istoricul și copiile de rezervă, iar pe cardul {title} găsești coduri de recuperare în caz că o pierzi. Parola separată a copiilor nu mai există.',
   'new.change.signInSwitch': 'Când {label} e oprit, oricine din rețeaua ta deschide ArrowLoop fără autentificare, iar tot ce păstrează rămâne criptat.',
   'new.change.startOver': 'Meniul unei sarcini conține {entry}. Sarcina își uită atunci rulările trecute, iar următoarea compară cele două părți ca și cum ar fi prima. Ajută după ce ai readus unul dintre dosare dintr-o copie de rezervă.',

@@ -2069,7 +2069,7 @@ const sv: Translations = {
   'signInSwitch.title': 'Inloggning',
   'signInSwitch.label': 'Kräv inloggning',
   'signInSwitch.hint': 'När det här är av öppnas ArrowLoop utan lösenord för alla i ditt nätverk. Allt som sparas är fortfarande krypterat.',
-  'autoBackup.sealedLine': 'För att återställa en kopia behöver du lösenordet som gällde när den gjordes.',
+  'autoBackup.sealedLine': 'För att återställa en kopia behöver du lösenordet som gällde när den gjordes, eller en återställningskod.',
   'new.change.onePassword': 'Ett lösenord skyddar allt. Så länge det är satt krypterar ArrowLoop jobb, mål, inställningar, historik och säkerhetskopior, och på kortet {title} finns återställningskoder ifall du tappar bort det. Det separata lösenordet för säkerhetskopior är borta.',
   'new.change.signInSwitch': 'När {label} är av öppnar alla i ditt nätverk ArrowLoop utan att logga in. Allt som sparas är ändå krypterat.',
   'new.change.startOver': 'I menyn för ett jobb finns {entry}. Då glömmer jobbet sina tidigare körningar, och nästa körning jämför båda sidorna som om den vore den första. Det hjälper när du har lagt tillbaka en av mapparna från en säkerhetskopia.',
