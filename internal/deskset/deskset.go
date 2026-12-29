@@ -81,6 +81,7 @@ type Words struct {
 	KindUnusual string `json:"kindUnusual"`
 	KindDiffers string `json:"kindDiffers"`
 	KindWaiting string `json:"kindWaiting"`
+	KindDamaged string `json:"kindDamaged"`
 
 	// Failures are the history's sentences for the kinds of failure
 	// internal/failure names, keyed by kind, or by kind and side as in
@@ -133,6 +134,7 @@ func (w Words) Found(job, kind string, held bool) string {
 		"unusual": pick(w.KindUnusual, said.KindUnusual),
 		"differs": pick(w.KindDiffers, said.KindDiffers),
 		"waiting": pick(w.KindWaiting, said.KindWaiting),
+		"damaged": pick(w.KindDamaged, said.KindDamaged),
 	}[kind]
 	if !held {
 		return strings.ReplaceAll(pick(w.Note, said.Note), "{job}", job) + ": " + what
@@ -164,6 +166,7 @@ func DefaultWords() Words {
 		KindUnusual: "Unusual run",
 		KindDiffers: "Sides still differ",
 		KindWaiting: "Deletions waiting",
+		KindDamaged: "The check found damaged files",
 		EngineSaid:  "The engine reported:",
 	}
 }

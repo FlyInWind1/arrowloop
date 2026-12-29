@@ -384,7 +384,7 @@ func TestAFindingIsSaidInTheInterfaceWordsOrInEnglish(t *testing.T) {
 }
 
 func TestEveryKindOfNoteSaysWhatWasFound(t *testing.T) {
-	for _, kind := range []string{"delete", "change", "empty", "failing", "overdue", "unusual", "differs", "waiting"} {
+	for _, kind := range []string{"delete", "change", "empty", "failing", "overdue", "unusual", "differs", "waiting", "damaged"} {
 		if got := (Words{}).Found("fotos", kind, false); strings.HasSuffix(got, ": ") {
 			t.Errorf("a note of the kind %s reads %q", kind, got)
 		}

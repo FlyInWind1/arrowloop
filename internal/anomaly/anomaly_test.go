@@ -72,3 +72,70 @@ func TestClosedFindingsLeaveAfterAMonthAndWithTheirJob(t *testing.T) {
 		t.Errorf("got %d open and %d closed, want the old one and the removed job's gone", len(open), len(closed))
 	}
 }
+
+func TestDamagedFilesAreCriticalButLeaveTheJobRunning(t *testing.T) {
+	s, _ := Open("")
+	if f, _ := s.Raise(Finding{Job: "fotos", Kind: Damaged, Count: 1}); f.Held || f.Severity != "critical" {
+		t.Errorf("held is %v and the severity %q", f.Held, f.Severity)
+	}
+}
+
+func TestSeenDamageIsNewsAgainOnlyForOtherFiles(t *testing.T) {
+	s, _ := Open("")
+	damage := func(count int, paths ...string) Raised {
+		_, change := s.Raise(Finding{Job: "fotos", Kind: Damaged, Count: count, Paths: paths})
+		return change
+	}
+	see := func() {
+		t.Helper()
+		open, _ := s.List(everyJob)
+		if len(open) != 1 {
+			t.Fatalf("got %+v open, want one finding", open)
+		}
+		if err := s.Acknowledge(open[0].ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	damage(2, "a.jpg", "b.jpg")
+	see()
+	if got := damage(2, "a.jpg", "b.jpg"); got != Unchanged {
+		t.Errorf("the files somebody has seen are news: %v", got)
+	}
+	if got := damage(2, "a.jpg", "c.jpg"); got != New {
+		t.Errorf("another file is no news: %v", got)
+	}
+	if got := damage(2, "a.jpg", "c.jpg"); got != Unchanged {
+		t.Errorf("the open finding was raised a second time: %v", got)
+	}
+	see()
+
+	if got := damage(1, "a.jpg"); got != Unchanged {
+		t.Errorf("one file fewer is news: %v", got)
+	}
+	if got := damage(2, "a.jpg", "c.jpg"); got != New {
+		t.Errorf("a file that was whole in between and went bad again is no news: %v", got)
+	}
+	see()
+	if got := damage(600, "a.jpg", "c.jpg"); got != New {
+		t.Errorf("more files than are listed are no news: %v", got)
+	}
+}
+
+func TestASeenNoteStaysSilentPastAMonthWhileItsCauseLasts(t *testing.T) {
+	s, _ := Open("")
+	now := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
+	s.now = func() time.Time { return now }
+	f, _ := s.Raise(Finding{Job: "fotos", Kind: Damaged, Count: 1, Paths: []string{"a.jpg"}})
+	if err := s.Acknowledge(f.ID); err != nil {
+		t.Fatal(err)
+	}
+
+	now = now.Add(Kept + time.Hour)
+	if _, closed := s.List(everyJob); len(closed) != 0 {
+		t.Errorf("a finding closed more than a month ago is still listed: %+v", closed)
+	}
+	if _, change := s.Raise(Finding{Job: "fotos", Kind: Damaged, Count: 1, Paths: []string{"a.jpg"}}); change != Unchanged {
+		t.Errorf("the file somebody has seen is news again: %v", change)
+	}
+}

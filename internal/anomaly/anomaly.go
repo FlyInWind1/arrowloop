@@ -39,6 +39,8 @@ const (
 	Differs Kind = "differs"
 	// Waiting is a job with deletions nobody has confirmed yet.
 	Waiting Kind = "waiting"
+	// Damaged is a job whose monthly check found files that went bad.
+	Damaged Kind = "damaged"
 )
 
 // Holds reports whether a finding of this kind stops its job.
@@ -49,7 +51,7 @@ func (k Kind) Holds() bool { return k == Delete || k == Change || k == Empty }
 // side that lists nothing are what an attack or a missing disk look like.
 func (k Kind) Severity() string {
 	switch k {
-	case Change, Empty:
+	case Change, Empty, Damaged:
 		return "critical"
 	case Overdue, Waiting:
 		return "info"
@@ -88,8 +90,8 @@ type Finding struct {
 	Seen  time.Time `json:"seen"`
 
 	// Count is the files a brake counted, the failed runs in a row, the days a
-	// schedule has been missed, or the deletions waiting. Known and Limit are
-	// what a brake measured it against.
+	// schedule has been missed, the deletions waiting, or the damaged files.
+	// Known and Limit are what a brake measured it against.
 	Count int `json:"count,omitempty"`
 	Known int `json:"known,omitempty"`
 	Limit int `json:"limit,omitempty"`
@@ -131,6 +133,11 @@ type Finding struct {
 
 // Key is what the finding is kept under: its job's id.
 func (f Finding) Key() string { return jobid.Key(f.JobID, f.Job) }
+
+// within reports whether old already covers every file of f.
+func (f Finding) within(old Finding) bool {
+	return f.Count <= old.Count && !slices.ContainsFunc(f.Paths, func(p string) bool { return !slices.Contains(old.Paths, p) })
+}
 
 // ErrUnknown is returned for an id no open finding carries.
 var ErrUnknown = errors.New("no open finding with that id")
@@ -222,7 +229,7 @@ const (
 // with the new figures. It reports the finding as stored and what changed: a
 // new one is when somebody should be told, and an unchanged one is no news to
 // anybody watching. An acknowledged note whose cause never went away is not
-// raised again.
+// raised again, unless it names other damaged files than were seen.
 func (s *Store) Raise(f Finding) (Finding, Raised) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -250,9 +257,19 @@ func (s *Store) Raise(f Finding) (Finding, Raised) {
 			}
 			return f, Updated
 		}
-		if old.Quiet {
+		if !old.Quiet {
+			continue
+		}
+		if f.Kind != Damaged {
 			return *old, Unchanged
 		}
+		if f.within(*old) {
+			// A file that is whole by now is news if it goes bad again.
+			old.Count, old.Paths, old.Detail = f.Count, f.Paths, f.Detail
+			s.save()
+			return *old, Unchanged
+		}
+		old.Quiet = false
 	}
 	f.ID = strconv.FormatInt(now.UnixNano(), 36)
 	f.Since, f.Seen, f.Open = now, now, true
@@ -379,14 +396,15 @@ func (s *Store) Has(job string, kind Kind) bool {
 
 // List returns the open findings, loudest and then oldest first, and the ones
 // closed within Kept, newest first. Findings of a job that is not among known
-// are dropped for good, as are closed ones past Kept.
+// are dropped for good, as are closed ones past Kept, except that a quiet one
+// is only left out, since it still keeps its note from being raised again.
 func (s *Store) List(known func(job string) bool) (open, closed []Finding) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	cut := s.clock().Add(-Kept)
 	kept := s.list[:0]
 	for _, f := range s.list {
-		if !known(f.JobID) || !f.Open && f.Closed.Before(cut) {
+		if !known(f.JobID) || !f.Open && !f.Quiet && f.Closed.Before(cut) {
 			continue
 		}
 		kept = append(kept, f)
@@ -398,7 +416,7 @@ func (s *Store) List(known func(job string) bool) (open, closed []Finding) {
 	for _, f := range s.list {
 		if f.Open {
 			open = append(open, f)
-		} else {
+		} else if !f.Closed.Before(cut) {
 			closed = append(closed, f)
 		}
 	}

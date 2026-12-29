@@ -87,6 +87,15 @@ func TestSidesThatStillDifferNeedYouOnceWithTheNote(t *testing.T) {
 	}
 }
 
+func TestDamagedFilesNeedYouAsAnError(t *testing.T) {
+	s := snapshot()
+	s.Findings = []anomaly.Finding{{ID: "f1", JobID: "Musik", Job: "Musik", Kind: anomaly.Damaged, Count: 2}}
+
+	if n := needFor(t, Report(s, "en"), "job.damaged"); n.Severity != status.SeverityError || n.Text != "Musik: the check found damaged files (2)." {
+		t.Errorf("the damaged files read %+v", n)
+	}
+}
+
 func TestDeletionsWaitingForAnAnswerNeedYou(t *testing.T) {
 	s := snapshot()
 	s.Findings = []anomaly.Finding{{ID: "f1", JobID: "Musik", Job: "Musik", Kind: anomaly.Waiting, Count: 2}}
@@ -121,7 +130,7 @@ func TestRunsOfJobsThatAreGoneNeedNobody(t *testing.T) {
 }
 
 func TestEveryKindOfFindingHasAText(t *testing.T) {
-	for _, kind := range []anomaly.Kind{anomaly.Delete, anomaly.Change, anomaly.Empty, anomaly.Failing, anomaly.Overdue, anomaly.Unusual, anomaly.Differs} {
+	for _, kind := range []anomaly.Kind{anomaly.Delete, anomaly.Change, anomaly.Empty, anomaly.Failing, anomaly.Overdue, anomaly.Unusual, anomaly.Differs, anomaly.Waiting, anomaly.Damaged} {
 		s := snapshot()
 		s.Findings = []anomaly.Finding{{ID: "f", Job: "Fotos", Kind: kind, Held: kind.Holds(), Count: 4}}
 		r := Report(s, "de")
