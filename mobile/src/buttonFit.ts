@@ -45,7 +45,27 @@ export function buttonRowFit(buttons: ButtonParts[], room: number): RowFit {
   );
 }
 
-/** Whether a button's question has no room beside the others, so it lies over the whole row. */
+/** Where a button stands in its row at rest. */
+export interface Place {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** The box around the buttons on the same line as `id`, or null while that one has no place yet. */
+export function lineAround(places: Record<string, Place>, id: string): (Place & { ids: string[] }) | null {
+  const own = places[id];
+  if (!own) return null;
+  const line = Object.entries(places).filter(([, b]) => b.y < own.y + own.height && b.y + b.height > own.y);
+  const x = Math.min(...line.map(([, b]) => b.x));
+  const y = Math.min(...line.map(([, b]) => b.y));
+  const right = Math.max(...line.map(([, b]) => b.x + b.width));
+  const bottom = Math.max(...line.map(([, b]) => b.y + b.height));
+  return { ids: line.map(([other]) => other), x, y, width: right - x, height: bottom - y };
+}
+
+/** Whether a button's question has no room beside the others, so it lies over its line. */
 export function questionCovers(others: ButtonParts[], question: ButtonParts, room: number, fit: RowFit): boolean {
   return rowWidth([...others, question], fit) > room;
 }

@@ -1259,6 +1259,9 @@ export function GlyphTile({ glyph, color, spoken }: { glyph: string; color: stri
   );
 }
 
+/** A button under a question can neither be pressed nor read out. */
+const OUT_OF_REACH = { pointerEvents: "none", importantForAccessibility: "no-hide-descendants" } as const;
+
 /**
  * A labelled button that follows the label setting. Its glyph comes from the
  * translation key through the web app's rule table; a button without a glyph
@@ -1411,8 +1414,8 @@ export function Button({
   const report = row?.report;
   const fit = row?.fit ?? "roomy";
   const covers = row?.over?.id === id;
-  // Hidden rather than gone, so it comes back with its state once the question over the row falls back.
-  const covered = Boolean(row?.over) && !covers;
+  // It keeps its place under the question, so the other lines of the row stay where they are.
+  const covered = Boolean(row?.over?.under.includes(id));
   const measure = () => {
     if (covered) return;
     report?.(id, { word: showWord ? needOf(word.current) : 0, glyph: showGlyph ? GLYPH : 0, hint: Boolean(hint), snug }, asking);
@@ -1426,6 +1429,7 @@ export function Button({
       onLayout={(e) => {
         const { width, height } = e.nativeEvent.layout;
         if (!asking) atRest.current = { minWidth: width, minHeight: height };
+        if (!hint) row?.place(id, e.nativeEvent.layout);
       }}
       onPress={disabled ? shaking.shake : onPress}
       onPressIn={() => {
@@ -1439,6 +1443,7 @@ export function Button({
       }}
       // A given false would tell a screen reader that a greyed button is available.
       disabled={busy || undefined}
+      {...(covered ? OUT_OF_REACH : null)}
       accessibilityRole="button"
       accessibilityLabel={spoken ?? label}
       accessibilityState={{ selected, disabled: off }}
@@ -1459,10 +1464,10 @@ export function Button({
           ...(hint ? { paddingEnd: HINT_ROOM } : null),
           ...(showWord ? { gap: BUTTON_FIT[fit].gap } : null),
           ...(asking ? atRest.current : null),
-          // The question over the row may reach out past it.
+          // The question over its line may reach out past the row.
           ...(row && !covers ? { maxWidth: "100%" } : null),
-          ...(covers ? { position: "absolute", top: 0, end: 0, width: row?.over?.width, minHeight: row?.over?.height } : null),
-          ...(covered && !hint ? { display: "none" } : null),
+          ...(covers ? { position: "absolute", ...row?.over?.box } : null),
+          ...(covered ? { opacity: 0 } : null),
           transform: [
             { translateX: shaking.shift },
             { scale: press.scale },
@@ -1489,11 +1494,22 @@ export function Button({
       ) : null}
     </AnimatedPressable>
   );
-  if (!hint) return button;
+  if (!hint) {
+    return (
+      <>
+        {covers ? <View style={{ width: atRest.current?.minWidth, height: atRest.current?.minHeight }} /> : null}
+        {button}
+      </>
+    );
+  }
   // As on the README buttons, the (i) lies over the button's end as its
   // sibling, so tapping it opens the bubble and not what the button does.
   return (
-    <View style={covered ? styles.covered : { flexGrow: box.flexGrow, maxWidth: row ? "100%" : undefined }}>
+    <View
+      onLayout={(e) => row?.place(id, e.nativeEvent.layout)}
+      {...(covered ? OUT_OF_REACH : null)}
+      style={{ flexGrow: box.flexGrow, maxWidth: row ? "100%" : undefined, opacity: covered ? 0 : undefined }}
+    >
       {button}
       <View style={styles.readmeHint} pointerEvents="box-none">
         <InfoBubble tip={hint} on={tone === "neutral" || tone === "danger" ? undefined : ink} />
@@ -2661,7 +2677,6 @@ const styles = StyleSheet.create({
   smallButton: { minHeight: SMALL_BUTTON, paddingVertical: space.xs },
   buttonText: { fontSize: text.body, fontWeight: "600", flexShrink: 1 },
   buttonLines: { textAlign: "center" },
-  covered: { display: "none" },
   confirmDrain: { position: "absolute", top: 0, bottom: 0, start: 0 },
   // The README's proportions: the mark 24 in from the start, the name from 63.
   readmeRow: { flexDirection: "row", flexWrap: "wrap", gap: README_GAP },

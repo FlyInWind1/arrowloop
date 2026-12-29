@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buttonRowFit, buttonWidth, questionCovers, type ButtonParts } from "./buttonFit.ts";
+import { buttonRowFit, buttonWidth, lineAround, questionCovers, type ButtonParts } from "./buttonFit.ts";
 
 const save: ButtonParts = { word: 40, glyph: 16 };
 const cancel: ButtonParts = { word: 60, glyph: 16 };
@@ -46,4 +46,15 @@ test("a row that has to wrap moves its buttons together only as far as the wides
   assert.equal(buttonRowFit([short, short], 250), "tight");
   assert.equal(buttonRowFit([short, short], 220), "words");
   assert.equal(buttonRowFit([{ word: 300, glyph: 18, hint: true }], 280), "words");
+});
+
+test("a question in a row that wraps takes only the line its button stands on", () => {
+  const places = {
+    both: { x: 100, y: 0, width: 200, height: 48 },
+    left: { x: 40, y: 56, width: 120, height: 48 },
+    right: { x: 168, y: 56, width: 132, height: 60 },
+  };
+  assert.deepEqual(lineAround(places, "both"), { ids: ["both"], x: 100, y: 0, width: 200, height: 48 });
+  assert.deepEqual(lineAround(places, "left"), { ids: ["left", "right"], x: 40, y: 56, width: 260, height: 60 });
+  assert.equal(lineAround(places, "gone"), null);
 });
