@@ -31,6 +31,8 @@ const ownPassword = "backup"
 type lockFile struct {
 	// Locks holds the lock of every account with a password.
 	Locks map[string]security.BackupLock `json:"locks,omitempty"`
+	// Codes are the recovery codes that open the backups beside the passwords.
+	Codes security.CodeLock `json:"codes,omitzero"`
 	// Password is the backup password of an older version, sealed with the
 	// install's key. It opens the backups made with it until they are locked
 	// again.
@@ -104,6 +106,40 @@ func (l *Lock) Remove(account string) error {
 	return l.write(f)
 }
 
+// SetCodes locks the next backups to codes as well, in place of the recovery
+// codes before. They open nothing while there is no password.
+func (l *Lock) SetCodes(codes []string) error {
+	return l.changeCodes(func(security.CodeLock) (security.CodeLock, error) {
+		if len(codes) == 0 {
+			return security.CodeLock{}, nil
+		}
+		return security.NewCodeLock(codes)
+	})
+}
+
+// DropCode leaves a used recovery code out of the next backups.
+func (l *Lock) DropCode(code string) error {
+	return l.changeCodes(func(have security.CodeLock) (security.CodeLock, error) {
+		if len(have.Recipients) == 0 {
+			return have, nil
+		}
+		return have.Without(code)
+	})
+}
+
+func (l *Lock) changeCodes(change func(security.CodeLock) (security.CodeLock, error)) error {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	f, err := l.read()
+	if err != nil {
+		return err
+	}
+	if f.Codes, err = change(f.Codes); err != nil {
+		return err
+	}
+	return l.write(f)
+}
+
 // Accounts are the accounts with a lock.
 func (l *Lock) Accounts() ([]string, error) {
 	l.mu.Lock()
@@ -134,12 +170,12 @@ func (l *Lock) Lock(doc []byte) ([]byte, error) {
 	if err != nil || len(f.Locks) == 0 {
 		return doc, err
 	}
-	return security.LockBackup(doc, slices.Collect(maps.Values(f.Locks)), l.mark(doc, f))
+	return security.LockBackup(doc, slices.Collect(maps.Values(f.Locks)), f.Codes, l.mark(doc, f))
 }
 
 // LockExport returns a writer that locks an export on its way to w for the same
-// passwords as a backup and for this install, and w itself while backups are
-// not locked.
+// passwords and codes as a backup and for this install, and w itself while
+// backups are not locked.
 func (l *Lock) LockExport(w io.Writer) (io.WriteCloser, error) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
@@ -150,7 +186,7 @@ func (l *Lock) LockExport(w io.Writer) (io.WriteCloser, error) {
 	if len(f.Locks) == 0 {
 		return Unlocked{w}, nil
 	}
-	return security.LockExport(w, slices.Collect(maps.Values(f.Locks)), l.key)
+	return security.LockExport(w, slices.Collect(maps.Values(f.Locks)), f.Codes, l.key)
 }
 
 // Unlocked passes an export on as it is.
@@ -185,13 +221,16 @@ func (l *Lock) Proof() hash.Hash {
 	return mac
 }
 
-// mark differs with the content and the passwords, and tells neither to anyone
-// without the install's key.
+// mark differs with the content, the passwords and the codes, and tells none of
+// them to anyone without the install's key.
 func (l *Lock) mark(doc []byte, f lockFile) string {
 	mac := hmac.New(sha256.New, l.key)
 	mac.Write([]byte("arrowloop:backup"))
 	for _, account := range slices.Sorted(maps.Keys(f.Locks)) {
 		mac.Write([]byte(f.Locks[account].Recipient))
+	}
+	for _, code := range f.Codes.Recipients {
+		mac.Write([]byte(code))
 	}
 	mac.Write(doc)
 	return hex.EncodeToString(mac.Sum(nil))

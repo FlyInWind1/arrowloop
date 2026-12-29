@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"encoding/base64"
 	"errors"
+	"io"
 	"runtime"
 	"runtime/debug"
+	"strings"
 	"testing"
 )
 
@@ -22,7 +24,7 @@ func TestALockedBackupOpensWithEveryPasswordItWasLockedFor(t *testing.T) {
 		locks = append(locks, l)
 	}
 	doc := []byte(sampleConfig)
-	locked, err := LockBackup(doc, locks, "as it was")
+	locked, err := LockBackup(doc, locks, CodeLock{}, "as it was")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -79,5 +81,75 @@ func TestDerivingAKeyGivesItsMemoryBack(t *testing.T) {
 	}
 	if after := held(); after > before+32 {
 		t.Errorf("%d MB held after the keys were made, %d MB before", after, before)
+	}
+}
+
+func TestALockedBackupOpensWithARecoveryCode(t *testing.T) {
+	password, err := NewBackupLock("open sesame")
+	if err != nil {
+		t.Fatal(err)
+	}
+	codes := []string{"abcde-fghjk-mnpqr-stuvw", "bcdef-ghjkm-npqrs-tuvwx"}
+	lock, err := NewCodeLock(codes)
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc := []byte(sampleConfig)
+	locked, err := LockBackup(doc, []BackupLock{password}, lock, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, secret := range []string{codes[0], strings.ToUpper(codes[1]), "open sesame"} {
+		if got, err := OpenBackup(locked, secret); err != nil || !bytes.Equal(got, doc) {
+			t.Errorf("%q opens it as %q, %v", secret, got, err)
+		}
+	}
+	if _, err := OpenBackup(locked, "cdefg-hjkmn-pqrst-uvwxy"); !errors.Is(err, ErrBackupPassword) {
+		t.Errorf("with a code of another set = %v", err)
+	}
+
+	used, err := lock.Without(codes[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	locked, err = LockBackup(doc, []BackupLock{password}, used, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := OpenBackup(locked, codes[0]); !errors.Is(err, ErrBackupPassword) {
+		t.Errorf("with a code used before it was made = %v", err)
+	}
+	if _, err := OpenBackup(locked, codes[1]); err != nil {
+		t.Errorf("with a code left over = %v", err)
+	}
+}
+
+func TestALockedExportOpensWithARecoveryCode(t *testing.T) {
+	password, err := NewBackupLock("open sesame")
+	if err != nil {
+		t.Fatal(err)
+	}
+	const code = "abcde-fghjk-mnpqr-stuvw"
+	lock, err := NewCodeLock([]string{code})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var file bytes.Buffer
+	w, err := LockExport(&file, []BackupLock{password}, lock, bytes.Repeat([]byte{7}, 32))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.Write([]byte("the history")); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.Close(); err != nil {
+		t.Fatal(err)
+	}
+	r, err := OpenExport(&file, nil, code)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := io.ReadAll(r); err != nil || string(got) != "the history" {
+		t.Errorf("it reads as %q, %v", got, err)
 	}
 }

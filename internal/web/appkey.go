@@ -79,8 +79,8 @@ func (s *Server) writeAppPassword(w http.ResponseWriter, r *http.Request) {
 	s.answerKey(w)
 }
 
-// newRecoveryCodes answers with new codes in place of the ones before. Each
-// opens a copy of the settings once, like the password.
+// newRecoveryCodes answers with new codes in place of every one before. Each
+// stands in once for the password or the second factor.
 func (s *Server) newRecoveryCodes(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Current string `json:"current"`
@@ -92,7 +92,13 @@ func (s *Server) newRecoveryCodes(w http.ResponseWriter, r *http.Request) {
 	if !s.mayMakeCodes(w, r, body.Current) {
 		return
 	}
-	codes, err := s.Box.NewCodes()
+	var codes []string
+	var err error
+	if s.ownPassword() {
+		codes, err = s.Box.NewCodes()
+	} else {
+		codes, err = s.SignIn.NewCodes(r.Context())
+	}
 	if errors.Is(err, sealedkey.ErrNoPassword) {
 		writeJSON(w, http.StatusConflict, map[string]string{"code": "noPassword", "error": "set a password first: the codes stand in for it"})
 		return
@@ -107,10 +113,10 @@ func (s *Server) newRecoveryCodes(w http.ResponseWriter, r *http.Request) {
 
 // mayMakeCodes reports whether the visitor of r may have new recovery codes,
 // and answers when not. They open what the password opens, so where nobody
-// signs in the password itself is asked for.
+// signs in the password or a code itself is asked for.
 func (s *Server) mayMakeCodes(w http.ResponseWriter, r *http.Request, password string) bool {
 	if s.ownPassword() {
-		if !s.Box.AppPasswordFits(password) {
+		if !s.Box.MayChange(password) {
 			writeJSON(w, http.StatusForbidden, map[string]string{"code": "wrongPassword", "error": lockbox.ErrWrongPassword.Error()})
 			return false
 		}
@@ -122,8 +128,8 @@ func (s *Server) mayMakeCodes(w http.ResponseWriter, r *http.Request, password s
 	return s.ownerPassword(w, r, password)
 }
 
-// ownerPassword checks the owner's password while the sign-in is off, and
-// answers when it is not the one.
+// ownerPassword checks the owner's password or a recovery code while the
+// sign-in is off, and answers when it is neither.
 func (s *Server) ownerPassword(w http.ResponseWriter, r *http.Request, password string) bool {
 	v, _ := signin.From(r.Context())
 	_, err := s.SignIn.CheckPassword(r, "codes", "", password)
@@ -150,6 +156,9 @@ func (s *Server) ownerPassword(w http.ResponseWriter, r *http.Request, password 
 	}
 	if knows {
 		s.passwordHeard(v.Account, password)
+		return true
+	}
+	if s.Box.UseCode(password) == nil {
 		return true
 	}
 	writeJSON(w, http.StatusForbidden, map[string]string{"code": "wrongPassword", "error": lockbox.ErrWrongPassword.Error()})

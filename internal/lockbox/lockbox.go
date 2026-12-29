@@ -6,6 +6,7 @@ package lockbox
 
 import (
 	"context"
+	"crypto/subtle"
 	"errors"
 	"path/filepath"
 	"slices"
@@ -35,6 +36,9 @@ type Box struct {
 	mu     sync.Mutex
 	runner *daemon.Runner
 	lock   *autobackup.Lock
+	// opener is the recovery code that unlocked the box, in the spelling of
+	// sealedkey. It may be the last one, so it still sets a new password.
+	opener string
 
 	// working keeps one change of form from starting inside another.
 	working sync.Mutex
@@ -83,6 +87,12 @@ func (b *Box) Unlock(secret string) error {
 		return err
 	}
 	b.opened()
+	if code := sealedkey.NormalCode(secret); code != "" {
+		b.mu.Lock()
+		b.opener = code
+		b.mu.Unlock()
+		b.used(code)
+	}
 	return nil
 }
 
@@ -210,15 +220,44 @@ func (b *Box) RemovePassword(account string) error {
 }
 
 // ChangeAppPassword sets the password of an app without a sign-in, or removes
-// it when next is empty. current is the one in force, if there is one.
+// it when next is empty. current is the one in force, if there is one, or a
+// recovery code.
 func (b *Box) ChangeAppPassword(current, next string) error {
-	if !b.AppPasswordFits(current) {
+	if !b.MayChange(current) {
 		return ErrWrongPassword
 	}
+	var err error
 	if next == "" {
-		return errors.Join(b.removeOthers(AppAccount), b.RemovePassword(AppAccount))
+		err = errors.Join(b.removeOthers(AppAccount), b.RemovePassword(AppAccount))
+	} else {
+		err = b.SetPassword(AppAccount, next)
 	}
-	return b.SetPassword(AppAccount, next)
+	if err == nil {
+		b.forgetOpener()
+	}
+	return err
+}
+
+// MayChange reports whether secret is the password of an app without a sign-in
+// or a recovery code, which it uses up.
+func (b *Box) MayChange(secret string) bool {
+	if b.AppPasswordFits(secret) {
+		return true
+	}
+	code := sealedkey.NormalCode(secret)
+	if code == "" {
+		return false
+	}
+	b.mu.Lock()
+	opener := b.opener
+	b.mu.Unlock()
+	return subtle.ConstantTimeCompare([]byte(code), []byte(opener)) == 1 || b.UseCode(code) == nil
+}
+
+func (b *Box) forgetOpener() {
+	b.mu.Lock()
+	b.opener = ""
+	b.mu.Unlock()
 }
 
 // AppPasswordFits reports whether password is the one of an app without a
@@ -238,5 +277,44 @@ func (b *Box) AppPasswordFits(password string) bool {
 // Knows reports whether password is the one account set or signed in with last.
 func (b *Box) Knows(account, password string) bool { return b.lock.Is(account, password) }
 
-// NewCodes makes the recovery codes anew, as sealedkey does.
-func (b *Box) NewCodes() ([]string, error) { return b.key.NewCodes() }
+// NewCodes returns fresh recovery codes in place of the ones before. Each works
+// once wherever one is asked for, and opens the backups made until then.
+func (b *Box) NewCodes() ([]string, error) {
+	codes, err := b.key.NewCodes()
+	if err != nil {
+		return nil, err
+	}
+	b.forgetOpener()
+	if err := b.lock.SetCodes(codes); err != nil {
+		b.logf("the new recovery codes open everything but the backups: %v", err)
+	}
+	return codes, nil
+}
+
+// UseCode uses up a recovery code. One that does not count is
+// sealedkey.ErrWrong.
+func (b *Box) UseCode(code string) error {
+	if err := b.key.UseCode(code); err != nil {
+		return err
+	}
+	b.used(code)
+	return nil
+}
+
+func (b *Box) used(code string) {
+	if err := b.lock.DropCode(code); err != nil {
+		b.logf("a used recovery code still opens the next backups: %v", err)
+	}
+}
+
+// DropCodes ends every recovery code.
+func (b *Box) DropCodes() error {
+	if err := b.key.DropCodes(); err != nil {
+		return err
+	}
+	b.forgetOpener()
+	return b.lock.SetCodes(nil)
+}
+
+// CodesLeft is how many recovery codes are unused.
+func (b *Box) CodesLeft() int { return b.key.CodesLeft() }

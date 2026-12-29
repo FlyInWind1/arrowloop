@@ -59,6 +59,8 @@ type SignIn struct {
 	// that an account has none any more.
 	Password func(account, password string) error
 	Removed  func(account string) error
+	// Codes are the recovery codes of the key.
+	Codes signin.RecoveryCodes
 }
 
 // OpenSignIn opens the sign-in on signin.json. On its first start it takes
@@ -105,6 +107,7 @@ func OpenSignIn(o SignIn) (*signin.Auth, error) {
 			Hash:  o.PasswordHash,
 			Check: func(hash, pw string) bool { return VerifyPassword(o.Key, pw, hash) },
 		},
+		Codes:  o.Codes,
 		Import: func(context.Context) ([]signin.Imported, error) { return imported(old.Get(), o.PasswordHash) },
 		Legacy: signin.Legacy{
 			Password: func(_ context.Context, hash, pw string) (bool, error) { return VerifyPassword(o.Key, pw, hash), nil },

@@ -18,7 +18,7 @@ func lockedExportFor(t *testing.T, plain, key []byte, passwords ...string) []byt
 		locks = append(locks, l)
 	}
 	var out bytes.Buffer
-	w, err := LockExport(&out, locks, key)
+	w, err := LockExport(&out, locks, CodeLock{}, key)
 	if err != nil {
 		t.Fatal(err)
 	}

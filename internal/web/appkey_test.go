@@ -201,7 +201,7 @@ func boxServer(t *testing.T, withSignIn bool) (keyHarness, *lockbox.Box) {
 	s := &web.Server{History: h.history, Runner: h.runner, Key: box.Key(), Box: box}
 	if withSignIn {
 		s.SignIn, err = security.OpenSignIn(security.SignIn{
-			ConfigPath: h.configPath, Key: box.Key(), Password: box.SetPassword, Removed: box.RemovePassword,
+			ConfigPath: h.configPath, Key: box.Key(), Codes: box, Password: box.SetPassword, Removed: box.RemovePassword,
 		})
 		if err != nil {
 			t.Fatal(err)
@@ -354,7 +354,7 @@ func TestNewCodesFollowThePasswordFromTheEnvironment(t *testing.T) {
 	}
 	t.Setenv(web.PasswordHashEnv, hash)
 	auth, err := security.OpenSignIn(security.SignIn{
-		ConfigPath: h.configPath, Key: box.Key(), PasswordHash: hash, Password: box.SetPassword, Removed: box.RemovePassword,
+		ConfigPath: h.configPath, Key: box.Key(), PasswordHash: hash, Codes: box, Password: box.SetPassword, Removed: box.RemovePassword,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -393,7 +393,7 @@ func TestAResetSignInLeavesNoPasswordFromBefore(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	auth, err := security.OpenSignIn(security.SignIn{ConfigPath: h.configPath, Key: box.Key(), Password: box.SetPassword, Removed: box.RemovePassword})
+	auth, err := security.OpenSignIn(security.SignIn{ConfigPath: h.configPath, Key: box.Key(), Codes: box, Password: box.SetPassword, Removed: box.RemovePassword})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -506,5 +506,57 @@ func TestThePhonesOwnBackupAsksForItsPassword(t *testing.T) {
 	status, body = sendKey(t, sameSite(), h.srv, http.MethodPost, "/api/config/restore", asJSON(t, map[string]string{"doc": file, "password": "open sesame"}))
 	if status != http.StatusOK || h.staged(t) != nil {
 		t.Errorf("the key = %d %s, staged %x", status, body, h.staged(t))
+	}
+}
+
+func TestOneSetOfCodesSignsInResetsAndOpensBackups(t *testing.T) {
+	h, box := boxServer(t, true)
+	admin := sameSite()
+	if status, body := sendKey(t, admin, h.srv, http.MethodPut, signin.APIPrefix+"me/password", `{"next":"`+keyPassword+`"}`); status != http.StatusOK {
+		t.Fatalf("setting the password = %d %s", status, body)
+	}
+	var made struct{ Codes []string }
+	if _, body := sendKey(t, admin, h.srv, http.MethodPost, "/api/key/codes", ""); json.Unmarshal([]byte(body), &made) != nil || len(made.Codes) != 5 {
+		t.Fatalf("the recovery codes = %s", body)
+	}
+	backup := func() []byte {
+		_, body := sendKey(t, admin, h.srv, http.MethodPost, "/api/key/backup", "")
+		return []byte(body)
+	}
+	if _, err := security.OpenBackup(backup(), made.Codes[0]); err != nil {
+		t.Errorf("a code opens no backup: %v", err)
+	}
+	if status, body := sendKey(t, sameSite(), h.srv, http.MethodPost, signin.APIPrefix+"reset", `{"code":"`+made.Codes[0]+`","password":"a much newer password"}`); status != http.StatusOK {
+		t.Fatalf("resetting the password with a code = %d %s", status, body)
+	}
+	box.Wait()
+	if n := box.CodesLeft(); n != 4 {
+		t.Errorf("%d codes are left", n)
+	}
+}
+
+func TestACodeStandsInForThePasswordBeforeNewCodes(t *testing.T) {
+	for _, withSignIn := range []bool{false, true} {
+		h, box := boxServer(t, withSignIn)
+		c := sameSite()
+		if withSignIn {
+			if status, body := sendKey(t, c, h.srv, http.MethodPut, signin.APIPrefix+"me/password", `{"next":"`+keyPassword+`"}`); status != http.StatusOK {
+				t.Fatalf("setting the password = %d %s", status, body)
+			}
+			c = h.signedOff(t, c)
+		} else if err := box.SetPassword(lockbox.AppAccount, keyPassword); err != nil {
+			t.Fatal(err)
+		}
+		codes, err := box.NewCodes()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if status, body := sendKey(t, c, h.srv, http.MethodPost, "/api/key/codes", `{"current":"`+codes[4]+`"}`); status != http.StatusOK {
+			t.Errorf("with a sign-in %v, new codes for a code = %d %s", withSignIn, status, body)
+		}
+		if status, body := sendKey(t, c, h.srv, http.MethodPost, "/api/key/codes", `{"current":"`+codes[3]+`"}`); status != http.StatusForbidden {
+			t.Errorf("with a sign-in %v, new codes for a replaced code = %d %s", withSignIn, status, body)
+		}
+		box.Wait()
 	}
 }

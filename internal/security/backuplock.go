@@ -3,15 +3,21 @@ package security
 import (
 	"bufio"
 	"bytes"
+	"crypto/hkdf"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"iter"
 	"runtime/debug"
+	"slices"
 
 	"filippo.io/age"
 	"golang.org/x/crypto/argon2"
+
+	"github.com/junkerderprovinz/parleyport/kit/sealedkey"
 )
 
 // BackupLock locks backups to a password without knowing it: Recipient is an
@@ -58,10 +64,97 @@ func backupIdentity(password string, salt []byte) (*age.HybridIdentity, error) {
 	return age.ParseHybridIdentity(bech32("AGE-SECRET-KEY-PQ-", secret))
 }
 
+// CodeLock locks backups to recovery codes as BackupLock does to a password,
+// with one recipient per code.
+type CodeLock struct {
+	Salt       []byte   `json:"salt"`
+	Recipients []string `json:"recipients"`
+}
+
+// NewCodeLock is the lock that each of codes opens.
+func NewCodeLock(codes []string) (CodeLock, error) {
+	l := CodeLock{Salt: make([]byte, backupSaltLen)}
+	if _, err := rand.Read(l.Salt); err != nil {
+		return CodeLock{}, fmt.Errorf("draw a salt: %w", err)
+	}
+	for _, code := range codes {
+		id, err := codeIdentity(code, l.Salt)
+		if err != nil {
+			return CodeLock{}, err
+		}
+		l.Recipients = append(l.Recipients, id.Recipient().String())
+	}
+	return l, nil
+}
+
+// Without is l for the codes other than code.
+func (l CodeLock) Without(code string) (CodeLock, error) {
+	id, err := codeIdentity(code, l.Salt)
+	if err != nil {
+		return l, err
+	}
+	used := id.Recipient().String()
+	l.Recipients = slices.DeleteFunc(slices.Clone(l.Recipients), func(r string) bool { return r == used })
+	return l, nil
+}
+
+// A recovery code is drawn at random and too long to try, so unlike a password
+// it needs no slow derivation.
+func codeIdentity(code string, salt []byte) (*age.HybridIdentity, error) {
+	secret, err := hkdf.Key(sha256.New, []byte(sealedkey.NormalCode(code)), salt, "arrowloop:recovery-code", 32)
+	if err != nil {
+		return nil, err
+	}
+	return age.ParseHybridIdentity(bech32("AGE-SECRET-KEY-PQ-", secret))
+}
+
+// lockSalts are the salts in a locked file, for whoever opens it with a
+// password or a recovery code.
+type lockSalts struct {
+	Salts [][]byte `json:"salts"`
+	// CodeSalt is missing where no recovery code opens the file.
+	CodeSalt []byte `json:"codeSalt,omitempty"`
+}
+
+// recipients are the keys of locks and codes, whose salts it notes in s.
+func (s *lockSalts) recipients(locks []BackupLock, codes CodeLock) ([]age.Recipient, error) {
+	keys := slices.Clone(codes.Recipients)
+	if len(keys) > 0 {
+		s.CodeSalt = codes.Salt
+	}
+	for _, l := range locks {
+		keys = append(keys, l.Recipient)
+		s.Salts = append(s.Salts, l.Salt)
+	}
+	var to []age.Recipient
+	for _, key := range keys {
+		r, err := age.ParseHybridRecipient(key)
+		if err != nil {
+			return nil, fmt.Errorf("read the key the backups are locked with: %w", err)
+		}
+		to = append(to, r)
+	}
+	return to, nil
+}
+
+// identities are the keys secret may open the file with, the cheapest first.
+func (s lockSalts) identities(secret string) iter.Seq2[*age.HybridIdentity, error] {
+	return func(yield func(*age.HybridIdentity, error) bool) {
+		if s.CodeSalt != nil && sealedkey.NormalCode(secret) != "" && !yield(codeIdentity(secret, s.CodeSalt)) {
+			return
+		}
+		for _, salt := range s.Salts {
+			if !yield(backupIdentity(secret, salt)) {
+				return
+			}
+		}
+	}
+}
+
 // lockedBackup is a locked backup's file.
 type lockedBackup struct {
 	Locked struct {
-		Salts [][]byte `json:"salts"`
+		lockSalts
 		// Mark tells the app that wrote the file whether it still holds the
 		// same setup, which it cannot open the file to find out.
 		Mark string `json:"mark"`
@@ -75,19 +168,14 @@ func readLocked(doc []byte) (lockedBackup, bool) {
 	return file, err == nil && file.Locked.Age != nil
 }
 
-// LockBackup locks doc for the password of every one of locks. BackupMark
-// returns mark again.
-func LockBackup(doc []byte, locks []BackupLock, mark string) ([]byte, error) {
+// LockBackup locks doc for the password of every one of locks and for codes.
+// BackupMark returns mark again.
+func LockBackup(doc []byte, locks []BackupLock, codes CodeLock, mark string) ([]byte, error) {
 	var file lockedBackup
 	file.Locked.Mark = mark
-	var to []age.Recipient
-	for _, l := range locks {
-		r, err := age.ParseHybridRecipient(l.Recipient)
-		if err != nil {
-			return nil, fmt.Errorf("read the key the backups are locked with: %w", err)
-		}
-		to = append(to, r)
-		file.Locked.Salts = append(file.Locked.Salts, l.Salt)
+	to, err := file.Locked.recipients(locks, codes)
+	if err != nil {
+		return nil, err
 	}
 	var box bytes.Buffer
 	w, err := age.Encrypt(&box, to...)
@@ -113,9 +201,7 @@ func BackupMark(doc []byte) (string, bool) {
 // lockedExport is the line before a locked export, which is too large for one
 // JSON document.
 type lockedExport struct {
-	Locked struct {
-		Salts [][]byte `json:"salts"`
-	} `json:"arrowloopExport"`
+	Locked lockSalts `json:"arrowloopExport"`
 }
 
 // lockedExportStart begins that line and nothing else, and lockedExportMax is
@@ -126,22 +212,17 @@ const (
 )
 
 // LockExport returns a writer that locks what goes into it for the password of
-// every one of locks and for the install with key, and writes it to w. It is
-// complete once it is closed, which leaves w open.
-func LockExport(w io.Writer, locks []BackupLock, key []byte) (io.WriteCloser, error) {
+// every one of locks, for codes and for the install with key, and writes it to
+// w. It is complete once it is closed, which leaves w open.
+func LockExport(w io.Writer, locks []BackupLock, codes CodeLock, key []byte) (io.WriteCloser, error) {
 	own, err := ageKey(key)
 	if err != nil {
 		return nil, err
 	}
-	to := []age.Recipient{own.Recipient()}
 	var head lockedExport
-	for _, l := range locks {
-		r, err := age.ParseHybridRecipient(l.Recipient)
-		if err != nil {
-			return nil, fmt.Errorf("read the key the backups are locked with: %w", err)
-		}
-		to = append(to, r)
-		head.Locked.Salts = append(head.Locked.Salts, l.Salt)
+	to, err := head.Locked.recipients(locks, codes)
+	if err != nil {
+		return nil, err
 	}
 	line, err := json.Marshal(head)
 	if err != nil {
@@ -150,11 +231,11 @@ func LockExport(w io.Writer, locks []BackupLock, key []byte) (io.WriteCloser, er
 	if _, err := w.Write(append(line, '\n')); err != nil {
 		return nil, err
 	}
-	return age.Encrypt(w, to...)
+	return age.Encrypt(w, append(to, own.Recipient())...)
 }
 
 // OpenExport reads what LockExport locked, with key, which is nil for none, or
-// password. Any other export reads as it is.
+// password, which may be a recovery code. Any other export reads as it is.
 func OpenExport(r io.Reader, key []byte, password string) (io.Reader, error) {
 	in := bufio.NewReaderSize(r, lockedExportMax)
 	if head, _ := in.Peek(len(lockedExportStart)); string(head) != lockedExportStart {
@@ -180,8 +261,7 @@ func OpenExport(r io.Reader, key []byte, password string) (io.Reader, error) {
 		ids = append(ids, own)
 	}
 	if password != "" {
-		for _, salt := range head.Locked.Salts {
-			id, err := backupIdentity(password, salt)
+		for id, err := range head.Locked.identities(password) {
 			if err != nil {
 				return nil, err
 			}
@@ -204,7 +284,8 @@ func OpenExport(r io.Reader, key []byte, password string) (io.Reader, error) {
 	return plain, nil
 }
 
-// OpenBackup opens what LockBackup locked, and returns any other doc as it is.
+// OpenBackup opens what LockBackup locked with a password or a recovery code,
+// and returns any other doc as it is.
 func OpenBackup(doc []byte, password string) ([]byte, error) {
 	file, ok := readLocked(doc)
 	switch {
@@ -215,8 +296,7 @@ func OpenBackup(doc []byte, password string) ([]byte, error) {
 	case len(file.Locked.Salts) > backupMaxLocks:
 		return nil, errors.New("the backup is damaged: it names too many passwords")
 	}
-	for _, salt := range file.Locked.Salts {
-		id, err := backupIdentity(password, salt)
+	for id, err := range file.Locked.identities(password) {
 		if err != nil {
 			return nil, err
 		}

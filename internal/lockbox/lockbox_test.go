@@ -213,7 +213,7 @@ func moved(t *testing.T) (path string, codes []string) {
 	}
 	dir := t.TempDir()
 	path = filepath.Join(dir, "arrowloop.json")
-	for _, name := range []string{"arrowloop.json", security.KeyFileName} {
+	for _, name := range []string{"arrowloop.json", security.KeyFileName, autobackup.LockFile} {
 		body, err := os.ReadFile(filepath.Join(filepath.Dir(from.path), name))
 		if err != nil {
 			t.Fatal(err)
@@ -310,4 +310,59 @@ func TestAStartDropsThePasswordsOfAccountsThatAreGone(t *testing.T) {
 	if _, err := security.OpenBackup(a.backup(t, time.Now()), "open barley"); err != nil {
 		t.Errorf("the password in force does not open the backup: %v", err)
 	}
+}
+
+func TestACodeWorksOnceForEverything(t *testing.T) {
+	a := start(t, t.TempDir())
+	a.set(t, AppAccount, "open sesame")
+	codes, err := a.NewCodes()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := security.OpenBackup(a.backup(t, time.Now()), codes[1]); err != nil {
+		t.Errorf("a code opens no backup: %v", err)
+	}
+	if err := a.UseCode(codes[1]); err != nil || a.CodesLeft() != 4 {
+		t.Fatalf("using a code = %v, %d left", err, a.CodesLeft())
+	}
+	if err := a.UseCode(codes[1]); !errors.Is(err, sealedkey.ErrWrong) {
+		t.Errorf("using it again = %v", err)
+	}
+	if _, err := security.OpenBackup(a.backup(t, time.Now().Add(48*time.Hour)), codes[1]); !errors.Is(err, security.ErrBackupPassword) {
+		t.Errorf("a backup made after that opens with it: %v", err)
+	}
+	if err := a.ChangeAppPassword(codes[2], "open barley"); err != nil {
+		t.Fatalf("a code does not stand in for the forgotten password: %v", err)
+	}
+	if err := a.ChangeAppPassword(codes[2], "open wheat"); !errors.Is(err, ErrWrongPassword) {
+		t.Errorf("the used code changes the password again: %v", err)
+	}
+	if err := a.DropCodes(); err != nil || a.CodesLeft() != 0 {
+		t.Errorf("dropping the codes = %v, %d left", err, a.CodesLeft())
+	}
+	if _, err := security.OpenBackup(a.backup(t, time.Now().Add(96*time.Hour)), codes[3]); !errors.Is(err, security.ErrBackupPassword) {
+		t.Errorf("a dropped code opens the next backup: %v", err)
+	}
+}
+
+func TestTheCodeThatOpenedTheAppStillSetsANewPassword(t *testing.T) {
+	path, codes := moved(t)
+	b, err := Open(path, keyStore(2), t.Logf)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := b.Unlock(codes[0]); err != nil {
+		t.Fatal(err)
+	}
+	a := serve(t, b, path)
+	if _, err := security.OpenBackup(a.backup(t, time.Now()), codes[0]); !errors.Is(err, security.ErrBackupPassword) {
+		t.Errorf("the used code opens the next backup: %v", err)
+	}
+	if err := a.ChangeAppPassword(codes[0], "open barley"); err != nil {
+		t.Fatalf("setting a password with it = %v", err)
+	}
+	if err := a.ChangeAppPassword(codes[0], "open wheat"); !errors.Is(err, ErrWrongPassword) {
+		t.Errorf("setting a second one = %v", err)
+	}
+	a.Wait()
 }

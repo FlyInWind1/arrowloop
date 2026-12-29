@@ -174,6 +174,7 @@ func (o Options) cmdWeb(ctx context.Context, args []string) error {
 		CodeLog:      os.Stdout,
 		Password:     box.SetPassword,
 		Removed:      box.RemovePassword,
+		Codes:        box,
 	})
 	if err != nil {
 		return err

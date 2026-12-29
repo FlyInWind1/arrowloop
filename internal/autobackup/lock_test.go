@@ -122,3 +122,37 @@ func TestTheBackupPasswordOfAnOlderVersionStaysUntilThereIsAnother(t *testing.T)
 		t.Errorf("the older password comes back again as %q", older)
 	}
 }
+
+func TestTheRecoveryCodesOpenTheBackupsUntilTheyAreUsed(t *testing.T) {
+	codes := []string{"abcde-fghjk-mnpqr-stuvw", "bcdef-ghjkm-npqrs-tuvwx"}
+	dir := t.TempDir()
+	l := OpenLock(dir, lockKey)
+	set(t, l, "owner", "first")
+	if err := l.SetCodes(codes); err != nil {
+		t.Fatal(err)
+	}
+	set(t, l, "owner", "second")
+	l = OpenLock(dir, lockKey)
+	if got := opens(t, l, codes...); len(got) != 2 {
+		t.Errorf("a backup opens with %q", got)
+	}
+	file, err := l.Lock(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := l.DropCode(codes[0]); err != nil {
+		t.Fatal(err)
+	}
+	if got := opens(t, l, codes...); len(got) != 1 || got[0] != codes[1] {
+		t.Errorf("after using one a backup opens with %q", got)
+	}
+	if l.Same(file, doc) {
+		t.Error("a backup the used code opens reads as one of now")
+	}
+	if err := l.SetCodes(nil); err != nil {
+		t.Fatal(err)
+	}
+	if got := opens(t, l, codes...); len(got) != 0 {
+		t.Errorf("without codes a backup opens with %q", got)
+	}
+}
