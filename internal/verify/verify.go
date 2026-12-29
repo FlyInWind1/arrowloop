@@ -24,6 +24,7 @@ import (
 	"time"
 
 	rclonefs "github.com/rclone/rclone/fs"
+	"github.com/rclone/rclone/fs/hash"
 
 	"github.com/junkerderprovinz/arrowloop/internal/apply"
 	"github.com/junkerderprovinz/arrowloop/internal/engine"
@@ -64,6 +65,7 @@ type Finding struct {
 var findingText = map[string]string{
 	"agreedButDiffer":           "the record says both sides agreed on this file, each side still matches what was recorded for it, and the two versions are not the same; no run will notice this by itself",
 	"contentChanged":            "the content of this file on the {side} side changed while its size and time stayed as recorded; no run will notice this by itself",
+	"unreadable":                "the {side} side holds this file and it cannot be read: {error}",
 	"recordDisagreesWithItself": "the record's own two halves describe different files, so this row never stood for an agreement between the sides",
 	"recordedButOnNeitherSide":  "the record has a row for this file and it is on neither side",
 	"onBothSidesUnrecorded":     "this file is on both sides and the record has never heard of it",
@@ -140,49 +142,127 @@ func Check(ctx context.Context, j job.Job, opt Opts) (Report, error) {
 		limit = MaxLimit
 	}
 
+	p, err := gather(ctx, j)
+	defer p.close(ctx)
+	if err != nil {
+		return rep, err
+	}
+	rep.Known = len(p.rows)
+	rep.LeftFiles = len(p.files[plan.Left])
+	rep.RightFiles = len(p.files[plan.Right])
+	rep.Collisions = p.collisions
+
+	ctx = engine.Configure(ctx, p.settings)
+	how := p.how
+	how.checksums = opt.Checksums
+	for _, key := range p.keys {
+		rep.Checked++
+		row, hasRow, byName := p.row(key)
+		if byName {
+			continue
+		}
+		found, ok := judge(ctx, key, p.files[plan.Left][key], p.files[plan.Right][key], row, hasRow, how)
+		if !ok {
+			continue
+		}
+		rep.Found++
+		if len(rep.Findings) < limit {
+			rep.Findings = append(rep.Findings, found)
+		}
+	}
+
+	rep.Returned = len(rep.Findings)
+	rep.Truncated = rep.Found > rep.Returned
+	return rep, nil
+}
+
+// pairs is both sides of a job and its record, lined up to be compared.
+type pairs struct {
+	settings engine.Options
+	how      rules
+	ends     map[plan.Side]rclonefs.Fs
+	files    map[plan.Side]scan.Side
+	rows     map[string]state.Entry
+
+	// keys is every path to compare, sorted, so that a bounded list holds the
+	// same findings on every check and one that stopped can go on.
+	keys []string
+
+	collisions int
+
+	// common is the checksums both sides offer, and free which sides can be
+	// read without a download. Only a check of the content fills them in.
+	common []hash.Type
+	free   map[plan.Side]bool
+}
+
+func (p *pairs) close(ctx context.Context) {
+	apply.Ends{Left: p.ends[plan.Left], Right: p.ends[plan.Right]}.Close(context.WithoutCancel(ctx))
+}
+
+// row is what the record says about a path in the terms the job compares by.
+// byName is set for a pair that goes by its name, whose content may differ.
+func (p *pairs) row(key string) (row state.Entry, hasRow, byName bool) {
+	row, hasRow = p.rows[key]
+	if hasRow && p.files[plan.Left][key] != nil && p.files[plan.Right][key] != nil {
+		if p.how.by == plan.CompareName {
+			return row, true, true
+		}
+		hasRow = !row.NameOnly
+	}
+	// A job that goes by the size does not notice a changed checksum, so a
+	// run would leave the pair as it is.
+	if p.how.by == plan.CompareSize {
+		row.LeftHash, row.RightHash = "", ""
+	}
+	return row, hasRow, false
+}
+
+// gather opens and lists both sides and reads the record. What it opened is
+// in the result even beside an error, for the caller to close.
+func gather(ctx context.Context, j job.Job) (*pairs, error) {
+	p := &pairs{ends: map[plan.Side]rclonefs.Fs{}, files: map[plan.Side]scan.Side{}}
 	if j.Left == "" || j.Right == "" {
-		return rep, errors.New("this job has not been given both sides yet, so there is nothing to compare")
+		return p, errors.New("this job has not been given both sides yet, so there is nothing to compare")
 	}
 	settings, err := j.Options()
 	if err != nil {
-		return rep, fmt.Errorf("this job's own settings cannot be read: %w", err)
+		return p, fmt.Errorf("this job's own settings cannot be read: %w", err)
 	}
+	p.settings = settings
 	// The sides are opened with the job's settings, as a run opens them.
 	ctx = engine.Configure(ctx, settings)
 
 	prev, folds, err := recordOf(ctx, j.State)
 	if err != nil {
-		return rep, err
+		return p, err
 	}
 
 	// Both sides are resolved before either is opened, as the runner does, so
 	// a drive letter now given to another disk is not compared.
-	ends := map[plan.Side]rclonefs.Fs{}
-	defer func() {
-		apply.Ends{Left: ends[plan.Left], Right: ends[plan.Right]}.Close(context.WithoutCancel(ctx))
-	}()
 	for _, side := range sides {
 		resolved, err := volume.Resolve(sideOf(j, side))
 		if err != nil {
-			return rep, fmt.Errorf("the drive the %s side lives on is not attached: %s", side, volume.Describe(sideOf(j, side)))
+			return p, fmt.Errorf("the drive the %s side lives on is not attached: %s", side, volume.Describe(sideOf(j, side)))
 		}
-		f, err := rclonefs.NewFs(ctx, job.Narrow(resolved))
+		f, err := engine.Open(ctx, job.Narrow(resolved))
 		if err != nil {
-			return rep, fmt.Errorf("the %s side could not be opened: %w", side, err)
+			return p, fmt.Errorf("the %s side could not be opened: %w", side, err)
 		}
-		ends[side] = f
+		p.ends[side] = f
 	}
 
 	// Names are matched exactly as a run matches them, or files would be
 	// reported missing that the engine sees fine.
-	scanOpt := scan.Options{FoldCase: foldCase(ends, settings, folds), Exclude: settings.Exclude}
+	scanOpt := scan.Options{FoldCase: foldCase(p.ends, settings, folds), Exclude: settings.Exclude}
 	listings := map[plan.Side]*scan.Listing{}
 	for _, side := range sides {
-		listing, err := scan.List(ctx, ends[side], scanOpt)
+		listing, err := scan.List(ctx, p.ends[side], scanOpt)
 		if err != nil {
-			return rep, fmt.Errorf("the %s side could not be listed: %w", side, err)
+			return p, fmt.Errorf("the %s side could not be listed: %w", side, err)
 		}
 		listings[side] = listing
+		p.files[side] = listing.Files
 	}
 	left, right := listings[plan.Left], listings[plan.Right]
 
@@ -199,20 +279,17 @@ func Check(ctx context.Context, j job.Job, opt Opts) (Report, error) {
 		}
 		visible[key] = entry
 	}
+	p.rows = visible
 
 	// A side that lists nothing while the record knows files gets the engine's
 	// refusal rather than one finding per recorded path.
 	if len(visible) > 0 {
 		for _, side := range sides {
 			if len(listings[side].Files) == 0 {
-				return rep, &plan.EmptySideError{Side: side, Known: len(visible)}
+				return p, &plan.EmptySideError{Side: side, Known: len(visible)}
 			}
 		}
 	}
-
-	rep.Known = len(visible)
-	rep.LeftFiles = len(left.Files)
-	rep.RightFiles = len(right.Files)
 
 	// The scanner drops a colliding key from its side's listing, so its row
 	// would look like a file gone from that side. The preview reports
@@ -223,7 +300,7 @@ func Check(ctx context.Context, j job.Job, opt Opts) (Report, error) {
 			blocked[c.Key] = true
 		}
 	}
-	rep.Collisions = len(blocked)
+	p.collisions = len(blocked)
 
 	skip := leftOut(listings, scanOpt.FoldCase)
 
@@ -237,48 +314,19 @@ func Check(ctx context.Context, j job.Job, opt Opts) (Report, error) {
 		keys[k] = struct{}{}
 	}
 
-	// Sorted, so a bounded list holds the same findings on every check.
-	ordered := make([]string, 0, len(keys))
 	for k := range keys {
-		if blocked[k] || skip(k) {
-			continue
+		if !blocked[k] && !skip(k) {
+			p.keys = append(p.keys, k)
 		}
-		ordered = append(ordered, k)
 	}
-	sort.Strings(ordered)
+	sort.Strings(p.keys)
 
-	window, by := settings.Compare.ModWindow, settings.Compare.CompareBy
-	if by != plan.CompareAuto {
+	window := settings.Compare.ModWindow
+	if settings.Compare.CompareBy != plan.CompareAuto {
 		window = rclonefs.ModTimeNotSupported
 	}
-	how := rules{by: by, checksums: opt.Checksums, window: window, across: plan.Across(window, ends[plan.Left], ends[plan.Right])}
-	for _, key := range ordered {
-		rep.Checked++
-		row, hasRow := visible[key]
-		if hasRow && left.Files[key] != nil && right.Files[key] != nil {
-			if by == plan.CompareName {
-				continue
-			}
-			hasRow = !row.NameOnly
-		}
-		// A job that goes by the size does not notice a changed checksum, so
-		// a run would leave the pair as it is.
-		if by == plan.CompareSize {
-			row.LeftHash, row.RightHash = "", ""
-		}
-		found, ok := judge(ctx, key, left.Files[key], right.Files[key], row, hasRow, how)
-		if !ok {
-			continue
-		}
-		rep.Found++
-		if len(rep.Findings) < limit {
-			rep.Findings = append(rep.Findings, found)
-		}
-	}
-
-	rep.Returned = len(rep.Findings)
-	rep.Truncated = rep.Found > rep.Returned
-	return rep, nil
+	p.how = rules{by: settings.Compare.CompareBy, window: window, across: plan.Across(window, p.ends[plan.Left], p.ends[plan.Right])}
+	return p, nil
 }
 
 // leftOut returns whether a path lies in a folder a side could not read or
