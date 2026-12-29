@@ -313,6 +313,7 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("POST /api/jobs/{name}/stop", s.stopJob)
 	mux.HandleFunc("POST /api/jobs/{name}/check", s.checkJob)
 	mux.HandleFunc("GET /api/jobs/{name}/verify", s.verifyJob)
+	mux.HandleFunc("GET /api/jobs/{name}/file-check", s.readFileCheck)
 	mux.HandleFunc("GET /api/jobs/{name}/duplicates/{side}", s.findDuplicates)
 	mux.HandleFunc("GET /api/jobs/{name}/trash/{side}", s.listTrash)
 	mux.HandleFunc("POST /api/jobs/{name}/trash/{side}/restore", s.restoreTrash)
@@ -425,6 +426,8 @@ func (s *Server) routes() http.Handler {
 
 	// A phone's wake-up runs whatever the schedule says is due.
 	mux.HandleFunc("POST /api/run-due", s.runDue)
+	mux.HandleFunc("GET /api/check-due", s.checkDue)
+	mux.HandleFunc("POST /api/check-due", s.runCheckDue)
 
 	if s.Pairing != nil {
 		s.pairingRoutes(mux)
@@ -522,6 +525,8 @@ type jobView struct {
 	Recent []history.Run `json:"recent"`
 	// VPN is the tunnel of the built-in VPN the job's runs go through.
 	VPN job.VPNTunnel `json:"vpn,omitempty"`
+	// Check is what the engine's own checks of the job's files came to.
+	Check *daemon.Check `json:"check,omitempty"`
 }
 
 // recentRuns is how many runs a job list shows per job.
@@ -566,6 +571,7 @@ func (s *Server) listJobs(w http.ResponseWriter, r *http.Request) {
 		keys[i] = j.Key()
 	}
 	recent, _ := s.History.EachRecent(r.Context(), keys, recentRuns)
+	checks := s.Runner.Checks(r.Context())
 	noLogin := seesNoLogin(r)
 	out := make([]jobView, 0, len(cfg.Jobs))
 	for _, j := range cfg.Jobs {
@@ -588,6 +594,9 @@ func (s *Server) listJobs(w http.ResponseWriter, r *http.Request) {
 		if when, ok, err := s.History.LastSuccess(r.Context(), key); err == nil && ok {
 			stamp := when.UTC().Format(time.RFC3339)
 			v.LastSuccess = &stamp
+		}
+		if c := checks[key]; c.Last != nil || c.Going != nil {
+			v.Check = &c
 		}
 		last, _ := s.Runner.LastTurn(r.Context(), key)
 		if when, ok := nextRun(cfg, j, last, time.Now()); ok {

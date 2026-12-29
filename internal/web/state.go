@@ -69,6 +69,8 @@ func (s *Server) forgetJobState(w http.ResponseWriter, r *http.Request) {
 	}
 	defer release()
 
+	// A check still reading the record would keep Windows from removing it.
+	s.Runner.StopCheck()
 	// A leftover -wal could be opened against the next database created under
 	// the same name.
 	removed := 0
@@ -84,6 +86,7 @@ func (s *Server) forgetJobState(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	s.Runner.ForgetChecks(r.Context(), job.Key())
 	writeJSON(w, http.StatusOK, map[string]any{"removed": removed})
 }
 

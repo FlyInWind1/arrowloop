@@ -153,6 +153,7 @@ var ownRoutes = []struct{ method, path, body string }{
 	{http.MethodDelete, "/api/remotes/cloud", ""},
 	{http.MethodPost, "/api/notify/test", "{}"},
 	{http.MethodPost, "/api/run-due", "{}"},
+	{http.MethodPost, "/api/check-due", "{}"},
 	{http.MethodGet, "/api/connect", ""},
 	{http.MethodPost, "/api/connect/activate", "{}"},
 	{http.MethodPost, "/api/connect/reveal", "{}"},
