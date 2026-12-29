@@ -7,6 +7,7 @@ import { LearningRings } from "../learningRings";
 import { Tiles } from "../tiles";
 import { clock } from "../clock";
 import { mayRunJob } from "../fileAccess";
+import { damagedRows } from "../fileCheck";
 import { useT } from "../i18n";
 import type { MoreStack } from "../nav";
 import { jobSides } from "../sides";
@@ -25,6 +26,7 @@ import {
   type Severity,
 } from "../../../web/src/lib/anomalies";
 import { errorText } from "../../../web/src/lib/errorText";
+import type { FileCheckReport } from "../../../web/src/lib/fileCheck";
 import { sayFailure, type Failure } from "../../../web/src/lib/failure";
 import type { TranslationKey } from "../i18n";
 import {
@@ -59,6 +61,9 @@ const BADGE_TONE: Record<Severity, "fail" | "warn" | "neutral"> = {
 
 /** How many of the files a brake counted a card names; the rest are counted. */
 const SHOWN_FILES = 10;
+
+/** How many damaged files it names, since each has to be put right by hand. Hundreds of rows stall the scroll. */
+const SHOWN_DAMAGED = 100;
 
 /**
  * What the engine found about the jobs, laid out as the web's Anomalies page:
@@ -242,9 +247,10 @@ function SeverityTiles({
 /**
  * One open finding with everything it has to say and its answers: how bad it
  * is, the job, what happened, the figures, the engine's words for a failure,
- * the files a brake counted, and the way out. A held job has two answers, run
- * or take back, with the one usually meant last; a note is acknowledged or the
- * job is run, and deletions to confirm lead to the preview. Every button is quiet, since a button inside a card is never the
+ * the files a brake counted or a check found damaged, and the way out. A held
+ * job has two answers, run or take back, with the one usually meant last; a
+ * note is acknowledged or the job is run, and deletions to confirm lead to the
+ * preview. Every button is quiet, since a button inside a card is never the
  * screen's accent. Every card starts at the height of the plainest one, and a
  * card with more to say opens in place.
  */
@@ -266,7 +272,10 @@ function FindingCard({
   onPreview: () => void;
 }) {
   const { t, lang } = useT();
-  const paths = (f.paths ?? []).slice(0, SHOWN_FILES);
+  const damaged = f.kind === "damaged";
+  const [report, setReport] = useState<FileCheckReport | null>(null);
+  const files = damaged ? damagedRows(f.paths, report, t, places) : (f.paths ?? []).map((path) => ({ path, said: undefined }));
+  const paths = files.slice(0, damaged ? SHOWN_DAMAGED : SHOWN_FILES);
   const unnamed = (f.count ?? 0) - paths.length;
   const shown = figures(f, t, lang);
   const failed = f.kind === "failing" && !!f.detail;
@@ -275,10 +284,20 @@ function FindingCard({
   const [cut, setCut] = useState(false);
   const more = shown.length > 0 || failed || paths.length > 0 || cut;
 
+  useEffect(() => {
+    if (!damaged || !expanded) return;
+    let shows = true;
+    // The paths stand without it.
+    api.fileCheck(f.job).then((got) => shows && setReport(got), () => {});
+    return () => {
+      shows = false;
+    };
+  }, [damaged, expanded, f.job, f.count, f.seen]);
+
   const open = <Button key="open" label={t("anomaly.openJob")} labelKey="anomaly.openJob" onPress={onOpenJob} />;
   let answers;
-  if (f.kind === "unusual") {
-    // The run already happened, so there is nothing to run again.
+  if (f.kind === "unusual" || f.kind === "damaged") {
+    // The run already happened, and none mends a damaged file.
     answers = [
       <Button key="ack" label={t("anomaly.acknowledge")} labelKey="anomaly.acknowledge" onPress={onAcknowledge} />,
       open,
@@ -334,8 +353,11 @@ function FindingCard({
           {paths.length > 0 ? (
             <View style={styles.files}>
               <AxisLabel hint={t(filesHint(f))}>{t("anomaly.files")}</AxisLabel>
-              {paths.map((path) => (
-                <Mono key={path}>{path}</Mono>
+              {paths.map(({ path, said }) => (
+                <View key={path}>
+                  <Mono>{path}</Mono>
+                  {said ? <Caption>{said}</Caption> : null}
+                </View>
               ))}
               {unnamed > 0 ? <Caption>{t("anomaly.filesMore", { count: unnamed })}</Caption> : null}
             </View>

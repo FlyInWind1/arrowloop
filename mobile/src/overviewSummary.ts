@@ -1,4 +1,5 @@
 import { statusSummaryView, type StatusSummaryTone, type StatusSummaryView } from "@glimstone/core/statusSummary";
+import { needsSomebody, type Finding } from "../../web/src/lib/anomalies.ts";
 import type { Headline } from "../../web/src/lib/overviewHead";
 import type { TranslationKey } from "./i18n";
 
@@ -22,6 +23,15 @@ export interface SummaryTile {
 }
 
 /**
+ * How many findings wait for somebody and how many only note something, as
+ * headOf takes them. Switching the notes off hides only the latter.
+ */
+export function countFindings(findings: Finding[], notesOn: boolean): { held: number; notes: number } {
+  const held = findings.filter(needsSomebody).length;
+  return { held, notes: notesOn ? findings.length - held : 0 };
+}
+
+/**
  * The top of the overview as GlimStone's status summary has it: the tone of
  * its one sentence and only the counts that want something, each with the
  * button that opens where it is taken care of. A failed run is red and
@@ -35,6 +45,7 @@ export function overviewSummary(
     failing,
     conflicts,
     findings,
+    notesOn = true,
     jobs = 0,
     last,
   }: {
@@ -42,8 +53,10 @@ export function overviewSummary(
     /** Jobs whose newest run failed. */
     failing: number;
     conflicts: number;
-    /** The findings that wait for a look, zero while the notes are switched off. */
+    /** The findings that wait for a look. */
     findings: number;
+    /** Off, the findings lead to the job list, since the Anomalies screen has no place in the menu then. */
+    notesOn?: boolean;
     jobs?: number;
     /** When the newest run ended, as its time and its day. */
     last?: { time: string; day: string };
@@ -56,7 +69,7 @@ export function overviewSummary(
   const counted = [
     { count: failing, label: t("status.failed"), tone: "fail" as const, action: open({ tab: "JobsTab" }, "overview.need.show") },
     { count: conflicts, label: t("nav.conflicts"), action: open({ tab: "ConflictsTab" }, "overview.need.resolve") },
-    { count: findings, label: t("nav.anomalies"), action: open({ screen: "Anomalies" }, "overview.need.review") },
+    { count: findings, label: t("nav.anomalies"), action: notesOn ? open({ screen: "Anomalies" }, "overview.need.review") : open({ tab: "JobsTab" }, "overview.need.show") },
   ];
   const view = statusSummaryView<string>(tone, counted);
   const tileTones: TileTone[] = ["fail", "warn", "info"];

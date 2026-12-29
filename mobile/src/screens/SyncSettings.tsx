@@ -99,6 +99,12 @@ export function SyncSettings() {
             onChange={(notifyNotes) => saveAnomalies({ notifyNotes })}
           />
         ) : null}
+        <Toggle
+          label={t("settings.autoCheck")}
+          hint={t("phone.autoCheckHint")}
+          value={!(settings?.autoCheck as { off?: boolean } | undefined)?.off}
+          onChange={(on) => void update({ autoCheck: { off: !on } })}
+        />
       </Section>
 
       {/* Neither power condition holds a run started by hand. */}

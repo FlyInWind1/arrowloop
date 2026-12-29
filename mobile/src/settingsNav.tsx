@@ -2,6 +2,7 @@ import { NavigationContext, NavigationRouteContext } from "@react-navigation/nat
 import { componentText } from "@glimstone/core/componentTexts";
 import { useContext, useMemo, type ReactNode } from "react";
 import { AccessibilityInfo, Animated, I18nManager, ScrollView, StyleSheet, Text, View } from "react-native";
+import { needsSomebody } from "../../web/src/lib/anomalies";
 import { stepJob } from "../../web/src/lib/jobOrder";
 import { useFrame } from "./frame";
 import { Glyph } from "./glyphs";
@@ -121,7 +122,7 @@ function Head({ onOpen }: { onOpen: (screen: "Anomalies" | "TrashAll") => void }
   const { t } = useT();
   const { p, corners, edge, flat } = useTheme();
   const { findings, trash, anomaliesOn } = useWaiting();
-  const held = findings?.some((f) => f.held) ?? false;
+  const waits = findings?.some(needsSomebody) ?? false;
   return (
     <View style={styles.head}>
       {settingsHead(anomaliesOn !== false).map((place) => {
@@ -142,7 +143,7 @@ function Head({ onOpen }: { onOpen: (screen: "Anomalies" | "TrashAll") => void }
             </Text>
             {count ? (
               <View style={styles.squareCount}>
-                <Badge label={String(count)} tone={findingsHere && held ? "warn" : "neutral"} />
+                <Badge label={String(count)} tone={findingsHere && waits ? "warn" : "neutral"} />
               </View>
             ) : null}
           </Press>
