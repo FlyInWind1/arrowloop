@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/junkerderprovinz/arrowloop/internal/joblock"
 )
 
 // A leftover -wal could be opened against the next database of the same name.
@@ -52,6 +54,31 @@ func TestForgettingAJobsStateTakesItsSiblings(t *testing.T) {
 	// A job whose database was never created must still be deletable.
 	if resp, body := doJSON(t, h.srv, http.MethodDelete, "/api/jobs/"+name+"/state", ""); resp.StatusCode != http.StatusOK {
 		t.Errorf("deleting it twice: %s %s", resp.Status, body)
+	}
+}
+
+func TestForgettingTheStateOfARunningJobIsRefused(t *testing.T) {
+	h := newHarness(t)
+	j := h.runner.Config().Jobs[0]
+	release, held, err := joblock.Take(filepath.Dir(j.State), j.Key())
+	if held || err != nil {
+		t.Fatalf("lock the job: held %v, %v", held, err)
+	}
+	if err := os.WriteFile(j.State, []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	resp, body := doJSON(t, h.srv, http.MethodDelete, "/api/jobs/"+j.Name+"/state", "")
+	if resp.StatusCode != http.StatusConflict || !strings.Contains(body, `"code":"job-running"`) || !strings.Contains(body, `"job":"`+j.Name+`"`) {
+		t.Errorf("answered %s %s", resp.Status, body)
+	}
+	if _, err := os.Stat(j.State); err != nil {
+		t.Errorf("the record of the run is gone: %v", err)
+	}
+
+	release()
+	if resp, body := doJSON(t, h.srv, http.MethodDelete, "/api/jobs/"+j.Name+"/state", ""); resp.StatusCode != http.StatusOK {
+		t.Errorf("after the run: %s %s", resp.Status, body)
 	}
 }
 

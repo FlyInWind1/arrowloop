@@ -11,7 +11,9 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/junkerderprovinz/arrowloop/internal/daemon"
 	jobpkg "github.com/junkerderprovinz/arrowloop/internal/job"
+	"github.com/junkerderprovinz/arrowloop/internal/joblock"
 	"github.com/junkerderprovinz/arrowloop/internal/ownfiles"
 )
 
@@ -51,6 +53,22 @@ func (s *Server) forgetJobState(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// A run writes to the database until it ends, here or in another process.
+	release, held, err := joblock.Take(filepath.Dir(job.State), job.Key())
+	switch {
+	case held:
+		writeJSON(w, http.StatusConflict, map[string]any{
+			"error":  daemon.ErrAlreadyRunning.Error(),
+			"code":   jobRunning,
+			"values": map[string]string{"job": job.Name},
+		})
+		return
+	case err != nil:
+		writeError(w, http.StatusInternalServerError, err)
+		return
+	}
+	defer release()
+
 	// A leftover -wal could be opened against the next database created under
 	// the same name.
 	removed := 0
@@ -68,6 +86,9 @@ func (s *Server) forgetJobState(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"removed": removed})
 }
+
+// jobRunning is the code for a change that has to wait for the job's run.
+const jobRunning = "job-running"
 
 // maybeDatabase reports whether the file at path can be one of ArrowLoop's
 // databases: it is named or begins as one, or does not exist yet. The
