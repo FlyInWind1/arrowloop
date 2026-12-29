@@ -10,6 +10,7 @@ import type { FlipRun } from "./planFlip";
 import type { EngineSettings } from "./settings";
 import type { Built } from "./toolRows";
 import type { FindingListing, JobLearning } from "../../web/src/lib/anomalies";
+import type { FileCheck, FileCheckReport } from "../../web/src/lib/fileCheck";
 import type { RunAtStart } from "../../web/src/lib/atStart";
 import type { RefusedCertificate } from "../../web/src/lib/certificate";
 import type { Comparison } from "../../web/src/lib/compare";
@@ -65,6 +66,8 @@ export interface Job {
   includesNothing?: boolean;
   /** What a run deletes is gone for good, the other version of a decided conflict too. */
   noTrash?: boolean;
+  /** The monthly check of its files, missing until one has begun. */
+  check?: FileCheck;
 }
 
 /** What an engine can wait for: the password of its settings, or that of a locked rclone file. */
@@ -587,9 +590,10 @@ export interface RunEvent {
   /**
    * `group` names no job and says only that the pairing group changed. A
    * preview sends how far it has read as `previewing`, with the fields of a
-   * progress event, and ends with `previewed`.
+   * progress event, and ends with `previewed`. `check` names no job either and
+   * says that a check of files has started or ended.
    */
-  phase: "started" | "progress" | "finished" | "moving" | "anomaly" | "group" | "previewing" | "previewed" | "device";
+  phase: "started" | "progress" | "finished" | "moving" | "anomaly" | "group" | "previewing" | "previewed" | "device" | "check";
   error?: string;
   /** On "finished": a safety brake refused the run, which is a finding and no failure. */
   held?: boolean;
@@ -752,6 +756,8 @@ export const api = {
   /** Answers a held job: "run" lets the refused change through as shown, "back" undoes it. `mark` names the change that was shown. */
   answerAnomaly: (id: string, answer: "run" | "back", mark?: string) =>
     call<void>(`/api/anomalies/${name(id)}/${answer}`, { method: "POST", ...(mark ? { body: JSON.stringify({ mark }) } : {}) }),
+  /** A job's monthly check with the files its last one found, at most 500. */
+  fileCheck: (job: string) => call<FileCheckReport>(`/api/jobs/${name(job)}/file-check`),
   acknowledgeAnomaly: (id: string) => call<void>(`/api/anomalies/${name(id)}/acknowledge`, { method: "POST" }),
   /**
    * Carries out choices on one job's conflicts; a 409 means the job is running.

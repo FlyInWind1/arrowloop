@@ -61,8 +61,9 @@ SOMETIMES = {
     "Run": {"Failure", "NoTrash", "Stopped", "StopReason"},
     # Only a job whose drive or folder is gone carries since when, only a
     # one-way job told to wait for older files carries the age, and only one
-    # whose shared include lists are empty says it takes nothing.
-    "Job": {"away", "minAgeDays", "includesNothing"},
+    # whose shared include lists are empty says it takes nothing. A job is due
+    # for its first check of files after a day.
+    "Job": {"away", "minAgeDays", "includesNothing", "check"},
     # An instance that answered has jobs and no error. Only one that is away
     # carries lastSeen, and an address only where its announce named one.
     "OtherInstance": {"address", "jobs", "lastSeen", "error"},

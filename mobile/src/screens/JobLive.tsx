@@ -9,11 +9,14 @@ import { stoppedText } from "../../../web/src/lib/runLog";
 import { nextRunLine } from "../../../web/src/lib/timeLeft";
 import { ButtonRow } from "../buttonRow";
 import { mayRun } from "../fileAccess";
+import { checkLines, onItsJob } from "../fileCheck";
+import { FindingLine } from "../findingLine";
 import { findingText, useT } from "../i18n";
 import type { JobsStack, Nav } from "../nav";
 import { softOn, space, text } from "../theme";
 import { useReadAgain } from "../useEngine";
 import { newestRead } from "../newest";
+import { useWaiting } from "../waiting";
 import { runButtonOff } from "../runButton";
 import { Badge, Body, Button, Caption, Empty, Press, Section, Tip, useTheme } from "../ui";
 import { counters } from "../runLine";
@@ -23,6 +26,9 @@ import { CardMenu, type CardAction, type CardEntry } from "../CardMenu";
 import { jobMenu } from "../jobMenu";
 import { sidePair } from "../sides";
 import { RunSheet, type Opened } from "../runSheet";
+
+/** How often the page asks how far a check under way has got. */
+const CHECK_EVERY_MS = 5000;
 
 /**
  * The actions and recent runs of a saved job, shown above its fields in
@@ -77,6 +83,7 @@ export function JobLive({
     setFound(out);
   };
 
+  const { anomaliesOn, findings } = useWaiting();
   const [ask] = useState(newestRead);
   const load = useCallback(async () => {
     const current = ask();
@@ -100,6 +107,14 @@ export function JobLive({
   // progress bar and the running run's counts are what shows how far it got.
   useReadAgain(load);
 
+  // A check sends an event only as it starts and ends.
+  const checking = job?.check?.going?.running ?? false;
+  useEffect(() => {
+    if (!checking) return;
+    const timer = setInterval(() => void load(), CHECK_EVERY_MS);
+    return () => clearInterval(timer);
+  }, [checking, load]);
+
   const act = async (what: string, fn: () => Promise<unknown>) => {
     setBusy(what);
     try {
@@ -118,6 +133,7 @@ export function JobLive({
   }, []);
 
   if (!job) return null;
+  const finding = onItsJob(anomaliesOn, findings ?? [], job.name);
   const last = job.recent[0];
   const next = nextRunLine(job, (at) => dayClockWithin(at, lang, t), t, lang);
   const [upper, lower] = sidePair(job.left, job.right, t);
@@ -158,6 +174,7 @@ export function JobLive({
         {!job.running && last && failed(last) ? <FailedBecause run={last} job={job} /> : null}
         {next ? <Caption>{next}</Caption> : null}
         {job.held ? <Badge label={t(`jobs.held.${job.held}`)} /> : null}
+        {finding ? <FindingLine finding={finding} job={job} onPress={() => nav.navigate("Anomalies", { job: job.name })} /> : null}
         <ButtonRow>
           <Button
             // Cancel rather than pause, since "pause" is the word for holding
@@ -175,6 +192,9 @@ export function JobLive({
           />
           <CardMenu items={menu} />
         </ButtonRow>
+        {checkLines(job.check, t, lang, (at) => clock(at, lang)).map((line) => (
+          <Caption key={line}>{line}</Caption>
+        ))}
 
         {found !== null && found.length === 0 ? <Body>{t("check.healthy")}</Body> : null}
         {/* Capped, since hundreds of rows stall the scroll. */}

@@ -20,7 +20,7 @@ import { ButtonRow } from "../buttonRow";
 import { clock, dayClockWithin } from "../clock";
 import { Glyph } from "../glyphs";
 import { markForSide } from "../jobMark";
-import { groupFindings, shortLine, type Finding } from "../../../web/src/lib/anomalies";
+import type { Finding } from "../../../web/src/lib/anomalies";
 import { describeCadence, readCadence } from "../../../web/src/lib/cadence";
 import { failureLine } from "../../../web/src/lib/failure";
 import { unreachedLine } from "../../../web/src/lib/outOfReach";
@@ -32,6 +32,8 @@ import { byJobOrder, stepJob } from "../../../web/src/lib/jobOrder";
 import { nextRunLine } from "../../../web/src/lib/timeLeft";
 import { own } from "../../../web/src/lib/own";
 import { mayRun, mayRunAll } from "../fileAccess";
+import { loudestOf } from "../fileCheck";
+import { FindingLine } from "../findingLine";
 import { listRuns, type ListRun } from "../listRuns";
 import { useT, type T } from "../i18n";
 import { GroupHead, GroupWindow, newGroupId, useFolded, type HeadMoving } from "../jobGroups";
@@ -529,7 +531,7 @@ export function Jobs() {
         ) : (
           <JobCard
             {...common}
-            finding={groupFindings(findings.filter((f) => f.job === item.name))[0]?.findings[0]}
+            finding={loudestOf(findings, item.name)}
             onFinding={() => nav.navigate("Anomalies", { job: item.name })}
             menu={menuFor(item)}
             // Either side can be the target; the right is the usual one.
@@ -831,16 +833,7 @@ function JobCard({
     </>
   );
 
-  // What the engine found, as one line that leads to the Anomalies screen,
-  // which holds the files and the answers.
-  const found = finding ? (
-    <Press onPress={onFinding} accessibilityRole="button" style={styles.finding}>
-      <Glyph name="IconAnomalies" color={p.textSub} />
-      <Text style={[styles.findingText, { color: p.text }]} numberOfLines={2}>
-        {`${t(`anomaly.kind.${finding.kind}`)} · ${shortLine(finding, t, sidePair(job.left, job.right, t), lang)}`}
-      </Text>
-    </Press>
-  ) : null;
+  const found = finding ? <FindingLine finding={finding} job={job} onPress={onFinding} /> : null;
 
   const status = (
     <JobStatus
@@ -1333,8 +1326,6 @@ const styles = StyleSheet.create({
   joins: { flex: 1, minWidth: 0, gap: space.sm },
   state: { flexShrink: 0, maxWidth: "45%", alignItems: "flex-end", gap: space.sm },
   way: { flexDirection: "row", alignItems: "center", gap: space.sm },
-  finding: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: 44 },
-  findingText: { flex: 1, fontSize: text.subline, lineHeight: 18 },
   failure: { fontSize: text.subline, lineHeight: 18 },
   // Room at the end so the floating button does not cover the last row.
   list: { padding: space.lg, gap: space.md, paddingBottom: FAB_ROOM },

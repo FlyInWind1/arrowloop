@@ -65,6 +65,16 @@ test("a run's events read again at most once a second, the last one of a burst i
   assert.equal(reads, 2);
 });
 
+test("a check of files that starts or ends has a job's page read again", () => {
+  const { cues, fire, tick } = fake();
+  let reads = 0;
+  follow(cues, () => reads++);
+  fire.event("check");
+  tick(1000);
+  fire.event("check");
+  assert.equal(reads, 2);
+});
+
 test("progress frames read nothing again", () => {
   const { cues, fire, tick } = fake();
   let reads = 0;
