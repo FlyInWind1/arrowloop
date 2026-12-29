@@ -20,7 +20,7 @@ import { Card } from '../lib/glimstone/Card'
 import { useJobConfig } from './Editor'
 import { openHistory } from './History'
 import { useEngineSettings } from './settings/engineSettings'
-import type { Finding } from '../lib/anomalies'
+import { needsSomebody, type Finding } from '../lib/anomalies'
 import { api, type Job, type OpenConflict, type RunEvent, type Run } from '../lib/api'
 import { dayTime, dayTimeWithin } from '../lib/dayTime'
 import { useT, type TranslationKey } from '../lib/i18n'
@@ -82,12 +82,12 @@ export function Overview({
   const menu = useJobMenu(config)
 
   const empty = jobs.length === 0
-  const held = findings.filter((f) => f.held)
+  const waiting = findings.filter(needsSomebody).length
   const head = headOf({
     jobs,
     conflicts: counts.conflicts,
-    held: anomalies ? held.length : 0,
-    notes: anomalies ? findings.length - held.length : 0,
+    held: waiting,
+    notes: anomalies ? findings.length - waiting : 0,
   })
   const running = jobs.filter((j) => j.running)
   // Paused jobs and drafts stay out of "run all", as they would on a schedule.
@@ -119,7 +119,8 @@ export function Overview({
           paused={!!settings.draft.pauseAutomatic}
           failed={jobs.filter(failing).length}
           conflicts={counts.conflicts}
-          findings={anomalies ? counts.findings : 0}
+          findings={anomalies ? counts.findings : waiting}
+          reviewAt={anomalies ? '/anomalies' : '/jobs'}
         />
       )}
 
@@ -212,6 +213,7 @@ function Summary({
   failed,
   conflicts,
   findings,
+  reviewAt,
 }: {
   headline: Exclude<Headline, 'empty'>
   jobs: Job[]
@@ -219,6 +221,7 @@ function Summary({
   failed: number
   conflicts: number
   findings: number
+  reviewAt: string
 }) {
   const { t, locale } = useT()
   const { last, next } = lastAndNext(jobs)
@@ -227,7 +230,7 @@ function Summary({
   const needs: StatusNeed[] = [
     { count: failed, tone: 'fail', label: t('status.failed'), action: go(t('overview.need.show'), '/jobs') },
     { count: conflicts, tone: 'warn', label: t('nav.conflicts'), action: go(t('overview.need.resolve'), '/conflicts') },
-    { count: findings, tone: 'info', label: t('nav.anomalies'), action: go(t('overview.need.review'), '/anomalies') },
+    { count: findings, tone: 'info', label: t('nav.anomalies'), action: go(t('overview.need.review'), reviewAt) },
   ]
   const calm = needs.every((need) => !need.count)
   const ahead = paused ? t('automatic.paused') : next && t('jobs.fact.next', { when: when(next) })

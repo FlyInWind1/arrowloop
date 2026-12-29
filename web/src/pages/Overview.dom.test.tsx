@@ -139,6 +139,21 @@ describe('the overview', () => {
     expect(tiles().some((text) => text?.includes('Anomalies'))).toBe(false)
   })
 
+  it.each([
+    ['a held job', { held: true, kind: 'delete' }],
+    ['damaged files', { held: false, kind: 'damaged' }],
+  ])('waits for the person over %s, also while the notes are off', (_, what) => {
+    const finding = { id: 'a', job: 'photos', ...what } as Finding
+    for (const anomalies of [true, false]) {
+      page({ anomalies, findings: [finding], counts: { ...none, findings: 1 } })
+      expect(screen.getByText('Waiting for you', { selector: '.glim-status-summary-title' })).toBeTruthy()
+      expect(tiles()).toEqual(['1AnomaliesReview'])
+      fireEvent.click(tile('Anomalies'))
+      expect(window.location.pathname).toBe(anomalies ? '/anomalies' : '/jobs')
+      cleanup()
+    }
+  })
+
   it('leads from damaged files to their job while the notes are off', () => {
     const went = vi.fn()
     const damaged = { id: 'd', job: 'photos', kind: 'damaged', held: false } as Finding

@@ -15,7 +15,7 @@ export function failing(job: HeadJob): boolean {
 
 /**
  * The headline and how many things wait for the person. A failed run, an open
- * conflict and a finding that holds a job need somebody, and they win over a
+ * conflict, a held job and damaged files need somebody, and they win over a
  * run in progress: a warning is never rounded up to "all is well".
  */
 export function headOf({
@@ -26,7 +26,7 @@ export function headOf({
 }: {
   jobs: HeadJob[]
   conflicts: number
-  /** Findings that hold a job. */
+  /** Findings that wait for somebody. */
   held: number
   /** Findings that only note something. */
   notes: number
