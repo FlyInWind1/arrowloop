@@ -219,6 +219,7 @@ Sie stehen neben `jobs`, außerhalb der einzelnen Aufträge. Ein Punkt im Namen 
 | `anomalies.unusual` | `true` | Gibt einen Hinweis bei ungewöhnlichen Läufen. |
 | `anomalies.notifyHeld` | `true` | Schickt eine Meldung, wenn eine Bremse einen Auftrag anhält. |
 | `anomalies.notifyNotes` | `false` | Schickt auch für die Hinweise eine Meldung. |
+| `autoCheck.off` | `false` | Schaltet die [monatliche Prüfung](../safety.md#monthly-check) ab. |
 | `autoBackup.off` | `false` | Schaltet die [automatischen Sicherungen](../settings/backup.md) ab. |
 | `autoBackup.everyDays` | `1` | Tage zwischen zwei Sicherungen, höchstens 365. |
 | `autoBackup.at` | `03:00` | Die Uhrzeit. |

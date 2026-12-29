@@ -66,7 +66,7 @@ Click a card. The page shows the job's **Runs**, its **Files**, the [**Preview**
 
 ![A job's page: its name and sides at the top, below them the list of its runs.](../assets/screenshots/job-page.webp)
 
-**Check this job** compares both sides with what ArrowLoop remembers and reports what does not fit. It changes nothing.
+**Check this job** compares both sides with what ArrowLoop remembers and reports what does not fit. It changes nothing. Once a month ArrowLoop also [checks the content of all files](../safety.md#monthly-check) by itself, and the result stands here too.
 
 ## See everything at a glance {#overview}
 

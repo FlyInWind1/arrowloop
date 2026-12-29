@@ -47,6 +47,8 @@ Two switches on the **Anomalies** card under **Settings > Safety net** change th
 - **Report a held job** is on. Switch it off and a held job is only shown in ArrowLoop.
 - **Report notes too** is off. Switch it on to hear about jobs that keep failing, are overdue or did something unusual.
 
+Damaged files that the [monthly check](../safety.md#monthly-check) finds are always reported, on every channel that is not set to **Never**.
+
 ## Notice when nothing runs at all {#healthchecks}
 
 If the server is off, it cannot send a message. The service Healthchecks.io notices anyway. It expects a short sign of life for each run, a ping, and warns you when it does not come.

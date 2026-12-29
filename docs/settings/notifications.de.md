@@ -47,6 +47,8 @@ Zwei Schalter in der Karte **Anomalien** unter **Einstellungen > Sicherheitsnetz
 - **Angehaltenen Auftrag melden** ist an. Schaltest du es aus, siehst du einen angehaltenen Auftrag nur in ArrowLoop.
 - **Auch Hinweise melden** ist aus. Schalte es ein, um von Aufträgen zu erfahren, die immer wieder scheitern, überfällig sind oder etwas Ungewöhnliches getan haben.
 
+Findet die [monatliche Prüfung](../safety.md#monthly-check) beschädigte Dateien, wird das immer gemeldet, auf jedem Kanal, der nicht auf **Nie** steht.
+
 ## Merken, wenn gar nichts läuft {#healthchecks}
 
 Ist der Server aus, kann er keine Nachricht senden. Der Dienst Healthchecks.io merkt es trotzdem. Er erwartet zu jedem Lauf ein kurzes Lebenszeichen, einen Ping, und warnt dich, wenn es ausbleibt.

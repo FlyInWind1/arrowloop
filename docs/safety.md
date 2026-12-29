@@ -83,14 +83,35 @@ Only if you write jobs [as a file](reference/job-file.md#fields): `"confirmDelet
 | **Overdue** | A scheduled run is more than two days late. |
 | **Unusual run** | A run deleted, copied or took far more than usual for this job. |
 | **Sides still differ** | The [check after a run](jobs/transfer.md#check) found files that differ. |
+| **Damaged files** | The [monthly check](#monthly-check) found files that are damaged or cannot be read. |
 
 **Acknowledge** closes a note. It comes back only after its cause has gone and returned.
 
 ArrowLoop judges what is unusual after ten successful runs of a job. **Learning progress** shows how far each job is.
 
-You change the limits under **Settings > Safety net**. Switching **Anomalies** off there hides the page and the notes, and the brakes keep working.
+You change the limits under **Settings > Safety net**. Switching **Anomalies** off there hides the page and the notes. The brakes keep working, and so does the monthly check.
 
 ![The Anomalies card in the settings with its limits and what gets reported.](assets/screenshots/safety-settings.webp)
+
+## Find damaged files {#monthly-check}
+
+A disk can damage a file without anyone noticing: its size and time stay the same, so no run sees a difference. That is why ArrowLoop reads all files of a job every 30 days and compares the two copies. The first check comes about a day after the first run of the job.
+
+A check only reads, it never changes a file. It starts when nothing else runs, and a run interrupts it. Afterwards it goes on where it stopped. Jobs that you paused or that a [brake](#brakes) holds are left out. A phone checks only while it charges and is on Wi-Fi.
+
+Nothing is downloaded from a cloud for this. Many clouds give a checksum for each file, a fingerprint of its content, and ArrowLoop compares that. For files without a checksum it only compares size and time. If a file is damaged but its size and time are the same, the check misses it there. The job's page shows under **Check** how many files were compared by size and time only.
+
+If something is wrong, you get a message, and **Damaged files** appears on the **Anomalies** page. If many files are affected or cannot be read, the disk they are on may be failing. Save your files to another disk first. Then repair them one by one:
+
+1. Click **Show more** to see which copy of which file is affected.
+2. Open both copies of the file in their folders to be sure which one is good.
+3. Copy the good one over the other. Do not delete the damaged one, because the next run may pass the deletion on and delete the good one too.
+4. Click **Acknowledge**. The next check in a month looks at all files again.
+
+!!! note "Files that change without a new time"
+    Some programs keep the old time when they change a file, for example VeraCrypt with its containers. The check then reports the changed copy as damaged, although it is the newer one. Open both copies and look which one has your latest changes. That is the one to keep.
+
+To switch the check off, open **Settings > Safety net** and turn off the switch **Check files every month** on the **Anomalies** card.
 
 ## Names left out by default {#default-excludes}
 

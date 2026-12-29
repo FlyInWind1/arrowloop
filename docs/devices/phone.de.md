@@ -28,6 +28,8 @@ Unter **Einstellungen > Synchronisation** in der Karte **Akku und Ladung**:
 
 Ein Lauf, den du selbst startest, läuft immer.
 
+Die [monatliche Prüfung deiner Dateien](../safety.md#monthly-check) läuft nur, während das Handy lädt und im WLAN ist, egal was hier eingestellt ist.
+
 ## Das Netz wählen {#network}
 
 Jeder Auftrag hat eine eigene Regel, in seinem Fenster **Bearbeiten** unter **Übertragung**:
