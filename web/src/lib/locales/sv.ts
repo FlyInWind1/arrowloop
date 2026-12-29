@@ -1070,7 +1070,7 @@ const sv: Translations = {
   'backup.import': 'Importera inställningar',
   'backup.confirm': 'Ersätta alla jobb och alla inställningar med {file}? Den nuvarande uppsättningen försvinner och kommer bara tillbaka om du har en kopia av den.',
   'backup.importOthers': 'Samma knapp tar även emot en säkerhetskopia eller export från FolderSync eller en profil från luckyBackup och lägger till deras jobb bland dina.',
-  'backup.password': 'Lösenord',
+  'backup.password': 'Lösenord eller kod',
   'backup.secrets': 'Med ett lösenord följer allt med i filen krypterat, även lösenord och inloggningar. Utan lösenord följer bara dina inställningar med.',
   'backup.tokens': 'Du har inget lösenord, så dina aviseringars tokens går att läsa i filen. Spara den där bara du kan öppna den.',
   'backup.locked': 'Den här säkerhetskopian är krypterad. Ange lösenordet som gällde när den gjordes, eller en återställningskod.',

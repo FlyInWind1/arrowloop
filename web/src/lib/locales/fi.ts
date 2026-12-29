@@ -1070,7 +1070,7 @@ const fi: Translations = {
   'backup.import': 'Tuo asetukset',
   'backup.confirm': 'Korvataanko kaikki työt ja kaikki asetukset tiedostolla {file}? Nykyiset asetukset katoavat, ja ne palaavat vain jos sinulla on niistä kopio.',
   'backup.importOthers': 'Sama painike ottaa myös FolderSyncin varmuuskopion tai viennin tai luckyBackupin profiilin ja lisää niiden työt omiesi joukkoon.',
-  'backup.password': 'Salasana',
+  'backup.password': 'Salasana tai koodi',
   'backup.secrets': 'Salasanan kanssa kaikki tulee tiedostoon salattuna, myös salasanat ja kirjautumistiedot. Ilman salasanaa vain asetuksesi.',
   'backup.tokens': 'Sinulla ei ole salasanaa, joten ilmoitustesi tokenit ovat luettavissa tiedostossa. Tallenna se paikkaan, jossa vain sinä voit avata sen.',
   'backup.locked': 'Tämä varmuuskopio on salattu. Anna salasana, joka oli voimassa, kun se tehtiin, tai palautuskoodi.',

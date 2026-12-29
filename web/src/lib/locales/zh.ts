@@ -1070,7 +1070,7 @@ const zh: Translations = {
   'backup.import': '导入设置',
   'backup.confirm': '用 {file} 替换全部任务和全部设置吗？当前的配置将消失，除非你另有副本，否则回不来。',
   'backup.importOthers': '同一个按钮也能接收 FolderSync 的备份或导出，或 luckyBackup 的配置文件，并把其中的任务加到你的任务里。',
-  'backup.password': '密码',
+  'backup.password': '密码或恢复码',
   'backup.secrets': '设置密码后，所有内容都会加密写入文件，包括密码和登录信息。不设密码时只写入你的设置。',
   'backup.tokens': '你没有设置密码，因此文件中可以直接读到通知的令牌。请把它保存在只有你能打开的地方。',
   'backup.locked': '此备份已加密。请输入创建它时所用的密码，或一个恢复码。',

@@ -1070,7 +1070,7 @@ const lt: Translations = {
   'backup.import': 'Importuoti nustatymus',
   'backup.confirm': 'Pakeisti visas užduotis ir visus nustatymus failu {file}? Dabartinė sąranka dings ir sugrįš tik tada, jei turi jos kopiją.',
   'backup.importOthers': 'Tas pats mygtukas priima ir FolderSync atsarginę kopiją ar eksportą arba luckyBackup profilį ir prideda jų užduotis prie tavųjų.',
-  'backup.password': 'Slaptažodis',
+  'backup.password': 'Slaptažodis arba kodas',
   'backup.secrets': 'Su slaptažodžiu į failą viskas patenka užšifruota, ir slaptažodžiai, ir prisijungimai. Be jo patenka tik tavo nustatymai.',
   'backup.tokens': 'Neturi slaptažodžio, todėl tavo pranešimų prieigos raktus faile galima perskaityti. Išsaugok jį ten, kur tik tu gali jį atidaryti.',
   'backup.locked': 'Ši atsarginė kopija užšifruota. Įvesk slaptažodį, kuris galiojo ją darant, arba atkūrimo kodą.',

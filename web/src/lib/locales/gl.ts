@@ -1070,7 +1070,7 @@ const gl: Translations = {
   'backup.import': 'Importar a configuración',
   'backup.confirm': 'Substituír todas as tarefas e todos os axustes por {file}? A configuración actual desaparece e só volve se tes unha copia dela.',
   'backup.importOthers': 'O mesmo botón tamén acepta unha copia de seguranza ou unha exportación de FolderSync, ou un perfil de luckyBackup, e engade as súas tarefas ás túas.',
-  'backup.password': 'Contrasinal',
+  'backup.password': 'Contrasinal ou código',
   'backup.secrets': 'Cun contrasinal, todo entra cifrado no ficheiro, contrasinais e accesos incluídos. Sen el, só entran os teus axustes.',
   'backup.tokens': 'Non tes contrasinal, así que os tokens das túas notificacións pódense ler no ficheiro. Gárdao onde só ti o poidas abrir.',
   'backup.locked': 'Esta copia está cifrada. Escribe o contrasinal que había cando se fixo, ou un código de recuperación.',

@@ -1070,7 +1070,7 @@ const lv: Translations = {
   'backup.import': 'Importēt iestatījumus',
   'backup.confirm': 'Aizstāt visus uzdevumus un visus iestatījumus ar {file}? Pašreizējais iestatījums pazudīs un atgriezīsies tikai tad, ja tev ir tā kopija.',
   'backup.importOthers': 'Tā pati poga pieņem arī FolderSync rezerves kopiju vai eksportu, kā arī luckyBackup profilu un pievieno to uzdevumus taviem.',
-  'backup.password': 'Parole',
+  'backup.password': 'Parole vai kods',
   'backup.secrets': 'Ar paroli failā nonāk viss šifrētā veidā, arī paroles un pieteikšanās dati. Bez paroles tikai tavi iestatījumi.',
   'backup.tokens': 'Tev nav paroles, tāpēc tavu paziņojumu pilnvaras failā ir izlasāmas. Saglabā to tur, kur tikai tu vari to atvērt.',
   'backup.locked': 'Šis dublējums ir šifrēts. Ievadi paroli, kas bija iestatīta tā izveides brīdī, vai atkopšanas kodu.',

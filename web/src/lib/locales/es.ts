@@ -1070,7 +1070,7 @@ const es: Translations = {
   'backup.import': 'Importar la configuración',
   'backup.confirm': '¿Sustituir todas las tareas y todos los ajustes por {file}? La configuración actual desaparece, y solo vuelve si tienes una copia.',
   'backup.importOthers': 'El mismo botón también acepta una copia de seguridad o una exportación de FolderSync, o un perfil de luckyBackup, y añade sus tareas a las tuyas.',
-  'backup.password': 'Contraseña',
+  'backup.password': 'Contraseña o código',
   'backup.secrets': 'Con una contraseña, todo entra cifrado en el archivo, contraseñas y accesos incluidos. Sin ella, solo entran tus ajustes.',
   'backup.tokens': 'No tienes contraseña, así que los tokens de tus notificaciones se pueden leer en el archivo. Guárdalo donde solo tú puedas abrirlo.',
   'backup.locked': 'Esta copia está cifrada. Escribe la contraseña que había cuando se hizo, o un código de recuperación.',

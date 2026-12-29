@@ -1070,7 +1070,7 @@ const ca: Translations = {
   'backup.import': 'Importa les preferències',
   'backup.confirm': 'Vols substituir totes les tasques i tots els paràmetres per {file}? La configuració actual desapareix i només torna si en tens una còpia.',
   'backup.importOthers': 'El mateix botó també accepta una còpia de seguretat o una exportació de FolderSync, o un perfil de luckyBackup, i n\'afegeix les tasques a les teves.',
-  'backup.password': 'Contrasenya',
+  'backup.password': 'Contrasenya o codi',
   'backup.secrets': 'Amb una contrasenya, tot entra al fitxer xifrat, contrasenyes i accessos inclosos. Sense, només hi entren els vostres ajustos.',
   'backup.tokens': 'No tens contrasenya, així que els tokens de les teves notificacions es poden llegir al fitxer. Desa\'l on només tu el puguis obrir.',
   'backup.locked': 'Aquesta còpia està xifrada. Escriu la contrasenya que hi havia quan es va fer, o un codi de recuperació.',

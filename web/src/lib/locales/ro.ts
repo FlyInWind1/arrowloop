@@ -1070,7 +1070,7 @@ const ro: Translations = {
   'backup.import': 'Importă setările',
   'backup.confirm': 'Înlocuiești toate sarcinile și toate setările cu {file}? Configurarea actuală dispare și revine doar dacă ai o copie a ei.',
   'backup.importOthers': 'Același buton primește și o copie de rezervă sau un export din FolderSync ori un profil din luckyBackup și le adaugă sarcinile la ale tale.',
-  'backup.password': 'Parolă',
+  'backup.password': 'Parolă sau cod',
   'backup.secrets': 'Cu o parolă, totul intră criptat în fișier, inclusiv parolele și datele de autentificare. Fără parolă, intră doar setările tale.',
   'backup.tokens': 'Nu ai parolă, așa că tokenurile notificărilor tale pot fi citite în fișier. Salvează-l acolo unde numai tu îl poți deschide.',
   'backup.locked': 'Această copie este criptată. Introdu parola setată când a fost făcută sau un cod de recuperare.',

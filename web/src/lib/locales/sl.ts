@@ -1070,7 +1070,7 @@ const sl: Translations = {
   'backup.import': 'Uvozi nastavitve',
   'backup.confirm': 'Zamenjam vsa opravila in vse nastavitve z {file}? Trenutna nastavitev izgine in se vrne le, če imaš njeno kopijo.',
   'backup.importOthers': 'Isti gumb sprejme tudi varnostno kopijo oziroma izvoz iz FolderSync ali profil iz luckyBackup in njihova opravila doda k tvojim.',
-  'backup.password': 'Geslo',
+  'backup.password': 'Geslo ali koda',
   'backup.secrets': 'Z geslom gre v datoteko vse šifrirano, tudi gesla in prijavni podatki. Brez gesla samo vaše nastavitve.',
   'backup.tokens': 'Nimaš gesla, zato je žetone tvojih obvestil mogoče prebrati v datoteki. Shrani jo tja, kjer jo lahko odpreš samo ti.',
   'backup.locked': 'Ta varnostna kopija je šifrirana. Vnesi geslo, ki je veljalo, ko je nastala, ali obnovitveno kodo.',

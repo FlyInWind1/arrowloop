@@ -1070,7 +1070,7 @@ const pt: Translations = {
   'backup.import': 'Importar as definições',
   'backup.confirm': 'Substituir todas as tarefas e todas as definições por {file}? A configuração atual desaparece, e só volta se tiveres uma cópia dela.',
   'backup.importOthers': 'O mesmo botão também aceita uma cópia de segurança ou uma exportação do FolderSync, ou um perfil do luckyBackup, e junta as tarefas deles às tuas.',
-  'backup.password': 'Palavra-passe',
+  'backup.password': 'Palavra-passe ou código',
   'backup.secrets': 'Com uma palavra-passe, tudo entra cifrado no ficheiro, palavras-passe e acessos incluídos. Sem ela, só entram as suas definições.',
   'backup.tokens': 'Não tens palavra-passe, por isso os tokens das tuas notificações podem ser lidos no ficheiro. Guarda-o onde só tu o possas abrir.',
   'backup.locked': 'Esta cópia está encriptada. Introduz a palavra-passe que estava definida quando foi feita, ou um código de recuperação.',

@@ -1070,7 +1070,7 @@ const ms: Translations = {
   'backup.import': 'Import tetapan',
   'backup.confirm': 'Gantikan semua tugas dan semua tetapan dengan {file}? Persediaan semasa akan hilang, dan hanya kembali jika anda ada salinannya.',
   'backup.importOthers': 'Butang yang sama juga menerima sandaran atau eksport FolderSync, atau profil luckyBackup, dan menambah tugasnya kepada tugas anda.',
-  'backup.password': 'Kata laluan',
+  'backup.password': 'Kata laluan atau kod',
   'backup.secrets': 'Dengan kata laluan, semuanya masuk ke dalam fail dalam bentuk tersulit, termasuk kata laluan dan butiran log masuk. Tanpanya, hanya tetapan anda yang masuk.',
   'backup.tokens': 'Anda tiada kata laluan, jadi token pemberitahuan anda boleh dibaca dalam fail. Simpan di tempat yang hanya anda boleh buka.',
   'backup.locked': 'Sandaran ini disulitkan. Masukkan kata laluan yang ditetapkan semasa sandaran itu dibuat, atau kod pemulihan.',

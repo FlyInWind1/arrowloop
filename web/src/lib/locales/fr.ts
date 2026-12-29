@@ -1070,7 +1070,7 @@ const fr: Translations = {
   'backup.import': 'Importer les réglages',
   'backup.confirm': 'Remplacer toutes les tâches et tous les réglages par {file} ? La configuration actuelle disparaît, et elle ne revient que si vous en avez une copie.',
   'backup.importOthers': 'Le même bouton accepte aussi une sauvegarde ou un export de FolderSync, ou un profil de luckyBackup, et ajoute leurs tâches aux vôtres.',
-  'backup.password': 'Mot de passe',
+  'backup.password': 'Mot de passe ou code',
   'backup.secrets': 'Avec un mot de passe, tout entre chiffré dans le fichier, mots de passe et accès compris. Sans mot de passe, seuls vos réglages y entrent.',
   'backup.tokens': 'Vous n\'avez pas de mot de passe, les jetons de vos notifications sont donc lisibles dans le fichier. Enregistrez-le là où vous seul pouvez l\'ouvrir.',
   'backup.locked': 'Cette sauvegarde est chiffrée. Saisissez le mot de passe défini au moment de sa création, ou un code de récupération.',

@@ -1070,7 +1070,7 @@ const id: Translations = {
   'backup.import': 'Impor pengaturan',
   'backup.confirm': 'Ganti semua tugas dan semua pengaturan dengan {file}? Penyiapan saat ini akan hilang, dan hanya kembali kalau kamu punya salinannya.',
   'backup.importOthers': 'Tombol yang sama juga menerima cadangan atau ekspor FolderSync, atau profil luckyBackup, lalu menambahkan tugas-tugasnya ke tugas Anda.',
-  'backup.password': 'Kata sandi',
+  'backup.password': 'Kata sandi atau kode',
   'backup.secrets': 'Dengan kata sandi, semuanya masuk ke berkas dalam keadaan terenkripsi, termasuk kata sandi dan data login. Tanpa kata sandi, hanya pengaturan Anda yang masuk.',
   'backup.tokens': 'Anda tidak memiliki kata sandi, jadi token notifikasi Anda bisa dibaca di dalam berkas. Simpan di tempat yang hanya bisa Anda buka.',
   'backup.locked': 'Cadangan ini terenkripsi. Masukkan kata sandi yang terpasang saat cadangan ini dibuat, atau kode pemulihan.',

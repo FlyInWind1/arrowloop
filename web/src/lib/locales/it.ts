@@ -1070,7 +1070,7 @@ const it: Translations = {
   'backup.import': 'Importa le impostazioni',
   'backup.confirm': 'Sostituire tutti i lavori e tutte le impostazioni con {file}? La configurazione attuale sparisce, e torna solo se ne hai una copia.',
   'backup.importOthers': 'Lo stesso pulsante accetta anche un backup o un\'esportazione di FolderSync, o un profilo di luckyBackup, e aggiunge i loro lavori ai tuoi.',
-  'backup.password': 'Password',
+  'backup.password': 'Password o codice',
   'backup.secrets': 'Con una password, tutto entra cifrato nel file, password e accessi compresi. Senza, entrano solo le tue impostazioni.',
   'backup.tokens': 'Non hai una password, quindi i token delle tue notifiche si possono leggere nel file. Salvalo dove solo tu puoi aprirlo.',
   'backup.locked': 'Questo backup è cifrato. Inserisci la password impostata quando è stato creato, oppure un codice di recupero.',

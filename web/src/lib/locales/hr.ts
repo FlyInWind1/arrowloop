@@ -1070,7 +1070,7 @@ const hr: Translations = {
   'backup.import': 'Uvezi postavke',
   'backup.confirm': 'Zamijeniti sve zadatke i sve postavke datotekom {file}? Trenutačno postavljanje nestaje i vraća se samo ako imaš njegovu kopiju.',
   'backup.importOthers': 'Isti gumb prima i sigurnosnu kopiju ili izvoz iz FolderSynca ili profil iz luckyBackupa te dodaje njihove zadatke tvojima.',
-  'backup.password': 'Lozinka',
+  'backup.password': 'Lozinka ili kôd',
   'backup.secrets': 'S lozinkom sve ulazi u datoteku šifrirano, uključujući lozinke i pristupne podatke. Bez nje ulaze samo vaše postavke.',
   'backup.tokens': 'Nemaš lozinku, pa se tokeni tvojih obavijesti mogu pročitati u datoteci. Spremi je tamo gdje je samo ti možeš otvoriti.',
   'backup.locked': 'Ova je sigurnosna kopija šifrirana. Upiši lozinku koja je bila postavljena kad je nastala ili kôd za oporavak.',

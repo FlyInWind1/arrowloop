@@ -28,7 +28,7 @@ const LINE = 'BombVault sent back a backup of your settings. To restore it, you 
 /** Presses the window's button twice, since it asks before it replaces anything. */
 async function restoreWith(password: string) {
   const window_ = within(await screen.findByRole('dialog'))
-  fireEvent.change(window_.getByLabelText('Password'), { target: { value: password } })
+  fireEvent.change(window_.getByLabelText('Password or code'), { target: { value: password } })
   fireEvent.click(window_.getByRole('button', { name: 'Restore settings' }))
   const buttons = window_.getAllByRole('button')
   fireEvent.click(buttons[buttons.length - 1])

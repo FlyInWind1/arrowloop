@@ -1070,7 +1070,7 @@ const hu: Translations = {
   'backup.import': 'Beállítások importálása',
   'backup.confirm': 'Lecseréled az összes feladatot és az összes beállítást erre: {file}? A jelenlegi beállítás eltűnik, és csak akkor jön vissza, ha van róla másolatod.',
   'backup.importOthers': 'Ugyanez a gomb a FolderSync biztonsági mentését vagy exportját, illetve a luckyBackup profilját is fogadja, és a feladataikat a tieid mellé teszi.',
-  'backup.password': 'Jelszó',
+  'backup.password': 'Jelszó vagy kód',
   'backup.secrets': 'Jelszóval minden titkosítva kerül a fájlba, a jelszavak és a belépési adatok is. Jelszó nélkül csak a beállításai.',
   'backup.tokens': 'Nincs jelszavad, ezért az értesítéseid tokenjei olvashatók a fájlban. Olyan helyre mentsd, ahol csak te tudod megnyitni.',
   'backup.locked': 'Ez a mentés titkosítva van. Írd be a készítésekor beállított jelszót vagy egy helyreállítási kódot.',

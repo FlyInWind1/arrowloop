@@ -1070,7 +1070,7 @@ const et: Translations = {
   'backup.import': 'Impordi seaded',
   'backup.confirm': 'Kas asendada kõik tööd ja kõik seaded failiga {file}? Praegune seadistus kaob ja tuleb tagasi ainult siis, kui sul on sellest koopia.',
   'backup.importOthers': 'Sama nupp võtab vastu ka FolderSynci varukoopia või ekspordi või luckyBackupi profiili ja lisab nende tööd sinu omadele.',
-  'backup.password': 'Parool',
+  'backup.password': 'Parool või kood',
   'backup.secrets': 'Parooliga läheb faili kõik krüptituna, ka paroolid ja sisselogimised. Ilma paroolita ainult sinu seaded.',
   'backup.tokens': 'Sul pole parooli, seega on sinu teavituste tokenid failis loetavad. Salvesta see sinna, kus ainult sina saad selle avada.',
   'backup.locked': 'See varukoopia on krüptitud. Sisesta parool, mis kehtis selle tegemise ajal, või taastekood.',

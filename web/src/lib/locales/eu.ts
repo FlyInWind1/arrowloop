@@ -1070,7 +1070,7 @@ const eu: Translations = {
   'backup.import': 'Inportatu ezarpenak',
   'backup.confirm': 'Lan guztiak eta ezarpen guztiak {file} fitxategiarekin ordeztu? Oraingo konfigurazioa desagertu egiten da, eta kopia bat baduzu bakarrik itzultzen da.',
   'backup.importOthers': 'Botoi berak FolderSync-en babeskopia edo esportazio bat edo luckyBackup-en profil bat ere onartzen ditu, eta haien lanak zureei gehitzen dizkie.',
-  'backup.password': 'Pasahitza',
+  'backup.password': 'Pasahitza edo kodea',
   'backup.secrets': 'Pasahitzarekin, dena zifratuta sartzen da fitxategian, pasahitzak eta saioak barne. Pasahitzik gabe, zure ezarpenak bakarrik.',
   'backup.tokens': 'Ez duzu pasahitzik, beraz zure jakinarazpenen tokenak irakur daitezke fitxategian. Gorde zuk bakarrik ireki dezakezun lekuan.',
   'backup.locked': 'Babeskopia hau zifratuta dago. Idatzi egin zenean ezarrita zegoen pasahitza edo berreskuratze-kode bat.',

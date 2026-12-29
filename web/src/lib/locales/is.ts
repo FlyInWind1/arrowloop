@@ -1070,7 +1070,7 @@ const is: Translations = {
   'backup.import': 'Flytja inn stillingar',
   'backup.confirm': 'Skipta öllum verkum og öllum stillingum út fyrir {file}? Núverandi uppsetning hverfur og kemur aðeins aftur ef þú átt afrit af henni.',
   'backup.importOthers': 'Sami hnappur tekur líka við afriti eða útflutningi úr FolderSync eða sniði úr luckyBackup og bætir verkum þeirra við þín.',
-  'backup.password': 'Lykilorð',
+  'backup.password': 'Lykilorð eða kóði',
   'backup.secrets': 'Með lykilorði fer allt dulkóðað í skrána, líka lykilorð og innskráningar. Án þess fara aðeins stillingarnar þínar.',
   'backup.tokens': 'Þú ert ekki með lykilorð, svo hægt er að lesa tóka tilkynninganna þinna í skránni. Vistaðu hana þar sem aðeins þú getur opnað hana.',
   'backup.locked': 'Þetta afrit er dulkóðað. Sláðu inn lykilorðið sem var í gildi þegar það var tekið, eða endurheimtarkóða.',

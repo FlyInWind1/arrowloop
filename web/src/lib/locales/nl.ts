@@ -1070,7 +1070,7 @@ const nl: Translations = {
   'backup.import': 'Instellingen importeren',
   'backup.confirm': 'Alle taken en alle instellingen vervangen door {file}? De huidige inrichting verdwijnt, en komt alleen terug als je er een kopie van hebt.',
   'backup.importOthers': 'Dezelfde knop neemt ook een back-up of export van FolderSync of een profiel van luckyBackup aan en voegt hun taken bij de jouwe.',
-  'backup.password': 'Wachtwoord',
+  'backup.password': 'Wachtwoord of code',
   'backup.secrets': 'Met een wachtwoord gaat alles versleuteld in het bestand, wachtwoorden en logins inbegrepen. Zonder wachtwoord alleen je instellingen.',
   'backup.tokens': 'Je hebt geen wachtwoord, dus de tokens van je meldingen zijn leesbaar in het bestand. Sla het op waar alleen jij het kunt openen.',
   'backup.locked': 'Deze back-up is versleuteld. Vul het wachtwoord in dat gold toen hij werd gemaakt, of een herstelcode.',

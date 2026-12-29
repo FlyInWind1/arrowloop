@@ -1070,7 +1070,7 @@ const pl: Translations = {
   'backup.import': 'Importuj ustawienia',
   'backup.confirm': 'Zastąpić wszystkie zadania i wszystkie ustawienia plikiem {file}? Obecna konfiguracja zniknie i wróci tylko wtedy, gdy masz jej kopię.',
   'backup.importOthers': 'Ten sam przycisk przyjmuje też kopię zapasową lub eksport z FolderSync albo profil z luckyBackup i dodaje ich zadania do twoich.',
-  'backup.password': 'Hasło',
+  'backup.password': 'Hasło lub kod',
   'backup.secrets': 'Z hasłem wszystko trafia do pliku zaszyfrowane, łącznie z hasłami i danymi logowania. Bez hasła tylko twoje ustawienia.',
   'backup.tokens': 'Nie masz hasła, więc tokeny twoich powiadomień można odczytać w pliku. Zapisz go tam, gdzie tylko ty możesz go otworzyć.',
   'backup.locked': 'Ta kopia jest zaszyfrowana. Wpisz hasło, które obowiązywało przy jej tworzeniu, albo kod odzyskiwania.',

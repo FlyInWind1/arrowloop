@@ -113,7 +113,7 @@ export function AutoBackupCard({ hueIndex }: { hueIndex: number }) {
         hueIndex={hueIndex}
       >
         {/* One item, so an import's refusal stands under the buttons. */}
-        <div>
+        <div className="w-full">
           {state?.locked === false && <p className="mb-3 text-subline text-stone-textSub">{t('backup.tokens')}</p>}
           <BackupRow bare />
         </div>

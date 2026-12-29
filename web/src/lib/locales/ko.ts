@@ -1070,7 +1070,7 @@ const ko: Translations = {
   'backup.import': '설정 가져오기',
   'backup.confirm': '모든 작업과 모든 설정을 {file}(으)로 바꿀까요? 현재 구성은 사라지며, 사본이 없으면 돌아오지 않습니다.',
   'backup.importOthers': '같은 버튼으로 FolderSync 백업이나 내보내기, luckyBackup 프로필도 받아서 그 작업을 내 작업에 더합니다.',
-  'backup.password': '비밀번호',
+  'backup.password': '비밀번호 또는 코드',
   'backup.secrets': '비밀번호를 정하면 비밀번호와 로그인 정보까지 모두 암호화되어 파일에 들어갑니다. 비밀번호가 없으면 설정만 들어갑니다.',
   'backup.tokens': '비밀번호가 없어서 알림 토큰을 파일에서 읽을 수 있습니다. 본인만 열 수 있는 곳에 저장하세요.',
   'backup.locked': '이 백업은 암호화되어 있습니다. 백업을 만들 때 쓰던 비밀번호나 복구 코드를 입력하세요.',

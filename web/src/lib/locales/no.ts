@@ -1070,7 +1070,7 @@ const no: Translations = {
   'backup.import': 'Importer innstillinger',
   'backup.confirm': 'Erstatte alle jobber og alle innstillinger med {file}? Det nåværende oppsettet forsvinner og kommer bare tilbake hvis du har en kopi av det.',
   'backup.importOthers': 'Den samme knappen tar også imot en sikkerhetskopi eller eksport fra FolderSync eller en profil fra luckyBackup og legger jobbene deres til dine.',
-  'backup.password': 'Passord',
+  'backup.password': 'Passord eller kode',
   'backup.secrets': 'Med et passord blir alt med i filen kryptert, også passord og pålogginger. Uten passord blir bare innstillingene dine med.',
   'backup.tokens': 'Du har ikke noe passord, så tokenene for varslene dine kan leses i filen. Lagre den et sted der bare du kan åpne den.',
   'backup.locked': 'Denne sikkerhetskopien er kryptert. Skriv inn passordet som gjaldt da den ble laget, eller en gjenopprettingskode.',

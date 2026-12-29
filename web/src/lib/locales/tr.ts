@@ -1070,7 +1070,7 @@ const tr: Translations = {
   'backup.import': 'Ayarları içe aktar',
   'backup.confirm': 'Bütün işler ve bütün ayarlar {file} ile değiştirilsin mi? Mevcut kurulum gider ve yalnızca bir kopyan varsa geri gelir.',
   'backup.importOthers': 'Aynı düğme bir FolderSync yedeğini ya da dışa aktarımını veya bir luckyBackup profilini de alır ve onların işlerini seninkilere ekler.',
-  'backup.password': 'Parola',
+  'backup.password': 'Parola ya da kod',
   'backup.secrets': 'Parolayla her şey dosyaya şifreli girer, parolalar ve giriş bilgileri de dahil. Parola yoksa yalnızca ayarların girer.',
   'backup.tokens': 'Parolan yok, bu yüzden bildirimlerinin belirteçleri dosyada okunabilir. Dosyayı yalnızca senin açabileceğin bir yere kaydet.',
   'backup.locked': 'Bu yedek şifreli. Alındığı sırada geçerli olan parolayı ya da bir kurtarma kodunu gir.',

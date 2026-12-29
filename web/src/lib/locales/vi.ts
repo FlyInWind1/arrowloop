@@ -1070,7 +1070,7 @@ const vi: Translations = {
   'backup.import': 'Nhập thiết lập',
   'backup.confirm': 'Thay toàn bộ công việc và cài đặt bằng {file}? Cấu hình hiện tại sẽ mất, và chỉ quay lại nếu bạn có một bản sao của nó.',
   'backup.importOthers': 'Cùng nút này cũng nhận bản sao lưu hoặc tệp xuất từ FolderSync, hoặc hồ sơ từ luckyBackup, rồi thêm công việc của chúng vào công việc của bạn.',
-  'backup.password': 'Mật khẩu',
+  'backup.password': 'Mật khẩu hoặc mã',
   'backup.secrets': 'Có mật khẩu thì mọi thứ được mã hóa vào tệp, kể cả mật khẩu và thông tin đăng nhập. Không có mật khẩu thì chỉ có phần cài đặt của bạn.',
   'backup.tokens': 'Bạn chưa có mật khẩu, nên có thể đọc được token thông báo của bạn trong tệp. Hãy lưu tệp ở nơi chỉ bạn mở được.',
   'backup.locked': 'Bản sao lưu này đã được mã hóa. Hãy nhập mật khẩu được đặt lúc tạo bản sao lưu, hoặc một mã khôi phục.',

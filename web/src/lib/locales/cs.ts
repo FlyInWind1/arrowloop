@@ -1070,7 +1070,7 @@ const cs: Translations = {
   'backup.import': 'Importovat nastavení',
   'backup.confirm': 'Nahradit všechny úlohy a všechna nastavení souborem {file}? Současné nastavení zmizí a vrátí se jen tehdy, máš-li jeho kopii.',
   'backup.importOthers': 'Stejné tlačítko přijme i zálohu či export z FolderSync nebo profil z luckyBackup a přidá jejich úlohy k tvým.',
-  'backup.password': 'Heslo',
+  'backup.password': 'Heslo nebo kód',
   'backup.secrets': 'S heslem se do souboru dostane vše zašifrované, včetně hesel a přihlašovacích údajů. Bez hesla jen vaše nastavení.',
   'backup.tokens': 'Nemáš heslo, takže tokeny tvých oznámení se dají v souboru přečíst. Ulož ho tam, kde ho otevřeš jen ty.',
   'backup.locked': 'Tato záloha je zašifrovaná. Zadej heslo, které platilo, když vznikla, nebo záchranný kód.',
