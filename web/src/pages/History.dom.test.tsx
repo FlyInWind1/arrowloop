@@ -4,7 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { HistoryStats, Run } from '../lib/api'
 
+// Noon, so that a run of a few minutes ago is still one of today.
 const now = new Date()
+now.setHours(12, 0, 0, 0)
+vi.useFakeTimers({ now, toFake: ['Date'] })
 const minutesAgo = (n: number) => new Date(now.getTime() - n * 60_000).toISOString()
 
 let id = 0
