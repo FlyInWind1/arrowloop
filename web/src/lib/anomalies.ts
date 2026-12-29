@@ -4,7 +4,7 @@
 import type { Failure } from './failure'
 import type { TranslationKey } from './i18n.data'
 
-export type AnomalyKind = 'delete' | 'change' | 'empty' | 'failing' | 'overdue' | 'unusual' | 'differs' | 'waiting'
+export type AnomalyKind = 'delete' | 'change' | 'empty' | 'failing' | 'overdue' | 'unusual' | 'differs' | 'waiting' | 'damaged'
 export type Severity = 'critical' | 'warning' | 'info'
 export type Outcome = 'ran' | 'takenBack' | 'acknowledged' | 'resolved'
 
@@ -138,6 +138,8 @@ export function shortLine(f: Finding, t: Translate, places: [string, string], la
       return t('anomaly.short.differs', { count: number(f.count ?? 0, lang) })
     case 'waiting':
       return t('anomaly.short.waiting', { count: number(f.count ?? 0, lang) })
+    case 'damaged':
+      return t('anomaly.short.damaged', { count: number(f.count ?? 0, lang) })
     default:
       return t('anomaly.short.overdue', { count: number(f.count ?? 0, lang) })
   }
@@ -168,6 +170,8 @@ export function sentence(f: Finding, t: Translate, places: [string, string], lan
       return t('anomaly.say.differs', { count: number(f.count ?? 0, lang) })
     case 'waiting':
       return t('anomaly.say.waiting', { count: number(f.count ?? 0, lang) })
+    case 'damaged':
+      return t('anomaly.say.damaged', { count: number(f.count ?? 0, lang) })
     default:
       return t('anomaly.say.overdue', { count: number(f.count ?? 0, lang) })
   }
@@ -195,13 +199,15 @@ export function figures(f: Finding, t: Translate, lang: string): [string, string
   }
 }
 
-/** What the list of a finding's files holds: what a brake would touch, what still differs or what waits to be deleted. */
+/** What the list of a finding's files holds: what a brake would touch, what still differs, what waits to be deleted or what went bad. */
 export function filesHint(f: Finding): TranslationKey {
   switch (f.kind) {
     case 'differs':
       return 'anomaly.filesHintDiffers'
     case 'waiting':
       return 'anomaly.filesHintWaiting'
+    case 'damaged':
+      return 'anomaly.filesHintDamaged'
     default:
       return 'anomaly.filesHint'
   }
