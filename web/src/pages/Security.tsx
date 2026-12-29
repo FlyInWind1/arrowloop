@@ -109,7 +109,10 @@ export function Security() {
             notify={push}
             arrived={arrived}
             labelKeys={LABEL_KEYS}
-            belowSignIn={appKey && <Encryption appKey={appKey} onKey={setAppKey} passwordSet={!open} signedOff={signedOff} hueIndex={1} />}
+            oneSetOfCodes
+            belowSignIn={
+              appKey && <Encryption appKey={appKey} onKey={setAppKey} passwordSet={!open} signedOff={signedOff} oneSetOfCodes hueIndex={1} />
+            }
           >
             {fromEnv && (
               <FieldRow label={text.password.title}>

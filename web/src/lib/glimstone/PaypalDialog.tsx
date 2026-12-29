@@ -7,8 +7,8 @@
 // and a height, so the window keeps them apart from the house controls above
 // them. Like the other give windows it holds no state: the app owns the
 // selection, Escape and the portal, and passes its own horizontal selector in.
-import { useLayoutEffect, useRef, type ReactNode, type Ref, type RefObject } from "react";
-import type { GiveFrequency } from "../paypal.ts";
+import type { ReactNode, Ref, RefObject } from "react";
+import { FREE_AMOUNT, watchFreeAmount, type GiveFrequency } from "@glimstone/core";
 import { PAYPAL_LOGO_SVG } from "@glimstone/core/appMarks";
 import { Button } from "./Button.tsx";
 import { IconClose } from "./glyphs.tsx";
@@ -25,10 +25,6 @@ export interface PaypalSelectorProps {
 export interface PaypalDialogProps {
   text: {
     title: string;
-    /** The app's appeal, the same in every giving window. */
-    appeal: string;
-    /** One sentence: the payment happens at PayPal, by account or by card. */
-    intro: string;
     frequencyLabel: string;
     frequencies: Record<GiveFrequency, string>;
     amountLabel: string;
@@ -44,7 +40,7 @@ export interface PaypalDialogProps {
   /** The preset amounts, as whole numbers in the currency. */
   amounts: string[];
   currencySymbol: string;
-  /** The picked preset, or null while the free amount is in use. */
+  /** The picked preset, or null while the free amount is picked. */
   preset: string | null;
   onPreset: (amount: string | null) => void;
   typed: string;
@@ -59,76 +55,6 @@ export interface PaypalDialogProps {
   onClose: () => void;
   /** The window's own card, for the app's Escape handling and focus trap. */
   ref?: Ref<HTMLDivElement>;
-}
-
-const OTHER = "other";
-
-/**
- * The field for a free amount, laid over its picked segment. A segment is a
- * button and cannot hold a field itself. Where the selector is short of room
- * and turns into a dropdown there is no segment, and the field stands below.
- */
-function FreeAmount({
-  label,
-  currencySymbol,
-  typed,
-  valid,
-  onTyped,
-}: {
-  label: string;
-  currencySymbol: string;
-  typed: string;
-  valid: boolean;
-  onTyped: (text: string) => void;
-}) {
-  const box = useRef<HTMLLabelElement>(null);
-  const field = useRef<HTMLInputElement>(null);
-
-  useLayoutEffect(() => {
-    const over = box.current!;
-    const row = over.parentElement!;
-    const segment = row.querySelector(`[data-sel-id="${OTHER}"]`)!;
-    const place = () => {
-      const s = segment.getBoundingClientRect();
-      const r = row.getBoundingClientRect();
-      const placed = s.width > 0;
-      over.toggleAttribute("data-placed", placed);
-      over.style.translate = placed ? `${s.left - r.left}px ${s.top - r.top}px` : "";
-      over.style.width = placed ? `${s.width}px` : "";
-      over.style.height = placed ? `${s.height}px` : "";
-      over.style.setProperty("--accent-contrast", getComputedStyle(segment).getPropertyValue("--accent-contrast"));
-    };
-    place();
-    const focus = () => field.current!.focus();
-    focus();
-    // A dropdown takes the focus back to its trigger once it has closed.
-    if (!over.hasAttribute("data-placed")) row.addEventListener("focusin", focus, { once: true });
-    const resize = new ResizeObserver(place);
-    resize.observe(row);
-    resize.observe(segment);
-    return () => {
-      row.removeEventListener("focusin", focus);
-      resize.disconnect();
-    };
-  }, []);
-
-  return (
-    <label ref={box} className="glim-give-free text-body data-placed:text-meta">
-      <span className="glim-give-free-value" data-typed={typed || "0"}>
-        <input
-          ref={field}
-          type="text"
-          inputMode="decimal"
-          value={typed}
-          placeholder="0"
-          aria-label={label}
-          aria-invalid={typed !== "" && !valid}
-          onChange={(e) => onTyped(e.target.value)}
-        />
-      </span>
-      <span aria-hidden="true">{currencySymbol}</span>
-    </label>
-  );
 }
 
 export function PaypalDialog({
@@ -171,8 +97,6 @@ export function PaypalDialog({
           named
           picture={<span className="glim-window-logo glim-window-logo--wordmark glim-tile-paypal-own"><BrandMark svg={PAYPAL_LOGO_SVG} /></span>}
           title={text.title}
-          sub={text.appeal}
-          hint={text.intro}
         />
 
         <div className="glim-give-body glim-give-body--scroll">
@@ -193,23 +117,32 @@ export function PaypalDialog({
               {text.amountLabel}
             </span>
             <div className="glim-give-amounts">
-              {renderSelector({
-                labelledBy: "paypal-amount",
-                options: [
-                  ...amounts.map((a) => ({ value: a, label: `${a} ${currencySymbol}` })),
-                  { value: OTHER, label: text.otherAmount },
-                ],
-                value: preset ?? OTHER,
-                onChange: (v) => onPreset(v === OTHER ? null : v),
-              })}
+              <div>
+                {renderSelector({
+                  labelledBy: "paypal-amount",
+                  options: [
+                    ...amounts.map((a) => ({ value: a, label: `${a} ${currencySymbol}` })),
+                    { value: FREE_AMOUNT, label: text.otherAmount },
+                  ],
+                  value: preset ?? FREE_AMOUNT,
+                  onChange: (v) => onPreset(v === FREE_AMOUNT ? null : v),
+                })}
+              </div>
               {preset === null && (
-                <FreeAmount
-                  label={text.otherAmount}
-                  currencySymbol={currencySymbol}
-                  typed={typed}
-                  valid={typedValid}
-                  onTyped={onTyped}
-                />
+                <label ref={watchFreeAmount} className="glim-give-free">
+                  <span className="glim-give-free-value" data-typed={typed || "0"}>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={typed}
+                      placeholder="0"
+                      aria-label={text.otherAmount}
+                      aria-invalid={typed !== "" && !typedValid}
+                      onChange={(e) => onTyped(e.target.value)}
+                    />
+                  </span>
+                  <span aria-hidden="true">{currencySymbol}</span>
+                </label>
               )}
             </div>
           </div>

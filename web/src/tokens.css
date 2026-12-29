@@ -4614,7 +4614,7 @@
   :where([class*="glim-"]) :where(*, ::before, ::after) {
     box-sizing: border-box;
   }
-  :where(.glim-btn, .glim-badge, .glim-readme-btn, .glim-toggle-track, .glim-toast-dismiss, .glim-notice-dismiss, .glim-window-button, .glim-give-network, .glim-give-coin, .glim-give-amount, .glim-sel-seg, .glim-num-field, .glim-menu-item, .glim-menu-head-edit, .glim-menubar-item, .glim-checkbox, .glim-input, .glim-secret-eye, .glim-icon-btn, .glim-glyph-field-input, .glim-nav-row-main, button.glim-nav-row) {
+  :where(.glim-btn, .glim-badge, .glim-readme-btn, .glim-toggle-track, .glim-toast-dismiss, .glim-notice-dismiss, .glim-window-button, .glim-give-network, .glim-give-coin, .glim-sel-seg, .glim-num-field, .glim-menu-item, .glim-menu-head-edit, .glim-menubar-item, .glim-checkbox, .glim-input, .glim-secret-eye, .glim-icon-btn, .glim-glyph-field-input, .glim-nav-row-main, button.glim-nav-row) {
     margin: 0;
     padding: 0;
     border: 0 solid;
@@ -6095,25 +6095,73 @@
     gap: var(--space-3);
   }
   .glim-give-amounts {
+    position: relative;
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
-    gap: var(--space-4);
+    gap: var(--space-3);
   }
-  .glim-give-amounts > :first-child { align-self: stretch; }
-  .glim-give-amount {
-    box-sizing: border-box;
-    width: 9rem;
-    height: 2.25rem;
-    padding-inline: var(--space-5);
-    border: 1px solid var(--stone-border);
+  /* Over its segment the free amount takes the segment's type and ink, so an
+     amount being typed reads like the ones beside it. Under a dropdown it is a
+     field of its own. */
+  .glim-give-free {
+    display: flex;
+    align-items: center;
+    gap: 0.25em;
+    height: var(--btn-h);
+    padding-inline: var(--space-6);
     border-radius: var(--radius-control);
-    background-color: var(--stone-surface);
+    background-color: var(--field-rest);
+    box-shadow: var(--field-sink);
     font-size: var(--text-body);
     line-height: 1.25rem;
+    font-variant-numeric: tabular-nums;
     color: var(--stone-text);
+    cursor: text;
   }
-  .glim-give-amount--valid { border-color: var(--accent); }
+  .glim-give-free:focus-within { background-color: var(--field-focus); }
+  .glim-give-free:not([data-placed]):has([aria-invalid="true"]) { background-color: var(--field-invalid-focus); }
+  .glim-give-free[data-placed] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    justify-content: center;
+    padding-inline: var(--space-3);
+    border-radius: var(--radius-pill);
+    background-color: transparent;
+    box-shadow: none;
+    font-size: var(--text-meta);
+    font-weight: 600;
+    line-height: 1rem;
+    color: var(--accent-contrast);
+    --field-placeholder: color-mix(in srgb, var(--accent-contrast) 75%, transparent);
+  }
+  /* The unseen copy of the text gives the field its width, so the currency
+     follows the amount as closely as in the segments beside it. */
+  .glim-give-free-value {
+    display: inline-grid;
+    min-width: 0;
+  }
+  .glim-give-free-value::after {
+    content: attr(data-typed);
+    grid-area: 1 / 1;
+    visibility: hidden;
+    overflow: hidden;
+    white-space: pre;
+  }
+  .glim-give-free input {
+    grid-area: 1 / 1;
+    width: 0;
+    min-width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    font: inherit;
+    color: inherit;
+    caret-color: currentColor;
+  }
+  .glim-give-free input::placeholder { color: var(--field-placeholder); }
+  .glim-give-amounts:has(> .glim-give-free[data-placed]) [data-sel-id="other"] > * { opacity: 0; }
   /* PayPal's buttons are cross-origin frames drawn light; under the dark scheme
      the browser would paint them an opaque white strip, so their box declares
      the light scheme. The space above separates PayPal's controls from ours. */
@@ -8369,11 +8417,6 @@
     text-wrap: pretty;
     overflow-wrap: break-word;
   }
-  .glim-window-sub-hint {
-    display: inline-flex;
-    margin-inline-start: var(--space-3);
-    vertical-align: middle;
-  }
   /* The logo of a giving window stands for its title, so the heading is
      left to screen readers wherever the logo is in view. */
   @media not all and (max-height: 30rem) {
@@ -10628,7 +10671,8 @@
      caret, not with a ring (rule 14). */
   .glim-input:focus-visible,
   .glim-num-field:focus-visible,
-  .glim-glyph-field-input:focus-visible { outline: none; }
+  .glim-glyph-field-input:focus-visible,
+  .glim-give-free input:focus-visible { outline: none; }
   /* The ring of a row with slots goes around the row, not around its link alone. */
   .glim-nav-row-main:focus-visible { outline: none; }
   .glim-nav-row--slots:has(> .glim-nav-row-main:focus-visible) {
@@ -11677,6 +11721,19 @@
       background-color: Highlight;
       background-image: none;
       color: HighlightText;
+    }
+    .glim-sel > .glim-sel-thumb,
+    .glim-sel:has(> .glim-sel-seg.glim-active:not(:disabled):hover) > .glim-sel-thumb {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      background-image: none;
+    }
+    .glim-give-free { border: 1px solid ButtonText; }
+    .glim-give-free[data-placed] {
+      forced-color-adjust: none;
+      border: 0;
+      color: HighlightText;
+      --field-placeholder: HighlightText;
     }
     .glim-give-coin.glim-active {
       --mark-ink: HighlightText;

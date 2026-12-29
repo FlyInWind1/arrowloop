@@ -3,7 +3,7 @@ import { InfoBubble } from "./InfoBubble.tsx";
 
 // The head of a window that asks: the picture on its band, the question under
 // it with its (i), and one quieter line. A picture that stands for the title
-// (`named`) leaves the heading to screen readers and the (i) to the line.
+// (`named`) leaves the heading to screen readers.
 export function WindowLead({ id, subId, picture, named, title, sub, hint }: { id: string; subId?: string; picture: ReactNode; named?: boolean; title: ReactNode; sub?: string; hint?: string }) {
   return (
     <>
@@ -15,16 +15,11 @@ export function WindowLead({ id, subId, picture, named, title, sub, hint }: { id
           <h2 id={id} className={`glim-window-question${named ? " glim-window-question--drawn" : ""}`}>
             {title}
           </h2>
-          {hint && !named && <InfoBubble tip={hint} />}
+          {hint && <InfoBubble tip={hint} />}
         </div>
         {sub && (
           <p id={subId} className="glim-window-sub">
             {sub}
-            {hint && named && (
-              <span className="glim-window-sub-hint">
-                <InfoBubble tip={hint} />
-              </span>
-            )}
           </p>
         )}
       </div>

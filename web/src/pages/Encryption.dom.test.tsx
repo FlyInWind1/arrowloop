@@ -23,6 +23,7 @@ vi.mock('../lib/api', async (actual) => ({
 vi.mock('../lib/download', () => ({ download: (name: string, body: string) => downloaded(name, body) }))
 
 import { ApiError } from '../lib/api'
+import { en } from '../lib/i18n.data'
 import { reauthClient } from '../lib/signIn'
 import { ToastProvider } from '../lib/toast'
 import { Security } from './Security'
@@ -105,6 +106,30 @@ describe('the encryption card', () => {
     expect(newKeyCodes).not.toHaveBeenCalled()
     fireEvent.click(encryption.getByRole('button', { name: /^Really / }))
     await waitFor(() => expect(newKeyCodes).toHaveBeenCalled())
+  })
+
+  it('counts the codes that come with two-factor', async () => {
+    answers['me/totp'] = { secret: 'ABCD', uri: 'otpauth://totp/ArrowLoop?secret=ABCD' }
+    answers['me/totp/confirm'] = { codes: CODES }
+    const encryption = await show('encryption')
+    expect(encryption.getByText('None yet')).toBeTruthy()
+    fireEvent.click(within(card('signIn')!).getByRole('button', { name: en['signin.tile.twoFactor.setupTitle'] }))
+    const setup = await screen.findByRole('dialog')
+    fireEvent.change(within(setup).getByLabelText(en['signin.tile.twoFactor.code']), { target: { value: '123456' } })
+    key = { ...key, codes: CODES.length }
+    fireEvent.click(within(setup).getByRole('button', { name: en['signin.tile.twoFactor.turnOn'] }))
+    fireEvent.click(await screen.findByRole('button', { name: en['signin.tile.twoFactor.codesSaved'] }))
+    await waitFor(() => expect(encryption.getByText('Unused: 2')).toBeTruthy())
+  })
+
+  it('keeps the codes out of the two-factor row', async () => {
+    key = { ...key, codes: 3 }
+    answers.me = { ...(answers.me as object), twoFactor: true, recoveryLeft: 3 }
+    const encryption = await show('encryption')
+    expect(encryption.getByText('Unused: 3')).toBeTruthy()
+    await waitFor(() => expect(row('twoFactor')).not.toBeNull())
+    expect(within(row('twoFactor')!).getAllByRole('button').map((b) => b.textContent)).toEqual([en['signin.tile.twoFactor.turnOff']])
+    expect(row('twoFactor')!.textContent).not.toContain('3')
   })
 
   it('offers no codes while there is no password', async () => {

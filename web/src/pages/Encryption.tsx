@@ -39,8 +39,16 @@ interface KeyCard {
  *
  * @param passwordSet a password is set, though it may not have encrypted anything yet.
  * @param signedOff nobody signs in here, so new codes ask for the password.
+ * @param oneSetOfCodes there is a sign-in, and the codes get somebody through it too.
  */
-export function Encryption({ appKey, onKey, hueIndex, passwordSet, signedOff }: KeyCard & { passwordSet: boolean; signedOff?: boolean }) {
+export function Encryption({
+  appKey,
+  onKey,
+  hueIndex,
+  passwordSet,
+  signedOff,
+  oneSetOfCodes,
+}: KeyCard & { passwordSet: boolean; signedOff?: boolean; oneSetOfCodes?: boolean }) {
   const { t, lang } = useT()
   const push = useToast()
 
@@ -63,6 +71,7 @@ export function Encryption({ appKey, onKey, hueIndex, passwordSet, signedOff }: 
           encryption={appKey}
           passwordSet={passwordSet}
           signedOff={signedOff}
+          oneSetOfCodes={oneSetOfCodes}
           onNewCodes={newCodes}
           onDownload={download}
           notify={push}

@@ -17,10 +17,6 @@ export interface CoffeeDialogProps {
   widgetUrl: string;
   text: {
     title: string;
-    /** The app's appeal, the same in every giving window. */
-    appeal: string;
-    /** One sentence: the payment happens at BMAC, and no account is needed. */
-    intro: string;
     closeLabel: string;
   };
   onClose: () => void;
@@ -53,8 +49,6 @@ export function CoffeeDialog({ widgetUrl, text, onClose, ref }: CoffeeDialogProp
           named
           picture={<span className="glim-window-logo glim-window-logo--wordmark glim-tile-coffee"><BrandMark svg={COFFEE_LOGO_SVG} /></span>}
           title={text.title}
-          sub={text.appeal}
-          hint={text.intro}
         />
 
         <div className="glim-give-body">
