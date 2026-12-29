@@ -29,6 +29,7 @@ The full notes for each release are in
 - **Clearer names in the job window.** "Quiet period" is now "Wait per file", "Settle time" is "Wait before starting", and "Below this many files, no brake" is "Brake only above this many files".
 - **A hint before you export without a password.** The Automatic backups card says that the file then holds the tokens of your notification channels in plain text.
 - **Fresh building blocks.** ParleyPort 1.6.7.
+- **GlimStone 5.4.8** in the web interface and the phone app.
 
 ## 🐛 Fixed
 
