@@ -183,7 +183,7 @@ jobs:
           # at three will not come round inside a CI run. The third one fails,
           # because only a failed run carries its `Failure`, and stays off mobile
           # data, because only a job that waits for its network has a `held`.
-          printf '{"jobs":[{"name":"check","left":"%s/left","right":"%s/right","state":"state/check.db","quietPeriod":"0s"},{"name":"scheduled","left":"%s/left","right":"%s/right","state":"state/scheduled.db","schedule":"0 3 1 1 *"},{"name":"unreachable","left":"%s/left","right":":sftp,host=127.0.0.1,port=1,user=nobody:/x","state":"state/unreachable.db","schedule":"0 3 1 1 *","noMobile":true}]}' "$work" "$work" "$work" "$work" "$work" > "$work/config/arrowloop.json"
+          printf '{"jobs":[{"name":"check","left":"%s/left","right":"%s/right","state":"state/check.db","quietPeriod":"0s"},{"name":"scheduled","left":"%s/left","right":"%s/right","state":"state/scheduled.db","schedule":"0 3 1 1 *","noTrash":true},{"name":"unreachable","left":"%s/left","right":":sftp,host=127.0.0.1,port=1,user=nobody:/x","state":"state/unreachable.db","schedule":"0 3 1 1 *","noMobile":true}]}' "$work" "$work" "$work" "$work" "$work" > "$work/config/arrowloop.json"
           cp mobile/native/jniLibs/x86_64/libarrowloop.so "$work/engine"
           chmod +x "$work/engine"
           "$work/engine" web --config "$work/config/arrowloop.json" --addr 127.0.0.1:18423 &
@@ -224,7 +224,7 @@ jobs:
           echo left >> "$work/left/one.txt"
           echo right >> "$work/right/one.txt"
           sleep 2
-          curl -sf -m 10 -X PUT -H 'Content-Type: application/json' -d '{"type":"sftp","settings":{"host":"example.org","user":"nobody"}}' http://127.0.0.1:18423/api/remotes/somewhere
+          curl -sf -m 10 -X PUT -H 'Content-Type: application/json' -d '{"type":"sftp","settings":{"host":"127.0.0.1","port":"1","user":"nobody"}}' http://127.0.0.1:18423/api/remotes/somewhere
           curl -sf -m 10 -X PUT -H 'Content-Type: application/json' -d '{"mobile":true}' http://127.0.0.1:18423/api/device
           python mobile/tools/check_shapes.py http://127.0.0.1:18423
 

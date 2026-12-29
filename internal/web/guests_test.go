@@ -193,7 +193,8 @@ func TestTheRootTargetIsNoWayAroundTheSettingsFolder(t *testing.T) {
 	}
 	t.Cleanup(func() { config.LoadedData().DeleteSection(appdata.Root.Name) })
 
-	// The path on Root starts below the drive, which is the one of the test.
+	// A path on Root names no drive, so the test has to run on the right one.
+	t.Chdir(h.dir)
 	own := filepath.ToSlash(strings.TrimPrefix(h.dir, filepath.VolumeName(h.dir)))
 	for who, as := range map[string]*harness{"a window": windowOn(t, h), "a program": programOn(t, h)} {
 		for _, side := range []string{"Root:" + own, "Root:" + own + "/state", `:alias,remote="Root:` + own + `":`} {

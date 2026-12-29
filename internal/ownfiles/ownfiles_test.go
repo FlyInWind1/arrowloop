@@ -151,8 +151,9 @@ func TestAFolderAboveHoldsTheConfiguration(t *testing.T) {
 
 func TestAFolderMountedFarAboveTheConfigurationHoldsIt(t *testing.T) {
 	configPath, _ := installed(t)
-	own := filepath.Dir(configPath)
-	share := t.TempDir()
+	// A mount table lists real paths, which a temporary folder's is not on
+	// every system.
+	own, share := ownfiles.RealPath(filepath.Dir(configPath)), ownfiles.RealPath(t.TempDir())
 	deep := filepath.Join(share, "tower", "docker", "appdata", "apps", "arrowloop")
 	if err := os.MkdirAll(filepath.Dir(deep), 0o755); err != nil {
 		t.Fatal(err)
