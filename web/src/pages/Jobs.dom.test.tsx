@@ -1074,6 +1074,14 @@ describe('a job card in a narrow window', () => {
     }
   })
 
+  it('says how the job stands on the line of its name, and keeps the last runs with its times', async () => {
+    page({ jobs: [job('photos')] })
+    await loaded()
+    const inCard = within(card())
+    expect(inCard.getByTestId('job-status').parentElement?.textContent).toContain('photos')
+    expect(within(inCard.getByTestId('job-times')).getByRole('img', { name: /last ten runs/ })).toBeTruthy()
+  })
+
   it('says why the last run failed above the places', async () => {
     page({ jobs: [job('photos', { recent: [ran('photos', 'boom')] })] })
     await loaded()

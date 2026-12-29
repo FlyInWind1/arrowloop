@@ -21,7 +21,7 @@ The full notes for each release are in
 
 ## 🎨 Design
 
-- **Job cards on the phone have a new layout.** The two places stand side by side with the direction between them, and the badge that says how the job stands is right under its name. The buttons are at the bottom. The web interface shows the same card in a narrow window.
+- **Job cards on the phone have a new layout.** The two places stand side by side with the direction between them, the badge that says how the job stands is in the top corner, and the buttons are at the bottom. The web interface shows the same card in a narrow window.
 
 ## ⚡ Improved
 

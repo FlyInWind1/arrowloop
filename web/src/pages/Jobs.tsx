@@ -637,12 +637,11 @@ function JobCard({ job, hueIndex, own, held, note, conflict, event, onAnswered, 
   const stacked = (
     <div className="flex flex-col gap-3">
       <div className="flex min-w-0 flex-col gap-2">
-        <span className="min-w-0 truncate text-title font-semibold leading-snug">{job.name}</span>
-        <span className="flex min-h-5 items-center gap-2">
-          <span data-testid="job-status" className="flex min-w-0">
+        <span className="flex items-center gap-2">
+          <span className="min-w-0 flex-1 truncate text-title font-semibold leading-snug">{job.name}</span>
+          <span data-testid="job-status" className="flex max-w-[60%] shrink-0 justify-end">
             {standing}
           </span>
-          <span className="ms-auto flex shrink-0">{strip}</span>
         </span>
         {status === 'failed' && <FailedBecause run={job.recent[0]} job={job} />}
       </div>
@@ -650,7 +649,10 @@ function JobCard({ job, hueIndex, own, held, note, conflict, event, onAnswered, 
       <div data-testid="job-times" className="flex gap-2 text-subline text-stone-textMuted">
         <IconSchedules className="mt-0.5 h-4 w-4 shrink-0" />
         <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
-          <span>{cadenceText}</span>
+          <span className="flex w-full gap-2">
+            <span className="min-w-0 flex-1">{cadenceText}</span>
+            {strip}
+          </span>
           {next && <span>{next}</span>}
           {job.minAgeDays ? <span>{t('jobs.fact.minAge', { days: job.minAgeDays })}</span> : null}
           <HeldBadge job={job} />

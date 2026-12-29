@@ -806,14 +806,25 @@ function JobCard({
   const { wide } = useFrame();
   const next = nextRunLine(job, (at) => dayClockWithin(at, lang, t), t, lang);
 
-  const head = <CardHead title={job.name} />;
+  const head = (
+    <CardHead title={job.name}>
+      <View style={styles.headEnd}>
+        <JobStatus job={job} held={held} noted={noted} conflict={conflict} onConflict={onConflict} onNote={onFinding} />
+      </View>
+    </CardHead>
+  );
   const places = <JobPlaces job={job} leftMark={leftMark} rightMark={rightMark} hue={hue} />;
 
   const when = (
     <View style={styles.when}>
       <Glyph name="IconSchedules" color={p.textMuted} size={16} />
       <View style={styles.facts}>
-        <Caption>{t("jobs.runs", { cadence: describeCadence(readCadence(job.schedule, job.watch), t) })}</Caption>
+        <View style={styles.cadence}>
+          <View style={styles.cadenceText}>
+            <Caption>{t("jobs.runs", { cadence: describeCadence(readCadence(job.schedule, job.watch), t) })}</Caption>
+          </View>
+          <RunStrip job={job} held={held} />
+        </View>
         {next ? <Caption>{next}</Caption> : null}
         {job.minAgeDays ? <Caption>{t("jobs.fact.minAge", { days: job.minAgeDays })}</Caption> : null}
         {job.held ? <Badge label={t(`jobs.held.${job.held}`)} /> : null}
@@ -826,19 +837,14 @@ function JobCard({
   const why =
     said === "failed" ? <FailedBecause run={job.recent[0]!} job={job} lines={2} /> : said === "empty" ? <TakesNothing lines={3} /> : null;
 
-  const state = (
-    <View style={styles.state}>
-      <View style={styles.stateLine}>
-        <JobStatus job={job} held={held} noted={noted} conflict={conflict} onConflict={onConflict} onNote={onFinding} />
-        <View style={styles.headEnd}>
-          <RunStrip job={job} held={held} />
-        </View>
+  const state =
+    why || found || said === "running" ? (
+      <View style={styles.state}>
+        {why}
+        {found}
+        {said === "running" ? <RunProgress job={job} at={progress} hue={hue} /> : null}
       </View>
-      {why}
-      {found}
-      {said === "running" ? <RunProgress job={job} at={progress} hue={hue} /> : null}
-    </View>
-  );
+    ) : null;
 
   // Run now is quiet, since Add at the foot is the screen's one accent. The
   // hold and the rest are in More.
@@ -858,11 +864,11 @@ function JobCard({
   return (
     <Card onPress={onOpen} hue={hue} style={styles.card} {...moving}>
       {/* Beside the side bar, as the web's card: what the job joins on the
-          left, how it stands over its buttons on the right. */}
+          left, what its last run left to say over its buttons on the right. */}
+      {head}
       {wide ? (
         <View style={styles.across}>
           <View style={styles.joins}>
-            {head}
             {places}
             {when}
           </View>
@@ -873,10 +879,7 @@ function JobCard({
         </View>
       ) : (
         <>
-          <View style={styles.state}>
-            {head}
-            {state}
-          </View>
+          {state}
           {places}
           {when}
           {buttons}
@@ -1215,7 +1218,7 @@ function JobStatus({
     case "stopped":
       return <Badge label={t("status.stopped")} />;
     case "never":
-      return <Caption>{t("jobs.historyEmpty")}</Caption>;
+      return <Badge label={t("status.never")} />;
     default:
       return (
         <View style={styles.quiet}>
@@ -1262,7 +1265,8 @@ const styles = StyleSheet.create({
   // A group's jobs stand in from its heading.
   nested: { marginStart: space.lg },
   tools: { gap: space.sm },
-  headEnd: { marginStart: "auto" },
+  // A long name gives way to the badge, which takes no more than its share.
+  headEnd: { marginStart: "auto", maxWidth: "60%", flexShrink: 0 },
   // A compact row keeps the list's own gap rather than a card's room.
   compactList: { gap: space.sm },
   compact: { flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: space.sm },
@@ -1284,14 +1288,14 @@ const styles = StyleSheet.create({
   rowButtons: { width: ROW_BUTTONS, flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: space.xs },
   menuPlace: { width: 32 },
   section: { fontSize: text.section, fontWeight: "600", paddingTop: space.lg, paddingBottom: space.xs },
-  across: { flexDirection: "row", alignItems: "center", gap: space.xl },
+  across: { flexDirection: "row", alignItems: "flex-end", gap: space.xl },
   joins: { flex: 1, minWidth: 0, gap: space.md },
   beside: { flex: 1, minWidth: 0, gap: space.md },
   state: { gap: space.sm },
-  // As high as the strip, so a badge and a plain time take the same room.
-  stateLine: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: 20 },
   when: { flexDirection: "row", gap: space.sm },
   facts: { flex: 1, minWidth: 0, gap: space.xs },
+  cadence: { flexDirection: "row", gap: space.sm },
+  cadenceText: { flex: 1, minWidth: 0 },
   failure: { fontSize: text.subline, lineHeight: 18 },
   // Room at the end so the floating button does not cover the last row.
   list: { padding: space.lg, gap: space.md, paddingBottom: FAB_ROOM },
