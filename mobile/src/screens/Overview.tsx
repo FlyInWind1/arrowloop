@@ -23,7 +23,7 @@ import { SideRow, sideMark } from "../sideRow";
 import { useFrame } from "../frame";
 import { sidePair } from "../sides";
 import { isAccount, ReachBadge, Room, useReach, type Reach, useRoom } from "../space";
-import { overviewSummary } from "../overviewSummary";
+import { countFindings, overviewSummary } from "../overviewSummary";
 import { mixHex, space, text, TOUCH } from "../theme";
 import { useEngineEvents, useReadAgain } from "../useEngine";
 import { newestRead } from "../newest";
@@ -221,17 +221,18 @@ function Summary({ jobs }: { jobs: Job[] }) {
   const nav = useNavigation<Nav<OverviewStack>>();
   const { p, corners, accent } = useTheme();
   const waiting = useWaiting();
-  const findings = waiting.anomaliesOn === false ? [] : (waiting.findings ?? []);
-  const held = findings.filter((f) => f.held).length;
+  const notesOn = waiting.anomaliesOn !== false;
+  const counts = countFindings(waiting.findings ?? [], notesOn);
   const conflicts = waiting.conflicts ?? 0;
-  const { headline } = headOf({ jobs, conflicts, held, notes: findings.length - held });
+  const { headline } = headOf({ jobs, conflicts, ...counts });
   const { last, next } = lastAndNext(jobs);
   const view = overviewSummary(
     {
       headline,
       failing: jobs.filter(failing).length,
       conflicts,
-      findings: findings.length,
+      findings: counts.held + counts.notes,
+      notesOn,
       jobs: jobs.length,
       last: last ? dayAndTime(last, lang, t) : undefined,
     },
