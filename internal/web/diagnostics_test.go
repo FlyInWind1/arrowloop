@@ -322,6 +322,33 @@ func TestALogToHandOutIsScrubbedAsTheBugReportsIs(t *testing.T) {
 	}
 }
 
+func TestALogToHandOutNamesNoMemberThatWasRenamedOrLeft(t *testing.T) {
+	h := engineFor(t, `{"jobs":[]}`)
+	lines := []string{
+		`10:00:00  pairing: the instance "Anna's \"old\" phone" (12D3KooWabcdef) started the job "photos" here`,
+		`10:00:01  fortress: BombVault on Bergers Cellar (wabcdef1) opened this interface`,
+		`10:00:02  bombvault on Bergers Cellar added the job backup, from left to right`,
+	}
+	want := []string{
+		`10:00:00  pairing: the instance "<member>" (<member>) started the job "photos" here`,
+		`10:00:01  fortress: BombVault on <member> (<member>) opened this interface`,
+		`10:00:02  bombvault on <member> added the job backup, from left to right`,
+	}
+	body, err := json.Marshal(map[string]any{"texts": []string{strings.Join(lines, "\n")}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp := h.post(t, "/api/diagnostics/scrub", string(body))
+	defer resp.Body.Close()
+	var got struct{ Texts []string }
+	if err := json.NewDecoder(resp.Body).Decode(&got); err != nil {
+		t.Fatalf("status %s: %v", resp.Status, err)
+	}
+	if text := strings.Join(want, "\n"); !slices.Equal(got.Texts, []string{text}) {
+		t.Errorf("got %q, want %q", got.Texts, text)
+	}
+}
+
 func TestTheBugReportNamesNoFileAndNoVPNServer(t *testing.T) {
 	h := engineFor(t, `{"jobs":[{"name":"photos","left":"%[1]s/left","right":"%[1]s/right","state":"%[1]s/photos.db"}]}`)
 	now := time.Now()

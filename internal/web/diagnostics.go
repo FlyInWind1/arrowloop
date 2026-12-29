@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -148,7 +149,7 @@ func (s *Server) scrubLogs(w http.ResponseWriter, r *http.Request) {
 func (s *Server) scrubber(ctx context.Context, cfg *job.Config) func(string) string {
 	withoutSides, members, withoutFiles := scrub.Knowing(cfg.Jobs), s.memberNames(), s.withoutFiles(ctx, cfg)
 	return func(text string) string {
-		return withoutNames(withoutVPNServers(withoutFiles(withoutSides(text))), members)
+		return withoutNames(withoutCallers(withoutVPNServers(withoutFiles(withoutSides(text)))), members)
 	}
 }
 
@@ -287,6 +288,20 @@ func (s *Server) reportFindings(ctx context.Context, clean func(string) string) 
 		out = append(out, reportFinding{Finding: f, Files: files})
 	}
 	return out
+}
+
+var (
+	groupCaller    = regexp.MustCompile(`(the instance )"(?:[^"\\]|\\.)*" \([^)]*\)`)
+	fortressCaller = regexp.MustCompile(`(fortress: .+? on ).+ \([^)]*\)( opened this interface)`)
+	fortressAdder  = regexp.MustCompile(`( on ).+?( added the job )`)
+)
+
+// withoutCallers takes out the members a log line names as the one who acted.
+// They may have been renamed since or have left, so no list holds their names.
+func withoutCallers(text string) string {
+	text = groupCaller.ReplaceAllString(text, `${1}"<member>" (<member>)`)
+	text = fortressCaller.ReplaceAllString(text, `${1}<member> (<member>)${2}`)
+	return fortressAdder.ReplaceAllString(text, `${1}<member>${2}`)
 }
 
 // withoutNames writes each of names in text as "<member>": the log names the
