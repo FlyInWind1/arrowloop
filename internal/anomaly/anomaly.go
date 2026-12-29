@@ -229,7 +229,8 @@ const (
 // with the new figures. It reports the finding as stored and what changed: a
 // new one is when somebody should be told, and an unchanged one is no news to
 // anybody watching. An acknowledged note whose cause never went away is not
-// raised again, unless it names other damaged files than were seen.
+// raised again. Damaged files count as new whenever others join them, since a
+// disk that is failing loses more each month.
 func (s *Store) Raise(f Finding) (Finding, Raised) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -254,6 +255,9 @@ func (s *Store) Raise(f Finding) (Finding, Raised) {
 			s.save()
 			if reflect.DeepEqual(before, f) {
 				return f, Unchanged
+			}
+			if f.Kind == Damaged && !f.within(before) {
+				return f, New
 			}
 			return f, Updated
 		}

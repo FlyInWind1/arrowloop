@@ -80,7 +80,7 @@ func TestDamagedFilesAreCriticalButLeaveTheJobRunning(t *testing.T) {
 	}
 }
 
-func TestSeenDamageIsNewsAgainOnlyForOtherFiles(t *testing.T) {
+func TestDamageIsNewsAgainOnlyForOtherFiles(t *testing.T) {
 	s, _ := Open("")
 	damage := func(count int, paths ...string) Raised {
 		_, change := s.Raise(Finding{Job: "fotos", Kind: Damaged, Count: count, Paths: paths})
@@ -107,6 +107,12 @@ func TestSeenDamageIsNewsAgainOnlyForOtherFiles(t *testing.T) {
 	}
 	if got := damage(2, "a.jpg", "c.jpg"); got != Unchanged {
 		t.Errorf("the open finding was raised a second time: %v", got)
+	}
+	if got := damage(3, "a.jpg", "c.jpg", "d.jpg"); got != New {
+		t.Errorf("more damage beside the finding nobody has seen yet is no news: %v", got)
+	}
+	if got := damage(2, "a.jpg", "c.jpg"); got != Updated {
+		t.Errorf("one file fewer in the open finding is %v, want new figures only", got)
 	}
 	see()
 
