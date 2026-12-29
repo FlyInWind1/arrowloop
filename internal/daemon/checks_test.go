@@ -171,6 +171,25 @@ func TestARunStopsACheckWhichGoesOnLater(t *testing.T) {
 	}
 }
 
+func TestACheckGoesOnAfterARestart(t *testing.T) {
+	ctx := context.Background()
+	r, _, right := syncedPair(t)
+	tomorrow := known(t, r)
+	rot(t, right, "datei-35.txt")
+	began := tomorrow.Add(-time.Hour)
+	if err := r.hist.SaveCheck(ctx, keyOfTest(r), history.Check{Began: began, After: "datei-29.txt", Done: 30, Total: 40, Compared: 30}); err != nil {
+		t.Fatalf("save: %v", err)
+	}
+
+	again := New(r.config(), r.hist, nil)
+	if run := again.RunCheck(ctx, tomorrow); !run.Finished || run.Found != 1 {
+		t.Errorf("the check reported %+v", run)
+	}
+	if view, _ := found(t, again); view.Last == nil || view.Last.Compared != 40 || !view.Last.Began.Equal(began) {
+		t.Errorf("the job shows %+v", view.Last)
+	}
+}
+
 func TestAnUnreachableSidePausesTheCheck(t *testing.T) {
 	ctx := context.Background()
 	r, _, right := syncedPair(t)
