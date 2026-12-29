@@ -800,3 +800,83 @@ func TestAJobBySizeIsReportedOnlyWhereTheContentIsRead(t *testing.T) {
 		}
 	}
 }
+
+// A dying disk or a program that puts the old time back leaves other bytes
+// under the size and time in the record, which is all a run looks at.
+func TestBytesThatChangedUnderTheRecordedTimeAreFound(t *testing.T) {
+	for _, side := range []string{"left", "right"} {
+		t.Run(side, func(t *testing.T) {
+			f := newFixture(t)
+			write(t, f.left, "a.txt", "hello")
+			run(t, f)
+			write(t, map[string]string{"left": f.left, "right": f.right}[side], "a.txt", "hullo")
+
+			if actions, unchanged := wouldDoNothing(t, f); actions != 0 || unchanged != 1 {
+				t.Fatalf("a run has to pass this file by: %d actions, %d unchanged", actions, unchanged)
+			}
+			if rep := f.check(t, verify.Opts{}); rep.Found != 0 {
+				t.Errorf("without checksums nobody read the file, got %v", codes(rep))
+			}
+			found, ok := findingFor(f.check(t, verify.Opts{Checksums: true}), "contentChanged", "a.txt")
+			if !ok {
+				t.Fatal("the changed bytes are not reported")
+			}
+			if found.Side != side || !found.Invisible {
+				t.Errorf("got side %q, invisible %v, want %s and invisible", found.Side, found.Invisible, side)
+			}
+			if !strings.Contains(found.Text, side) {
+				t.Errorf("the text does not name the side: %s", found.Text)
+			}
+		})
+	}
+}
+
+func TestBytesThatChangedDifferentlyOnBothSidesNameNoSide(t *testing.T) {
+	f := newFixture(t)
+	write(t, f.left, "a.txt", "hello")
+	run(t, f)
+	write(t, f.left, "a.txt", "hullo")
+	write(t, f.right, "a.txt", "hallo")
+
+	found, ok := findingFor(f.check(t, verify.Opts{Checksums: true}), "agreedButDiffer", "a.txt")
+	if !ok || found.Side != "" || !found.Invisible {
+		t.Errorf("got %+v (%v), want an invisible finding without a side", found, ok)
+	}
+
+	write(t, f.right, "a.txt", "hullo")
+	if rep := f.check(t, verify.Opts{Checksums: true}); rep.Found != 0 {
+		t.Errorf("both sides hold the same bytes, got %v", codes(rep))
+	}
+}
+
+func TestAnOrdinaryEditIsNotReported(t *testing.T) {
+	f := newFixture(t)
+	write(t, f.left, "longer.txt", "hello")
+	write(t, f.left, "later.txt", "hello")
+	run(t, f)
+	write(t, f.left, "longer.txt", "hello again")
+	write(t, f.left, "later.txt", "hullo")
+	later := settled.Add(time.Minute)
+	if err := os.Chtimes(filepath.Join(f.left, "later.txt"), later, later); err != nil {
+		t.Fatalf("chtimes: %v", err)
+	}
+
+	if rep := f.check(t, verify.Opts{Checksums: true}); rep.Found != 0 {
+		t.Errorf("the next run carries both edits, got %v", codes(rep))
+	}
+}
+
+func TestAJobByContentNoticesChangedBytesByItself(t *testing.T) {
+	f := newFixture(t)
+	f.job.CompareBy = "content"
+	write(t, f.left, "a.txt", "hello")
+	run(t, f)
+	write(t, f.left, "a.txt", "hullo")
+
+	if actions, _ := wouldDoNothing(t, f); actions != 1 {
+		t.Fatalf("a run by content reads the file, got %d actions", actions)
+	}
+	if rep := f.check(t, verify.Opts{Checksums: true}); rep.Found != 0 {
+		t.Errorf("the next run carries the edit, got %v", codes(rep))
+	}
+}

@@ -26,7 +26,7 @@ func TestAPairOnABackendWithoutTimesIsNotReported(t *testing.T) {
 	r := &scan.Entry{Path: "backup.json", Size: 4, Mod: uploaded}
 	row := state.Entry{Path: "backup.json", LeftSize: 4, LeftMod: written, RightSize: 4, RightMod: uploaded}
 
-	if found, ok := judge(context.Background(), "backup.json", l, r, row, true, false, 2*time.Second, rclonefs.ModTimeNotSupported); ok {
+	if found, ok := judge(context.Background(), "backup.json", l, r, row, true, rules{window: 2 * time.Second, across: rclonefs.ModTimeNotSupported}); ok {
 		t.Errorf("a pair that agrees was reported as %q", found.Code)
 	}
 }
@@ -76,13 +76,13 @@ func TestAPairAgreedOnByItsBytesIsNotReported(t *testing.T) {
 
 	l, r, row := pair("same", "same")
 	for _, checksums := range []bool{false, true} {
-		if found, ok := judge(ctx, "notes.txt", l, r, row, true, checksums, 2*time.Second, 2*time.Second); ok {
+		if found, ok := judge(ctx, "notes.txt", l, r, row, true, rules{checksums: checksums, window: 2 * time.Second, across: 2 * time.Second}); ok {
 			t.Errorf("with checksums %v the pair is reported as %q", checksums, found.Code)
 		}
 	}
 
 	l, r, row = pair("same", "diff")
-	if found, ok := judge(ctx, "notes.txt", l, r, row, true, true, 2*time.Second, 2*time.Second); !ok || found.Code != "agreedButDiffer" {
+	if found, ok := judge(ctx, "notes.txt", l, r, row, true, rules{checksums: true, window: 2 * time.Second, across: 2 * time.Second}); !ok || found.Code != "agreedButDiffer" {
 		t.Errorf("two different files of one size are reported as %q (%v), want agreedButDiffer", found.Code, ok)
 	}
 }

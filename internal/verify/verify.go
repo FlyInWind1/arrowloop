@@ -63,6 +63,7 @@ type Finding struct {
 // interface carries the same set keyed by the same codes.
 var findingText = map[string]string{
 	"agreedButDiffer":           "the record says both sides agreed on this file, each side still matches what was recorded for it, and the two versions are not the same; no run will notice this by itself",
+	"contentChanged":            "the content of this file on the {side} side changed while its size and time stayed as recorded; no run will notice this by itself",
 	"recordDisagreesWithItself": "the record's own two halves describe different files, so this row never stood for an agreement between the sides",
 	"recordedButOnNeitherSide":  "the record has a row for this file and it is on neither side",
 	"onBothSidesUnrecorded":     "this file is on both sides and the record has never heard of it",
@@ -250,7 +251,7 @@ func Check(ctx context.Context, j job.Job, opt Opts) (Report, error) {
 	if by != plan.CompareAuto {
 		window = rclonefs.ModTimeNotSupported
 	}
-	across := plan.Across(window, ends[plan.Left], ends[plan.Right])
+	how := rules{by: by, checksums: opt.Checksums, window: window, across: plan.Across(window, ends[plan.Left], ends[plan.Right])}
 	for _, key := range ordered {
 		rep.Checked++
 		row, hasRow := visible[key]
@@ -265,7 +266,7 @@ func Check(ctx context.Context, j job.Job, opt Opts) (Report, error) {
 		if by == plan.CompareSize {
 			row.LeftHash, row.RightHash = "", ""
 		}
-		found, ok := judge(ctx, key, left.Files[key], right.Files[key], row, hasRow, opt.Checksums, window, across)
+		found, ok := judge(ctx, key, left.Files[key], right.Files[key], row, hasRow, how)
 		if !ok {
 			continue
 		}
@@ -304,10 +305,17 @@ func leftOut(listings map[plan.Side]*scan.Listing, fold bool) func(key string) b
 	}
 }
 
+// rules are how a check compares: window holds a side to its own row, across
+// one side to the other.
+type rules struct {
+	by             plan.CompareBy
+	checksums      bool
+	window, across time.Duration
+}
+
 // judge decides what one path has to say. It returns at most one finding, so
-// the totals count paths. window holds a side to its own row, across one side
-// to the other.
-func judge(ctx context.Context, key string, l, r *scan.Entry, row state.Entry, hasRow, checksums bool, window, across time.Duration) (Finding, bool) {
+// the totals count paths.
+func judge(ctx context.Context, key string, l, r *scan.Entry, row state.Entry, hasRow bool, how rules) (Finding, bool) {
 	onLeft, onRight := l != nil, r != nil
 
 	switch {
@@ -334,36 +342,77 @@ func judge(ctx context.Context, key string, l, r *scan.Entry, row state.Entry, h
 		return finding("recordedButOnOneSideOnly", key, side.String(), false, "side", side.String()), true
 	}
 
-	leftNow := factsOf(ctx, l, checksums)
-	rightNow := factsOf(ctx, r, checksums)
-	rowLeft := plan.Facts{Size: row.LeftSize, Mod: row.LeftMod, Hash: row.LeftHash}
-	rowRight := plan.Facts{Size: row.RightSize, Mod: row.RightMod, Hash: row.RightHash}
+	leftNow := factsOf(ctx, l, how.checksums)
+	rightNow := factsOf(ctx, r, how.checksums)
+	rowLeft, rowRight := halves(row)
+
+	// A run that goes by content reads the changed file and carries it.
+	if how.by != plan.CompareContent && passedOver(ctx, l, rowLeft, how) && passedOver(ctx, r, rowRight, how) {
+		left, right := altered(leftNow.Hash, rowLeft), altered(rightNow.Hash, rowRight)
+		if (left || right) && leftNow.Hash != rightNow.Hash {
+			return changed(key, left, right, describe(leftNow, rightNow)), true
+		}
+	}
 
 	// Each side matches its half of the row, so the engine calls both
 	// unchanged, yet the sides differ. Such a side still holds what the run
 	// took a checksum of, so that checksum stands in where this check reads
 	// none, and copies agreed on by content are not told apart by their times.
-	if plan.Same(leftNow, rowLeft, window) && plan.Same(rightNow, rowRight, window) && !agree(ctx, l, r, withRowHash(leftNow, rowLeft), withRowHash(rightNow, rowRight), checksums, across) {
+	if plan.Same(leftNow, rowLeft, how.window) && plan.Same(rightNow, rowRight, how.window) && !agree(ctx, l, r, withRowHash(leftNow, rowLeft), withRowHash(rightNow, rowRight), how) {
 		return finding("agreedButDiffer", key, "", true, describe(leftNow, rightNow)...), true
 	}
 
 	// The row's halves describe different files, which the apply stage would
 	// never have written.
-	if !plan.Same(rowLeft, rowRight, across) && !byBytes(rowLeft, rowRight) {
+	if !plan.Same(rowLeft, rowRight, how.across) && !byBytes(rowLeft, rowRight) {
 		return finding("recordDisagreesWithItself", key, "", false, describe(rowLeft, rowRight)...), true
 	}
 
 	return Finding{}, false
 }
 
+// halves is what a row says about each side.
+func halves(row state.Entry) (left, right plan.Facts) {
+	return plan.Facts{Size: row.LeftSize, Mod: row.LeftMod, Hash: row.LeftHash},
+		plan.Facts{Size: row.RightSize, Mod: row.RightMod, Hash: row.RightHash}
+}
+
+// passedOver reports whether a run takes a side for unchanged without reading
+// it: by size and time, and by the checksum where the backend has one at hand.
+func passedOver(ctx context.Context, e *scan.Entry, row plan.Facts, how rules) bool {
+	window := how.window
+	if p, ok := e.TimePrecision(); ok && how.by == plan.CompareAuto {
+		window = p
+	}
+	return plan.Same(plan.Facts{Size: e.Size, Mod: e.Mod, Hash: e.CheapHash(ctx)}, row, window)
+}
+
+// altered reports whether a side's checksum is another than its row holds.
+func altered(sum string, row plan.Facts) bool {
+	return sum != "" && row.Hash != "" && sum != row.Hash
+}
+
+// changed is the finding for a pair whose content differs. It names a side
+// only where that side alone left its recorded checksum.
+func changed(key string, left, right bool, facts []string) Finding {
+	if left == right {
+		return finding("agreedButDiffer", key, "", true, facts...)
+	}
+	side := plan.Left
+	if right {
+		side = plan.Right
+	}
+	return finding("contentChanged", key, side.String(), true, append(facts, "side", side.String())...)
+}
+
 // agree reports whether two sides hold the same file. Size and time cannot
 // call a pair different that the apply stage agreed on by reading both files,
 // so only a check that reads content reads them again.
-func agree(ctx context.Context, l, r *scan.Entry, left, right plan.Facts, checksums bool, across time.Duration) bool {
-	if plan.Same(left, right, across) {
+func agree(ctx context.Context, l, r *scan.Entry, left, right plan.Facts, how rules) bool {
+	if plan.Same(left, right, how.across) {
 		return true
 	}
-	return byBytes(left, right) && (!checksums || l.SameBytes(ctx, r))
+	return byBytes(left, right) && (!how.checksums || l.SameBytes(ctx, r))
 }
 
 // byBytes reports whether the apply stage settles a pair by reading both files
