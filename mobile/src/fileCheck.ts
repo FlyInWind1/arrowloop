@@ -12,10 +12,11 @@ export function checkLines(check: FileCheck | undefined, t: T, lang: string, whe
     return [check.going.running ? t("check.going", { done, total }) : t("check.waiting", { done, total })];
   }
   if (!check?.last) return [];
-  const { finished, compared, unread } = check.last;
+  const { finished, compared, unread, found } = check.last;
   return [
     t("check.last", { when: when(finished) }),
     t("check.compared", { count: count(compared + unread) }),
+    ...(found > 0 ? [t("anomaly.short.damaged", { count: count(found) })] : []),
     ...(unread > 0 ? [t("check.unread", { count: count(unread) })] : []),
   ];
 }

@@ -146,6 +146,7 @@ function MonthlyCheck({ job, check }: { job: string; check?: FileCheck }) {
   } else if (last) {
     lines.push(t('check.last', { when: dayTime(last.finished, locale, (p) => t('list.when', p)) }))
     lines.push(t('check.compared', { count: count(last.compared + last.unread) }))
+    if (last.found > 0) lines.push(t('anomaly.short.damaged', { count: count(last.found) }))
     if (last.unread > 0) lines.push(t('check.unread', { count: count(last.unread) }))
   }
   if (lines.length === 0) return null

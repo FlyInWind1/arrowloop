@@ -763,6 +763,11 @@ describe('the monthly check on the job page', () => {
     expect(screen.queryByText(/size and time only/)).toBeNull()
   })
 
+  it('counts the damaged files it found', async () => {
+    page('photos', [], [], { check: { last: { ...last, found: 2 } } })
+    expect(await screen.findByText('Damaged files: 2')).toBeTruthy()
+  })
+
   it('says how far a paused one is', async () => {
     page('photos', [], [], { check: { last, going: { began, running: false, done: 300, total: 4000 } } })
     expect(await screen.findByText('The monthly check has paused at 300 of 4,000 files and goes on by itself')).toBeTruthy()

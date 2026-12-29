@@ -29,6 +29,14 @@ test("files that went by size and time are left out where there are none", () =>
   assert.equal(checkLines({ last: { ...last, unread: 0 } }, t, "en", at).length, 2);
 });
 
+test("the damaged files the last check found are counted right after the files", () => {
+  assert.deepEqual(checkLines({ last: { ...last, found: 2 } }, t, "en", at).slice(1), [
+    "Files checked: 1,234",
+    "Damaged files: 2",
+    "Compared by size and time only: 34",
+  ]);
+});
+
 test("a check under way says how far it is in place of the last one", () => {
   const going = { began: "2026-12-29T10:00:00Z", running: true, done: 1500, total: 3000 };
   assert.deepEqual(checkLines({ last, going }, t, "en", at), ["The monthly check is running: 1,500 of 3,000 files"]);
