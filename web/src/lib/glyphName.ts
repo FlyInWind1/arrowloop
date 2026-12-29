@@ -63,6 +63,9 @@ const RULES: Rule[] = [
   // The phone's file access where Android asks for it in a dialog.
   [/^phone\.allowAccess$/i, 'IconUnlock'],
 
+  // Above the run rule, which would take the word start for a run.
+  [/^job\.startOver$/i, 'IconRefresh'],
+
   [/^sets\.new$/i, 'IconAdd'],
   // The way from a job's shared lists to the card that manages them.
   [/^sets\.manage$/i, 'IconGear'],

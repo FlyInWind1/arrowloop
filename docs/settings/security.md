@@ -24,10 +24,11 @@ The desktop and phone apps have no sign-in. A password there only encrypts what 
 ## Forgot the password {#forgot}
 
 1. Click **Forgot password?** on the sign-in page.
-2. Read the code in the container log. On Unraid, click the container and pick **Logs**. Elsewhere run `docker logs arrowloop`.
-3. Within ten minutes, enter the code and a new password.
+2. Enter one of your [recovery codes](#codes) and a new password.
 
-The reset ends every session and removes two-factor authentication, passkeys and API tokens. Everyone who can read the log can do this. If that worries you, set the password [in the container's settings](../installing/docker.md#password). There is then no **Forgot password?**.
+If you have no recovery code, read the code in the container log. On Unraid, click the container and pick **Logs**. Elsewhere run `docker logs arrowloop`. That code works for ten minutes.
+
+The reset ends every session and removes two-factor authentication, passkeys and API tokens. Your other recovery codes keep working, unless you used the code from the log, which ends them all. Everyone who can read the log can reset the password. If that worries you, set the password [in the container's settings](../installing/docker.md#password). There is then no **Forgot password?**.
 
 ??? note "The log is out of reach too"
     Stop the container, delete `signin.json` and `security.json` in `/config` and start it again. ArrowLoop then opens without a password. Your jobs and targets are still there, because `key.json` opens them. Leave that file where it is, and set a new password right away.
@@ -36,17 +37,31 @@ The reset ends every session and removes two-factor authentication, passkeys and
 
 While a password is set, ArrowLoop encrypts its jobs, targets, settings and history, and its backups. [Shared lists from text files](../jobs/files.md#shared-lists) stay readable, so other programs can use them too. Your synced files stay as they are. To encrypt those, see [Encrypted targets](../storage/layers.md#encryption).
 
-Scheduled jobs start after a restart without anyone signing in. If you move to a new machine with the settings folder (`/config` in a container), ArrowLoop asks there once for the password or one of the five codes from the **Encryption** card.
-
-Click **Create codes** on that card and keep the codes somewhere safe. You see them once, and each works once. They do not open a [backup file](backup.md), which needs the password.
+Scheduled jobs start after a restart without anyone signing in. If you move to a new machine with the settings folder (`/config` in a container), ArrowLoop asks there once for the password or a [recovery code](#codes).
 
 The key is in that folder too. If the card says **The key is not protected**, ArrowLoop cannot lock it on this device. Someone who copies the folder can then read what ArrowLoop keeps there despite the password. So keep copies of it only where nobody else can get at them.
+
+## Recovery codes {#codes}
+
+Click **Create codes** on the **Encryption** card and keep the five codes somewhere safe, in your password manager for example. You see them only once.
+
+Each code works once. Enter it
+
+- on the sign-in page if you forgot the password,
+- instead of the six digits if the phone with your authenticator app is missing,
+- when ArrowLoop asks for the password on a new machine,
+- in the desktop or phone app as the current password, to set a new one,
+- to open a [backup file](backup.md).
+
+A code opens the backups made after you created it and before you used it. Those older backups stay open to it even once it is used up.
+
+**Make new ones** ends all codes you had before.
 
 ## Two-factor authentication {#two-factor}
 
 1. Click **Set up two-factor authentication**.
 2. Scan the QR code with an authenticator app, enter the six digits and click **Turn on**.
-3. Save the ten recovery codes. Each signs you in once if the phone is gone. They are not the five codes for the encryption.
+3. If you have no [recovery codes](#codes) yet, ArrowLoop shows you five. Keep them somewhere safe. One of them signs you in if the phone is gone.
 
 ## Passkeys {#passkeys}
 

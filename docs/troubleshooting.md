@@ -178,17 +178,14 @@ The desktop app found a new version that does not carry ArrowLoop's signature. I
 
 ## Start a job over {#start-over}
 
-Each job remembers how both sides looked after the last sync. A copy has the same settings but none of that memory. So replace the job with its copy.
+Each job remembers how both sides looked after the last sync. If that no longer fits, for example because you replaced one of the folders with a backup, let the job forget it.
 
-1. On **Jobs**, click **More > Duplicate** on the job and save the copy. It starts out paused.
-2. Open the copy's [preview](jobs/preview.md) and check what its first run would do.
-3. On the old job, click **More > Remove**, or **Delete** on the phone. Your files stay on both sides.
-4. On the copy, click **More > Resume**.
+1. On **Jobs**, click **More > Start over** on the job, then **Start over** twice in the window.
+2. Open the job's [preview](jobs/preview.md) and check what its next run would do.
+3. Click **Run now**.
 
 !!! warning
-    To the first run every file is new. With **Both ways**, a file you deleted on only one side since the last run therefore comes back. A file that differs between the two sides becomes a [conflict](jobs/conflicts.md).
-
-The copy does not take over [commands before and after the run](reference/commands.md). If another job starts the old one, pick the copy there under [**Then start**](jobs/schedule.md#chain).
+    To the next run every file is new. With **Both ways**, a file you deleted on only one side since the last run therefore comes back. A file that differs between the two sides becomes a [conflict](jobs/conflicts.md).
 
 ## Still stuck? {#report}
 

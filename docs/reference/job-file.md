@@ -158,7 +158,7 @@ Times are written in quotes as `"30s"`, `"5m"` or `"10h"`, for example `"quietPe
 | Field | Default | What it does |
 |---|---|---|
 | `noTrash` | `false` | `true` deletes for good, without the trash. |
-| `keepVersions` | `0` | Keeps this many old versions of a file that a run overwrites. File only. See [Old versions](../jobs/trash.md#versions). |
+| `keepVersions` | `0` | Keeps this many old versions of a file that a run overwrites. See [Old versions](../jobs/trash.md#versions). |
 | `newerWins` | `false` | The newer version wins a conflict and the other goes to the trash. |
 | `confirmDeletes` | `false` | Deletions wait for your mark in the preview. See [Confirm deletions](../safety.md#confirm). |
 | `brakePercent` | `50` | Stops a run that would delete more than this percentage of the files. `0` is off. |

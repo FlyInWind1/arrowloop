@@ -3,6 +3,7 @@ import { StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { backupCredentialsRow, backupSlots, nextBackup, type BackupSlot } from "@glimstone/core/autoBackupCard";
 import { componentText } from "@glimstone/core/componentTexts";
 
+import { bytes } from "../../web/src/lib/bytes";
 import { api, type AutoBackups } from "./api";
 import { ButtonRow } from "./buttonRow";
 import { dayClock } from "./clock";
@@ -13,8 +14,8 @@ import { useFrame } from "./frame";
 import { Glyph } from "./glyphs";
 import { useT } from "./i18n";
 import { useEngineSettings } from "./settings";
-import { mixHex, softOn, space, text } from "./theme";
-import { Body, Button, Caption, OnWell, Pair, Section, Toggle, useTheme } from "./ui";
+import { mixHex, softOn, space, text, TOUCH } from "./theme";
+import { Body, Button, Caption, OnWell, Pair, Press, Section, Sheet, Toggle, useTheme } from "./ui";
 
 /** The engine's autoBackup setting. An undefined field keeps the engine's own value. */
 interface AutoBackup {
@@ -29,7 +30,19 @@ interface AutoBackup {
 }
 
 /** The copies of the setup the engine keeps on its own, as on the web's General tile. */
-export function AutoBackupSection({ hue }: { hue: number }) {
+export function AutoBackupSection({
+  hue,
+  busy,
+  said,
+  onRestore,
+}: {
+  hue: number;
+  busy: boolean;
+  /** How restoring one of the copies went. */
+  said: string;
+  /** Takes the name of the copy to put back, and asks before it does. */
+  onRestore: (file: string) => void;
+}) {
   const { t, lang } = useT();
   const { p, corners, accent, accentGlyphLit } = useTheme();
   const { wide } = useFrame();
@@ -39,6 +52,7 @@ export function AutoBackupSection({ hue }: { hue: number }) {
   // can write there and a half-typed path would be refused on the way.
   const [folder, setFolder] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
+  const [choosing, setChoosing] = useState(false);
 
   const auto = (settings?.autoBackup ?? {}) as AutoBackup;
   const on = !auto.off;
@@ -157,7 +171,29 @@ export function AutoBackupSection({ hue }: { hue: number }) {
           />
         </OnWell.Provider>
       </View>
+      {latest ? (
+        <ButtonRow>
+          <Button label={t("autoBackup.restore")} labelKey="autoBackup.restore" busy={busy} onPress={() => setChoosing(true)} />
+        </ButtonRow>
+      ) : null}
+      {said ? <Body>{said}</Body> : null}
       {error ? <Body>{error}</Body> : null}
+      <Sheet open={choosing} title={t("autoBackup.restore")} centred onClose={() => setChoosing(false)}>
+        {state?.files.map((file) => (
+          <Press
+            key={file.name}
+            accessibilityRole="button"
+            onPress={() => {
+              setChoosing(false);
+              onRestore(file.name);
+            }}
+            style={styles.copy}
+          >
+            <Body>{dayClock(file.made, lang, t)}</Body>
+            <Caption>{bytes(file.bytes, lang)}</Caption>
+          </Press>
+        ))}
+      </Sheet>
     </Section>
   );
 }
@@ -193,5 +229,6 @@ const styles = StyleSheet.create({
   slots: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: 4, maxWidth: 220 },
   slot: { width: 8, height: 20, borderRadius: 3 },
   lockHead: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  copy: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.md, minHeight: TOUCH, paddingHorizontal: space.md },
   lockTitle: { flexShrink: 1, fontSize: text.section, fontWeight: "600" },
 });

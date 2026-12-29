@@ -183,6 +183,8 @@ export function Settings() {
   const [startsAllowed, setStartsAllowed] = useState(false);
   /** A locked backup that waits for its password. */
   const [lock, setLock] = useState<PickedFile | null>(null);
+  /** Which card an import was started from, so its answer stands there. */
+  const [importing, setImporting] = useState<"file" | "kept">("file");
   const [password, setPassword] = useState("");
   const [lockSaid, setLockSaid] = useState("");
   const confirm = useConfirmWindow();
@@ -266,11 +268,26 @@ export function Settings() {
    * nothing and says nothing.
    */
   const pickImport = async () => {
+    setImporting("file");
     setBackupBusy(true);
     setBackupSaid("");
     try {
       const file = await engine.pickBackup();
       if (file) await confirmImport(file, "");
+    } catch (e) {
+      setBackupSaid(errorText(t, e));
+    } finally {
+      setBackupBusy(false);
+    }
+  };
+
+  /** An automatic backup goes the way of a picked file, so it asks and unlocks the same. */
+  const restoreKept = async (file: string) => {
+    setImporting("kept");
+    setBackupBusy(true);
+    setBackupSaid("");
+    try {
+      await confirmImport({ name: file, text: await api.autoBackup(file) }, "");
     } catch (e) {
       setBackupSaid(errorText(t, e));
     } finally {
@@ -1111,7 +1128,7 @@ export function Settings() {
               onPress={() => void pickImport()}
             />
           </ButtonRow>
-          {backupSaid ? <Body>{backupSaid}</Body> : null}
+          {backupSaid && importing === "file" ? <Body>{backupSaid}</Body> : null}
           <Sheet
             open={lock !== null}
             title={t("backup.import")}
@@ -1145,7 +1162,7 @@ export function Settings() {
 
       <OnTile section="autoBackup">
         {/* A restore replaces the settings the card read when it opened, and a stale card would write them back. */}
-        <AutoBackupSection key={imported} hue={11} />
+        <AutoBackupSection key={imported} hue={11} busy={backupBusy} said={importing === "kept" ? backupSaid : ""} onRestore={(file) => void restoreKept(file)} />
       </OnTile>
 
       <OnTile section="history">

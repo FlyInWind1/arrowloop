@@ -29,9 +29,9 @@ Nur wenn du Aufträge [als Datei](../reference/job-file.md#fields) schreibst: `"
 
 ## Warten, bis eine Datei fertig ist {#quiet}
 
-ArrowLoop kopiert eine Datei erst, wenn sie sich eine Weile nicht geändert hat. So nimmt es keine halb gespeicherte mit. Das ist die **Ruhezeit** im Reiter **Wann**, anfangs 5 Sekunden. Sie gilt für jede Datei einzeln. Die [**Beruhigungszeit**](schedule.md#watch) bei **Echtzeit** wartet dagegen, bis im ganzen Ordner Ruhe ist.
+ArrowLoop kopiert eine Datei erst, wenn sie sich eine Weile nicht geändert hat. So nimmt es keine halb gespeicherte mit. Das ist die **Wartezeit je Datei** im Reiter **Wann**, anfangs 5 Sekunden. Sie gilt für jede Datei einzeln. Die [**Wartezeit vor dem Start**](schedule.md#watch) bei **Echtzeit** wartet dagegen, bis im ganzen Ordner Ruhe ist.
 
-Beispiel: Eine Kamera schreibt lange Videos in den Ordner. Stell die Ruhezeit auf 2 Minuten.
+Beispiel: Eine Kamera schreibt lange Videos in den Ordner. Stell die Wartezeit auf 2 Minuten.
 
 Nur wenn du Aufträge [als Datei](../reference/job-file.md#fields) schreibst: `"quietPeriod": "2m"`
 

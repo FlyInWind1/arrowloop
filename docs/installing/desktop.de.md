@@ -73,6 +73,15 @@ Schließt du das Fenster, beendet sich ArrowLoop, und Aufträge mit Zeitplan war
 
 Wie du einen Auftrag gleich beim Start von ArrowLoop laufen lässt, steht unter [Zeitplan](../jobs/schedule.md#start).
 
+## Im Akkubetrieb oder bei getakteter Verbindung warten {#power}
+
+Unter Windows gibt es in **Einstellungen > Allgemein > Dieser Rechner** noch zwei Schalter:
+
+- **Im Akkubetrieb warten**: Läufe nach Zeitplan warten, bis der Laptop am Strom hängt.
+- **Bei getakteter Verbindung warten**: Läufe nach Zeitplan warten, solange Windows die Verbindung als getaktet führt. Macht Windows das beim Hotspot deines Handys nicht von allein, öffne in Windows **Einstellungen > Netzwerk und Internet**, klick auf die Eigenschaften des Netzwerks und schalte **Getaktete Verbindung** ein.
+
+Ein Lauf, den du selbst startest, läuft in beiden Fällen.
+
 ## Das Symbol im Infobereich {#tray}
 
 Klick auf das Symbol, um zu sehen, was gerade läuft und wie die letzten Läufe waren. Ein Doppelklick öffnet ArrowLoop. Ein Rechtsklick bietet:

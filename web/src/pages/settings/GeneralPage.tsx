@@ -63,6 +63,22 @@ export function GeneralPage({
               onChange={(startWithSystem) => onWindow({ ...windowSettings, startWithSystem })}
             />
           )}
+          {windowSettings.canHoldOnPower && (
+            <>
+              <ToggleRow
+                label={t('window.notOnBattery')}
+                hint={t('window.notOnBatteryHint')}
+                checked={windowSettings.notOnBattery}
+                onChange={(notOnBattery) => onWindow({ ...windowSettings, notOnBattery })}
+              />
+              <ToggleRow
+                label={t('window.notOnMetered')}
+                hint={t('window.notOnMeteredHint')}
+                checked={windowSettings.notOnMetered}
+                onChange={(notOnMetered) => onWindow({ ...windowSettings, notOnMetered })}
+              />
+            </>
+          )}
           {windowSettings.canShadowAlways && (
             <ToggleRow
               label={t('window.shadowAlways')}

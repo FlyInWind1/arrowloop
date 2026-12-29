@@ -31,6 +31,9 @@ const windowSettings: WindowSettings = {
   updatesFromStore: false,
   shadowAlways: false,
   canShadowAlways: false,
+  notOnBattery: false,
+  notOnMetered: false,
+  canHoldOnPower: false,
 }
 
 describe('the General tile', () => {
@@ -51,6 +54,21 @@ describe('the General tile', () => {
     render(<GeneralPage window={{ ...windowSettings, canShadowAlways: true }} onWindow={onWindow} />)
     fireEvent.click(screen.getByRole('switch', { name: 'Copy open files without asking' }))
     expect(onWindow).toHaveBeenCalledWith({ ...windowSettings, canShadowAlways: true, shadowAlways: true })
+  })
+
+  it('offers to wait for power and an unmetered connection only where the app can tell', () => {
+    render(<GeneralPage window={windowSettings} onWindow={() => {}} />)
+    expect(screen.queryByRole('switch', { name: 'Wait while on battery' })).toBeNull()
+    expect(screen.queryByRole('switch', { name: 'Wait on a metered connection' })).toBeNull()
+    cleanup()
+
+    const onWindow = vi.fn()
+    const able = { ...windowSettings, canHoldOnPower: true }
+    render(<GeneralPage window={able} onWindow={onWindow} />)
+    fireEvent.click(screen.getByRole('switch', { name: 'Wait while on battery' }))
+    expect(onWindow).toHaveBeenLastCalledWith({ ...able, notOnBattery: true })
+    fireEvent.click(screen.getByRole('switch', { name: 'Wait on a metered connection' }))
+    expect(onWindow).toHaveBeenLastCalledWith({ ...able, notOnMetered: true })
   })
 
   it('shows no key of its own, since the settings backup carries it', () => {

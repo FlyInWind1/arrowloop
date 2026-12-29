@@ -31,6 +31,7 @@ import { useHost, type SharedLists } from '../lib/host'
 import { takesNothing } from '../lib/sharedLists'
 import { networkWritten, sharedLimits } from '../lib/jobNetwork'
 import { overNetwork } from '../lib/localTarget'
+import { MOST_VERSIONS } from '../lib/versions.data'
 import { MOD_WINDOW, ownTolerance, TOLERANCE_UNITS } from '../lib/duration'
 import { useT } from '../lib/i18n'
 import { hueOf, ownColor, type JobGroup } from '../lib/jobGroups'
@@ -215,8 +216,9 @@ export function useJobConfig(onSaved: () => void) {
    *
    * `alsoState` deletes the job's state database first, while the job is still
    * in the configuration: the server resolves the path from the job's entry, so
-   * nothing here can name a file outside it. A failure there is shown but does
-   * not stop the removal, since the database is only a cache.
+   * nothing here can name a file outside it. A job that runs right now stays
+   * until its run is over. Any other failure there is shown but does not stop
+   * the removal, since the database is only a cache.
    *
    * `gone` runs in the same render as the shorter list, for state that points
    * into it by position.
@@ -230,6 +232,7 @@ export function useJobConfig(onSaved: () => void) {
             await api.forgetJobState(saved)
           } catch (e) {
             setError(errorText(t, e))
+            if ((e as { code?: string }).code === 'job-running') return
           }
         }
         if (!(await writeOne((file) => file.filter((j) => j.name !== saved)))) return
@@ -552,6 +555,9 @@ export function JobForm({
           <MinAge value={job.minAgeDays} onChange={(days) => patch({ minAgeDays: days })} />
         </FieldRow>
       )}
+      <FieldRow label={t('edit.versions')} hint={t('edit.versionsHint')} data-new="keep-versions">
+        <NumberField value={job.keepVersions ?? 0} min={0} max={MOST_VERSIONS} onChange={(n) => patch({ keepVersions: n > 0 ? n : undefined })} label={t('edit.versions')} />
+      </FieldRow>
       <JobBrakes job={job} defaults={newJob} patch={patch} />
     </>
   )

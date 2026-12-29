@@ -58,17 +58,19 @@ export function Encryption({ appKey, onKey, hueIndex, passwordSet, signedOff }: 
 
   return (
     <div data-new="one-password">
-      <EncryptionCard
-        encryption={appKey}
-        passwordSet={passwordSet}
-        signedOff={signedOff}
-        onNewCodes={newCodes}
-        onDownload={download}
-        notify={push}
-        text={componentText(lang).encryptionCard}
-        app="ArrowLoop"
-        hueIndex={hueIndex}
-      />
+      <div data-new="one-code-set">
+        <EncryptionCard
+          encryption={appKey}
+          passwordSet={passwordSet}
+          signedOff={signedOff}
+          onNewCodes={newCodes}
+          onDownload={download}
+          notify={push}
+          text={componentText(lang).encryptionCard}
+          app="ArrowLoop"
+          hueIndex={hueIndex}
+        />
+      </div>
     </div>
   )
 }

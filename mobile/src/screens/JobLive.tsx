@@ -1,6 +1,7 @@
 import { useNavigation } from "@react-navigation/native";
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import { errorText } from "../../../web/src/lib/errorText";
 import { api, failed, type Job, type Run } from "../api";
 import { failureLine } from "../../../web/src/lib/failure";
 import { unreachedLine } from "../../../web/src/lib/outOfReach";
@@ -14,7 +15,7 @@ import { softOn, space, text } from "../theme";
 import { useReadAgain } from "../useEngine";
 import { newestRead } from "../newest";
 import { runButtonOff } from "../runButton";
-import { Badge, Body, Button, Caption, Empty, Press, Section, useTheme } from "../ui";
+import { Badge, Body, Button, Caption, Empty, Press, Section, Tip, useTheme } from "../ui";
 import { counters } from "../runLine";
 import { clock, dayClockWithin } from "../clock";
 import { duplicateJob } from "./Jobs";
@@ -46,6 +47,7 @@ export function JobLive({
   const [job, setJob] = useState<Job | null>(null);
   const [runs, setRuns] = useState<Run[]>([]);
   const [error, setError] = useState("");
+  const [said, setSaid] = useState("");
   const [busy, setBusy] = useState("");
   const [found, setFound] = useState<Finding[] | null>(null);
   const [opened, setOpened] = useState<Opened | null>(null);
@@ -136,6 +138,14 @@ export function JobLive({
         check: () => void act("check", look),
         dupes: () => nav.navigate("Dupes", { name: job.name, places: [upper, lower] }),
         trash: (side, place) => nav.navigate("Trash", { name: job.name, side, place }),
+        startOver: job.running
+          ? undefined
+          : () =>
+              void api.forgetState(job.name).then(
+                () => setSaid(t("job.startedOver", { name: job.name })),
+                (e) => setSaid(errorText(t, e)),
+              ),
+        startOverHint: t("job.startOverStakes", { name: job.name }),
         remove: onDelete,
         removeHint: t("edit.removeStakes", { name: job.name }),
       },
@@ -216,6 +226,7 @@ export function JobLive({
       </Section>
 
       {error ? <Caption>{error}</Caption> : null}
+      <Tip open={said !== ""} text={said} onClose={() => setSaid("")} />
       <RunSheet opened={opened} jobs={[job]} onClose={() => setOpened(null)} />
     </>
   );

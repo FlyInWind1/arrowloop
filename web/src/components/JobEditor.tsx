@@ -6,7 +6,8 @@ import { ToggleRow } from './ToggleRow'
 import { Button } from '../lib/glimstone/Button'
 import { ConfirmWindow } from './ConfirmWindow'
 import { PairedFilesNotice } from './PairingNotice'
-import type { RawJob } from '../lib/api'
+import { api, type RawJob } from '../lib/api'
+import { errorText } from '../lib/errorText'
 import { useHost } from '../lib/host'
 import { nameTaken, stateFor, uniqueName } from '../lib/jobCopy.data'
 import { folderName } from '../lib/jobName'
@@ -192,6 +193,33 @@ export function RemoveJobDialog({
       onConfirm={() => {
         onClose()
         void config.remove(at, dropState, name, onRemoved)
+      }}
+    />
+  )
+}
+
+/**
+ * Asks before a job forgets what both sides last agreed on, for a job whose
+ * record no longer fits its folders. Its files stay where they are.
+ */
+export function StartOverDialog({ job, onClose }: { job: string; onClose: () => void }) {
+  const { t } = useT()
+  const push = useToast()
+  return (
+    <ConfirmWindow
+      title={t('job.startOver')}
+      message={t('job.startOverStakes', { name: job })}
+      confirmLabel={t('job.startOver')}
+      confirmLabelKey="job.startOver"
+      cancelLabel={t('confirm.cancel')}
+      confirmAsk={{ question: t('job.startOverAsk') }}
+      onCancel={onClose}
+      onConfirm={() => {
+        onClose()
+        api.forgetJobState(job).then(
+          () => push(t('job.startedOver', { name: job })),
+          (e: unknown) => push(errorText(t, e), 'fail'),
+        )
       }}
     />
   )

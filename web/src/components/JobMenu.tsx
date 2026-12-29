@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 
-import { JobEditor, RemoveJobDialog } from './JobEditor'
+import { JobEditor, RemoveJobDialog, StartOverDialog } from './JobEditor'
 import type { MenuEntry } from './Menu'
 import { NewestRunSheet } from './RunSheet'
 import type { useJobConfig } from '../pages/Editor'
@@ -28,6 +28,7 @@ export function useJobMenu(config: JobConfig): {
   const goTo = useGoTo()
   const [editing, setEditing] = useState<{ at: number; added: boolean } | null>(null)
   const [removing, setRemoving] = useState<number | null>(null)
+  const [startingOver, setStartingOver] = useState<string | null>(null)
   const [logOf, setLogOf] = useState<string | null>(null)
 
   function more(job: Job): MenuEntry[] {
@@ -54,6 +55,7 @@ export function useJobMenu(config: JobConfig): {
         check: card('check'),
         dupes: card('dupes'),
         trash: () => goTo({ tab: 'trash', job: job.name }),
+        startOver: job.running ? undefined : () => setStartingOver(job.name),
         remove: saved ? () => setRemoving(at) : undefined,
       }),
     ]
@@ -65,6 +67,7 @@ export function useJobMenu(config: JobConfig): {
         <JobEditor config={config} at={editing.at} added={editing.added} onClose={() => setEditing(null)} />
       )}
       {removing !== null && <RemoveJobDialog config={config} at={removing} onClose={() => setRemoving(null)} />}
+      {startingOver !== null && <StartOverDialog job={startingOver} onClose={() => setStartingOver(null)} />}
       {logOf !== null && <NewestRunSheet job={logOf} onClose={() => setLogOf(null)} />}
     </>
   )

@@ -9,7 +9,7 @@ import { FindingCard } from '../components/FindingCard'
 import { HeadIcon } from '../components/HeadIcon'
 import { IconAction } from '../components/IconAction'
 import { IconBack, IconPreview } from '../components/glyphs'
-import { JobEditor, RemoveJobDialog, useConfigErrors } from '../components/JobEditor'
+import { JobEditor, RemoveJobDialog, StartOverDialog, useConfigErrors } from '../components/JobEditor'
 import { JobProgress } from '../components/JobProgress'
 import { HeldBadge, JobStatusLine } from '../components/JobStatusLine'
 import { ColumnScroll, ListHead, ListSearch, type Head } from '../components/ListHead'
@@ -73,6 +73,7 @@ export function JobPage({ name }: { name: string }) {
   useConfigErrors(config)
   const [editing, setEditing] = useState<{ at: number; added: boolean } | null>(null)
   const [removing, setRemoving] = useState(false)
+  const [startingOver, setStartingOver] = useState(false)
   const [logOpen, setLogOpen] = useState(false)
   // A job saved under a new name, which the engine lists a moment after the file has it.
   const [renamed, setRenamed] = useState<string | null>(null)
@@ -132,6 +133,7 @@ export function JobPage({ name }: { name: string }) {
                     check: () => ask('check'),
                     dupes: () => ask('dupes'),
                     trash: () => goTo({ tab: 'trash', job: name }),
+                    startOver: job.running ? undefined : () => setStartingOver(true),
                     remove: at === -1 ? undefined : () => setRemoving(true),
                   }),
                 ]}
@@ -193,6 +195,8 @@ export function JobPage({ name }: { name: string }) {
           onRemoved={() => goTo({ tab: 'jobs', job: '' })}
         />
       )}
+
+      {startingOver && <StartOverDialog job={name} onClose={() => setStartingOver(false)} />}
 
       {logOpen && <NewestRunSheet job={name} onClose={() => setLogOpen(false)} />}
     </Stack>

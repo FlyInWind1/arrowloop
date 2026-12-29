@@ -12,6 +12,7 @@ export function errorText(t: Translate, e: unknown): string {
   if (code === 'import-old-profile') return t('import.oldProfile')
   if (code === 'import-encrypted') return t('import.encrypted')
   if (code === 'import-large') return t('import.large')
+  if (code === 'job-running') return t('conflicts.running', values)
   if (code === 'backup-locked') return t('backup.locked')
   if (code === 'backup-password') return t('backup.wrongPassword')
   if (code === 'backup-busy') return t('backup.busy')

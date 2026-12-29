@@ -51,7 +51,7 @@ Führt alle Aufträge aus, die an der Reihe sind, einen nach dem anderen. Nimm d
 arrowloop run-due -config arrowloop.json
 ```
 
-Pausierte Aufträge, Aufträge ohne Zeitplan und Aufträge, die schon laufen, lässt der Befehl aus. Die Beispiele starten ihn alle 15 Minuten. Soll ein Auftrag öfter laufen, starte auch den Befehl öfter.
+Pausierte Aufträge, Aufträge ohne Zeitplan und Aufträge, die schon laufen, lässt der Befehl aus. Er startet auch nichts, solange [automatische Läufe pausiert](../jobs/list.md#pause) sind oder die Windows-App [im Akkubetrieb oder bei getakteter Verbindung warten](../installing/desktop.md#power) soll. Die Beispiele starten ihn alle 15 Minuten. Soll ein Auftrag öfter laufen, starte auch den Befehl öfter.
 
 === "cron"
 

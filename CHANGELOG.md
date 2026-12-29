@@ -10,6 +10,26 @@ The full notes for each release are in
 
 ## Unreleased
 
+## ✨ Added
+
+- **One set of recovery codes for everything.** Each code works once: if you forgot the password, if the phone with your authenticator app is missing, or to open your settings on another machine. The codes you have keep working. Make new ones on the Encryption card, and those also open every backup made after that.
+- **Start over.** A new entry in the menu of a job makes it forget its past runs. The next run then compares both sides as if it were the first. That helps after you put one of the folders back from a backup.
+- **Old versions, set in the job window.** Choose how many versions of an overwritten file a job keeps, on the Deleted files tab. Until now that took a line in the job file.
+- **Wait on battery or on a metered connection.** Two new switches in the Windows app hold back timed runs. `arrowloop run-due` follows them too.
+- **Restore an automatic backup on the phone.** Pick one from a list by its date. Before, the phone could not open the backups it had made itself.
+
+## ⚡ Improved
+
+- **A password fits into 256 MB.** Setting a password or signing in takes less memory and gives it back right away, so a container with a tight limit no longer gets killed.
+- **Clearer names in the job window.** "Quiet period" is now "Wait per file", "Settle time" is "Wait before starting", and "Below this many files, no brake" is "Brake only above this many files".
+- **A hint before you export without a password.** The Automatic backups card says that the file then holds the tokens of your notification channels in plain text.
+
+## 🐛 Fixed
+
+- **A running job cannot lose its memory.** Removing a job or making it start over is refused until its run has ended.
+- **The bug report leaves out every device name.** Names of paired devices that were renamed or removed could still stand in it.
+- **`arrowloop run-due` respects a pause.** It started jobs even while automatic runs were paused.
+
 ## 3.5.0 - 2026-12-29
 
 Jobs have a new window, in the browser and on the phone: both sides stand at the top, and five tabs hold the rest. A job can keep to the wifis you name, and the preview shows both sides of every file. Photos your phone receives are in its gallery right away. One password encrypts everything ArrowLoop keeps. Your settings carry over by themselves. This version also closes several security holes, so please update all your devices soon. Remote control and the twelve words need the new version on both ends.

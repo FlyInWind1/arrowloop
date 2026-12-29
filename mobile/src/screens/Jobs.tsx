@@ -11,6 +11,7 @@ import {
   type AccessibilityActionEvent,
   type GestureResponderEvent,
 } from "react-native";
+import { errorText } from "../../../web/src/lib/errorText";
 import { api, type Config, type Job, type OtherInstance, type Remote, type Run } from "../api";
 import { CardMenu, type CardAction, type CardEntry } from "../CardMenu";
 import { FabMenu } from "../fabMenu";
@@ -455,6 +456,14 @@ export function Jobs() {
           check: () => nav.navigate("JobDetail", { name: job.name, check: true }),
           dupes: () => nav.navigate("Dupes", { name: job.name, places }),
           trash: (side, place) => nav.navigate("Trash", { name: job.name, side, place }),
+          startOver: job.running
+            ? undefined
+            : () =>
+                void api.forgetState(job.name).then(
+                  () => setWhy(t("job.startedOver", { name: job.name })),
+                  (e) => setWhy(errorText(t, e)),
+                ),
+          startOverHint: t("job.startOverStakes", { name: job.name }),
           remove: () => void remove(job),
           removeHint: t("edit.removeStakes", { name: job.name }),
         },

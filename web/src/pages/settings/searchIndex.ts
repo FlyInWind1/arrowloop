@@ -27,6 +27,8 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
         { key: 'window.tray', hint: 'window.trayHint' },
         { key: 'window.close', hint: 'window.closeHint' },
         { key: 'window.minimise', hint: 'window.minimiseHint' },
+        { key: 'window.notOnBattery', hint: 'window.notOnBatteryHint' },
+        { key: 'window.notOnMetered', hint: 'window.notOnMeteredHint' },
         { key: 'start.withSystem', hint: 'start.withSystemHint' },
       ],
     },
@@ -42,7 +44,7 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
         { key: 'autoBackup.latest' },
         { key: 'backup.title', hint: 'backup.hint' },
       ],
-      body: ['backup.export', 'backup.import', 'backup.importOthers', 'backup.password', 'backup.secrets'],
+      body: ['backup.export', 'backup.import', 'backup.importOthers', 'backup.password', 'backup.secrets', 'backup.tokens'],
     },
     {
       title: 'settings.workload',

@@ -23,7 +23,7 @@ const show = () =>
       <WaitingBackupNotice />
     </ToastProvider>,
   )
-const LINE = 'BombVault sent back a backup of your settings. To restore it, you need the password ArrowLoop had when it was made.'
+const LINE = 'BombVault sent back a backup of your settings. To restore it, you need the password ArrowLoop had when it was made, or a recovery code.'
 
 /** Presses the window's button twice, since it asks before it replaces anything. */
 async function restoreWith(password: string) {
@@ -48,7 +48,7 @@ describe('the notice for a backup that waits for its password', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Restore settings' }))
     expect(screen.getByText('The backup from BombVault replaces every job and every setting here.')).toBeTruthy()
     await restoreWith('wrong')
-    expect(await screen.findByText("That password doesn't open this backup.")).toBeTruthy()
+    expect(await screen.findByText(/^That doesn't open this backup\./)).toBeTruthy()
     expect(restoreWaiting).toHaveBeenCalledWith('wrong')
     expect(screen.getByText(LINE)).toBeTruthy()
   })

@@ -257,6 +257,15 @@ export type WindowSettings = {
   /** Whether this copy offers shadowAlways, which only the Windows app
    *  installed for all users does. */
   canShadowAlways: boolean
+
+  /** Whether runs that start by themselves wait while the machine is on battery. */
+  notOnBattery: boolean
+
+  /** Whether they wait while Windows treats the connection as metered. */
+  notOnMetered: boolean
+
+  /** Whether the app can tell either, which only the Windows app does. */
+  canHoldOnPower: boolean
 }
 
 /** Where the desktop app's own update stands; UpdateStatus in internal/web/window.go. */
@@ -381,6 +390,7 @@ export type RawJob = {
   quietPeriod?: string
   /** Keeps a file on the source of a one-way job until it is this many days old. */
   minAgeDays?: number
+  keepVersions?: number
   emptyDirs?: boolean
   metadata?: boolean
   /** Keeps symlinks on local and SFTP sides as symlinks. */
@@ -410,7 +420,7 @@ export type RawJob = {
   /** The job's brakes. Zero switches a brake off. */
   brakePercent?: number
   changePercent?: number
-  /** Below this many files a brake does not hold. */
+  /** A brake holds only a run that deletes or overwrites more files than this. */
   brakeFloor?: number
   /** Holds a run when a side lists nothing. Missing means on. */
   emptyGuard?: boolean
@@ -1601,7 +1611,7 @@ export const api = {
     }),
 
   /**
-   * Deletes a job's state database. The server resolves the file from the job's
+   * Deletes a job's state database, so its next run compares both sides afresh. The server resolves the file from the job's
    * entry, so this has to be called while the job is still configured.
    */
   forgetJobState: (name: string) =>

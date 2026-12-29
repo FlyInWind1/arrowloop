@@ -666,6 +666,12 @@ function importBody(file: ImportFile, password?: string): string {
 }
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
+  const text = await answer(path, init);
+  return (text ? JSON.parse(text) : undefined) as T;
+}
+
+/** The body of the engine's answer as it came, empty for an answer without one. */
+async function answer(path: string, init?: RequestInit): Promise<string> {
   let response: Response;
   try {
     response = await request(path, { ...init, headers: { "Content-Type": "application/json", ...init?.headers } });
@@ -685,10 +691,7 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
     }
     throw new EngineError(response.status, detail, body?.code, body?.values, body?.failure ?? undefined);
   }
-  if (response.status === 204) return undefined as T;
-  const text = await response.text();
-  if (!text) return undefined as T;
-  return JSON.parse(text) as T;
+  return response.status === 204 ? "" : response.text();
 }
 
 const name = encodeURIComponent;
@@ -846,6 +849,8 @@ export const api = {
     call<unknown>("/api/start-secret", { method: "POST", body: JSON.stringify({ for: what, secret }) }),
   /** Where the automatic backups go, which are there and how the last one went. */
   autoBackups: () => call<AutoBackups>("/api/config/backups"),
+  /** One automatic backup as the file it is, for checkImport and a restore. */
+  autoBackup: (file: string) => answer(`/api/config/backups/${name(file)}`),
   /** What importing a file would do. A locked ArrowLoop backup needs its password for that. Saves nothing. */
   checkImport: (file: ImportFile, password?: string) =>
     call<ImportPlan>("/api/import/check", { method: "POST", body: importBody(file, password) }),

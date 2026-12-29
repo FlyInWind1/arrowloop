@@ -51,7 +51,7 @@ Runs every job whose turn has come, one after another. Use it when ArrowLoop is 
 arrowloop run-due -config arrowloop.json
 ```
 
-It leaves out paused jobs, jobs without a schedule and jobs that are running already. The examples start it every 15 minutes. If a job has to run more often, start the command more often too.
+It leaves out paused jobs, jobs without a schedule and jobs that are running already. It also starts nothing while [automatic runs are paused](../jobs/list.md#pause) or while the Windows app is set to [wait on battery or on a metered connection](../installing/desktop.md#power). The examples start it every 15 minutes. If a job has to run more often, start the command more often too.
 
 === "cron"
 

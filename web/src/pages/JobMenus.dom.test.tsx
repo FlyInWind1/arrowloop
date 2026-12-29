@@ -78,7 +78,7 @@ async function pageMenu(): Promise<string[]> {
     </ToastProvider>,
   )
   fireEvent.click(await screen.findByRole('button', { name: 'More' }))
-  await screen.findByRole('menuitem', { name: 'Remove' })
+  await screen.findByRole('menuitem', { name: 'Delete' })
   return rows()
 }
 
@@ -86,7 +86,7 @@ afterEach(cleanup)
 
 describe("a job's two More menus", () => {
   it('list the same actions in the same order, Pause first and no lines between them', async () => {
-    const page = ['Pause', 'Edit', 'Duplicate', 'Run log', 'Preview', 'Check this job', 'Find duplicates', "Open this job's trash", 'Remove']
+    const page = ['Pause', 'Edit', 'Duplicate', 'Run log', 'Preview', 'Check this job', 'Find duplicates', "Open this job's trash", 'Start over', 'Delete']
     // Only the list has a place to move the job to.
     expect(await listMenu()).toEqual([...page, 'Move up', 'Move down'])
     expect(await pageMenu()).toEqual(page)

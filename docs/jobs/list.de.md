@@ -25,14 +25,15 @@ Jede Karte zeigt einen Status. Klick auf **Angehalten**, **Konflikt wartet** ode
 - **Mehr > Alle ausführen** unten rechts startet jeden Auftrag, der nicht pausiert ist.
 - **Mehr > Alle Läufe abbrechen** beendet jeden Lauf.
 
-## Einen Auftrag bearbeiten, kopieren oder entfernen {#menu}
+## Einen Auftrag bearbeiten, kopieren oder löschen {#menu}
 
 Alles Weitere steckt hinter **Mehr**, dem Knopf mit den drei Punkten auf der Karte, zum Beispiel **Bearbeiten**, **Vorschau**, **Auftrag prüfen** und **Duplikate suchen**.
 
 ![Das Menü Mehr eines Auftrags mit Pausieren, Bearbeiten, Duplizieren, Laufprotokoll, Vorschau und den übrigen Einträgen.](../assets/screenshots/job-menu.webp)
 
 - **Duplizieren** öffnet eine Kopie mit denselben beiden Ordnern. Sie ist zuerst pausiert, damit nicht zwei Aufträge dasselbe tun. Wähl darin für eine der Seiten einen anderen Ordner und klick dann auf **Mehr > Fortsetzen**.
-- **Entfernen** nimmt den Auftrag aus ArrowLoop heraus. Deine Dateien bleiben auf beiden Seiten.
+- **Neu anfangen** sorgt dafür, dass der nächste Lauf beide Seiten vergleicht, als wäre er der erste. Hier steht, [wann das hilft](../troubleshooting.md#start-over).
+- **Löschen** nimmt den Auftrag aus ArrowLoop heraus. Deine Dateien bleiben auf beiden Seiten.
 
 ## Pausieren {#pause}
 

@@ -158,7 +158,7 @@ Zeiten schreibst du in Anführungszeichen als `"30s"`, `"5m"` oder `"10h"`, zum 
 | Feld | Vorgabe | Was es macht |
 |---|---|---|
 | `noTrash` | `false` | `true` löscht endgültig, ohne Papierkorb. |
-| `keepVersions` | `0` | Behält so viele alte Versionen einer Datei, die ein Lauf überschreibt. Nur in der Datei. Siehe [Alte Versionen](../jobs/trash.md#versions). |
+| `keepVersions` | `0` | Behält so viele alte Fassungen einer Datei, die ein Lauf überschreibt. Siehe [Alte Fassungen](../jobs/trash.md#versions). |
 | `newerWins` | `false` | Bei einem Konflikt gewinnt die neuere Fassung, die andere geht in den Papierkorb. |
 | `confirmDeletes` | `false` | Löschungen warten auf dein Häkchen in der Vorschau. Siehe [Löschungen bestätigen](../safety.md#confirm). |
 | `brakePercent` | `50` | Stoppt einen Lauf, der mehr als so viel Prozent der Dateien löschen würde. `0` schaltet das aus. |

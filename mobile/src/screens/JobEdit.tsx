@@ -55,6 +55,7 @@ import {
   useTheme,
 } from "../ui";
 import { WayButton, wayOf, type Way as Direction } from "../way";
+import { MOST_VERSIONS } from "../../../web/src/lib/versions.data";
 import { amount, globalBrakes, type Brakes, type JobLearning } from "../../../web/src/lib/anomalies";
 import { jobsUsing, LIST_EXAMPLE, offered, pickSet, takesNothing, type Way } from "../../../web/src/lib/sharedLists";
 import {
@@ -498,6 +499,16 @@ export function JobEdit() {
       ) : (
         <MinAgeField value={job.minAgeDays} onChange={(days, now) => set({ minAgeDays: days }, now)} />
       )}
+      <NumberField
+        label={t("edit.versions")}
+        hint={t("edit.versionsHint")}
+        end={job.keepVersions ? null : <Caption>{t("engine.off")}</Caption>}
+        value={String(job.keepVersions ?? 0)}
+        onChange={(v) => {
+          const count = Number(v.replace(/[^\d]/g, ""));
+          if (!Number.isNaN(count)) set({ keepVersions: count > 0 ? Math.min(MOST_VERSIONS, count) : undefined });
+        }}
+      />
       <PartGroup title={t("job.brakes")}>
         {BRAKES.map(({ setting, label, hint, max, share }) => {
           const value = job[setting] ?? brakes[setting];

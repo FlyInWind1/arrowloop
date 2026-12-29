@@ -29,9 +29,9 @@ Only if you write jobs [as a file](../reference/job-file.md#fields): `"transfers
 
 ## Wait until a file is finished {#quiet}
 
-ArrowLoop copies a file only after it has not changed for a while, so it does not take a half-saved one. This is the **Quiet period** on the **When** tab, 5 seconds at first. It counts for each file on its own. The [**Settle time**](schedule.md#watch) of **Real time** waits until the whole folder is quiet.
+ArrowLoop copies a file only after it has not changed for a while, so it does not take a half-saved one. This is the **Wait per file** on the **When** tab, 5 seconds at first. It counts for each file on its own. The [**Wait before starting**](schedule.md#watch) of **Real time** waits until the whole folder is quiet.
 
-Example: a camera writes long videos into the folder. Set the quiet period to 2 minutes.
+Example: a camera writes long videos into the folder. Set the wait to 2 minutes.
 
 Only if you write jobs [as a file](../reference/job-file.md#fields): `"quietPeriod": "2m"`
 

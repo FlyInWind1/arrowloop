@@ -156,6 +156,17 @@ describe('the automatic backups card', () => {
     )
   })
 
+  it('says beside Export that the tokens can be read, while no password is set', async () => {
+    render(<AutoBackupCard hueIndex={0} />)
+    expect(await screen.findByText(/the tokens of your notifications can be read/)).toBeTruthy()
+    cleanup()
+
+    state = { ...state, locked: true }
+    render(<AutoBackupCard hueIndex={0} />)
+    await screen.findByText('Encrypted with your password')
+    expect(screen.queryByText(/the tokens of your notifications can be read/)).toBeNull()
+  })
+
   it('says the backups are locked with the password of the app', async () => {
     state = { ...state, locked: true }
     render(<AutoBackupCard hueIndex={0} />)

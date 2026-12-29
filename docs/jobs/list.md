@@ -25,14 +25,15 @@ Each card shows one status. Click **Held**, **Conflict waiting** or **Needs a lo
 - **More > Run all** at the bottom right starts every job that is not paused.
 - **More > Stop all runs** ends every run.
 
-## Edit, copy or remove a job {#menu}
+## Edit, copy or delete a job {#menu}
 
 **More**, the button with three dots on a card, has everything else, such as **Edit**, **Preview**, **Check this job** and **Find duplicates**.
 
 ![The More menu of a job with Pause, Edit, Duplicate, Run log, Preview and the other entries.](../assets/screenshots/job-menu.webp)
 
 - **Duplicate** opens a copy with the same two folders. It starts paused, so that two jobs do not do the same work. Pick another folder for one of its sides, then click **More > Resume**.
-- **Remove** takes the job out of ArrowLoop. Your files stay on both sides.
+- **Start over** makes the next run compare both sides as if it were the first. See [when that helps](../troubleshooting.md#start-over).
+- **Delete** takes the job out of ArrowLoop. Your files stay on both sides.
 
 ## Pause {#pause}
 

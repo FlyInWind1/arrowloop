@@ -343,7 +343,7 @@ describe('a job page', () => {
     const menu = await screen.findByRole('menu')
     const entries = within(menu).getAllByRole('menuitem')
     expect(entries.map((m) => m.textContent)).toEqual([
-      'Pause', 'Edit', 'Duplicate', 'Run log', 'Preview', 'Check this job', 'Find duplicates', "Open this job's trash", 'Remove',
+      'Pause', 'Edit', 'Duplicate', 'Run log', 'Preview', 'Check this job', 'Find duplicates', "Open this job's trash", 'Start over', 'Delete',
     ])
     expect(entries.at(-1)!.className).not.toMatch(/statusFail|text-red|border-t/)
     expect(entries.at(-1)!.previousElementSibling?.getAttribute('role')).toBe('menuitem')
@@ -391,10 +391,44 @@ describe('a job page', () => {
     expect(saveConfig.mock.calls[0][0][0]).toEqual(expect.objectContaining({ name: 'photos', disabled: true }))
   })
 
+  it('starts a job over from More after a second press, and says so', async () => {
+    forgetJobState.mockClear()
+    page()
+    fireEvent.click(await screen.findByRole('button', { name: 'More' }))
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Start over' }))
+    const ask = await screen.findByRole('dialog')
+    expect(ask.textContent).toContain('photos forgets what its runs did so far.')
+    fireEvent.click(within(ask).getByRole('button', { name: 'Start over' }))
+    expect(forgetJobState).not.toHaveBeenCalled()
+    fireEvent.click(within(ask).getByRole('button', { name: /Really start over\?/ }))
+    expect(await screen.findByText('photos starts over with its next run.')).toBeTruthy()
+    expect(forgetJobState).toHaveBeenCalledWith('photos')
+  })
+
+  it('offers no start over while the job runs', async () => {
+    page('photos', [], [], { running: true })
+    fireEvent.click(await screen.findByRole('button', { name: 'More' }))
+    expect((await screen.findByRole('menuitem', { name: 'Start over' }) as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('keeps a job whose record a run still holds, and says why', async () => {
+    forgetJobState.mockImplementationOnce(() =>
+      Promise.reject(Object.assign(new Error('busy'), { code: 'job-running', values: { job: 'photos' } })),
+    )
+    page()
+    fireEvent.click(await screen.findByRole('button', { name: 'More' }))
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Delete' }))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete it' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Really / }))
+    expect(await screen.findByText('photos is running right now. Try again once the run has finished.')).toBeTruthy()
+    expect(saveConfig).not.toHaveBeenCalled()
+  })
+
   it('removes only this job from More and goes back to the list', async () => {
     page()
     fireEvent.click(await screen.findByRole('button', { name: 'More' }))
-    fireEvent.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Remove' }))
+    fireEvent.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Delete' }))
     const dialog = await screen.findByRole('dialog')
     fireEvent.click(within(dialog).getByRole('button', { name: 'Delete it' }))
     fireEvent.click(screen.getByRole('button', { name: /^Really / }))

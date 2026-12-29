@@ -10,6 +10,8 @@ export interface CardAction {
   disabled?: boolean;
   /** Asks for a second press on the row, such as "Really delete?". */
   ask?: ConfirmVerb;
+  /** The question itself, where none of the verbs asks it. */
+  question?: string;
   /** What follows from it, in the row's (i). */
   hint?: string;
 }
@@ -28,6 +30,9 @@ export interface JobMenuActions {
   check: () => void;
   dupes: () => void;
   trash: (side: "left" | "right", place: string) => void;
+  /** Missing while the job runs, since the run writes to the record. */
+  startOver?: () => void;
+  startOverHint: string;
   remove: () => void;
   removeHint: string;
 }
@@ -65,6 +70,9 @@ export function jobMenu(
     trash: () => [
       row(`${t("nav.trash")} · ${upper}`, "IconTrash", act ? () => act.trash("left", upper) : undefined),
       row(`${t("nav.trash")} · ${lower}`, "IconTrash", act ? () => act.trash("right", lower) : undefined),
+    ],
+    startOver: (): CardAction[] => [
+      { ...row(t("job.startOver"), "IconRefresh", act?.startOver), ask: "overwrite", question: t("job.startOverAsk"), hint: act?.startOverHint },
     ],
     remove: (): CardAction[] => [{ ...row(t("action.delete"), "IconTrash", act?.remove), ask: "delete", hint: act?.removeHint }],
   };

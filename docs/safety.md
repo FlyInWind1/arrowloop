@@ -33,7 +33,7 @@ A brake stops a run that would do far too much and asks you first. A new job sta
 | **Mass-change brake** | would overwrite more than this share, as after something encrypted your files. |
 | **Guard against an empty side** | finds a side empty that held files before. |
 
-A run that would delete 10 files or fewer is never stopped by the mass-delete brake. The same goes for overwriting and the mass-change brake. **Below this many files, no brake** changes the number 10.
+A run that would delete 10 files or fewer is never stopped by the mass-delete brake. The same goes for overwriting and the mass-change brake. **Brake only above this many files** changes the number 10.
 
 !!! tip "Switch on the guard for drives and network shares"
     An unplugged drive can look like an empty folder. Without the guard, a run could delete everything on the other side.

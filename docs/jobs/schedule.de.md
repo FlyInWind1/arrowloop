@@ -8,7 +8,7 @@ Ein Auftrag läuft, wenn du auf **Jetzt ausführen** klickst, nach einem Zeitpla
 2. Wähl unter **Läuft**, wann der Auftrag startet.
 3. Klick auf **Speichern**.
 
-![Der Reiter Wann mit der Auswahl der Zeitpläne, der Ruhezeit, Beim Programmstart und Danach starten.](../assets/screenshots/tab-when.webp)
+![Der Reiter Wann mit der Auswahl der Zeitpläne, der Wartezeit je Datei, Beim Programmstart und Danach starten.](../assets/screenshots/tab-when.webp)
 
 | Läuft | Was es tut | Beispiel |
 |---|---|---|
@@ -27,7 +27,7 @@ Nur wenn du Aufträge [als Datei](../reference/job-file.md#fields) schreibst: `"
 
 Wähl **Echtzeit**. ArrowLoop beobachtet dann den Ordner und startet kurz nach einer Änderung einen Lauf.
 
-- **Beruhigungszeit**: wie lange im Ordner Ruhe sein muss, bevor der Lauf startet. Kopierst du 50 Fotos hinein, gibt das dann einen einzigen Lauf.
+- **Wartezeit vor dem Start**: wie lange im Ordner Ruhe sein muss, bevor der Lauf startet. Kopierst du 50 Fotos hinein, gibt das dann einen einzigen Lauf.
 - **Rückfallplan**: wie oft der Auftrag zusätzlich nach der Uhr läuft, anfangs jede Stunde.
 
 Beobachten lässt sich nur ein Ordner auf dem Rechner, auf dem ArrowLoop läuft. Eine Änderung in einer Cloud oder auf einem Server kommt mit dem Lauf des Rückfallplans an.

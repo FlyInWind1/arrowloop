@@ -73,6 +73,15 @@ Closing the window quits ArrowLoop, and scheduled jobs then wait. To keep them r
 
 To run a job as soon as ArrowLoop starts, see [When a job runs](../jobs/schedule.md#start).
 
+## Wait on battery or a metered connection {#power}
+
+On Windows, **Settings > General > This computer** has two more switches:
+
+- **Wait while on battery**: timed runs wait until the laptop is plugged in.
+- **Wait on a metered connection**: timed runs wait while Windows lists the connection as metered. If it doesn't do that for your phone's hotspot, open **Settings > Network & internet** in Windows, click the properties of the network and switch on **Metered connection**.
+
+A run you start yourself goes ahead in both cases.
+
 ## The icon in the notification area {#tray}
 
 Click the icon to see what is running and the last runs. Double-click it to open ArrowLoop. A right click offers:

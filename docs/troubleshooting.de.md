@@ -178,17 +178,14 @@ Die Desktop-App hat eine neue Version gefunden, die nicht die Signatur von Arrow
 
 ## Einen Auftrag von vorn beginnen {#start-over}
 
-Jeder Auftrag merkt sich, wie beide Seiten nach dem letzten Abgleich aussahen. Eine Kopie hat dieselben Einstellungen, aber dieses Gedächtnis nicht. Ersetz den Auftrag also durch seine Kopie.
+Jeder Auftrag merkt sich, wie beide Seiten nach dem letzten Abgleich aussahen. Passt das nicht mehr, etwa weil du einen der Ordner durch eine Sicherung ersetzt hast, lass den Auftrag es vergessen.
 
-1. Klick unter **Aufträge** beim Auftrag auf **Mehr > Duplizieren** und speichere die Kopie. Sie ist zuerst pausiert.
-2. Öffne die [Vorschau](jobs/preview.md) der Kopie und prüf, was ihr erster Lauf tun würde.
-3. Klick beim alten Auftrag auf **Mehr > Entfernen**, auf dem Handy auf **Löschen**. Deine Dateien bleiben auf beiden Seiten.
-4. Klick bei der Kopie auf **Mehr > Fortsetzen**.
+1. Klick unter **Aufträge** beim Auftrag auf **Mehr > Neu anfangen** und im Fenster zweimal auf **Neu anfangen**.
+2. Öffne die [Vorschau](jobs/preview.md) des Auftrags und prüf, was sein nächster Lauf tun würde.
+3. Klick auf **Jetzt ausführen**.
 
 !!! warning
-    Für den ersten Lauf ist jede Datei neu. Bei **Beide Wege** kommt deshalb eine Datei zurück, die du seit dem letzten Lauf nur auf einer Seite gelöscht hast. Unterscheidet sich eine Datei auf beiden Seiten, wird sie ein [Konflikt](jobs/conflicts.md).
-
-[Befehle vor und nach dem Lauf](reference/commands.md) übernimmt die Kopie nicht. Startet ein anderer Auftrag den alten, wähl dort unter [**Danach starten**](jobs/schedule.md#chain) die Kopie.
+    Für den nächsten Lauf ist jede Datei neu. Bei **Beide Wege** kommt deshalb eine Datei zurück, die du seit dem letzten Lauf nur auf einer Seite gelöscht hast. Unterscheidet sich eine Datei auf beiden Seiten, wird sie ein [Konflikt](jobs/conflicts.md).
 
 ## Hilft das alles nicht? {#report}
 

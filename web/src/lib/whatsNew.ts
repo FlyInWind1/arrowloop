@@ -66,6 +66,30 @@ const OVERVIEW: TranslationKey[] = ['nav.overview']
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    after: '3.5.0',
+    changes: [
+      {
+        id: 'one-code-set',
+        at: ['/settings/security'],
+        where: ['nav.settings', 'settings.security'],
+        text: 'new.change.oneCodeSet',
+        names: { title: 'key.title' },
+      },
+      { id: 'start-over', text: 'new.change.startOver', names: { entry: 'job.startOver' } },
+      {
+        id: 'keep-versions',
+        at: ['/jobs/:name'],
+        via: 'edit-job',
+        go: '/jobs',
+        where: ['nav.jobs', 'new.where.jobPage'],
+        text: 'new.change.keepVersions',
+        names: { tab: 'edit.part.deleted', field: 'edit.versions' },
+      },
+      { id: 'power-wait', text: 'new.change.powerWait', names: { place: 'settings.thisComputer' } },
+      { id: 'phone-restore', text: 'new.change.phoneRestore' },
+    ],
+  },
+  {
     after: '3.4.0',
     changes: [
       {

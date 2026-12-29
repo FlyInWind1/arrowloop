@@ -24,10 +24,11 @@ Die Desktop-App und die Handy-App haben keine Anmeldung. Ein Passwort verschlüs
 ## Passwort vergessen {#forgot}
 
 1. Klick auf der Anmeldeseite auf **Passwort vergessen?**.
-2. Lies den Code im Log des Containers. Auf Unraid klickst du auf den Container und wählst **Logs**. Sonst führst du `docker logs arrowloop` aus.
-3. Gib innerhalb von zehn Minuten den Code und ein neues Passwort ein.
+2. Gib einen deiner [Wiederherstellungscodes](#codes) und ein neues Passwort ein.
 
-Das Zurücksetzen beendet jede Sitzung und entfernt Zwei-Faktor-Authentifizierung, Passkeys und API-Tokens. Jeder, der das Log lesen kann, kann das tun. Stört dich das, leg das Passwort [in den Einstellungen des Containers](../installing/docker.md#password) fest. Dann gibt es **Passwort vergessen?** nicht.
+Hast du keinen Wiederherstellungscode, lies den Code im Log des Containers. Auf Unraid klickst du auf den Container und wählst **Logs**. Sonst führst du `docker logs arrowloop` aus. Dieser Code gilt zehn Minuten.
+
+Das Zurücksetzen beendet jede Sitzung und entfernt Zwei-Faktor-Authentifizierung, Passkeys und API-Tokens. Deine übrigen Wiederherstellungscodes gelten weiter. Nur wenn du den Code aus dem Log nimmst, verfallen sie alle. Jeder, der das Log lesen kann, kann das Passwort zurücksetzen. Stört dich das, leg das Passwort [in den Einstellungen des Containers](../installing/docker.md#password) fest. Dann gibt es **Passwort vergessen?** nicht.
 
 ??? note "Auch an das Log kommst du nicht heran"
     Stopp den Container, lösch `signin.json` und `security.json` in `/config` und starte ihn wieder. ArrowLoop öffnet sich dann ohne Passwort. Deine Aufträge und Ziele sind noch da, denn `key.json` öffnet sie. Lass diese Datei liegen und setz gleich ein neues Passwort.
@@ -36,17 +37,31 @@ Das Zurücksetzen beendet jede Sitzung und entfernt Zwei-Faktor-Authentifizierun
 
 Solange ein Passwort gesetzt ist, verschlüsselt ArrowLoop seine Aufträge, Ziele, Einstellungen und den Verlauf, dazu seine Sicherungen. [Gemeinsame Listen aus Textdateien](../jobs/files.md#shared-lists) bleiben lesbar, damit auch andere Programme sie nutzen können. Deine abgeglichenen Dateien bleiben, wie sie sind. Willst du die verschlüsseln, lies [Verschlüsselte Ziele](../storage/layers.md#encryption).
 
-Geplante Aufträge starten nach einem Neustart, ohne dass sich jemand anmeldet. Ziehst du mit dem Einstellungsordner auf einen neuen Rechner um (im Container `/config`), fragt ArrowLoop dort einmal nach dem Passwort oder einem der fünf Codes aus der Karte **Verschlüsselung**.
-
-Klick in dieser Karte auf **Codes erstellen** und bewahr die Codes sicher auf. Du siehst sie nur einmal, und jeder gilt einmal. Eine [Sicherungsdatei](backup.md) öffnen sie nicht, dafür brauchst du das Passwort.
+Geplante Aufträge starten nach einem Neustart, ohne dass sich jemand anmeldet. Ziehst du mit dem Einstellungsordner auf einen neuen Rechner um (im Container `/config`), fragt ArrowLoop dort einmal nach dem Passwort oder einem [Wiederherstellungscode](#codes).
 
 In dem Ordner liegt auch der Schlüssel. Steht in der Karte **Der Schlüssel liegt offen**, kann ArrowLoop ihn auf diesem Gerät nicht sperren. Wer den Ordner kopiert, kann dann trotz Passwort lesen, was ArrowLoop dort speichert. Bewahr Kopien davon also nur dort auf, wo du allein herankommst.
+
+## Wiederherstellungscodes {#codes}
+
+Klick in der Karte **Verschlüsselung** auf **Codes erstellen** und bewahr die fünf Codes sicher auf, zum Beispiel in deinem Passwortmanager. Du siehst sie nur einmal.
+
+Jeder Code gilt einmal. Du gibst ihn ein,
+
+- wenn du das Passwort vergessen hast, auf der Anmeldeseite,
+- wenn das Handy mit deiner Authenticator-App fehlt, statt der sechs Ziffern,
+- wenn ArrowLoop auf einem neuen Rechner nach dem Passwort fragt,
+- in der Desktop-App oder Handy-App als aktuelles Passwort, um ein neues zu setzen,
+- wenn du eine [Sicherungsdatei](backup.md) öffnen willst.
+
+Ein Code öffnet die Sicherungen, die nach seinem Erstellen und vor seiner Benutzung entstanden sind. Für diese älteren Sicherungen geht er auch dann noch, wenn er schon verbraucht ist.
+
+**Neu erzeugen** beendet alle Codes, die du vorher hattest.
 
 ## Zwei-Faktor-Authentifizierung {#two-factor}
 
 1. Klick auf **Zwei-Faktor-Authentifizierung einrichten**.
 2. Scann den QR-Code mit einer Authenticator-App, gib die sechs Ziffern ein und klick auf **Einschalten**.
-3. Sicher die zehn Wiederherstellungscodes. Jeder meldet dich einmal an, falls das Handy weg ist. Mit den fünf Codes der Verschlüsselung haben sie nichts zu tun.
+3. Hast du noch keine [Wiederherstellungscodes](#codes), zeigt dir ArrowLoop jetzt fünf. Bewahr sie sicher auf. Mit einem davon meldest du dich an, falls das Handy weg ist.
 
 ## Passkeys {#passkeys}
 

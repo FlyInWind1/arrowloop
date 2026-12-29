@@ -852,7 +852,7 @@ describe('a job card', () => {
     page()
     const items = (await more('photos')).getAllByRole('menuitem')
     expect(items.map((i) => i.textContent?.trim())).toEqual([
-      'Pause', 'Edit', 'Duplicate', 'Run log', 'Preview', 'Check this job', 'Find duplicates', "Open this job's trash", 'Remove', 'Move up', 'Move down',
+      'Pause', 'Edit', 'Duplicate', 'Run log', 'Preview', 'Check this job', 'Find duplicates', "Open this job's trash", 'Start over', 'Delete', 'Move up', 'Move down',
     ])
     expect(opened).not.toHaveBeenCalled()
   })
@@ -870,7 +870,7 @@ describe('a job card', () => {
     page()
     await loaded()
     fireEvent.click(within(row('photos')).getByRole('button', { name: 'More' }))
-    fireEvent.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Remove' }))
+    fireEvent.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Delete' }))
     fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete it' }))
     fireEvent.click(screen.getByRole('button', { name: /^Really / }))
     await waitFor(() => expect(saveConfig).toHaveBeenCalled())

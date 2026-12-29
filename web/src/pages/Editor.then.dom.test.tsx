@@ -44,7 +44,7 @@ describe('the job a run hands on to', () => {
   it('stands beside the quiet period under one parent, so both fields share a width', () => {
     form(ssd)
     const row = (name: string) => document.querySelector(`[data-glim-label="${name}"]`)
-    expect(row('Then start')?.parentElement).toBe(row('Quiet period')?.parentElement)
+    expect(row('Then start')?.parentElement).toBe(row('Wait per file')?.parentElement)
   })
 
   it('takes the chain out of the file when set to none', async () => {

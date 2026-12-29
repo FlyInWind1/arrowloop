@@ -122,7 +122,7 @@ export function CardMenu({
 /** A row of the menu. One that asks turns into its question and acts on the second press. */
 function MenuRow({ item, onAct }: { item: CardAction; onAct: () => void }) {
   const { p, corners } = useTheme();
-  const { press, asked } = useAsking(onAct, { verb: item.ask });
+  const { press, asked } = useAsking(onAct, { verb: item.ask, question: item.question });
   return (
     <GreyPress
       android_ripple={{ color: p.hover }}

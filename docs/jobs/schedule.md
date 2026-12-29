@@ -27,7 +27,7 @@ Only if you write jobs [as a file](../reference/job-file.md#fields): `"schedule"
 
 Pick **Real time**. ArrowLoop then watches the folder and starts a run shortly after a change.
 
-- **Settle time**: how long the folder has to be quiet before the run starts. Copying in 50 photos then gives one run.
+- **Wait before starting**: how long the folder has to be quiet before the run starts. Copying in 50 photos then gives one run.
 - **Backstop**: how often the job also runs by the clock, every hour at first.
 
 Only a folder on the machine ArrowLoop runs on can be watched. A change on a cloud or a server arrives with the backstop run.

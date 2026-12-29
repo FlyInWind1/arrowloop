@@ -45,18 +45,13 @@ Only if you write jobs [as a file](../reference/job-file.md#fields): `"noTrash":
 
 ## Keep old versions {#versions}
 
-The trash holds deleted files. It does not hold the old content of a file that a run overwrites. To keep that too, add a line to the file `arrowloop.json`. The job window has no setting for it.
+The trash holds deleted files. It does not hold the old content of a file that a run overwrites. To keep that too:
 
-1. [Open the job file](../reference/job-file.md#edit). The steps there also cover a file that is encrypted with your password.
-2. Put the line with `keepVersions` right below the name of your job, with the comma at the end:
-
-    ```json
-    "name": "Photos to NAS",
-    "keepVersions": 5,
-    ```
-
-3. Save the file and start ArrowLoop.
+1. Open the job and go to the tab **Deleted files**.
+2. Under **Old versions per file**, enter how many to keep, for example 5.
 
 ArrowLoop then keeps the last five versions of each file, on the side where it was overwritten.
+
+Only if you write jobs [as a file](../reference/job-file.md#fields): `"keepVersions": 5`
 
 To get one back, turn on hidden files in your file manager and open the folder `.arrowloop/versions` on that side. The versions of `Letters/offer.docx` are in `.arrowloop/versions/Letters/offer.docx/`, each named after the time of the run. Copy the one you want back to its place.

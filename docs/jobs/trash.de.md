@@ -45,18 +45,13 @@ Nur wenn du Aufträge [als Datei](../reference/job-file.md#fields) schreibst: `"
 
 ## Alte Fassungen behalten {#versions}
 
-Im Papierkorb liegen gelöschte Dateien. Den alten Inhalt einer Datei, die ein Lauf überschreibt, enthält er nicht. Um auch den zu behalten, trägst du eine Zeile in die Datei `arrowloop.json` ein. Im Auftragsfenster gibt es dafür keine Einstellung.
+Im Papierkorb liegen gelöschte Dateien. Den alten Inhalt einer Datei, die ein Lauf überschreibt, enthält er nicht. So behältst du auch den:
 
-1. [Öffne die Auftragsdatei](../reference/job-file.md#edit). Dort steht auch, was du tust, wenn sie mit deinem Passwort verschlüsselt ist.
-2. Setz die Zeile mit `keepVersions` direkt unter den Namen deines Auftrags, mit dem Komma am Ende:
-
-    ```json
-    "name": "Photos to NAS",
-    "keepVersions": 5,
-    ```
-
-3. Speichere die Datei und starte ArrowLoop.
+1. Öffne den Auftrag und geh auf den Reiter **Gelöschtes**.
+2. Trag bei **Alte Fassungen je Datei** ein, wie viele bleiben sollen, zum Beispiel 5.
 
 ArrowLoop behält dann die letzten fünf Fassungen jeder Datei, und zwar auf der Seite, auf der sie überschrieben wurde.
+
+Nur wenn du Aufträge [als Datei](../reference/job-file.md#fields) schreibst: `"keepVersions": 5`
 
 Um eine zurückzuholen, blende im Dateimanager die versteckten Dateien ein und öffne auf dieser Seite den Ordner `.arrowloop/versions`. Die Fassungen von `Letters/offer.docx` liegen in `.arrowloop/versions/Letters/offer.docx/`, jede benannt nach der Zeit des Laufs. Kopier die gewünschte zurück an ihren Platz.

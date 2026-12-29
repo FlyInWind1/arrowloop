@@ -7,7 +7,7 @@
  */
 export const JOB_ACTIONS = [
   ['edit', 'duplicate'],
-  ['log', 'preview', 'check', 'dupes', 'trash', 'remove'],
+  ['log', 'preview', 'check', 'dupes', 'trash', 'startOver', 'remove'],
 ] as const
 
 export type JobAction = (typeof JOB_ACTIONS)[number][number]

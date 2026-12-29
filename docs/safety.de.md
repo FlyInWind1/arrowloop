@@ -33,7 +33,7 @@ Eine Bremse stoppt einen Lauf, der viel zu viel tun würde, und fragt dich zuers
 | **Massenänderungs-Bremse** | mehr als diesen Anteil überschreiben würde, etwa nachdem etwas deine Dateien verschlüsselt hat. |
 | **Schutz der leeren Seite** | eine Seite leer vorfindet, auf der vorher Dateien lagen. |
 
-Will ein Lauf höchstens 10 Dateien löschen, hält ihn die Massenlösch-Bremse nie an. Für das Überschreiben und die Massenänderungs-Bremse gilt dasselbe. Die Zahl 10 änderst du mit **Unter so vielen Dateien keine Bremse**.
+Will ein Lauf höchstens 10 Dateien löschen, hält ihn die Massenlösch-Bremse nie an. Für das Überschreiben und die Massenänderungs-Bremse gilt dasselbe. Die Zahl 10 änderst du mit **Bremse erst über dieser Dateizahl**.
 
 !!! tip "Schalte den Schutz bei Laufwerken und Netzwerkfreigaben ein"
     Ein abgezogenes Laufwerk kann wie ein leerer Ordner aussehen. Ohne den Schutz könnte ein Lauf auf der anderen Seite alles löschen.

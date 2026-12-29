@@ -224,7 +224,7 @@ describe('what every job carries itself', () => {
 
     render(<SafetyPage />)
     await screen.findByRole('switch', { name: 'Anomalies' })
-    expect(screen.queryByRole('spinbutton', { name: 'Below this many files, no brake' })).toBeNull()
+    expect(screen.queryByRole('spinbutton', { name: 'Brake only above this many files' })).toBeNull()
   })
 
   it('is never sent with the settings', async () => {

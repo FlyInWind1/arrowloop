@@ -13,7 +13,10 @@ const act: JobMenuActions = {
   check: none,
   dupes: none,
   trash: none,
+  startOver: none,
+  startOverHint: "",
   remove: none,
+  removeHint: "",
 };
 const sides = ["Photos", "NAS"] as const;
 const rows = (entries: CardEntry[]) => entries.map((e) => (e === "-" ? "-" : e.label));
@@ -29,6 +32,7 @@ test("the job card lists every action in the shared order, with no lines between
     "jobs.dupes",
     "nav.trash · Photos",
     "nav.trash · NAS",
+    "job.startOver",
     "action.delete",
   ]);
 });
@@ -48,11 +52,18 @@ test("a job not saved yet shows every action, each one off", () => {
   assert.ok(entries.every((e) => e === "-" || e.disabled));
 });
 
-test("Delete asks for a second press, with what follows from it in its (i)", () => {
-  const entries = jobMenu(t, sides, { ...act, removeHint: "The files stay" }, "card");
-  const asks = entries.filter((e) => e !== "-" && e.ask);
-  assert.deepEqual(rows(asks), ["action.delete"]);
-  assert.ok(asks.every((e) => e !== "-" && e.ask === "delete" && e.hint === "The files stay"));
+test("Start over and Delete ask for a second press, with what follows from it in their (i)", () => {
+  const entries = jobMenu(t, sides, { ...act, startOverHint: "Files can come back", removeHint: "The files stay" }, "card");
+  const asks = entries.flatMap((e) => (e !== "-" && e.ask ? [[e.label, e.question, e.hint]] : []));
+  assert.deepEqual(asks, [
+    ["job.startOver", "job.startOverAsk", "Files can come back"],
+    ["action.delete", undefined, "The files stay"],
+  ]);
+});
+
+test("a running job cannot start over", () => {
+  const entries = jobMenu(t, sides, { ...act, startOver: undefined }, "screen");
+  assert.deepEqual(rows(entries.filter((e) => e !== "-" && e.disabled)), ["job.startOver"]);
 });
 
 test("a job that never ran offers its run log, but off", () => {

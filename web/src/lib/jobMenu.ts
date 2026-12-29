@@ -10,7 +10,8 @@ const LABEL: Record<JobAction, TranslationKey> = {
   check: 'jobs.check',
   dupes: 'jobs.dupes',
   trash: 'edit.openTrash',
-  remove: 'edit.remove',
+  startOver: 'job.startOver',
+  remove: 'action.delete',
 }
 
 /**

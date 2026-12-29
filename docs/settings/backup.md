@@ -24,9 +24,9 @@ The password itself, two-factor authentication, passkeys, API tokens and VPN log
 
 ## Restore the settings {#restore}
 
-1. Open **Settings > General** and click **Import settings**. On the phone the button is **Choose a file to import**. On a new ArrowLoop you can also click **Restore settings** on the welcome page.
+1. Open **Settings > General** and click **Import settings**. On the phone, the button is **Import** on the **Settings backup** card. On a new ArrowLoop you can also click **Restore settings** on the welcome page.
 2. Choose the file.
-3. If it is encrypted, enter the password that was set when the file was made and click **Continue**.
+3. If it is encrypted, enter the password that was set when the file was made, or a [recovery code](security.md#codes), and click **Continue**.
 4. A window lists the jobs you will have afterwards and the targets that are added or changed. If that is what you want, click **Import settings**.
 
 If ArrowLoop has a password but the file was made without one, the window warns you. Anyone who had the file could have changed its jobs, so check the folders and targets in the list first.
@@ -53,7 +53,7 @@ If the machine was off, the backup is made as soon as it is back.
 
 To restore a copy, click **Import settings** and choose it in this folder. Its name starts with `arrowloop-auto-`, followed by the date and time. If ArrowLoop runs on a server, first copy the file to the computer you sit at.
 
-On the phone the copies stay inside the app. You cannot choose them there for an import, and they are gone when you uninstall the app. So first [set a password](security.md#password), which encrypts the copies, and then choose a folder in Download or Documents. Without a password, other apps with access to your files can read them, including the passwords and tokens of your notification channels.
+On the phone, tap **Restore a backup** on the **Automatic backups** card and pick one by its date. The copies stay inside the app there and are gone when you uninstall it. To keep them, first [set a password](security.md#password), which encrypts the copies, then choose a folder in Download or Documents. Without a password, other apps with access to your files can read them, including the passwords and tokens of your notification channels.
 
 ## Move over from FolderSync or luckyBackup {#import}
 

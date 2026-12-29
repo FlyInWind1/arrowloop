@@ -106,6 +106,9 @@ const windowSettings: WindowSettings = {
   updatesFromStore: false,
   shadowAlways: false,
   canShadowAlways: false,
+  notOnBattery: false,
+  notOnMetered: false,
+  canHoldOnPower: false,
 }
 
 // A build with no window of its own: the container, or the web page beside it.

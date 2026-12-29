@@ -24,9 +24,9 @@ Das Passwort selbst, die Zwei-Faktor-Authentifizierung, Passkeys, API-Tokens und
 
 ## Einstellungen wiederherstellen {#restore}
 
-1. Öffne **Einstellungen > Allgemein** und klick auf **Einstellungen importieren**. Auf dem Handy heißt der Knopf **Datei zum Importieren wählen**. In einem neuen ArrowLoop kannst du auch auf der Willkommensseite auf **Einstellungen wiederherstellen** klicken.
+1. Öffne **Einstellungen > Allgemein** und klick auf **Einstellungen importieren**. Auf dem Handy ist es der Knopf **Importieren** in der Karte **Einstellungssicherung**. In einem neuen ArrowLoop kannst du auch auf der Willkommensseite auf **Einstellungen wiederherstellen** klicken.
 2. Wähl die Datei.
-3. Ist sie verschlüsselt, gib das Passwort ein, das beim Erstellen der Datei galt, und klick auf **Weiter**.
+3. Ist sie verschlüsselt, gib das Passwort ein, das beim Erstellen der Datei galt, oder einen [Wiederherstellungscode](security.md#codes) und klick auf **Weiter**.
 4. Ein Fenster listet die Aufträge auf, die du danach hast, und die Ziele, die dazukommen oder sich ändern. Passt alles, klick auf **Einstellungen importieren**.
 
 Hat ArrowLoop ein Passwort, die Datei wurde aber ohne eines erstellt, warnt dich das Fenster. Jeder, der die Datei hatte, könnte ihre Aufträge geändert haben. Prüf deshalb zuerst die Ordner und Ziele in der Liste.
@@ -53,7 +53,7 @@ War der Rechner aus, entsteht die Sicherung, sobald er wieder da ist.
 
 Um eine Kopie wiederherzustellen, klick auf **Einstellungen importieren** und wähl sie in diesem Ordner aus. Ihr Name beginnt mit `arrowloop-auto-`, dann folgen Datum und Uhrzeit. Läuft ArrowLoop auf einem Server, kopier die Datei zuerst auf den Rechner, an dem du sitzt.
 
-Auf dem Handy bleiben die Kopien in der App. Dort kannst du sie nicht zum Importieren auswählen, und sie sind weg, wenn du die App deinstallierst. [Setz deshalb zuerst ein Passwort](security.md#password), damit die Kopien verschlüsselt sind, und wähl dann einen Ordner in Download oder Documents. Ohne Passwort können andere Apps mit Zugriff auf deine Dateien sie lesen, samt den Passwörtern und Tokens deiner Benachrichtigungskanäle.
+Auf dem Handy tippst du in der Karte **Automatische Sicherungen** auf **Sicherung zurückholen** und wählst eine nach ihrem Datum aus. Die Kopien bleiben dort in der App und sind weg, wenn du sie deinstallierst. Damit sie bleiben, [setz zuerst ein Passwort](security.md#password), damit die Kopien verschlüsselt sind, und wähl dann einen Ordner in Download oder Documents. Ohne Passwort können andere Apps mit Zugriff auf deine Dateien sie lesen, samt den Passwörtern und Tokens deiner Benachrichtigungskanäle.
 
 ## Von FolderSync oder luckyBackup umziehen {#import}
 
