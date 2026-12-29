@@ -31,6 +31,7 @@ The full notes for each release are in
 - **The bug report leaves out every device name.** Names of paired devices that were renamed or removed could still stand in it.
 - **`arrowloop run-due` respects a pause.** It started jobs even while automatic runs were paused.
 - **Deleting a job on the phone deletes its memory too.** The record of its past runs used to stay on the phone and take up space.
+- **The overview mentions a held job even with Anomalies switched off.** It said that all is well.
 - **A link where a folder should be is explained.** If one side has a link in place of a folder, the run list names it and says what to do, in your language.
 - **The phone app fits narrow screens.** Long names in the job form no longer break in the middle of a word, and a long button stays inside its card.
 - **The (i) on a lit tile is easy to see.** On the tiles for servers, cloud storage and notification channels it stayed grey on the brand's colour.
