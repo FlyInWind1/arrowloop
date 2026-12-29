@@ -8,6 +8,7 @@ import (
 	"syscall"
 	"unsafe"
 
+	"github.com/go-ole/go-ole"
 	"golang.org/x/sys/windows"
 
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
@@ -16,10 +17,8 @@ import (
 )
 
 var (
-	kernel32              = windows.NewLazySystemDLL("kernel32.dll")
-	procGetSystemPowerSt  = kernel32.NewProc("GetSystemPowerStatus")
-	wininet               = windows.NewLazySystemDLL("wininet.dll")
-	procInternetGetConnSt = wininet.NewProc("InternetGetConnectedState")
+	kernel32             = windows.NewLazySystemDLL("kernel32.dll")
+	procGetSystemPowerSt = kernel32.NewProc("GetSystemPowerStatus")
 )
 
 // systemPowerStatus mirrors the Win32 SYSTEM_POWER_STATUS structure.
@@ -44,22 +43,42 @@ func onBattery() (bool, error) {
 	return status.ACLineStatus == 0, nil
 }
 
-// meteredish approximates whether the connection is metered from
-// INTERNET_CONNECTION_MODEM, which Windows still sets for a mobile connection
-// such as a phone hotspot. It misses an Ethernet link marked metered by hand;
-// the exact answer needs WinRT's NetworkInformation and a COM apartment.
-func meteredish() (bool, error) {
-	var flags uint32
-	ret, _, err := procInternetGetConnSt.Call(uintptr(unsafe.Pointer(&flags)), 0)
-	if ret == 0 {
-		// No connection at all; the run will fail with a better reason.
-		return false, nil
-	}
-	if err != nil && err.(syscall.Errno) != 0 {
-		return false, nil
-	}
-	const connectionModem = 0x01
-	return flags&connectionModem != 0, nil
+// The network list manager and its cost interface, from netlistmgr.h.
+var (
+	networkListManager = ole.NewGUID("{DCB00C01-570F-4A9B-8D69-199FDBA5723B}")
+	networkCostManager = ole.NewGUID("{DCB00008-570F-4A9B-8D69-199FDBA5723B}")
+)
+
+// networkCostManagerVtbl is INetworkCostManager up to the method called here.
+type networkCostManagerVtbl struct {
+	ole.IUnknownVtbl
+	GetCost uintptr
+}
+
+// networkCost asks Windows what the connection to the internet costs, as an
+// NLM_CONNECTION_COST.
+func networkCost() (cost uint32, err error) {
+	err = withCOM(func() error {
+		manager, err := ole.CreateInstance(networkListManager, networkCostManager)
+		if err != nil {
+			return fmt.Errorf("ask Windows about the connection: %w", err)
+		}
+		defer manager.Release()
+		table := (*networkCostManagerVtbl)(unsafe.Pointer(manager.RawVTable))
+		hr, _, _ := syscall.SyscallN(table.GetCost, uintptr(unsafe.Pointer(manager)), uintptr(unsafe.Pointer(&cost)), 0)
+		if hr != 0 {
+			return fmt.Errorf("ask Windows what the connection costs: %w", ole.NewError(hr))
+		}
+		return nil
+	})
+	return cost, err
+}
+
+// metered reports whether Windows treats a connection of this cost as metered:
+// capped at an amount of data or paid by it.
+func metered(cost uint32) bool {
+	const fixed, variable = 0x2, 0x4
+	return cost&(fixed|variable) != 0
 }
 
 // powerCondition builds the check the runner asks before every automatic run.
@@ -76,8 +95,8 @@ func powerCondition(window *deskset.Store) daemon.Condition {
 			}
 		}
 		if set.NotOnMetered {
-			metered, err := meteredish()
-			if err == nil && metered {
+			cost, err := networkCost()
+			if err == nil && metered(cost) {
 				return fmt.Errorf("this connection is metered")
 			}
 		}

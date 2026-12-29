@@ -278,9 +278,10 @@ func run() (err error) {
 
 	server := &web.Server{
 		History: hist, Runner: runner, UI: ui,
-		Placeholder: webui.Placeholder,
-		Window:      window,
-		Shadow:      shadowSwitch(installed),
+		Placeholder:  webui.Placeholder,
+		Window:       window,
+		Shadow:       shadowSwitch(installed),
+		HoldsOnPower: powerCondition(window) != nil,
 		// After the answer, since opening the main window closes the small
 		// one that asked.
 		OpenWindow:   func() { go sh.showMain() },

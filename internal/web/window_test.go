@@ -411,6 +411,26 @@ func (f *fakeShadowSwitch) Set(on bool) error {
 	return nil
 }
 
+func TestWaitingForPowerIsOfferedWhereTheSystemCanTell(t *testing.T) {
+	h := newHarness(t)
+	store := deskset.Open(filepath.Join(t.TempDir(), "arrowloop.json"))
+	for _, can := range []bool{false, true} {
+		srv := newServer(t, &web.Server{History: h.history, Runner: h.runner, Window: store, HoldsOnPower: can})
+		if resp, said := putJSON(t, srv, "/api/window", `{"notOnBattery":true,"notOnMetered":true}`); resp.StatusCode != http.StatusOK {
+			t.Fatalf("switching on: %s %s", resp.Status, said)
+		}
+		var view struct {
+			NotOnBattery   bool `json:"notOnBattery"`
+			NotOnMetered   bool `json:"notOnMetered"`
+			CanHoldOnPower bool `json:"canHoldOnPower"`
+		}
+		getJSON(t, srv, "/api/window", &view)
+		if view.CanHoldOnPower != can || !view.NotOnBattery || !view.NotOnMetered {
+			t.Errorf("a system that can tell is %v, got %+v", can, view)
+		}
+	}
+}
+
 func TestAlwaysAllowIsShownWhereTheAppOffersIt(t *testing.T) {
 	h := newHarness(t)
 	store := deskset.Open(filepath.Join(t.TempDir(), "arrowloop.json"))

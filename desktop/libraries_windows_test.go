@@ -16,14 +16,13 @@ const besideJunk = "ARROWLOOP_TEST_BESIDE_JUNK"
 
 func TestSystemLibrariesComeFromWindows(t *testing.T) {
 	if os.Getenv(besideJunk) != "" {
-		if _, err := meteredish(); err != nil {
+		if _, err := networkCost(); err != nil {
 			t.Error(err)
 		}
 		if _, err := onBattery(); err != nil {
 			t.Error(err)
 		}
 		loadedFromWindows(t, "uxtheme.dll")
-		loadedFromWindows(t, "wininet.dll")
 		return
 	}
 	self, err := os.Executable()
@@ -35,7 +34,7 @@ func TestSystemLibrariesComeFromWindows(t *testing.T) {
 	if err := os.Link(self, exe); err != nil {
 		t.Fatal(err)
 	}
-	for _, name := range []string{"uxtheme.dll", "wininet.dll"} {
+	for _, name := range []string{"uxtheme.dll", "npmproxy.dll", "netprofm.dll"} {
 		if err := os.WriteFile(filepath.Join(dir, name), []byte("junk"), 0o644); err != nil {
 			t.Fatal(err)
 		}

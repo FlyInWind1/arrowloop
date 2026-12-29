@@ -95,9 +95,8 @@ func withTask(name string, f func(task *ole.IDispatch) error) error {
 	})
 }
 
-// withScheduler calls f with the Task Scheduler's root folder, on a thread of
-// its own with COM set up for it.
-func withScheduler(f func(root *ole.IDispatch) error) error {
+// withCOM calls f on a thread of its own with COM set up for it.
+func withCOM(f func() error) error {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	if err := ole.CoInitializeEx(0, ole.COINIT_MULTITHREADED); err == nil {
@@ -108,7 +107,15 @@ func withScheduler(f func(root *ole.IDispatch) error) error {
 	} else if code != rpcChangedMode {
 		return err
 	}
+	return f()
+}
 
+// withScheduler calls f with the Task Scheduler's root folder.
+func withScheduler(f func(root *ole.IDispatch) error) error {
+	return withCOM(func() error { return connectScheduler(f) })
+}
+
+func connectScheduler(f func(root *ole.IDispatch) error) error {
 	unknown, err := oleutil.CreateObject("Schedule.Service")
 	if err != nil {
 		return fmt.Errorf("reach the Task Scheduler: %w", err)

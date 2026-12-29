@@ -64,6 +64,10 @@ type windowView struct {
 	// this copy offers it.
 	ShadowAlways    bool `json:"shadowAlways"`
 	CanShadowAlways bool `json:"canShadowAlways"`
+
+	// CanHoldOnPower says whether NotOnBattery and NotOnMetered do anything on
+	// this system.
+	CanHoldOnPower bool `json:"canHoldOnPower"`
 }
 
 // ShadowSwitch is a setting the operating system keeps, which only an
@@ -97,6 +101,7 @@ func (s *Server) view() (windowView, error) {
 		CanStartWithSystem: autostart.Supported(),
 		UpdatesFromStore:   flatpak.ID() != "",
 		Zoom:               s.Window.Zoom(),
+		CanHoldOnPower:     s.HoldsOnPower,
 	}
 	if s.Shadow != nil {
 		v.CanShadowAlways = true

@@ -68,6 +68,10 @@ type Server struct {
 	// routes unregistered, which tells the interface there is no window.
 	Window *deskset.Store
 
+	// HoldsOnPower says the desktop app can tell a battery and a metered
+	// connection, so its window offers to wait for a better one.
+	HoldsOnPower bool
+
 	// Shadow is the Windows desktop app's "always allow" setting for shadow
 	// copies; nil leaves it out.
 	Shadow ShadowSwitch
