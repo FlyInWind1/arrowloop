@@ -447,3 +447,19 @@ func TestAnImportPutsBackADatabaseAJobHereKeepsElsewhere(t *testing.T) {
 		}
 	}
 }
+
+func TestAnImportForgetsTheChecksOfTheRecordsItReplaces(t *testing.T) {
+	ctx := context.Background()
+	r, backup, _ := imported(t)
+	now := time.Now()
+	r.CheckDue(ctx, now)
+	if run := r.RunCheck(ctx, now.Add(48*time.Hour)); !run.Finished || len(r.Checks(ctx)) != 1 {
+		t.Fatalf("the check before the import came to %+v", run)
+	}
+	if err := r.Import(ctx, bytes.NewReader(backup), int64(len(backup)), daemon.Sender{App: "the vault"}); err != nil {
+		t.Fatal(err)
+	}
+	if got := r.Checks(ctx); len(got) != 0 {
+		t.Errorf("left with %+v", got)
+	}
+}

@@ -143,6 +143,10 @@ type Runner struct {
 	// others below are keyed by the job's Key, so a job renamed while it runs
 	// is still the job that runs.
 	inflight map[string]context.CancelCauseFunc
+	// checking is the check of a job's files in progress, and checkRetry when
+	// a check that could not go on is tried again, by the job's Key.
+	checking   *checking
+	checkRetry map[string]time.Time
 	// requested holds the jobs another app asked for while they ran; see
 	// Request.
 	requested map[string]bool
@@ -208,15 +212,16 @@ func New(cfg *job.Config, hist *history.DB, log func(string, ...any)) *Runner {
 		log("the notification channel %s is switched on but not complete, so it sends nothing", name)
 	}
 	r := &Runner{
-		cfg:       cfg,
-		hist:      hist,
-		note:      note,
-		log:       log,
-		shadows:   shadows,
-		anomalies: found,
-		inflight:  map[string]context.CancelCauseFunc{},
-		requested: map[string]bool{},
-		reload:    make(chan struct{}, 1),
+		cfg:        cfg,
+		hist:       hist,
+		note:       note,
+		log:        log,
+		shadows:    shadows,
+		anomalies:  found,
+		inflight:   map[string]context.CancelCauseFunc{},
+		requested:  map[string]bool{},
+		checkRetry: map[string]time.Time{},
+		reload:     make(chan struct{}, 1),
 	}
 	// The file may have been edited by hand while the engine was off.
 	r.relabel(cfg)
@@ -242,17 +247,23 @@ func (r *Runner) shadowSet() *shadow.Set {
 	return shadow.New(r.shadows)
 }
 
-// relabel gives the runs and findings of every job the name it goes by in cfg.
+// relabel gives the runs and findings of every job the name it goes by in cfg,
+// and drops the checks of jobs that are gone or have other folders.
 func (r *Runner) relabel(cfg *job.Config) {
 	names := make(map[string]string, len(cfg.Jobs))
+	sides := make(map[string]string, len(cfg.Jobs))
 	for _, j := range cfg.Jobs {
 		names[j.Key()] = j.Name
+		sides[j.Key()] = checkedSides(j)
 	}
 	r.anomalies.Relabel(names)
 	if r.hist == nil {
 		return
 	}
 	if err := r.hist.Relabel(context.Background(), names); err != nil {
+		r.log("%v", err)
+	}
+	if err := r.hist.KeepChecks(context.Background(), sides); err != nil {
 		r.log("%v", err)
 	}
 }
@@ -586,6 +597,9 @@ func (r *Runner) runClaimed(ctx context.Context, ref string, auto bool, ans answ
 		if hErr := live.Record(context.WithoutCancel(ctx), rec); hErr != nil {
 			r.log("could not write the run record for %s: %v", name, hErr)
 		}
+	}
+	if r.hist != nil {
+		r.settleFound(later, key, res.Entries)
 	}
 	r.noteUnreached(rec)
 	ended = Event{Job: name, JobID: key, Phase: "finished", Run: &rec}
@@ -1026,6 +1040,10 @@ func (r *Runner) claim(name string, stop context.CancelCauseFunc) bool {
 		return false
 	}
 	r.inflight[name] = stop
+	// A run always wins over a check, which goes on once nothing runs.
+	if r.checking != nil {
+		r.checking.stop()
+	}
 	return true
 }
 
@@ -1089,6 +1107,10 @@ func (r *Runner) StopAll(ctx context.Context) {
 			stop(stoppedBy(history.StoppedEnding))
 		}
 		left := len(r.inflight)
+		if r.checking != nil {
+			r.checking.stop()
+			left++
+		}
 		r.mu.Unlock()
 		for _, name := range stopping {
 			r.log("%s: stopping, ArrowLoop is ending", name)
@@ -1215,6 +1237,11 @@ func (r *Runner) schedule(ctx, round context.Context) *cron.Cron {
 		// A container stays up for months while a watching job writes a
 		// record per change.
 		r.pruneIfDue(ctx, time.Now())
+		// Android calls for a phone's checks itself, since it knows whether
+		// the phone charges on a wifi.
+		if !r.retryAtWakeUps {
+			r.RunCheck(ctx, time.Now())
+		}
 	}))
 
 	sort.Strings(scheduled)
@@ -1351,6 +1378,10 @@ func (r *Runner) Reload(cfg *job.Config) {
 		case now.Disabled && !before.Disabled:
 			stops = append(stops, stopping{now.Name, history.StoppedPaused, stop})
 		}
+	}
+	// It goes on within a minute if this configuration still wants it.
+	if r.checking != nil {
+		r.checking.stop()
 	}
 	r.mu.Unlock()
 	for _, s := range stops {
@@ -1647,7 +1678,7 @@ type Event struct {
 	// id it keeps; a screen that follows a run across a rename goes by the id.
 	Job   string       `json:"job"`
 	JobID string       `json:"jobId,omitempty"`
-	Phase string       `json:"phase"` // "started", "progress", "moving", "finished", "anomaly", "previewing", "previewed" or "device"
+	Phase string       `json:"phase"` // "started", "progress", "moving", "finished", "anomaly", "previewing", "previewed", "device" or "check"
 	Run   *history.Run `json:"run,omitempty"`
 	Error string       `json:"error,omitempty"`
 

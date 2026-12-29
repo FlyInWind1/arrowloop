@@ -158,6 +158,7 @@ func (r *Runner) putBack(ctx context.Context, backup io.Reader, password string,
 		return err
 	}
 	moved.done()
+	r.ForgetChecks(ctx, jobKeys(cfg, next)...)
 	r.Reload(next)
 	r.log("put back the backup from %s: %d jobs", from, len(next.Jobs))
 	for _, j := range lost {
@@ -332,6 +333,8 @@ func (r *Runner) claimAll(keys []string) bool {
 			return false
 		}
 	}
+	// A check still reading a record would be in the way of replacing it.
+	r.StopCheck()
 	return true
 }
 

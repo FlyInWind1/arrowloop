@@ -151,6 +151,17 @@ func eachCheck(rows *sql.Rows, take func(job string, c *Check)) error {
 	return rows.Err()
 }
 
+// ReplaceFindings writes what is left of the findings of a check, unless it
+// has gone on or been replaced since c was read.
+func (d *DB) ReplaceFindings(ctx context.Context, job string, c Check) error {
+	if _, err := d.sql.ExecContext(ctx,
+		`UPDATE checks SET found = ?, findings = ? WHERE job_id = ? AND began = ? AND finished = ? AND after = ?`,
+		c.Found, string(c.Findings), job, c.Began.UnixNano(), storedAt(c.Finished), c.After); err != nil {
+		return fmt.Errorf("keep what is left of the findings: %w", err)
+	}
+	return nil
+}
+
 // ForgetChecks drops all that is known about the checks of some jobs.
 func (d *DB) ForgetChecks(ctx context.Context, jobs ...string) error {
 	tx, err := d.sql.BeginTx(ctx, nil)

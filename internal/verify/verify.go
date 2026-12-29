@@ -65,7 +65,7 @@ type Finding struct {
 var findingText = map[string]string{
 	"agreedButDiffer":           "the record says both sides agreed on this file, each side still matches what was recorded for it, and the two versions are not the same; no run will notice this by itself",
 	"contentChanged":            "the content of this file on the {side} side changed while its size and time stayed as recorded; no run will notice this by itself",
-	"unreadable":                "the {side} side holds this file and it cannot be read: {error}",
+	"unreadable":                "this file cannot be read on the {side} side: {error}",
 	"recordDisagreesWithItself": "the record's own two halves describe different files, so this row never stood for an agreement between the sides",
 	"recordedButOnNeitherSide":  "the record has a row for this file and it is on neither side",
 	"onBothSidesUnrecorded":     "this file is on both sides and the record has never heard of it",
