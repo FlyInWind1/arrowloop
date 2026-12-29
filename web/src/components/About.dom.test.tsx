@@ -191,6 +191,13 @@ describe('the PayPal window', () => {
     expect(screen.queryByRole('textbox')).toBeNull()
   })
 
+  it('keeps the focus in the field when the selector takes it back once', async () => {
+    await openPaypal()
+    await click('Other amount', 'tab')
+    amountTabs()[3]!.focus()
+    expect(document.activeElement).toBe(otherAmount())
+  })
+
   it('keeps PayPal closed while the free amount is picked but empty', async () => {
     await openPaypal()
     await loadScript(scripts[0]!)

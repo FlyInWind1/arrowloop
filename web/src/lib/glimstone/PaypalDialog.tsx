@@ -99,15 +99,21 @@ function FreeAmount({
       over.style.setProperty("--accent-contrast", getComputedStyle(segment).getPropertyValue("--accent-contrast"));
     };
     place();
-    field.current!.focus();
+    const focus = () => field.current!.focus();
+    focus();
+    // A dropdown takes the focus back to its trigger once it has closed.
+    if (!over.hasAttribute("data-placed")) row.addEventListener("focusin", focus, { once: true });
     const resize = new ResizeObserver(place);
     resize.observe(row);
     resize.observe(segment);
-    return () => resize.disconnect();
+    return () => {
+      row.removeEventListener("focusin", focus);
+      resize.disconnect();
+    };
   }, []);
 
   return (
-    <label ref={box} className="glim-give-free">
+    <label ref={box} className="glim-give-free text-body data-placed:text-meta">
       <span className="glim-give-free-value" data-typed={typed || "0"}>
         <input
           ref={field}

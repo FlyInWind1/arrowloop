@@ -1285,7 +1285,6 @@ body {
   padding-inline: var(--space-5);
   border-radius: var(--radius-control);
   background-color: var(--stone-surface2);
-  font-size: var(--text-body);
   font-variant-numeric: tabular-nums;
   color: var(--stone-text);
   cursor: text;
@@ -1298,7 +1297,6 @@ body {
   padding-inline: var(--space-3);
   border-radius: var(--radius-pill);
   background-color: transparent;
-  font-size: var(--text-meta);
   font-weight: 600;
   line-height: 1rem;
   color: var(--accent-contrast);
