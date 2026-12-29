@@ -6561,6 +6561,7 @@
     display: flex;
     align-items: center;
     gap: var(--space-6);
+    min-width: 0;
   }
   .glim-version-name {
     display: flex;
@@ -6574,8 +6575,11 @@
     line-height: 1.25rem;
     color: var(--stone-text);
   }
+  /* A branch build's long number breaks once it is wider than the card. */
   .glim-version-number {
     flex-shrink: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
     font-size: var(--text-body);
     line-height: 1.25rem;
     color: var(--stone-text-sub);
@@ -6617,7 +6621,6 @@
   .glim-version-head .glim-version-number {
     min-width: 0;
     margin-inline-start: auto;
-    overflow-wrap: anywhere;
     font-size: var(--text-body);
     color: var(--stone-text);
   }
@@ -9593,6 +9596,19 @@
     margin: 0;
     overflow-wrap: anywhere;
   }
+  /* With nothing under the name its badges and the buttons stand in its line,
+     and the row keeps the height of one with a status. Under a switch the
+     buttons keep the line below it. */
+  .glim-connection-main:not(:has(.glim-connection-about, .glim-toggle)) {
+    flex-flow: row wrap;
+    align-items: center;
+    align-content: center;
+    justify-content: flex-end;
+    gap: var(--space-3) var(--space-6);
+    min-height: 4.625rem;
+  }
+  .glim-connection-main:not(:has(.glim-connection-about, .glim-toggle)) > :is(.glim-connection-head, .glim-connection-foot) { display: contents; }
+  .glim-connection-main:not(:has(.glim-connection-about, .glim-toggle)) .glim-connection-name { flex-basis: auto; }
   /* Rows in a list stand as tall as one with a space meter, their content in
      the middle, so the tiles at their start line up down the card. */
   .glim-connection-list {

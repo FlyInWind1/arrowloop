@@ -27,6 +27,12 @@ test("a snug row keeps its narrow buttons", () => {
   assert.deepEqual(buttonBox({ glyphAlone: true, snug: true }), { paddingHorizontal: 8, flexGrow: undefined });
 });
 
+test("a button that asks stays at least as big as it was, so the second press lands where the first one did", () => {
+  const ui = readFileSync(join(SRC, "ui.tsx"), "utf8");
+  assert.match(ui, /if \(!asking\) atRest\.current = \{ minWidth: width, minHeight: height \};/);
+  assert.match(ui, /\.\.\.\(asking \? atRest\.current : null\)/);
+});
+
 test("More is always the glyph alone, whatever the card passes", () => {
   const menu = readFileSync(join(SRC, "CardMenu.tsx"), "utf8");
   const more = /<Button label=\{t\("more\.title"\)\}[^>]*\/>/.exec(menu)?.[0] ?? "";

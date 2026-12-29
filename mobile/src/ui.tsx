@@ -1406,6 +1406,8 @@ export function Button({
   const row = useContext(ButtonRowContext);
   const id = useId();
   const word = useRef<View>(null);
+  // The question keeps the size of the words it replaces, so the second press lands where the first one did.
+  const atRest = useRef<{ minWidth: number; minHeight: number } | null>(null);
   const report = row?.report;
   const fit = row?.fit ?? "roomy";
   const covers = row?.over?.id === id;
@@ -1421,6 +1423,10 @@ export function Button({
 
   const button = (
     <AnimatedPressable
+      onLayout={(e) => {
+        const { width, height } = e.nativeEvent.layout;
+        if (!asking) atRest.current = { minWidth: width, minHeight: height };
+      }}
       onPress={disabled ? shaking.shake : onPress}
       onPressIn={() => {
         if (disabled) return;
@@ -1452,6 +1458,7 @@ export function Button({
           // button as wide as its word.
           ...(hint ? { paddingEnd: HINT_ROOM } : null),
           ...(showWord ? { gap: BUTTON_FIT[fit].gap } : null),
+          ...(asking ? atRest.current : null),
           // The question over the row may reach out past it.
           ...(row && !covers ? { maxWidth: "100%" } : null),
           ...(covers ? { position: "absolute", top: 0, end: 0, width: row?.over?.width, minHeight: row?.over?.height } : null),
