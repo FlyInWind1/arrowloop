@@ -10,7 +10,7 @@ The full notes for each release are in
 
 ## Unreleased
 
-## 3.5.0 - 2026-12-27
+## 3.5.0 - 2026-12-29
 
 Jobs have a new window, in the browser and on the phone: both sides stand at the top, and five tabs hold the rest. A job can keep to the wifis you name, and the preview shows both sides of every file. Photos your phone receives are in its gallery right away. One password encrypts everything ArrowLoop keeps. Your settings carry over by themselves. This version also closes several security holes, so please update all your devices soon. Remote control and the twelve words need the new version on both ends.
 
@@ -80,7 +80,7 @@ Jobs have a new window, in the browser and on the phone: both sides stand at the
 - **You choose where the phone saves your settings.** The export opens Android's own window for saving a file.
 - **Desktop updates carry a signature.** From this version on, the desktop app only installs updates that ArrowLoop signed. You update to this version the way you always have.
 - **Fresh building blocks.** SQLite 3.55.0, Wails 3.2.0, shoutrrr 0.28.0, websocket 1.8.17 and ParleyPort 1.6.5.
-- **GlimStone 5.4.5** in the web interface and the phone app.
+- **GlimStone 5.4.6** in the web interface and the phone app.
 
 ## 🐛 Fixed
 
