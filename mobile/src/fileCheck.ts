@@ -5,7 +5,8 @@ import type { T } from "./i18n";
 /** What a job's page says of its monthly check: how far one under way is, else how the last one went. */
 export function checkLines(check: FileCheck | undefined, t: T, lang: string, when: (iso: string) => string): string[] {
   const count = (n: number) => new Intl.NumberFormat(lang).format(n);
-  if (check?.going) {
+  // Its files are still being listed while the total is zero.
+  if (check?.going?.total) {
     const { running, done, total } = check.going;
     return [t(running ? "check.going" : "check.waiting", { done: count(done), total: count(total) })];
   }

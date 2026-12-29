@@ -37,6 +37,12 @@ test("a check under way says how far it is in place of the last one", () => {
   ]);
 });
 
+test("a check that is still counting its files leaves the last one standing", () => {
+  const going = { began: "2026-12-29T10:00:00Z", running: true, done: 0, total: 0 };
+  assert.deepEqual(checkLines({ last, going }, t, "en", at), checkLines({ last }, t, "en", at));
+  assert.deepEqual(checkLines({ going }, t, "en", at), []);
+});
+
 const places: [string, string] = ["Photos", "NAS"];
 
 test("the damaged files are named with what is wrong with each", () => {
@@ -86,6 +92,10 @@ test("the job list shows a finding whether or not the anomalies are switched on"
 test("damaged files can be acknowledged and lead to their job, with no run offered", () => {
   const screen = source("./screens/Anomalies.tsx");
   assert.match(screen, /f\.kind === "unusual" \|\| f\.kind === "damaged"/);
+});
+
+test("damaged files give the badge over the settings its warning colour", () => {
+  assert.match(source("./settingsNav.tsx"), /findings\?\.some\(needsSomebody\)/);
 });
 
 test("the monthly check has its switch last in the card of the notes, also while they are off", () => {

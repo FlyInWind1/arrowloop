@@ -62,6 +62,9 @@ const BADGE_TONE: Record<Severity, "fail" | "warn" | "neutral"> = {
 /** How many of the files a brake counted a card names; the rest are counted. */
 const SHOWN_FILES = 10;
 
+/** How many damaged files it names, since each has to be put right by hand. Hundreds of rows stall the scroll. */
+const SHOWN_DAMAGED = 100;
+
 /**
  * What the engine found about the jobs, laid out as the web's Anomalies page:
  * chips that count and pick a severity, every open finding as a card of its
@@ -272,7 +275,7 @@ function FindingCard({
   const damaged = f.kind === "damaged";
   const [report, setReport] = useState<FileCheckReport | null>(null);
   const files = damaged ? damagedRows(f.paths, report, t, places) : (f.paths ?? []).map((path) => ({ path, said: undefined }));
-  const paths = files.slice(0, SHOWN_FILES);
+  const paths = files.slice(0, damaged ? SHOWN_DAMAGED : SHOWN_FILES);
   const unnamed = (f.count ?? 0) - paths.length;
   const shown = figures(f, t, lang);
   const failed = f.kind === "failing" && !!f.detail;
