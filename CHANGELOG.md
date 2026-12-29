@@ -17,13 +17,14 @@ The full notes for each release are in
 - **Old versions, set in the job window.** Choose how many versions of an overwritten file a job keeps, on the Deleted files tab. Until now that took a line in the job file.
 - **Wait on battery or on a metered connection.** Two new switches in the Windows app hold back timed runs. `arrowloop run-due` follows them too.
 - **Restore an automatic backup on the phone.** Pick one from a list by its date. Before, the phone could not open the backups it had made itself.
-- **ArrowLoop checks your files every month.** It compares the two copies of every file and tells you if one is damaged or cannot be read. The page of a job shows when that was last done, and a switch under Safety net in the settings turns it off ([#422](https://github.com/junkerderprovinz/arrowloop/issues/422)).
+- **ArrowLoop checks your files every month.** It compares the two copies of every file and tells you if one is damaged or cannot be read. The page of a job shows when that was last done, and a switch under Safety net in the settings turns it off. Thanks to @Revan335 for the idea ([#422](https://github.com/junkerderprovinz/arrowloop/issues/422)).
 
 ## ⚡ Improved
 
 - **A password fits into 256 MB.** Setting a password or signing in takes less memory and gives it back right away, so a container with a tight limit no longer gets killed.
 - **Clearer names in the job window.** "Quiet period" is now "Wait per file", "Settle time" is "Wait before starting", and "Below this many files, no brake" is "Brake only above this many files".
 - **A hint before you export without a password.** The Automatic backups card says that the file then holds the tokens of your notification channels in plain text.
+- **Fresh building blocks.** ParleyPort 1.6.7.
 
 ## 🐛 Fixed
 
