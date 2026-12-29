@@ -12,7 +12,7 @@ export function FindingLine({ finding, job, onPress }: { finding: Finding; job: 
   const { t, lang } = useT();
   const { p } = useTheme();
   return (
-    <Press onPress={onPress} accessibilityRole="button" style={styles.line}>
+    <Press onPress={onPress} accessibilityRole="button" hitSlop={LINE_SLOP} style={styles.line}>
       <Glyph name="IconAnomalies" color={p.textSub} />
       <Text style={[styles.said, { color: p.text }]} numberOfLines={2}>
         {kindLine(finding, t, sidePair(job.left, job.right, t), lang)}
@@ -21,7 +21,10 @@ export function FindingLine({ finding, job, onPress }: { finding: Finding; job: 
   );
 }
 
+/** Makes a line of one row a finger high while the lines stay close together. */
+const LINE_SLOP = { top: 8, bottom: 18 };
+
 const styles = StyleSheet.create({
-  line: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: 44 },
+  line: { flexDirection: "row", alignItems: "center", gap: space.sm },
   said: { flex: 1, fontSize: text.subline, lineHeight: 18 },
 });

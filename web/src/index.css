@@ -222,6 +222,25 @@ body {
   height: 2.25rem;
 }
 
+/* The two places on a job's card in a narrow window, and the knob between them,
+   which lies on the card's own surface. */
+.al-place-plate {
+  background-color: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.al-place-knob {
+  background-color: var(--stone-surface);
+}
+:root[data-layout="flat"] .al-place-knob {
+  background-color: transparent;
+}
+:is(.al-place-plate, .al-place-knob) {
+  color: var(--accent-glyph);
+}
+.al-place-plate svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
 /* The five parts of a job, tabs that open into the panel under them. The panel
    keeps one height for all but the longest, so the window holds still while
    someone looks through them. */

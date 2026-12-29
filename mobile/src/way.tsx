@@ -45,27 +45,32 @@ const FLOW: Record<MotionIntensity, { ms: number; reach: number }> = {
 
 /**
  * The arrow between two stacked sides: down for left to right, up for the
- * other way. While the job runs (`flowing`) the arrows travel the way the
- * files go, each arrow on its own.
+ * other way. `across` leaves it lying between two sides that stand next to
+ * each other, which swap places in a right-to-left language. While the job
+ * runs (`flowing`) the arrows travel the way the files go, each arrow on its
+ * own.
  */
 export function WayGlyph({
   way,
   color,
   size = 18,
   flowing,
+  across = false,
 }: {
   way: Way;
   color: string;
   size?: number;
   flowing?: boolean;
+  across?: boolean;
 }) {
+  const { rtl } = useT();
   const { intensity } = useMotion();
   // A loop that never ends stops for a phone that asks for less motion, the
   // storm included, as the web's does.
   const reduced = useSystemReduced();
   const flow = FLOW[intensity];
   return (
-    <View style={styles.turned}>
+    <View style={across ? (rtl ? styles.mirrored : null) : styles.turned}>
       {flowing && !reduced && flow.ms ? (
         <Flow way={way} color={color} size={size} ms={flow.ms} reach={flow.reach} />
       ) : (
@@ -169,5 +174,6 @@ export function WayButton({
 
 const styles = StyleSheet.create({
   turned: { transform: [{ rotate: "90deg" }] },
+  mirrored: { transform: [{ scaleX: -1 }] },
   way: { alignItems: "center" },
 });

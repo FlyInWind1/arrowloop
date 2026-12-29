@@ -19,7 +19,6 @@ import { jobMenu } from "../jobMenu";
 import { ButtonRow } from "../buttonRow";
 import { clock, dayClockWithin } from "../clock";
 import { Glyph } from "../glyphs";
-import { markForSide } from "../jobMark";
 import type { Finding } from "../../../web/src/lib/anomalies";
 import { describeCadence, readCadence } from "../../../web/src/lib/cadence";
 import { failureLine } from "../../../web/src/lib/failure";
@@ -51,8 +50,9 @@ import { kindName } from "../pairing";
 import { pageTop } from "../layout";
 import { useAppearance, useEngineSettings } from "../settings";
 import { sidePair } from "../sides";
-import { SideRow, sideMark } from "../sideRow";
-import { space, text, TOUCH } from "../theme";
+import { JobPlaces } from "../jobPlaces";
+import { sideMark } from "../sideRow";
+import { space, text } from "../theme";
 import { RunStrip } from "../runStrip";
 import { TitleBar } from "../titleBar";
 import { useEngineEvents } from "../useEngine";
@@ -61,7 +61,6 @@ import { runButtonOff } from "../runButton";
 import { removeJob } from "../removeJob";
 import { UnlockButton } from "../unlockButton";
 import { useWaiting } from "../waiting";
-import { WayGlyph, wayLabel, wayOf } from "../way";
 import {
   Badge,
   Button,
@@ -85,6 +84,9 @@ import {
 /** The last run's column on a phone, and the two buttons at a row's end. */
 const LAST_COLUMN = 84;
 const ROW_BUTTONS = 68;
+
+/** Makes a badge that opens something a finger high without spreading the lines around it. */
+const STATUS_SLOP = { top: 16, bottom: 8, left: 8, right: 8 };
 
 /** Beside the side bar, the schedule's column and the last run's. */
 const WIDE_SCHEDULE = 200;
@@ -535,7 +537,6 @@ export function Jobs() {
             onFinding={() => nav.navigate("Anomalies", { job: item.name })}
             menu={menuFor(item)}
             // Either side can be the target; the right is the usual one.
-            mark={markForSide(item.right, remotes) ?? markForSide(item.left, remotes)}
             leftMark={sideMark(item.left, remotes)}
             rightMark={sideMark(item.right, remotes)}
           />
@@ -769,7 +770,6 @@ function JobCard({
   onOpen,
   onAct,
   menu,
-  mark,
   leftMark,
   rightMark,
   moving,
@@ -794,9 +794,7 @@ function JobCard({
   onOpen: () => void;
   onAct: () => void;
   menu: CardEntry[];
-  /** The target's logo, if the engine could name its product. */
-  mark?: string;
-  /** The mark in front of each side; see sideMark. */
+  /** The mark of each side; see sideMark. */
   leftMark?: string;
   rightMark?: string;
   moving: Moving;
@@ -808,48 +806,39 @@ function JobCard({
   const { wide } = useFrame();
   const next = nextRunLine(job, (at) => dayClockWithin(at, lang, t), t, lang);
 
-  const sides = (
-    <>
-      {/* Paths wrap rather than truncate, since the cut part is what tells
-          two similar jobs apart. */}
-      <SideRow path={job.left} mark={leftMark} />
-      <View
-        style={styles.way}
-        accessible
-        accessibilityLabel={wayLabel(wayOf(job.direction), ...sidePair(job.left, job.right, t), t("direction.both"))}
-      >
-        <WayGlyph way={wayOf(job.direction)} color={p.textSub} flowing={job.running} />
-      </View>
-      <SideRow path={job.right} mark={rightMark} />
-    </>
-  );
+  const head = <CardHead title={job.name} />;
+  const places = <JobPlaces job={job} leftMark={leftMark} rightMark={rightMark} hue={hue} />;
 
-  const facts = (
-    <>
-      <Caption>{t("jobs.runs", { cadence: describeCadence(readCadence(job.schedule, job.watch), t) })}</Caption>
-      {next ? <Caption>{next}</Caption> : null}
-      {job.held ? <Badge label={t(`jobs.held.${job.held}`)} /> : null}
-      {job.minAgeDays ? <Caption>{t("jobs.fact.minAge", { days: job.minAgeDays })}</Caption> : null}
-    </>
+  const when = (
+    <View style={styles.when}>
+      <Glyph name="IconSchedules" color={p.textMuted} size={16} />
+      <View style={styles.facts}>
+        <Caption>{t("jobs.runs", { cadence: describeCadence(readCadence(job.schedule, job.watch), t) })}</Caption>
+        {next ? <Caption>{next}</Caption> : null}
+        {job.minAgeDays ? <Caption>{t("jobs.fact.minAge", { days: job.minAgeDays })}</Caption> : null}
+        {job.held ? <Badge label={t(`jobs.held.${job.held}`)} /> : null}
+      </View>
+    </View>
   );
 
   const found = finding ? <FindingLine finding={finding} job={job} onPress={onFinding} /> : null;
-
-  const status = (
-    <JobStatus
-      job={job}
-      held={held}
-      noted={noted}
-      conflict={conflict}
-      onConflict={onConflict}
-      onNote={onFinding}
-      progress={progress}
-      hue={hue}
-    />
-  );
   const said = jobStatus(job, { held, conflict, notes: noted });
   const why =
     said === "failed" ? <FailedBecause run={job.recent[0]!} job={job} lines={2} /> : said === "empty" ? <TakesNothing lines={3} /> : null;
+
+  const state = (
+    <View style={styles.state}>
+      <View style={styles.stateLine}>
+        <JobStatus job={job} held={held} noted={noted} conflict={conflict} onConflict={onConflict} onNote={onFinding} />
+        <View style={styles.headEnd}>
+          <RunStrip job={job} held={held} />
+        </View>
+      </View>
+      {why}
+      {found}
+      {said === "running" ? <RunProgress job={job} at={progress} hue={hue} /> : null}
+    </View>
+  );
 
   // Run now is quiet, since Add at the foot is the screen's one accent. The
   // hold and the rest are in More.
@@ -867,34 +856,29 @@ function JobCard({
   );
 
   return (
-    <Card onPress={onOpen} hue={hue} {...moving}>
-      <CardHead mark={mark} title={job.name}>
-        <View style={styles.headEnd}>
-          <RunStrip job={job} held={held} />
-        </View>
-      </CardHead>
+    <Card onPress={onOpen} hue={hue} style={styles.card} {...moving}>
       {/* Beside the side bar, as the web's card: what the job joins on the
-          left, its status over its buttons on the right. */}
+          left, how it stands over its buttons on the right. */}
       {wide ? (
         <View style={styles.across}>
           <View style={styles.joins}>
-            {sides}
-            {facts}
-            {found}
+            {head}
+            {places}
+            {when}
           </View>
-          <View style={styles.state}>
-            {status}
-            {why}
+          <View style={styles.beside}>
+            {state}
             {buttons}
           </View>
         </View>
       ) : (
         <>
-          {sides}
-          {facts}
-          {status}
-          {why}
-          {found}
+          <View style={styles.state}>
+            {head}
+            {state}
+          </View>
+          {places}
+          {when}
           {buttons}
         </>
       )}
@@ -965,18 +949,16 @@ function JobRow({
       {status === "empty" ? <TakesNothing lines={1} /> : null}
     </>
   );
-  const statusLine = (
-    <JobStatus
-      job={job}
-      held={held}
-      noted={noted}
-      conflict={conflict}
-      onConflict={onConflict}
-      onNote={onNote}
-      progress={progress}
-      hue={hue}
-    />
-  );
+  const badge = <JobStatus job={job} held={held} noted={noted} conflict={conflict} onConflict={onConflict} onNote={onNote} />;
+  const statusLine =
+    status === "running" ? (
+      <View style={styles.status}>
+        {badge}
+        <RunProgress job={job} at={progress} hue={hue} />
+      </View>
+    ) : (
+      badge
+    );
   const lastRun = last && !quiet ? <Caption>{t("jobs.lastRun", { when: clock(last.Finished, lang) })}</Caption> : null;
   return (
     <Card onPress={onOpen} hue={hue} row style={styles.compact} {...moving}>
@@ -1191,8 +1173,6 @@ function JobStatus({
   conflict,
   onConflict,
   onNote,
-  progress,
-  hue,
 }: {
   job: Job;
   held: boolean;
@@ -1200,24 +1180,17 @@ function JobStatus({
   conflict: boolean;
   onConflict: () => void;
   onNote: () => void;
-  progress?: Progress;
-  hue: string;
 }) {
   const { t, lang } = useT();
   const { p } = useTheme();
   switch (jobStatus(job, { held, conflict, notes: noted })) {
     case "running":
-      return (
-        <View style={styles.status}>
-          {job.queued ? <Badge label={t("status.queued")} /> : <Badge label={t("status.running")} tone="accent" />}
-          <RunProgress job={job} at={progress} hue={hue} />
-        </View>
-      );
+      return job.queued ? <Badge label={t("status.queued")} /> : <Badge label={t("status.running")} tone="accent" />;
     case "held":
       return <Badge label={t("anomaly.heldBadge")} tone="warn" />;
     case "conflict":
       return (
-        <Press onPress={onConflict} accessibilityRole="button" style={styles.statusPress}>
+        <Press onPress={onConflict} accessibilityRole="button" style={styles.statusPress} hitSlop={STATUS_SLOP}>
           <Badge label={t("status.conflict")} tone="warn" />
         </Press>
       );
@@ -1225,7 +1198,7 @@ function JobStatus({
       // A run that skipped files is answered on the job's own screen, which
       // the card around the badge already opens.
       return noted ? (
-        <Press onPress={onNote} accessibilityRole="button" style={styles.statusPress}>
+        <Press onPress={onNote} accessibilityRole="button" style={styles.statusPress} hitSlop={STATUS_SLOP}>
           <Badge label={t("status.warned")} tone="warn" />
         </Press>
       ) : (
@@ -1300,6 +1273,7 @@ const styles = StyleSheet.create({
   compactLast: { width: 180, alignItems: "flex-end" },
   // The list by instance's pieces join into one card.
   listedList: { gap: 0 },
+  card: { gap: space.md },
   // The heads' gap between the columns, and a finger's height on the 4px grid.
   row: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 56, paddingVertical: space.xs },
   rowMain: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: space.sm },
@@ -1311,15 +1285,18 @@ const styles = StyleSheet.create({
   menuPlace: { width: 32 },
   section: { fontSize: text.section, fontWeight: "600", paddingTop: space.lg, paddingBottom: space.xs },
   across: { flexDirection: "row", alignItems: "center", gap: space.xl },
-  joins: { flex: 1, minWidth: 0, gap: space.sm },
-  state: { flexShrink: 0, maxWidth: "45%", alignItems: "flex-end", gap: space.sm },
-  way: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  joins: { flex: 1, minWidth: 0, gap: space.md },
+  beside: { flex: 1, minWidth: 0, gap: space.md },
+  state: { gap: space.sm },
+  // As high as the strip, so a badge and a plain time take the same room.
+  stateLine: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: 20 },
+  when: { flexDirection: "row", gap: space.sm },
+  facts: { flex: 1, minWidth: 0, gap: space.xs },
   failure: { fontSize: text.subline, lineHeight: 18 },
   // Room at the end so the floating button does not cover the last row.
   list: { padding: space.lg, gap: space.md, paddingBottom: FAB_ROOM },
   status: { gap: space.sm, alignSelf: "stretch", alignItems: "flex-start" },
-  // A touch target of its own, though the badge inside stays small.
-  statusPress: { alignSelf: "flex-start", minHeight: TOUCH, justifyContent: "center" },
+  statusPress: { alignSelf: "flex-start" },
   quiet: { flexDirection: "row", alignItems: "center", gap: space.sm },
   dot: { width: 8, height: 8, borderRadius: 4 },
 });

@@ -14,7 +14,7 @@ import { useHost } from '../lib/host'
 import { useT } from '../lib/i18n'
 import { isLocalTarget } from '../lib/localTarget'
 import { remoteOf } from '../lib/side.data'
-import { usePlaces } from '../lib/places'
+import { usePlaces, type PlacedTarget } from '../lib/places'
 
 /**
  * The row's width below which the two sides stand one above the other, where
@@ -170,7 +170,7 @@ function Track({ side, direction }: { side: Side; direction: Direction }) {
 }
 
 /** The mark and the name a side goes by: a target's own logo, or a folder on this device. */
-function placeFace(path: string, remotes: Remote[], drives: { id: string; label: string }[]): { mark: ReactNode; name: string | null } {
+export function placeFace(path: string, remotes: PlacedTarget[], drives: { id: string; label: string }[]): { mark: ReactNode; name: string | null } {
   if (!path) return { mark: <IconFolder />, name: null }
   const place = placeOf(path, drives)
   if (place.kind === 'device') return { mark: <IconFolder />, name: null }

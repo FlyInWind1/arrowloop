@@ -19,12 +19,26 @@ test("a job card's buttons stand in one row at its foot, under every line of tex
   const card = between(jobs, "function JobCard(", "\n/** What lets a card");
   const buttons = between(card, "const buttons = (", "\n  );");
   assert.match(buttons, /<ButtonRow\b[\s\S]*<UnlockButton\b[\s\S]*<CardMenu\b[\s\S]*<Button\b/);
-  const phone = between(card, ") : (\n        <>", "</>");
-  const order = ["{sides}", "{facts}", "{status}", "{why}", "{found}", "{buttons}"].map((part) => phone.indexOf(part));
+  const phone = between(card, ") : (\n        <>", "\n        </>");
+  const order = ["{state}", "{places}", "{when}", "{buttons}"].map((part) => phone.indexOf(part));
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
   assert.ok(order.every((at) => at >= 0));
   assert.match(phone, /\{buttons\}\s*$/);
-  assert.doesNotMatch(between(card, "<CardHead", "</CardHead>"), /<CardMenu\b/);
+  assert.match(card, /const head = <CardHead title=\{job\.name\} \/>;/);
+});
+
+test("a job card says under the name how the job stands, before its places and its schedule", () => {
+  const card = between(jobs, "function JobCard(", "\n/** What lets a card");
+  const state = between(card, "const state = (", "\n  );");
+  const order = ["<JobStatus", "<RunStrip", "{why}", "{found}", "<RunProgress"].map((part) => state.indexOf(part));
+  assert.ok(order.every((at) => at >= 0));
+  assert.deepEqual(order, [...order].sort((a, b) => a - b));
+});
+
+test("a badge and a finding on a job card are a finger high without pushing the lines apart", () => {
+  assert.doesNotMatch(jobs, /statusPress: \{[^}]*minHeight/);
+  assert.equal(jobs.match(/style=\{styles\.statusPress\} hitSlop=\{STATUS_SLOP\}/g)?.length, 2);
+  assert.match(readFileSync(new URL("./findingLine.tsx", import.meta.url), "utf8"), /hitSlop=/);
 });
 
 test("Filter and Sort stand in the job list's title row on a phone", () => {

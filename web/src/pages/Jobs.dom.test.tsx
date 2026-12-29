@@ -10,6 +10,7 @@ import type { Job, OtherInstance, RawJob, Run } from '../lib/api'
 import type { JobGroup } from '../lib/jobGroups'
 import { GoTo } from '../lib/goTo'
 import { en } from '../lib/i18n.data'
+import { NARROW_QUERY } from '../lib/narrow'
 import { OpenJob } from '../lib/openJob'
 import { ToastProvider } from '../lib/toast'
 
@@ -1038,6 +1039,46 @@ describe('a job card', () => {
     fireEvent.click((await more('photos')).getByRole('menuitem', { name: 'Pause' }))
     await waitFor(() => expect(saveConfig).toHaveBeenCalled())
     expect(((await more('music')).getByRole('menuitem', { name: 'Pause' }) as HTMLButtonElement).disabled).toBe(true)
+  })
+})
+
+describe('a job card in a narrow window', () => {
+  const plain = window.matchMedia
+  beforeEach(() => {
+    window.matchMedia = ((query: string) => ({
+      matches: query === NARROW_QUERY,
+      addEventListener() {},
+      removeEventListener() {},
+    })) as unknown as typeof window.matchMedia
+  })
+  afterEach(() => {
+    window.matchMedia = plain
+  })
+
+  // The folder on one side can be called like the job, so the name alone does not find the card.
+  const card = () => screen.getByTestId('job-row')
+
+  it('reads as on the phone: the name, how the job stands, its places, its times and the buttons last', async () => {
+    page({ jobs: [job('photos', { schedule: '0 3 * * *' })] })
+    await loaded()
+    const inCard = within(card())
+    const parts = [
+      inCard.getAllByText('photos')[0],
+      inCard.getByTestId('job-status'),
+      inCard.getAllByTestId('job-place')[0],
+      inCard.getByTestId('job-times'),
+      inCard.getByTestId('job-actions'),
+    ]
+    for (const [i, part] of parts.slice(1).entries()) {
+      expect(parts[i].compareDocumentPosition(part) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    }
+  })
+
+  it('says why the last run failed above the places', async () => {
+    page({ jobs: [job('photos', { recent: [ran('photos', 'boom')] })] })
+    await loaded()
+    const inCard = within(card())
+    expect(inCard.getByTestId('job-failure').compareDocumentPosition(inCard.getAllByTestId('job-place')[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 })
 

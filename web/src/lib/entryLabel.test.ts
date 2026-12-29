@@ -12,6 +12,7 @@ import {
   placeOf,
   placesOf,
   sideName,
+  sideParts,
   runLine,
   transferLabel,
   unreadFolder,
@@ -408,5 +409,33 @@ describe('the line about a file written to while it was copied', () => {
   it('is named for what happened to the file', () => {
     expect(entryLabel(t, line, job, drives)).toBe('Beim Kopieren beschrieben')
     expect(groupWord(t, 'changing', [])).toBe('Beim Kopieren beschrieben')
+  })
+})
+
+describe('sideParts', () => {
+  it('splits a side on a target into the folder there and the name of the target', () => {
+    learnTargets([{ name: 'nas-1', label: 'NAS' }])
+    try {
+      expect(sideParts('nas-1:Fotos/Handy', drives, t)).toEqual({ folder: 'Fotos/Handy', place: 'NAS' })
+      expect(sideParts('nas-1:/archiv/belege/', drives, t)).toEqual({ folder: 'archiv/belege', place: 'NAS' })
+    } finally {
+      learnTargets([])
+    }
+  })
+
+  it('shows a whole target or drive as its root', () => {
+    expect(sideParts('nas:', drives, t)).toEqual({ folder: '/', place: 'nas' })
+    expect(sideParts('volume:a1b2/', drives, t)).toEqual({ folder: '/', place: 'Backup-Platte' })
+  })
+
+  it('leaves the storage root out of a folder on a phone and says when it is on the card', () => {
+    expect(sideParts('/storage/emulated/0/DCIM/Camera', drives, t)).toEqual({ folder: 'DCIM/Camera', place: null })
+    expect(sideParts('/storage/1A2B-3C4D/Musik', drives, t)).toEqual({ folder: 'Musik', place: 'SD-Karte' })
+    expect(sideParts('/storage/emulated/0', drives, t)).toEqual({ folder: 'Gerätespeicher', place: null })
+  })
+
+  it('keeps any other folder on the device as written', () => {
+    expect(sideParts('/daten/archiv', drives, t)).toEqual({ folder: '/daten/archiv', place: null })
+    expect(sideParts('volume:a1b2/Fotos', drives, t)).toEqual({ folder: 'Fotos', place: 'Backup-Platte' })
   })
 })

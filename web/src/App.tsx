@@ -231,7 +231,8 @@ export function App({ signOut = false }: { signOut?: boolean }) {
   const [drives, setDrives] = useState<Volume[]>([])
   // Only for naming a target by its label, so a failed fetch leaves the id.
   const [targets, setTargets] = useState<Remote[]>([])
-  const places = useMemo(() => ({ jobs, drives, targets }), [jobs, drives, targets])
+  const [device, setDevice] = useState(false)
+  const places = useMemo(() => ({ jobs, drives, targets, device }), [jobs, drives, targets, device])
   // Null until asked, and always on a build with no window of its own.
   const [window_, setWindow] = useState<WindowSettings | null>(null)
   const [version, setVersion] = useState('dev')
@@ -280,6 +281,7 @@ export function App({ signOut = false }: { signOut?: boolean }) {
         setCanSecure(can.security === true || can.ownPassword === true)
         setCanPair(can.pairing === true)
         setHasVpn(can.vpn === true)
+        setDevice(can.device === true)
         if (can.window) void api.window().then(setWindow)
       })
       .catch(() => {

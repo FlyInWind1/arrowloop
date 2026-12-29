@@ -1,7 +1,7 @@
 import { placeOf } from './entryLabel.ts'
 
 /** The part of a target this needs, so the phone's own type fits as well. */
-type Target = { type: string; settings: { key: string; value: string }[] }
+type Target = { type: string; settings?: { key: string; value: string }[] }
 
 /**
  * Reports whether a target is only a folder on this device rather than storage
@@ -11,7 +11,7 @@ type Target = { type: string; settings: { key: string; value: string }[] }
 export function isLocalTarget(target: Target): boolean {
   if (target.type === 'local') return true
   if (target.type !== 'alias') return false
-  const points = target.settings.find((s) => s.key === 'remote')?.value ?? ''
+  const points = target.settings?.find((s) => s.key === 'remote')?.value ?? ''
   return isLocalPath(points)
 }
 

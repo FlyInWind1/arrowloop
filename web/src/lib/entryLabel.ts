@@ -366,6 +366,24 @@ export function sideName(path: string, drives: Drive[]): string {
   return [label, ...rest.filter(Boolean)].join('/')
 }
 
+/** The storage a phone's folder lies on: its own, or a card by its id. */
+const STORAGE = /^\/storage\/(?:emulated\/\d+|[0-9A-F]{4}-[0-9A-F]{4})/i
+
+/**
+ * A side in two parts for a tile: the folder, and the drive, target or card
+ * it lies on. A folder on this device has no place of its own, and a whole
+ * target or drive reads as its root.
+ */
+export function sideParts(path: string, drives: Drive[], t: T): { folder: string; place: string | null } {
+  const { kind, name } = placeOf(path, drives)
+  if (kind !== 'device') return { folder: folders(path).join('/') || '/', place: name }
+  const storage = STORAGE.exec(path)?.[0]
+  const root = storage && storageRoot(storage)
+  if (!root) return { folder: path, place: null }
+  const folder = folders(path.slice(storage.length)).join('/')
+  return { folder: folder || t(root), place: folder && root === 'place.sdCard' ? t(root) : null }
+}
+
 /**
  * A path inside one side, joined the way that side writes paths: backslashes
  * on a Windows folder, the target's own form after its colon, and a drive by

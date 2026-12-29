@@ -21,7 +21,7 @@ The full notes for each release are in
 
 ## 🎨 Design
 
-- **A job card on the phone keeps its buttons at the bottom.** More and Run now stand side by side there, and the text above them has the whole width of the card.
+- **Job cards on the phone have a new layout.** The two places stand side by side with the direction between them, and the badge that says how the job stands is right under its name. The buttons are at the bottom. The web interface shows the same card in a narrow window.
 
 ## ⚡ Improved
 

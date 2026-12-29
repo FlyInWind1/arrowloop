@@ -8,7 +8,8 @@ import { IconAction } from '../components/IconAction'
 import { Menu, type MenuEntry } from '../components/Menu'
 import { useNarrow } from '../lib/narrow'
 import { DirectionGlyph, DirectionMark } from '../components/Direction'
-import { IconAdd, IconMoveDown, IconMoveUp, IconPencil, IconPlay, IconTrash } from '../components/glyphs'
+import { JobPlaces } from '../components/JobPlaces'
+import { IconAdd, IconMoveDown, IconMoveUp, IconPencil, IconPlay, IconSchedules, IconTrash } from '../components/glyphs'
 import { useConfigErrors } from '../components/JobEditor'
 import { useJobMenu } from '../components/JobMenu'
 import { PageAction, PageActions } from '../components/PageActions'
@@ -578,7 +579,8 @@ function JobButtons({
  * One job as a card that opens its page wherever it is clicked: its name in
  * the notch, or above its sides inside a group's card, the tile of its
  * direction, what it joins and when it runs on one line, its status, Run now
- * with More beside it, and its last runs at the end.
+ * with More beside it, and its last runs at the end. A narrow window stacks it
+ * as the phone app does.
  */
 function JobCard({ job, hueIndex, own, held, note, conflict, event, onAnswered, more, look, onGrab, onStep, endsDrag, inGroup }: JobItemProps) {
   const { t, locale } = useT()
@@ -588,6 +590,77 @@ function JobCard({ job, hueIndex, own, held, note, conflict, event, onAnswered, 
   const status = jobStatus(job, { held: !!held, conflict, notes: !!note })
   const cadence = readCadence(job.schedule ?? '', !!job.watch)
   const next = nextRunLine(job, (at) => dayTimeWithin(at, locale, (p) => t('list.when', p)), t, locale)
+  const narrow = useNarrow()
+  const strip = <RunStrip runs={jobRunMarks(job, !!held)} text={runsText} />
+  const standing = <JobStatusLine job={job} status={status} heldFinding={held?.id} noteFinding={note?.id} event={event} />
+  const cadenceText = t('jobs.runs', { cadence: describeCadence(cadence, t) })
+
+  // What the job joins on the left, and on the right its status before its
+  // buttons. Where the window is too narrow for both, the right block moves
+  // under the left one.
+  const across = (
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+      <span className="flex min-w-0 flex-1 basis-72 items-center gap-4">
+        <span className="glim-row-glyph flex h-9 w-9 shrink-0 items-center justify-center rounded-control [&_svg]:h-5 [&_svg]:w-5">
+          <DirectionGlyph direction={job.direction} flowing={job.running} />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-subline text-stone-textSub">
+          {inGroup && <span className="min-w-0 truncate text-body font-medium text-stone-text">{job.name}</span>}
+          {/* The sides and the facts share one line and wrap as one. */}
+          <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            {/* Left and right keep their places in every language, so the
+                arrow between them points the way its name says. */}
+            <span className="flex min-w-0 flex-wrap items-center gap-x-2 [direction:ltr]">
+              <span className="min-w-0 [overflow-wrap:anywhere] rtl:[direction:rtl]">{sideName(job.left, drives)}</span>
+              <DirectionMark direction={job.direction} />
+              <span className="min-w-0 [overflow-wrap:anywhere] rtl:[direction:rtl]">{sideName(job.right, drives)}</span>
+            </span>
+            <Fact>
+              <span data-new={cadence.kind === 'none' ? 'manual-name' : undefined}>{cadenceText}</span>
+            </Fact>
+            {next && <Fact>{next}</Fact>}
+            <HeldBadge job={job} />
+            {job.minAgeDays ? <Fact>{t('jobs.fact.minAge', { days: job.minAgeDays })}</Fact> : null}
+          </span>
+          {status === 'failed' && <FailedBecause run={job.recent[0]} job={job} />}
+        </span>
+      </span>
+      <span className="ms-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-x-4 gap-y-2">
+        <span data-testid="job-status" className="flex justify-end">
+          {standing}
+        </span>
+        <JobButtons job={job} more={more} onAnswered={onAnswered} strip={strip} />
+      </span>
+    </div>
+  )
+
+  const stacked = (
+    <div className="flex flex-col gap-3">
+      <div className="flex min-w-0 flex-col gap-2">
+        <span className="min-w-0 truncate text-title font-semibold leading-snug">{job.name}</span>
+        <span className="flex min-h-5 items-center gap-2">
+          <span data-testid="job-status" className="flex min-w-0">
+            {standing}
+          </span>
+          <span className="ms-auto flex shrink-0">{strip}</span>
+        </span>
+        {status === 'failed' && <FailedBecause run={job.recent[0]} job={job} />}
+      </div>
+      <JobPlaces job={job} />
+      <div data-testid="job-times" className="flex gap-2 text-subline text-stone-textMuted">
+        <IconSchedules className="mt-0.5 h-4 w-4 shrink-0" />
+        <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
+          <span>{cadenceText}</span>
+          {next && <span>{next}</span>}
+          {job.minAgeDays ? <span>{t('jobs.fact.minAge', { days: job.minAgeDays })}</span> : null}
+          <HeldBadge job={job} />
+        </span>
+      </div>
+      <span className="flex justify-end">
+        <JobButtons job={job} more={more} onAnswered={onAnswered} />
+      </span>
+    </div>
+  )
 
   return (
     <li
@@ -601,45 +674,8 @@ function JobCard({ job, hueIndex, own, held, note, conflict, event, onAnswered, 
       className={`relative cursor-pointer select-none [-webkit-touch-callout:none] ${inGroup ? 'glim-list-group-item' : 'rounded-card'} ${own ? 'glim-hue-own' : ''} ${look}`}
     >
       <CardName name={job.name} />
-      <Card title={inGroup ? undefined : job.name} hueIndex={own ? undefined : hueIndex}>
-        {/* What the job joins on the left, and on the right its status
-            before its buttons. Where the window is too narrow for both, the
-            right block moves under the left one. */}
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <span className="flex min-w-0 flex-1 basis-72 items-center gap-4">
-            <span className="glim-row-glyph flex h-9 w-9 shrink-0 items-center justify-center rounded-control [&_svg]:h-5 [&_svg]:w-5">
-              <DirectionGlyph direction={job.direction} flowing={job.running} />
-            </span>
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-subline text-stone-textSub">
-              {inGroup && <span className="min-w-0 truncate text-body font-medium text-stone-text">{job.name}</span>}
-              {/* The sides and the facts share one line and wrap as one. */}
-              <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                {/* Left and right keep their places in every language, so the
-                    arrow between them points the way its name says. */}
-                <span className="flex min-w-0 flex-wrap items-center gap-x-2 [direction:ltr]">
-                  <span className="min-w-0 [overflow-wrap:anywhere] rtl:[direction:rtl]">{sideName(job.left, drives)}</span>
-                  <DirectionMark direction={job.direction} />
-                  <span className="min-w-0 [overflow-wrap:anywhere] rtl:[direction:rtl]">{sideName(job.right, drives)}</span>
-                </span>
-                <Fact>
-                  <span data-new={cadence.kind === 'none' ? 'manual-name' : undefined}>
-                    {t('jobs.runs', { cadence: describeCadence(cadence, t) })}
-                  </span>
-                </Fact>
-                {next && <Fact>{next}</Fact>}
-                <HeldBadge job={job} />
-                {job.minAgeDays ? <Fact>{t('jobs.fact.minAge', { days: job.minAgeDays })}</Fact> : null}
-              </span>
-              {status === 'failed' && <FailedBecause run={job.recent[0]} job={job} />}
-            </span>
-          </span>
-          <span className="ms-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-x-4 gap-y-2">
-            <span data-testid="job-status" className="flex justify-end">
-              <JobStatusLine job={job} status={status} heldFinding={held?.id} noteFinding={note?.id} event={event} />
-            </span>
-            <JobButtons job={job} more={more} onAnswered={onAnswered} strip={<RunStrip runs={jobRunMarks(job, !!held)} text={runsText} />} />
-          </span>
-        </div>
+      <Card title={inGroup || narrow ? undefined : job.name} hueIndex={own ? undefined : hueIndex}>
+        {narrow ? stacked : across}
       </Card>
     </li>
   )
