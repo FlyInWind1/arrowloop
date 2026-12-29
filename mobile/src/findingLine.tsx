@@ -1,5 +1,5 @@
 import { StyleSheet, Text } from "react-native";
-import { shortLine, type Finding } from "../../web/src/lib/anomalies";
+import { kindLine, type Finding } from "../../web/src/lib/anomalies";
 import type { Job } from "./api";
 import { Glyph } from "./glyphs";
 import { useT } from "./i18n";
@@ -15,7 +15,7 @@ export function FindingLine({ finding, job, onPress }: { finding: Finding; job: 
     <Press onPress={onPress} accessibilityRole="button" style={styles.line}>
       <Glyph name="IconAnomalies" color={p.textSub} />
       <Text style={[styles.said, { color: p.text }]} numberOfLines={2}>
-        {`${t(`anomaly.kind.${finding.kind}`)} · ${shortLine(finding, t, sidePair(job.left, job.right, t), lang)}`}
+        {kindLine(finding, t, sidePair(job.left, job.right, t), lang)}
       </Text>
     </Press>
   );

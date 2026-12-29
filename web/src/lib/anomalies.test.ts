@@ -8,6 +8,7 @@ import {
   filesHint,
   globalBrakes,
   groupFindings,
+  kindLine,
   leadingAnswer,
   ownBrakes,
   sentence,
@@ -162,6 +163,16 @@ describe('the figures of a finding in German', () => {
     const gone = finding({ count: 12500, known: 20000, limit: 50 })
     expect(figures(gone, deT, 'de')).toContainEqual(['Würde löschen', '12.500'])
     expect(shortLine(gone, deT, places, 'de')).toContain('12.500')
+  })
+})
+
+describe('a finding on one line', () => {
+  it('names its kind and what it comes to', () => {
+    expect(kindLine(finding({ kind: 'failing', count: 3 }), t, places, 'en')).toBe('Failing repeatedly · Failed runs in a row: 3')
+  })
+
+  it('says damaged files once', () => {
+    expect(kindLine(finding({ kind: 'damaged', count: 2 }), t, places, 'en')).toBe('Damaged files: 2')
   })
 })
 

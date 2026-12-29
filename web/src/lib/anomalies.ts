@@ -148,6 +148,12 @@ export function shortLine(f: Finding, t: Translate, places: [string, string], la
   }
 }
 
+/** A finding on one line. The count of damaged files names its kind by itself. */
+export function kindLine(f: Finding, t: Translate, places: [string, string], lang: string): string {
+  const short = shortLine(f, t, places, lang)
+  return f.kind === 'damaged' ? short : `${t(`anomaly.kind.${f.kind}`)} · ${short}`
+}
+
 /** The whole sentence, and for a brake where the change was made and where it would land. */
 export function sentence(f: Finding, t: Translate, places: [string, string], lang: string): string {
   const name = (side: 'left' | 'right') => places[side === 'right' ? 1 : 0]
