@@ -19,4 +19,9 @@ class FoundTest {
     fun `sides that still differ after a run are told as such`() {
         assertEquals(R.string.anomaly_differs, foundSaid("differs"))
     }
+
+    @Test
+    fun `damaged files are told as such`() {
+        assertEquals(R.string.anomaly_damaged, foundSaid("damaged"))
+    }
 }

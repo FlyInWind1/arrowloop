@@ -20,15 +20,17 @@ import java.io.IOException
  * minutes and the engine decides from its own cron expressions which jobs are
  * due. The content trigger fires when the media store changes, such as when
  * the camera takes a photo, and runs the watching jobs whose folder holds
- * what changed as well.
+ * what changed as well. The check of files has a job of its own, for a phone
+ * that charges on an unmetered network.
  */
 object Waker {
 
     private const val TAG = "ArrowLoop"
 
     /** Fixed ids, so re-arming replaces the jobs rather than adding more. */
-    private const val TIMER = 1
+    const val TIMER = 1
     const val WATCH = 2
+    const val CHECK = 3
 
     /** The first of a range of ids, one per job an automation app asked to start. */
     private const val START = 0x1000
@@ -41,6 +43,16 @@ object Waker {
 
     /** Android's minimum period; a shorter one is rounded up to this. */
     private const val EVERY_MS = 15L * 60L * 1000L
+
+    /** How often a charging phone asks whether a check is due, which takes a start of the engine. */
+    private const val CHECK_EVERY_MS = 60L * 60L * 1000L
+
+    /**
+     * The pause before a check Android stopped goes on. It grows by itself with
+     * each stop, and doubling, the default, would leave hours between the parts
+     * of a long check.
+     */
+    private const val CHECK_PAUSE_MS = 30L * 1000L
 
     /**
      * Lets a burst of changes settle before running, since a camera writes a
@@ -63,6 +75,7 @@ object Waker {
                 .build(),
         )
         watch(context)
+        check(context)
         Log.i(TAG, "waking armed: every ${EVERY_MS / 60000} minutes, and when the camera writes")
     }
 
@@ -95,6 +108,21 @@ object Waker {
                 .setMinimumLatency(SETTLE_MS)
                 // Android cannot persist a content-triggered job, so
                 // BootReceiver arms it again after a reboot.
+                .build(),
+        )
+    }
+
+    /** Schedules the check of files unless it is already, since scheduling it again would stop one under way. */
+    fun check(context: Context) {
+        val scheduler = context.getSystemService(JobScheduler::class.java) ?: return
+        if (scheduler.getPendingJob(CHECK) != null) return
+        scheduler.schedule(
+            JobInfo.Builder(CHECK, ComponentName(context, SyncJobService::class.java))
+                .setPeriodic(CHECK_EVERY_MS)
+                .setRequiresCharging(true)
+                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_UNMETERED)
+                .setBackoffCriteria(CHECK_PAUSE_MS, JobInfo.BACKOFF_POLICY_LINEAR)
+                .setPersisted(true)
                 .build(),
         )
     }
@@ -191,11 +219,10 @@ object Waker {
         } catch (_: IOException) {
             false
         }
-        when {
-            !jobs -> disarm(context)
-            scheduler.getPendingJob(TIMER) == null -> arm(context)
-            scheduler.getPendingJob(WATCH) == null -> watch(context)
-        }
+        if (!jobs) return disarm(context)
+        if (scheduler.getPendingJob(TIMER) == null) return arm(context)
+        if (scheduler.getPendingJob(WATCH) == null) watch(context)
+        check(context)
     }
 
     /**
@@ -210,6 +237,7 @@ object Waker {
         val scheduler = context.getSystemService(JobScheduler::class.java) ?: return
         scheduler.cancel(TIMER)
         scheduler.cancel(WATCH)
+        scheduler.cancel(CHECK)
         Log.i(TAG, "waking disarmed")
     }
 }

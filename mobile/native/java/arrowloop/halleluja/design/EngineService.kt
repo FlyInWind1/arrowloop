@@ -38,10 +38,6 @@ import java.util.concurrent.atomic.AtomicBoolean
  */
 class EngineService : Service() {
 
-    /** Whether this service is the one that started the engine process. */
-    @Volatile
-    private var ours = false
-
     /** Whether a run is under way. Only its wrap-up clears this. */
     private val running = AtomicBoolean(false)
 
@@ -58,6 +54,9 @@ class EngineService : Service() {
 
     /** Whether a thread keeps the notification of a wake-up's run in step with it. */
     private val ticking = AtomicBoolean(false)
+
+    /** The checks of files the last wake-up for them makes. Used on the main thread only. */
+    private var checks: DueChecks? = null
 
     /** What automation apps asked to start, by job id or StartJob.ALL, for the run to take on. */
     private val asked = ConcurrentLinkedQueue<String>()
@@ -80,6 +79,7 @@ class EngineService : Service() {
                 stopped = true
                 asked.clear()
                 guarding.set(false)
+                cutEngine()
                 finish()
                 return START_NOT_STICKY
             }
@@ -170,16 +170,14 @@ class EngineService : Service() {
     private fun go(wake: Boolean, change: MediaChange?, then: () -> Unit) {
         cut = false
         stopped = false
+        use.begin(this)
 
         // The run conditions matter most when no screen is open.
         Device.watch(this)
         // Engine.start probes the port, which Android refuses on the main
         // thread, and a failed probe would start a second engine.
         Thread {
-            // Only the service that started the engine stops it; with the app
-            // open the engine belongs to the screens, and stopping it would
-            // blank them.
-            if (Engine.start(this)) ours = true
+            if (Engine.start(this)) use.started()
             val failed = !work(wake, change)
             Gallery.settle()
             // On the main thread, where the starts arrive: one asked for
@@ -259,7 +257,70 @@ class EngineService : Service() {
         fun stop() {
             cut = true
             asked.clear()
-            release()
+            cutEngine()
+        }
+
+        /** Makes the checks of files that are due, and calls done when they are over. */
+        fun check(done: () -> Unit) = this@EngineService.check(done)
+
+        /** Ends the check under way because Android is stopping the job. A run goes on. */
+        fun stopCheck() {
+            val now = checks ?: return
+            now.stop()
+            leaveEngine(now)
+        }
+    }
+
+    /**
+     * Makes the checks of files that are due inside the job that bound the
+     * service. They need no notification: the job keeps the phone awake and on
+     * the network, and a check Android stops goes on in the next one.
+     */
+    private fun check(done: () -> Unit) {
+        val now = DueChecks()
+        checks = now
+        use.begin(now)
+        Device.watch(this)
+        Thread {
+            if (Engine.start(this)) use.started()
+            try {
+                waitForEngine()
+                Device.awaitUnblocked(this)
+                // A check waits for the run conditions as a run does, and an
+                // engine just started has not heard of them.
+                if (Device.reportNow(this)) {
+                    now.work(
+                        due = ::checkDue,
+                        busy = { !working(this).isNullOrEmpty() },
+                        make = { now.post(Engine.connect(this, CHECK_DUE))?.let { foundIn(JSONObject(it)).forEach(::tellFound) } },
+                        rest = { Thread.sleep(GUARD_EVERY_MS) },
+                    )
+                }
+            } catch (e: Exception) {
+                // Nobody waits for a check, and the next wake-up tries again.
+                Log.w(TAG, "could not check the files: ${e.javaClass.simpleName} ${e.message}")
+            }
+            main.post {
+                leaveEngine(now)
+                done()
+            }
+        }.start()
+    }
+
+    private fun checkDue(): Boolean {
+        val call = Engine.connect(this, CHECK_DUE)
+        call.connectTimeout = 5000
+        call.readTimeout = 30000
+        val due = JSONObject(call.inputStream.bufferedReader().readText())
+        call.disconnect()
+        return due.optString("job").isNotEmpty()
+    }
+
+    private fun foundIn(json: JSONObject): List<Found> {
+        val found = json.optJSONArray("found")
+        return (0 until (found?.length() ?: 0)).map {
+            val one = found!!.getJSONObject(it)
+            Found(one.optString("job"), one.optString("kind"), one.optBoolean("held"))
         }
     }
 
@@ -422,13 +483,9 @@ class EngineService : Service() {
         call.disconnect()
 
         val json = JSONObject(body)
-        val found = json.optJSONArray("found")
         val gone = json.optJSONArray("gone")
         return Due(
-            found = (0 until (found?.length() ?: 0)).map {
-                val one = found!!.getJSONObject(it)
-                Found(one.optString("job"), one.optString("kind"), one.optBoolean("held"))
-            },
+            found = foundIn(json),
             gone = (0 until (gone?.length() ?: 0)).map {
                 val one = gone!!.getJSONObject(it)
                 Gone(one.optString("job"), lastSync(one.optString("since")))
@@ -605,7 +662,7 @@ class EngineService : Service() {
 
     private fun finish() {
         awake.drop(Holder.RUN)
-        release()
+        leaveEngine(this)
         // A run from the screens still needs the service's place in the
         // foreground; its guard stops the service when that run is over.
         if (guarding.get()) return
@@ -613,13 +670,18 @@ class EngineService : Service() {
         stopSelf()
     }
 
-    /**
-     * Stops the engine once, if this service started it and the screens have
-     * not taken it over.
-     */
-    private fun release() {
-        if (!ours) return
-        ours = false
+    /** Lets go of the engine, and stops it when nobody else works with it. */
+    private fun leaveEngine(user: Any) {
+        if (use.end(user)) stopEngine()
+    }
+
+    /** Stops the engine, and with it the run under way. */
+    private fun cutEngine() {
+        if (use.cut()) stopEngine()
+    }
+
+    /** Stops the engine unless the screens have taken it over, which would go blank. */
+    private fun stopEngine() {
         if (Engine.screens) return
         Device.forget(this)
         Engine.stop()
@@ -634,13 +696,15 @@ class EngineService : Service() {
         Log.w(TAG, "Android ended the run: the day's time for background sync is used up")
         guarding.set(false)
         asked.clear()
+        cutEngine()
         finish()
     }
 
     override fun onDestroy() {
         guarding.set(false)
+        checks?.stop()
         Holder.entries.forEach(awake::drop)
-        release()
+        cutEngine()
         super.onDestroy()
     }
 
@@ -743,7 +807,12 @@ class EngineService : Service() {
         private const val ACTION_GUARD = "arrowloop.halleluja.design.GUARD"
         private const val ACTION_RELEASE = "arrowloop.halleluja.design.RELEASE"
 
-        /** How often a run started on request is asked whether it is over. */
+        private const val CHECK_DUE = "/api/check-due"
+
+        /** Shared by every instance of the service, since the engine outlives one that was only bound. */
+        private val use = EngineUse()
+
+        /** How often a run started on request, or one a check waits for, is asked whether it is over. */
         private const val GUARD_EVERY_MS = 3000L
 
         /** How often the notification asks the engine how far it has got. Android drops faster updates. */
@@ -995,6 +1064,7 @@ internal fun foundSaid(kind: String): Int? = when (kind) {
     "unusual" -> R.string.anomaly_unusual
     "differs" -> R.string.anomaly_differs
     "waiting" -> R.string.anomaly_waiting
+    "damaged" -> R.string.anomaly_damaged
     else -> null
 }
 

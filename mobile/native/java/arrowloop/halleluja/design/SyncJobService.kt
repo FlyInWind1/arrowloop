@@ -16,7 +16,8 @@ import android.util.Log
  * foreground service owns its own lifetime and its notification lasts only as
  * long as the run. Only when Android refuses that service does the run go on
  * inside the job. A start an automation app asked for arrives here the same way
- * when Android refused the service to StartJobReceiver.
+ * when Android refused the service to StartJobReceiver. The check of files
+ * always goes on inside its job, for as long as Android gives it.
  */
 class SyncJobService : JobService() {
 
@@ -26,6 +27,7 @@ class SyncJobService : JobService() {
     private val main = Handler(Looper.getMainLooper())
 
     override fun onStartJob(params: JobParameters): Boolean {
+        if (params.jobId == Waker.CHECK) return runInside(Inside(params, null, null))
         val job = params.extras.getString(Waker.START_JOB)
         val change = if (params.jobId == Waker.WATCH) Waker.change(this, params.triggeredContentUris) else null
         Log.i(TAG, if (job == null) "woken by Android, handing over to the engine" else "starting job $job for an automation app")
@@ -42,7 +44,12 @@ class SyncJobService : JobService() {
             // as Android gives it.
             Log.i(TAG, "running inside the job, since Android refused the service: ${e.message}")
         }
-        val run = Inside(params, job, change)
+        return runInside(Inside(params, job, change))
+    }
+
+    /** Runs inside the job, and reports whether it goes on after this. */
+    private fun runInside(run: Inside): Boolean {
+        val params = run.params
         if (!bindService(Intent(this, EngineService::class.java), run, BIND_AUTO_CREATE)) {
             unbindService(run)
             rearm(params)
@@ -59,20 +66,30 @@ class SyncJobService : JobService() {
             it.stop()
             rearm(params)
         }
-        return false
+        // A check has more to do, and comes round again after the pause
+        // Waker sets, once the phone charges on such a network.
+        return params.jobId == Waker.CHECK
     }
 
-    /** Schedules the content trigger again, since it fires only once. */
+    /**
+     * Schedules the content trigger again, since it fires only once. The timer
+     * arms the check, which a phone updated from a version without it lacks
+     * until the app is opened.
+     */
     private fun rearm(params: JobParameters) {
-        if (params.jobId == Waker.WATCH) Waker.watch(this)
+        when (params.jobId) {
+            Waker.WATCH -> Waker.watch(this)
+            Waker.TIMER -> Waker.check(this)
+        }
     }
 
     /**
      * A run inside a job, which holds EngineService bound until it is over: a
-     * wake-up's, or the start of job when an automation app asked for one.
+     * wake-up's, the check of files, or the start of job when an automation app
+     * asked for one.
      */
     private inner class Inside(
-        private val params: JobParameters,
+        val params: JobParameters,
         private val job: String?,
         private val change: MediaChange?,
     ) : ServiceConnection {
@@ -83,7 +100,12 @@ class SyncJobService : JobService() {
             val run = service as EngineService.Run
             binder = run
             // The run ends on its own thread.
-            if (job == null) run.start(change) { main.post { done() } } else run.startJob(job) { main.post { done() } }
+            val over: () -> Unit = { main.post { done() } }
+            when {
+                params.jobId == Waker.CHECK -> run.check(over)
+                job == null -> run.start(change, over)
+                else -> run.startJob(job, over)
+            }
         }
 
         override fun onServiceDisconnected(name: ComponentName?) {}
@@ -97,7 +119,7 @@ class SyncJobService : JobService() {
         }
 
         fun stop() {
-            binder?.stop()
+            if (params.jobId == Waker.CHECK) binder?.stopCheck() else binder?.stop()
             unbindService(this)
         }
     }
