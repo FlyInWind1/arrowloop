@@ -79,7 +79,6 @@
     <string name="anomaly_differs">The two sides still differ after the run and one more pass, and the next run tries again</string>
     <string name="anomaly_damaged">The check found damaged files</string>
     <string name="anomaly_waiting">Deletions are waiting for you, and you can tick them in the preview</string>
-    <string name="anomaly_damaged">The check found damaged files</string>
 
     <!--
       Why a scheduled run failed, for the kinds of failure the engine names in

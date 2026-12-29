@@ -7,8 +7,9 @@ export function checkLines(check: FileCheck | undefined, t: T, lang: string, whe
   const count = (n: number) => new Intl.NumberFormat(lang).format(n);
   // Its files are still being listed while the total is zero.
   if (check?.going?.total) {
-    const { running, done, total } = check.going;
-    return [t(running ? "check.going" : "check.waiting", { done: count(done), total: count(total) })];
+    const done = count(check.going.done);
+    const total = count(check.going.total);
+    return [check.going.running ? t("check.going", { done, total }) : t("check.waiting", { done, total })];
   }
   if (!check?.last) return [];
   const { finished, compared, unread } = check.last;
