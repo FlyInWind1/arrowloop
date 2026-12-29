@@ -91,6 +91,9 @@ type Config struct {
 	// AutoBackup is the copy of this file the engine keeps on its own.
 	AutoBackup AutoBackup `json:"autoBackup,omitempty"`
 
+	// AutoCheck is the check of every job's files the engine makes on its own.
+	AutoCheck AutoCheck `json:"autoCheck,omitempty"`
+
 	// UpdateCheck has a container ask GitHub once a day whether a newer
 	// release is out and report it. A container is updated the way it was
 	// deployed, so this only asks.
@@ -270,6 +273,16 @@ func (a Anomalies) Tells(held bool) bool {
 	}
 	return !a.Off && a.NotifyNotes != nil && *a.NotifyNotes
 }
+
+// AutoCheck says whether the engine compares the content of every job's files
+// once a month. It is on unless switched off, since a file that went bad is
+// only noticed when somebody needs it.
+type AutoCheck struct {
+	Off bool `json:"off,omitempty"`
+}
+
+// On reports whether the engine makes the checks at all.
+func (c AutoCheck) On() bool { return !c.Off }
 
 // AutoBackup says how often and at what time the engine copies this file into
 // a backup folder, and how many copies it keeps. It is on unless switched off,

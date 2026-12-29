@@ -308,6 +308,28 @@ CREATE TABLE IF NOT EXISTS system_log (
 	count  INTEGER NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS check_jobs (
+	job_id TEXT    PRIMARY KEY,
+	sides  TEXT    NOT NULL,
+	seen   INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS checks (
+	job_id   TEXT    NOT NULL,
+	going    INTEGER NOT NULL,
+	began    INTEGER NOT NULL,
+	finished INTEGER NOT NULL,
+	after    TEXT    NOT NULL,
+	tries    INTEGER NOT NULL,
+	done     INTEGER NOT NULL,
+	total    INTEGER NOT NULL,
+	compared INTEGER NOT NULL,
+	unread   INTEGER NOT NULL,
+	found    INTEGER NOT NULL,
+	findings TEXT    NOT NULL,
+	PRIMARY KEY (job_id, going)
+);
+
 CREATE TABLE IF NOT EXISTS pruned (
 	id INTEGER PRIMARY KEY CHECK (id = 1),
 	at INTEGER NOT NULL
