@@ -223,6 +223,19 @@ func (n *node) connect(t *testing.T) connectView {
 	return v
 }
 
+// seesName waits until n knows a member by name.
+func (n *node) seesName(t *testing.T, name string) {
+	t.Helper()
+	eventually(t, "learning the name "+name, func() bool {
+		for _, m := range n.connect(t).Members {
+			if m.Name == name {
+				return true
+			}
+		}
+		return false
+	})
+}
+
 // met is the id of the one other instance n met, waiting for approval or in
 // already, and empty until then.
 func (n *node) met(t *testing.T) string {

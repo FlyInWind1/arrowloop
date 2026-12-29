@@ -167,6 +167,7 @@ func TestTheBugReportCarriesNoPlantedSecret(t *testing.T) {
 			t.Fatalf("rename = %d %s", status, body)
 		}
 	}
+	a.seesName(t, otherName)
 	pairingPhrase, ownKey := phraseOf(t, a), a.connect(t).Fingerprint
 	fortressPhrase := newWords(t)
 	a.join(t, fortressPhrase)
@@ -307,9 +308,7 @@ func TestALogToHandOutIsScrubbedAsTheBugReportsIs(t *testing.T) {
 	if status, body := b.send(t, http.MethodPut, "/api/connect", `{"name":"Bergers Cellar"}`); status != http.StatusOK {
 		t.Fatalf("rename = %d %s", status, body)
 	}
-	if status, body := a.send(t, http.MethodGet, "/api/connect", ""); status != http.StatusOK {
-		t.Fatalf("connect = %d %s", status, body)
-	}
+	a.seesName(t, "Bergers Cellar")
 
 	resp := h.post(t, "/api/diagnostics/scrub", `{"texts":["10:00:00  photos: open :sftp,host=127.0.0.1,user=bob,pass=side-secret:/x: refused\n10:00:01  Bergers Cellar is here","killed by signal 9"]}`)
 	defer resp.Body.Close()
