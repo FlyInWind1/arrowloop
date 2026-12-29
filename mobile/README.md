@@ -110,12 +110,13 @@ else.
 
 The APKs a release publishes carry the release key. It lives in the repository
 secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
-`ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`), never here. On a release tag
-`mobile.yml` hands it to the plugin through four `ARROWLOOP_ANDROID_*`
-variables, then reads the certificate out of each finished APK and fails on the
-debug one. A dispatched run with `signed` ticked does the same on a branch and
-publishes nothing. A phone with a debug build on it has to uninstall that once
-before a release build will install, because to Android two keys are two apps.
+`ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`), never here. On a release tag the
+`sign` job of `mobile.yml` replaces the debug signature, away from all npm and
+Gradle code. It then reads the certificate out of each finished APK and fails
+on any other. A dispatched run with `signed` ticked does the same on a branch
+and publishes nothing. A phone with a debug build on it has to uninstall that
+once before a release build will install, because to Android two keys are two
+apps.
 
 ## What the emulator can and cannot tell you
 

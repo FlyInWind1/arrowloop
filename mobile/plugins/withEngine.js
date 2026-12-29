@@ -682,49 +682,6 @@ $1`,
       }
     }
 
-    // Published APKs are signed with a release key from the environment, since
-    // anybody could sign an update with the public debug key:
-    //
-    //   ARROWLOOP_ANDROID_KEYSTORE        path to the keystore
-    //   ARROWLOOP_ANDROID_STORE_PASSWORD  its password
-    //   ARROWLOOP_ANDROID_KEY_ALIAS       the key inside it
-    //   ARROWLOOP_ANDROID_KEY_PASSWORD    that key's password
-    //
-    // Unset, a release build signs with the debug key so a local build needs
-    // no secrets; mobile.yml refuses a signed build without them.
-    const RELEASE_KEY = "// arrowloop: release signing from the environment";
-    if (!gradle.includes(RELEASE_KEY)) {
-      const before = gradle;
-      gradle = gradle.replace(
-        /(\n\s*signingConfigs\s*\{)/,
-        `$1
-        release {
-            ${RELEASE_KEY}
-            // Groovy truth, since the workflow passes an empty string when
-            // not signing.
-            def ks = System.getenv('ARROWLOOP_ANDROID_KEYSTORE')
-            if (ks) {
-                storeFile file(ks)
-                storePassword System.getenv('ARROWLOOP_ANDROID_STORE_PASSWORD')
-                keyAlias System.getenv('ARROWLOOP_ANDROID_KEY_ALIAS')
-                keyPassword System.getenv('ARROWLOOP_ANDROID_KEY_PASSWORD')
-                // v3 supports key rotation; with minSdk 26 nothing reads v1.
-                enableV2Signing true
-                enableV3Signing true
-            }
-        }`,
-      );
-      const releaseType = /(\n\s*release\s*\{\s*\n(?:\s*\/\/[^\n]*\n)*\s*)signingConfig signingConfigs\.debug/;
-      gradle = gradle.replace(
-        releaseType,
-        "$1signingConfig System.getenv('ARROWLOOP_ANDROID_KEYSTORE') ? signingConfigs.release : signingConfigs.debug",
-      );
-      if (gradle === before || !gradle.includes(RELEASE_KEY) || !gradle.includes("? signingConfigs.release : signingConfigs.debug")) {
-        // Both edits or neither.
-        throw new Error("withEngine: could not find signingConfigs and the release buildType's debug signing; the Expo template changed");
-      }
-    }
-
     cfg.modResults.contents = leaveOutDependencyInfo(gradle);
     return cfg;
   });

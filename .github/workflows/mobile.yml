@@ -38,6 +38,14 @@ on:
 permissions:
   contents: read
 
+env:
+  # A release is a pushed version tag; a run dispatched on a tag ref is a
+  # test and publishes nothing.
+  RELEASE: ${{ github.event_name == 'push' && github.ref_type == 'tag' && 'true' || 'false' }}
+  # A dispatched run can ask for the release key, so signing can be tried
+  # on a branch before a release depends on it.
+  SIGNED: ${{ ((github.event_name == 'push' && github.ref_type == 'tag') || inputs.signed == true) && 'true' || 'false' }}
+
 # Each part keeps apart two runs that must not cancel each other. The literal
 # prefix, because github.workflow is the caller's name under release.yml and
 # would put the app and container builds in one group; the caller's name, so a
@@ -52,16 +60,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      # A release is a pushed version tag; a run dispatched on a tag ref is a
-      # test and publishes nothing.
-      RELEASE: ${{ github.event_name == 'push' && github.ref_type == 'tag' && 'true' || 'false' }}
-      # A dispatched run can ask for the release key, so signing can be tried
-      # on a branch before a release depends on it.
-      SIGNED: ${{ ((github.event_name == 'push' && github.ref_type == 'tag') || inputs.signed == true) && 'true' || 'false' }}
-      # The release certificate as apksigner prints it; public, since every APK
-      # carries it. A wrong keystore in the secrets then fails the build instead
-      # of publishing APKs no later release can update.
-      RELEASE_CERT_SHA256: 13477be473caf942e1c6d0fabee878776f32c849c2341c2541893a3474ab10e6
       # Read by app.config.js at prebuild and again while Gradle runs, so it is
       # set for the whole job. Never on a release, whatever the input says.
       ARROWLOOP_SIDE_BY_SIDE: ${{ inputs.side_by_side == true && !(github.event_name == 'push' && github.ref_type == 'tag') && '1' || '' }}
@@ -248,27 +246,6 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
 
-      # Checked early, since a release APK signed with the public debug key
-      # lets anybody sign an update for it, and changing the key later means
-      # every installed copy has to be uninstalled first.
-      - name: The release key is available
-        if: env.SIGNED == 'true'
-        env:
-          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          missing=""
-          [ -n "$KS" ] || missing="$missing ANDROID_KEYSTORE_BASE64"
-          [ -n "$KS_PASS" ] || missing="$missing ANDROID_KEYSTORE_PASSWORD"
-          [ -n "$KEY_ALIAS" ] || missing="$missing ANDROID_KEY_ALIAS"
-          [ -n "$KEY_PASS" ] || missing="$missing ANDROID_KEY_PASSWORD"
-          if [ -n "$missing" ]; then
-            echo "::error::missing repository secret(s):$missing. A published APK must not be signed with the public debug key."
-            exit 1
-          fi
-
       # F-Droid builds from the tag and reads the version from app.json, so the
       # file itself has to carry it; the phone's app info and the release page
       # then agree too. Android orders updates by versionCode, so it rises with
@@ -305,29 +282,13 @@ jobs:
           cp -r mobile/native/jniLibs/* mobile/android/app/src/main/jniLibs/
           ls -la mobile/android/app/src/main/jniLibs/*/
 
-      # Outside the workspace, so nothing archived later can sweep it up.
-      - name: Unpack the release key
-        if: env.SIGNED == 'true'
-        env:
-          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-        run: |
-          umask 077
-          printf '%s' "$KS" | base64 -d > "$RUNNER_TEMP/release.jks"
-          test -s "$RUNNER_TEMP/release.jks"
-
       # A React Native debug build loads its JavaScript from Metro at runtime;
-      # only the release build packages the bundle into the APK. Unless SIGNED,
-      # it is signed with the stable, public mobile/debug.keystore. A signed
-      # build also makes the app bundle Google Play takes, signed with the same
-      # key as its upload key, with both ARM architectures for phones and
-      # x86_64 for Chromebooks.
+      # only the release build packages the bundle into the APK. Everything here
+      # carries the public mobile/debug.keystore, which the sign job replaces.
+      # The app bundle is what Google Play takes, with both ARM architectures
+      # for phones and x86_64 for Chromebooks.
       - name: Assemble
         working-directory: ${{ env.FDROID_SRC }}/mobile/android
-        env:
-          ARROWLOOP_ANDROID_KEYSTORE: ${{ env.SIGNED == 'true' && format('{0}/release.jks', runner.temp) || '' }}
-          ARROWLOOP_ANDROID_STORE_PASSWORD: ${{ env.SIGNED == 'true' && secrets.ANDROID_KEYSTORE_PASSWORD || '' }}
-          ARROWLOOP_ANDROID_KEY_ALIAS: ${{ env.SIGNED == 'true' && secrets.ANDROID_KEY_ALIAS || '' }}
-          ARROWLOOP_ANDROID_KEY_PASSWORD: ${{ env.SIGNED == 'true' && secrets.ANDROID_KEY_PASSWORD || '' }}
         run: |
           ./gradlew assembleRelease --no-daemon
           if [ "$SIGNED" = true ]; then
@@ -375,11 +336,76 @@ jobs:
           done
           ls -la out/
 
-      # A template the plugin stopped matching, or a keystore holding another
-      # alias, ends in a debug-signed file and a green build.
-      - name: The APKs carry the release key
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: env.SIGNED != 'true'
+        with:
+          name: ${{ env.ARROWLOOP_SIDE_BY_SIDE == '1' && 'arrowloop-mobile-test' || 'arrowloop-mobile' }}
+          path: mobile/out/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      # Outside the arrowloop-* names release.yml collects.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: env.SIGNED == 'true'
-        working-directory: mobile
+        with:
+          name: unsigned-mobile
+          path: mobile/out/*
+          if-no-files-found: error
+          retention-days: 1
+
+  # The release key stays out of the job that runs npm and Gradle code, since
+  # whoever copies it can sign updates every installed app accepts.
+  sign:
+    needs: apk
+    if: (github.event_name == 'push' && github.ref_type == 'tag') || inputs.signed == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # The release certificate as apksigner prints it; public, since every APK
+      # carries it. A wrong keystore in the secrets then fails the build instead
+      # of publishing APKs no later release can update.
+      RELEASE_CERT_SHA256: 13477be473caf942e1c6d0fabee878776f32c849c2341c2541893a3474ab10e6
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: unsigned-mobile
+          path: out
+
+      # F-Droid copies the signature onto its own build, which only fits while
+      # the APK keeps its alignment. v3 supports key rotation, and with
+      # minSdk 26 nothing reads v1.
+      - name: Sign with the release key
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -eu
+          missing=""
+          [ -n "$KS" ] || missing="$missing ANDROID_KEYSTORE_BASE64"
+          [ -n "$KS_PASS" ] || missing="$missing ANDROID_KEYSTORE_PASSWORD"
+          [ -n "$KEY_ALIAS" ] || missing="$missing ANDROID_KEY_ALIAS"
+          [ -n "$KEY_PASS" ] || missing="$missing ANDROID_KEY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::missing repository secret(s):$missing. A published APK must not be signed with the public debug key."
+            exit 1
+          fi
+          jks="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$jks"' EXIT
+          (umask 077; printf '%s' "$KS" | base64 -d > "$jks")
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          for apk in out/*.apk; do
+            "$apksigner" sign --ks "$jks" --ks-key-alias "$KEY_ALIAS" --ks-pass env:KS_PASS --key-pass env:KEY_PASS \
+              --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --alignment-preserved "$apk"
+          done
+          # Play refuses a bundle that carries a second signature.
+          zip -q -d out/arrowloop-play.aab 'META-INF/*.SF' 'META-INF/*.RSA' META-INF/MANIFEST.MF
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore "$jks" -storepass:env KS_PASS -keypass:env KEY_PASS \
+            out/arrowloop-play.aab "$KEY_ALIAS" > /dev/null
+
+      # A keystore holding another key signs without an error.
+      - name: The APKs carry the release key
         run: |
           set -eu
           apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)
@@ -425,12 +451,12 @@ jobs:
       # release keeps its artifact as long as the desktop bundles, so re-running
       # a failed publish later still finds both.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: env.RELEASE == 'true' || env.SIGNED != 'true'
+        if: env.RELEASE == 'true'
         with:
-          name: ${{ env.ARROWLOOP_SIDE_BY_SIDE == '1' && 'arrowloop-mobile-test' || 'arrowloop-mobile' }}
-          path: mobile/out/*.apk
+          name: arrowloop-mobile
+          path: out/*.apk
           if-no-files-found: error
-          retention-days: ${{ env.RELEASE == 'true' && 90 || 14 }}
+          retention-days: 90
 
       # Uploaded to Play Console by hand, so it stays an artifact of the
       # release run rather than a file on the release page.
@@ -438,6 +464,6 @@ jobs:
         if: env.RELEASE == 'true'
         with:
           name: arrowloop-play
-          path: mobile/out/arrowloop-play.aab
+          path: out/arrowloop-play.aab
           if-no-files-found: error
           retention-days: 90
