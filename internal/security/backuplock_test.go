@@ -2,7 +2,10 @@ package security
 
 import (
 	"bytes"
+	"encoding/base64"
 	"errors"
+	"runtime"
+	"runtime/debug"
 	"testing"
 )
 
@@ -48,5 +51,33 @@ func TestABackupInClearNeedsNoPassword(t *testing.T) {
 	}
 	if _, ok := BackupMark([]byte(sampleConfig)); ok {
 		t.Error("a backup in clear reads as a locked one")
+	}
+}
+
+// A small container has little to spare, and every sign-in derives a key.
+func TestDerivingAKeyGivesItsMemoryBack(t *testing.T) {
+	held := func() uint64 {
+		var m runtime.MemStats
+		runtime.ReadMemStats(&m)
+		return (m.HeapSys - m.HeapReleased) >> 20
+	}
+	debug.FreeOSMemory()
+	before := held()
+	lock, err := NewBackupLock("a password")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !lock.Fits("a password") {
+		t.Fatal("the lock does not fit its own password")
+	}
+	box, err := seal([]byte("key"), "a password")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := open(base64.StdEncoding.EncodeToString(box), "a password", "damaged"); err != nil {
+		t.Fatal(err)
+	}
+	if after := held(); after > before+32 {
+		t.Errorf("%d MB held after the keys were made, %d MB before", after, before)
 	}
 }

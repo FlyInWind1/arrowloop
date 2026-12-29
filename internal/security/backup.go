@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"runtime/debug"
 
 	"filippo.io/age"
 )
@@ -169,6 +170,7 @@ func seal(data []byte, password string) ([]byte, error) {
 		return nil, err
 	}
 	to.SetWorkFactor(backupWork)
+	defer debug.FreeOSMemory()
 	var box bytes.Buffer
 	w, err := age.Encrypt(&box, to)
 	if err != nil {
@@ -211,6 +213,7 @@ func open(encoded, password, damaged string) ([]byte, error) {
 	// The file names its own cost, and age's ceiling lets one hold the
 	// engine for seconds and gigabytes.
 	id.SetMaxWorkFactor(backupMaxWork)
+	defer debug.FreeOSMemory()
 	r, err := age.Decrypt(bytes.NewReader(box), id)
 	if err != nil {
 		var wrong *age.NoIdentityMatchError

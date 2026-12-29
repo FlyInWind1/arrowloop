@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"runtime/debug"
 
 	"filippo.io/age"
 	"golang.org/x/crypto/argon2"
@@ -49,7 +50,10 @@ func (l BackupLock) Fits(password string) bool {
 	return err == nil && id.Recipient().String() == l.Recipient
 }
 
+// The 64 MB a key takes would stay with the process until the next collection,
+// which a container with a tight limit does not live to see.
 func backupIdentity(password string, salt []byte) (*age.HybridIdentity, error) {
+	defer debug.FreeOSMemory()
 	secret := argon2.IDKey([]byte(password), salt, backupTime, backupMemoryKiB, 1, 32)
 	return age.ParseHybridIdentity(bech32("AGE-SECRET-KEY-PQ-", secret))
 }
