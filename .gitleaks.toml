@@ -6,8 +6,11 @@
 useDefault = true
 
 [allowlist]
-description = "Public member keys in the group files of the migration test, and the example keys from the wg(8) manual page that the VPN tests parse, and the age key the bech32 test builds from 32 bytes of 0x42, and the certificate fingerprint of a Shizuku fork"
-paths = ['''internal/pairing/testdata/before-kit/[a-z]+/group\.json''']
+description = "Public member keys in the group files of the migration test, and the example keys from the wg(8) manual page that the VPN tests parse, and the age key the bech32 test builds from 32 bytes of 0x42, and the certificate fingerprint of a Shizuku fork, and the public key that signs the Flatpak repository"
+paths = [
+  '''internal/pairing/testdata/before-kit/[a-z]+/group\.json''',
+  '''flatpak/io\.github\.junkerderprovinz\.arrowloop\.flatpakref''',
+]
 regexes = [
   '''yAnz5TF\+lXXJte14tji3zlMNq\+hd2rYUIgJBgB3fBmk=''',
   '''xTIBA5rboUvnH4htodjb6e697QjLERt1NAB4mZqp8Dg=''',
