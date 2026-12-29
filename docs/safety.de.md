@@ -83,14 +83,35 @@ Nur wenn du Aufträge [als Datei](reference/job-file.md#fields) schreibst: `"con
 | **Überfällig** | Ein geplanter Lauf ist mehr als zwei Tage zu spät. |
 | **Ungewöhnlicher Lauf** | Ein Lauf hat viel mehr gelöscht oder kopiert oder viel länger gedauert, als bei diesem Auftrag üblich ist. |
 | **Seiten weichen noch ab** | Die [Prüfung nach einem Lauf](jobs/transfer.md#check) hat Dateien gefunden, die sich unterscheiden. |
+| **Beschädigte Dateien** | Die [monatliche Prüfung](#monthly-check) hat Dateien gefunden, die beschädigt sind oder sich nicht lesen lassen. |
 
 **Quittieren** schließt einen Hinweis. Er kommt erst wieder, wenn seine Ursache weg war und erneut auftritt.
 
 Was ungewöhnlich ist, beurteilt ArrowLoop nach zehn erfolgreichen Läufen eines Auftrags. Der **Lernfortschritt** zeigt, wie weit jeder Auftrag ist.
 
-Die Grenzen änderst du unter **Einstellungen > Sicherheitsnetz**. Schaltest du dort **Anomalien** aus, verschwinden die Seite und die Hinweise, und die Bremsen arbeiten weiter.
+Die Grenzen änderst du unter **Einstellungen > Sicherheitsnetz**. Schaltest du dort **Anomalien** aus, verschwinden die Seite und die Hinweise. Die Bremsen und die monatliche Prüfung arbeiten weiter.
 
 ![Die Karte Anomalien in den Einstellungen mit ihren Grenzen und dem, was gemeldet wird.](assets/screenshots/safety-settings.webp)
+
+## Beschädigte Dateien finden {#monthly-check}
+
+Eine Festplatte kann eine Datei beschädigen, ohne dass es jemand merkt: Größe und Zeit bleiben gleich, also sieht kein Lauf einen Unterschied. Deshalb liest ArrowLoop alle 30 Tage sämtliche Dateien eines Auftrags und vergleicht die beiden Kopien. Zum ersten Mal passiert das etwa einen Tag nach dem ersten Lauf des Auftrags.
+
+Die Prüfung liest nur und ändert keine Datei. Sie beginnt, wenn sonst nichts läuft, und macht für jeden Lauf Platz. Danach geht sie dort weiter, wo sie aufgehört hat. Aufträge, die du pausiert hast oder die eine [Bremse](#brakes) anhält, lässt sie aus. Ein Handy prüft nur, während es lädt und im WLAN ist.
+
+Aus einer Cloud wird dafür nichts heruntergeladen. Viele Clouds nennen zu jeder Datei eine Prüfsumme, einen Fingerabdruck des Inhalts, und den vergleicht ArrowLoop. Bei Dateien ohne Prüfsumme zählen nur Größe und Zeit. Ist eine Datei beschädigt, Größe und Zeit sind aber gleich, übersieht die Prüfung sie dort. Auf der Seite des Auftrags steht unter **Prüfung**, wie viele Dateien nur nach Größe und Zeit verglichen wurden.
+
+Stimmt etwas nicht, bekommst du eine Meldung, und auf der Seite **Anomalien** steht **Beschädigte Dateien**. Sind viele Dateien betroffen oder nicht lesbar, geht vielleicht die Festplatte kaputt, auf der sie liegen. Bring deine Dateien dann zuerst auf einer anderen Festplatte in Sicherheit. Danach reparierst du sie einzeln:
+
+1. Klick auf **Mehr anzeigen**. Dort steht, welche Kopie welcher Datei betroffen ist.
+2. Öffne beide Kopien der Datei in ihren Ordnern, damit du sicher weißt, welche heil ist.
+3. Kopiere die heile über die andere. Lösche die beschädigte nicht, denn der nächste Lauf überträgt die Löschung vielleicht und löscht auch die heile.
+4. Klick auf **Quittieren**. Die nächste Prüfung in einem Monat sieht sich wieder alle Dateien an.
+
+!!! note "Dateien, die sich ohne neue Zeit ändern"
+    Manche Programme behalten die alte Zeit bei, wenn sie eine Datei ändern, zum Beispiel VeraCrypt bei seinen Containern. Die Prüfung meldet die geänderte Kopie dann als beschädigt, obwohl sie die neuere ist. Öffne beide und sieh nach, in welcher deine letzten Änderungen stecken. Diese behältst du.
+
+Abschalten kannst du die Prüfung unter **Einstellungen > Sicherheitsnetz** in der Karte **Anomalien** mit dem Schalter **Dateien jeden Monat prüfen**.
 
 ## Namen, die von Haus aus ausgelassen werden {#default-excludes}
 

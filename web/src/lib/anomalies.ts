@@ -40,6 +40,9 @@ export type Finding = {
   closed?: string
 }
 
+/** Whether a finding waits for somebody instead of only noting something. */
+export const needsSomebody = (f: Finding): boolean => f.held || f.kind === 'damaged'
+
 export type FindingListing = { open: Finding[]; closed: Finding[] }
 
 type Translate = (key: TranslationKey, vars?: Record<string, string | number>) => string

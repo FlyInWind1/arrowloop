@@ -219,6 +219,7 @@ These stand beside `jobs`, outside the single jobs. A dot in a name means the se
 | `anomalies.unusual` | `true` | Makes a note about unusual runs. |
 | `anomalies.notifyHeld` | `true` | Sends a message when a brake holds a job. |
 | `anomalies.notifyNotes` | `false` | Sends a message for the notes too. |
+| `autoCheck.off` | `false` | Turns off the [monthly check](../safety.md#monthly-check). |
 | `autoBackup.off` | `false` | Turns off the [automatic backups](../settings/backup.md). |
 | `autoBackup.everyDays` | `1` | Days between two backups, up to 365. |
 | `autoBackup.at` | `03:00` | The time of day. |

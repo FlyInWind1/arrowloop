@@ -146,6 +146,14 @@ describe('the app', () => {
     await waitFor(() => expect(jobs.mock.calls.length).toBeGreaterThan(asked))
   })
 
+  it('reads the jobs again when a check of files starts or ends', async () => {
+    show()
+    await waitFor(() => expect(jobs).toHaveBeenCalled())
+    const asked = jobs.mock.calls.length
+    act(() => emit({ job: '', phase: 'check' }))
+    await waitFor(() => expect(jobs.mock.calls.length).toBeGreaterThan(asked))
+  })
+
   it('drops the unreachable banner once the engine answers again', async () => {
     jobs.mockImplementationOnce(() => Promise.reject(new Error('Failed to fetch')))
     show()

@@ -28,6 +28,8 @@ Under **Settings > Sync**, on the **Battery and charging** card:
 
 A run you start yourself always goes ahead.
 
+The [monthly check of your files](../safety.md#monthly-check) runs only while the phone charges and is on Wi-Fi, whatever is set here.
+
 ## Choose the network {#network}
 
 Each job has its own rule, in its **Edit** window under **Transfer**:

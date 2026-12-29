@@ -5,6 +5,7 @@
 import type { RelayUsage } from '@glimstone/core/relayCard'
 
 import type { FindingListing, JobLearning } from './anomalies'
+import type { FileCheck, FileCheckReport } from './fileCheck'
 import type { AppKey } from './appKey'
 import type { RunAtStart } from './atStart'
 import type { RefusedCertificate } from './certificate'
@@ -60,6 +61,8 @@ export type Job = {
   vpn?: string
   /** What it replaces or deletes is gone for good. */
   noTrash?: boolean
+  /** The engine's own monthly check of its files, missing until one has begun. */
+  check?: FileCheck
 }
 
 export type { Reason } from './i18n'
@@ -539,6 +542,8 @@ export type Settings = {
     /** Whether a run far outside its job's usual range makes a note; undefined means it does. */
     unusual?: boolean
   }
+  /** The monthly check of every job's files, on unless switched off. */
+  autoCheck?: { off?: boolean }
   /** A container asks GitHub once a day for a newer release and reports it. */
   updateCheck?: boolean
   /**
@@ -711,8 +716,9 @@ export type RunEvent = {
    *  to be known so its frames do not fall through to the generic handler.
    *  See App.tsx. `group` names no job and says only that the pairing group
    *  changed. A preview sends how far it has read as `previewing`, with the
-   *  fields of a progress event, and ends with `previewed`. */
-  phase: 'started' | 'progress' | 'finished' | 'moving' | 'anomaly' | 'group' | 'previewing' | 'previewed' | 'device'
+   *  fields of a progress event, and ends with `previewed`. `check` names no
+   *  job either, and comes when a monthly check starts and when it ends. */
+  phase: 'started' | 'progress' | 'finished' | 'moving' | 'anomaly' | 'group' | 'previewing' | 'previewed' | 'device' | 'check'
   error?: string
   /** On `finished`: a safety brake refused the run, which is a finding and no failure. */
   held?: boolean
@@ -1267,6 +1273,9 @@ export const api = {
    */
   answerAnomaly: (id: string, answer: 'run' | 'back', mark?: string) =>
     post<{ job: string; status: string }>(`/api/anomalies/${encodeURIComponent(id)}/${answer}`, mark ? { mark } : undefined),
+
+  /** The job's monthly check with the files the last one found. */
+  fileCheck: (job: string) => request<FileCheckReport>(`/api/jobs/${encodeURIComponent(job)}/file-check`),
 
   acknowledgeAnomaly: (id: string) =>
     post<{ acknowledged: boolean }>(`/api/anomalies/${encodeURIComponent(id)}/acknowledge`),

@@ -87,6 +87,13 @@ export const RELEASES: Release[] = [
       },
       { id: 'power-wait', text: 'new.change.powerWait', names: { place: 'settings.thisComputer' } },
       { id: 'phone-restore', text: 'new.change.phoneRestore' },
+      {
+        id: 'monthly-check',
+        at: ['/settings/safety'],
+        where: ['nav.settings', 'settings.safetyNet'],
+        text: 'new.change.monthlyCheck',
+        names: { check: 'settings.autoCheck', safety: 'settings.safetyNet' },
+      },
     ],
   },
   {

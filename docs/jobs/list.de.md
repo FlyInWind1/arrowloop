@@ -66,7 +66,7 @@ Klick auf eine Karte. Die Seite zeigt die **Läufe** des Auftrags, seine **Datei
 
 ![Die Seite eines Auftrags: oben sein Name und seine Seiten, darunter die Liste seiner Läufe.](../assets/screenshots/job-page.webp)
 
-**Auftrag prüfen** vergleicht beide Seiten mit dem, was ArrowLoop sich gemerkt hat, und meldet, was nicht zusammenpasst. Geändert wird dabei nichts.
+**Auftrag prüfen** vergleicht beide Seiten mit dem, was ArrowLoop sich gemerkt hat, und meldet, was nicht zusammenpasst. Geändert wird dabei nichts. Einmal im Monat [prüft ArrowLoop von selbst den Inhalt aller Dateien](../safety.md#monthly-check), und das Ergebnis steht ebenfalls hier.
 
 ## Alles auf einen Blick sehen {#overview}
 

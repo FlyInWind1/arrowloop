@@ -17,6 +17,7 @@ The full notes for each release are in
 - **Old versions, set in the job window.** Choose how many versions of an overwritten file a job keeps, on the Deleted files tab. Until now that took a line in the job file.
 - **Wait on battery or on a metered connection.** Two new switches in the Windows app hold back timed runs. `arrowloop run-due` follows them too.
 - **Restore an automatic backup on the phone.** Pick one from a list by its date. Before, the phone could not open the backups it had made itself.
+- **ArrowLoop checks your files every month.** It compares the two copies of every file and tells you if one is damaged or cannot be read. The page of a job shows when that was last done, and a switch under Safety net in the settings turns it off ([#422](https://github.com/junkerderprovinz/arrowloop/issues/422)).
 
 ## ⚡ Improved
 

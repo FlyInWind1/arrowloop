@@ -10,10 +10,13 @@ import { ConfirmWindow } from './ConfirmWindow'
 import { InfoBubble } from '../lib/glimstone/InfoBubble'
 import { figures, filesHint, leadingAnswer, sentence, type Finding, type Severity } from '../lib/anomalies'
 import { api } from '../lib/api'
+import { placesOf } from '../lib/entryLabel'
 import { errorText } from '../lib/errorText'
+import { damagedSaid, type DamagedFile } from '../lib/fileCheck'
 import { useT } from '../lib/i18n'
 import { openJobCard } from '../lib/jobCards'
 import { useOpenJob } from '../lib/openJob'
+import { usePlaces } from '../lib/places'
 import { useToast } from '../lib/toast'
 
 /** How many of the files a brake counted the card names; the rest are counted. */
@@ -73,11 +76,34 @@ export function FindingCard({
   // Whether the sentence is cut short, which is more to say on its own.
   const [cut, setCut] = useState(false)
   const places: [string, string] = [t('side.left'), t('side.right')]
-  const paths = (f.paths ?? []).slice(0, SHOWN_FILES)
-  const unnamed = (f.count ?? 0) - paths.length
+  const damaged = f.kind === 'damaged'
+  // Every damaged file has to be put right by hand, so all of them are named.
+  const paths = damaged ? (f.paths ?? []) : (f.paths ?? []).slice(0, SHOWN_FILES)
   const shown = figures(f, t, lang)
   const failure = f.kind === 'failing' && !!f.detail
   const files = f.open && paths.length > 0
+  const { jobs, drives } = usePlaces()
+  const [found, setFound] = useState<DamagedFile[]>([])
+  const reading = damaged && files && expanded
+  useEffect(() => {
+    if (!reading) return
+    let live = true
+    api
+      .fileCheck(f.job)
+      .then((got) => live && setFound(got.findings))
+      .catch(() => live && setFound([]))
+    return () => {
+      live = false
+    }
+  }, [reading, f.job, f.seen, f.count])
+  const job = jobs.find((j) => j.name === f.job)
+  const [left, right] = job ? placesOf(job, drives, t) : []
+  const sides: [string, string] = left && right ? [left.name, right.name] : places
+  const rows: { path: string; said?: string }[] =
+    found.length > 0
+      ? found.map((file) => ({ path: file.path, said: damagedSaid(file, t, sides) }))
+      : paths.map((path) => ({ path }))
+  const unnamed = (f.count ?? 0) - rows.length
 
   useLayoutEffect(() => {
     const el = said.current
@@ -142,9 +168,8 @@ export function FindingCard({
     )
     // The answer usually meant stands last, where the way forward goes.
     end = leading === 'run' ? [open, restore, run] : [open, run, restore]
-  } else if (f.open && f.kind === 'unusual') {
-    // The run already happened, so there is nothing to run again; the job's
-    // page shows what is usual for it.
+  } else if (f.open && (f.kind === 'unusual' || damaged)) {
+    // Another run would neither undo an unusual one nor mend a damaged file.
     start = (
       <Button
         label={t('anomaly.acknowledge')}
@@ -244,10 +269,13 @@ export function FindingCard({
                 {t('anomaly.files')}
                 <InfoBubble tip={t(filesHint(f))} />
               </h3>
-              <ul className="flex flex-col gap-0.5">
-                {paths.map((path) => (
-                  <li key={path} dir="ltr" className="text-start font-mono text-subline text-stone-text [overflow-wrap:anywhere]">
-                    {path}
+              <ul className={`flex flex-col ${damaged ? 'max-h-96 gap-2 overflow-y-auto' : 'gap-0.5'}`}>
+                {rows.map(({ path, said }) => (
+                  <li key={`${path} ${said}`} className="text-subline [overflow-wrap:anywhere]">
+                    <bdi dir="ltr" className="font-mono text-stone-text">
+                      {path}
+                    </bdi>
+                    {said && <span className="block text-stone-textSub">{said}</span>}
                   </li>
                 ))}
                 {unnamed > 0 && <li className="text-subline text-stone-textMuted">{t('anomaly.filesMore', { count: unnamed })}</li>}

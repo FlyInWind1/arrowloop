@@ -34,5 +34,6 @@ describe('the tray words', () => {
     expect(words.kindUnusual).toBe(de['anomaly.kind.unusual'])
     expect(words.kindDiffers).toBe(de['anomaly.kind.differs'])
     expect(words.kindWaiting).toBe(de['anomaly.kind.waiting'])
+    expect(words.kindDamaged).toBe(de['anomaly.kind.damaged'])
   })
 })

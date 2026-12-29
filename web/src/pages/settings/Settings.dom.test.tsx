@@ -130,6 +130,27 @@ describe('the anomalies switch', () => {
   })
 })
 
+describe('the monthly check', () => {
+  it('is on until somebody turns it off', async () => {
+    const { unmount } = render(<SafetyPage />)
+    const check = await screen.findByRole('switch', { name: 'Check files every month' })
+    expect(check.getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(check)
+    unmount()
+
+    expect(saveSettings.mock.calls.at(-1)?.[0].autoCheck).toEqual({ off: true })
+  })
+
+  it('closes the card of the notes, whether they are on or off', async () => {
+    render(<SafetyPage />)
+    const last = () => screen.getAllByRole('switch').at(-1)?.getAttribute('aria-label')
+    await screen.findByRole('switch', { name: 'Report notes too' })
+    expect(last()).toBe('Check files every month')
+    fireEvent.click(screen.getByRole('switch', { name: 'Anomalies' }))
+    expect(last()).toBe('Check files every month')
+  })
+})
+
 describe('the Targets tile', () => {
   it('draws the whole page under its card while the page is not in the sidebar', () => {
     render(<TargetsTile page={<p>the targets page</p>} shares={false} />)
