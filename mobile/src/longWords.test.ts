@@ -7,7 +7,6 @@ import { fileURLToPath } from "node:url";
 const SRC = dirname(fileURLToPath(import.meta.url));
 const read = (...path: string[]) => readFileSync(join(SRC, ...path), "utf8");
 const ui = read("ui.tsx");
-const jobs = read("screens", "Jobs.tsx");
 const overview = read("screens", "Overview.tsx");
 const backup = read("autoBackup.tsx");
 
@@ -17,8 +16,6 @@ test("a long card title gives way to the (i) beside it", () => {
 });
 
 test("a card's button takes a line of its own before it squeezes the words beside it", () => {
-  assert.match(jobs, /\n {2}foot: \{[^}]*flexWrap: "wrap"[^}]*justifyContent: "flex-end"/);
-  assert.match(jobs, /\n {2}footText: \{ flexGrow: 1, flexShrink: 1, flexBasis: 120, minWidth: 0/);
   assert.match(ui, /\n {2}instanceNote: \{ flexGrow: 1, flexShrink: 1, flexBasis: 112, minWidth: 0 \}/);
 });
 

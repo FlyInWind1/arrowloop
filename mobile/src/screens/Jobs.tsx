@@ -59,7 +59,7 @@ import { useEngineEvents } from "../useEngine";
 import { newestRead } from "../newest";
 import { runButtonOff } from "../runButton";
 import { removeJob } from "../removeJob";
-import { UnlockButton, unlockOf } from "../unlockButton";
+import { UnlockButton } from "../unlockButton";
 import { useWaiting } from "../waiting";
 import { WayGlyph, wayLabel, wayOf } from "../way";
 import {
@@ -851,29 +851,30 @@ function JobCard({
   const why =
     said === "failed" ? <FailedBecause run={job.recent[0]!} job={job} lines={2} /> : said === "empty" ? <TakesNothing lines={3} /> : null;
 
-  // The one action people come to the card for, quiet, since Add at the foot
-  // is the screen's one accent. A running job's button cancels the run; the
-  // hold and the rest are in More at the card's top.
-  const run = (
-    <Button
-      label={job.running ? t("jobs.cancelRun") : t("jobs.runNow")}
-      labelKey={job.running ? "jobs.cancelRun" : "jobs.runNow"}
-      busy={busy}
-      onPress={onAct}
-    />
+  // Run now is quiet, since Add at the foot is the screen's one accent. The
+  // hold and the rest are in More.
+  const buttons = (
+    <ButtonRow>
+      <UnlockButton job={job} />
+      <CardMenu items={menu} />
+      <Button
+        label={job.running ? t("jobs.cancelRun") : t("jobs.runNow")}
+        labelKey={job.running ? "jobs.cancelRun" : "jobs.runNow"}
+        busy={busy}
+        onPress={onAct}
+      />
+    </ButtonRow>
   );
 
   return (
     <Card onPress={onOpen} hue={hue} {...moving}>
       <CardHead mark={mark} title={job.name}>
-        <View style={[styles.menuSlot, styles.headEnd]}>
+        <View style={styles.headEnd}>
           <RunStrip job={job} held={held} />
-          <CardMenu items={menu} />
         </View>
       </CardHead>
       {/* Beside the side bar, as the web's card: what the job joins on the
-          left, its status over its buttons on the right. On a phone Run now
-          stands beside the schedule and the status, which keeps the card short. */}
+          left, its status over its buttons on the right. */}
       {wide ? (
         <View style={styles.across}>
           <View style={styles.joins}>
@@ -884,29 +885,17 @@ function JobCard({
           <View style={styles.state}>
             {status}
             {why}
-            <ButtonRow style={styles.actions}>
-              <UnlockButton job={job} />
-              {run}
-            </ButtonRow>
+            {buttons}
           </View>
         </View>
       ) : (
         <>
           {sides}
-          <View style={styles.foot}>
-            <View style={styles.footText}>
-              {facts}
-              {status}
-            </View>
-            {run}
-          </View>
+          {facts}
+          {status}
           {why}
-          {unlockOf(job) ? (
-            <ButtonRow>
-              <UnlockButton job={job} />
-            </ButtonRow>
-          ) : null}
           {found}
+          {buttons}
         </>
       )}
     </Card>
@@ -1300,8 +1289,7 @@ const styles = StyleSheet.create({
   // A group's jobs stand in from its heading.
   nested: { marginStart: space.lg },
   tools: { gap: space.sm },
-  menuSlot: { marginStart: "auto" },
-  headEnd: { flexDirection: "row", alignItems: "center", gap: space.md },
+  headEnd: { marginStart: "auto" },
   // A compact row keeps the list's own gap rather than a card's room.
   compactList: { gap: space.sm },
   compact: { flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: space.sm },
@@ -1334,10 +1322,4 @@ const styles = StyleSheet.create({
   statusPress: { alignSelf: "flex-start", minHeight: TOUCH, justifyContent: "center" },
   quiet: { flexDirection: "row", alignItems: "center", gap: space.sm },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  // The action that goes ahead sits on the right.
-  actions: { flexDirection: "row", justifyContent: "flex-end", gap: space.sm, marginTop: space.xs },
-  // Below this width the words would break one per line, so the button goes
-  // under them.
-  foot: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", columnGap: space.md, rowGap: space.sm },
-  footText: { flexGrow: 1, flexShrink: 1, flexBasis: 120, minWidth: 0, gap: space.xs },
 });

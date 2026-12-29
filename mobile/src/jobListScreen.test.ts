@@ -15,13 +15,16 @@ const between = (text: string, from: string, to: string) => {
   return text.slice(start, end);
 };
 
-test("a job card on a phone has Run now beside its schedule and status", () => {
+test("a job card's buttons stand in one row at its foot, under every line of text", () => {
   const card = between(jobs, "function JobCard(", "\n/** What lets a card");
-  const phone = card.slice(card.indexOf(") : ("));
-  const foot = between(phone, "<View style={styles.foot}>", "{why}");
-  assert.match(foot, /\{facts\}/);
-  assert.match(foot, /\{status\}/);
-  assert.match(foot, /\{run\}/);
+  const buttons = between(card, "const buttons = (", "\n  );");
+  assert.match(buttons, /<ButtonRow\b[\s\S]*<UnlockButton\b[\s\S]*<CardMenu\b[\s\S]*<Button\b/);
+  const phone = between(card, ") : (\n        <>", "</>");
+  const order = ["{sides}", "{facts}", "{status}", "{why}", "{found}", "{buttons}"].map((part) => phone.indexOf(part));
+  assert.deepEqual(order, [...order].sort((a, b) => a - b));
+  assert.ok(order.every((at) => at >= 0));
+  assert.match(phone, /\{buttons\}\s*$/);
+  assert.doesNotMatch(between(card, "<CardHead", "</CardHead>"), /<CardMenu\b/);
 });
 
 test("Filter and Sort stand in the job list's title row on a phone", () => {
