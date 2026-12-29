@@ -203,7 +203,7 @@ func (o Options) cmdWeb(ctx context.Context, args []string) error {
 		held.WatchForSleep(ctx)
 	}
 	runner.SetCondition(held.Condition())
-	o.keepToWifis(runner)
+	o.holdRuns(runner, *configPath)
 	switch {
 	case *noStartRuns:
 		runner.SkipStartRuns()

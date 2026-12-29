@@ -21,6 +21,7 @@ import (
 
 	"github.com/junkerderprovinz/arrowloop/internal/boot"
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
+	"github.com/junkerderprovinz/arrowloop/internal/job"
 	"github.com/junkerderprovinz/arrowloop/internal/lockbox"
 	"github.com/junkerderprovinz/arrowloop/internal/remotes"
 	"github.com/junkerderprovinz/arrowloop/internal/security"
@@ -61,6 +62,9 @@ type Options struct {
 	// machine without an adapter. A server leaves it nil, and there the wifis
 	// a job names hold nothing.
 	Wifi func() wifi.Reader
+	// Hold is the condition the program puts on automatic runs with the
+	// configuration file at path. Nil puts none.
+	Hold func(path string) daemon.Condition
 
 	Stdout, Stderr io.Writer
 }
@@ -71,14 +75,29 @@ func Engine() Options {
 	return Options{Config: "arrowloop.json", Remotes: remotes.Use, Stdout: os.Stdout, Stderr: os.Stderr}
 }
 
-// keepToWifis holds the runner's automatic runs to the wifis their jobs name.
-func (o Options) keepToWifis(runner *daemon.Runner) {
-	if o.Wifi == nil {
+// holdRuns puts the program's own condition and the wifis the jobs name on the
+// runner's automatic runs.
+func (o Options) holdRuns(runner *daemon.Runner, configPath string) {
+	var asks []daemon.Condition
+	if o.Hold != nil {
+		asks = append(asks, o.Hold(configPath))
+	}
+	if o.Wifi != nil {
+		if on := o.Wifi(); on != nil {
+			asks = append(asks, wifi.Condition(on))
+		}
+	}
+	if len(asks) == 0 {
 		return
 	}
-	if on := o.Wifi(); on != nil {
-		runner.SetCondition(wifi.Condition(on))
-	}
+	runner.SetCondition(func(ctx context.Context, j job.Job) error {
+		for _, ask := range asks {
+			if err := ask(ctx, j); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
 }
 
 func (o Options) openBox(configPath string) (*lockbox.Box, error) {

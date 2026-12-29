@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"path/filepath"
@@ -8,6 +9,9 @@ import (
 	"github.com/rclone/rclone/fs/config"
 
 	"github.com/junkerderprovinz/arrowloop/internal/cli"
+	"github.com/junkerderprovinz/arrowloop/internal/daemon"
+	"github.com/junkerderprovinz/arrowloop/internal/deskset"
+	"github.com/junkerderprovinz/arrowloop/internal/job"
 	"github.com/junkerderprovinz/arrowloop/internal/security"
 )
 
@@ -34,9 +38,20 @@ func command(args []string, stdout, stderr io.Writer) int {
 		Remotes:  useRcloneConfig,
 		KeyStore: keyStoreFor,
 		Wifi:     systemWifi,
+		Hold:     holdFor,
 		Stdout:   stdout,
 		Stderr:   stderr,
 	})
+}
+
+// holdFor holds a command's automatic runs like the window's own. It reads the
+// settings on each call, since the window can change them while a command such
+// as daemon keeps running.
+func holdFor(configPath string) daemon.Condition {
+	return func(ctx context.Context, j job.Job) error {
+		window := deskset.Open(configPath)
+		return pausable(window, powerCondition(window))(ctx, j)
+	}
 }
 
 func keyStoreFor(configPath string) security.KeyStore {

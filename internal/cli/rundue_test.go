@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -16,6 +17,7 @@ import (
 	_ "github.com/rclone/rclone/backend/local"
 	_ "github.com/rclone/rclone/backend/memory"
 
+	"github.com/junkerderprovinz/arrowloop/internal/daemon"
 	"github.com/junkerderprovinz/arrowloop/internal/history"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
 	"github.com/junkerderprovinz/arrowloop/internal/joblock"
@@ -291,6 +293,33 @@ func TestRunDueKeepsAJobToItsWifis(t *testing.T) {
 				t.Errorf("printed %q", out)
 			}
 			if got := len(runs(t, o, "photos")); (got == 0) != c.held {
+				t.Errorf("recorded %d runs", got)
+			}
+		})
+	}
+}
+
+func TestRunDueWaitsWhileTheProgramHoldsRuns(t *testing.T) {
+	for name, held := range map[string]bool{"held": true, "free": false} {
+		t.Run(name, func(t *testing.T) {
+			o, out := setup(t, map[string]any{"name": "photos", "schedule": "0 3 * * *"})
+			o.Hold = func(path string) daemon.Condition {
+				if path != o.Config {
+					t.Errorf("asked for %q, want %q", path, o.Config)
+				}
+				return func(context.Context, job.Job) error {
+					if held {
+						return errors.New("this machine is on battery")
+					}
+					return nil
+				}
+			}
+			o.Wifi = func() wifi.Reader { return wifiNamed("Home") }
+			Main([]string{"run-due"}, o)
+			if strings.Contains(out.String(), "on battery") != held {
+				t.Errorf("printed %q", out)
+			}
+			if got := len(runs(t, o, "photos")); (got == 0) != held {
 				t.Errorf("recorded %d runs", got)
 			}
 		})

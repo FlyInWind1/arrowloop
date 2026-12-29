@@ -2,11 +2,14 @@ package main
 
 import (
 	"bytes"
+	"errors"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
+
+	"github.com/junkerderprovinz/arrowloop/internal/job"
 )
 
 func TestOnlyACommandFirstSkipsTheWindow(t *testing.T) {
@@ -60,5 +63,20 @@ func TestACommandReadsTheAppsOwnConfiguration(t *testing.T) {
 	}
 	if !strings.Contains(out.String(), "Fotos") {
 		t.Errorf("jobs printed %q, want the job from %s", &out, path)
+	}
+}
+
+func TestRunDueWaitsWhileSyncIsPaused(t *testing.T) {
+	_, store, right := sandbox(t)
+	path := filepath.Join(filepath.Dir(right), "arrowloop.json")
+	hold := holdFor(path)
+	if err := hold(t.Context(), job.Job{}); err != nil {
+		t.Errorf("held without a pause: %v", err)
+	}
+	if err := store.SetPaused(true); err != nil {
+		t.Fatal(err)
+	}
+	if err := hold(t.Context(), job.Job{}); !errors.Is(err, errPaused) {
+		t.Errorf("got %v, want the pause set after the command started", err)
 	}
 }
