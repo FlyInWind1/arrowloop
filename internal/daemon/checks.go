@@ -8,13 +8,11 @@ import (
 	"fmt"
 	"os"
 	"slices"
-	"strings"
 	"time"
 
 	"github.com/rclone/rclone/fs/accounting"
 
-	"github.com/junkerderprovinz/parleyport/kit/notify"
-
+	"github.com/junkerderprovinz/arrowloop/internal/anomaly"
 	"github.com/junkerderprovinz/arrowloop/internal/apply"
 	"github.com/junkerderprovinz/arrowloop/internal/history"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
@@ -80,10 +78,8 @@ type CheckRun struct {
 	JobID string `json:"jobId,omitempty"`
 	// Finished is false for a check that was stopped and goes on later.
 	Finished bool `json:"finished"`
-	Found    int  `json:"found"`
-	// Tell says the findings are news, and Files names the first of them.
-	Tell  bool     `json:"tell"`
-	Files []string `json:"files,omitempty"`
+	// Found is what somebody should hear of, as in Due.
+	Found []Found `json:"found,omitempty"`
 }
 
 // CheckDue names the job whose files are due for a check by its Key, or none.
@@ -200,29 +196,32 @@ func (r *Runner) RunCheck(ctx context.Context, now time.Time) CheckRun {
 	j, ok := r.cfg.Find(key)
 	r.mu.Unlock()
 
-	var out CheckRun
+	out := CheckRun{Job: j.Name, JobID: j.ID}
+	var news raised
 	if ok {
 		r.publish(Event{Phase: "check"})
-		out = r.check(ctx, j, c, now)
+		out.Finished, news = r.check(ctx, j, c, now)
 	}
 	r.mu.Lock()
 	r.checking = nil
 	r.mu.Unlock()
 	close(c.ended)
 	r.publish(Event{Phase: "check"})
-	if out.Tell {
-		r.tellFound(ctx, out)
+	// Sending can take a while, which nobody waiting for the check should.
+	r.noted(ctx, news.finding, news.change)
+	if out.Finished {
+		out.Found = r.drainTold()
 	}
 	return out
 }
 
-func (r *Runner) check(ctx context.Context, j job.Job, c *checking, now time.Time) CheckRun {
+// check reports whether it got to the end, and what is to be told of then.
+func (r *Runner) check(ctx context.Context, j job.Job, c *checking, now time.Time) (bool, raised) {
 	key := j.Key()
-	out := CheckRun{Job: j.Name, JobID: j.ID}
 	known, _, err := r.hist.Checked(ctx, key)
 	if err != nil {
 		r.pauseCheck(j, now, err)
-		return out
+		return false, raised{}
 	}
 	state := history.Check{Began: now}
 	if known.Going != nil {
@@ -258,25 +257,26 @@ func (r *Runner) check(ctx context.Context, j job.Job, c *checking, now time.Tim
 		if at.After != from.After || at.Tries != from.Tries {
 			keep(at)
 		}
-		if ctx.Err() == nil {
+		switch {
+		case ctx.Err() == nil:
 			r.pauseCheck(j, now, err)
+		case at.After == from.After:
+			// Beside a job that runs every few minutes, listing a large side
+			// again and again would get no further.
+			r.retryCheck(key, now)
 		}
-		return out
+		return false, raised{}
 	}
 
 	state = checkAt(state.Began, at)
 	state.Finished = time.Now()
 	if err := r.hist.SaveCheck(later, key, state); err != nil {
 		r.pauseCheck(j, now, err)
-		return out
+		return false, raised{}
 	}
 	r.log("%s: compared the content of %d files, %d more by size and time only, and found %d", j.Name, at.Compared, at.Unread, at.Found)
-	out.Finished, out.Found = true, at.Found
-	for _, f := range at.Findings[:min(len(at.Findings), 5)] {
-		out.Files = append(out.Files, f.Path)
-	}
-	out.Tell = at.Found > 0 && (known.Last == nil || known.Last.Found != at.Found || !sameFiles(findingsOf(*known.Last), at.Findings))
-	return out
+	finding, change := r.damaged(key, at.Found, at.Findings)
+	return true, raised{finding, change}
 }
 
 func (r *Runner) checkContent(ctx context.Context, j job.Job, from verify.Progress, saw func(verify.Progress)) (verify.Progress, error) {
@@ -297,38 +297,34 @@ func (r *Runner) checkContent(ctx context.Context, j job.Job, from verify.Progre
 
 // pauseCheck leaves a job's check alone for a while after an error.
 func (r *Runner) pauseCheck(j job.Job, now time.Time, err error) {
-	r.mu.Lock()
-	r.checkRetry[j.Key()] = now.Add(checkRetry)
-	r.mu.Unlock()
+	r.retryCheck(j.Key(), now)
 	r.log("%s: the check of its files pauses and goes on later: %v", j.Name, err)
 }
 
-// tellFound sends the one message a check is worth that found something. It
-// is as serious as a failed run.
-func (r *Runner) tellFound(ctx context.Context, run CheckRun) {
-	var b strings.Builder
-	if run.Found == 1 {
-		b.WriteString("1 file differs between the sides or cannot be read")
-	} else {
-		fmt.Fprintf(&b, "%d files differ between the sides or cannot be read", run.Found)
-	}
-	for _, path := range run.Files {
-		b.WriteString("\n  " + path)
-	}
-	if more := run.Found - len(run.Files); more > 0 {
-		fmt.Fprintf(&b, "\n  and %d more", more)
-	}
-	r.tell(ctx, run.Job, notify.Event{
-		Kind:     "check.found",
-		Severity: notify.SeverityFailure,
-		Title:    fmt.Sprintf("ArrowLoop: the check of %s found problems", run.Job),
-		Body:     b.String(),
-		Key:      run.Job,
-	})
+func (r *Runner) retryCheck(key string, now time.Time) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.checkRetry[key] = now.Add(checkRetry)
 }
 
-func sameFiles(a, b []verify.Finding) bool {
-	return slices.EqualFunc(a, b, func(a, b verify.Finding) bool { return a.Path == b.Path })
+// damaged keeps the finding about a job's damaged files at what its last check
+// found, less what runs have put right since. What it returns is for noted.
+func (r *Runner) damaged(key string, count int, found []verify.Finding) (anomaly.Finding, anomaly.Raised) {
+	if count == 0 {
+		r.settle(key, anomaly.Resolved, anomaly.Damaged)
+		return anomaly.Finding{}, anomaly.Unchanged
+	}
+	paths := make([]string, len(found))
+	for i, f := range found {
+		paths[i] = f.Path
+	}
+	detail := "1 file differs between the sides or cannot be read"
+	if count > 1 {
+		detail = fmt.Sprintf("%d files differ between the sides or cannot be read", count)
+	}
+	return r.anomalies.Raise(anomaly.Finding{
+		JobID: key, Job: r.nameOf(key), Kind: anomaly.Damaged, Count: count, Paths: paths, Detail: detail,
+	})
 }
 
 func checkAt(began time.Time, at verify.Progress) history.Check {
@@ -436,6 +432,9 @@ func (r *Runner) ForgetChecks(ctx context.Context, keys ...string) {
 	if err := r.hist.ForgetChecks(ctx, keys...); err != nil {
 		r.log("%v", err)
 	}
+	for _, key := range keys {
+		r.settle(key, anomaly.Resolved, anomaly.Damaged)
+	}
 }
 
 // settleFound drops the findings about files a run has just copied anew or
@@ -470,6 +469,10 @@ func (r *Runner) settleFound(ctx context.Context, key string, entries []apply.En
 		c.Findings, _ = json.Marshal(left)
 		if err := r.hist.ReplaceFindings(ctx, key, *c); err != nil {
 			r.log("%v", err)
+		}
+		if c == known.Last {
+			stored, change := r.damaged(key, c.Found, left)
+			r.noted(ctx, stored, change)
 		}
 	}
 }

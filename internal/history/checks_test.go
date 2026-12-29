@@ -3,6 +3,7 @@ package history
 import (
 	"context"
 	"path/filepath"
+	"slices"
 	"testing"
 	"time"
 )
@@ -94,7 +95,12 @@ func TestChecksGoWithTheirJobAndItsFolders(t *testing.T) {
 		must(t, d.AwaitCheck(ctx, key, key+" sides", began))
 		must(t, d.SaveCheck(ctx, key, Check{Began: began}))
 	}
-	must(t, d.KeepChecks(ctx, map[string]string{"kept": "kept sides", "moved": "other sides"}))
+	gone, err := d.KeepChecks(ctx, map[string]string{"kept": "kept sides", "moved": "other sides"})
+	must(t, err)
+	slices.Sort(gone)
+	if !slices.Equal(gone, []string{"moved", "removed"}) {
+		t.Errorf("forgot %v", gone)
+	}
 
 	all, err := d.AllChecked(ctx)
 	must(t, err)

@@ -208,6 +208,43 @@ func TestPruneDropsOldRuns(t *testing.T) {
 	}
 }
 
+func TestAnUnpluggedDriveKeepsACheckFromStarting(t *testing.T) {
+	drive := t.TempDir()
+	marker, err := volume.Mark(drive, "Backup drive")
+	if err != nil {
+		t.Fatalf("mark the drive: %v", err)
+	}
+	cfg, hist, left, _ := fixture(t, func(dir, left, right string) string {
+		return fmt.Sprintf(`{"jobs":[{"name":"onstick","left":"%s","right":"volume:%s/photos","state":"%s","quietPeriod":"0s"}]}`,
+			jsonPath(left), marker.ID, jsonPath(filepath.Join(dir, "onstick.db")))
+	})
+	if err := os.WriteFile(filepath.Join(left, "holiday.jpg"), []byte("a photo"), 0o644); err != nil {
+		t.Fatalf("write: %v", err)
+	}
+	drives := []string{drive}
+	realCandidates := volume.Candidates
+	volume.Candidates = func() []string { return drives }
+	t.Cleanup(func() { volume.Candidates = realCandidates })
+
+	r := daemon.New(cfg, hist, nil)
+	if _, err := r.Run(t.Context(), "onstick"); err != nil {
+		t.Fatalf("run: %v", err)
+	}
+	now := time.Now()
+	r.CheckDue(t.Context(), now)
+	later := now.Add(48 * time.Hour)
+	if r.CheckDue(t.Context(), later) == "" {
+		t.Fatal("no check is due with the drive attached")
+	}
+	if err := os.Rename(drive, filepath.Join(t.TempDir(), "unplugged")); err != nil {
+		t.Fatalf("unplug: %v", err)
+	}
+	drives = nil
+	if key := r.CheckDue(t.Context(), later); key != "" {
+		t.Errorf("%s is due for a check without its drive", key)
+	}
+}
+
 // Syncing against whatever now holds the path would destroy data, and failing
 // would train the owner to ignore notifications, so the job does not run.
 func TestAnUnpluggedVolumeIsNotARun(t *testing.T) {

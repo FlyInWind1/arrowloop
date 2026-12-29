@@ -180,25 +180,25 @@ func (d *DB) ForgetChecks(ctx context.Context, jobs ...string) error {
 }
 
 // KeepChecks forgets the checks of every job that is not in sides, or is
-// there with other sides than it was noted with.
-func (d *DB) KeepChecks(ctx context.Context, sides map[string]string) error {
+// there with other sides than it was noted with, and returns those jobs.
+func (d *DB) KeepChecks(ctx context.Context, sides map[string]string) ([]string, error) {
 	rows, err := d.sql.QueryContext(ctx, `SELECT job_id, sides FROM check_jobs`)
 	if err != nil {
-		return fmt.Errorf("read the checks: %w", err)
+		return nil, fmt.Errorf("read the checks: %w", err)
 	}
 	defer rows.Close()
 	var gone []string
 	for rows.Next() {
 		var job, was string
 		if err := rows.Scan(&job, &was); err != nil {
-			return fmt.Errorf("read the checks: %w", err)
+			return nil, fmt.Errorf("read the checks: %w", err)
 		}
 		if now, ok := sides[job]; !ok || now != was {
 			gone = append(gone, job)
 		}
 	}
 	if err := rows.Err(); err != nil || len(gone) == 0 {
-		return err
+		return nil, err
 	}
-	return d.ForgetChecks(ctx, gone...)
+	return gone, d.ForgetChecks(ctx, gone...)
 }

@@ -3,14 +3,17 @@ package daemon
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/junkerderprovinz/parleyport/kit/notify"
 
+	"github.com/junkerderprovinz/arrowloop/internal/anomaly"
 	"github.com/junkerderprovinz/arrowloop/internal/history"
 	"github.com/junkerderprovinz/arrowloop/internal/job"
 )
@@ -73,7 +76,7 @@ func TestAJobIsCheckedADayAfterItIsSeenAndThenMonthly(t *testing.T) {
 	rot(t, right, "datei-07.txt")
 
 	run := r.RunCheck(ctx, tomorrow)
-	if run.Job != "test" || !run.Finished || run.Found != 1 || !run.Tell || len(run.Files) != 1 || run.Files[0] != "datei-07.txt" {
+	if run.Job != "test" || !run.Finished || len(run.Found) != 1 || run.Found[0].Kind != "damaged" || run.Found[0].Held {
 		t.Errorf("the check reported %+v", run)
 	}
 	c, files := found(t, r)
@@ -111,6 +114,9 @@ func TestACheckKeepsToWhatHoldsAutomaticRuns(t *testing.T) {
 			if !r.claim("another", func(error) {}) {
 				t.Fatal("claim")
 			}
+		},
+		"held job": func(_ *testing.T, r *Runner) {
+			r.anomalies.Raise(anomaly.Finding{JobID: keyOfTest(r), Job: "test", Kind: anomaly.Delete})
 		},
 		"no record": func(t *testing.T, r *Runner) {
 			if err := os.Remove(r.config().Jobs[0].State); err != nil {
@@ -163,10 +169,10 @@ func TestARunStopsACheckWhichGoesOnLater(t *testing.T) {
 	r.mu.Unlock()
 
 	run := r.RunCheck(ctx, tomorrow)
-	if !run.Finished || run.Found != 0 {
-		t.Errorf("the check reported %+v, want it to go on after the files it had done", run)
+	if !run.Finished {
+		t.Errorf("the check reported %+v", run)
 	}
-	if view, _ := found(t, r); view.Last == nil || view.Last.Compared != 40 || !view.Last.Began.Equal(began) {
+	if view, _ := found(t, r); view.Last == nil || view.Last.Found != 0 || view.Last.Compared != 40 || !view.Last.Began.Equal(began) {
 		t.Errorf("the job shows %+v", view.Last)
 	}
 }
@@ -182,11 +188,57 @@ func TestACheckGoesOnAfterARestart(t *testing.T) {
 	}
 
 	again := New(r.config(), r.hist, nil)
-	if run := again.RunCheck(ctx, tomorrow); !run.Finished || run.Found != 1 {
+	if run := again.RunCheck(ctx, tomorrow); !run.Finished {
 		t.Errorf("the check reported %+v", run)
 	}
-	if view, _ := found(t, again); view.Last == nil || view.Last.Compared != 40 || !view.Last.Began.Equal(began) {
+	if view, _ := found(t, again); view.Last == nil || view.Last.Found != 1 || view.Last.Compared != 40 || !view.Last.Began.Equal(began) {
 		t.Errorf("the job shows %+v", view.Last)
+	}
+}
+
+func TestACheckStoppedBeforeItsFirstFileWaitsAnHour(t *testing.T) {
+	ctx := context.Background()
+	r, _, _ := syncedPair(t)
+	tomorrow := known(t, r)
+	var said []string
+	r.log = func(format string, args ...any) {
+		said = append(said, fmt.Sprintf(format, args...))
+		if len(said) == 1 {
+			r.claim("another", func(error) {})
+		}
+	}
+	if run := r.RunCheck(ctx, tomorrow); run.Job != "test" || run.Finished {
+		t.Fatalf("the check reported %+v, want it stopped by the run", run)
+	}
+	if len(said) != 1 {
+		t.Errorf("the log says %q, want only the start of the check", said)
+	}
+	r.release("another")
+
+	if key := r.CheckDue(ctx, tomorrow.Add(time.Minute)); key != "" {
+		t.Error("the check lists both sides again a minute later")
+	}
+	if key := r.CheckDue(ctx, tomorrow.Add(checkRetry)); key == "" {
+		t.Error("the check does not go on after an hour")
+	}
+}
+
+func TestAnEngineLeftToWakeUpsStartsNoCheckByItsClock(t *testing.T) {
+	ctx := context.Background()
+	for _, wakeUps := range []bool{false, true} {
+		r, _, _ := syncedPair(t)
+		if err := r.hist.AwaitCheck(ctx, keyOfTest(r), checkedSides(r.config().Jobs[0]), time.Now().Add(-2*checkFirst)); err != nil {
+			t.Fatalf("await: %v", err)
+		}
+		if wakeUps {
+			r.RetryOutOfReachAtWakeUps()
+		}
+		for _, e := range r.schedule(ctx, ctx).Entries() {
+			e.Job.Run()
+		}
+		if c, _ := found(t, r); (c.Last == nil) != wakeUps {
+			t.Errorf("left to wake-ups %v, the clock made the check %+v", wakeUps, c.Last)
+		}
 	}
 }
 
@@ -197,7 +249,7 @@ func TestAnUnreachableSidePausesTheCheck(t *testing.T) {
 	if err := os.Rename(right, right+"-away"); err != nil {
 		t.Fatalf("rename: %v", err)
 	}
-	if run := r.RunCheck(ctx, tomorrow); run.Finished || run.Found != 0 {
+	if run := r.RunCheck(ctx, tomorrow); run.Finished {
 		t.Errorf("the check reported %+v with a side gone", run)
 	}
 	if err := os.Rename(right+"-away", right); err != nil {
@@ -211,9 +263,17 @@ func TestAnUnreachableSidePausesTheCheck(t *testing.T) {
 	}
 }
 
-func TestACheckTellsOnceWhatItFound(t *testing.T) {
+func damage(t *testing.T, r *Runner) (open, closed []anomaly.Finding) {
+	t.Helper()
+	is := func(f anomaly.Finding) bool { return f.Kind != anomaly.Damaged }
+	open, closed = r.Findings(context.Background())
+	return slices.DeleteFunc(open, is), slices.DeleteFunc(closed, is)
+}
+
+func TestDamagedFilesAreToldOnceEvenWithTheNotesOff(t *testing.T) {
 	ctx := context.Background()
 	r, left, right := syncedPair(t)
+	changed(r, func(cfg *job.Config) { cfg.Anomalies.Off = true })
 	in := newInbox(t)
 	notifying(r, slack("chat", in.url("/chat"), notify.OnFailure))
 	at := known(t, r)
@@ -227,34 +287,38 @@ func TestACheckTellsOnceWhatItFound(t *testing.T) {
 		rot(t, right, name)
 	}
 	at = at.Add(checkEvery)
-	r.RunCheck(ctx, at)
+	if run := r.RunCheck(ctx, at); len(run.Found) != 1 {
+		t.Errorf("a phone hears %+v", run.Found)
+	}
 	got := in.all()
 	if len(got) != 1 || !strings.Contains(got[0], "6 files") || !strings.Contains(got[0], "datei-05.txt") || strings.Contains(got[0], "datei-06.txt") || !strings.Contains(got[0], "and 1 more") {
 		t.Fatalf("the channel got %v, want one message with the number and the first names", got)
 	}
-
-	at = at.Add(checkEvery)
-	if run := r.RunCheck(ctx, at); run.Found != 6 || run.Tell {
-		t.Errorf("the same files are news again: %+v", run)
+	open, _ := damage(t, r)
+	if len(open) != 1 || open[0].Count != 6 || len(open[0].Paths) != 6 || open[0].Paths[5] != "datei-06.txt" || !strings.Contains(open[0].Detail, "6 files") {
+		t.Fatalf("the open findings are %+v", open)
 	}
-	if got := in.all(); len(got) != 1 {
-		t.Errorf("the same files were told again: %v", got)
+
+	if err := r.Acknowledge(open[0].ID); err != nil {
+		t.Fatal(err)
+	}
+	at = at.Add(checkEvery)
+	if run := r.RunCheck(ctx, at); len(run.Found) != 0 || len(in.all()) != 1 {
+		t.Errorf("files somebody has seen were told again: %+v, %v", run.Found, in.all())
 	}
 
 	rot(t, left, "datei-09.txt")
-	r.RunCheck(ctx, at.Add(checkEvery))
-	if got := in.all(); len(got) != 2 {
-		t.Errorf("a new file was not told: %v", got)
+	if run := r.RunCheck(ctx, at.Add(checkEvery)); len(run.Found) != 1 || len(in.all()) != 2 {
+		t.Errorf("another damaged file was not told: %+v, %v", run.Found, in.all())
 	}
 }
 
 func TestARunThatCopiesTheFileAnewClearsItsFinding(t *testing.T) {
 	ctx := context.Background()
 	r, left, right := syncedPair(t)
-	tomorrow := known(t, r)
 	rot(t, right, "datei-07.txt")
 	rot(t, right, "datei-08.txt")
-	r.RunCheck(ctx, tomorrow)
+	r.RunCheck(ctx, known(t, r))
 	if _, files := found(t, r); len(files) != 2 {
 		t.Fatalf("found %v", files)
 	}
@@ -267,14 +331,48 @@ func TestARunThatCopiesTheFileAnewClearsItsFinding(t *testing.T) {
 	if c.Last.Found != 1 || len(files) != 1 || files[0] != "contentChanged datei-08.txt" {
 		t.Errorf("left with %d findings: %v", c.Last.Found, files)
 	}
+	if open, _ := damage(t, r); len(open) != 1 || open[0].Count != 1 || len(open[0].Paths) != 1 || !strings.Contains(open[0].Detail, "1 file differs") {
+		t.Errorf("the open findings are %+v, want the one file left", open)
+	}
 
 	write(t, filepath.Join(left, "datei-08.txt"), "a new version")
 	if _, err := r.Run(ctx, "test"); err != nil {
 		t.Fatalf("run: %v", err)
 	}
-	r.RunCheck(ctx, tomorrow.Add(checkEvery))
+	if open, closed := damage(t, r); len(open) != 0 || len(closed) != 1 || closed[0].Outcome != anomaly.Resolved {
+		t.Errorf("open %+v, closed %+v, want it resolved", open, closed)
+	}
+}
+
+func TestACleanCheckResolvesTheDamage(t *testing.T) {
+	ctx := context.Background()
+	r, _, right := syncedPair(t)
+	at := known(t, r)
+	path := filepath.Join(right, "datei-07.txt")
+	info, err := os.Stat(path)
+	if err != nil {
+		t.Fatalf("stat: %v", err)
+	}
+	whole, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("read: %v", err)
+	}
+	rot(t, right, "datei-07.txt")
+	r.RunCheck(ctx, at)
+	if open, _ := damage(t, r); len(open) != 1 {
+		t.Fatalf("the open findings are %+v", open)
+	}
+
+	write(t, path, string(whole))
+	if err := os.Chtimes(path, info.ModTime(), info.ModTime()); err != nil {
+		t.Fatalf("chtimes: %v", err)
+	}
+	r.RunCheck(ctx, at.Add(checkEvery))
 	if c, files := found(t, r); c.Last.Found != 0 || len(files) != 0 {
 		t.Errorf("a clean check left %v", files)
+	}
+	if open, closed := damage(t, r); len(open) != 0 || len(closed) != 1 || closed[0].Outcome != anomaly.Resolved {
+		t.Errorf("open %+v, closed %+v, want it resolved", open, closed)
 	}
 }
 
@@ -292,17 +390,25 @@ func TestChecksAreForgottenWithTheJobAndItsRecord(t *testing.T) {
 			tomorrow := known(t, r)
 			rot(t, right, "datei-07.txt")
 			r.RunCheck(ctx, tomorrow)
+			if open, _ := damage(t, r); len(open) != 1 {
+				t.Fatalf("the open findings are %+v", open)
+			}
 			end(r)
 			if got := r.Checks(ctx); len(got) != 0 {
 				t.Errorf("left with %+v", got)
 			}
+			if open, _ := damage(t, r); len(open) != 0 {
+				t.Errorf("the findings %+v outlived the check", open)
+			}
 		})
 	}
 
-	r, _, _ := syncedPair(t)
-	r.RunCheck(ctx, known(t, r))
+	r, _, right := syncedPair(t)
+	tomorrow := known(t, r)
+	rot(t, right, "datei-07.txt")
+	r.RunCheck(ctx, tomorrow)
 	changed(r, func(cfg *job.Config) { cfg.Jobs[0].Schedule = "0 3 * * *" })
-	if got := r.Checks(ctx); len(got) != 1 {
+	if open, _ := damage(t, r); len(r.Checks(ctx)) != 1 || len(open) != 1 {
 		t.Error("an edit that leaves the folders alone dropped the check")
 	}
 }

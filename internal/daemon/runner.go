@@ -263,8 +263,12 @@ func (r *Runner) relabel(cfg *job.Config) {
 	if err := r.hist.Relabel(context.Background(), names); err != nil {
 		r.log("%v", err)
 	}
-	if err := r.hist.KeepChecks(context.Background(), sides); err != nil {
+	gone, err := r.hist.KeepChecks(context.Background(), sides)
+	if err != nil {
 		r.log("%v", err)
+	}
+	for _, key := range gone {
+		r.settle(key, anomaly.Resolved, anomaly.Damaged)
 	}
 }
 

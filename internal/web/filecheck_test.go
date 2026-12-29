@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/junkerderprovinz/arrowloop/internal/anomaly"
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
 	"github.com/junkerderprovinz/arrowloop/internal/verify"
 )
@@ -47,6 +48,28 @@ func (h *harness) runCheck(t *testing.T) daemon.CheckRun {
 	return run
 }
 
+// rot changes the bytes of the copied file under its size and time.
+func rot(t *testing.T, path string) {
+	t.Helper()
+	info, err := os.Stat(path)
+	if err != nil {
+		t.Fatalf("stat: %v", err)
+	}
+	if err := os.WriteFile(path, []byte("hullo"), 0o644); err != nil {
+		t.Fatalf("write: %v", err)
+	}
+	if err := os.Chtimes(path, info.ModTime(), info.ModTime()); err != nil {
+		t.Fatalf("chtimes: %v", err)
+	}
+}
+
+func (h *harness) openFindings(t *testing.T) []anomaly.Finding {
+	t.Helper()
+	var list struct{ Open []anomaly.Finding }
+	h.get(t, "/api/anomalies", &list)
+	return list.Open
+}
+
 func TestAPhoneRunsTheCheckThatIsDue(t *testing.T) {
 	h := checkedJob(t)
 	var due struct{ Job, JobID string }
@@ -55,18 +78,8 @@ func TestAPhoneRunsTheCheckThatIsDue(t *testing.T) {
 		t.Fatalf("due is %+v, want the job", due)
 	}
 
-	copied := filepath.Join(h.right, "a.txt")
-	info, err := os.Stat(copied)
-	if err != nil {
-		t.Fatalf("stat: %v", err)
-	}
-	if err := os.WriteFile(copied, []byte("hullo"), 0o644); err != nil {
-		t.Fatalf("write: %v", err)
-	}
-	if err := os.Chtimes(copied, info.ModTime(), info.ModTime()); err != nil {
-		t.Fatalf("chtimes: %v", err)
-	}
-	if run := h.runCheck(t); run.Job != "photos" || !run.Finished || run.Found != 1 || !run.Tell {
+	rot(t, filepath.Join(h.right, "a.txt"))
+	if run := h.runCheck(t); run.Job != "photos" || !run.Finished || len(run.Found) != 1 || run.Found[0].Kind != "damaged" {
 		t.Errorf("the check answered %+v", run)
 	}
 	if run := h.runCheck(t); run.Job != "" {
@@ -87,7 +100,11 @@ func TestAPhoneRunsTheCheckThatIsDue(t *testing.T) {
 
 func TestStartingARecordOverForgetsTheCheck(t *testing.T) {
 	h := checkedJob(t)
+	rot(t, filepath.Join(h.right, "a.txt"))
 	h.runCheck(t)
+	if open := h.openFindings(t); len(open) != 1 || open[0].Kind != anomaly.Damaged {
+		t.Fatalf("the open findings are %+v", open)
+	}
 	req, err := http.NewRequest(http.MethodDelete, h.srv.URL+"/api/jobs/photos/state", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -110,5 +127,8 @@ func TestStartingARecordOverForgetsTheCheck(t *testing.T) {
 	h.get(t, "/api/jobs", &jobs)
 	if jobs[0].Check != nil {
 		t.Errorf("the job list still shows %+v", jobs[0].Check)
+	}
+	if open := h.openFindings(t); len(open) != 0 {
+		t.Errorf("the findings %+v outlived the record", open)
 	}
 }

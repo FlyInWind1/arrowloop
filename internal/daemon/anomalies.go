@@ -70,7 +70,9 @@ func (r *Runner) noted(ctx context.Context, f anomaly.Finding, change anomaly.Ra
 	}
 	r.log("%s: %s", f.Job, f.Detail)
 	cfg := r.config()
-	tells := cfg.Anomalies.Tells(f.Held)
+	// Damaged files are what the check exists for, so they are told of even
+	// with the notes off.
+	tells := cfg.Anomalies.Tells(f.Held) || f.Kind == anomaly.Damaged
 	ev := Event{Job: f.Job, JobID: f.JobID, Phase: "anomaly"}
 	if tells {
 		ev.Told = f.ID
@@ -90,6 +92,14 @@ func (r *Runner) noted(ctx context.Context, f anomaly.Finding, change anomaly.Ra
 		e.Kind, e.Severity, e.Title = "job.held", notify.SeverityFailure, fmt.Sprintf("ArrowLoop: %s is held", f.Job)
 		if f.Kind.Severity() == "critical" {
 			e.Severity = notify.SeverityCritical
+		}
+	}
+	if f.Kind == anomaly.Damaged {
+		e.Kind, e.Severity, e.Title = "check.found", notify.SeverityFailure, fmt.Sprintf("ArrowLoop: the check of %s found problems", f.Job)
+		first := f.Paths[:min(len(f.Paths), 5)]
+		e.Body += "\n  " + strings.Join(first, "\n  ")
+		if more := f.Count - len(first); more > 0 {
+			e.Body += fmt.Sprintf("\n  and %d more", more)
 		}
 	}
 	r.tell(ctx, f.Job, e)
@@ -280,9 +290,12 @@ func (r *Runner) Findings(ctx context.Context) (open, closed []anomaly.Finding) 
 		return ok
 	})
 	if cfg.Anomalies.Off {
-		// What still holds a job or a deletion has to stay answerable; the notes
-		// made before the switch wait unseen until it is on again.
-		return slices.DeleteFunc(open, func(f anomaly.Finding) bool { return !f.Held && f.Kind != anomaly.Waiting }), nil
+		// What still holds a job or a deletion has to stay answerable, and
+		// damaged files are told of anyway; the notes made before the switch
+		// wait unseen until it is on again.
+		return slices.DeleteFunc(open, func(f anomaly.Finding) bool {
+			return !f.Held && f.Kind != anomaly.Waiting && f.Kind != anomaly.Damaged
+		}), nil
 	}
 	return open, closed
 }
