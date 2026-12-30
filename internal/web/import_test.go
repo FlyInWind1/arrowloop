@@ -14,6 +14,7 @@ import (
 	"testing"
 
 	_ "github.com/ncruces/go-sqlite3/driver"
+	"github.com/rclone/rclone/fs/config"
 
 	"github.com/junkerderprovinz/arrowloop/internal/autobackup"
 	"github.com/junkerderprovinz/arrowloop/internal/daemon"
@@ -305,5 +306,21 @@ func TestAFolderSyncBackupWithPasswordIsRefusedWithItsCode(t *testing.T) {
 	raw, _ := io.ReadAll(resp.Body)
 	if resp.StatusCode != http.StatusBadRequest || !strings.Contains(string(raw), `"code":"import-encrypted"`) {
 		t.Errorf("check answered %d %s", resp.StatusCode, raw)
+	}
+}
+
+// FolderSync keeps a Nextcloud's address without the WebDAV path and adds it
+// by itself.
+func TestAnImportedNextcloudGetsItsWebDAVPath(t *testing.T) {
+	h := newHarness(t)
+	withRcloneConfig(t)
+
+	code, _, said := importing(t, h, "/api/import", `{"accounts":[{"name":"Cloud","accountType":"Nextcloud","importKey":"c","serverAddress":"https://cloud.example.org","loginName":"reeve",
+		"folderPairs":[{"name":"Photos","syncType":"ToRemoteFolder","sdFolder":"/storage/emulated/0/DCIM","remoteFolder":"/Photos"}]}]}`)
+	if code != http.StatusOK {
+		t.Fatalf("import answered %d: %s", code, said)
+	}
+	if got, _ := config.LoadedData().GetValue("Cloud", "url"); got != "https://cloud.example.org/remote.php/dav/files/reeve/" {
+		t.Fatalf("the target was made at %q, from %s", got, said)
 	}
 }

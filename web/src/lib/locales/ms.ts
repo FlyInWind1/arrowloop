@@ -1326,6 +1326,7 @@ const ms: Translations = {
   'opt.host': 'Pelayan',
   'opt.url': 'Alamat',
   'opt.urlHint': 'Alamat PENUH storan, bukan hanya nama pelayan: laluan di belakangnya juga sebahagian daripadanya. Awan memaparkan laluan itu dalam tetapannya sendiri, di bawah WebDAV.',
+  'opt.cloudUrlHint': 'Alamat yang anda gunakan untuk membuka awan anda dalam pelayar. ArrowLoop menambah selebihnya.',
   'opt.userHint': 'Nama yang anda gunakan untuk log masuk, bukan nama paparan dan bukan e-mel. Token aplikasi digunakan dengan nama yang sama.',
   'opt.passHint': 'Kata laluan akaun ini. Jika perkhidmatan menawarkan kata laluan aplikasi, salah satunya lebih selamat: ia boleh ditarik balik sendiri tanpa menukar kata laluan yang anda gunakan di tempat lain.',
   'opt.passCloudHint': 'Token aplikasi diletakkan di sini, BUKAN kata laluan log masuk anda. Cipta satu dalam awan (Nextcloud: Tetapan, Keselamatan, Cipta kata laluan aplikasi. OpenCloud: Akaun, Token aplikasi. OxiCloud: Profil, Kata Laluan Aplikasi), salin sepenuhnya dan awas ruang di hujung. OpenCloud terus menolak kata laluan log masuk, dan token boleh ditarik balik sendiri jika telefon ini hilang suatu hari nanti.',

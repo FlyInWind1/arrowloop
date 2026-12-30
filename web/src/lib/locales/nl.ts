@@ -1326,6 +1326,7 @@ const nl: Translations = {
   'opt.host': 'Server',
   'opt.url': 'Adres',
   'opt.urlHint': 'Het VOLLEDIGE adres van de opslag, niet alleen de naam van de server: het pad erachter hoort erbij. Een cloud toont dat pad in zijn eigen instellingen, onder WebDAV.',
+  'opt.cloudUrlHint': 'Het adres waarmee je je cloud in de browser opent. ArrowLoop vult de rest aan.',
   'opt.userHint': 'De naam waarmee je inlogt, niet de weergavenaam en niet het e-mailadres. Een app-token wordt met diezelfde naam gebruikt.',
   'opt.passHint': 'Het wachtwoord van dit account. Waar de dienst app-wachtwoorden aanbiedt, is zo\'n wachtwoord veiliger: het kan los worden ingetrokken, zonder het wachtwoord te veranderen dat je overal elders gebruikt.',
   'opt.passCloudHint': 'Hier hoort een app-token, NIET je inlogwachtwoord. Maak er een aan in de cloud (Nextcloud: Instellingen, Beveiliging, App-wachtwoord aanmaken. OpenCloud: Account, App-tokens. OxiCloud: Profiel, App-wachtwoorden), kopieer het helemaal en let op een spatie aan het eind. OpenCloud weigert het inlogwachtwoord gewoon, en een token kan los worden ingetrokken als deze telefoon ooit kwijtraakt.',

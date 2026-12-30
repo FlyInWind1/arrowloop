@@ -95,6 +95,9 @@ func AsksServer(backend string, settings map[string]string) bool {
 		tidyS3(out)
 		return lacksRegion(out)
 	}
+	if asksForID(backend, out) {
+		return true
+	}
 	step, ok := setupSteps[backend]
 	if !ok || !step.due(out) {
 		return false
@@ -126,6 +129,13 @@ func Setup(ctx context.Context, backend string, settings map[string]string) (map
 		tidyS3(out)
 		awsRegion(ctx, out)
 	}
+	user := out["user"]
+	if asksForID(backend, out) {
+		if id := accountID(ctx, out); id != "" {
+			user = id
+		}
+	}
+	completeFor(backend, out, user)
 
 	step, ok := setupSteps[backend]
 	if !ok || !step.due(out) {

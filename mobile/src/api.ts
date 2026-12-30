@@ -509,6 +509,7 @@ export interface Provider {
   auth?: string;
   authUrl?: string;
   urlHint?: string;
+  addsPath?: boolean;
   preset?: Record<string, string>;
   [key: string]: unknown;
 }

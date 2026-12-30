@@ -1326,6 +1326,7 @@ const lv: Translations = {
   'opt.host': 'Serveris',
   'opt.url': 'Adrese',
   'opt.urlHint': 'PILNA krātuves adrese, ne tikai servera nosaukums: ceļš aiz tā arī pieder adresei. Mākonis šo ceļu rāda savos iestatījumos, sadaļā WebDAV.',
+  'opt.cloudUrlHint': 'Adrese, ar kuru atverat savu mākoni pārlūkā. Pārējo pievieno ArrowLoop.',
   'opt.userHint': 'Vārds, ar kuru piesakāties, nevis parādāmais vārds un nevis e-pasts. Lietotnes pilnvara tiek lietota ar to pašu vārdu.',
   'opt.passHint': 'Šī konta parole. Ja pakalpojums piedāvā lietotņu paroles, viena no tām ir drošāka: to var atsaukt atsevišķi, nemainot paroli, ko lietojat visur citur.',
   'opt.passCloudHint': 'Šeit jāievada lietotnes pilnvara, NEVIS jūsu pieteikšanās parole. Izveidojiet to mākonī (Nextcloud: Iestatījumi, Drošība, Izveidot lietotnes paroli. OpenCloud: Konts, Lietotņu pilnvaras. OxiCloud: Profils, Lietotņu paroles), nokopējiet visu un uzmanieties no atstarpes beigās. OpenCloud pieteikšanās paroli noraida pavisam, un pilnvaru var atsaukt atsevišķi, ja šis tālrunis kādreiz pazūd.',

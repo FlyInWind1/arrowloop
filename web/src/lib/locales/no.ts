@@ -1326,6 +1326,7 @@ const no: Translations = {
   'opt.host': 'Server',
   'opt.url': 'Adresse',
   'opt.urlHint': 'Den FULLE adressen til lagringen, ikke bare navnet på serveren: stien bak hører med. En sky viser den stien i sine egne innstillinger, under WebDAV.',
+  'opt.cloudUrlHint': 'Adressen du åpner skyen din med i nettleseren. ArrowLoop legger til resten.',
   'opt.userHint': 'Navnet du logger inn med, ikke visningsnavnet og ikke e-posten. Et app-token brukes med det samme navnet.',
   'opt.passHint': 'Passordet til denne kontoen. Der tjenesten tilbyr app-passord, er ett av dem tryggere: det kan trekkes tilbake alene, uten å endre passordet du bruker alle andre steder.',
   'opt.passCloudHint': 'Her hører et app-token hjemme, IKKE innloggingspassordet ditt. Lag et i skyen (Nextcloud: Innstillinger, Sikkerhet, Opprett app-passord. OpenCloud: Konto, App-tokens. OxiCloud: Profil, App-passord), kopier det helt og pass på et mellomrom på slutten. OpenCloud avviser innloggingspassordet fullstendig, og et token kan trekkes tilbake alene hvis telefonen en gang blir borte.',

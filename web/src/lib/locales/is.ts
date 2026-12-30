@@ -1326,6 +1326,7 @@ const is: Translations = {
   'opt.host': 'Netþjónn',
   'opt.url': 'Vistfang',
   'opt.urlHint': 'FULLT vistfang geymslunnar, ekki bara nafn netþjónsins: slóðin á eftir því tilheyrir því. Ský sýnir þá slóð í eigin stillingum, undir WebDAV.',
+  'opt.cloudUrlHint': 'Vistfangið sem þú opnar skýið þitt með í vafranum. ArrowLoop bætir hinu við.',
   'opt.userHint': 'Nafnið sem þú skráir þig inn með, ekki birtingarnafnið og ekki netfangið. Forritstákn er notað með sama nafni.',
   'opt.passHint': 'Lykilorð þessa reiknings. Þar sem þjónustan býður upp á forritalykilorð er eitt þeirra öruggara: það má afturkalla eitt og sér án þess að breyta lykilorðinu sem þú notar alls staðar annars staðar.',
   'opt.passCloudHint': 'Hér á forritstákn heima, EKKI innskráningarlykilorðið þitt. Búðu það til í skýinu (Nextcloud: Stillingar, Öryggi, Búa til forritalykilorð. OpenCloud: Reikningur, Forritstákn. OxiCloud: Prófíll, Forritalykilorð), afritaðu það í heild og gættu að bili í lokin. OpenCloud hafnar innskráningarlykilorðinu alfarið, og tákn má afturkalla eitt og sér ef þessi sími týnist einhvern tíma.',

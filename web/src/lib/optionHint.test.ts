@@ -90,6 +90,16 @@ describe('a field bubble', () => {
     )
   })
 
+  it('asks for the address from the browser where the engine adds the WebDAV path', () => {
+    const hint = optionHint({ name: 'url' }, t, { backend: 'webdav', urlHint: 'https://cloud.example.com', addsPath: true })
+    expect(hint).toContain('opt.cloudUrlHint')
+    expect(hint).not.toContain('opt.urlHint')
+  })
+
+  it('asks for the whole address of any other WebDAV server', () => {
+    expect(optionHint({ name: 'url' }, t, { backend: 'webdav' })).toContain('opt.urlHint')
+  })
+
   it('names the region a server such as Garage expects', () => {
     expect(optionHint({ name: 'region' }, t, { backend: 's3', defaults: { region: 'garage' } })).toContain(
       'help.serverDefault{"value":"garage"}',

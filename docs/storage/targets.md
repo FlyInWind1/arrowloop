@@ -44,7 +44,7 @@ ArrowLoop refuses the server if it ever shows another fingerprint. If you reinst
 
 1. In Nextcloud, create an app password under **Settings > Security**.
 2. In ArrowLoop, click **Cloud**, then **Nextcloud**.
-3. **Address** is the one you open Nextcloud with in the browser, plus `/remote.php/webdav/`, such as `https://cloud.example.com/remote.php/webdav/`.
+3. **Address** is the one you open Nextcloud with in the browser, such as `https://cloud.example.com`. ArrowLoop adds the rest.
 4. **User name** is the name you sign in with, and **Password** is the app password.
 
 ownCloud and OpenCloud have tiles of their own. For any other WebDAV server, click **Server**, then **WebDAV**.

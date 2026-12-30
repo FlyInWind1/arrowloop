@@ -1326,6 +1326,7 @@ const vi: Translations = {
   'opt.host': 'Máy chủ',
   'opt.url': 'Địa chỉ',
   'opt.urlHint': 'Địa chỉ ĐẦY ĐỦ của kho lưu trữ, không chỉ tên máy chủ: đường dẫn phía sau cũng là một phần của nó. Đám mây hiển thị đường dẫn đó trong cài đặt riêng của nó, mục WebDAV.',
+  'opt.cloudUrlHint': 'Địa chỉ bạn dùng để mở đám mây trong trình duyệt. ArrowLoop sẽ thêm phần còn lại.',
   'opt.userHint': 'Tên bạn dùng để đăng nhập, không phải tên hiển thị và không phải email. Token ứng dụng được dùng với chính tên đó.',
   'opt.passHint': 'Mật khẩu của tài khoản này. Nếu dịch vụ có mật khẩu ứng dụng, dùng một mật khẩu như vậy an toàn hơn: có thể thu hồi riêng mà không phải đổi mật khẩu bạn dùng ở mọi nơi khác.',
   'opt.passCloudHint': 'Ô này dành cho token ứng dụng, KHÔNG phải mật khẩu đăng nhập của bạn. Hãy tạo một token trong đám mây (Nextcloud: Cài đặt, Bảo mật, Tạo mật khẩu ứng dụng. OpenCloud: Tài khoản, Token ứng dụng. OxiCloud: Hồ sơ, Mật khẩu ứng dụng), sao chép trọn vẹn và để ý khoảng trắng ở cuối. OpenCloud từ chối hẳn mật khẩu đăng nhập, và token có thể thu hồi riêng nếu một ngày điện thoại này bị mất.',

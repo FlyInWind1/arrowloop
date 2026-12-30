@@ -1326,6 +1326,7 @@ const eu: Translations = {
   'opt.host': 'Zerbitzaria',
   'opt.url': 'Helbidea',
   'opt.urlHint': 'Biltegiaren helbide OSOA, ez zerbitzariaren izena bakarrik: haren atzeko bidea ere helbidearen parte da. Hodei batek bide hori bere ezarpenetan erakusten du, WebDAV atalean.',
+  'opt.cloudUrlHint': 'Zure hodeia nabigatzailean irekitzeko erabiltzen duzun helbidea. Gainerakoa ArrowLoop-ek gehitzen du.',
   'opt.userHint': 'Saioa hasteko erabiltzen duzun izena, ez bistaratzeko izena eta ez posta elektronikoa. Aplikazio-token bat izen berarekin erabiltzen da.',
   'opt.passHint': 'Kontu honen pasahitza. Zerbitzuak aplikazio-pasahitzak eskaintzen baditu, horietako bat seguruagoa da: bakarrik erretira daiteke, beste leku guztietan erabiltzen duzun pasahitza aldatu gabe.',
   'opt.passCloudHint': 'Hemen aplikazio-token bat doa, EZ zure saio-hasierako pasahitza. Sortu bat hodeian (Nextcloud: Ezarpenak, Segurtasuna, Sortu aplikazio-pasahitza. OpenCloud: Kontua, Aplikazio-tokenak. OxiCloud: Profila, Aplikazio-pasahitzak), kopiatu osorik eta kontuz amaierako zuriune batekin. OpenCloudek saio-hasierako pasahitza zuzenean baztertzen du, eta tokena bakarrik erretira daiteke telefono hau inoiz galtzen bada.',

@@ -1326,6 +1326,7 @@ const sv: Translations = {
   'opt.host': 'Server',
   'opt.url': 'Adress',
   'opt.urlHint': 'Lagringens FULLSTÄNDIGA adress, inte bara serverns namn: sökvägen efter hör till. Ett moln visar den sökvägen i sina egna inställningar, under WebDAV.',
+  'opt.cloudUrlHint': 'Adressen du öppnar ditt moln med i webbläsaren. ArrowLoop lägger till resten.',
   'opt.userHint': 'Namnet du loggar in med, inte visningsnamnet och inte e-postadressen. En apptoken används med samma namn.',
   'opt.passHint': 'Lösenordet till det här kontot. Där tjänsten erbjuder applösenord är ett sådant säkrare: det kan dras tillbaka för sig, utan att du ändrar lösenordet du använder överallt annars.',
   'opt.passCloudHint': 'Här ska en apptoken in, INTE ditt inloggningslösenord. Skapa en i molnet (Nextcloud: Inställningar, Säkerhet, Skapa applösenord. OpenCloud: Konto, Apptokens. OxiCloud: Profil, Applösenord), kopiera den hel och se upp med ett mellanslag på slutet. OpenCloud avvisar inloggningslösenordet helt, och en token kan dras tillbaka för sig om telefonen någon gång försvinner.',

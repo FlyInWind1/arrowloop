@@ -1326,6 +1326,7 @@ const es: Translations = {
   'opt.host': 'Servidor',
   'opt.url': 'Dirección',
   'opt.urlHint': 'La dirección COMPLETA del almacenamiento, no solo el nombre del servidor: la ruta que le sigue forma parte de ella. Una nube muestra esa ruta en su propia configuración, en WebDAV.',
+  'opt.cloudUrlHint': 'La dirección con la que abres tu nube en el navegador. ArrowLoop añade el resto.',
   'opt.userHint': 'El nombre con el que inicias sesión, no el nombre visible ni el correo. Un token de app se usa con ese mismo nombre.',
   'opt.passHint': 'La contraseña de esta cuenta. Donde el servicio ofrece contraseñas de aplicación, una de ellas es más segura: se puede retirar por sí sola, sin cambiar la contraseña que usas en todas partes.',
   'opt.passCloudHint': 'Aquí va un token de app, NO tu contraseña de inicio de sesión. Crea uno en la nube (Nextcloud: Ajustes, Seguridad, Crear contraseña de aplicación. OpenCloud: Cuenta, Tokens de aplicación. OxiCloud: Perfil, Contraseñas de aplicación), cópialo entero y ojo con un espacio al final. OpenCloud rechaza la contraseña de inicio de sesión de plano, y un token se puede retirar por sí solo si algún día pierdes este teléfono.',

@@ -1326,6 +1326,7 @@ const fr: Translations = {
   'opt.host': 'Serveur',
   'opt.url': 'Adresse',
   'opt.urlHint': 'L\'adresse COMPLÈTE du stockage, pas seulement le nom du serveur : le chemin qui suit en fait partie. Un cloud affiche ce chemin dans ses propres réglages, sous WebDAV.',
+  'opt.cloudUrlHint': 'L\'adresse avec laquelle vous ouvrez votre cloud dans le navigateur. ArrowLoop ajoute le reste.',
   'opt.userHint': 'Le nom avec lequel vous vous connectez, ni le nom affiché ni l\'e-mail. Un jeton d\'app s\'utilise avec ce même nom.',
   'opt.passHint': 'Le mot de passe de ce compte. Quand le service propose des mots de passe d\'application, l\'un d\'eux est plus sûr : il peut être retiré seul, sans changer le mot de passe que vous utilisez partout ailleurs.',
   'opt.passCloudHint': 'Ici va un jeton d\'app, PAS votre mot de passe de connexion. Créez-en un dans le cloud (Nextcloud : Paramètres, Sécurité, Créer un mot de passe d\'application. OpenCloud : Compte, Jetons d\'application. OxiCloud : Profil, Mots de passe d\'application), copiez-le en entier et attention à une espace finale. OpenCloud refuse purement et simplement le mot de passe de connexion, et un jeton peut être retiré seul si ce téléphone est un jour perdu.',

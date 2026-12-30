@@ -1326,6 +1326,7 @@ const lt: Translations = {
   'opt.host': 'Serveris',
   'opt.url': 'Adresas',
   'opt.urlHint': 'PILNAS saugyklos adresas, ne tik serverio pavadinimas: už jo esantis kelias taip pat priklauso adresui. Debesis šį kelią rodo savo nustatymuose, skiltyje WebDAV.',
+  'opt.cloudUrlHint': 'Adresas, kuriuo naršyklėje atidarote savo debesį. Visa kita prideda ArrowLoop.',
   'opt.userHint': 'Vardas, kuriuo prisijungiate, ne rodomas vardas ir ne el. paštas. Programos žetonas naudojamas su tuo pačiu vardu.',
   'opt.passHint': 'Šios paskyros slaptažodis. Kur paslauga siūlo programų slaptažodžius, vienas iš jų yra saugesnis: jį galima atšaukti atskirai, nekeičiant slaptažodžio, kurį naudojate visur kitur.',
   'opt.passCloudHint': 'Čia reikia programos žetono, NE jūsų prisijungimo slaptažodžio. Sukurkite jį debesyje (Nextcloud: Nustatymai, Saugumas, Sukurti programos slaptažodį. OpenCloud: Paskyra, Programų žetonai. OxiCloud: Profilis, Programų slaptažodžiai), nukopijuokite visą ir atkreipkite dėmesį į tarpą pabaigoje. OpenCloud prisijungimo slaptažodį tiesiog atmeta, o žetoną galima atšaukti atskirai, jei šis telefonas kada nors pasimestų.',

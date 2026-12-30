@@ -191,6 +191,8 @@ export type Provider = {
   /** The pattern this product's address has to match, where that is not
    *  obvious. A shape rather than a sentence, so it needs no translation. */
   urlHint?: string
+  /** The engine adds the WebDAV path, so the address from the browser will do. */
+  addsPath?: boolean
   /**
    * How this product wants to be signed into. The screen writes one translated
    * sentence per style, and an unknown value is ignored rather than shown.

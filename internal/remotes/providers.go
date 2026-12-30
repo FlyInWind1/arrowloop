@@ -31,10 +31,13 @@ type Provider struct {
 	// is none. A mark naming the wrong service is worse than a generic glyph.
 	Mark string `json:"mark,omitempty"`
 
-	// UrlHint is the shape this product's address takes, where it is not the
-	// address people already have in their browser. The WebDAV products share
-	// one backend and each has its own path.
+	// UrlHint is the shape this product's address takes. The WebDAV products
+	// share one backend and each has its own path.
 	UrlHint string `json:"urlHint,omitempty"`
+
+	// AddsPath says that CompleteAddress knows the path behind the address
+	// people have in their browser.
+	AddsPath bool `json:"addsPath,omitempty"`
 
 	// Auth says how this product wants to be signed into. The interface turns
 	// it into one translated sentence per style and ignores a style it does
@@ -115,19 +118,19 @@ const (
 var providers = []Provider{
 	{ID: "nextcloud", Name: "Nextcloud", Auth: AuthAppPassword, Backend: "webdav", Group: GroupCloud,
 		Preset: map[string]string{"vendor": "nextcloud"}, Mark: "IconNextcloud",
-		UrlHint: "https://cloud.example.com/remote.php/webdav/"},
+		UrlHint: "https://cloud.example.com", AddsPath: true},
 	{ID: "owncloud", Name: "ownCloud", Auth: AuthAppPassword, Backend: "webdav", Group: GroupCloud,
 		Preset: map[string]string{"vendor": "owncloud"}, Mark: "IconOwncloud",
-		UrlHint: "https://cloud.example.com/remote.php/webdav/"},
+		UrlHint: "https://cloud.example.com", AddsPath: true},
 	{ID: "opencloud", Name: "OpenCloud", Auth: AuthAppPassword, Backend: "webdav", Group: GroupCloud,
 		// OpenCloud is a fork of ownCloud Infinite Scale, not of ownCloud 10,
 		// whose vendor setting speaks the older PHP server's dialect. Its mark
 		// comes from its own repository, since the CC0 set has none.
 		Preset: map[string]string{"vendor": "infinitescale"},
 		Mark:   "IconOpencloud",
-		// Infinite Scale's address for the personal space, as rclone documents
-		// it. Other spaces have their own address in their details panel.
-		UrlHint: "https://cloud.example.com/remote.php/webdav"},
+		// The path added is the personal space's. Other spaces have their own
+		// address in their details panel.
+		UrlHint: "https://cloud.example.com", AddsPath: true},
 	{ID: "oxicloud", Name: "OxiCloud", Auth: AuthAppPassword, Backend: "webdav", Group: GroupCloud,
 		// rclone has no OxiCloud vendor and OxiCloud's documentation sets it up
 		// as a plain WebDAV server, so the description is what tells its

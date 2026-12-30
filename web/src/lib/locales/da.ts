@@ -1326,6 +1326,7 @@ const da: Translations = {
   'opt.host': 'Server',
   'opt.url': 'Adresse',
   'opt.urlHint': 'Lagerets FULDE adresse, ikke kun serverens navn: stien bagved hører med. En sky viser den sti i sine egne indstillinger under WebDAV.',
+  'opt.cloudUrlHint': 'Den adresse, du åbner din sky med i browseren. ArrowLoop tilføjer resten.',
   'opt.userHint': 'Det navn, du logger ind med, ikke visningsnavnet og ikke e-mailen. Et app-token bruges med det samme navn.',
   'opt.passHint': 'Adgangskoden til denne konto. Hvor tjenesten tilbyder app-adgangskoder, er en af dem mere sikker: den kan trækkes tilbage for sig selv uden at ændre den adgangskode, du bruger alle andre steder.',
   'opt.passCloudHint': 'Her hører et app-token hjemme, IKKE din login-adgangskode. Opret et i skyen (Nextcloud: Indstillinger, Sikkerhed, Opret app-adgangskode. OpenCloud: Konto, App-tokens. OxiCloud: Profil, App-adgangskoder), kopier det helt, og pas på et mellemrum til sidst. OpenCloud afviser login-adgangskoden fuldstændigt, og et token kan trækkes tilbage for sig selv, hvis telefonen en dag bliver væk.',

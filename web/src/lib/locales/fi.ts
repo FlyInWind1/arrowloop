@@ -1326,6 +1326,7 @@ const fi: Translations = {
   'opt.host': 'Palvelin',
   'opt.url': 'Osoite',
   'opt.urlHint': 'Tallennustilan KOKO osoite, ei pelkkä palvelimen nimi: sen perässä oleva polku kuuluu siihen. Pilvi näyttää tämän polun omissa asetuksissaan WebDAV-kohdassa.',
+  'opt.cloudUrlHint': 'Osoite, jolla avaat pilvesi selaimessa. ArrowLoop lisää loput.',
   'opt.userHint': 'Nimi, jolla kirjaudut, ei näyttönimi eikä sähköposti. Sovellustunnistetta käytetään samalla nimellä.',
   'opt.passHint': 'Tämän tilin salasana. Jos palvelu tarjoaa sovellussalasanoja, jokin niistä on turvallisempi: sen voi perua erikseen muuttamatta salasanaa, jota käytät kaikkialla muualla.',
   'opt.passCloudHint': 'Tähän kuuluu sovellustunniste, EI kirjautumissalasanasi. Luo sellainen pilvessä (Nextcloud: Asetukset, Turvallisuus, Luo sovellussalasana. OpenCloud: Tili, Sovellustunnisteet. OxiCloud: Profiili, Sovellussalasanat), kopioi se kokonaan ja varo lopussa olevaa välilyöntiä. OpenCloud hylkää kirjautumissalasanan suoraan, ja tunnisteen voi perua erikseen, jos tämä puhelin joskus katoaa.',

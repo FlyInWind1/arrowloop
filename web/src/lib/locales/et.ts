@@ -1326,6 +1326,7 @@ const et: Translations = {
   'opt.host': 'Server',
   'opt.url': 'Aadress',
   'opt.urlHint': 'Salvestuskoha TÄIELIK aadress, mitte ainult serveri nimi: selle taga olev tee kuulub sinna juurde. Pilv näitab seda teed oma seadetes WebDAV-i all.',
+  'opt.cloudUrlHint': 'Aadress, millega avad oma pilve brauseris. Ülejäänu lisab ArrowLoop.',
   'opt.userHint': 'Nimi, millega sa sisse logid, mitte kuvatav nimi ega e-post. Rakenduse luba kasutatakse sama nimega.',
   'opt.passHint': 'Selle konto parool. Kui teenus pakub rakenduse paroole, on üks neist turvalisem: selle saab eraldi tühistada, muutmata parooli, mida kasutad kõikjal mujal.',
   'opt.passCloudHint': 'Siia käib rakenduse luba, MITTE sinu sisselogimisparool. Loo see pilves (Nextcloud: Seaded, Turvalisus, Loo rakenduse parool. OpenCloud: Konto, Rakenduste load. OxiCloud: Profiil, Rakenduste paroolid), kopeeri see tervikuna ja jälgi lõpus olevat tühikut. OpenCloud lükkab sisselogimisparooli otse tagasi ja loa saab eraldi tühistada, kui see telefon kunagi kaob.',

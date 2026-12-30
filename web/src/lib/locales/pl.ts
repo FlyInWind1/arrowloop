@@ -1326,6 +1326,7 @@ const pl: Translations = {
   'opt.host': 'Serwer',
   'opt.url': 'Adres',
   'opt.urlHint': 'PEŁNY adres magazynu, nie tylko nazwa serwera: ścieżka za nią też do niego należy. Chmura pokazuje tę ścieżkę we własnych ustawieniach, w sekcji WebDAV.',
+  'opt.cloudUrlHint': 'Adres, pod którym otwierasz swoją chmurę w przeglądarce. Resztę dodaje ArrowLoop.',
   'opt.userHint': 'Nazwa, którą się logujesz, nie nazwa wyświetlana i nie e-mail. Token aplikacji używa się z tą samą nazwą.',
   'opt.passHint': 'Hasło tego konta. Jeśli usługa oferuje hasła aplikacji, jedno z nich jest bezpieczniejsze: można je odwołać osobno, bez zmiany hasła, którego używasz wszędzie indziej.',
   'opt.passCloudHint': 'Tu wpisuje się token aplikacji, NIE hasło logowania. Utwórz go w chmurze (Nextcloud: Ustawienia, Bezpieczeństwo, Utwórz hasło aplikacji. OpenCloud: Konto, Tokeny aplikacji. OxiCloud: Profil, Hasła aplikacji), skopiuj w całości i uważaj na spację na końcu. OpenCloud wprost odrzuca hasło logowania, a token można odwołać osobno, jeśli ten telefon kiedyś zaginie.',

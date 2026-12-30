@@ -1326,6 +1326,7 @@ const sl: Translations = {
   'opt.host': 'Strežnik',
   'opt.url': 'Naslov',
   'opt.urlHint': 'CELOTEN naslov shrambe, ne le ime strežnika: pot za njim spada zraven. Oblak to pot prikazuje v svojih nastavitvah, pod WebDAV.',
+  'opt.cloudUrlHint': 'Naslov, s katerim odprete svoj oblak v brskalniku. Ostalo doda ArrowLoop.',
   'opt.userHint': 'Ime, s katerim se prijavite, ne prikazno ime in ne e-pošta. Žeton aplikacije se uporablja z istim imenom.',
   'opt.passHint': 'Geslo tega računa. Kjer storitev ponuja gesla za aplikacije, je eno od njih varnejše: lahko ga prekličete posebej, ne da bi spremenili geslo, ki ga uporabljate povsod drugod.',
   'opt.passCloudHint': 'Sem spada žeton aplikacije, NE vaše geslo za prijavo. Ustvarite ga v oblaku (Nextcloud: Nastavitve, Varnost, Ustvari geslo aplikacije. OpenCloud: Račun, Žetoni aplikacij. OxiCloud: Profil, Gesla aplikacij), kopirajte ga v celoti in pazite na presledek na koncu. OpenCloud geslo za prijavo naravnost zavrne, žeton pa lahko prekličete posebej, če se ta telefon kdaj izgubi.',

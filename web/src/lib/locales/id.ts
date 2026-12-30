@@ -1326,6 +1326,7 @@ const id: Translations = {
   'opt.host': 'Server',
   'opt.url': 'Alamat',
   'opt.urlHint': 'Alamat LENGKAP penyimpanan, bukan hanya nama server: jalur di belakangnya termasuk bagian alamat. Cloud menampilkan jalur itu di pengaturannya sendiri, di bawah WebDAV.',
+  'opt.cloudUrlHint': 'Alamat yang Anda pakai untuk membuka cloud di peramban. Sisanya ditambahkan oleh ArrowLoop.',
   'opt.userHint': 'Nama yang kamu pakai untuk masuk, bukan nama tampilan dan bukan email. Token aplikasi dipakai dengan nama yang sama.',
   'opt.passHint': 'Kata sandi akun ini. Jika layanan menyediakan kata sandi aplikasi, salah satunya lebih aman: bisa dicabut sendiri tanpa mengubah kata sandi yang kamu pakai di tempat lain.',
   'opt.passCloudHint': 'Di sini tempat token aplikasi, BUKAN kata sandi masukmu. Buat satu di cloud (Nextcloud: Pengaturan, Keamanan, Buat kata sandi aplikasi. OpenCloud: Akun, Token aplikasi. OxiCloud: Profil, Kata Sandi Aplikasi), salin utuh dan perhatikan spasi di akhir. OpenCloud langsung menolak kata sandi masuk, dan token bisa dicabut sendiri jika ponsel ini suatu saat hilang.',

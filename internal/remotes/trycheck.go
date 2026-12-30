@@ -54,6 +54,11 @@ func WithSavedSecrets(name, backend string, settings map[string]string) map[stri
 // target goes by, which the form sends apart from its settings.
 func sameTarget(data config.Storage, name, backend string, settings map[string]string) bool {
 	keys := data.GetKeyList(name)
+	kept := map[string]string{}
+	for _, key := range keys {
+		kept[key], _ = data.GetValue(name, key)
+	}
+	CompleteAddress(backend, kept)
 	for key := range settings {
 		keys = append(keys, key)
 	}
@@ -61,7 +66,7 @@ func sameTarget(data config.Storage, name, backend string, settings map[string]s
 		if key == "type" || key == LabelKey || key == CertificateKey || (IsSecret(backend, key) && !addressKeys[key]) || (key == oneTimeCode && sessionKey[backend] != "") {
 			continue
 		}
-		if stored, _ := data.GetValue(name, key); settings[key] != stored {
+		if settings[key] != kept[key] {
 			return false
 		}
 	}

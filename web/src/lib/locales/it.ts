@@ -1326,6 +1326,7 @@ const it: Translations = {
   'opt.host': 'Server',
   'opt.url': 'Indirizzo',
   'opt.urlHint': 'L\'indirizzo COMPLETO dell\'archivio, non solo il nome del server: il percorso che segue ne fa parte. Un cloud mostra quel percorso nelle proprie impostazioni, sotto WebDAV.',
+  'opt.cloudUrlHint': 'L\'indirizzo con cui apri il tuo cloud nel browser. ArrowLoop aggiunge il resto.',
   'opt.userHint': 'Il nome con cui accedi, non il nome visualizzato e non l\'email. Un token dell\'app si usa con lo stesso nome.',
   'opt.passHint': 'La password di questo account. Dove il servizio offre password per le app, una di queste è più sicura: si può revocare da sola, senza cambiare la password che usi ovunque.',
   'opt.passCloudHint': 'Qui va un token dell\'app, NON la tua password di accesso. Creane uno nel cloud (Nextcloud: Impostazioni, Sicurezza, Crea password dell\'applicazione. OpenCloud: Account, Token dell\'app. OxiCloud: Profilo, Password delle app), copialo per intero e attento a uno spazio finale. OpenCloud rifiuta del tutto la password di accesso, e un token si può revocare da solo se un giorno perdi questo telefono.',

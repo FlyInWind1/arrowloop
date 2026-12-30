@@ -1326,6 +1326,7 @@ const gl: Translations = {
   'opt.host': 'Servidor',
   'opt.url': 'Enderezo',
   'opt.urlHint': 'O enderezo COMPLETO do almacenamento, non só o nome do servidor: o camiño que vai detrás forma parte del. Unha nube mostra ese camiño na súa propia configuración, en WebDAV.',
+  'opt.cloudUrlHint': 'O enderezo co que abres a túa nube no navegador. ArrowLoop engade o resto.',
   'opt.userHint': 'O nome co que inicias sesión, non o nome visible nin o correo. Un token de app úsase con ese mesmo nome.',
   'opt.passHint': 'O contrasinal desta conta. Onde o servizo ofrece contrasinais de aplicación, un deles é máis seguro: pódese retirar por si só, sen cambiar o contrasinal que usas en todas partes.',
   'opt.passCloudHint': 'Aquí vai un token de app, NON o teu contrasinal de inicio de sesión. Crea un na nube (Nextcloud: Axustes, Seguranza, Crear contrasinal de aplicación. OpenCloud: Conta, Tokens de aplicación. OxiCloud: Perfil, Contrasinais de aplicación), cópiao enteiro e coidado cun espazo ao final. OpenCloud rexeita de entrada o contrasinal de inicio de sesión, e un token pódese retirar por si só se algún día perdes este teléfono.',

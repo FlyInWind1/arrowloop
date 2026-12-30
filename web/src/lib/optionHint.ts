@@ -27,6 +27,7 @@ export type HintProvider = {
   backend?: string
   auth?: string
   urlHint?: string
+  addsPath?: boolean
   authUrl?: string
   defaults?: Record<string, string>
 }
@@ -89,6 +90,7 @@ function general(o: HintOption, provider: HintProvider | null | undefined, t: Tr
   if ((o.name === 'pass' || o.name === 'password') && provider?.backend === 'webdav') {
     return t('opt.passCloudHint')
   }
+  if (o.name === 'url' && provider?.addsPath) return t('opt.cloudUrlHint')
   const key = BY_BACKEND[`${provider?.backend}.${o.name}`] ?? GENERAL[o.name]
   return key ? t(key) : undefined
 }

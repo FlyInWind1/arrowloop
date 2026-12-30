@@ -1326,6 +1326,7 @@ const ca: Translations = {
   'opt.host': 'Servidor',
   'opt.url': 'Adreça',
   'opt.urlHint': 'L\'adreça COMPLETA de l\'emmagatzematge, no només el nom del servidor: el camí que el segueix en forma part. Un núvol mostra aquest camí a la seva pròpia configuració, a WebDAV.',
+  'opt.cloudUrlHint': 'L\'adreça amb què obres el teu núvol al navegador. ArrowLoop hi afegeix la resta.',
   'opt.userHint': 'El nom amb què inicies la sessió, no el nom visible ni el correu. Un testimoni d\'app s\'utilitza amb aquest mateix nom.',
   'opt.passHint': 'La contrasenya d\'aquest compte. Si el servei ofereix contrasenyes d\'aplicació, una d\'aquestes és més segura: es pot retirar sola, sense canviar la contrasenya que fas servir a tot arreu.',
   'opt.passCloudHint': 'Aquí va un testimoni d\'app, NO la teva contrasenya d\'inici de sessió. Crea\'n un al núvol (Nextcloud: Configuració, Seguretat, Crea una contrasenya d\'aplicació. OpenCloud: Compte, Testimonis d\'aplicació. OxiCloud: Perfil, Contrasenyes d\'aplicació), copia\'l sencer i vigila amb un espai al final. OpenCloud rebutja directament la contrasenya d\'inici de sessió, i un testimoni es pot retirar sol si mai perds aquest telèfon.',

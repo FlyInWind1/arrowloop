@@ -1326,6 +1326,7 @@ const cs: Translations = {
   'opt.host': 'Server',
   'opt.url': 'Adresa',
   'opt.urlHint': 'ÚPLNÁ adresa úložiště, ne jen název serveru: cesta za ním k ní patří. Cloud tuto cestu ukazuje ve svém vlastním nastavení, v části WebDAV.',
+  'opt.cloudUrlHint': 'Adresa, na které svůj cloud otevíráte v prohlížeči. Zbytek doplní ArrowLoop.',
   'opt.userHint': 'Jméno, kterým se přihlašujete, ne zobrazované jméno a ne e-mail. Token aplikace se používá se stejným jménem.',
   'opt.passHint': 'Heslo tohoto účtu. Kde služba nabízí hesla aplikací, je jedno z nich bezpečnější: lze ho odvolat samostatně, bez změny hesla, které používáte všude jinde.',
   'opt.passCloudHint': 'Sem patří token aplikace, NE vaše přihlašovací heslo. Vytvořte ho v cloudu (Nextcloud: Nastavení, Zabezpečení, Vytvořit heslo aplikace. OpenCloud: Účet, Tokeny aplikací. OxiCloud: Profil, Hesla aplikací), zkopírujte ho celý a dejte pozor na mezeru na konci. OpenCloud přihlašovací heslo rovnou odmítá a token lze odvolat samostatně, kdyby se tento telefon někdy ztratil.',

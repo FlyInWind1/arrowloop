@@ -90,6 +90,7 @@ func (s *Server) applyImport(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	for _, t := range p.Targets {
+		remotes.CompleteAddress(t.Type, t.Settings)
 		if err := remotes.Create(t.Name, t.Type, t.Settings); err != nil {
 			undo()
 			writeError(w, http.StatusBadRequest, fmt.Errorf("create the target %s: %w", t.Name, err))

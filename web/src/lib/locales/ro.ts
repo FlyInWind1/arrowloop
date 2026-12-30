@@ -1326,6 +1326,7 @@ const ro: Translations = {
   'opt.host': 'Server',
   'opt.url': 'Adresă',
   'opt.urlHint': 'Adresa COMPLETĂ a spațiului de stocare, nu doar numele serverului: calea de după el face parte din ea. Un cloud arată această cale în propriile setări, la WebDAV.',
+  'opt.cloudUrlHint': 'Adresa cu care îți deschizi cloudul în browser. ArrowLoop adaugă restul.',
   'opt.userHint': 'Numele cu care te conectezi, nu numele afișat și nu e-mailul. Un token de aplicație se folosește cu același nume.',
   'opt.passHint': 'Parola acestui cont. Unde serviciul oferă parole de aplicație, una dintre ele e mai sigură: poate fi retrasă separat, fără să schimbi parola pe care o folosești peste tot.',
   'opt.passCloudHint': 'Aici se pune un token de aplicație, NU parola de conectare. Creează unul în cloud (Nextcloud: Setări, Securitate, Creează parolă de aplicație. OpenCloud: Cont, Tokenuri de aplicație. OxiCloud: Profil, Parole de aplicație), copiază-l întreg și ai grijă la un spațiu la final. OpenCloud refuză direct parola de conectare, iar un token poate fi retras separat dacă telefonul se pierde vreodată.',

@@ -1326,6 +1326,7 @@ const tr: Translations = {
   'opt.host': 'Sunucu',
   'opt.url': 'Adres',
   'opt.urlHint': 'Depolamanın TAM adresi, yalnızca sunucunun adı değil: arkasındaki yol da adrese dahildir. Bir bulut bu yolu kendi ayarlarında, WebDAV altında gösterir.',
+  'opt.cloudUrlHint': 'Bulutunuzu tarayıcıda açtığınız adres. Gerisini ArrowLoop ekler.',
   'opt.userHint': 'Oturum açtığın ad, görünen ad ya da e-posta değil. Uygulama belirteci de aynı adla kullanılır.',
   'opt.passHint': 'Bu hesabın parolası. Hizmet uygulama parolaları sunuyorsa bunlardan biri daha güvenlidir: başka her yerde kullandığın parolayı değiştirmeden tek başına geri alınabilir.',
   'opt.passCloudHint': 'Buraya uygulama belirteci girilir, oturum açma parolan DEĞİL. Bulutta bir tane oluştur (Nextcloud: Ayarlar, Güvenlik, Uygulama parolası oluştur. OpenCloud: Hesap, Uygulama belirteçleri. OxiCloud: Profil, Uygulama Parolaları), tamamını kopyala ve sondaki boşluğa dikkat et. OpenCloud oturum açma parolasını doğrudan reddeder, belirteç ise bu telefon bir gün kaybolursa tek başına geri alınabilir.',

@@ -1326,6 +1326,7 @@ const hr: Translations = {
   'opt.host': 'Poslužitelj',
   'opt.url': 'Adresa',
   'opt.urlHint': 'PUNA adresa pohrane, ne samo ime poslužitelja: putanja iza njega pripada adresi. Oblak prikazuje tu putanju u vlastitim postavkama, pod WebDAV.',
+  'opt.cloudUrlHint': 'Adresa kojom otvarate svoj oblak u pregledniku. Ostatak dodaje ArrowLoop.',
   'opt.userHint': 'Ime s kojim se prijavljujete, ne prikazano ime i ne e-pošta. Token aplikacije koristi se s tim istim imenom.',
   'opt.passHint': 'Lozinka ovog računa. Gdje usluga nudi lozinke za aplikacije, jedna od njih je sigurnija: može se opozvati zasebno, bez promjene lozinke koju koristite svugdje drugdje.',
   'opt.passCloudHint': 'Ovdje ide token aplikacije, NE vaša lozinka za prijavu. Izradite ga u oblaku (Nextcloud: Postavke, Sigurnost, Izradi lozinku aplikacije. OpenCloud: Račun, Tokeni aplikacija. OxiCloud: Profil, Lozinke aplikacija), kopirajte ga cijelog i pazite na razmak na kraju. OpenCloud izravno odbija lozinku za prijavu, a token se može zasebno opozvati ako se ovaj telefon ikad izgubi.',

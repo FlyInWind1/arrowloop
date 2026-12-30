@@ -1326,6 +1326,7 @@ const hu: Translations = {
   'opt.host': 'Kiszolgáló',
   'opt.url': 'Cím',
   'opt.urlHint': 'A tárhely TELJES címe, nem csak a szerver neve: a mögötte álló útvonal is hozzátartozik. A felhő ezt az útvonalat a saját beállításaiban mutatja, a WebDAV alatt.',
+  'opt.cloudUrlHint': 'Az a cím, amellyel a felhőt a böngészőben megnyitja. A többit az ArrowLoop teszi hozzá.',
   'opt.userHint': 'A név, amellyel bejelentkezel, nem a megjelenített név és nem az e-mail. Az alkalmazástoken ugyanezzel a névvel használható.',
   'opt.passHint': 'A fiók jelszava. Ahol a szolgáltatás alkalmazásjelszavakat kínál, azok közül egy biztonságosabb: külön visszavonható anélkül, hogy megváltoztatnád a máshol használt jelszavadat.',
   'opt.passCloudHint': 'Ide alkalmazástoken kell, NEM a bejelentkezési jelszavad. Hozz létre egyet a felhőben (Nextcloud: Beállítások, Biztonság, Alkalmazásjelszó létrehozása. OpenCloud: Fiók, Alkalmazástokenek. OxiCloud: Profil, Alkalmazásjelszavak), másold ki egészben, és figyelj a végén lévő szóközre. Az OpenCloud a bejelentkezési jelszót eleve elutasítja, a token pedig külön visszavonható, ha ez a telefon egyszer elveszne.',
