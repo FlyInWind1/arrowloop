@@ -66,11 +66,14 @@ describe('the channel chooser', () => {
     ])
   })
 
-  it("explains each service in its tile's bubble", () => {
+  it("explains a service in its tile's bubble unless its name says it", () => {
     const chooser = openChooser()
     const item = within(chooser).getByRole('button', { name: 'ntfy' }).closest('li')!
     expect(item.querySelector('.glim-readme-btn-hint')).not.toBeNull()
     expect(item.textContent).not.toContain('Publishes each message')
+    for (const name of ['Discord', 'Slack']) {
+      expect(within(chooser).getByRole('button', { name }).closest('li')!.querySelector('.glim-readme-btn-hint')).toBeNull()
+    }
   })
 
   it("lights a brand's tile in its own colour and a generic one in the accent", () => {

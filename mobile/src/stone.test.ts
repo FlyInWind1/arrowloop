@@ -66,7 +66,7 @@ test("under OLED a card stays a visible step off the black for every preset", ()
 /** The two halves of the surface2 GlimStone sets inside a card without cards, from tokens.css. */
 function flatSurface2(oled: boolean): { light: Step; dark: Step } {
   const css = readFileSync(require.resolve("@glimstone/core/tokens.css"), "utf8");
-  const selector = oled ? ':where(:root[data-layout="flat"][data-oled]) :is(.glim-card, .glim-panel) {' : ':where(:root[data-layout="flat"]) :is(.glim-card, .glim-panel) {';
+  const selector = `:where(:root[data-layout="flat"]${oled ? "[data-oled]" : ""}) :is(.glim-card, .glim-panel):where(:not(.glim-modal-card *, .glim-sheet-panel *)) {`;
   const blocks = css.split(selector).slice(1).map((rest) => rest.slice(0, rest.indexOf("}")));
   const rule = blocks.find((block) => block.includes("--stone-surface2:"));
   const steps = [...(rule ?? "").matchAll(/oklch\(from var\(--tone\) ([\d.]+) calc\(min\(calc\(c \* ([\d.]+)\), ([\d.]+)\) \* var\(--tone-strength\)\) h\)/g)];

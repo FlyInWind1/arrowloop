@@ -152,7 +152,7 @@ describe('the gate', () => {
     await waitFor(() => expect(signInPage()).not.toBeNull())
     expect(document.querySelector('#login-password')).not.toBeNull()
     expect(buttons()).toEqual(['submit'])
-    expect(screen.getByText('Forgot password?').className).toBe('glim-signin-forgot')
+    expect(screen.getByText('Forgot password?').classList).toContain('glim-signin-forgot')
 
     fireEvent.change(document.querySelector('#login-password')!, { target: { value: 'hunter2' } })
     fireEvent.submit(signInPage()!)

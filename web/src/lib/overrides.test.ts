@@ -24,6 +24,13 @@ describe('the parts drawn differently from GlimStone', () => {
     expect(css).toMatch(/:root:not\(\[data-layout="flat"\]\) \.glim-panel \.glim-instance \.glim-btn--subtle[^{]*\{\s*background-color: var\(--stone-surface3\);/)
   })
 
+  it('keeps the two sides and the open part of the job window filled', () => {
+    const parts = rule(':where(:root:not([data-layout="flat"]) .glim-modal-card) :is(.al-way-side, .al-part-panel)')
+    expect(parts).toContain('background-color: var(--stone-surface2)')
+    expect(parts).toContain('--pill-ground: var(--stone-surface3)')
+    expect(parts).toContain('--field-rest:')
+  })
+
   it('leaves the arrows out of a number field whose unit is a dropdown', () => {
     expect(rule('.glim-unit-field > .glim-num-steppers')).toContain('display: none')
     expect(rule('.glim-unit-field')).toContain('--unit-field-arrows: 0px')

@@ -4,7 +4,7 @@ import { SvgXml } from "react-native-svg";
 import { useMotion } from "../motion";
 import { useAppearance } from "../settings";
 import type { Theme } from "../ui";
-import { ART_MOTION, artPalette, DRIFT, idleOf, layerOf, ORBIT_RADIUS, partXml, popDelay, VIEW, type ArtMotion, type Moving } from "./drawing";
+import { ART_MOTION, artPalette, DRIFT, IDLE_ROUNDS, idleOf, layerOf, ORBIT_RADIUS, partXml, popDelay, VIEW, type ArtMotion, type Moving } from "./drawing";
 import { DRAWINGS } from "./drawings";
 
 export type PictureKind = keyof typeof DRAWINGS;
@@ -138,24 +138,30 @@ function Pop({ part, layer, clock, m, k, children }: { part: Moving; layer: numb
 /** The plus or mark drifting round a small ellipse, or a spark circling a point below it. */
 function Idle({ part, layer, m, k, kind, children }: { part: Moving; layer: number; m: ArtMotion; k: number; kind: "drift" | "orbit"; children: ReactNode }) {
   const phase = useRef(new Animated.Value(0)).current;
-  const { from, round } = idleOf(layer, m, kind);
+  const { from, move, rest } = idleOf(layer, m);
   const moving = m.dur > 0 && m.idle > 0;
   useEffect(() => {
     if (!moving) return;
     phase.setValue(0);
     const run = Animated.sequence([
       Animated.delay(from),
-      Animated.loop(Animated.timing(phase, { toValue: 1, duration: round, easing: Easing.linear, useNativeDriver: true })),
+      Animated.loop(
+        Animated.sequence([
+          Animated.timing(phase, { toValue: 1, duration: move, easing: kind === "orbit" ? SWAY : Easing.linear, useNativeDriver: true }),
+          Animated.delay(rest),
+        ]),
+        { iterations: IDLE_ROUNDS },
+      ),
     ]);
     run.start();
     return () => run.stop();
-  }, [phase, from, round, moving]);
+  }, [phase, from, move, rest, kind, moving]);
   if (!moving) return <View style={StyleSheet.absoluteFill}>{children}</View>;
   const style =
     kind === "drift"
       ? {
           transform: [
-            { translateX: phase.interpolate({ inputRange: [0, 0.25, 0.75, 1], outputRange: [0, 1, -1, 0].map((v) => v * DRIFT.x * m.idle * k) }) },
+            { translateX: phase.interpolate({ inputRange: [0, 0.25, 0.75, 1], outputRange: [0, 1, -1, 0].map((v) => v * DRIFT.x * m.idle * k), easing: SWAY }) },
             { translateY: phase.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, DRIFT.y * m.idle * k, 0], easing: SWAY }) },
           ],
         }

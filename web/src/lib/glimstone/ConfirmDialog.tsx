@@ -8,7 +8,7 @@
 // because Escape and the trap must work after focus has left this subtree.
 // `ref` (a plain prop in React 19) is the card the hook traps focus in.
 import type { ReactNode, Ref } from "react";
-import { leaveBehind, splitQuestion, watchButtonRowFit, type ConfirmAsk } from "@glimstone/core";
+import { leaveBehind, splitQuestion, watchButtonRowFit, type ConfirmAsk, type WindowSize } from "@glimstone/core";
 import { ConfirmButton } from "@glimstone/react/ConfirmButton";
 import { Badge } from "./Badge.tsx";
 import { Button } from "./Button.tsx";
@@ -29,7 +29,7 @@ export interface ConfirmDialogProps {
   cancelLabel: string;
   /** A control the confirming action needs an answer to, such as "also remove
    *  X?", shown under the message so the question is asked in one window.
-   *  Keep it to a switch or two. */
+   *  A switch or two, or the files it is about in a window of `size` large. */
   extra?: ReactNode;
   /** Glyph for the confirm button. The action changes per call site, so no
    *  fixed key can name it; without one the button beside a glyphed Cancel
@@ -41,6 +41,8 @@ export interface ConfirmDialogProps {
   closeLabel?: string;
   /** Makes Confirm ask once more before it answers, as a ConfirmButton does. */
   confirmAsk?: ConfirmAsk;
+  /** How wide the card is: `small` (400px) for a question, `large` (720px) for one with a list under it. A picture sets the width of its own. */
+  size?: WindowSize;
   /** While what was confirmed runs: Confirm shows the busy ring and Cancel waits. */
   busy?: boolean;
   onConfirm: () => void;
@@ -59,6 +61,7 @@ export function ConfirmDialog({
   cancelLabel,
   closeLabel,
   confirmAsk,
+  size = "small",
   busy,
   onConfirm,
   onCancel,
@@ -81,7 +84,7 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-labelledby="confirmdialog-title"
         aria-describedby={picture && !detail ? undefined : "confirmdialog-message"}
-        className={`glim-modal-card ${picture ? "glim-window glim-window--picture" : "glim-window--small"}`}
+        className={`glim-modal-card ${picture ? "glim-window glim-window--picture" : `glim-window--${size}`}`}
       >
         {picture ? (
           <>

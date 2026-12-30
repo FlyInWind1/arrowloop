@@ -39,6 +39,14 @@ test("More is always the glyph alone, whatever the card passes", () => {
   assert.match(more, /\bglyphOnly(?!=)/);
 });
 
+test("a group in a window lies flat, since the window is the card", () => {
+  const ui = readFileSync(join(SRC, "ui.tsx"), "utf8");
+  const sheet = ui.slice(ui.indexOf("export function Sheet({"), ui.indexOf("export function SubCard({"));
+  assert.match(sheet, /<InSheet\.Provider value>\s*\{children\}/);
+  const group = ui.slice(ui.indexOf("export function SubCard({"));
+  assert.match(group, /const bare = theme\.flat \|\| inSheet;/);
+});
+
 function sources(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);

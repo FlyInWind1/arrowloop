@@ -236,7 +236,8 @@ function ChannelPicker({
         label: kindLabel(k),
         mark: newOnMark(MARKS[k], k === 'shoutrrr' ? 'notify-shoutrrr' : undefined),
         group: STANDARDS.includes(k) ? 'standards' : 'services',
-        hint: t(HINTS[k]),
+        // The two names say it all: a message goes into a channel there.
+        hint: k === 'discord' || k === 'slack' ? undefined : t(HINTS[k]),
       }))}
       groups={[
         { id: 'services', title: t('notify.pickServices') },

@@ -81,12 +81,6 @@ body {
   box-shadow: var(--elevation-bare, none);
 }
 
-/* What an import brings names folders and servers, which need the room of a
-   list rather than of a question. */
-.glim-modal-card.glim-window--small:has(.al-import-plan) {
-  max-width: 45rem;
-}
-
 /* An instance card's strip carries the accent, or the card's own rainbow
    colour, and the logo stands on it in black or white. */
 .glim-instance-mark {
@@ -184,6 +178,24 @@ body {
   display: grid;
   grid-template-columns: repeat(5, auto);
   justify-content: start;
+}
+
+/* GlimStone lays a group in a window flat. The two sides of a job and the part
+   that hangs from its tab keep their fill, or the bridge would have no piers
+   and the tab nothing to stand on. */
+:where(:root:not([data-layout="flat"]) .glim-modal-card) :is(.al-way-side, .al-part-panel) {
+  --field-rest: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.09));
+  --field-hover: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.11));
+  --pill-ground: var(--stone-surface3);
+  padding: var(--space-8);
+  border-radius: var(--radius-nested);
+  background-color: var(--stone-surface2);
+}
+:where(:root:not([data-layout="flat"]) .glim-modal-card :is(.al-way-side, .al-part-panel)) :is(.glim-btn--subtle:not(:disabled, [aria-disabled="true"]), .glim-sel--chip .glim-sel-seg:not(.glim-active)) {
+  background-color: var(--stone-surface3);
+}
+:where(:root:not([data-layout="flat"]) .glim-modal-card :is(.al-way-side, .al-part-panel)) :is(.glim-btn--subtle:not(:disabled, [aria-disabled="true"]):is(:hover, :focus-visible), .glim-sel--chip .glim-sel-seg:not(.glim-active, :disabled):hover, .glim-sel-tile:not(.glim-active):hover) {
+  background-color: var(--hover-raised);
 }
 
 /* The piers of the bridge, one for each side of a job. The logo and the name
@@ -576,12 +588,6 @@ body {
 .group:has(> .glim-brand-tile:focus-visible) .glim-readme-btn-hint .glim-info-icon {
   color: var(--tile-ink);
   opacity: 1;
-}
-@media (hover: hover) {
-  .group:hover .glim-readme-btn-hint .glim-info-icon {
-    color: var(--tile-ink);
-    opacity: 1;
-  }
 }
 
 /* Page actions (components/PageActions.tsx) stick to the bottom of the

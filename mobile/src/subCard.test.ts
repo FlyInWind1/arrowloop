@@ -12,5 +12,5 @@ test("a group's title is a plain line inside it, whatever the layout", () => {
 });
 
 test("only the default layout fills a group", () => {
-  assert.match(card, /flat \? styles\.sub : \[styles\.sub, styles\.subFilled, \{ backgroundColor: p\.surface2/);
+  assert.match(card, /bare \? \[styles\.sub, .*\] : \[styles\.sub, styles\.subFilled, \{ backgroundColor: p\.surface2/);
 });

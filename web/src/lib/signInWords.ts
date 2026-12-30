@@ -124,6 +124,7 @@ export function cardText(t: Translate, lang: string): SignInText {
     back: t('preview.back'),
     resetCode: t('reset.code'),
     resetCodeTip: t('signin.logCodeTip'),
+    resetCodePlaceholder: '',
     newPassword: t('password.new'),
     confirmPassword: field.confirm,
     setPassword: t('password.saveFirst'),

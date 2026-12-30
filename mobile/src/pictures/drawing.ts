@@ -121,10 +121,12 @@ export function popDelay(layer: number, m: ArtMotion): number {
   return m.dur * 0.6 + layer * m.step;
 }
 
-/** When a popped part starts to idle, and how long one round of it takes. */
-export function idleOf(layer: number, m: ArtMotion, kind: "drift" | "orbit"): { from: number; round: number } {
-  const from = m.dur * 1.6 + layer * m.step;
-  return { from, round: kind === "drift" ? m.dur * 4.5 : m.dur * (4.5 + layer * 0.75) };
+/** How often a part moves before it stops for good, about three minutes at `wild`. */
+export const IDLE_ROUNDS = 18;
+
+/** When a popped part starts to idle, and how long it then moves and rests in each round. */
+export function idleOf(layer: number, m: ArtMotion): { from: number; move: number; rest: number } {
+  return { from: m.dur * 1.6 + layer * m.step, move: m.dur * 4.5, rest: m.dur * 9 };
 }
 
 /** The reach of a small picture's drift and of a spark's circle, in the picture's units. */

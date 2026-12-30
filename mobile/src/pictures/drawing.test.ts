@@ -8,6 +8,7 @@ import {
   artPalette,
   deepenOklab,
   DRIFT,
+  IDLE_ROUNDS,
   idleOf,
   layerOf,
   mixOklab,
@@ -150,15 +151,20 @@ test("the motion figures are GlimStone's art dials at every level", () => {
   }
 });
 
-test("a small picture drifts and circles as an empty state's does on the web", () => {
+test("a small picture moves, rests and stops as an empty state's does on the web", () => {
   const small = css.slice(css.indexOf(":is(.glim-choice-art, .glim-empty-art) .glim-art .glim-art-pop.glim-art-idle {"));
-  assert.match(small, /--art-idle-round: calc\(var\(--motion-art-dur\) \* 4\.5\);/);
+  assert.match(small, /--art-idle-round: calc\(var\(--motion-art-dur\) \* 13\.5\);/);
+  assert.match(css, /--art-orbit-round: calc\(var\(--motion-art-dur\) \* 13\.5\);/);
+  assert.match(css, new RegExp(`glim-art-idle-y var\\(--art-idle-round\\) \\S+ \\S+ \\S+ \\S+ ${IDLE_ROUNDS},`));
+  assert.match(css, new RegExp(`glim-art-orbit var\\(--art-orbit-round\\) \\S+ \\S+ \\S+ \\S+ ${IDLE_ROUNDS};`));
   assert.equal(num(small, "--art-idle-x"), DRIFT.x);
   assert.equal(num(small, "--art-idle-y"), DRIFT.y);
   assert.match(css, new RegExp(`var\\(--art-orbit-r, ${ORBIT_RADIUS}px\\)`));
   const m = ART_MOTION.wild;
-  assert.equal(idleOf(3, m, "drift").round, m.dur * 4.5);
-  assert.equal(idleOf(4, m, "orbit").round, m.dur * (4.5 + 4 * 0.75));
+  const { move, rest } = idleOf(3, m);
+  assert.equal(move + rest, m.dur * 13.5);
+  assert.equal(rest, 2 * move);
+  assert.ok(idleOf(4, m).from > idleOf(3, m).from);
 });
 
 test("deeper parts pop later, and nothing waits at off", () => {
@@ -166,5 +172,5 @@ test("deeper parts pop later, and nothing waits at off", () => {
   assert.ok(popDelay(layerOf("accent"), m) < popDelay(layerOf("mote", 0), m));
   assert.ok(popDelay(layerOf("mote", 0), m) < popDelay(layerOf("mote", 1), m));
   assert.equal(popDelay(layerOf("mote", 1), ART_MOTION.off), 0);
-  assert.equal(idleOf(6, ART_MOTION.off, "orbit").round, 0);
+  assert.equal(idleOf(6, ART_MOTION.off).move, 0);
 });

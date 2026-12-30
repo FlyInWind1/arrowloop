@@ -99,12 +99,10 @@ describe('the provider picker', () => {
     expect(rule.slice(0, rule.indexOf('}'))).toContain('background-color: var(--tile);')
   })
 
-  it('gives the (i) the ink of a lit button, under the pointer and on keyboard focus', () => {
-    for (const lit of ['.group:has(> .glim-brand-tile:focus-visible)', '.group:hover']) {
-      const at = styles.indexOf(`${lit} .glim-readme-btn-hint .glim-info-icon {`)
-      expect(at).toBeGreaterThan(-1)
-      expect(styles.slice(at, styles.indexOf('}', at))).toContain('color: var(--tile-ink);')
-    }
+  it('gives the (i) the ink of a button lit by keyboard focus', () => {
+    const at = styles.indexOf('.group:has(> .glim-brand-tile:focus-visible) .glim-readme-btn-hint .glim-info-icon {')
+    expect(at).toBeGreaterThan(-1)
+    expect(styles.slice(at, styles.indexOf('}', at))).toContain('color: var(--tile-ink);')
   })
 
   // A colour class on the glyph itself would outrank the lit ink on its box.

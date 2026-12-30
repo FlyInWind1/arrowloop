@@ -501,6 +501,8 @@ export function Card({
  * button and a track would vanish into, so they step up to surface3.
  */
 export const OnWell = createContext(false);
+/** Whether a group stands in a window, which is one card already. */
+const InSheet = createContext(false);
 /**
  * A text field's ground. In a filled sub-card it takes the deeper wash on the
  * well, since its usual ground is the well's own surface2. With the keyboard
@@ -714,7 +716,7 @@ export function Sheet({
             contentContainerStyle={styles.sheetBody}
             keyboardShouldPersistTaps="handled"
           >
-            {children}
+            <InSheet.Provider value>{children}</InSheet.Provider>
           </ScrollView>
           <View style={styles.sheetFoot}>
             <ButtonRow>{foot ?? <Button label={t("common.close")} labelKey="common.close" onPress={onClose} />}</ButtonRow>
@@ -892,9 +894,10 @@ export function nested(c: Corners): Corners {
 
 /**
  * GlimStone's sub-card, for each of several things a card lists. With cards it
- * is a filled group in surface2, without them it lies on its card. Its title
- * is a plain line either way, so the group reads as part of its card. With
- * `onPress` the whole group opens its object.
+ * is a filled group in surface2, without them it lies on its card, and in a
+ * window it always lies flat. Its title is a plain line either way, so the
+ * group reads as part of its card. With `onPress` the whole group opens its
+ * object.
  */
 export function SubCard({
   title,
@@ -908,9 +911,12 @@ export function SubCard({
   onPress?: () => void;
   children?: ReactNode;
 }) {
-  const { p, corners, flat } = useTheme();
+  const theme = useTheme();
+  const { p, corners } = theme;
+  const inSheet = useContext(InSheet);
+  const bare = theme.flat || inSheet;
   const body = (
-    <OnWell.Provider value={!flat}>
+    <OnWell.Provider value={!bare}>
       {title ? (
         <View style={styles.subHead}>
           <Text style={[styles.subTitle, { color: p.text }]} accessibilityRole="header" numberOfLines={2}>
@@ -922,7 +928,7 @@ export function SubCard({
       {children}
     </OnWell.Provider>
   );
-  const style = flat ? styles.sub : [styles.sub, styles.subFilled, { backgroundColor: p.surface2, ...nested(corners.card) }];
+  const style = bare ? [styles.sub, inSheet && title ? styles.subInSheet : null] : [styles.sub, styles.subFilled, { backgroundColor: p.surface2, ...nested(corners.card) }];
   if (!onPress) return <View style={style}>{body}</View>;
   return (
     <Press onPress={onPress} accessibilityRole="button" android_ripple={{ color: p.hover }} style={style}>
@@ -2593,6 +2599,7 @@ const styles = StyleSheet.create({
   disclosureHead: { flex: 1, flexDirection: "row", alignItems: "center", gap: space.xs },
   disclosureText: { flexShrink: 1, fontSize: text.section, fontWeight: "600" },
   subFilled: { padding: space.lg },
+  subInSheet: { marginTop: space.sm },
   subHead: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: 24 },
   subTitle: { flexShrink: 1, fontSize: text.section, fontWeight: "600" },
   axisRow: { flexDirection: "row", alignItems: "center", gap: space.sm },
