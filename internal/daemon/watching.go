@@ -189,9 +189,10 @@ func (r *Runner) startWatcher(ctx, round context.Context, j job.Job, prev *watch
 		rec, err := r.RunAutomatically(ctx, key)
 		switch {
 		case errors.Is(err, ErrAlreadyRunning):
-			// The run going may have read the folder before the change, so
-			// the job runs once more after it, as for a request.
-			if !r.keepRequest(key) {
+			// If the run going has not written yet, stop it so the next
+			// run sees the whole change in one plan. Otherwise let it
+			// finish and run once more after it, as for a request.
+			if !r.restartForChange(key) && !r.keepRequest(key) {
 				go r.runRequested(key)
 			}
 		case errors.Is(err, ErrWithdrawn):
