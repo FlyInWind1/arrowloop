@@ -2210,7 +2210,7 @@ const lv: Translations = {
   'readToken.add': 'Izveidot marķieri',
   'info.versionHint': 'Noklikšķinot uz numura, atveras tas, kas tajā laidienā mainījies.',
   'info.glimstoneHint': 'Dizaina valoda',
-  'info.rcloneHint': 'rclone ir atvērtā koda programma, kas kopē un sinhronizē failus starp lokālajiem diskiem un vairāk nekā 70 krātuves pakalpojumiem, no mākoņa diskiem līdz S3 un SFTP. ArrowLoop katru uzdevumu izpilda caur to.',
+  'info.rcloneHint': 'rclone ir atvērtā koda programma, kas kopē un sinhronizē failus starp lokālajiem diskiem un vairāk nekā 70 krātuves pakalpojumiem.',
   'info.adiantumHint': 'Šifrē datubāzes ar tavu vēsturi un failu nosaukumiem.',
   'info.ageHint': 'Šifrē datus, ko ArrowLoop glabā, piemēram, tavus saglabātos pieteikšanās datus un bloķētas rezerves kopijas mērķus.',
   'info.parleyportHint': 'Sapāro tavas ArrowLoop instances un pārvieto failus starp tām.',

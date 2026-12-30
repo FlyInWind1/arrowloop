@@ -2210,7 +2210,7 @@ const zh: Translations = {
   'readToken.add': '生成令牌',
   'info.versionHint': '点击版本号，可查看该版本的更新内容。',
   'info.glimstoneHint': '设计语言',
-  'info.rcloneHint': 'rclone 是一款开源程序，可在本地磁盘与 70 多种存储服务之间复制和同步文件，从云盘到 S3 和 SFTP。ArrowLoop 的每个任务都通过它运行。',
+  'info.rcloneHint': 'rclone 是一款开源程序，可在本地磁盘与 70 多种存储服务之间复制和同步文件。',
   'info.adiantumHint': '加密包含历史记录和文件名的数据库。',
   'info.ageHint': '加密 ArrowLoop 保存的数据，例如你保存的登录信息和锁定备份中的目标。',
   'info.parleyportHint': '为你的 ArrowLoop 实例配对，并在它们之间传递文件。',

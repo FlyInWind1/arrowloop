@@ -2210,7 +2210,7 @@ const ro: Translations = {
   'readToken.add': 'Creează un token',
   'info.versionHint': 'Un clic pe un număr arată ce s-a schimbat în versiunea respectivă.',
   'info.glimstoneHint': 'Limbajul de design',
-  'info.rcloneHint': 'rclone este un program open source care copiază și sincronizează fișiere între discuri locale și peste 70 de servicii de stocare, de la unități cloud până la S3 și SFTP. ArrowLoop rulează fiecare sarcină prin el.',
+  'info.rcloneHint': 'rclone este un program open source care copiază și sincronizează fișiere între discuri locale și peste 70 de servicii de stocare.',
   'info.adiantumHint': 'Criptează bazele de date cu istoricul tău și numele fișierelor.',
   'info.ageHint': 'Criptează datele pe care le păstrează ArrowLoop, cum ar fi datele de autentificare salvate și destinațiile dintr-o copie de rezervă blocată.',
   'info.parleyportHint': 'Împerechează instanțele tale ArrowLoop și mută fișiere între ele.',

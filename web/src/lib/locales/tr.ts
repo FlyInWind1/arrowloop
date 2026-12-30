@@ -2210,7 +2210,7 @@ const tr: Translations = {
   'readToken.add': 'Belirteç oluştur',
   'info.versionHint': 'Bir numaraya tıklamak, o sürümde nelerin değiştiğini gösterir.',
   'info.glimstoneHint': 'Tasarım dili',
-  'info.rcloneHint': 'rclone, dosyaları yerel diskler ile 70’ten fazla depolama hizmeti arasında kopyalayan ve eşitleyen açık kaynaklı bir programdır; bulut sürücülerden S3 ve SFTP’ye kadar. ArrowLoop her işi onun üzerinden çalıştırır.',
+  'info.rcloneHint': 'rclone, dosyaları yerel diskler ile 70’ten fazla depolama hizmeti arasında kopyalayan ve eşitleyen açık kaynaklı bir programdır.',
   'info.adiantumHint': 'Geçmişini ve dosya adlarını içeren veritabanlarını şifreler.',
   'info.ageHint': 'ArrowLoop’un sakladığı verileri şifreler, örneğin kayıtlı girişlerini ve kilitli bir yedekteki hedefleri.',
   'info.parleyportHint': 'ArrowLoop örneklerini eşleştirir ve aralarında dosya taşır.',

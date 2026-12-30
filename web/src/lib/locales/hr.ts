@@ -2210,7 +2210,7 @@ const hr: Translations = {
   'readToken.add': 'Izradi token',
   'info.versionHint': 'Klik na broj otvara popis promjena u toj verziji.',
   'info.glimstoneHint': 'Dizajnerski jezik',
-  'info.rcloneHint': 'rclone je program otvorenog koda koji kopira i sinkronizira datoteke između lokalnih diskova i više od 70 usluga za pohranu, od diskova u oblaku do S3 i SFTP. ArrowLoop svaki zadatak izvodi preko njega.',
+  'info.rcloneHint': 'rclone je program otvorenog koda koji kopira i sinkronizira datoteke između lokalnih diskova i više od 70 usluga za pohranu.',
   'info.adiantumHint': 'Šifrira baze podataka s tvojom poviješću i nazivima datoteka.',
   'info.ageHint': 'Šifrira podatke koje ArrowLoop čuva, primjerice tvoje spremljene prijave i odredišta u zaključanoj sigurnosnoj kopiji.',
   'info.parleyportHint': 'Uparuje tvoje ArrowLoop instance i prenosi datoteke među njima.',

@@ -2210,7 +2210,7 @@ const ms: Translations = {
   'readToken.add': 'Buat token',
   'info.versionHint': 'Klik pada nombor untuk melihat apa yang berubah dalam keluaran itu.',
   'info.glimstoneHint': 'Bahasa reka bentuk',
-  'info.rcloneHint': 'rclone ialah program sumber terbuka yang menyalin dan menyegerakkan fail antara cakera tempatan dan lebih 70 perkhidmatan storan, daripada pemacu awan hingga S3 dan SFTP. ArrowLoop menjalankan setiap tugas melaluinya.',
+  'info.rcloneHint': 'rclone ialah program sumber terbuka yang menyalin dan menyegerakkan fail antara cakera tempatan dan lebih 70 perkhidmatan storan.',
   'info.adiantumHint': 'Menyulitkan pangkalan data yang mengandungi sejarah dan nama fail anda.',
   'info.ageHint': 'Menyulitkan data yang disimpan ArrowLoop, seperti log masuk anda yang disimpan dan sasaran dalam sandaran yang dikunci.',
   'info.parleyportHint': 'Menggandingkan instans ArrowLoop anda dan memindahkan fail antara mereka.',

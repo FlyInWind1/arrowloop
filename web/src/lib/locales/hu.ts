@@ -2210,7 +2210,7 @@ const hu: Translations = {
   'readToken.add': 'Token létrehozása',
   'info.versionHint': 'A számra kattintva megtekinthető, mi változott az adott kiadásban.',
   'info.glimstoneHint': 'A tervezési nyelv',
-  'info.rcloneHint': 'Az rclone nyílt forráskódú program, amely fájlokat másol és szinkronizál helyi lemezek és több mint 70 tárhelyszolgáltatás között, a felhőmeghajtóktól az S3-ig és az SFTP-ig. Az ArrowLoop minden feladatot ezen keresztül futtat.',
+  'info.rcloneHint': 'Az rclone nyílt forráskódú program, amely fájlokat másol és szinkronizál helyi lemezek és több mint 70 tárhelyszolgáltatás között.',
   'info.adiantumHint': 'Titkosítja az előzményeidet és a fájlneveket tartalmazó adatbázisokat.',
   'info.ageHint': 'Titkosítja az ArrowLoop által tárolt adatokat, például a mentett belépéseidet és egy zárolt biztonsági mentés célhelyeit.',
   'info.parleyportHint': 'Párosítja az ArrowLoop-példányaidat, és fájlokat visz át közöttük.',

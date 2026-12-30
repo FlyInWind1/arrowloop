@@ -2210,7 +2210,7 @@ const vi: Translations = {
   'readToken.add': 'Tạo token',
   'info.versionHint': 'Bấm vào một số phiên bản để xem phiên bản đó đã thay đổi gì.',
   'info.glimstoneHint': 'Ngôn ngữ thiết kế',
-  'info.rcloneHint': 'rclone là một chương trình mã nguồn mở sao chép và đồng bộ tệp giữa ổ đĩa cục bộ và hơn 70 dịch vụ lưu trữ, từ ổ đĩa đám mây đến S3 và SFTP. ArrowLoop chạy mọi công việc thông qua nó.',
+  'info.rcloneHint': 'rclone là một chương trình mã nguồn mở sao chép và đồng bộ tệp giữa ổ đĩa cục bộ và hơn 70 dịch vụ lưu trữ.',
   'info.adiantumHint': 'Mã hóa các cơ sở dữ liệu chứa lịch sử và tên tệp của bạn.',
   'info.ageHint': 'Mã hóa dữ liệu ArrowLoop lưu giữ, như thông tin đăng nhập đã lưu của bạn và các đích trong một bản sao lưu đã khóa.',
   'info.parleyportHint': 'Ghép nối các phiên bản ArrowLoop của bạn và chuyển tệp giữa chúng.',

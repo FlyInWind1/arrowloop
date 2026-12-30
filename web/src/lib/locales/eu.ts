@@ -2210,7 +2210,7 @@ const eu: Translations = {
   'readToken.add': 'Sortu token bat',
   'info.versionHint': 'Zenbaki batean klik eginda, bertsio horretan zer aldatu den ikusiko duzu.',
   'info.glimstoneHint': 'Diseinu-hizkuntza',
-  'info.rcloneHint': 'rclone kode irekiko programa bat da, fitxategiak disko lokalen eta 70 biltegiratze-zerbitzu baino gehiagoren artean kopiatu eta sinkronizatzen dituena, hodeiko unitateetatik S3 eta SFTPraino. ArrowLoop-ek lan guztiak haren bidez exekutatzen ditu.',
+  'info.rcloneHint': 'rclone kode irekiko programa bat da, fitxategiak disko lokalen eta 70 biltegiratze-zerbitzu baino gehiagoren artean kopiatu eta sinkronizatzen dituena.',
   'info.adiantumHint': 'Zure historia eta fitxategi-izenak dituzten datu-baseak zifratzen ditu.',
   'info.ageHint': 'ArrowLoop-ek gordetzen dituen datuak zifratzen ditu, adibidez gordetako sarbideak eta babeskopia blokeatu bateko helburuak.',
   'info.parleyportHint': 'Zure ArrowLoop instantziak parekatzen ditu eta fitxategiak haien artean mugitzen ditu.',

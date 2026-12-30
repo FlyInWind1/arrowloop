@@ -2210,7 +2210,7 @@ const pt: Translations = {
   'readToken.add': 'Criar um token',
   'info.versionHint': 'Um clique num número mostra o que mudou nessa versão.',
   'info.glimstoneHint': 'A linguagem de design',
-  'info.rcloneHint': 'O rclone é um programa de código aberto que copia e sincroniza ficheiros entre discos locais e mais de 70 serviços de armazenamento, de discos na nuvem a S3 e SFTP. O ArrowLoop executa todas as tarefas através dele.',
+  'info.rcloneHint': 'O rclone é um programa de código aberto que copia e sincroniza ficheiros entre discos locais e mais de 70 serviços de armazenamento.',
   'info.adiantumHint': 'Cifra as bases de dados com o teu histórico e os nomes dos ficheiros.',
   'info.ageHint': 'Cifra os dados que o ArrowLoop guarda, como os teus acessos guardados e os destinos numa cópia de segurança bloqueada.',
   'info.parleyportHint': 'Emparelha as tuas instâncias do ArrowLoop e passa ficheiros entre elas.',
