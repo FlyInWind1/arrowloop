@@ -346,10 +346,11 @@ var migrations = []string{
 
 // What stopped a run, for Run.StopReason.
 const (
-	StoppedByHand  = "byHand"
-	StoppedPaused  = "paused"
-	StoppedRemoved = "removed"
-	StoppedEnding  = "ending"
+	StoppedByHand   = "byHand"
+	StoppedPaused   = "paused"
+	StoppedRemoved  = "removed"
+	StoppedEnding   = "ending"
+	StoppedByChange = "byChange"
 )
 
 // transferred is what the files a run copied hold together. A file that left

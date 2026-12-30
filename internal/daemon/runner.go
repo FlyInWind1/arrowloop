@@ -143,6 +143,9 @@ type Runner struct {
 	// others below are keyed by the job's Key, so a job renamed while it runs
 	// is still the job that runs.
 	inflight map[string]context.CancelCauseFunc
+	// prewrite holds the runs that have not started writing yet, so a
+	// filesystem change can stop one and let the next see a whole tree.
+	prewrite map[string]bool
 	// requested holds the jobs another app asked for while they ran; see
 	// Request.
 	requested map[string]bool
@@ -215,6 +218,7 @@ func New(cfg *job.Config, hist *history.DB, log func(string, ...any)) *Runner {
 		shadows:   shadows,
 		anomalies: found,
 		inflight:  map[string]context.CancelCauseFunc{},
+		prewrite:  map[string]bool{},
 		requested: map[string]bool{},
 		reload:    make(chan struct{}, 1),
 	}
@@ -844,7 +848,7 @@ func (r *Runner) executeOnce(ctx context.Context, j job.Job, only []string, show
 		p = plan.TakeBack(p, how.back)
 		r.log("%s: taking back %d files a safety brake refused to change", j.Name, len(p.Actions))
 		how.passed()
-		res, err := engine.ExecuteWatched(ctx, ends, db, p, compare, watcher)
+		res, err := r.executeWatched(ctx, j.Key(), ends, db, p, compare, watcher)
 		return res, p, err
 	}
 	if how.passed != nil {
@@ -853,11 +857,15 @@ func (r *Runner) executeOnce(ctx context.Context, j job.Job, only []string, show
 			return apply.Result{}, nil, err
 		}
 		how.passed()
-		res, err := engine.ExecuteWatched(ctx, ends, db, p, compare, watcher)
+		res, err := r.executeWatched(ctx, j.Key(), ends, db, p, compare, watcher)
 		return r.checked(ctx, j, ends, db, opt, watcher, res, p, err)
 	}
 	if only == nil && len(resolve) == 0 && len(flip) == 0 {
-		p, res, err := engine.OnceWatched(ctx, ends, db, opt, watcher)
+		p, compare, err := engine.Prepare(ctx, ends, db, opt)
+		if err != nil {
+			return apply.Result{}, nil, err
+		}
+		res, err := r.executeWatched(ctx, j.Key(), ends, db, p, compare, watcher)
 		return r.checked(ctx, j, ends, db, opt, watcher, res, p, err)
 	}
 
@@ -886,8 +894,15 @@ func (r *Runner) executeOnce(ctx context.Context, j job.Job, only []string, show
 		r.log("%s: a one-way job never writes to its source, so the rows turned around run as planned", j.Name)
 	}
 
-	res, err := engine.ExecuteWatched(ctx, ends, db, p, compare, watcher)
+	res, err := r.executeWatched(ctx, j.Key(), ends, db, p, compare, watcher)
 	return res, p, err
+}
+
+// executeWatched closes the pre-write window before any file is touched.
+func (r *Runner) executeWatched(ctx context.Context, key string, ends apply.Ends, db *state.DB,
+	p *plan.Plan, compare plan.Options, watcher apply.Progress) (apply.Result, error) {
+	r.markWriting(key)
+	return engine.ExecuteWatched(ctx, ends, db, p, compare, watcher)
 }
 
 // waitingDeletes makes the note naming the deletions a job leaves until
@@ -1026,6 +1041,7 @@ func (r *Runner) claim(name string, stop context.CancelCauseFunc) bool {
 		return false
 	}
 	r.inflight[name] = stop
+	r.prewrite[name] = true
 	return true
 }
 
@@ -1043,6 +1059,31 @@ func stopReason(ctx context.Context) string {
 		return string(why)
 	}
 	return history.StoppedEnding
+}
+
+// markWriting ends the window in which a watcher change can stop a run. Once
+// a run starts writing, it is left to finish so no transfer is cut in half.
+func (r *Runner) markWriting(key string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	delete(r.prewrite, key)
+}
+
+// restartForChange stops a run still listing or comparing, so the next run
+// sees the change as a whole instead of half of it. It reports whether it
+// stopped one; the cancelled run releases its claim and the request queued
+// here starts the next one.
+func (r *Runner) restartForChange(key string) bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	stop, running := r.inflight[key]
+	if !running || !r.prewrite[key] {
+		return false
+	}
+	r.requested[key] = true
+	r.log("%s: stopping before writing, the folder changed", r.calledLocked(key))
+	stop(stoppedBy(history.StoppedByChange))
+	return true
 }
 
 // Cancel stops a run that is in progress, and says whether there was one. The
@@ -1122,6 +1163,7 @@ func (r *Runner) end(key string, ev Event) {
 
 func (r *Runner) releaseLocked(key string) {
 	delete(r.inflight, key)
+	delete(r.prewrite, key)
 	delete(r.going, key)
 	if r.requested[key] {
 		delete(r.requested, key)
