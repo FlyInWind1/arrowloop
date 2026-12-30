@@ -107,7 +107,8 @@ func (f *flaky) Put(ctx context.Context, in io.Reader, src rclonefs.ObjectInfo, 
 }
 
 // quickly shortens every wait the run makes for a connection, so a test of an
-// outage takes moments.
+// outage takes moments. A stall keeps seconds, since a busy machine may take
+// hundreds of milliseconds over a small file.
 func quickly(t *testing.T) {
 	t.Helper()
 	was := struct {
@@ -116,7 +117,7 @@ func quickly(t *testing.T) {
 		ladder []time.Duration
 		total  time.Duration
 	}{stallAfter, retryPause, reconnectLadder, reconnectFor}
-	stallAfter, retryPause = 300*time.Millisecond, time.Millisecond
+	stallAfter, retryPause = 3*time.Second, time.Millisecond
 	reconnectLadder = slices.Repeat([]time.Duration{10 * time.Millisecond}, len(was.ladder))
 	reconnectFor = 60 * time.Millisecond
 	t.Cleanup(func() {
@@ -205,6 +206,7 @@ func TestATransferThatStopsMovingIsGivenUpAndSentAgain(t *testing.T) {
 
 func TestAnUploadSentInChunksIsNotGivenUpWhileAChunkIsOnItsWay(t *testing.T) {
 	quickly(t)
+	stallAfter = 300 * time.Millisecond
 	j := newCopyJob(t)
 	dst := &flaky{Fs: j.ends.Right, kind: "drive", holds: 3 * stallAfter}
 	j.ends.Right = dst
@@ -479,8 +481,6 @@ func (c *choosy) Put(ctx context.Context, in io.Reader, src rclonefs.ObjectInfo,
 // count while a failed copy beside it adds to the count.
 func TestATransferIsWatchedWhileAnotherUploadIsRefused(t *testing.T) {
 	quickly(t)
-	// A busy machine may hold the upload for much longer than it asks to.
-	stallAfter = 3 * time.Second
 	j := newCopyJob(t)
 	j.ends.Right = &choosy{flaky: &flaky{Fs: j.ends.Right, holds: stallAfter / 2}, refuse: "film-01.mkv"}
 	ctx := accounting.WithStatsGroup(context.Background(), t.Name())

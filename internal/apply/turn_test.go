@@ -52,6 +52,7 @@ func (p sharing) Upload(ctx context.Context, _, path string, body io.Reader, n i
 
 func TestAnUploadWaitingForItsTurnAtAPairedDeviceIsNotGivenUp(t *testing.T) {
 	quickly(t)
+	stallAfter = time.Second
 	srv := shares.New(func() []shares.Share { return []shares.Share{{ID: "docs", Path: t.TempDir(), Write: true}} })
 	srv.CallerOf = func(context.Context) (group.Caller, bool) {
 		return group.Caller{ID: "attic", Kind: member.KindInstance}, true
