@@ -53,6 +53,7 @@ func TestAnInstanceWithoutAPasswordSteersNoneWithOne(t *testing.T) {
 	if status, body := locked.send(t, http.MethodPost, "/api/instances/"+openID+"/jobs/photos/run", "{}"); status != http.StatusAccepted {
 		t.Errorf("a run on the instance without a password = %d %s", status, body)
 	}
+	waitForRun(t, open.harness, 1)
 }
 
 func TestInstancesThatBothHaveAPasswordSteerEachOther(t *testing.T) {
@@ -73,6 +74,7 @@ func TestInstancesThatBothHaveAPasswordSteerEachOther(t *testing.T) {
 			t.Errorf("%s = %d %s, want %d", route, status, body, want)
 		}
 	}
+	waitForRun(t, b.harness, 1)
 }
 
 // A release before the question does not say whether it is guarded.
