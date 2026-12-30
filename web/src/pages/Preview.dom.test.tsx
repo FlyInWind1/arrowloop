@@ -62,6 +62,11 @@ globalThis.ResizeObserver ??= class {
   unobserve() {}
 } as unknown as typeof ResizeObserver
 
+globalThis.IntersectionObserver ??= class {
+  observe() {}
+  disconnect() {}
+} as unknown as typeof IntersectionObserver
+
 afterEach(cleanup)
 
 const rowOf = async (path: string) =>
@@ -159,6 +164,23 @@ describe('the preview', () => {
       'report.docx': { kind: 'copy', from: 'left', to: 'right', versions: {} },
       'old.txt': { kind: 'delete', to: 'right', versions: {} },
     })
+  })
+
+  it('runs every file of a long plan, though it draws only the rows in reach', async () => {
+    const usual = planned
+    const actions = Array.from({ length: 1000 }, (_, i) => ({ ...plan.actions[0], path: `scan ${i}.pdf` }))
+    planned = () => Promise.resolve({ ...plan, actions })
+    run.mockClear()
+    try {
+      render(<Preview job="docs" onDone={() => undefined} />)
+      fireEvent.click(await screen.findByRole('checkbox', { name: 'Include scan 3.pdf' }))
+      expect(screen.getAllByRole('checkbox').length).toBeLessThan(200)
+      fireEvent.click(screen.getByRole('button', { name: 'Run 999 of 1000' }))
+      await waitFor(() => expect(run).toHaveBeenCalledOnce())
+      expect(run.mock.calls[0]![1]).toEqual(actions.map((a) => a.path).filter((path) => path !== 'scan 3.pdf'))
+    } finally {
+      planned = usual
+    }
   })
 
   it('holds a file called like a property of every object to its row as well', async () => {

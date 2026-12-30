@@ -1,10 +1,11 @@
 import { watchButtonRowFit } from '@glimstone/core'
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 
 import { FailureText } from '../components/FailureText'
 import { useClearance } from '../components/PageActions'
 import { JobProgress } from '../components/JobProgress'
-import { Empty, Num, Rows } from '../components/Shell'
+import { LongList } from '../components/LongList'
+import { Empty, Num } from '../components/Shell'
 import { SelectionMark } from '../components/SelectionMark'
 import { IconNotSynced, IconPlay, IconToLeft, IconToRight, IconWarning } from '../components/glyphs'
 import { Card } from '../lib/glimstone/Card'
@@ -119,6 +120,7 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
   const chosen = useMemo(() => ticked.map((a) => a.path), [ticked])
   const waiting = useMemo(() => (plan ? toConfirm(plan) : new Set<string>()), [plan])
   const turnable = useMemo(() => (oneWay ? [] : everything.filter(canFlip)), [everything, oneWay])
+  const turns = useMemo(() => new Set(turnable), [turnable])
 
   const resolutionOf = (a: Action): Resolution => resolutions.get(a.path) ?? a.resolve ?? 'both'
 
@@ -143,6 +145,30 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
     turnTo(next)
   }
 
+  // The page draws again on every event of any run, and its rows only where
+  // something about them changed.
+  const noTrash = config?.noTrash
+  const row = useCallback(
+    (a: Action) => (
+      <li key={`${a.kind}:${a.path}`}>
+        <Row
+          action={a}
+          ticked={!unticked.has(a.path)}
+          waits={waiting.has(a.path)}
+          onToggle={() => toggle(a.path)}
+          resolution={resolutionOf(a)}
+          onResolve={(next) => setResolutions((prev) => new Map(prev).set(a.path, next))}
+          flipped={flipped.has(a.path)}
+          onFlip={turns.has(a) ? () => flip(a.path) : undefined}
+          firstFlip={a === turnable[0]}
+          sides={[leftName, rightName]}
+          noTrash={noTrash}
+        />
+      </li>
+    ),
+    [unticked, waiting, resolutions, flipped, turns, turnable, leftName, rightName, noTrash],
+  )
+
   async function start() {
     setBusy(true)
     try {
@@ -154,7 +180,7 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
         ticked.map((a): [string, Shown] => [a.path, { kind: a.kind, from: a.from, to: a.to, versions: { left: a.left, right: a.right } }]),
       )
       const resolve = Object.fromEntries(ticked.filter((a) => a.kind === 'conflict').map((a) => [a.path, resolutionOf(a)]))
-      const turnedPaths = ticked.filter((a) => flipped.has(a.path) && turnable.includes(a)).map((a) => a.path)
+      const turnedPaths = ticked.filter((a) => flipped.has(a.path) && turns.has(a)).map((a) => a.path)
       await api.run(job, chosen, resolve, shown, turnedPaths)
       onDone()
     } catch (e) {
@@ -218,25 +244,9 @@ export function PreviewPlan({ job, onDone }: { job: string; onDone: () => void }
       {nothingToDo ? (
         <Empty art="preview">{t('preview.nothing')}</Empty>
       ) : (
-        <Rows className="glim-selecting flex flex-col gap-3 @3xl:gap-1.5">
-          {everything.map((a) => (
-            <li key={`${a.kind}:${a.path}`}>
-              <Row
-                action={a}
-                ticked={!unticked.has(a.path)}
-                waits={waiting.has(a.path)}
-                onToggle={() => toggle(a.path)}
-                resolution={resolutionOf(a)}
-                onResolve={(next) => setResolutions((prev) => new Map(prev).set(a.path, next))}
-                flipped={flipped.has(a.path)}
-                onFlip={turnable.includes(a) ? () => flip(a.path) : undefined}
-                firstFlip={a === turnable[0]}
-                sides={[leftName, rightName]}
-                noTrash={config?.noTrash}
-              />
-            </li>
-          ))}
-        </Rows>
+        <LongList items={everything} className="glim-selecting flex flex-col gap-3 @3xl:gap-1.5">
+          {row}
+        </LongList>
       )}
       <p className="text-subline text-stone-textMuted">
         {t('preview.unchanged', { count: plan.unchanged })}
@@ -318,14 +328,14 @@ function Skips({ title, skips }: { title: string; skips: Skip[] }) {
   const reason = useReason()
   return (
     <SubCard title={title}>
-      <ul className="flex flex-col gap-2">
-        {skips.map((s) => (
+      <LongList items={skips} className="flex flex-col gap-2">
+        {(s) => (
           <li key={s.path} className="text-subline">
             <span className="font-medium">{s.path}</span>
             <span className="text-stone-textMuted">, {reason(s.reason)}</span>
           </li>
-        ))}
-      </ul>
+        )}
+      </LongList>
     </SubCard>
   )
 }
