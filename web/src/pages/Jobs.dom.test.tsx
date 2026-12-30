@@ -6,7 +6,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { Finding } from '../lib/anomalies'
-import type { Job, OtherInstance, RawJob, Run } from '../lib/api'
+import type { Job, OtherInstance, RawJob, Run, RunEvent } from '../lib/api'
 import type { JobGroup } from '../lib/jobGroups'
 import { GoTo } from '../lib/goTo'
 import { en } from '../lib/i18n.data'
@@ -89,13 +89,13 @@ const opened = vi.fn((_name: string) => undefined)
 const went = vi.fn((_place: unknown) => undefined)
 const saved = vi.fn()
 
-function page({ jobs = [job('photos'), job('music')], findings = [] as Finding[], conflicts = [] as { job: string }[] } = {}) {
+function page({ jobs = [job('photos'), job('music')], findings = [] as Finding[], conflicts = [] as { job: string }[], progress = {} as Record<string, RunEvent>, speeds = {} as Record<string, number> } = {}) {
   render(
     <div className="glim-page-enter">
       <ToastProvider>
         <GoTo.Provider value={went}>
           <OpenJob.Provider value={opened}>
-            <Jobs jobs={jobs} findings={findings} progress={{}} conflicts={conflicts} onSaved={saved} />
+            <Jobs jobs={jobs} findings={findings} progress={progress} speeds={speeds} conflicts={conflicts} onSaved={saved} />
           </OpenJob.Provider>
         </GoTo.Provider>
       </ToastProvider>
@@ -1081,6 +1081,28 @@ describe('a job card in a narrow window', () => {
     expect(inCard.getByTestId('job-status').parentElement?.textContent).toContain('photos')
     const strip = inCard.getByRole('img', { name: /last ten runs/ })
     expect(strip.compareDocumentPosition(inCard.getAllByTestId('job-place')[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('shows how far a run is under its places, with the count and the speed below the bar', async () => {
+    page({
+      jobs: [job('photos', { running: true })],
+      progress: { photos: { job: 'photos', phase: 'progress', kind: 'copy', done: 1, total: 4 } },
+      speeds: { photos: 11 * 1024 * 1024 },
+    })
+    await loaded()
+    const inCard = within(card())
+    expect(inCard.getByTestId('job-status').textContent).toBe('Running')
+    const progress = inCard.getByTestId('job-progress')
+    expect(within(progress).getByRole('progressbar').getAttribute('aria-valuenow')).toBe('25')
+    expect(progress.textContent).toMatch(/1 of 4 · 25\s?% · 11 MB\/s$/)
+    expect(inCard.getAllByTestId('job-place')[1].compareDocumentPosition(progress) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(progress.compareDocumentPosition(inCard.getByTestId('job-times')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('says a run waits its turn while another one works', async () => {
+    page({ jobs: [job('photos', { running: true, queued: true })] })
+    await loaded()
+    expect(within(card()).getByTestId('job-progress').textContent).toBe('Waiting for another job to finish.')
   })
 
   it('says why the last run failed above the places', async () => {

@@ -20,7 +20,7 @@ test("a job card's buttons stand in one row at its foot, under every line of tex
   const buttons = between(card, "const buttons = (", "\n  );");
   assert.match(buttons, /<ButtonRow\b[\s\S]*<UnlockButton\b[\s\S]*<CardMenu\b[\s\S]*<Button\b/);
   const phone = between(card, ") : (\n        <>", "\n        </>");
-  const order = ["{state}", "{places}", "{when}", "{buttons}"].map((part) => phone.indexOf(part));
+  const order = ["{state}", "{places}", "{progressed}", "{when}", "{buttons}"].map((part) => phone.indexOf(part));
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
   assert.ok(order.every((at) => at >= 0));
   assert.match(phone, /\{buttons\}\s*$/);
@@ -34,12 +34,16 @@ test("a job card says how the job stands in its top corner, beside the name", ()
 
 test("a job card keeps the last runs under the badge, beside the first thing its last run left to say", () => {
   const card = between(jobs, "function JobCard(", "\n/** What lets a card");
-  assert.match(card, /const first = why \?\? found \?\? progressed;/);
   const state = between(card, "const state = (", "\n  );");
-  const order = ["{first}", "<RunStrip", "found", "progressed"].map((part) => state.indexOf(part));
+  const order = ["{why ?? found}", "<RunStrip", "{why ? found : null}"].map((part) => state.indexOf(part));
   assert.ok(order.every((at) => at >= 0));
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
   assert.doesNotMatch(between(card, "const when = (", "\n  );"), /<RunStrip\b/);
+});
+
+test("a running job's progress stands right under its two places, beside the side bar too", () => {
+  const card = between(jobs, "function JobCard(", "\n/** What lets a card");
+  assert.equal(card.match(/\{places\}\s*\{progressed\}\s*\{when\}/g)?.length, 2);
 });
 
 test("a badge and a finding on a job card are a finger high without pushing the lines apart", () => {

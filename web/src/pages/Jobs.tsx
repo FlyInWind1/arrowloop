@@ -13,6 +13,7 @@ import { IconAdd, IconMoveDown, IconMoveUp, IconPencil, IconPlay, IconSchedules,
 import { useConfigErrors } from '../components/JobEditor'
 import { useJobMenu } from '../components/JobMenu'
 import { PageAction, PageActions } from '../components/PageActions'
+import { CardProgress } from '../components/JobProgress'
 import { HeldBadge, JobStatusLine } from '../components/JobStatusLine'
 import { RunLegend } from '@glimstone/react/RunLegend'
 import { RunStrip } from '@glimstone/react/RunStrip'
@@ -71,6 +72,7 @@ export function Jobs({
   jobs,
   findings,
   progress,
+  speeds = {},
   conflicts = [],
   onSaved,
 }: {
@@ -78,6 +80,8 @@ export function Jobs({
   /** The open findings, which decide a held job's status. */
   findings: Finding[]
   progress: Record<string, RunEvent>
+  /** The bytes a second each running job moves. */
+  speeds?: Record<string, number>
   /** The conflicts waiting for an answer, across every job. */
   conflicts?: Pick<OpenConflict, 'job'>[]
   onSaved: () => void
@@ -376,6 +380,7 @@ export function Jobs({
       note: findings.find((f) => !f.held && f.job === name),
       conflict: conflicted.has(name),
       event: own(progress, name),
+      speed: own(speeds, name),
       onAnswered: onSaved,
       more: [...menu.more(j), ...moves({ first: slot === 0, last: slot === ids.length - 1 }, (by) => stepTo(name, by))],
       look: drag.look(name),
@@ -524,6 +529,8 @@ type JobItemProps = {
   /** Whether a conflict of this job waits for an answer. */
   conflict: boolean
   event?: RunEvent
+  /** The bytes a second its run moves. */
+  speed?: number
   /** Asks for the jobs again once the engine has answered Run now or Cancel. */
   onAnswered: () => void
   /** Everything the job offers besides Run now, Pause first. */
@@ -582,7 +589,7 @@ function JobButtons({
  * with More beside it, and its last runs at the end. A narrow window stacks it
  * as the phone app does.
  */
-function JobCard({ job, hueIndex, own, held, note, conflict, event, onAnswered, more, look, onGrab, onStep, endsDrag, inGroup }: JobItemProps) {
+function JobCard({ job, hueIndex, own, held, note, conflict, event, speed, onAnswered, more, look, onGrab, onStep, endsDrag, inGroup }: JobItemProps) {
   const { t, locale } = useT()
   const runsText = useRunsText()
   const open = useOpenJob()
@@ -592,7 +599,7 @@ function JobCard({ job, hueIndex, own, held, note, conflict, event, onAnswered, 
   const next = nextRunLine(job, (at) => dayTimeWithin(at, locale, (p) => t('list.when', p)), t, locale)
   const narrow = useNarrow()
   const strip = <RunStrip runs={jobRunMarks(job, !!held)} text={runsText} />
-  const standing = <JobStatusLine job={job} status={status} heldFinding={held?.id} noteFinding={note?.id} event={event} />
+  const standing = <JobStatusLine job={job} status={status} heldFinding={held?.id} noteFinding={note?.id} event={narrow ? undefined : event} />
   const cadenceText = t('jobs.runs', { cadence: describeCadence(cadence, t) })
 
   // What the job joins on the left, and on the right its status before its
@@ -649,6 +656,7 @@ function JobCard({ job, hueIndex, own, held, note, conflict, event, onAnswered, 
         </span>
       </div>
       <JobPlaces job={job} />
+      {status === 'running' && <CardProgress event={event} speed={speed} waiting={t(job.queued ? 'progress.queued' : 'progress.opening')} />}
       <div data-testid="job-times" className="flex gap-2 text-subline text-stone-textMuted">
         <IconSchedules className="mt-0.5 h-4 w-4 shrink-0" />
         <span className="flex min-w-0 flex-1 flex-col items-start gap-1">

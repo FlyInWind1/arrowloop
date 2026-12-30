@@ -831,17 +831,20 @@ function JobCard({
   const said = jobStatus(job, { held, conflict, notes: noted });
   const why =
     said === "failed" ? <FailedBecause run={job.recent[0]!} job={job} lines={3} /> : said === "empty" ? <TakesNothing lines={3} /> : null;
-  const progressed = said === "running" ? <RunProgress job={job} at={progress} hue={hue} /> : null;
-  const first = why ?? found ?? progressed;
+  const progressed =
+    said === "running" ? (
+      <View style={styles.state}>
+        <RunProgress job={job} at={progress} hue={hue} />
+      </View>
+    ) : null;
 
   const state = (
     <View style={styles.state}>
       <View style={styles.stateLine}>
-        <View style={styles.stateText}>{first}</View>
+        <View style={styles.stateText}>{why ?? found}</View>
         <RunStrip job={job} held={held} />
       </View>
-      {first === found ? null : found}
-      {first === progressed ? null : progressed}
+      {why ? found : null}
     </View>
   );
 
@@ -869,6 +872,7 @@ function JobCard({
         <View style={styles.across}>
           <View style={styles.joins}>
             {places}
+            {progressed}
             {when}
           </View>
           <View style={styles.beside}>
@@ -880,6 +884,7 @@ function JobCard({
         <>
           {state}
           {places}
+          {progressed}
           {when}
           {buttons}
         </>
@@ -1292,7 +1297,7 @@ const styles = StyleSheet.create({
   beside: { flex: 1, minWidth: 0, justifyContent: "space-between", gap: space.md },
   state: { gap: space.sm },
   stateLine: { flexDirection: "row", alignItems: "flex-start", gap: space.md },
-  stateText: { flex: 1, minWidth: 0, gap: space.sm },
+  stateText: { flex: 1, minWidth: 0 },
   when: { flexDirection: "row", gap: space.sm },
   facts: { flex: 1, minWidth: 0, gap: space.xs },
   failure: { fontSize: text.subline, lineHeight: 18 },
