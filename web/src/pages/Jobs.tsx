@@ -644,16 +644,14 @@ function JobCard({ job, hueIndex, own, held, note, conflict, event, speed, onAns
   const stacked = (
     <div className="flex flex-col gap-3">
       <div className="flex min-w-0 flex-col gap-2">
-        <span className="flex items-center gap-2">
+        <span data-testid="job-head" className="flex items-center gap-3">
           <span className="min-w-0 flex-1 truncate text-title font-semibold leading-snug">{job.name}</span>
-          <span data-testid="job-status" className="flex max-w-[60%] shrink-0 justify-end">
-            {standing}
-          </span>
-        </span>
-        <span className="flex items-start gap-3">
-          <span className="min-w-0 flex-1">{status === 'failed' && <FailedBecause run={job.recent[0]} job={job} wraps />}</span>
           {strip}
         </span>
+        <span data-testid="job-status" className="flex">
+          {standing}
+        </span>
+        {status === 'failed' && <FailedBecause run={job.recent[0]} job={job} wraps />}
       </div>
       <JobPlaces job={job} />
       {status === 'running' && <CardProgress event={event} speed={speed} waiting={t(job.queued ? 'progress.queued' : 'progress.opening')} />}

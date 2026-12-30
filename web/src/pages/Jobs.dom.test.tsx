@@ -1074,13 +1074,17 @@ describe('a job card in a narrow window', () => {
     }
   })
 
-  it('says how the job stands on the line of its name, and keeps the last runs above its places', async () => {
+  it('keeps the last runs on the line of its name, and says how the job stands under it', async () => {
     page({ jobs: [job('photos')] })
     await loaded()
     const inCard = within(card())
-    expect(inCard.getByTestId('job-status').parentElement?.textContent).toContain('photos')
+    const status = inCard.getByTestId('job-status')
     const strip = inCard.getByRole('img', { name: /last ten runs/ })
-    expect(strip.compareDocumentPosition(inCard.getAllByTestId('job-place')[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    const line = inCard.getByTestId('job-head')
+    expect(line.textContent).toContain('photos')
+    expect(line.contains(strip)).toBe(true)
+    expect(line.contains(status)).toBe(false)
+    expect(line.compareDocumentPosition(status) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('shows how far a run is under its places, with the count and the speed below the bar', async () => {

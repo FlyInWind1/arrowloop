@@ -807,11 +807,14 @@ function JobCard({
   const next = nextRunLine(job, (at) => dayClockWithin(at, lang, t), t, lang);
 
   const head = (
-    <CardHead title={job.name}>
-      <View style={styles.headEnd}>
-        <JobStatus job={job} held={held} noted={noted} conflict={conflict} onConflict={onConflict} onNote={onFinding} />
-      </View>
-    </CardHead>
+    <View style={styles.state}>
+      <CardHead title={job.name}>
+        <View style={styles.corner}>
+          <RunStrip job={job} held={held} />
+        </View>
+      </CardHead>
+      <JobStatus job={job} held={held} noted={noted} conflict={conflict} onConflict={onConflict} onNote={onFinding} />
+    </View>
   );
   const places = <JobPlaces job={job} leftMark={leftMark} rightMark={rightMark} hue={hue} />;
 
@@ -838,15 +841,13 @@ function JobCard({
       </View>
     ) : null;
 
-  const state = (
-    <View style={styles.state}>
-      <View style={styles.stateLine}>
-        <View style={styles.stateText}>{why ?? found}</View>
-        <RunStrip job={job} held={held} />
+  const state =
+    why || found ? (
+      <View style={styles.state}>
+        {why}
+        {found}
       </View>
-      {why ? found : null}
-    </View>
-  );
+    ) : null;
 
   // Run now is quiet, since Add at the foot is the screen's one accent. The
   // hold and the rest are in More.
@@ -1269,8 +1270,7 @@ const styles = StyleSheet.create({
   // A group's jobs stand in from its heading.
   nested: { marginStart: space.lg },
   tools: { gap: space.sm },
-  // A long name gives way to the badge, which takes no more than its share.
-  headEnd: { marginStart: "auto", maxWidth: "60%", flexShrink: 0 },
+  corner: { marginStart: "auto" },
   // A compact row keeps the list's own gap rather than a card's room.
   compactList: { gap: space.sm },
   compact: { flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: space.sm },
@@ -1296,8 +1296,6 @@ const styles = StyleSheet.create({
   joins: { flex: 1, minWidth: 0, gap: space.md },
   beside: { flex: 1, minWidth: 0, justifyContent: "space-between", gap: space.md },
   state: { gap: space.sm },
-  stateLine: { flexDirection: "row", alignItems: "flex-start", gap: space.md },
-  stateText: { flex: 1, minWidth: 0 },
   when: { flexDirection: "row", gap: space.sm },
   facts: { flex: 1, minWidth: 0, gap: space.xs },
   failure: { fontSize: text.subline, lineHeight: 18 },
