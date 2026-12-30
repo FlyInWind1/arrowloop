@@ -21,19 +21,23 @@ const same = (a: ButtonParts | undefined, b: ButtonParts) =>
 
 /**
  * GlimStone's row of buttons: each as wide as its words, on one line while it
- * can be. Short of room they move closer together, then drop the glyphs beside
- * their words, and only then wrap. A button wider than the whole row puts its
- * words on two lines. A question without room beside the others lies over the
- * line its button stands on, so the second press lands where the first one did.
+ * can be. Short of room they move closer together and then wrap, and the foot
+ * of a window drops the glyphs beside its words before it wraps. A button wider
+ * than the whole row puts its words on two lines. A question without room beside
+ * the others lies over the line its button stands on, so the second press lands
+ * where the first one did.
  * A line narrower than the question lets it reach out over what stands before it.
  */
 export function ButtonRow({
   centred = false,
+  foot = false,
   style,
   children,
 }: {
   /** In the middle, under the picture of an empty card. */
   centred?: boolean;
+  /** At the bottom of a window. */
+  foot?: boolean;
   style?: StyleProp<ViewStyle>;
   children: ReactNode;
 }) {
@@ -66,7 +70,7 @@ export function ButtonRow({
   }, []);
 
   const value = useMemo(() => {
-    const fit = buttonRowFit(Object.values(parts), room);
+    const fit = buttonRowFit(Object.values(parts), room, foot);
     const others = Object.entries(parts).flatMap(([id, p]) => (id === question?.id ? [] : [p]));
     const line = question && questionCovers(others, question.parts, room, fit) ? lineAround(places.current, question.id) : null;
     const over = question && line && {
@@ -80,7 +84,7 @@ export function ButtonRow({
       },
     };
     return { fit, over, report, place };
-  }, [parts, question, room, report, place]);
+  }, [parts, question, room, foot, report, place]);
 
   return (
     <ButtonRowContext.Provider value={value}>

@@ -100,6 +100,16 @@ body {
   background-color: var(--stone-surface3);
 }
 
+/* The short numbers of a card share one width, with or without a unit. */
+.glim-field-row--short > .glim-num-wrap > .glim-num-field {
+  width: 7.5rem;
+}
+@media (pointer: coarse) {
+  .glim-field-row--short > .glim-num-wrap > .glim-num-field {
+    width: 10rem;
+  }
+}
+
 /* A unit picked from a dropdown brings its own arrow, so the field's two
    would crowd it. The arrow keys and the wheel still step the value. */
 .glim-unit-field {

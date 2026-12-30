@@ -48,6 +48,7 @@ export function JobBrakes({
           <FieldRow
             key={setting}
             label={t(label)}
+            short
             hint={t(hint)}
             aside={share && value === 0 ? t('engine.off') : undefined}
             rests={rests ? t('engine.brakeRests', { option: t('job.confirmDeletes') }) : undefined}

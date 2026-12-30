@@ -24,15 +24,13 @@ export function SubCard({
   const titleId = useId();
   return (
     <section data-glim="SubCard" data-glim-title={title} className={`glim-subcard${title ? " glim-subcard--titled" : ""}`} aria-labelledby={title ? titleId : undefined}>
-      {/* The id is on the words alone, or the bubble's text would join the
-          group's name. */}
       {(title || end) && (
         <div className="glim-subcard-head">
           {title && (
-            <h3 className="glim-subcard-title">
-              <span id={titleId}>{title}</span>
+            <div className="glim-subcard-title">
+              <h3 id={titleId}>{title}</h3>
               {hint && <InfoBubble tip={hint} />}
-            </h3>
+            </div>
           )}
           {end && <div className="glim-subcard-end">{end}</div>}
         </div>

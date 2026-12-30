@@ -31,7 +31,7 @@ The full notes for each release are in
 - **The preview reads fewer files.** If you had deleted a file, it read every new one in full, in case it was the same file under a new name. Files of a different size are now skipped, in the preview and in every run.
 - **A hint before you export without a password.** The Automatic backups card says that the file then holds the tokens of your notification channels in plain text.
 - **Fresh building blocks.** ParleyPort 1.6.7.
-- **GlimStone 5.4.9** in the web interface and the phone app. The moving pictures on empty pages stop after about three minutes, which saves power.
+- **GlimStone 5.4.10** in the web interface and the phone app. The moving pictures on empty pages stop after about three minutes, which saves power. Buttons in a card keep their symbols on a narrow screen, and screen readers read out a card's title without its whole explanation.
 
 ## 🐛 Fixed
 

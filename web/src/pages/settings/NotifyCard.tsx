@@ -406,10 +406,10 @@ function Fields({ channel: c, set, jobs }: { channel: Channel; set: (next: Parti
         <>
           <SecretRow label={t('notify.address')} value={g.url} onChange={(url) => set({ gotify: { ...g, url } })} placeholder="https://gotify.example.org" />
           <SecretRow label={t('notify.token')} hint={t('notify.tokenHint')} value={g.token ?? ''} onChange={(token) => set({ gotify: { ...g, token } })} />
-          <FieldRow label={t('notify.priorityFailure')}>
+          <FieldRow label={t('notify.priorityFailure')} short>
             <NumberField value={g.priorityFailure ?? 8} min={0} max={10} label={t('notify.priorityFailure')} onChange={(v) => set({ gotify: { ...g, priorityFailure: v } })} />
           </FieldRow>
-          <FieldRow label={t('notify.prioritySuccess')}>
+          <FieldRow label={t('notify.prioritySuccess')} short>
             <NumberField value={g.prioritySuccess ?? 5} min={0} max={10} label={t('notify.prioritySuccess')} onChange={(v) => set({ gotify: { ...g, prioritySuccess: v } })} />
           </FieldRow>
         </>
@@ -522,7 +522,7 @@ function MailFields({ channel: c, set }: { channel: Channel; set: (next: Partial
           ]}
         />
       </FieldRow>
-      <FieldRow label={t('notify.smtpPort')}>
+      <FieldRow label={t('notify.smtpPort')} short>
         <NumberField
           value={s.port || (s.tls === 'tls' ? 465 : 587)}
           min={1}

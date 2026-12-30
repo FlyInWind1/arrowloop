@@ -184,7 +184,7 @@ describe('the overview', () => {
 
   it('lists the jobs in the order it is given, each leading to its page, with Run now', async () => {
     page({ jobs: [job('music'), job('photos')] })
-    const jobs = screen.getByText('Jobs', { selector: 'h2 *' }).closest('.glim-panel') as HTMLElement
+    const jobs = screen.getByRole('heading', { level: 2, name: 'Jobs' }).closest('.glim-panel') as HTMLElement
     const links = within(jobs).getAllByRole('link').map((a) => a.getAttribute('href'))
     expect(links).toEqual(['/jobs/music', '/jobs/photos'])
     fireEvent.click(within(jobs).getAllByRole('button', { name: 'Run now' })[1]!)
@@ -194,7 +194,7 @@ describe('the overview', () => {
 
   it('puts More before Run now on a job line', () => {
     page({ jobs: [job('music')] })
-    const jobs = screen.getByText('Jobs', { selector: 'h2 *' }).closest('.glim-panel') as HTMLElement
+    const jobs = screen.getByRole('heading', { level: 2, name: 'Jobs' }).closest('.glim-panel') as HTMLElement
     const more = within(jobs).getByRole('button', { name: 'More' })
     const run = within(jobs).getByRole('button', { name: 'Run now' })
     expect(more.compareDocumentPosition(run) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()

@@ -214,7 +214,7 @@ export function CryptoDonate({ onClose }: { onClose: () => void }) {
             </View>
           </ScrollView>
 
-          <ButtonRow style={styles.footer}>
+          <ButtonRow foot style={styles.footer}>
             <Button label={t("common.close")} labelKey="common.close" onPress={onClose} />
           </ButtonRow>
         </Pressable>

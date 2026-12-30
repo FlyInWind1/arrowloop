@@ -20,12 +20,19 @@ test("a button with an (i) keeps the room for it at its end", () => {
   assert.equal(buttonWidth({ ...save, hint: true }, "words"), 8 + 40 + 36);
 });
 
-test("a row closes up first, then drops its glyphs, and wraps at its normal size", () => {
+test("a window's foot closes up first, then drops its glyphs, and wraps at its normal size", () => {
   const both = [save, cancel];
-  assert.equal(buttonRowFit(both, row("roomy")), "roomy");
+  assert.equal(buttonRowFit(both, row("roomy"), true), "roomy");
+  assert.equal(buttonRowFit(both, row("roomy") - 1, true), "tight");
+  assert.equal(buttonRowFit(both, row("tight") - 1, true), "words");
+  assert.equal(buttonRowFit(both, row("words") - 1, true), "roomy");
+});
+
+test("a row in a card wraps with its glyphs", () => {
+  const both = [save, cancel];
   assert.equal(buttonRowFit(both, row("roomy") - 1), "tight");
-  assert.equal(buttonRowFit(both, row("tight") - 1), "words");
-  assert.equal(buttonRowFit(both, row("words") - 1), "roomy");
+  assert.equal(buttonRowFit(both, row("tight") - 1), "roomy");
+  assert.equal(buttonRowFit([{ word: 300, glyph: 18 }], 280), "tight");
 });
 
 test("a row nobody has measured keeps its normal size", () => {
@@ -42,10 +49,10 @@ test("a question lies over the row only where it has no room beside the others",
 
 test("a row that has to wrap moves its buttons together only as far as the widest needs for a line", () => {
   const short = { word: 200, glyph: 18 };
-  assert.equal(buttonRowFit([short, short], 260), "roomy");
-  assert.equal(buttonRowFit([short, short], 250), "tight");
-  assert.equal(buttonRowFit([short, short], 220), "words");
-  assert.equal(buttonRowFit([{ word: 300, glyph: 18, hint: true }], 280), "words");
+  assert.equal(buttonRowFit([short, short], 260, true), "roomy");
+  assert.equal(buttonRowFit([short, short], 250, true), "tight");
+  assert.equal(buttonRowFit([short, short], 220, true), "words");
+  assert.equal(buttonRowFit([{ word: 300, glyph: 18, hint: true }], 280, true), "words");
 });
 
 test("a question in a row that wraps takes only the line its button stands on", () => {

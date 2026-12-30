@@ -38,7 +38,7 @@ export function PairingSteps({ hues }: { hues: [number, number, number] }) {
       <div
         ref={grid}
         style={{ '--step-min': `${stepMin}px` } as CSSProperties}
-        className="relative grid grid-cols-1 gap-8 md:grid-cols-[repeat(auto-fit,minmax(min(100%,max(var(--step-min),30%)),1fr))] md:gap-6 md:[&_h2>*]:whitespace-nowrap md:[&>.glim-notch-card]:mt-[11px]"
+        className="relative grid grid-cols-1 gap-8 md:grid-cols-[repeat(auto-fit,minmax(min(100%,max(var(--step-min),30%)),1fr))] md:gap-6 md:[&_h2]:whitespace-nowrap md:[&>.glim-notch-card]:mt-[11px]"
       >
         {steps.map((s, i) => (
           <StepCard key={i} n={i + 1} title={s.title} hueIndex={hues[i]}>

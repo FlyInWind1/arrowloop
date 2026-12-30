@@ -209,7 +209,7 @@ export function ColorPicker({
             />
           </View>
 
-          <ButtonRow>
+          <ButtonRow foot>
             {/* No hue, so the button wears the accent. "Close" rather than
                 "Done", since the colour is already applied during the drag. */}
             <Button label={t("common.close")} labelKey="common.close" tone="accent" onPress={onClose} />

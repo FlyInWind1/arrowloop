@@ -7,9 +7,9 @@ import { InfoBubble } from "./InfoBubble.tsx";
  * The surface everything else sits on, and the one place a section heading is
  * drawn.
  *
- * The `<h2>` holds a filled badge that straddles the card's top edge, so the box
- * is `relative` for the notch to resolve against this card. The `hint` bubble
- * rides inside the badge because the badge is out of normal flow. With a
+ * The heading stands in a filled badge that straddles the card's top edge, so
+ * the box is `relative` for the notch to resolve against this card. The `hint`
+ * bubble rides in the badge beside the heading, whose name stays the title. With a
  * `hueIndex` the card sets `--accent` once for everything inside it, so no button
  * has to derive the hue itself. A nested card drops its surface and side padding
  * but keeps its top padding, which the heading notch pokes into.
@@ -58,12 +58,12 @@ export function Card({
       style={hueIndex !== undefined ? (hueVars(hueIndex) as CSSProperties) : undefined}
     >
       {(title || drawn || hint) && (
-        <h2 className="glim-panel-heading">
-          <Badge tone="heading" size="heading" wrap hueIndex={hueIndex}>
-            {drawn ?? title}
+        <div className="glim-panel-heading">
+          <Badge as="div" tone="heading" size="heading" wrap hueIndex={hueIndex}>
+            {(drawn || title) && <h2>{drawn ?? title}</h2>}
             {hint && <InfoBubble tip={hint} onAccent />}
           </Badge>
-        </h2>
+        </div>
       )}
       {action && <div className="glim-panel-action">{action}</div>}
       {children}

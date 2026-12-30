@@ -719,7 +719,7 @@ export function Sheet({
             <InSheet.Provider value>{children}</InSheet.Provider>
           </ScrollView>
           <View style={styles.sheetFoot}>
-            <ButtonRow>{foot ?? <Button label={t("common.close")} labelKey="common.close" onPress={onClose} />}</ButtonRow>
+            <ButtonRow foot>{foot ?? <Button label={t("common.close")} labelKey="common.close" onPress={onClose} />}</ButtonRow>
           </View>
         </View>
       </View>

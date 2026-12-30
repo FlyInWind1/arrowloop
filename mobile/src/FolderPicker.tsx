@@ -320,7 +320,7 @@ export function FolderPicker({
             </View>
           ) : null}
 
-          <ButtonRow>
+          <ButtonRow foot>
             <Button label={t("pick.cancel")} labelKey="pick.cancel" onPress={onClose} />
             {/* Chooses the folder currently open, so there is none at the top. */}
             {at ? (

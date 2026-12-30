@@ -237,7 +237,7 @@ describe('a job page', () => {
       ]),
     )
     page()
-    const runs = (await screen.findByRole('heading', { level: 2, name: /^Runs/ })).parentElement as HTMLElement
+    const runs = (await screen.findByRole('heading', { level: 2, name: 'Runs' })).closest('.glim-panel') as HTMLElement
     expect(within(runs).getByText('Transferred')).toBeTruthy()
     const cell = await within(runs).findByText('1.5 KB')
     const row = cell.closest('li') as HTMLElement
@@ -467,13 +467,13 @@ describe('a job page', () => {
       )
 
     shown([refused])
-    const runs = (await screen.findByRole('heading', { level: 2, name: /^Runs/ })).parentElement as HTMLElement
+    const runs = (await screen.findByRole('heading', { level: 2, name: 'Runs' })).closest('.glim-panel') as HTMLElement
     const why = within(runs).getByText(en['failure.certificateUntrusted'])
     expect(why.closest('.bg-statusFailBg')).toBe(runs.children[1])
     cleanup()
 
     shown([{ ...refused, Err: '', Failure: undefined }, refused])
-    await screen.findByRole('heading', { level: 2, name: /^Runs/ })
+    await screen.findByRole('heading', { level: 2, name: 'Runs' })
     expect(screen.queryByText(en['failure.certificateUntrusted'])).toBeNull()
   })
 

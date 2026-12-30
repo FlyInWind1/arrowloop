@@ -6,7 +6,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 /** How wide a step card has to be for its heading badges to stay on one line,
  *  with the room StepCard leaves beside them. */
 function headingWidth(root: HTMLElement): number {
-  const heads = Array.from(root.querySelectorAll<HTMLElement>('h2'))
+  const heads = Array.from(root.querySelectorAll<HTMLElement>('[data-step-head]'))
   if (heads.length === 0) return 0
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
   const widths = heads.map((head) => {

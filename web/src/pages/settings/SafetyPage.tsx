@@ -39,20 +39,19 @@ export function SafetyPage() {
               still told, since the brakes hold whatever the switch says. */}
           {on && (
             <>
-              <FieldRow label={t('anomaly.failingAfter')} hint={t('anomaly.failingAfterHint')}>
+              <FieldRow label={t('anomaly.failingAfter')} hint={t('anomaly.failingAfterHint')} short>
                 <NumberField
                   value={anomalies.failingAfter ?? 3}
                   min={0}
                   max={50}
                   aria-label={t('anomaly.failingAfter')}
-                  className="w-36"
                   onChange={(e) => {
                     const v = wholeNumber(e.currentTarget.value)
                     if (v !== null) setAnomalies({ failingAfter: v })
                   }}
                 />
               </FieldRow>
-              <FieldRow label={t('anomaly.overdueDays')} hint={t('anomaly.overdueDaysHint')}>
+              <FieldRow label={t('anomaly.overdueDays')} hint={t('anomaly.overdueDaysHint')} short>
                 <NumberField
                   value={anomalies.overdueDays ?? 2}
                   min={0}

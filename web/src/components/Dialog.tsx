@@ -146,12 +146,12 @@ export function Dialog({
           {heading === 'text' ? (
             <h2 className="text-body font-semibold text-stone-text">{title}</h2>
           ) : (
-            <h2 className="flex items-center">
-              <Badge tone="heading" size="heading" wrap hueIndex={hueIndex}>
-                {title}
+            <div className="flex items-center">
+              <Badge as="div" tone="heading" size="heading" wrap hueIndex={hueIndex}>
+                <h2>{title}</h2>
                 {hint && <InfoBubble tip={hint} onAccent />}
               </Badge>
-            </h2>
+            </div>
           )}
           {full && (
             <IconAction title={t('common.close')} labelKey="common.close" onClick={onClose}>
@@ -166,7 +166,7 @@ export function Dialog({
       ) : (
         <>
           <div className={`min-h-0 flex-1 overflow-y-auto px-5 pb-2 ${heading === 'none' ? 'pt-5' : 'pt-2'}`}>{children}</div>
-          <div ref={watchButtonRowFit} className="glim-button-row glim-modal-foot gap-2 px-5 py-4">
+          <div ref={watchButtonRowFit} className="glim-window-actions glim-modal-foot gap-2 px-5 py-4">
             {footer ?? <Button label={t('common.close')} labelKey="common.close" glyph={<IconClose />} onClick={onClose} />}
           </div>
         </>

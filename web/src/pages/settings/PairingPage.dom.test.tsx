@@ -433,12 +433,23 @@ describe('the Pairing tile', () => {
     connect.mockResolvedValue(outside)
     const { container } = render(<PairingPage />)
     const steps = await screen.findByRole('region', { name: en['pairing.howTitle'] })
-    expect(within(steps).getAllByRole('heading').map((h) => h.textContent)).toEqual([
+    expect(within(steps).getAllByRole('heading').map((h) => h.closest('[data-step-head]')?.textContent)).toEqual([
       `1${en['pairing.step1Title']}`,
       `2${en['pairing.step2Title']}`,
       `3${en['pairing.step3Title']}`,
     ])
     expect(container.querySelectorAll('svg.al-scene-pic')).toHaveLength(3)
+  })
+
+  it('gives a step the room its number and its title need on one line', async () => {
+    connect.mockResolvedValue(outside)
+    const wide = vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.dataset.glim === 'Badge' ? 100 : 0
+    })
+    render(<PairingPage />)
+    const steps = await screen.findByRole('region', { name: en['pairing.howTitle'] })
+    expect((steps.firstElementChild as HTMLElement).style.getPropertyValue('--step-min')).toBe(`${2 * 100 + 3.25 * 16}px`)
+    wide.mockRestore()
   })
 
   it('leaves the sidebar switch for Instances to the Instances tile', async () => {

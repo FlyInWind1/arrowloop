@@ -119,7 +119,7 @@ function WorkloadCard({ hueIndex }: { hueIndex: number }) {
           aria-label={t('engine.bwlimit')}
         />
       </FieldRow>
-      <FieldRow label={t('engine.parallel')}>
+      <FieldRow label={t('engine.parallel')} short>
         <NumberField
           value={typeof draft.parallelJobs === 'number' ? draft.parallelJobs : 1}
           min={1}

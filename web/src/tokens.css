@@ -4906,6 +4906,17 @@
     line-height: 1.25;
     overflow-wrap: break-word;
   }
+  /* A notch's (i) stands beside the heading, so the heading's name is the
+     title alone. */
+  .glim-badge > h2 {
+    display: flex;
+    align-items: center;
+    gap: inherit;
+    min-width: 0;
+    margin: 0;
+    font: inherit;
+    letter-spacing: inherit;
+  }
   .glim-badge--icon-only {
     padding-inline: 0;
     aspect-ratio: 1;
@@ -6838,7 +6849,7 @@
     background-color: var(--accent);
     background-image: var(--light-sheen);
     color: var(--accent-contrast);
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     box-shadow: var(--elevation-accent), var(--light-halo);
   }
   .glim-sel .glim-sel-seg.glim-active:not(:disabled):hover { background-color: var(--accent-hover); }
@@ -7395,10 +7406,14 @@
   .glim-num-wrap:has(> .glim-num-unit) > .glim-num-field { width: 9rem; }
   .glim-num-wrap:has(> .glim-num-unit) > .glim-num-field:not(:placeholder-shown) { padding-inline-end: calc(var(--num-unit-end) + var(--num-unit-room)); }
   .glim-num-wrap > .glim-num-field:placeholder-shown + .glim-num-unit { display: none; }
+  .glim-field-row--short > .glim-num-wrap:has(> .glim-num-unit) { --num-unit-end: var(--space-11); }
+  .glim-field-row--short > .glim-num-wrap:has(> .glim-num-unit) > .glim-num-field { width: 7.5rem; }
   /* Under a coarse pointer the two arrows stand side by side, each 2rem wide. */
   @media (pointer: coarse) {
     .glim-num-wrap:has(> .glim-num-unit) { --num-unit-end: calc(4rem + var(--space-4)); }
     .glim-num-wrap:has(> .glim-num-unit) > .glim-num-field { width: 11.5rem; }
+    .glim-field-row--short > .glim-num-wrap:has(> .glim-num-unit) { --num-unit-end: calc(4rem + var(--space-2)); }
+    .glim-field-row--short > .glim-num-wrap:has(> .glim-num-unit) > .glim-num-field { width: 10rem; }
   }
 
   /* The unit field (UnitField) puts a quiet picker in the unit's place. It is
@@ -8272,6 +8287,12 @@
     line-height: 1.25rem;
     letter-spacing: var(--tracking-section);
   }
+  :is(.glim-subcard-title, .glim-instance-heading) > :is(h2, h3) {
+    min-width: 0;
+    margin: 0;
+    font: inherit;
+    letter-spacing: inherit;
+  }
   .glim-subcard-end,
   .glim-entry-end {
     display: flex;
@@ -8371,6 +8392,16 @@
     max-height: none;
   }
   .glim-window-title { margin: 0; }
+  /* Tabs in a window (WindowTabs). On a wide screen the open tab keeps a
+     least height, so the window stays put when a short tab follows a long one. */
+  .glim-window-tabs, .glim-window-tab {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+  @media (min-width: 64rem) {
+    .glim-window-tab { min-height: 20rem; }
+  }
   .glim-window-body {
     display: flex;
     flex-direction: column;
@@ -9999,6 +10030,68 @@
     color: var(--stone-text-sub);
   }
   .glim-meter-space-legend > :last-child { text-align: end; }
+  /* Saved space (SavedSpace): what each would take for itself, end to end in
+     steps of the accent, over what they take together, with the free room
+     hatched. A part and its entry in the legend carry the same step. */
+  .glim-saved-space, .glim-saved-space > figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    margin: 0;
+  }
+  .glim-saved-space > figcaption > p {
+    margin: 0;
+    font-size: var(--text-body);
+  }
+  .glim-saved-bars {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .glim-saved-apart, .glim-saved-together {
+    display: flex;
+    overflow: hidden;
+    border-radius: var(--radius-control);
+  }
+  .glim-saved-apart {
+    gap: 2px;
+    height: 1.25rem;
+  }
+  .glim-saved-together {
+    --stripe: color-mix(in srgb, var(--accent) 30%, transparent);
+    height: 2rem;
+    background: linear-gradient(-45deg, var(--stripe) 25%, transparent 25% 50%, var(--stripe) 50% 75%, transparent 75%) 0 0 / 10px 10px var(--stone-surface2);
+  }
+  .glim-saved-together > span {
+    border-radius: inherit;
+    background-color: var(--accent);
+  }
+  .glim-saved-apart > span, .glim-saved-legend > li::before { background-color: color-mix(in srgb, var(--accent) var(--saved-step), var(--stone-surface3)); }
+  :is(.glim-saved-apart, .glim-saved-legend) > :nth-child(4n + 1) { --saved-step: 85%; }
+  :is(.glim-saved-apart, .glim-saved-legend) > :nth-child(4n + 2) { --saved-step: 40%; }
+  :is(.glim-saved-apart, .glim-saved-legend) > :nth-child(4n + 3) { --saved-step: 62%; }
+  :is(.glim-saved-apart, .glim-saved-legend) > :nth-child(4n) { --saved-step: 25%; }
+  .glim-saved-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-meta);
+    color: var(--stone-text-sub);
+  }
+  .glim-saved-legend > li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .glim-saved-legend > li::before {
+    content: "";
+    flex: none;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 3px;
+  }
   .glim-active .glim-meter-track { background-color: color-mix(in srgb, var(--accent-contrast) 22%, transparent); }
   .glim-active .glim-meter-fill { background-color: var(--accent-contrast); }
 
@@ -11850,6 +11943,8 @@
       forced-color-adjust: none;
       background-color: Highlight;
     }
+    .glim-saved-together { border: 1px solid CanvasText; }
+    :is(.glim-saved-apart, .glim-saved-together) > span, .glim-saved-legend > li::before { forced-color-adjust: none; }
     /* The ring's arcs are gradients, which a contrast theme would drop. */
     .glim-busy-ring {
       forced-color-adjust: none;

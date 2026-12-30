@@ -265,10 +265,10 @@ export function FindingCard({
 
           {files && (
             <section className="flex flex-col gap-1">
-              <h3 className="glim-eyebrow flex items-center gap-1.5">
-                {t('anomaly.files')}
+              <div className="glim-eyebrow flex items-center gap-1.5">
+                <h3>{t('anomaly.files')}</h3>
                 <InfoBubble tip={t(filesHint(f))} />
-              </h3>
+              </div>
               <ul className={`flex flex-col ${damaged ? 'max-h-96 gap-2 overflow-y-auto' : 'gap-0.5'}`}>
                 {rows.map(({ path, said }) => (
                   <li key={`${path} ${said}`} className="text-subline [overflow-wrap:anywhere]">

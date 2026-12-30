@@ -576,7 +576,7 @@ export function JobForm({
 
   const transfer = (
     <>
-      <FieldRow label={t('engine.transfers')}>
+      <FieldRow label={t('engine.transfers')} short>
         <NumberField value={transfers} min={1} max={64} label={t('engine.transfers')} onChange={(v) => patch({ transfers: v })} />
       </FieldRow>
       <FieldRow label={t('engine.compareBy')} hint={t('engine.compareByHint')} data-new="compare-by">

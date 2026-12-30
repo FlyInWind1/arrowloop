@@ -28,18 +28,18 @@ export function StepCard({
       className={`glim-card glim-notch-card relative p-4 pt-7${hued ? ' glim-hue' : ''}`}
       style={hued ? (hueVars(hueIndex) as CSSProperties) : undefined}
     >
-      {/* Both badges sit in the flow of one positioned heading, so the pair
-          stays centred on the edge when a long title wraps. */}
-      <h2 className="absolute top-0 z-10 flex max-w-[calc(100%-3.25rem)] -translate-y-1/2 items-center gap-1.5">
+      {/* Both badges sit in the flow of one positioned row, so the pair stays
+          centred on the edge when a long title wraps. */}
+      <div data-step-head className="absolute top-0 z-10 flex max-w-[calc(100%-3.25rem)] -translate-y-1/2 items-center gap-1.5">
         <Badge tone="heading" size="heading" inFlow hueIndex={hueIndex} className="shrink-0">
           {/* Letter spacing follows the last character and would push a lone digit off centre. */}
           <span className="glim-num tracking-normal">{n}</span>
         </Badge>
-        <Badge tone="heading" size="heading" inFlow wrap hueIndex={hueIndex} className="min-w-0">
-          {title}
+        <Badge as="div" tone="heading" size="heading" inFlow wrap hueIndex={hueIndex} className="min-w-0">
+          <h2>{title}</h2>
           {hint && <InfoBubble tip={hint} onAccent />}
         </Badge>
-      </h2>
+      </div>
       <div className="flex flex-col gap-2 text-body text-stone-textMuted">{children}</div>
     </div>
   )

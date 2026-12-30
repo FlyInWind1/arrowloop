@@ -36,12 +36,17 @@ function rowWidth(buttons: ButtonParts[], fit: RowFit): number {
   return buttons.reduce((sum, b) => sum + buttonWidth(b, fit) + ROW_GAP, -ROW_GAP);
 }
 
-/** The first fit that keeps the buttons on one line, or else the first that gives each of them a line of its own. */
-export function buttonRowFit(buttons: ButtonParts[], room: number): RowFit {
+/**
+ * The first fit that keeps the buttons on one line, or else the first that gives
+ * each of them a line of its own. Only the foot of a window drops the glyphs.
+ */
+export function buttonRowFit(buttons: ButtonParts[], room: number, foot = false): RowFit {
   if (!room) return "roomy";
-  const fits = ["roomy", "tight", "words"] as const;
+  const fits: RowFit[] = foot ? ["roomy", "tight", "words"] : ["roomy", "tight"];
   return (
-    fits.find((fit) => rowWidth(buttons, fit) <= room) ?? fits.find((fit) => buttons.every((b) => buttonWidth(b, fit) <= room)) ?? "words"
+    fits.find((fit) => rowWidth(buttons, fit) <= room) ??
+    fits.find((fit) => buttons.every((b) => buttonWidth(b, fit) <= room)) ??
+    fits[fits.length - 1]!
   );
 }
 
