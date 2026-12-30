@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"math/rand"
 	"os"
 	"path/filepath"
@@ -610,6 +611,30 @@ func TestAFileThatTakesARenamedNameDuringTheRunIsKept(t *testing.T) {
 	}
 	if got := readFile(t, j.right, "draft.txt"); got != "the report" {
 		t.Fatalf("the file still waiting for its rename holds %q", got)
+	}
+}
+
+// Looking for renames reads a new file only where a deleted one had its size.
+func TestANewFileOfAnotherSizeIsNotReadForARename(t *testing.T) {
+	j := newJob(t, quick())
+	write(t, j.left, "draft.txt", "the report")
+	write(t, j.left, "other.txt", "keeps the side populated")
+	j.sync(t)
+
+	if err := os.Rename(filepath.Join(j.left, "draft.txt"), filepath.Join(j.left, "final.txt")); err != nil {
+		t.Fatalf("rename: %v", err)
+	}
+	write(t, j.left, "film.mkv", "far longer than the report ever was")
+	p, _ := j.planned(t)
+	kinds := map[string]plan.Kind{}
+	for _, a := range p.Actions {
+		kinds[a.Path] = a.Kind
+		if a.Path == "film.mkv" && a.LeftNow.Sum() != "" {
+			t.Error("the film was read to its end")
+		}
+	}
+	if want := map[string]plan.Kind{"final.txt": plan.Move, "film.mkv": plan.Copy}; !maps.Equal(kinds, want) {
+		t.Fatalf("planned %v, want %v", kinds, want)
 	}
 }
 

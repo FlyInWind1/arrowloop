@@ -1136,6 +1136,7 @@ func detectRenames(ctx context.Context, p *Plan, dir Direction) {
 		}
 	}
 	deletions := map[key]int{}
+	sizes := map[int64]bool{}
 	for i, a := range p.Actions {
 		// A record cleanup for a path gone on both sides has no file to move.
 		if a.Kind != Delete || a.Prev == nil || (a.LeftNow == nil && a.RightNow == nil) {
@@ -1161,6 +1162,7 @@ func detectRenames(ctx context.Context, p *Plan, dir Direction) {
 			continue
 		}
 		deletions[key{size, h}] = i
+		sizes[size] = true
 	}
 	if len(deletions) == 0 {
 		return
@@ -1174,8 +1176,9 @@ func detectRenames(ctx context.Context, p *Plan, dir Direction) {
 		if a.Kind != Copy || a.there() != nil {
 			continue
 		}
+		// A checksum reads a local file to its end.
 		src := a.from()
-		if src == nil {
+		if src == nil || !sizes[src.Size] {
 			continue
 		}
 		h := src.Hash(ctx)
