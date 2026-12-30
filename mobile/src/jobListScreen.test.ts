@@ -30,15 +30,16 @@ test("a job card's buttons stand in one row at its foot, under every line of tex
 test("a job card says how the job stands in its top corner, beside the name", () => {
   const card = between(jobs, "function JobCard(", "\n/** What lets a card");
   assert.match(between(card, "<CardHead title={job.name}>", "</CardHead>"), /<JobStatus\b/);
-  const state = between(card, "const state =", "\n    ) : null;");
-  const order = ["{why}", "{found}", "<RunProgress"].map((part) => state.indexOf(part));
-  assert.ok(order.every((at) => at >= 0));
-  assert.deepEqual(order, [...order].sort((a, b) => a - b));
 });
 
-test("a job card keeps the last runs at the end of its schedule line", () => {
+test("a job card keeps the last runs under the badge, beside the first thing its last run left to say", () => {
   const card = between(jobs, "function JobCard(", "\n/** What lets a card");
-  assert.match(between(card, "const when = (", "\n  );"), /<RunStrip\b/);
+  assert.match(card, /const first = why \?\? found \?\? progressed;/);
+  const state = between(card, "const state = (", "\n  );");
+  const order = ["{first}", "<RunStrip", "found", "progressed"].map((part) => state.indexOf(part));
+  assert.ok(order.every((at) => at >= 0));
+  assert.deepEqual(order, [...order].sort((a, b) => a - b));
+  assert.doesNotMatch(between(card, "const when = (", "\n  );"), /<RunStrip\b/);
 });
 
 test("a badge and a finding on a job card are a finger high without pushing the lines apart", () => {

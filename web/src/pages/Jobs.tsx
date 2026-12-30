@@ -643,16 +643,16 @@ function JobCard({ job, hueIndex, own, held, note, conflict, event, onAnswered, 
             {standing}
           </span>
         </span>
-        {status === 'failed' && <FailedBecause run={job.recent[0]} job={job} />}
+        <span className="flex items-start gap-3">
+          <span className="min-w-0 flex-1">{status === 'failed' && <FailedBecause run={job.recent[0]} job={job} wraps />}</span>
+          {strip}
+        </span>
       </div>
       <JobPlaces job={job} />
       <div data-testid="job-times" className="flex gap-2 text-subline text-stone-textMuted">
         <IconSchedules className="mt-0.5 h-4 w-4 shrink-0" />
         <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
-          <span className="flex w-full gap-2">
-            <span className="min-w-0 flex-1">{cadenceText}</span>
-            {strip}
-          </span>
+          <span>{cadenceText}</span>
           {next && <span>{next}</span>}
           {job.minAgeDays ? <span>{t('jobs.fact.minAge', { days: job.minAgeDays })}</span> : null}
           <HeldBadge job={job} />
@@ -873,13 +873,17 @@ function RemoteButtons({ instance, job, onChanged }: { instance: OtherInstance; 
  * Why the job's last run failed, cut to one line, with the whole sentence and
  * the engine's words after it on hover.
  */
-function FailedBecause({ run, job }: { run: Run; job: Job }) {
+function FailedBecause({ run, job, wraps }: { run: Run; job: Job; wraps?: boolean }) {
   const { t, lang } = useT()
   const unreached = unreachedLine(run, job.left, job.right, t)
   const why = unreached ?? failureLine(run.Err, run.Failure, t, lang)
   const { said, engine } = unreached ? { said: unreached, engine: undefined } : sayFailure(run.Err, run.Failure, t, lang)
   return (
-    <span data-testid="job-failure" data-tip={engine ? `${said} ${engine}` : said} className="min-w-0 truncate text-subline text-statusFail">
+    <span
+      data-testid="job-failure"
+      data-tip={engine ? `${said} ${engine}` : said}
+      className={`min-w-0 text-subline text-statusFail ${wraps ? 'line-clamp-3' : 'truncate'}`}
+    >
       {why}
     </span>
   )

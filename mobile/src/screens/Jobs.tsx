@@ -819,12 +819,7 @@ function JobCard({
     <View style={styles.when}>
       <Glyph name="IconSchedules" color={p.textMuted} size={16} />
       <View style={styles.facts}>
-        <View style={styles.cadence}>
-          <View style={styles.cadenceText}>
-            <Caption>{t("jobs.runs", { cadence: describeCadence(readCadence(job.schedule, job.watch), t) })}</Caption>
-          </View>
-          <RunStrip job={job} held={held} />
-        </View>
+        <Caption>{t("jobs.runs", { cadence: describeCadence(readCadence(job.schedule, job.watch), t) })}</Caption>
         {next ? <Caption>{next}</Caption> : null}
         {job.minAgeDays ? <Caption>{t("jobs.fact.minAge", { days: job.minAgeDays })}</Caption> : null}
         {job.held ? <Badge label={t(`jobs.held.${job.held}`)} /> : null}
@@ -835,16 +830,20 @@ function JobCard({
   const found = finding ? <FindingLine finding={finding} job={job} onPress={onFinding} /> : null;
   const said = jobStatus(job, { held, conflict, notes: noted });
   const why =
-    said === "failed" ? <FailedBecause run={job.recent[0]!} job={job} lines={2} /> : said === "empty" ? <TakesNothing lines={3} /> : null;
+    said === "failed" ? <FailedBecause run={job.recent[0]!} job={job} lines={3} /> : said === "empty" ? <TakesNothing lines={3} /> : null;
+  const progressed = said === "running" ? <RunProgress job={job} at={progress} hue={hue} /> : null;
+  const first = why ?? found ?? progressed;
 
-  const state =
-    why || found || said === "running" ? (
-      <View style={styles.state}>
-        {why}
-        {found}
-        {said === "running" ? <RunProgress job={job} at={progress} hue={hue} /> : null}
+  const state = (
+    <View style={styles.state}>
+      <View style={styles.stateLine}>
+        <View style={styles.stateText}>{first}</View>
+        <RunStrip job={job} held={held} />
       </View>
-    ) : null;
+      {first === found ? null : found}
+      {first === progressed ? null : progressed}
+    </View>
+  );
 
   // Run now is quiet, since Add at the foot is the screen's one accent. The
   // hold and the rest are in More.
@@ -1288,14 +1287,14 @@ const styles = StyleSheet.create({
   rowButtons: { width: ROW_BUTTONS, flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: space.xs },
   menuPlace: { width: 32 },
   section: { fontSize: text.section, fontWeight: "600", paddingTop: space.lg, paddingBottom: space.xs },
-  across: { flexDirection: "row", alignItems: "flex-end", gap: space.xl },
+  across: { flexDirection: "row", gap: space.xl },
   joins: { flex: 1, minWidth: 0, gap: space.md },
-  beside: { flex: 1, minWidth: 0, gap: space.md },
+  beside: { flex: 1, minWidth: 0, justifyContent: "space-between", gap: space.md },
   state: { gap: space.sm },
+  stateLine: { flexDirection: "row", alignItems: "flex-start", gap: space.md },
+  stateText: { flex: 1, minWidth: 0, gap: space.sm },
   when: { flexDirection: "row", gap: space.sm },
   facts: { flex: 1, minWidth: 0, gap: space.xs },
-  cadence: { flexDirection: "row", gap: space.sm },
-  cadenceText: { flex: 1, minWidth: 0 },
   failure: { fontSize: text.subline, lineHeight: 18 },
   // Room at the end so the floating button does not cover the last row.
   list: { padding: space.lg, gap: space.md, paddingBottom: FAB_ROOM },
