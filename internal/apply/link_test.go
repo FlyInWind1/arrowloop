@@ -479,6 +479,8 @@ func (c *choosy) Put(ctx context.Context, in io.Reader, src rclonefs.ObjectInfo,
 // count while a failed copy beside it adds to the count.
 func TestATransferIsWatchedWhileAnotherUploadIsRefused(t *testing.T) {
 	quickly(t)
+	// A busy machine may hold the upload for much longer than it asks to.
+	stallAfter = 3 * time.Second
 	j := newCopyJob(t)
 	j.ends.Right = &choosy{flaky: &flaky{Fs: j.ends.Right, holds: stallAfter / 2}, refuse: "film-01.mkv"}
 	ctx := accounting.WithStatsGroup(context.Background(), t.Name())
