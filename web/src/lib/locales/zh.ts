@@ -2095,6 +2095,7 @@ const zh: Translations = {
   'new.change.phoneRestore': '在手机上，从列表中选择一个自动备份并恢复。',
   'new.change.monthlyCheck': 'ArrowLoop 每月比较一次你的任务中每个文件的两个副本。如果其中一个损坏或无法读取，你会收到消息，你的文件保持原样。可以在设置的{safety}中用{check}开关关闭此功能。',
   'new.change.signInPicture': '登录页面有一幅由徽标构成的动态图画。在 {look} 中可以选择用哪一幅。',
+  'new.change.searchMagnifier': '侧边栏中 {settings} 旁边的放大镜可以打开设置搜索。',
   'new.change.oneCodeSet': '现在只有一套恢复码，每个恢复码在任何用途上都只能用一次：忘记密码、手机不在身边、在另一台设备上打开你的设置。你现有的恢复码仍然有效，但打不开备份。请在{title}卡片上生成新的恢复码，它们还能打开此后创建的所有备份。',
   'new.change.recoveryCodes': '如果你忘了密码，{title}卡片上的五个恢复码每个都可以在另一台设备上打开一次你的设置副本。',
   'new.change.unseal': '在命令行中，arrowloop unseal 会以可读的形式显示加密文件，例如你的配置。',

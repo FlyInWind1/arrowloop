@@ -2095,6 +2095,7 @@ const lt: Translations = {
   'new.change.phoneRestore': 'Telefone iš sąrašo pasirink vieną iš automatinių atsarginių kopijų ir ją atkurk.',
   'new.change.monthlyCheck': 'Kartą per mėnesį ArrowLoop palygina abi kiekvieno tavo užduočių failo kopijas. Jei kuri nors sugadinta arba jos nepavyksta perskaityti, gauni žinutę, o tavo failai lieka tokie, kokie yra. Jungiklis {check} nustatymų skiltyje {safety} tai išjungia.',
   'new.change.signInPicture': 'Prisijungimo puslapyje yra judantis paveikslas iš logotipo. Skiltyje {look} pasirenki, kuris.',
+  'new.change.searchMagnifier': 'Didinamasis stiklas šalia {settings} šoninėje juostoje atveria nustatymų paiešką.',
   'new.change.oneCodeSet': 'Dabar yra vienas atkūrimo kodų rinkinys, ir kiekvienas kodas vieną kartą tinka viskam: pamirštam slaptažodžiui, trūkstamam telefonui ir tavo nustatymams atverti kitame įrenginyje. Turimi kodai tebegalioja, bet atsarginių kopijų jie neatveria. Susikurk naujus kortelėje {title}, ir jie atvers ir visas vėliau padarytas atsargines kopijas.',
   'new.change.recoveryCodes': 'Jei pamesi slaptažodį, kiekvienas iš penkių atkūrimo kodų kortelėje {title} vieną kartą atvers tavo nustatymų kopiją kitame įrenginyje.',
   'new.change.unseal': 'Komandų eilutėje arrowloop unseal parodo užšifruotą failą skaitomu pavidalu, pavyzdžiui, tavo konfigūraciją.',

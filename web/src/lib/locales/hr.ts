@@ -2095,6 +2095,7 @@ const hr: Translations = {
   'new.change.phoneRestore': 'Na telefonu odabireš jednu od automatskih sigurnosnih kopija s popisa i vraćaš je.',
   'new.change.monthlyCheck': 'Jednom mjesečno ArrowLoop uspoređuje obje kopije svake datoteke u tvojim zadacima. Ako je jedna oštećena ili se ne može pročitati, dobit ćeš poruku, a tvoje datoteke ostaju kakve jesu. Prekidač {check} u postavkama pod {safety} to isključuje.',
   'new.change.signInPicture': 'Stranica za prijavu ima pokretnu sliku logotipa. U {look} biraš koju.',
+  'new.change.searchMagnifier': 'Povećalo pokraj {settings} na bočnoj traci otvara pretragu postavki.',
   'new.change.oneCodeSet': 'Sada postoji jedan komplet kodova za oporavak i svaki kôd vrijedi jednom za sve: zaboravljenu lozinku, telefon koji nemaš i otvaranje tvojih postavki na drugom računalu. Kodovi koje imaš i dalje rade, ali ne otvaraju sigurnosne kopije. Izradi nove na kartici {title} i oni će otvarati i svaku kopiju nastalu nakon toga.',
   'new.change.recoveryCodes': 'Ako izgubiš lozinku, svaki od pet kodova za oporavak na kartici {title} jednom otvara kopiju tvojih postavki na drugom računalu.',
   'new.change.unseal': 'U naredbenom retku arrowloop unseal ispisuje šifriranu datoteku u čitljivom obliku, na primjer tvoju konfiguraciju.',

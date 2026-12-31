@@ -33,7 +33,7 @@ In der Handy-App gibt es dafür unter **Einstellungen > Aussehen** den Schalter 
 
 ## Eine Einstellung finden {#search}
 
-Drück in den Einstellungen `/` oder Strg+K und tipp ein Wort, zum Beispiel `Wiederholungen`.
+Sind die Einstellungen offen, steht in der Seitenleiste neben **Einstellungen** eine Lupe. Klick darauf oder drück auf einer beliebigen Seite der Einstellungen `/` oder Strg+K, dann erscheint oben ein Suchfeld. Tipp dort ein Wort ein, zum Beispiel `Wiederholungen`, und klick auf einen Treffer.
 
 Die Seiten der Einstellungen kannst du in deine eigene Reihenfolge ziehen. **Zurücksetzen** neben **Reihenfolge der Kacheln** stellt die ursprüngliche Reihenfolge wieder her.
 

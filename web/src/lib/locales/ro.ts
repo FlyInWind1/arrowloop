@@ -2095,6 +2095,7 @@ const ro: Translations = {
   'new.change.phoneRestore': 'Pe telefon alegi una dintre copiile automate dintr-o listă și o restaurezi.',
   'new.change.monthlyCheck': 'O dată pe lună, ArrowLoop compară cele două copii ale fiecărui fișier din sarcinile tale. Primești un mesaj dacă una este deteriorată sau nu poate fi citită, iar fișierele tale rămân așa cum sunt. Comutatorul {check} din setări, la {safety}, oprește asta.',
   'new.change.signInPicture': 'Pagina de conectare are o imagine în mișcare făcută din logo. În {look} alegi care.',
+  'new.change.searchMagnifier': 'Lupa de lângă {settings} din bara laterală deschide căutarea în setări.',
   'new.change.oneCodeSet': 'Acum există un singur set de coduri de recuperare, iar fiecare cod merge o dată pentru orice: o parolă uitată, un telefon lipsă și deschiderea setărilor tale pe alt dispozitiv. Codurile pe care le ai merg în continuare, dar nu deschid nicio copie de rezervă. Creează altele noi pe cardul {title}, iar acelea vor deschide și toate copiile făcute după aceea.',
   'new.change.recoveryCodes': 'Dacă pierzi parola, fiecare dintre cele cinci coduri de recuperare de pe cardul {title} deschide o singură dată o copie a setărilor tale pe alt dispozitiv.',
   'new.change.unseal': 'În linia de comandă, arrowloop unseal afișează un fișier criptat într-o formă lizibilă, de exemplu configurația ta.',

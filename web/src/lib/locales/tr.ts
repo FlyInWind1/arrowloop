@@ -2095,6 +2095,7 @@ const tr: Translations = {
   'new.change.phoneRestore': 'Telefonda otomatik yedeklerden birini listeden seçip geri yüklersin.',
   'new.change.monthlyCheck': 'ArrowLoop ayda bir kez işlerindeki her dosyanın iki kopyasını karşılaştırır. Biri bozuksa ya da okunamıyorsa bir mesaj alırsın ve dosyaların olduğu gibi kalır. Ayarlarda {safety} altındaki {check} anahtarı bunu kapatır.',
   'new.change.signInPicture': 'Oturum açma sayfasında logodan yapılmış hareketli bir resim var. {look} altında hangisi olacağını seçersin.',
+  'new.change.searchMagnifier': 'Kenar çubuğunda {settings} yanındaki büyüteç ayarlarda aramayı açar.',
   'new.change.oneCodeSet': 'Artık tek bir kurtarma kodu takımı var ve her kod her şey için bir kez geçerli: unutulan parola, eksik telefon ve ayarlarını başka bir cihazda açmak. Elindeki kodlar çalışmaya devam eder ama yedek açmaz. {title} kartında yenilerini oluştur, onlar sonrasında alınan her yedeği de açar.',
   'new.change.recoveryCodes': 'Parolayı kaybedersen {title} kartındaki beş kurtarma kodunun her biri, ayarlarının bir kopyasını başka bir cihazda bir kez açar.',
   'new.change.unseal': 'Komut satırında arrowloop unseal, şifreli bir dosyayı okunabilir biçimde gösterir, örneğin yapılandırmanı.',

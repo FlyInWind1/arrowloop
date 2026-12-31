@@ -2095,6 +2095,7 @@ const it: Translations = {
   'new.change.phoneRestore': 'Sul telefono scegli uno dei backup automatici da un elenco e lo ripristini.',
   'new.change.monthlyCheck': 'Una volta al mese ArrowLoop confronta le due copie di ogni file dei tuoi lavori. Se una è danneggiata o non si può leggere ricevi un messaggio, e i tuoi file restano come sono. L\'interruttore {check} nelle impostazioni, in {safety}, disattiva tutto questo.',
   'new.change.signInPicture': 'La pagina di accesso ha un\'immagine animata del logo. In {look} scegli quale.',
+  'new.change.searchMagnifier': 'La lente accanto a {settings} nella barra laterale apre la ricerca nelle impostazioni.',
   'new.change.oneCodeSet': 'Ora c\'è un\'unica serie di codici di recupero, e ogni codice vale una volta per tutto: una password dimenticata, un telefono che manca e l\'apertura delle tue impostazioni su un altro computer. I codici che hai continuano a funzionare, ma non aprono nessun backup. Creane di nuovi nella scheda {title}, e quelli apriranno anche tutti i backup fatti da lì in poi.',
   'new.change.recoveryCodes': 'Se perdi la password, ognuno dei cinque codici di recupero nella scheda {title} apre una volta una copia delle tue impostazioni su un altro computer.',
   'new.change.unseal': 'Dalla riga di comando, arrowloop unseal mostra un file cifrato in forma leggibile, per esempio la tua configurazione.',

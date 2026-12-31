@@ -2095,6 +2095,7 @@ const gl: Translations = {
   'new.change.phoneRestore': 'No móbil, escolles unha das copias automáticas dunha lista e restáurala.',
   'new.change.monthlyCheck': 'Unha vez ao mes, ArrowLoop compara as dúas copias de cada ficheiro das túas tarefas. Se unha está danada ou non se pode ler, recibes unha mensaxe, e os teus ficheiros quedan como están. O interruptor {check} dos axustes, en {safety}, desactívao.',
   'new.change.signInPicture': 'A páxina de inicio de sesión ten unha imaxe en movemento feita co logotipo. En {look} escolles cal.',
+  'new.change.searchMagnifier': 'A lupa a carón de {settings} na barra lateral abre a busca nos axustes.',
   'new.change.oneCodeSet': 'Agora hai un só xogo de códigos de recuperación, e cada código vale unha vez para todo: un contrasinal esquecido, un móbil que falta e abrir os teus axustes noutra máquina. Os códigos que tes seguen funcionando, pero non abren ningunha copia. Crea outros novos na tarxeta {title}, e eses tamén abrirán todas as copias que se fagan despois.',
   'new.change.recoveryCodes': 'Se perdes o contrasinal, cada un dos cinco códigos de recuperación da tarxeta {title} abre unha vez unha copia dos teus axustes noutra máquina.',
   'new.change.unseal': 'Na liña de ordes, arrowloop unseal amosa un ficheiro cifrado de forma lexible, por exemplo a túa configuración.',

@@ -2095,6 +2095,7 @@ const pt: Translations = {
   'new.change.phoneRestore': 'No telemóvel, escolhes uma das cópias automáticas numa lista e restaura-la.',
   'new.change.monthlyCheck': 'Uma vez por mês, o ArrowLoop compara as duas cópias de cada ficheiro das tuas tarefas. Se uma estiver danificada ou não se conseguir ler, recebes uma mensagem, e os teus ficheiros ficam como estão. O interruptor {check} nas definições, em {safety}, desliga isto.',
   'new.change.signInPicture': 'A página de início de sessão tem uma imagem em movimento feita com o logótipo. Em {look} escolhes qual.',
+  'new.change.searchMagnifier': 'A lupa ao lado de {settings} na barra lateral abre a pesquisa nas definições.',
   'new.change.oneCodeSet': 'Agora há um só conjunto de códigos de recuperação, e cada código funciona uma vez para tudo: uma palavra-passe esquecida, um telemóvel em falta e abrir as tuas definições noutro dispositivo. Os códigos que tens continuam a funcionar, mas não abrem nenhuma cópia. Cria novos no cartão {title}, e esses também abrem todas as cópias feitas depois.',
   'new.change.recoveryCodes': 'Se perderes a palavra-passe, cada um dos cinco códigos de recuperação no cartão {title} abre uma vez uma cópia das tuas definições noutro dispositivo.',
   'new.change.unseal': 'Na linha de comandos, arrowloop unseal mostra um ficheiro encriptado de forma legível, por exemplo a tua configuração.',

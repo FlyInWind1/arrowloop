@@ -23,7 +23,6 @@ describe('the rail', () => {
     const out = screen.getByRole('button', { name: 'Sign out' })
     const settings = screen.getByRole('link', { name: 'Settings' })
     expect(out.compareDocumentPosition(settings) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(out.parentElement).toBe(settings.parentElement)
   })
 
   it('shows a count beside its entry and leaves a zero out', () => {
@@ -50,6 +49,11 @@ describe('the rail', () => {
     const rail = document.querySelector('aside') as HTMLElement
     expect(rail.classList.contains('glim-sidebar')).toBe(true)
     expect(rail.className).not.toMatch(/\b(rounded-card|bg-stone-sidebar)\b/)
+  })
+
+  it('has no magnifier while the settings are not open', () => {
+    show(false)
+    expect(screen.queryByRole('button', { name: 'Search settings' })).toBeNull()
   })
 
   it('leaves Anomalies out while its notes are off', () => {

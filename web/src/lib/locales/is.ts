@@ -2095,6 +2095,7 @@ const is: Translations = {
   'new.change.phoneRestore': 'Í símanum velurðu eitt af sjálfvirku afritunum af lista og endurheimtir það.',
   'new.change.monthlyCheck': 'Einu sinni í mánuði ber ArrowLoop saman bæði eintökin af hverri skrá í verkunum þínum. Þú færð skilaboð ef annað þeirra er skemmt eða ekki hægt að lesa það, og skrárnar þínar haldast eins og þær eru. Rofinn {check} í stillingunum undir {safety} slekkur á þessu.',
   'new.change.signInPicture': 'Innskráningarsíðan er með hreyfimynd úr merkinu. Undir {look} velurðu hvaða mynd það er.',
+  'new.change.searchMagnifier': 'Stækkunarglerið við hliðina á {settings} í hliðarstikunni opnar leitina í stillingunum.',
   'new.change.oneCodeSet': 'Nú er aðeins til eitt sett af endurheimtarkóðum og hver kóði virkar einu sinni fyrir allt: gleymt lykilorð, síma sem vantar og til að opna stillingarnar þínar á annarri vél. Kóðarnir sem þú átt virka áfram, en þeir opna engin afrit. Búðu til nýja á spjaldinu {title}, þá opna þeir líka öll afrit sem eru tekin eftir það.',
   'new.change.recoveryCodes': 'Ef þú týnir lykilorðinu opnar hver af endurheimtarkóðunum fimm á spjaldinu {title} afrit af stillingunum þínum á annarri vél einu sinni.',
   'new.change.unseal': 'Á skipanalínunni birtir arrowloop unseal dulkóðaða skrá á læsilegu formi, til dæmis stillingaskrána þína.',

@@ -2095,6 +2095,7 @@ const ms: Translations = {
   'new.change.phoneRestore': 'Pada telefon, anda memilih salah satu sandaran automatik daripada senarai dan memulihkannya.',
   'new.change.monthlyCheck': 'Sebulan sekali ArrowLoop membandingkan kedua-dua salinan setiap fail dalam tugas anda. Anda menerima mesej jika salah satunya rosak atau tidak dapat dibaca, dan fail anda kekal seperti sedia ada. Suis {check} dalam tetapan di bawah {safety} mematikannya.',
   'new.change.signInPicture': 'Halaman log masuk mempunyai gambar bergerak daripada logo. Di bawah {look} anda memilih yang mana.',
+  'new.change.searchMagnifier': 'Kanta pembesar di sebelah {settings} pada bar sisi membuka carian tetapan.',
   'new.change.oneCodeSet': 'Kini hanya ada satu set kod pemulihan, dan setiap kod boleh digunakan sekali untuk semuanya: kata laluan yang terlupa, telefon yang hilang, dan membuka tetapan anda pada peranti lain. Kod yang anda ada masih berfungsi, tetapi tidak membuka sebarang sandaran. Jana yang baharu pada kad {title}, dan kod itu juga membuka setiap sandaran yang dibuat selepas itu.',
   'new.change.recoveryCodes': 'Jika anda kehilangan kata laluan, setiap satu daripada lima kod pemulihan pada kad {title} membuka salinan tetapan anda pada peranti lain sekali.',
   'new.change.unseal': 'Pada baris perintah, arrowloop unseal memaparkan fail yang disulitkan dalam bentuk yang boleh dibaca, contohnya konfigurasi anda.',

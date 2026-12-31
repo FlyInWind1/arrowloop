@@ -2095,6 +2095,7 @@ const vi: Translations = {
   'new.change.phoneRestore': 'Trên điện thoại, bạn chọn một bản sao lưu tự động trong danh sách rồi khôi phục.',
   'new.change.monthlyCheck': 'Mỗi tháng một lần ArrowLoop so sánh hai bản sao của từng tệp trong các công việc của bạn. Bạn nhận được tin nhắn nếu một bản bị hỏng hoặc không đọc được, và các tệp của bạn vẫn giữ nguyên. Công tắc {check} trong phần cài đặt, ở mục {safety}, sẽ tắt việc này.',
   'new.change.signInPicture': 'Trang đăng nhập có hình động tạo từ logo. Trong {look}, bạn chọn hình nào.',
+  'new.change.searchMagnifier': 'Kính lúp cạnh {settings} trong thanh bên mở tìm kiếm cài đặt.',
   'new.change.oneCodeSet': 'Giờ chỉ còn một bộ mã khôi phục, và mỗi mã dùng được một lần cho mọi việc: quên mật khẩu, mất điện thoại và mở cài đặt của bạn trên máy khác. Các mã bạn đang có vẫn dùng được, nhưng không mở được bản sao lưu nào. Hãy tạo mã mới trên thẻ {title}, các mã đó cũng mở được mọi bản sao lưu tạo sau đó.',
   'new.change.recoveryCodes': 'Nếu bạn mất mật khẩu, mỗi mã trong năm mã khôi phục trên thẻ {title} mở được một bản sao cài đặt của bạn trên máy khác một lần.',
   'new.change.unseal': 'Trên dòng lệnh, arrowloop unseal hiển thị một tệp đã mã hóa ở dạng đọc được, chẳng hạn cấu hình của bạn.',

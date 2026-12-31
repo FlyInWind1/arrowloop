@@ -2095,6 +2095,7 @@ const nl: Translations = {
   'new.change.phoneRestore': 'Op de telefoon kies je een van de automatische back-ups uit een lijst en herstel je die.',
   'new.change.monthlyCheck': 'Eén keer per maand vergelijkt ArrowLoop de twee kopieën van elk bestand in je taken. Je krijgt een bericht als er een beschadigd is of niet te lezen is, en je bestanden blijven zoals ze zijn. De schakelaar {check} in de instellingen onder {safety} zet dit uit.',
   'new.change.signInPicture': 'De inlogpagina heeft een bewegend beeld van het logo. Onder {look} kies je welk.',
+  'new.change.searchMagnifier': 'Het vergrootglas naast {settings} in de zijbalk opent de zoekfunctie van de instellingen.',
   'new.change.oneCodeSet': 'Er is nu één set herstelcodes en elke code werkt één keer voor alles: een vergeten wachtwoord, een ontbrekende telefoon en het openen van je instellingen op een ander apparaat. Je huidige codes blijven werken, maar openen geen back-ups. Maak nieuwe op de kaart {title}, die openen ook elke back-up die daarna wordt gemaakt.',
   'new.change.recoveryCodes': 'Raak je het wachtwoord kwijt, dan opent elk van de vijf herstelcodes op de kaart {title} één keer een kopie van je instellingen op een ander apparaat.',
   'new.change.unseal': 'Op de opdrachtregel toont arrowloop unseal een versleuteld bestand in leesbare vorm, bijvoorbeeld je configuratie.',

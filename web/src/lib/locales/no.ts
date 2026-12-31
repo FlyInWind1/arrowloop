@@ -2095,6 +2095,7 @@ const no: Translations = {
   'new.change.phoneRestore': 'På telefonen velger du en av de automatiske sikkerhetskopiene fra en liste og gjenoppretter den.',
   'new.change.monthlyCheck': 'Én gang i måneden sammenligner ArrowLoop de to kopiene av hver fil i jobbene dine. Du får en melding hvis en av dem er skadet eller ikke kan leses, og filene dine forblir som de er. Bryteren {check} i innstillingene under {safety} slår dette av.',
   'new.change.signInPicture': 'Påloggingssiden har et levende bilde av logoen. Under {look} velger du hvilket.',
+  'new.change.searchMagnifier': 'Forstørrelsesglasset ved siden av {settings} i sidepanelet åpner søket i innstillingene.',
   'new.change.oneCodeSet': 'Nå finnes det ett sett med gjenopprettingskoder, og hver kode virker én gang til alt: et glemt passord, en manglende telefon og å åpne innstillingene dine på en annen enhet. Kodene du har, virker fortsatt, men de åpner ingen sikkerhetskopier. Lag nye på kortet {title}, så åpner de også alle sikkerhetskopier som lages etterpå.',
   'new.change.recoveryCodes': 'Mister du passordet, åpner hver av de fem gjenopprettingskodene på kortet {title} en kopi av innstillingene dine på en annen enhet én gang.',
   'new.change.unseal': 'På kommandolinjen viser arrowloop unseal en kryptert fil i lesbar form, for eksempel konfigurasjonen din.',

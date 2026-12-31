@@ -33,7 +33,7 @@ The phone app has the switch **Overview on the bar** for this, under **Settings 
 
 ## Find a setting {#search}
 
-Press `/` or Ctrl+K in the settings and type a word, such as `retries`.
+Once the settings are open, the sidebar shows a magnifier next to **Settings**. Click it, or press `/` or Ctrl+K on any settings page, and a search field appears at the top. Type a word there, such as `retries`, and click a result.
 
 You can drag the pages of the settings into your own order. **Reset** next to **Tile order** restores the original order.
 

@@ -101,6 +101,7 @@ export const RELEASES: Release[] = [
         text: 'new.change.signInPicture',
         names: { look: 'settings.look' },
       },
+      { id: 'search-magnifier', text: 'new.change.searchMagnifier', names: { settings: 'nav.settings' } },
     ],
   },
   {

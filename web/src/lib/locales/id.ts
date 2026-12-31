@@ -2095,6 +2095,7 @@ const id: Translations = {
   'new.change.phoneRestore': 'Di ponsel, Anda memilih salah satu cadangan otomatis dari daftar lalu memulihkannya.',
   'new.change.monthlyCheck': 'Sebulan sekali ArrowLoop membandingkan kedua salinan setiap berkas dalam tugas Anda. Anda mendapat pesan jika salah satunya rusak atau tidak dapat dibaca, dan berkas Anda tetap seperti adanya. Sakelar {check} di pengaturan, di bagian {safety}, mematikan ini.',
   'new.change.signInPicture': 'Halaman masuk punya gambar bergerak dari logo. Di {look} kamu memilih yang mana.',
+  'new.change.searchMagnifier': 'Kaca pembesar di samping {settings} di bilah samping membuka pencarian pengaturan.',
   'new.change.oneCodeSet': 'Sekarang hanya ada satu set kode pemulihan, dan setiap kode berlaku satu kali untuk semuanya: kata sandi yang terlupa, ponsel yang hilang, dan membuka pengaturan Anda di mesin lain. Kode yang Anda miliki tetap berlaku, tetapi tidak membuka cadangan. Buat yang baru di kartu {title}, dan kode itu juga membuka setiap cadangan yang dibuat setelahnya.',
   'new.change.recoveryCodes': 'Jika Anda kehilangan kata sandi, masing-masing dari lima kode pemulihan di kartu {title} membuka salinan pengaturan Anda di mesin lain satu kali.',
   'new.change.unseal': 'Di baris perintah, arrowloop unseal menampilkan file terenkripsi dalam bentuk yang bisa dibaca, misalnya konfigurasi Anda.',

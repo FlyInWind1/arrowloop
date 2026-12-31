@@ -2095,6 +2095,7 @@ const fi: Translations = {
   'new.change.phoneRestore': 'Puhelimessa valitset luettelosta yhden automaattisista varmuuskopioista ja palautat sen.',
   'new.change.monthlyCheck': 'Kerran kuukaudessa ArrowLoop vertaa töidesi jokaisen tiedoston molempia kopioita. Saat viestin, jos jompikumpi on vioittunut tai sitä ei voi lukea, ja tiedostosi pysyvät ennallaan. Asetusten kohdassa {safety} oleva kytkin {check} poistaa tämän käytöstä.',
   'new.change.signInPicture': 'Kirjautumissivulla on logosta tehty liikkuva kuva. Kohdassa {look} valitset, mikä niistä.',
+  'new.change.searchMagnifier': 'Suurennuslasi sivupalkin kohdan {settings} vieressä avaa asetusten haun.',
   'new.change.oneCodeSet': 'Palautuskoodisarjoja on nyt vain yksi, ja kukin koodi käy kerran kaikkeen: unohtuneeseen salasanaan, puuttuvaan puhelimeen ja asetustesi avaamiseen toisella koneella. Nykyiset koodisi toimivat edelleen, mutta ne eivät avaa varmuuskopioita. Luo uudet kortilla {title}, niin ne avaavat myös kaikki sen jälkeen tehdyt varmuuskopiot.',
   'new.change.recoveryCodes': 'Jos kadotat salasanan, jokainen kortin {title} viidestä palautuskoodista avaa kerran kopion asetuksistasi toisella koneella.',
   'new.change.unseal': 'Komentorivillä arrowloop unseal näyttää salatun tiedoston luettavassa muodossa, esimerkiksi asetustiedostosi.',

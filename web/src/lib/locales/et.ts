@@ -2095,6 +2095,7 @@ const et: Translations = {
   'new.change.phoneRestore': 'Telefonis valid loendist ühe automaatse varukoopia ja taastad selle.',
   'new.change.monthlyCheck': 'Kord kuus võrdleb ArrowLoop sinu tööde iga faili kaht koopiat. Kui üks on kahjustatud või seda ei saa lugeda, saad teate, ja sinu failid jäävad nii, nagu on. Lüliti {check} seadete jaotises {safety} lülitab selle välja.',
   'new.change.signInPicture': 'Sisselogimislehel on logost tehtud liikuv pilt. Jaotises {look} valid, milline.',
+  'new.change.searchMagnifier': 'Luup külgriba kirje {settings} kõrval avab seadete otsingu.',
   'new.change.oneCodeSet': 'Nüüd on üks komplekt taastekoode ja iga kood kehtib ühe korra kõige jaoks: unustatud parool, puuduv telefon ja sinu seadete avamine teises masinas. Sinu praegused koodid kehtivad edasi, kuid nad ei ava ühtegi varukoopiat. Tee kaardil {title} uued, need avavad ka kõik pärast seda tehtud varukoopiad.',
   'new.change.recoveryCodes': 'Kui kaotad parooli, avab igaüks kaardi {title} viiest taastekoodist ühe korra sinu seadete koopia teises masinas.',
   'new.change.unseal': 'Käsureal kuvab arrowloop unseal krüptitud faili loetaval kujul, näiteks sinu seadistuse.',

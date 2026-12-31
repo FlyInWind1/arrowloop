@@ -23,6 +23,7 @@ The full notes for each release are in
 
 - **A new sign-in page.** ArrowLoop's logo appears there as a moving picture made of particles, cut paper or stained glass. Choose one under Settings > Look, or take the plain page without a picture.
 - **Job cards on the phone have a new layout.** The last ten runs are in the top corner, how the job stands is under its name, the two places stand side by side with the direction between them, and the buttons are at the bottom. The web interface shows the same card in a narrow window.
+- **A magnifier for the settings search.** While the settings are open, it stands next to Settings in the sidebar. Click it to search all of them, and click it again to close the search.
 
 ## ⚡ Improved
 

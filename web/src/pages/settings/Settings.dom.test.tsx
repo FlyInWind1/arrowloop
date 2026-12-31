@@ -294,6 +294,31 @@ describe('the settings search', { timeout: 20000 }, () => {
     window.history.replaceState(null, '', '/')
   })
 
+  it('opens and closes from the magnifier in the rail', async () => {
+    const { Sidebar } = await import('../../components/Sidebar')
+    const counts = { running: 0, conflicts: 0, trash: 0, findings: 0 }
+    const extras = { dashboard: false, targets: false, instances: false, anomalies: false }
+    await syncTile(<Sidebar extras={extras} counts={counts} pathname="/settings/sync" mode="textGlyph" signOut={false} />)
+    const magnifier = screen.getByRole('button', { name: 'Search settings' })
+    expect(magnifier.getAttribute('data-tip')).toBe('Search')
+    expect(magnifier.getAttribute('aria-expanded')).toBe('false')
+
+    fireEvent.click(magnifier)
+    const field = screen.getByRole('combobox', { name: 'Search settings' })
+    expect(document.activeElement).toBe(field)
+    expect(magnifier.getAttribute('aria-expanded')).toBe('true')
+    fireEvent.change(field, { target: { value: 'pause' } })
+    fireEvent.click(magnifier)
+    expect(screen.queryByRole('combobox')).toBeNull()
+
+    fireEvent.click(magnifier)
+    expect(screen.getByRole<HTMLInputElement>('combobox').value).toBe('')
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Escape' })
+    expect(screen.queryByRole('combobox')).toBeNull()
+    expect(magnifier.getAttribute('aria-expanded')).toBe('false')
+    window.history.replaceState(null, '', '/')
+  })
+
   it('on the tile already open, scrolls a result to its card and rings it', async () => {
     const { openSetting, takeJump } = await import('./SettingsSearch')
     const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => undefined)

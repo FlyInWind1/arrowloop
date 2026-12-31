@@ -2095,6 +2095,7 @@ const lv: Translations = {
   'new.change.phoneRestore': 'Tālrunī izvēlies vienu no automātiskajiem dublējumiem sarakstā un atjauno to.',
   'new.change.monthlyCheck': 'Reizi mēnesī ArrowLoop salīdzina abas kopijas katram failam tavos uzdevumos. Ja kāda ir bojāta vai to nevar nolasīt, tu saņem ziņu, un tavi faili paliek tādi, kādi ir. Slēdzis {check} iestatījumu sadaļā {safety} to izslēdz.',
   'new.change.signInPicture': 'Pierakstīšanās lapā ir kustīgs attēls no logotipa. Sadaļā {look} izvēlies, kurš.',
+  'new.change.searchMagnifier': 'Palielināmais stikls blakus {settings} sānjoslā atver iestatījumu meklēšanu.',
   'new.change.oneCodeSet': 'Tagad ir viens atkopšanas kodu komplekts, un katrs kods der vienu reizi visam: aizmirstai parolei, trūkstošam tālrunim un tavu iestatījumu atvēršanai citā ierīcē. Tavi pašreizējie kodi joprojām der, bet tie neatver dublējumus. Izveido jaunus kartītē {title}, un tie atvērs arī visus pēc tam veidotos dublējumus.',
   'new.change.recoveryCodes': 'Ja pazaudē paroli, katrs no pieciem atkopšanas kodiem kartītē {title} vienreiz atver tavu iestatījumu kopiju citā ierīcē.',
   'new.change.unseal': 'Komandrindā arrowloop unseal parāda šifrētu failu lasāmā veidā, piemēram, tavu konfigurāciju.',

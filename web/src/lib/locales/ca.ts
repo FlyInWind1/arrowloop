@@ -2095,6 +2095,7 @@ const ca: Translations = {
   'new.change.phoneRestore': 'Al mòbil, tries una de les còpies automàtiques d\'una llista i la restaures.',
   'new.change.monthlyCheck': 'Un cop al mes, ArrowLoop compara les dues còpies de cada fitxer de les teves tasques. Si una està malmesa o no es pot llegir, reps un missatge, i els teus fitxers es queden com estan. L\'interruptor {check} de la configuració, a {safety}, ho desactiva.',
   'new.change.signInPicture': 'La pàgina d\'inici de sessió té una imatge en moviment feta amb el logotip. A {look} tries quina.',
+  'new.change.searchMagnifier': 'La lupa al costat de {settings} a la barra lateral obre la cerca als ajustos.',
   'new.change.oneCodeSet': 'Ara hi ha un sol joc de codis de recuperació, i cada codi val un cop per a tot: una contrasenya oblidada, un mòbil que falta i obrir la teva configuració en una altra màquina. Els codis que tens continuen funcionant, però no obren cap còpia. Crea\'n de nous a la targeta {title}, i aquests també obriran totes les còpies que es facin després.',
   'new.change.recoveryCodes': 'Si perds la contrasenya, cadascun dels cinc codis de recuperació de la targeta {title} obre un cop una còpia de la teva configuració en una altra màquina.',
   'new.change.unseal': 'A la línia d\'ordres, arrowloop unseal mostra un fitxer xifrat de manera llegible, per exemple la teva configuració.',

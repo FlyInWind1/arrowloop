@@ -2,7 +2,7 @@
 // each setting and the text behind its (i), in the reader's language. A result
 // opens its tile and marks the card or row there; it does not filter the page.
 import { componentText } from '@glimstone/core'
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 
 import { IconClose, IconSearch } from '../../components/glyphs'
 import { fold } from '../../lib/fold'
@@ -10,6 +10,7 @@ import { InfoBubble } from '../../lib/glimstone/InfoBubble'
 import { useT, type TranslationKey } from '../../lib/i18n'
 import { navigate } from '../../lib/router'
 import type { TileId } from '../../lib/routes'
+import { offerSearchBar } from '../../lib/searchBar'
 import { useRevealOnScrollUp } from './revealOnScrollUp'
 import { SETTINGS_INDEX } from './searchIndex'
 import { FORMER_NAMES, type Tile } from './tiles'
@@ -158,6 +159,23 @@ export function SettingsSearch({ tiles, tile }: { tiles: Tile[]; tile: TileId | 
   useEffect(() => {
     if (summoned > 0) field.current?.focus()
   }, [summoned, revealed])
+
+  useLayoutEffect(() => {
+    offerSearchBar({
+      open: revealed,
+      toggle: () => {
+        if (revealed) {
+          setQuery('')
+          setOpen(false)
+          hide()
+        } else {
+          show()
+          setSummoned((n) => n + 1)
+        }
+      },
+    })
+  }, [revealed, show, hide])
+  useLayoutEffect(() => () => offerSearchBar(null), [])
 
   const items = useMemo(() => buildItems(t, tiles, lang), [t, tiles, lang])
   const hits = useMemo(() => search(items, query), [items, query])

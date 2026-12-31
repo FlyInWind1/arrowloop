@@ -7,8 +7,9 @@ import { useT } from '../lib/i18n'
 import { shudder } from '../lib/logoFlight'
 import { onDestination, sidebarDestinations, type NavCounts, type NavDestination, type NavExtras } from '../lib/navModel'
 import { Link, navigate } from '../lib/router'
+import { useSearchBar } from '../lib/searchBar'
 import { HOLD, NO_STREAK, press } from '../lib/tapStreak'
-import { IconSignOut } from './glyphs'
+import { IconSearch, IconSignOut } from './glyphs'
 import { LogoLoop } from './LogoLoop'
 import { LOGO_GOLD, LogoMark } from './LogoMark'
 import { NavCount } from './NavCount'
@@ -58,26 +59,31 @@ function Entry({
   hue,
   mode,
   count,
+  after,
 }: {
   destination: NavDestination
   active: boolean
   hue: number
   mode: LabelMode
   count: number
+  /** What stands at the row's end beside the link. The narrow rail has no room for it. */
+  after?: ReactNode
 }) {
   const { t } = useT()
   const label = t(destination.labelKey)
   const Icon = destination.icon
   const centred = hidesLabel(mode)
-  return (
+  const slots = !!after && mode !== 'glyph'
+  const style = hueVars(hue) as CSSProperties
+  const link = (
     <Link
       to={destination.to}
-      style={hueVars(hue) as CSSProperties}
+      style={slots ? undefined : style}
       // Glyph mode has no visible text to take the accessible name from.
       title={centred ? label : undefined}
       aria-label={mode === 'glyph' ? (count ? `${label}, ${count}` : label) : undefined}
       aria-current={active ? 'page' : undefined}
-      className={rowClass(mode, active)}
+      className={slots ? `glim-nav-row-main group ${centred ? 'justify-center transition-all group-hover:pe-6 focus-visible:pe-6' : 'gap-3'}` : rowClass(mode, active)}
     >
       {mode !== 'text' && <Icon />}
       <NavLabel label={label} mode={mode} />
@@ -85,6 +91,33 @@ function Entry({
           than disappearing. */}
       {count > 0 && <NavCount value={count} className={centred ? 'absolute end-1 top-1' : ''} />}
     </Link>
+  )
+  if (!slots) return link
+  return (
+    <div style={style} className={`glim-nav-row--slots ${rowClass(mode, active)}`}>
+      {link}
+      {/* A centred glyph keeps the middle of the row, so the slot takes no room there. */}
+      <span className={`glim-nav-row-slot ${centred ? 'absolute end-3' : ''}`}>{after}</span>
+    </div>
+  )
+}
+
+/** The magnifier at the end of the Settings row, which opens and closes the search of the settings. */
+function SearchButton() {
+  const { t } = useT()
+  const bar = useSearchBar()
+  if (!bar) return null
+  return (
+    <button
+      type="button"
+      className="al-nav-search"
+      aria-label={t('settings.searchLabel')}
+      data-tip={t('list.search')}
+      aria-expanded={bar.open}
+      onClick={bar.toggle}
+    >
+      <IconSearch width={16} height={16} />
+    </button>
   )
 }
 
@@ -172,7 +205,7 @@ export function Sidebar({
     if (fired) setFlight((n) => n + 1)
   }
 
-  const entry = (d: NavDestination, hue: number): ReactNode => (
+  const entry = (d: NavDestination, hue: number, after?: ReactNode): ReactNode => (
     <Entry
       key={d.to}
       destination={d}
@@ -180,6 +213,7 @@ export function Sidebar({
       mode={mode}
       active={onDestination(pathname, d)}
       count={d.count ? counts[d.count] : 0}
+      after={after}
     />
   )
 
@@ -228,7 +262,7 @@ export function Sidebar({
 
       <div className={`flex flex-col gap-1 ${narrow ? 'p-2' : 'p-3'}`}>
         {signOut && <SignOut hue={list.length} mode={mode} />}
-        {foot.map((d, i) => entry(d, list.length + (signOut ? 1 : 0) + i))}
+        {foot.map((d, i) => entry(d, list.length + (signOut ? 1 : 0) + i, d.to === '/settings' && <SearchButton />))}
       </div>
     </aside>
   )

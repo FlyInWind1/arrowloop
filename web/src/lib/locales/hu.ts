@@ -2095,6 +2095,7 @@ const hu: Translations = {
   'new.change.phoneRestore': 'A telefonon egy listából kiválasztod az egyik automatikus mentést, és visszaállítod.',
   'new.change.monthlyCheck': 'Az ArrowLoop havonta egyszer összehasonlítja a feladataidban lévő minden fájl két példányát. Ha az egyik sérült vagy nem olvasható, üzenetet kapsz, és a fájljaid úgy maradnak, ahogy vannak. A beállítások {safety} részében a(z) {check} kapcsolóval kapcsolhatod ki.',
   'new.change.signInPicture': 'A bejelentkezési oldalon mozgó kép látható a logóból. A(z) {look} alatt választod ki, melyik.',
+  'new.change.searchMagnifier': 'Az oldalsávon a(z) {settings} melletti nagyító megnyitja a beállítások keresőjét.',
   'new.change.oneCodeSet': 'Mostantól egyetlen készlet helyreállítási kód van, és minden kód egyszer jó bármire: elfelejtett jelszóra, hiányzó telefonra és a beállításaid megnyitására egy másik gépen. A meglévő kódjaid továbbra is működnek, de mentést nem nyitnak meg. Készíts újakat a(z) {title} kártyán, azok minden később készült mentést is megnyitnak.',
   'new.change.recoveryCodes': 'Ha elveszíted a jelszót, a(z) {title} kártyán lévő öt helyreállítási kód mindegyike egyszer megnyitja a beállításaid másolatát egy másik gépen.',
   'new.change.unseal': 'A parancssorban az arrowloop unseal olvasható formában írja ki egy titkosított fájl tartalmát, például a konfigurációdét.',

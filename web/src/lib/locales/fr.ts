@@ -2095,6 +2095,7 @@ const fr: Translations = {
   'new.change.phoneRestore': 'Sur le téléphone, vous choisissez l\'une des sauvegardes automatiques dans une liste et vous la restaurez.',
   'new.change.monthlyCheck': 'Une fois par mois, ArrowLoop compare les deux copies de chaque fichier de vos tâches. Vous recevez un message si l\'une est endommagée ou illisible, et vos fichiers restent tels quels. L\'interrupteur {check} dans les réglages, sous {safety}, désactive cela.',
   'new.change.signInPicture': 'La page de connexion montre une image animée du logo. Dans {look}, vous choisissez laquelle.',
+  'new.change.searchMagnifier': 'La loupe à côté de {settings} dans la barre latérale ouvre la recherche dans les réglages.',
   'new.change.oneCodeSet': 'Il n\'y a plus qu\'un seul jeu de codes de récupération, et chaque code sert une fois pour tout : un mot de passe oublié, un téléphone manquant et l\'ouverture de vos réglages sur une autre machine. Vos codes actuels restent valables, mais n\'ouvrent aucune sauvegarde. Créez-en de nouveaux sur la carte {title}, et ceux-là ouvriront aussi toutes les sauvegardes faites ensuite.',
   'new.change.recoveryCodes': 'Si vous perdez le mot de passe, chacun des cinq codes de récupération de la carte {title} ouvre une fois une copie de vos réglages sur une autre machine.',
   'new.change.unseal': 'En ligne de commande, arrowloop unseal affiche un fichier chiffré sous forme lisible, par exemple votre configuration.',
