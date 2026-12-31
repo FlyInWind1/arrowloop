@@ -2093,6 +2093,7 @@ const sl: Translations = {
   'new.change.keepVersions': 'Opravilo lahko hrani zadnje različice vsake datoteke, ki jo zagon prepiše. Njihovo število nastaviš na zavihku {tab}, v polju {field}.',
   'new.change.powerWait': 'V aplikaciji za Windows lahko zagoni po urniku počakajo, dokler prenosnik deluje na baterijo ali uporablja povezavo z omejenim prenosom podatkov. Obe stikali sta v nastavitvah pod {place}, upošteva ju tudi ukaz arrowloop run-due.',
   'new.change.phoneRestore': 'Na telefonu s seznama izbereš eno od samodejnih varnostnih kopij in jo obnoviš.',
+  'new.change.phoneLock': 'Na telefonu tudi zaklenjena aplikacija kaže gibljivo sliko iz logotipa.',
   'new.change.monthlyCheck': 'Enkrat na mesec ArrowLoop primerja obe kopiji vsake datoteke v tvojih opravilih. Če je katera poškodovana ali je ni mogoče prebrati, dobiš sporočilo, tvoje datoteke pa ostanejo, kakršne so. Stikalo {check} v nastavitvah pod {safety} to izklopi.',
   'new.change.signInPicture': 'Prijavna stran ima gibljivo sliko iz logotipa. V {look} izbereš, katero.',
   'new.change.searchMagnifier': 'Lupa ob {settings} v stranski vrstici odpre iskanje po nastavitvah.',

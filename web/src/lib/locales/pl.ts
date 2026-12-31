@@ -2093,6 +2093,7 @@ const pl: Translations = {
   'new.change.keepVersions': 'Zadanie może zachowywać ostatnie wersje każdego pliku, który przebieg nadpisuje. Ich liczbę ustawisz na karcie {tab}, w polu {field}.',
   'new.change.powerWait': 'W aplikacji dla Windows przebiegi według harmonogramu mogą czekać, gdy laptop działa na baterii albo korzysta z połączenia taryfowego. Oba przełączniki są w ustawieniach w sekcji {place}, a polecenie arrowloop run-due też ich przestrzega.',
   'new.change.phoneRestore': 'Na telefonie wybierasz z listy jedną z automatycznych kopii i ją przywracasz.',
+  'new.change.phoneLock': 'Na telefonie także zablokowana aplikacja pokazuje ruchomy obraz z logo.',
   'new.change.monthlyCheck': 'Raz w miesiącu ArrowLoop porównuje obie kopie każdego pliku z twoich zadań. Jeśli któraś jest uszkodzona lub nie da się jej odczytać, dostajesz wiadomość, a twoje pliki pozostają bez zmian. Wyłączysz to przełącznikiem {check} w ustawieniach, w sekcji {safety}.',
   'new.change.signInPicture': 'Strona logowania ma ruchomy obraz z logo. W {look} wybierasz, który.',
   'new.change.searchMagnifier': 'Lupa obok {settings} na pasku bocznym otwiera wyszukiwanie w ustawieniach.',

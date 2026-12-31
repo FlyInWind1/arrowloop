@@ -2093,6 +2093,7 @@ const sv: Translations = {
   'new.change.keepVersions': 'Ett jobb kan spara de senaste versionerna av varje fil som en körning skriver över. Hur många ställer du in på fliken {tab}, under {field}.',
   'new.change.powerWait': 'I Windows-appen kan schemalagda körningar vänta medan den bärbara datorn går på batteri eller använder en anslutning med datapriser. Båda reglagen finns i inställningarna under {place}, och kommandot arrowloop run-due följer dem också.',
   'new.change.phoneRestore': 'På telefonen väljer du en av de automatiska säkerhetskopiorna i en lista och återställer den.',
+  'new.change.phoneLock': 'På telefonen visar även den låsta appen en rörlig bild av logotypen.',
   'new.change.monthlyCheck': 'En gång i månaden jämför ArrowLoop de två kopiorna av varje fil i dina jobb. Du får ett meddelande om någon är skadad eller inte går att läsa, och dina filer förblir som de är. Reglaget {check} i inställningarna under {safety} stänger av detta.',
   'new.change.signInPicture': 'Inloggningssidan har en rörlig bild av logotypen. Under {look} väljer du vilken.',
   'new.change.searchMagnifier': 'Förstoringsglaset bredvid {settings} i sidofältet öppnar sökningen i inställningarna.',

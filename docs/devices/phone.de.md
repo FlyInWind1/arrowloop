@@ -56,6 +56,16 @@ Willst du Platz schaffen, nimm im Reiter **Was passiert** stattdessen **Verschie
 - **Ordner aus einer App hinzufügen** unter **Einstellungen > Allgemein** nimmt Ordner, die andere Apps in der Dateiauswahl von Android anbieten. Sie erscheinen in einem Ziel namens **Apps**.
 - Ordner in `Android/data` sperrt Android für andere Apps. ArrowLoop kommt nur auf zwei Wegen hinein: mit Root, wenn dein Handy für vollen Zugriff freigeschaltet ist, oder mit der Zusatz-App Shizuku, dann nur zum Lesen. Beides richtest du dort in der Karte **Root und Shizuku** ein. Danach findest du die Ordner in einem Ziel namens **Android**.
 
+## Die App sperren {#lock}
+
+1. Hat dein Handy noch keine Displaysperre, richte in Android eine ein, zum Beispiel eine PIN.
+2. Öffne in ArrowLoop **Einstellungen > Allgemein** und schalte unter **Dieses Telefon** den Schalter **App sperren** ein.
+3. Bestätige mit Fingerabdruck, Gesicht oder PIN.
+
+Warst du länger als eine Minute weg, fragt ArrowLoop beim Zurückkommen wieder danach. Deine Aufträge laufen weiter, während die App gesperrt ist.
+
+Mit **Anmeldebildschirm** direkt unter dem Schalter wählst du das Bild, das die gesperrte App zeigt. Tipp darauf und blättere mit den Pfeilen, bis dir eins gefällt. ArrowLoop übernimmt es sofort.
+
 ## Tasker und MacroDroid {#tasker}
 
 Eine Automatisierungs-App kann einen Auftrag starten, zum Beispiel wenn du nach Hause kommst.

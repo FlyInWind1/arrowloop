@@ -2093,6 +2093,7 @@ const id: Translations = {
   'new.change.keepVersions': 'Sebuah tugas bisa menyimpan versi terakhir setiap berkas yang ditimpa oleh suatu proses. Atur jumlahnya di tab {tab}, pada {field}.',
   'new.change.powerWait': 'Di aplikasi Windows, proses terjadwal bisa menunggu selama laptop memakai baterai atau koneksi terukur. Kedua sakelar ada di pengaturan pada {place}, dan perintah arrowloop run-due juga mengikutinya.',
   'new.change.phoneRestore': 'Di ponsel, Anda memilih salah satu cadangan otomatis dari daftar lalu memulihkannya.',
+  'new.change.phoneLock': 'Di ponsel, aplikasi yang terkunci juga menampilkan gambar bergerak dari logo.',
   'new.change.monthlyCheck': 'Sebulan sekali ArrowLoop membandingkan kedua salinan setiap berkas dalam tugas Anda. Anda mendapat pesan jika salah satunya rusak atau tidak dapat dibaca, dan berkas Anda tetap seperti adanya. Sakelar {check} di pengaturan, di bagian {safety}, mematikan ini.',
   'new.change.signInPicture': 'Halaman masuk punya gambar bergerak dari logo. Di {look} kamu memilih yang mana.',
   'new.change.searchMagnifier': 'Kaca pembesar di samping {settings} di bilah samping membuka pencarian pengaturan.',

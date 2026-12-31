@@ -2093,6 +2093,7 @@ const hr: Translations = {
   'new.change.keepVersions': 'Zadatak može čuvati posljednje verzije svake datoteke koju pokretanje prebriše. Koliko, postavlja se na kartici {tab}, u polju {field}.',
   'new.change.powerWait': 'U aplikaciji za Windows pokretanja po rasporedu mogu čekati dok prijenosno računalo radi na bateriju ili koristi vezu s ograničenim prometom. Oba su prekidača u postavkama pod {place}, a poštuje ih i naredba arrowloop run-due.',
   'new.change.phoneRestore': 'Na telefonu odabireš jednu od automatskih sigurnosnih kopija s popisa i vraćaš je.',
+  'new.change.phoneLock': 'Na telefonu i zaključana aplikacija prikazuje pokretnu sliku logotipa.',
   'new.change.monthlyCheck': 'Jednom mjesečno ArrowLoop uspoređuje obje kopije svake datoteke u tvojim zadacima. Ako je jedna oštećena ili se ne može pročitati, dobit ćeš poruku, a tvoje datoteke ostaju kakve jesu. Prekidač {check} u postavkama pod {safety} to isključuje.',
   'new.change.signInPicture': 'Stranica za prijavu ima pokretnu sliku logotipa. U {look} biraš koju.',
   'new.change.searchMagnifier': 'Povećalo pokraj {settings} na bočnoj traci otvara pretragu postavki.',

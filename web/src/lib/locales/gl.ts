@@ -2093,6 +2093,7 @@ const gl: Translations = {
   'new.change.keepVersions': 'Unha tarefa pode gardar as últimas versións de cada ficheiro que unha execución sobrescribe. Escolle cantas na lapela {tab}, en {field}.',
   'new.change.powerWait': 'Na aplicación de Windows, as execucións programadas poden agardar mentres o portátil funcione con batería ou use unha conexión de uso medido. Os dous interruptores están na configuración, en {place}, e a orde arrowloop run-due tamén os respecta.',
   'new.change.phoneRestore': 'No móbil, escolles unha das copias automáticas dunha lista e restáurala.',
+  'new.change.phoneLock': 'No móbil, a aplicación bloqueada tamén mostra unha imaxe en movemento feita co logotipo.',
   'new.change.monthlyCheck': 'Unha vez ao mes, ArrowLoop compara as dúas copias de cada ficheiro das túas tarefas. Se unha está danada ou non se pode ler, recibes unha mensaxe, e os teus ficheiros quedan como están. O interruptor {check} dos axustes, en {safety}, desactívao.',
   'new.change.signInPicture': 'A páxina de inicio de sesión ten unha imaxe en movemento feita co logotipo. En {look} escolles cal.',
   'new.change.searchMagnifier': 'A lupa a carón de {settings} na barra lateral abre a busca nos axustes.',

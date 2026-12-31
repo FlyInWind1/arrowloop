@@ -2093,6 +2093,7 @@ const et: Translations = {
   'new.change.keepVersions': 'Töö saab alles hoida iga faili viimased versioonid, mille käivitus üle kirjutab. Määra nende arv vahekaardil {tab} välja {field} all.',
   'new.change.powerWait': 'Windowsi rakenduses võivad ajastatud käivitused oodata, kuni sülearvuti töötab aku pealt või kasutab mahupõhist ühendust. Mõlemad lülitid on seadetes jaotises {place} ja ka käsk arrowloop run-due järgib neid.',
   'new.change.phoneRestore': 'Telefonis valid loendist ühe automaatse varukoopia ja taastad selle.',
+  'new.change.phoneLock': 'Telefonis näitab ka lukus rakendus logost tehtud liikuvat pilti.',
   'new.change.monthlyCheck': 'Kord kuus võrdleb ArrowLoop sinu tööde iga faili kaht koopiat. Kui üks on kahjustatud või seda ei saa lugeda, saad teate, ja sinu failid jäävad nii, nagu on. Lüliti {check} seadete jaotises {safety} lülitab selle välja.',
   'new.change.signInPicture': 'Sisselogimislehel on logost tehtud liikuv pilt. Jaotises {look} valid, milline.',
   'new.change.searchMagnifier': 'Luup külgriba kirje {settings} kõrval avab seadete otsingu.',

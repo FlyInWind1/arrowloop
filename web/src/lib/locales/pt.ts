@@ -2093,6 +2093,7 @@ const pt: Translations = {
   'new.change.keepVersions': 'Uma tarefa pode guardar as últimas versões de cada ficheiro que uma execução substitui. Define quantas no separador {tab}, em {field}.',
   'new.change.powerWait': 'Na aplicação para Windows, as execuções agendadas podem esperar enquanto o portátil estiver a usar a bateria ou uma ligação de tráfego limitado. Os dois interruptores estão nas definições em {place}, e o comando arrowloop run-due também os respeita.',
   'new.change.phoneRestore': 'No telemóvel, escolhes uma das cópias automáticas numa lista e restaura-la.',
+  'new.change.phoneLock': 'No telemóvel, a app bloqueada também mostra uma imagem em movimento feita com o logótipo.',
   'new.change.monthlyCheck': 'Uma vez por mês, o ArrowLoop compara as duas cópias de cada ficheiro das tuas tarefas. Se uma estiver danificada ou não se conseguir ler, recebes uma mensagem, e os teus ficheiros ficam como estão. O interruptor {check} nas definições, em {safety}, desliga isto.',
   'new.change.signInPicture': 'A página de início de sessão tem uma imagem em movimento feita com o logótipo. Em {look} escolhes qual.',
   'new.change.searchMagnifier': 'A lupa ao lado de {settings} na barra lateral abre a pesquisa nas definições.',

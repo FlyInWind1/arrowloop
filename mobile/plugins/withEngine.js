@@ -518,6 +518,12 @@ copy {
     from rootProject.file('../native/res')
     into file('src/main/res')
 }
+// The lock screen draws the web's logo.
+copy {
+    from rootProject.file('../../web/public/favicon.svg')
+    into file('src/main/res/raw')
+    rename { 'logo.svg' }
+}
 copy {
     from rootProject.file('../native/jniLibs')
     into file('src/main/jniLibs')
@@ -536,7 +542,9 @@ android {
 }
 
 // Shizuku starts the Android/data server as the adb shell user; see AppData.kt.
+// AndroidSVG draws the logo of GlimStone's lock screen.
 dependencies {
+    implementation 'com.caverock:androidsvg-aar:1.4'
     implementation 'dev.rikka.shizuku:api:13.1.5'
     implementation 'dev.rikka.shizuku:provider:13.1.5'
     testImplementation 'junit:junit:4.13.2'

@@ -2093,6 +2093,7 @@ const no: Translations = {
   'new.change.keepVersions': 'En jobb kan beholde de siste versjonene av hver fil som en kjøring overskriver. Hvor mange, stiller du inn på fanen {tab}, under {field}.',
   'new.change.powerWait': 'I Windows-appen kan planlagte kjøringer vente mens den bærbare går på batteri eller bruker en forbruksmålt tilkobling. Begge bryterne finnes i innstillingene under {place}, og kommandoen arrowloop run-due følger dem også.',
   'new.change.phoneRestore': 'På telefonen velger du en av de automatiske sikkerhetskopiene fra en liste og gjenoppretter den.',
+  'new.change.phoneLock': 'På telefonen viser den låste appen også et levende bilde av logoen.',
   'new.change.monthlyCheck': 'Én gang i måneden sammenligner ArrowLoop de to kopiene av hver fil i jobbene dine. Du får en melding hvis en av dem er skadet eller ikke kan leses, og filene dine forblir som de er. Bryteren {check} i innstillingene under {safety} slår dette av.',
   'new.change.signInPicture': 'Påloggingssiden har et levende bilde av logoen. Under {look} velger du hvilket.',
   'new.change.searchMagnifier': 'Forstørrelsesglasset ved siden av {settings} i sidepanelet åpner søket i innstillingene.',

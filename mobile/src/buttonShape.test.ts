@@ -17,10 +17,10 @@ test("a worded button is as wide as its words, with less padding where its row i
   assert.deepEqual(buttonBox({ glyphAlone: false, fit: "tight" }), { paddingHorizontal: 8, flexGrow: undefined });
 });
 
-test("only the answers of the preview grow along their row", () => {
+test("only the answers of the preview and the unlock button grow along their row", () => {
   assert.equal(buttonBox({ glyphAlone: false, wide: true }).flexGrow, 1);
   const growing = sources(SRC).filter((file) => /<(Confirm)?Button\b[^>]*\swide\b/.test(readFileSync(file, "utf8")));
-  assert.deepEqual(growing.map((file) => file.slice(SRC.length + 1)), [join("screens", "Plan.tsx")]);
+  assert.deepEqual(growing.map((file) => file.slice(SRC.length + 1)), ["lockScreen.tsx", join("screens", "Plan.tsx")]);
 });
 
 test("a snug row keeps its narrow buttons", () => {

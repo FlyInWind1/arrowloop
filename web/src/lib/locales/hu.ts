@@ -2093,6 +2093,7 @@ const hu: Translations = {
   'new.change.keepVersions': 'Egy feladat megtarthatja minden olyan fájl utolsó változatait, amelyet egy futás felülír. A számukat a(z) {tab} fülön, a(z) {field} mezőben állíthatod be.',
   'new.change.powerWait': 'A Windows-alkalmazásban az időzített futások várhatnak, amíg a laptop akkumulátorról megy vagy forgalomdíjas kapcsolatot használ. Mindkét kapcsoló a beállításokban, a(z) {place} alatt található, és az arrowloop run-due parancs is követi őket.',
   'new.change.phoneRestore': 'A telefonon egy listából kiválasztod az egyik automatikus mentést, és visszaállítod.',
+  'new.change.phoneLock': 'A telefonon a zárolt alkalmazás is mozgó képet mutat a logóból.',
   'new.change.monthlyCheck': 'Az ArrowLoop havonta egyszer összehasonlítja a feladataidban lévő minden fájl két példányát. Ha az egyik sérült vagy nem olvasható, üzenetet kapsz, és a fájljaid úgy maradnak, ahogy vannak. A beállítások {safety} részében a(z) {check} kapcsolóval kapcsolhatod ki.',
   'new.change.signInPicture': 'A bejelentkezési oldalon mozgó kép látható a logóból. A(z) {look} alatt választod ki, melyik.',
   'new.change.searchMagnifier': 'Az oldalsávon a(z) {settings} melletti nagyító megnyitja a beállítások keresőjét.',

@@ -2093,6 +2093,7 @@ const tr: Translations = {
   'new.change.keepVersions': 'Bir iş, çalıştırmanın üzerine yazdığı her dosyanın son sürümlerini saklayabilir. Kaç tane olacağını {tab} sekmesinde, {field} alanında ayarla.',
   'new.change.powerWait': 'Windows uygulamasında zamanlanmış çalıştırmalar, dizüstü pille çalışırken ya da tarifeli bağlantı kullanırken bekleyebilir. İki anahtar da ayarlarda {place} altında ve arrowloop run-due komutu da bunlara uyar.',
   'new.change.phoneRestore': 'Telefonda otomatik yedeklerden birini listeden seçip geri yüklersin.',
+  'new.change.phoneLock': 'Telefonda kilitli uygulama da logodan yapılmış hareketli bir resim gösterir.',
   'new.change.monthlyCheck': 'ArrowLoop ayda bir kez işlerindeki her dosyanın iki kopyasını karşılaştırır. Biri bozuksa ya da okunamıyorsa bir mesaj alırsın ve dosyaların olduğu gibi kalır. Ayarlarda {safety} altındaki {check} anahtarı bunu kapatır.',
   'new.change.signInPicture': 'Oturum açma sayfasında logodan yapılmış hareketli bir resim var. {look} altında hangisi olacağını seçersin.',
   'new.change.searchMagnifier': 'Kenar çubuğunda {settings} yanındaki büyüteç ayarlarda aramayı açar.',

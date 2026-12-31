@@ -2093,6 +2093,7 @@ const lt: Translations = {
   'new.change.keepVersions': 'Užduotis gali išsaugoti paskutines kiekvieno failo, kurį vykdymas perrašo, versijas. Kiek jų, nustatyk skirtuke {tab}, ties {field}.',
   'new.change.powerWait': 'Windows programėlėje suplanuoti vykdymai gali palaukti, kol nešiojamasis kompiuteris veikia iš akumuliatoriaus arba naudoja apskaičiuotų duomenų ryšį. Abu jungikliai yra nustatymuose, skyriuje {place}, ir komanda arrowloop run-due jų taip pat paiso.',
   'new.change.phoneRestore': 'Telefone iš sąrašo pasirink vieną iš automatinių atsarginių kopijų ir ją atkurk.',
+  'new.change.phoneLock': 'Telefone ir užrakinta programa rodo judantį paveikslą iš logotipo.',
   'new.change.monthlyCheck': 'Kartą per mėnesį ArrowLoop palygina abi kiekvieno tavo užduočių failo kopijas. Jei kuri nors sugadinta arba jos nepavyksta perskaityti, gauni žinutę, o tavo failai lieka tokie, kokie yra. Jungiklis {check} nustatymų skiltyje {safety} tai išjungia.',
   'new.change.signInPicture': 'Prisijungimo puslapyje yra judantis paveikslas iš logotipo. Skiltyje {look} pasirenki, kuris.',
   'new.change.searchMagnifier': 'Didinamasis stiklas šalia {settings} šoninėje juostoje atveria nustatymų paiešką.',

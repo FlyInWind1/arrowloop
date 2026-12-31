@@ -2093,6 +2093,7 @@ const nl: Translations = {
   'new.change.keepVersions': 'Een taak kan de laatste versies bewaren van elk bestand dat een run overschrijft. Hoeveel, stel je in op het tabblad {tab} onder {field}.',
   'new.change.powerWait': 'In de Windows-app kunnen geplande runs wachten zolang de laptop op de accu werkt of een verbinding met een datalimiet gebruikt. Beide schakelaars staan in de instellingen onder {place}, en ook het commando arrowloop run-due houdt zich eraan.',
   'new.change.phoneRestore': 'Op de telefoon kies je een van de automatische back-ups uit een lijst en herstel je die.',
+  'new.change.phoneLock': 'Op de telefoon toont ook de vergrendelde app een bewegend beeld van het logo.',
   'new.change.monthlyCheck': 'Eén keer per maand vergelijkt ArrowLoop de twee kopieën van elk bestand in je taken. Je krijgt een bericht als er een beschadigd is of niet te lezen is, en je bestanden blijven zoals ze zijn. De schakelaar {check} in de instellingen onder {safety} zet dit uit.',
   'new.change.signInPicture': 'De inlogpagina heeft een bewegend beeld van het logo. Onder {look} kies je welk.',
   'new.change.searchMagnifier': 'Het vergrootglas naast {settings} in de zijbalk opent de zoekfunctie van de instellingen.',

@@ -2093,6 +2093,7 @@ const ko: Translations = {
   'new.change.keepVersions': '작업은 실행이 덮어쓰는 모든 파일의 최근 버전을 보관할 수 있습니다. 개수는 {tab} 탭의 {field} 항목에서 설정하세요.',
   'new.change.powerWait': 'Windows 앱에서는 노트북이 배터리로 작동하거나 데이터 통신 연결을 사용하는 동안 예약 실행을 기다리게 할 수 있습니다. 두 스위치 모두 설정의 {place} 아래에 있으며, arrowloop run-due 명령도 이를 따릅니다.',
   'new.change.phoneRestore': '휴대폰에서는 목록에서 자동 백업 하나를 골라 복원합니다.',
+  'new.change.phoneLock': '휴대폰에서는 잠긴 앱에도 로고로 만든 움직이는 그림이 나타납니다.',
   'new.change.monthlyCheck': 'ArrowLoop는 한 달에 한 번 작업에 있는 모든 파일의 두 사본을 비교합니다. 한쪽이 손상되었거나 읽을 수 없으면 메시지를 받으며, 파일은 그대로 유지됩니다. 설정의 {safety}에 있는 {check} 스위치로 끌 수 있습니다.',
   'new.change.signInPicture': '로그인 페이지에 로고로 만든 움직이는 그림이 있습니다. {look}에서 어떤 그림을 쓸지 선택합니다.',
   'new.change.searchMagnifier': '사이드바의 {settings} 옆에 있는 돋보기를 누르면 설정 검색이 열립니다.',

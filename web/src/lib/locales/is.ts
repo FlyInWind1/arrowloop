@@ -2093,6 +2093,7 @@ const is: Translations = {
   'new.change.keepVersions': 'Verk getur geymt síðustu útgáfur af hverri skrá sem keyrsla skrifar yfir. Þú stillir fjöldann á flipanum {tab}, undir {field}.',
   'new.change.powerWait': 'Í Windows-forritinu geta tímasettar keyrslur beðið á meðan fartölvan gengur fyrir rafhlöðu eða notar mælda tengingu. Báðir rofarnir eru í stillingunum undir {place} og skipunin arrowloop run-due fylgir þeim líka.',
   'new.change.phoneRestore': 'Í símanum velurðu eitt af sjálfvirku afritunum af lista og endurheimtir það.',
+  'new.change.phoneLock': 'Í símanum sýnir læsta forritið líka hreyfimynd úr merkinu.',
   'new.change.monthlyCheck': 'Einu sinni í mánuði ber ArrowLoop saman bæði eintökin af hverri skrá í verkunum þínum. Þú færð skilaboð ef annað þeirra er skemmt eða ekki hægt að lesa það, og skrárnar þínar haldast eins og þær eru. Rofinn {check} í stillingunum undir {safety} slekkur á þessu.',
   'new.change.signInPicture': 'Innskráningarsíðan er með hreyfimynd úr merkinu. Undir {look} velurðu hvaða mynd það er.',
   'new.change.searchMagnifier': 'Stækkunarglerið við hliðina á {settings} í hliðarstikunni opnar leitina í stillingunum.',

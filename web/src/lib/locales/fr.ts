@@ -2093,6 +2093,7 @@ const fr: Translations = {
   'new.change.keepVersions': 'Une tâche peut garder les dernières versions de chaque fichier qu\'une exécution écrase. Choisissez combien dans l\'onglet {tab}, sous {field}.',
   'new.change.powerWait': 'Dans l\'application Windows, les exécutions planifiées peuvent attendre tant que l\'ordinateur portable fonctionne sur batterie ou utilise une connexion limitée. Les deux interrupteurs se trouvent dans les réglages sous {place}, et la commande arrowloop run-due les respecte aussi.',
   'new.change.phoneRestore': 'Sur le téléphone, vous choisissez l\'une des sauvegardes automatiques dans une liste et vous la restaurez.',
+  'new.change.phoneLock': 'Sur le téléphone, l\'application verrouillée montre aussi une image animée du logo.',
   'new.change.monthlyCheck': 'Une fois par mois, ArrowLoop compare les deux copies de chaque fichier de vos tâches. Vous recevez un message si l\'une est endommagée ou illisible, et vos fichiers restent tels quels. L\'interrupteur {check} dans les réglages, sous {safety}, désactive cela.',
   'new.change.signInPicture': 'La page de connexion montre une image animée du logo. Dans {look}, vous choisissez laquelle.',
   'new.change.searchMagnifier': 'La loupe à côté de {settings} dans la barre latérale ouvre la recherche dans les réglages.',
