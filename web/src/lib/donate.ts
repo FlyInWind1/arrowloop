@@ -7,16 +7,13 @@
 // address as far as its format allows.
 
 /**
- * PayPal's donation page, which the phone opens in the browser, since PayPal's
- * wallet login needs a popup an embedded page does not open reliably. It also
- * stands in for the PayPal window wherever popups do not work.
+ * PayPal's donation page, which the phone shows in a window of its own. The
+ * wallet login behind PayPal's buttons needs a popup, so this page stands in
+ * for them wherever popups do not work.
  */
 export const PAYPAL = "https://www.paypal.com/donate/?hosted_button_id=76FVV52TKXTUS";
 
-/** The coffee page itself, which the phone opens in the browser. */
-export const COFFEE = "https://buymeacoffee.com/junkerderprovinz";
-
-/** The one BMAC page that allows framing, for the coffee window in the web UI. */
+/** The one BMAC page that allows framing, for the coffee window in the web UI and on the phone. */
 export const COFFEE_WIDGET =
   "https://buymeacoffee.com/widget/page/junkerderprovinz?description=&color=%23FFDD00";
 

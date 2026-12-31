@@ -1,6 +1,6 @@
 # Privacy policy: ArrowLoop
 
-Last updated: 24 November 2026. Applies to the ArrowLoop Android app, the
+Last updated: 31 December 2026. Applies to the ArrowLoop Android app, the
 desktop app and the container, from version 1.1.0, until this date changes.
 
 ## The short version
@@ -104,8 +104,13 @@ Only what you set up, and only to where you point it:
   Mullvad where the request comes from, to find the nearest server. **Test**
   asks api.ipify.org through the tunnel which address your traffic leaves at.
   We receive none of it.
-- **Links you tap**, such as the source code or a donation page, open in your
-  browser, which then connects to that site.
+- **Links you tap**, such as the source code, open in your browser, which then
+  connects to that site.
+- **The donation pages of Buy Me a Coffee and PayPal** open inside the app. On
+  Android the page loads from Buy Me a Coffee or PayPal once you open its
+  window, and what you type there goes to them, under their own privacy
+  policies. ArrowLoop reads none of it. If you give something, they tell us
+  what they tell every recipient, such as your name and your message.
 
 On Android the app's own engine listens on 127.0.0.1 only, so no other device on
 your network can reach it.

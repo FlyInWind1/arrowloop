@@ -59,7 +59,7 @@ import {
 } from "../settings";
 import { GLIMSTONE_VERSION } from "../glimstone/version";
 import { toolRows, type Built } from "../toolRows";
-import { COFFEE, DISCORD, PAYPAL, REPO } from "../../../web/src/lib/donate";
+import { DISCORD, REPO } from "../../../web/src/lib/donate";
 import { componentText } from "@glimstone/core/componentTexts";
 import { speedUnitItems, type SpeedUnit } from "@glimstone/core/speedUnit";
 import { toneChecked, toneChoices, toneOwn } from "@glimstone/core/toneChoice";
@@ -80,6 +80,8 @@ import { useClosingLoop, useDiscoUnlock, useLeafUnlock, useStoneUnlock, useStorm
 import { animateNext, useMotion, useSystemReduced, type MotionIntensity } from "../motion";
 import { ColorPicker, EditableSwatch, ResetMark } from "../ColorPicker";
 import { CryptoDonate } from "../donate";
+import type { GiveBrand } from "../givePage";
+import { GiveWindow } from "../giveWindow";
 import { Field } from "../fields";
 import { ChoiceRow, DropButton, Selector } from "../choiceRow";
 import { LockSceneRow } from "../lockSceneRow";
@@ -196,6 +198,7 @@ export function Settings() {
   const [reported, setReported] = useState(0);
   const [dockered, setDockered] = useState(0);
   const [crypto, setCrypto] = useState(false);
+  const [giving, setGiving] = useState<GiveBrand | null>(null);
   const [dockerCopied, setDockerCopied] = useState(false);
   const [reportSaved, setReportSaved] = useState(false);
   const [exits, setExits] = useState<Exit[]>([]);
@@ -1409,13 +1412,13 @@ export function Settings() {
               art
               tile={TILE.coffee}
               mark={(lit, ink) => <CoffeeArt cup={lit ? ink : BRAND[scheme].coffee} ink={ink} />}
-              onPress={() => Linking.openURL(COFFEE)}
+              onPress={() => setGiving("coffee")}
             />
             <ReadmeButton
               label={t("about.paypal")}
               tile={TILE.paypal}
               mark={(lit, ink) => <DonateMark name="paypal" scheme={scheme} ink={lit ? ink : undefined} />}
-              onPress={() => Linking.openURL(PAYPAL)}
+              onPress={() => setGiving("paypal")}
             />
             <ReadmeButton
               label={t("about.crypto")}
@@ -1450,6 +1453,7 @@ export function Settings() {
       </OnTile>
 
       {crypto ? <CryptoDonate onClose={() => setCrypto(false)} /> : null}
+      {giving ? <GiveWindow brand={giving} onClose={() => setGiving(null)} /> : null}
 
       {/* One picker for every colour row, applying the colour live during the drag. */}
       {editing ? (
