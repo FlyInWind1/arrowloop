@@ -7,6 +7,7 @@ import { LOGO_GOLD, LogoMark } from '../components/LogoMark'
 import { Button } from '../lib/glimstone/Button'
 import { InfoBubble } from '../lib/glimstone/InfoBubble'
 import { useT } from '../lib/i18n'
+import { LOGO_MARK, storedScene } from '../lib/signInScene'
 import { cardText } from '../lib/signInWords'
 import { followDevice, storedTheme } from '../lib/themeSetting'
 
@@ -45,6 +46,8 @@ export function UnknownHost({ host, onAgain }: { host: string; onAgain: () => Pr
       logo={<LogoMark size={64} style={{ color: LOGO_GOLD }} />}
       appName="ArrowLoop"
       text={cardText(t, lang)}
+      scene={storedScene()}
+      mark={LOGO_MARK}
       className="min-h-[calc(100dvh-var(--window-bar))]"
       autoFocus={false}
       onSignIn={async () => ({ ok: true })}

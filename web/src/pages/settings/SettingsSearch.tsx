@@ -54,8 +54,8 @@ export function buildItems(t: (k: TranslationKey) => string, tiles: Tile[], lang
       for (const row of card.rows) {
         const id = 'part' in row ? row.part : row.key
         const name = 'part' in row ? parts[row.part].label : t(row.key)
-        const hint = 'part' in row ? parts[row.part].info : row.hint && t(row.hint)
-        add({ id: `row:${tile.id}:${title}:${id}`, name, cardName: title, tier: 2, foldedProse: fold(hint ?? '') })
+        const hint = 'hint' in row ? row.hint && t(row.hint) : 'part' in row && parts[row.part].info
+        add({ id: `row:${tile.id}:${title}:${id}`, name, cardName: title, tier: 2, foldedProse: fold(hint || '') })
       }
     }
   }

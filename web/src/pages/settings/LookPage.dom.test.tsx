@@ -398,3 +398,14 @@ describe('hidden notices', () => {
     expect(show.disabled).toBe(true)
   })
 })
+
+describe('the sign-in screen', () => {
+  it('is picked by its picture and kept in this browser', () => {
+    render(<LookPage {...props()} />)
+    const group = within(screen.getByRole('radiogroup', { name: 'Sign-in screen' }))
+    expect(group.getByRole('radio', { name: 'Particles' }).getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(group.getByRole('radio', { name: 'Paper cut' }))
+    expect(localStorage.getItem('arrowloop.signInScene')).toBe('paper')
+    expect(group.getByRole('radio', { name: 'Paper cut' }).getAttribute('aria-checked')).toBe('true')
+  })
+})

@@ -7,7 +7,7 @@ import type { TranslationKey } from '../../lib/i18n'
 import type { TileId } from '../../lib/routes'
 
 /** A row by its keys, or by the GlimStone part that draws it in words of its own. */
-export type SearchRow = { key: TranslationKey; hint?: TranslationKey } | { part: 'speedUnit' }
+export type SearchRow = { key: TranslationKey; hint?: TranslationKey } | { part: 'speedUnit' } | { part: 'signInScene'; hint: TranslationKey }
 
 export interface SearchCard {
   title: TranslationKey
@@ -77,6 +77,7 @@ export const SETTINGS_INDEX: Record<TileId, SearchCard[]> = {
         { key: 'look.motion', hint: 'look.motionHint' },
         { key: 'look.jobView' },
         { key: 'look.tileOrder', hint: 'look.tileOrderHint' },
+        { part: 'signInScene', hint: 'look.signInHint' },
       ],
     },
     {

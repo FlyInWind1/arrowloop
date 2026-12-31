@@ -1,6 +1,7 @@
 import { componentText, dismissedNoticeCount, restoreNotices, settingsNavReordered, subscribeNotices } from '@glimstone/core'
 import { AccentChoice } from '@glimstone/react/AccentChoice'
 import { Selector } from '@glimstone/react/Selector'
+import { SignInSceneChoice } from '@glimstone/react/SignInSceneChoice'
 import { SpeedUnitChoice } from '@glimstone/react/SpeedUnitChoice'
 import { ToneChoice } from '@glimstone/react/ToneChoice'
 import { useRef, useState, useSyncExternalStore } from 'react'
@@ -50,11 +51,13 @@ import { discoTap } from '../../lib/disco'
 import { inDesktopWindow, isActivityView, setInterfaceZoom, useInterfaceZoom, ZOOM_STEPS } from '../../lib/desk'
 import { Button } from '../../lib/glimstone/Button'
 import { Card } from '../../lib/glimstone/Card'
+import { InfoBubble } from '../../lib/glimstone/InfoBubble'
 import { GLYPH_STYLES, type GlyphStyle } from '../../lib/glyphStyle'
 import { useT } from '../../lib/i18n'
 import { useJobView, type JobView } from '../../lib/jobView'
 import { MOTION_INTENSITIES, type MotionIntensity } from '../../lib/motion'
 import { setNavPin, useNavPins } from '../../lib/navPins'
+import { LOGO_MARK, storedScene, storeScene } from '../../lib/signInScene'
 import { setSpeedUnit, useSpeedUnit } from '../../lib/speedUnit'
 import { applyOled, darkShowing, oledRefusal, storedOled, watchDarkShowing } from '../../lib/theme'
 import type { ThemeChoice } from '../../lib/themeSetting'
@@ -365,6 +368,7 @@ export function LookPage({
             onClick={restoreNotices}
           />
         </FieldRow>
+        <SignInSceneRow lang={lang} />
       </Card>
 
       <Card title={t('look.labels')} hueIndex={1}>
@@ -521,6 +525,30 @@ function ZoomRow({ lang }: { lang: string }) {
         options={ZOOM_STEPS.map((step) => ({ value: String(step), label: percent.format(step) }))}
       />
     </FieldRow>
+  )
+}
+
+/** The picture behind the sign-in page. The tiles need the card's width, so they stand under their name. */
+function SignInSceneRow({ lang }: { lang: string }) {
+  const { t } = useT()
+  const text = componentText(lang).signInScene
+  const [scene, setScene] = useState(storedScene)
+  return (
+    <div data-new="sign-in-picture" className="flex flex-col gap-2 pt-2">
+      <span data-glim-label={text.label} className="flex items-center gap-1.5 text-body text-stone-text">
+        {text.label}
+        <InfoBubble tip={t('look.signInHint')} />
+      </span>
+      <SignInSceneChoice
+        value={scene}
+        onChange={(next) => {
+          storeScene(next)
+          setScene(next)
+        }}
+        mark={LOGO_MARK}
+        text={text}
+      />
+    </div>
   )
 }
 

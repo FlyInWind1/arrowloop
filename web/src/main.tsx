@@ -24,6 +24,8 @@ import '@fontsource-variable/noto-sans'
 import '@fontsource-variable/noto-sans-arabic'
 import '@fontsource-variable/noto-sans-hebrew'
 import '@fontsource-variable/noto-sans-thai'
+// The app's name on the sign-in page.
+import '@fontsource/bree-serif'
 import './index.css'
 // Bundled rather than fetched: the interface runs on machines with no route to
 // the internet.
@@ -68,7 +70,10 @@ if (root) {
       <I18nProvider>
         {/* Outside the gate, so the window can be moved and closed from the login. */}
         <WindowFrame />
-        <Gate />
+        {/* In a box of its own, which fades in after the sign-in without the title bar. */}
+        <div>
+          <Gate />
+        </div>
       </I18nProvider>
     </StrictMode>,
   )

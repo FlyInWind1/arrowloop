@@ -8,6 +8,7 @@ import { IconConfirm } from '../components/glyphs'
 import { Button } from '../lib/glimstone/Button'
 import { useT } from '../lib/i18n'
 import { signIn } from '../lib/signIn'
+import { LOGO_MARK, storedScene } from '../lib/signInScene'
 import { arrivedText, cardText, errorWords } from '../lib/signInWords'
 import { followDevice, storedTheme } from '../lib/themeSetting'
 
@@ -79,6 +80,8 @@ export function SignIn({
       onService={first ? () => window.location.assign(signIn.serviceAddress(first.id, window.location.pathname)) : undefined}
       labelKeys={LABEL_KEYS}
       idPrefix="login"
+      scene={storedScene()}
+      mark={LOGO_MARK}
       className="min-h-[calc(100dvh-var(--window-bar))]"
       onSignIn={handlers.onSignIn}
       onPasskeyOffer={offer.passkeys ? handlers.onPasskeyOffer : undefined}

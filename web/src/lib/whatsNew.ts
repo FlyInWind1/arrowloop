@@ -94,6 +94,13 @@ export const RELEASES: Release[] = [
         text: 'new.change.monthlyCheck',
         names: { check: 'settings.autoCheck', safety: 'settings.safetyNet' },
       },
+      {
+        id: 'sign-in-picture',
+        at: ['/settings/look'],
+        where: ['nav.settings', 'settings.look'],
+        text: 'new.change.signInPicture',
+        names: { look: 'settings.look' },
+      },
     ],
   },
   {

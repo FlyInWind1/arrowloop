@@ -6,6 +6,7 @@ import { api, type ApiError, type StartSecret } from '../lib/api'
 import { errorText } from '../lib/errorText'
 import { useT, type TranslationKey } from '../lib/i18n'
 import { signIn } from '../lib/signIn'
+import { LOGO_MARK, storedScene } from '../lib/signInScene'
 import { cardText } from '../lib/signInWords'
 import { followDevice, storedTheme } from '../lib/themeSetting'
 
@@ -49,6 +50,8 @@ export function StartUnlock({ what, onOpen }: { what: StartSecret; onOpen: () =>
       labelKeys={{ signIn: words.open }}
       note={t(words.waiting)}
       idPrefix="start"
+      scene={storedScene()}
+      mark={LOGO_MARK}
       className="min-h-[calc(100dvh-var(--window-bar))]"
       onSignIn={open}
     />

@@ -17,6 +17,7 @@ Everything here is under **Settings > Look**. Each browser keeps its own choice,
 | **Job list** | **Detailed** or **Compact**. |
 | **Labels** | Text, symbols or both on buttons, sidebar and tabs. |
 | **Colours** | The accent colour, the ground tone and **Rainbow Mode**. |
+| **Sign-in screen** | The picture on the sign-in page: **Particles**, **Paper cut**, **Stained glass** or **Plain** (no picture). It applies to the browser you set it in. The sign-in page appears once ArrowLoop has a password. |
 
 ## Less animation {#motion}
 

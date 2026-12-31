@@ -17,6 +17,7 @@ Alles hier steht unter **Einstellungen > Aussehen**. Jeder Browser merkt sich se
 | **Auftragsliste** | **Ausführlich** oder **Kompakt**. |
 | **Beschriftungen** | Text, Symbole oder beides auf Knöpfen, in der Seitenleiste und auf Tabs. |
 | **Farben** | Die Akzentfarbe, der Grundton und der **Regenbogen-Modus**. |
+| **Anmeldebildschirm** | Das Bild auf der Anmeldeseite: **Teilchen**, **Papierschnitt**, **Glasscherben** oder **Schlicht** (ohne Bild). Es gilt für den Browser, in dem du es einstellst. Die Anmeldeseite erscheint, sobald ArrowLoop ein Passwort hat. |
 
 ## Weniger Animation {#motion}
 
