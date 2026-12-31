@@ -149,16 +149,18 @@ function PictureLock({ locked, onUnlock, onGone }: LockProps) {
             </View>
           </Rise>
           <Rise order={2} still={!reach}>
-            <Button
-              label={t("settings.unlock")}
-              labelKey="settings.unlock"
-              tone="accent"
-              wide
-              onPress={() => {
-                if (drawn.current) picture.strike(drawn.current);
-                onUnlock();
-              }}
-            />
+            <View style={styles.row}>
+              <Button
+                label={t("settings.unlock")}
+                labelKey="settings.unlock"
+                tone="accent"
+                wide
+                onPress={() => {
+                  if (drawn.current) picture.strike(drawn.current);
+                  onUnlock();
+                }}
+              />
+            </View>
           </Rise>
         </View>
       </Animated.View>
@@ -188,7 +190,9 @@ function PlainLock({ locked, onUnlock, onGone }: LockProps) {
           ArrowLoop
         </Text>
         <Body>{t("settings.locked")}</Body>
-        <Button label={t("settings.unlock")} labelKey="settings.unlock" tone="accent" wide onPress={onUnlock} />
+        <View style={styles.row}>
+          <Button label={t("settings.unlock")} labelKey="settings.unlock" tone="accent" wide onPress={onUnlock} />
+        </View>
       </Card>
     </View>
   );
@@ -203,6 +207,7 @@ const styles = StyleSheet.create({
   under: { justifyContent: "flex-end", alignItems: "center" },
   form: { gap: space.lg },
   middle: { alignItems: "center" },
+  row: { flexDirection: "row" },
   name: { fontFamily: "Bree Serif", fontSize: 43, lineHeight: 46 },
   plain: { justifyContent: "center", alignItems: "center", padding: space.xl },
   card: { width: "100%", maxWidth: 384, gap: space.lg, alignItems: "center" },
