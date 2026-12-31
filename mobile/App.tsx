@@ -3,6 +3,7 @@ import {
   DarkTheme,
   DefaultTheme,
   type NavigationProp,
+  type NavigationState,
   type ParamListBase,
   type RouteProp,
 } from "@react-navigation/native";
@@ -140,6 +141,8 @@ function Shell() {
     }).catch(() => {});
   }, [state]);
   const locked = useLocked();
+  // Locking unmounts the pages, so the place to come back to is kept here.
+  const place = useRef<NavigationState>(undefined);
   const look = useAppearance();
   useDiscoWalk();
   useEffect(() => watchSystemAccent(), []);
@@ -236,7 +239,7 @@ function Shell() {
     <WaitingProvider>
       <FrameProvider value={frame}>
         <StatusBar style={scheme === "light" ? "dark" : "light"} />
-        <NavigationContainer theme={navTheme}>
+        <NavigationContainer theme={navTheme} initialState={place.current} onStateChange={(at) => (place.current = at)}>
           <Tabs.Navigator
             // The side bar goes before the pager in a row, which in a right to
             // left language puts it on the right as the web's rail is. The pager

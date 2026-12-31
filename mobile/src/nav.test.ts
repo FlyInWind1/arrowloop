@@ -156,3 +156,7 @@ test("every page behind the settings' tiles starts with the way back to them", (
     assert.match(source, /<Page[^>]*>\s*<SettingsBack \/>/, page);
   }
 });
+
+test("the app opens where it was left once it is unlocked", () => {
+  assert.match(app, /<NavigationContainer theme=\{navTheme\} initialState=\{place\.current\} onStateChange=\{\(at\) => \(place\.current = at\)\}>/);
+});
