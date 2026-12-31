@@ -13,6 +13,7 @@ The full notes for each release are in
 ## ⚡ Improved
 
 - **Coffee and PayPal open inside the phone app.** Their pages show in a window of the app instead of your browser. Nothing loads from either of them until you open it, and the privacy policy says so.
+- **Smoother scrolling in long previews.** A preview with thousands of files stuttered while you scrolled, most of all on older computers. It draws its rows in smaller steps and redoes less of the page for each one.
 
 ## 3.5.1 - 2026-12-31
 

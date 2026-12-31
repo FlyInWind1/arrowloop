@@ -5,6 +5,9 @@ import { Rows } from './Shell'
 /** How many rows are drawn or left out together. */
 const PART = 50
 
+/** How many of a part's rows are drawn in one frame, so scrolling does not wait for all of them. */
+const STEP = 10
+
 /** How far outside the window rows are already drawn. */
 const AHEAD = '1000px 0px'
 
@@ -24,6 +27,7 @@ export function LongList<T>({ items, className, children }: { items: T[]; classN
     () => Array.from({ length: Math.ceil(items.length / PART) }, (_, i) => items.slice(i * PART, (i + 1) * PART)),
     [items],
   )
+  const first = useMemo(() => parts[0]?.map(children), [parts, children])
 
   useLayoutEffect(() => {
     if (parts.length > 1) setRowHeight(box.current!.firstElementChild!.getBoundingClientRect().height / PART)
@@ -55,32 +59,44 @@ export function LongList<T>({ items, className, children }: { items: T[]; classN
   return (
     <div ref={box} className={className}>
       {parts.map((part, at) => {
-        const drawn = near.has(at)
-        return (
-          <div
-            key={at}
-            data-part-of-list={at}
-            style={drawn ? undefined : { height: left.current.get(at) ?? part.length * rowHeight }}
-          >
-            {drawn && <Part items={part} className={className} arrives={at === 0} draw={children} />}
+        const height = left.current.get(at) ?? part.length * rowHeight
+        return at === 0 ? (
+          <div key={at} data-part-of-list={at}>
+            <Rows className={className}>{first}</Rows>
           </div>
+        ) : (
+          <LaterPart key={at} at={at} drawn={near.has(at)} height={height} items={part} className={className} draw={children} />
         )
       })}
     </div>
   )
 }
 
-const Part = memo(function Part<T>({
-  items,
-  className,
-  arrives,
-  draw,
-}: {
+interface LaterPartProps<T> {
+  at: number
+  drawn: boolean
+  height: number
   items: T[]
   className: string
-  arrives: boolean
   draw: (item: T) => ReactNode
-}) {
-  const rows = items.map(draw)
-  return arrives ? <Rows className={className}>{rows}</Rows> : <ul className={className}>{rows}</ul>
-}) as <T>(props: { items: T[]; className: string; arrives: boolean; draw: (item: T) => ReactNode }) => ReactNode
+}
+
+/** Rows that are drawn while they are near the window and leave their height empty otherwise. */
+const LaterPart = memo(function LaterPart<T>({ at, drawn, height, items, className, draw }: LaterPartProps<T>) {
+  const [count, setCount] = useState(STEP)
+  const rows = useMemo(() => (drawn ? items.map(draw) : []), [drawn, items, draw])
+  const filling = drawn && count < items.length
+
+  useEffect(() => {
+    if (!drawn) return setCount(STEP)
+    if (!filling) return
+    const next = requestAnimationFrame(() => setCount(count + STEP))
+    return () => cancelAnimationFrame(next)
+  }, [drawn, filling, count])
+
+  return (
+    <div data-part-of-list={at} style={!drawn ? { height } : filling ? { minHeight: height } : undefined}>
+      {drawn && <ul className={className}>{rows.slice(0, count)}</ul>}
+    </div>
+  )
+}) as <T>(props: LaterPartProps<T>) => ReactNode
