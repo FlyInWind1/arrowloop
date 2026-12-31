@@ -38,7 +38,7 @@
   "overrides": {
     "zod": "4.6.7",
     "glob": "15.0.5",
-    "minimatch": "11.0.13",
+    "minimatch": "11.0.25",
     "plist": "5.0.1",
     "css-select": "7.0.0"
   }
