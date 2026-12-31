@@ -140,7 +140,10 @@ func TestASignatureHoldsForItsRepositoryAlone(t *testing.T) {
 	}
 }
 
-func TestEveryReleaseKeyReads(t *testing.T) {
+func TestTheAppKnowsAReleaseKey(t *testing.T) {
+	if len(ReleaseKeys) == 0 {
+		t.Error("ReleaseKeys is empty, so the app would refuse every update")
+	}
 	for _, key := range ReleaseKeys {
 		if _, err := ParseKey(key); err != nil {
 			t.Error(err)

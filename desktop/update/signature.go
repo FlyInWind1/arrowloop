@@ -10,10 +10,9 @@ import (
 )
 
 // ReleaseKeys are the public keys a release may be signed with, 32 bytes in
-// base64 each, as `go run ./update/sign new-key` prints them. A release counts
-// when any one of them signed it. A new key goes in beside the old one, and
-// releases carry both signatures until the versions that know only the old key
-// are gone.
+// base64 each. A release counts when any one of them signed it. A new key goes
+// in beside the old one, and releases carry both signatures until the versions
+// that know only the old key are gone.
 var ReleaseKeys = []string{"XteqhsTaLHAM8MqBDRbIdkB23K3rEBFipToUSuM/pOQ="}
 
 // SignatureFile is the release file with the signatures of ChecksumsFile, one

@@ -463,10 +463,15 @@ func TestTheReleasePublishesEveryAssetWithItsChecksum(t *testing.T) {
 			t.Errorf("AppImages[%q] = %s, which release.yml does not publish", target, name)
 		}
 	}
-	for _, file := range []string{ChecksumsFile, SignatureFile} {
-		if !strings.Contains(yml, "dist/"+file) {
-			t.Errorf("release.yml does not put %s beside the downloads", file)
-		}
+	if !strings.Contains(yml, "dist/"+ChecksumsFile) {
+		t.Errorf("release.yml does not put %s beside the downloads", ChecksumsFile)
+	}
+	script, err := os.ReadFile("../../.github/scripts/await-signature.sh")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(yml, "await-signature.sh dist") || !strings.Contains(string(script), `> "$dir/`+SignatureFile+`"`) {
+		t.Errorf("release.yml does not put %s beside the downloads", SignatureFile)
 	}
 	if !strings.Contains(yml, "(cd dist && sha256sum arrowloop* > "+ChecksumsFile+")") {
 		t.Errorf("release.yml does not write dist/%s over the bare file names", ChecksumsFile)
