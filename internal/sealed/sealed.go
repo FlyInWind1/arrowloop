@@ -60,6 +60,11 @@ func inUse() (key []byte, on bool) {
 
 // Open opens the file at path for reading, sealed or not.
 func Open(path string) (io.ReadCloser, error) {
+	defer hold(path)()
+	return open(path)
+}
+
+func open(path string) (io.ReadCloser, error) {
 	f, err := os.Open(path)
 	if err != nil {
 		return nil, err
@@ -88,7 +93,8 @@ type reading struct {
 
 // ReadFile reads the file at path, sealed or not.
 func ReadFile(path string) ([]byte, error) {
-	f, err := Open(path)
+	defer hold(path)()
+	f, err := open(path)
 	if err != nil {
 		return nil, err
 	}
@@ -138,11 +144,13 @@ func write(path string, from io.Reader, perm fs.FileMode) error {
 	return errors.Join(err, f.Close())
 }
 
-// writing keeps Replace, Rewrite and Remove of one file apart.
-var writing sync.Map
+// holding keeps reading and changing one file apart. Windows Server can show a
+// file as missing for the moment another is renamed over it, and most callers
+// take a missing file for an empty one.
+var holding sync.Map
 
 func hold(path string) (release func()) {
-	mu, _ := writing.LoadOrStore(filepath.Clean(path), &sync.Mutex{})
+	mu, _ := holding.LoadOrStore(filepath.Clean(path), &sync.Mutex{})
 	mu.(*sync.Mutex).Lock()
 	return mu.(*sync.Mutex).Unlock
 }
@@ -186,7 +194,7 @@ func Rewrite(path string) error {
 	if err != nil || is == On() {
 		return err
 	}
-	f, err := Open(path)
+	f, err := open(path)
 	if err != nil {
 		return err
 	}
