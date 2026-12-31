@@ -339,6 +339,7 @@ func run() (err error) {
 		up.stop()
 		sh.ended()
 	})
+	prepareWindows(desktopID())
 	err = app.Run()
 	stopping, cancel := context.WithTimeout(context.Background(), shutdownGrace)
 	defer cancel()
@@ -401,14 +402,19 @@ func keepsAutostart(custom string) bool {
 	return custom == ""
 }
 
+// desktopID is the name of the app's desktop file, without its ending.
+func desktopID() string {
+	if id := flatpak.ID(); id != "" {
+		return id
+	}
+	return installID
+}
+
 // instanceID names the single-instance lock. A copy started on another
 // configuration is a separate program and may run beside the installed one.
 // A Flatpak may own bus names under its own ID alone.
 func instanceID(custom, configPath string) string {
-	base := installID
-	if id := flatpak.ID(); id != "" {
-		base = id
-	}
+	base := desktopID()
 	if custom == "" {
 		return base
 	}

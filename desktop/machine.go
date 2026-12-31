@@ -9,8 +9,8 @@ import (
 
 // product names the installation for all users: its entry under Apps and its
 // folder under ProgramData, and the user's own folder for the configuration.
-// installID names the folder the Linux installer puts the program in and the
-// single-instance lock. Both are main.name and main.id in desktop/installer.
+// installID names the folder the Linux installer puts the program in, its
+// desktop file and the single-instance lock. Both are main.name and main.id in desktop/installer.
 // ownData keeps the window's storage and rclone's configuration in the
 // configuration folder too, instead of the places a real installation uses.
 var (

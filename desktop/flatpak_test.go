@@ -24,6 +24,9 @@ func TestAFlatpakGoesByItsID(t *testing.T) {
 	if opts.ApplicationID != flatpakID || opts.ProgramName != flatpakID {
 		t.Errorf("application ID %q, program name %q, want both %q", opts.ApplicationID, opts.ProgramName, flatpakID)
 	}
+	if got := desktopID(); got != flatpakID {
+		t.Errorf("desktop file %q, want %q", got, flatpakID)
+	}
 	if !opts.DisableQuitOnLastWindowClosed {
 		t.Error("closing the main window would end the program while the tray still shows it")
 	}
@@ -37,6 +40,9 @@ func TestOutsideAFlatpakTheNamesStay(t *testing.T) {
 	opts := linuxOptions()
 	if opts.ApplicationID != "" || opts.ProgramName != "ArrowLoop" {
 		t.Errorf("application ID %q, program name %q", opts.ApplicationID, opts.ProgramName)
+	}
+	if got := desktopID(); got != installID {
+		t.Errorf("desktop file %q, want the installer's %q", got, installID)
 	}
 }
 

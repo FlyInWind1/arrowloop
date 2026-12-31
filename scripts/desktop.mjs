@@ -118,7 +118,7 @@ async function buildAppImage(exe) {
   mkdirSync(dir, { recursive: true })
   const icon = join(dir, 'ArrowLoop.png')
   cpSync(join(desktop, 'build', 'appicon.png'), icon)
-  const entry = join(dir, 'ArrowLoop.desktop')
+  const entry = join(dir, 'com.junkerderprovinz.arrowloop.desktop')
   writeFileSync(entry, [
     '[Desktop Entry]',
     'Type=Application',
