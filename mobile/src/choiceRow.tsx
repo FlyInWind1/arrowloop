@@ -7,6 +7,7 @@ import {
   Text,
   useWindowDimensions,
   View,
+  type AccessibilityRole,
   type StyleProp,
   type ViewStyle,
 } from "react-native";
@@ -187,29 +188,29 @@ export function SelectRow<T extends string>({ hint, ...props }: ChoiceRowProps<T
 }
 
 /**
- * The chosen option on a button that opens the list under it. The list is a
- * Modal, as the card menu is, because nothing else floats above a scrolling
- * page in React Native. It fills the box it stands in. An `inset` one sits
- * inside a field and takes the field's ground.
+ * A value on a button that opens a panel under it, about `height` tall. The
+ * panel is a Modal, as the card menu is, because nothing else floats above a
+ * scrolling page in React Native. It fills the box it stands in. An `inset`
+ * one sits inside a field and takes the field's ground.
  */
-export function Dropdown<T extends string>({
+export function DropField({
   label,
-  options,
-  value,
-  onChange,
-  hue,
+  shown,
+  height,
+  role,
   disabled,
   inset = false,
+  children,
 }: {
   label: string;
-  options: Option<T>[];
-  value: T;
-  onChange: (next: T) => void;
-  hue?: number;
+  shown: string;
+  height: number;
+  role?: AccessibilityRole;
   disabled?: boolean;
   inset?: boolean;
+  children: (close: () => void) => ReactNode;
 }) {
-  const { p, corners, labels, selection } = useTheme();
+  const { p, corners } = useTheme();
   const screen = useWindowDimensions();
   const safe = useSafeAreaInsets();
   const button = useRef<View>(null);
@@ -220,16 +221,13 @@ export function Dropdown<T extends string>({
     width: number;
     room: number;
   } | null>(null);
-  const current = options.find((o) => o.value === value);
-  const chosen = selection(hue);
-  const marked = labels !== "text" && options.some((o) => o.glyph);
+  const close = () => setAt(null);
 
   const open = () => {
     button.current?.measureInWindow((x, y, w, h) => {
-      const height = options.length * TOUCH + space.sm * 2;
       const edge = endEdge(x, w, screen.width);
       setAt({
-        ...menuPlace({ y, height: h }, height, screen.height, safe),
+        ...menuPlace({ y, height: h }, height + space.sm * 2, screen.height, safe),
         edge,
         width: w,
         room: menuRoom(screen.width, edge.left ?? edge.right ?? 0, space.lg),
@@ -240,22 +238,16 @@ export function Dropdown<T extends string>({
   return (
     <>
       <View ref={button} collapsable={false}>
-        <DropButton
-          onPress={open}
-          disabled={disabled}
-          expanded={at !== null}
-          accessibilityLabel={`${label}: ${current?.label ?? ""}`}
-          style={inset ? styles.inset : null}
-        >
+        <DropButton onPress={open} disabled={disabled} expanded={at !== null} accessibilityLabel={`${label}: ${shown}`} style={inset ? styles.inset : null}>
           <Text style={[styles.value, { color: p.text }]} numberOfLines={1}>
-            {current?.label ?? ""}
+            {shown}
           </Text>
         </DropButton>
       </View>
-      <Modal visible={at !== null} transparent animationType="fade" onRequestClose={() => setAt(null)}>
-        <Pressable style={[styles.ground, { backgroundColor: p.scrim }]} onPress={() => setAt(null)}>
+      <Modal visible={at !== null} transparent animationType="fade" onRequestClose={close}>
+        <Pressable style={[styles.ground, { backgroundColor: p.scrim }]} onPress={close}>
           <Pressable
-            accessibilityRole="menu"
+            accessibilityRole={role}
             accessibilityLabel={label}
             style={[
               styles.list,
@@ -271,37 +263,66 @@ export function Dropdown<T extends string>({
             ]}
             onPress={() => {}}
           >
-            <ScrollView keyboardShouldPersistTaps="handled">
-              {options.map((o) => {
-                const on = o.value === value;
-                const ink = on ? chosen.ink : p.text;
-                return (
-                  <GreyPress
-                    key={o.value}
-                    accessibilityRole="menuitem"
-                    accessibilityState={{ selected: on }}
-                    android_ripple={{ color: p.hover }}
-                    grey={o.disabled}
-                    onPress={() => {
-                      setAt(null);
-                      onChange(o.value);
-                    }}
-                    style={[styles.option, on ? chosen.fill : null, corners.control, o.disabled ? styles.dimmed : null]}
-                  >
-                    {marked ? <View style={styles.optionGlyph}>{o.glyph ? <Glyph name={o.glyph} color={on ? chosen.glyph : p.textSub} /> : null}</View> : null}
-                    <Text style={[styles.optionText, { color: ink }, on ? styles.chosenText : null]} numberOfLines={2}>
-                      {o.label}
-                    </Text>
-                    {o.hint ? <InfoBubble tip={o.hint} /> : null}
-                    {on ? <Glyph name="IconCheck" color={chosen.glyph} /> : null}
-                  </GreyPress>
-                );
-              })}
-            </ScrollView>
+            <ScrollView keyboardShouldPersistTaps="handled">{children(close)}</ScrollView>
           </Pressable>
         </Pressable>
       </Modal>
     </>
+  );
+}
+
+/** The chosen option on a button that opens the list under it. */
+export function Dropdown<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  hue,
+  disabled,
+  inset,
+}: {
+  label: string;
+  options: Option<T>[];
+  value: T;
+  onChange: (next: T) => void;
+  hue?: number;
+  disabled?: boolean;
+  inset?: boolean;
+}) {
+  const { p, corners, labels, selection } = useTheme();
+  const chosen = selection(hue);
+  const marked = labels !== "text" && options.some((o) => o.glyph);
+  const shown = options.find((o) => o.value === value)?.label ?? "";
+  return (
+    <DropField label={label} shown={shown} height={options.length * TOUCH} role="menu" disabled={disabled} inset={inset}>
+      {(close) =>
+        options.map((o) => {
+          const on = o.value === value;
+          const ink = on ? chosen.ink : p.text;
+          return (
+            <GreyPress
+              key={o.value}
+              accessibilityRole="menuitem"
+              accessibilityState={{ selected: on }}
+              android_ripple={{ color: p.hover }}
+              grey={o.disabled}
+              onPress={() => {
+                close();
+                onChange(o.value);
+              }}
+              style={[styles.option, on ? chosen.fill : null, corners.control, o.disabled ? styles.dimmed : null]}
+            >
+              {marked ? <View style={styles.optionGlyph}>{o.glyph ? <Glyph name={o.glyph} color={on ? chosen.glyph : p.textSub} /> : null}</View> : null}
+              <Text style={[styles.optionText, { color: ink }, on ? styles.chosenText : null]} numberOfLines={2}>
+                {o.label}
+              </Text>
+              {o.hint ? <InfoBubble tip={o.hint} /> : null}
+              {on ? <Glyph name="IconCheck" color={chosen.glyph} /> : null}
+            </GreyPress>
+          );
+        })
+      }
+    </DropField>
   );
 }
 

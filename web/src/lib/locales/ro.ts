@@ -2093,6 +2093,7 @@ const ro: Translations = {
   'new.change.keepVersions': 'O sarcină poate păstra ultimele versiuni ale fiecărui fișier pe care o rulare îl suprascrie. Alege câte în fila {tab}, la {field}.',
   'new.change.powerWait': 'În aplicația pentru Windows, rulările programate pot aștepta cât timp laptopul merge pe baterie sau folosește o conexiune contorizată. Ambele comutatoare sunt în setări, la {place}, iar comanda arrowloop run-due ține și ea cont de ele.',
   'new.change.phoneRestore': 'Pe telefon alegi una dintre copiile automate dintr-o listă și o restaurezi.',
+  'new.change.phoneLock': 'Pe telefon, și aplicația blocată arată o imagine în mișcare făcută din logo.',
   'new.change.monthlyCheck': 'O dată pe lună, ArrowLoop compară cele două copii ale fiecărui fișier din sarcinile tale. Primești un mesaj dacă una este deteriorată sau nu poate fi citită, iar fișierele tale rămân așa cum sunt. Comutatorul {check} din setări, la {safety}, oprește asta.',
   'new.change.signInPicture': 'Pagina de conectare are o imagine în mișcare făcută din logo. În {look} alegi care.',
   'new.change.oneCodeSet': 'Acum există un singur set de coduri de recuperare, iar fiecare cod merge o dată pentru orice: o parolă uitată, un telefon lipsă și deschiderea setărilor tale pe alt dispozitiv. Codurile pe care le ai merg în continuare, dar nu deschid nicio copie de rezervă. Creează altele noi pe cardul {title}, iar acelea vor deschide și toate copiile făcute după aceea.',

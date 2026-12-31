@@ -2093,6 +2093,7 @@ const fi: Translations = {
   'new.change.keepVersions': 'Työ voi säilyttää viimeisimmät versiot jokaisesta tiedostosta, jonka ajo korvaa. Määrän voit asettaa välilehdellä {tab} kohdassa {field}.',
   'new.change.powerWait': 'Windows-sovelluksessa ajastetut ajot voivat odottaa, kun kannettava toimii akulla tai käyttää käytön mukaan laskutettavaa yhteyttä. Molemmat kytkimet ovat asetuksissa kohdassa {place}, ja myös komento arrowloop run-due noudattaa niitä.',
   'new.change.phoneRestore': 'Puhelimessa valitset luettelosta yhden automaattisista varmuuskopioista ja palautat sen.',
+  'new.change.phoneLock': 'Puhelimessa myös lukittu sovellus näyttää logosta tehdyn liikkuvan kuvan.',
   'new.change.monthlyCheck': 'Kerran kuukaudessa ArrowLoop vertaa töidesi jokaisen tiedoston molempia kopioita. Saat viestin, jos jompikumpi on vioittunut tai sitä ei voi lukea, ja tiedostosi pysyvät ennallaan. Asetusten kohdassa {safety} oleva kytkin {check} poistaa tämän käytöstä.',
   'new.change.signInPicture': 'Kirjautumissivulla on logosta tehty liikkuva kuva. Kohdassa {look} valitset, mikä niistä.',
   'new.change.oneCodeSet': 'Palautuskoodisarjoja on nyt vain yksi, ja kukin koodi käy kerran kaikkeen: unohtuneeseen salasanaan, puuttuvaan puhelimeen ja asetustesi avaamiseen toisella koneella. Nykyiset koodisi toimivat edelleen, mutta ne eivät avaa varmuuskopioita. Luo uudet kortilla {title}, niin ne avaavat myös kaikki sen jälkeen tehdyt varmuuskopiot.',

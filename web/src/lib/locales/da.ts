@@ -2093,6 +2093,7 @@ const da: Translations = {
   'new.change.keepVersions': 'Et job kan gemme de seneste versioner af hver fil, som en kørsel overskriver. Hvor mange, indstiller du på fanen {tab} under {field}.',
   'new.change.powerWait': 'I Windows-appen kan planlagte kørsler vente, mens den bærbare kører på batteri eller bruger en forbrugsbaseret forbindelse. Begge kontakter findes i indstillingerne under {place}, og kommandoen arrowloop run-due følger dem også.',
   'new.change.phoneRestore': 'På telefonen vælger du en af de automatiske sikkerhedskopier på en liste og gendanner den.',
+  'new.change.phoneLock': 'På telefonen viser den låste app også et levende billede af logoet.',
   'new.change.monthlyCheck': 'En gang om måneden sammenligner ArrowLoop de to kopier af hver fil i dine job. Du får en besked, hvis en af dem er beskadiget eller ikke kan læses, og dine filer forbliver, som de er. Kontakten {check} i indstillingerne under {safety} slår det fra.',
   'new.change.signInPicture': 'Loginsiden har et levende billede af logoet. Under {look} vælger du hvilket.',
   'new.change.oneCodeSet': 'Nu er der ét sæt gendannelseskoder, og hver kode virker én gang til det hele: en glemt adgangskode, en manglende telefon og åbning af dine indstillinger på en anden maskine. De koder, du har, virker stadig, men de åbner ingen sikkerhedskopier. Lav nye på kortet {title}, så åbner de også alle sikkerhedskopier, der laves derefter.',

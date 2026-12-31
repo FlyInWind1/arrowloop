@@ -2093,6 +2093,7 @@ const lv: Translations = {
   'new.change.keepVersions': 'Uzdevums var paturēt pēdējās versijas katram failam, ko izpilde pārraksta. Cik daudz, iestati cilnē {tab}, sadaļā {field}.',
   'new.change.powerWait': 'Windows lietotnē plānotās izpildes var gaidīt, kamēr klēpjdators darbojas ar akumulatoru vai izmanto mērāmu savienojumu. Abi slēdži ir iestatījumos sadaļā {place}, un arī komanda arrowloop run-due tos ievēro.',
   'new.change.phoneRestore': 'Tālrunī izvēlies vienu no automātiskajiem dublējumiem sarakstā un atjauno to.',
+  'new.change.phoneLock': 'Tālrunī arī bloķētā lietotne rāda kustīgu attēlu no logotipa.',
   'new.change.monthlyCheck': 'Reizi mēnesī ArrowLoop salīdzina abas kopijas katram failam tavos uzdevumos. Ja kāda ir bojāta vai to nevar nolasīt, tu saņem ziņu, un tavi faili paliek tādi, kādi ir. Slēdzis {check} iestatījumu sadaļā {safety} to izslēdz.',
   'new.change.signInPicture': 'Pierakstīšanās lapā ir kustīgs attēls no logotipa. Sadaļā {look} izvēlies, kurš.',
   'new.change.oneCodeSet': 'Tagad ir viens atkopšanas kodu komplekts, un katrs kods der vienu reizi visam: aizmirstai parolei, trūkstošam tālrunim un tavu iestatījumu atvēršanai citā ierīcē. Tavi pašreizējie kodi joprojām der, bet tie neatver dublējumus. Izveido jaunus kartītē {title}, un tie atvērs arī visus pēc tam veidotos dublējumus.',

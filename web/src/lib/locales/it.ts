@@ -2093,6 +2093,7 @@ const it: Translations = {
   'new.change.keepVersions': 'Un lavoro può conservare le ultime versioni di ogni file che un\'esecuzione sovrascrive. Scegli quante nella scheda {tab}, sotto {field}.',
   'new.change.powerWait': 'Nell\'app per Windows, le esecuzioni pianificate possono aspettare finché il portatile va a batteria o usa una connessione a consumo. I due interruttori sono nelle impostazioni sotto {place}, e anche il comando arrowloop run-due li rispetta.',
   'new.change.phoneRestore': 'Sul telefono scegli uno dei backup automatici da un elenco e lo ripristini.',
+  'new.change.phoneLock': 'Sul telefono anche l\'app bloccata mostra un\'immagine animata del logo.',
   'new.change.monthlyCheck': 'Una volta al mese ArrowLoop confronta le due copie di ogni file dei tuoi lavori. Se una è danneggiata o non si può leggere ricevi un messaggio, e i tuoi file restano come sono. L\'interruttore {check} nelle impostazioni, in {safety}, disattiva tutto questo.',
   'new.change.signInPicture': 'La pagina di accesso ha un\'immagine animata del logo. In {look} scegli quale.',
   'new.change.oneCodeSet': 'Ora c\'è un\'unica serie di codici di recupero, e ogni codice vale una volta per tutto: una password dimenticata, un telefono che manca e l\'apertura delle tue impostazioni su un altro computer. I codici che hai continuano a funzionare, ma non aprono nessun backup. Creane di nuovi nella scheda {title}, e quelli apriranno anche tutti i backup fatti da lì in poi.',

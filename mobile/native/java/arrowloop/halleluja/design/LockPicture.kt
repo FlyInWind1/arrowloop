@@ -106,7 +106,7 @@ private val LOGO_COLOURS = listOf("#23272d", "#3a4048", "#566070", "#7d8896", "#
  * The web's favicon, which the build copies in as `raw/logo`. Its four groups
  * are the sheets of the paper picture, numbered as the web numbers them.
  */
-private fun lockMark(context: Context): GlimSignInMark {
+internal fun lockMark(context: Context): GlimSignInMark {
     val logo = context.resources.openRawResource(R.raw.logo).bufferedReader().use { it.readText() }
     var sheet = 0
     return GlimSignInMark(logo.replace(Regex("^ {6}<g>", RegexOption.MULTILINE)) { "<g data-sheet=\"${sheet++}\">" }, LOGO_COLOURS)

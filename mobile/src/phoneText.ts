@@ -19,6 +19,7 @@ export const en = {
   'compare.both': 'Both',
   'phone.startRevoke': 'Take back automation permissions',
   'phone.startRevokeHint': 'Apps such as Tasker may start the jobs you picked for them. This takes the permission back from all of them. In each app that should go on, pick again.',
+  'phone.lockSceneHint': 'What you see while the app is locked.',
   'phone.autoCheckHint': 'Once a month ArrowLoop reads every file of each job and compares the two copies. You get a message if one is damaged or cannot be read, and nothing is changed. Nothing is downloaded from a cloud for this. Many clouds give a checksum for each file, a kind of fingerprint of its content. Where there is none, ArrowLoop only compares size and time, and misses damage that changes neither. This phone checks only while it charges and is on Wi-Fi.',
 };
 
@@ -44,6 +45,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'Beide',
     'phone.startRevoke': 'Erlaubnis zum Starten zurücknehmen',
     'phone.startRevokeHint': 'Apps wie Tasker dürfen die Aufträge starten, die du für sie ausgewählt hast. Hiermit nimmst du allen diese Erlaubnis. In jeder App, die weiter starten soll, wählst du danach neu aus.',
+    'phone.lockSceneHint': 'Das siehst du, solange die App gesperrt ist.',
     'phone.autoCheckHint': 'Einmal im Monat liest ArrowLoop alle Dateien jedes Auftrags und vergleicht die beiden Kopien. Ist eine beschädigt oder nicht lesbar, bekommst du eine Meldung, geändert wird nichts. Aus einer Cloud wird dafür nichts heruntergeladen. Viele Clouds nennen zu jeder Datei eine Prüfsumme, eine Art Fingerabdruck des Inhalts. Fehlt sie, vergleicht ArrowLoop nur Größe und Änderungszeit und übersieht einen Schaden, der beides nicht ändert. Das Handy prüft nur, während es lädt und im WLAN ist.',
   },
   ar: {
@@ -64,6 +66,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'كلتاهما',
     'phone.startRevoke': 'سحب أذونات الأتمتة',
     'phone.startRevokeHint': 'يمكن لتطبيقات مثل Tasker تشغيل المهام التي اخترتها لها. هذا يسحب الإذن منها كلها. اختر من جديد في كل تطبيق تريد أن يواصل.',
+    'phone.lockSceneHint': 'ما تراه ما دام التطبيق مقفلًا.',
     'phone.autoCheckHint': 'مرة في الشهر يقرأ ArrowLoop كل ملفات كل مهمة ويقارن النسختين. إذا كانت إحداهما تالفة أو تعذرت قراءتها تصلك رسالة، ولا يُغيَّر شيء. ولا يُنزَّل لأجل ذلك أي شيء من السحابة. تقدم سحب كثيرة مجموع تحقق لكل ملف، وهو أشبه ببصمة لمحتواه. وإن لم يتوفر، يقارن ArrowLoop الحجم والوقت فقط، ولا يلاحظ تلفًا لا يغيّر أيًّا منهما. لا يفحص هذا الهاتف إلا أثناء الشحن والاتصال بشبكة wifi.',
   },
   bg: {
@@ -84,6 +87,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'И двете',
     'phone.startRevoke': 'Отнемане на разрешенията за автоматизации',
     'phone.startRevokeHint': 'Приложения като Tasker могат да стартират задачите, които си им избрал. Това отнема разрешението на всички. Във всяко приложение, което трябва да продължи, избери отново.',
+    'phone.lockSceneHint': 'Това виждаш, докато приложението е заключено.',
     'phone.autoCheckHint': 'Веднъж месечно ArrowLoop прочита всички файлове на всяка задача и сравнява двете копия. Ако някое е повредено или не може да се прочете, получаваш съобщение, а нищо не се променя. За това не се изтегля нищо от облак. Много облаци дават контролна сума за всеки файл, нещо като отпечатък на съдържанието му. Където няма такава, ArrowLoop сравнява само размера и времето и пропуска повреда, която не променя нито едното, нито другото. Този телефон проверява само докато се зарежда и е в wifi.',
   },
   ca: {
@@ -104,6 +108,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'Totes dues',
     'phone.startRevoke': 'Retira els permisos d\'automatització',
     'phone.startRevokeHint': 'Aplicacions com Tasker poden iniciar les tasques que has triat per a elles. Això retira el permís a totes. Torna a triar a cada aplicació que hagi de continuar.',
+    'phone.lockSceneHint': 'El que veus mentre l\'aplicació està bloquejada.',
     'phone.autoCheckHint': 'Un cop al mes, ArrowLoop llegeix tots els fitxers de cada tasca i compara les dues còpies. Si una està malmesa o no es pot llegir, reps un missatge, i no es canvia res. Per fer-ho no es baixa res de cap núvol. Molts núvols donen una suma de verificació de cada fitxer, una mena d\'empremta del contingut. On no n\'hi ha, ArrowLoop només compara la mida i l\'hora, i no detecta un dany que no canviï cap de les dues. Aquest telèfon només comprova mentre es carrega i està connectat a una wifi.',
   },
   cs: {
@@ -124,6 +129,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'Obě',
     'phone.startRevoke': 'Odebrat oprávnění automatizacím',
     'phone.startRevokeHint': 'Aplikace jako Tasker smějí spouštět úlohy, které jsi pro ně vybral. Tímto oprávnění odebereš všem. V každé aplikaci, která má pokračovat, vyber znovu.',
+    'phone.lockSceneHint': 'Tohle vidíš, dokud je aplikace zamčená.',
     'phone.autoCheckHint': 'Jednou za měsíc ArrowLoop přečte všechny soubory každé úlohy a porovná obě kopie. Pokud je některá poškozená nebo ji nelze přečíst, dostaneš zprávu a nic se nezmění. Z cloudu se kvůli tomu nic nestahuje. Mnoho cloudů uvádí ke každému souboru kontrolní součet, něco jako otisk jeho obsahu. Kde chybí, porovná ArrowLoop jen velikost a čas a přehlédne poškození, které nezmění ani jedno. Tento telefon kontroluje jen tehdy, když se nabíjí a je na wifi.',
   },
   da: {
@@ -144,6 +150,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'Begge',
     'phone.startRevoke': 'Tag tilladelser til automatisering tilbage',
     'phone.startRevokeHint': 'Apps som Tasker må starte de job, du har valgt til dem. Dette tager tilladelsen tilbage fra dem alle. Vælg igen i hver app, der skal fortsætte.',
+    'phone.lockSceneHint': 'Det ser du, mens appen er låst.',
     'phone.autoCheckHint': 'En gang om måneden læser ArrowLoop alle filer i hvert job og sammenligner de to kopier. Du får en besked, hvis en af dem er beskadiget eller ikke kan læses, og intet bliver ændret. Der hentes ikke noget fra en cloud til det. Mange clouds oplyser en kontrolsum for hver fil, en slags fingeraftryk af indholdet. Hvor der ikke er nogen, sammenligner ArrowLoop kun størrelse og tid og overser en skade, der ikke ændrer nogen af dem. Denne telefon tjekker kun, mens den lader op og er på wifi.',
   },
   el: {
@@ -164,6 +171,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'Και οι δύο',
     'phone.startRevoke': 'Ανάκληση αδειών αυτοματισμού',
     'phone.startRevokeHint': 'Εφαρμογές όπως το Tasker μπορούν να ξεκινούν τις εργασίες που διάλεξες για αυτές. Εδώ ανακαλείς την άδεια από όλες. Διάλεξε ξανά σε κάθε εφαρμογή που πρέπει να συνεχίσει.',
+    'phone.lockSceneHint': 'Αυτό βλέπεις όσο η εφαρμογή είναι κλειδωμένη.',
     'phone.autoCheckHint': 'Μία φορά τον μήνα το ArrowLoop διαβάζει όλα τα αρχεία κάθε εργασίας και συγκρίνει τα δύο αντίγραφα. Αν κάποιο είναι κατεστραμμένο ή δεν διαβάζεται, παίρνεις ένα μήνυμα, και δεν αλλάζει τίποτα. Για αυτό δεν γίνεται καμία λήψη από cloud. Πολλά cloud δίνουν για κάθε αρχείο ένα άθροισμα ελέγχου, κάτι σαν δακτυλικό αποτύπωμα του περιεχομένου του. Όπου δεν υπάρχει, το ArrowLoop συγκρίνει μόνο το μέγεθος και την ώρα, και δεν εντοπίζει μια βλάβη που δεν αλλάζει κανένα από τα δύο. Αυτό το τηλέφωνο κάνει τον έλεγχο μόνο όταν φορτίζει και είναι σε wifi.',
   },
   es: {
@@ -184,6 +192,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'Ambas',
     'phone.startRevoke': 'Retirar los permisos de automatización',
     'phone.startRevokeHint': 'Las aplicaciones como Tasker pueden iniciar las tareas que elegiste para ellas. Esto les retira el permiso a todas. Vuelve a elegir en cada aplicación que deba seguir.',
+    'phone.lockSceneHint': 'Lo que ves mientras la app está bloqueada.',
     'phone.autoCheckHint': 'Una vez al mes, ArrowLoop lee todos los archivos de cada tarea y compara las dos copias. Si una está dañada o no se puede leer, recibes un mensaje, y no se cambia nada. Para esto no se descarga nada de ninguna nube. Muchas nubes dan una suma de verificación de cada archivo, una especie de huella de su contenido. Donde no la hay, ArrowLoop solo compara el tamaño y la hora, y no detecta un daño que no cambie ninguno de los dos. Este teléfono solo comprueba mientras se está cargando y está conectado a una wifi.',
   },
   et: {
@@ -204,6 +213,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'Mõlemad',
     'phone.startRevoke': 'Võta automatiseerimise load tagasi',
     'phone.startRevokeHint': 'Sellised rakendused nagu Tasker tohivad käivitada töid, mille sa neile valisid. See võtab loa neilt kõigilt tagasi. Vali uuesti igas rakenduses, mis peab jätkama.',
+    'phone.lockSceneHint': 'Seda näed, kuni rakendus on lukus.',
     'phone.autoCheckHint': 'Kord kuus loeb ArrowLoop läbi iga töö kõik failid ja võrdleb kaht koopiat. Kui üks on kahjustatud või seda ei saa lugeda, saad teate, ja midagi ei muudeta. Pilvest selleks midagi alla ei laadita. Paljud pilved annavad iga faili kohta kontrollsumma, mis on nagu selle sisu sõrmejälg. Kui seda pole, võrdleb ArrowLoop ainult suurust ja aega ega märka kahjustust, mis kumbagi ei muuda. See telefon kontrollib ainult siis, kui see laeb ja on wifis.',
   },
   eu: {
@@ -224,6 +234,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'Biak',
     'phone.startRevoke': 'Kendu automatizazio-baimenak',
     'phone.startRevokeHint': 'Tasker bezalako aplikazioek zuk haientzat aukeratutako lanak abiaraz ditzakete. Honek guztiei kentzen die baimena. Jarraitu behar duen aplikazio bakoitzean, aukeratu berriro.',
+    'phone.lockSceneHint': 'Aplikazioa blokeatuta dagoen bitartean ikusten duzuna.',
     'phone.autoCheckHint': 'Hilean behin ArrowLoop-ek lan bakoitzeko fitxategi guztiak irakurtzen ditu eta bi kopiak alderatzen ditu. Bat hondatuta badago edo ezin bada irakurri, mezu bat jasoko duzu, eta ez da ezer aldatzen. Horretarako ez da ezer deskargatzen hodeitik. Hodei askok egiaztapen-batura bat ematen dute fitxategi bakoitzeko, edukiaren hatz-marka moduko bat. Halakorik ez dagoenean, ArrowLoop-ek tamaina eta ordua bakarrik alderatzen ditu, eta ez du ikusten bietako bat ere aldatzen ez duen kalterik. Telefono honek kargatzen ari denean eta wifi batean dagoenean bakarrik egiaztatzen du.',
   },
   fa: {
@@ -244,6 +255,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'هر دو',
     'phone.startRevoke': 'پس گرفتن اجازه‌های اتوماسیون',
     'phone.startRevokeHint': 'برنامه‌هایی مثل Tasker می‌توانند کارهایی را که برایشان انتخاب کرده‌ای شروع کنند. این کار اجازه را از همه پس می‌گیرد. در هر برنامه‌ای که باید ادامه دهد، دوباره انتخاب کن.',
+    'phone.lockSceneHint': 'چیزی که تا وقتی برنامه قفل است می‌بینی.',
     'phone.autoCheckHint': 'ماهی یک بار ArrowLoop همهٔ فایل‌های هر کار را می‌خواند و دو نسخه را مقایسه می‌کند. اگر یکی خراب باشد یا خوانده نشود پیامی می‌گیری، و چیزی تغییر نمی‌کند. برای این کار چیزی از ابر دانلود نمی‌شود. بسیاری از ابرها برای هر فایل یک چک‌سام می‌دهند، چیزی شبیه اثر انگشت محتوای آن. اگر نباشد، ArrowLoop فقط اندازه و زمان را مقایسه می‌کند و خرابی‌ای را که هیچ‌کدام را تغییر ندهد نمی‌بیند. این گوشی فقط وقتی بررسی می‌کند که در حال شارژ و روی wifi باشد.',
   },
   fi: {
@@ -264,6 +276,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'Molemmat',
     'phone.startRevoke': 'Peru automaatioiden luvat',
     'phone.startRevokeHint': 'Taskerin kaltaiset sovellukset saavat käynnistää niille valitsemasi työt. Tämä peruu luvan niiltä kaikilta. Valitse uudelleen jokaisessa sovelluksessa, jonka pitää jatkaa.',
+    'phone.lockSceneHint': 'Tämän näet, kun sovellus on lukittu.',
     'phone.autoCheckHint': 'Kerran kuukaudessa ArrowLoop lukee jokaisen työn kaikki tiedostot ja vertaa molempia kopioita. Saat viestin, jos jompikumpi on vioittunut tai sitä ei voi lukea, eikä mitään muuteta. Pilvestä ei ladata tätä varten mitään. Monet pilvet antavat jokaiselle tiedostolle tarkistussumman, joka on kuin sisällön sormenjälki. Jos sitä ei ole, ArrowLoop vertaa vain kokoa ja aikaa eikä huomaa vauriota, joka ei muuta kumpaakaan. Tämä puhelin tarkistaa vain, kun se latautuu ja on wifissä.',
   },
   fr: {
@@ -284,6 +297,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'Les deux',
     'phone.startRevoke': 'Retirer les autorisations d\'automatisation',
     'phone.startRevokeHint': 'Des applications comme Tasker peuvent lancer les tâches que vous avez choisies pour elles. Ceci retire l\'autorisation à toutes. Choisissez à nouveau dans chaque application qui doit continuer.',
+    'phone.lockSceneHint': 'Ce que vous voyez tant que l\'application est verrouillée.',
     'phone.autoCheckHint': 'Une fois par mois, ArrowLoop lit tous les fichiers de chaque tâche et compare les deux copies. Vous recevez un message si l\'une est endommagée ou illisible, et rien n\'est modifié. Rien n\'est téléchargé depuis un cloud pour cela. Beaucoup de clouds donnent une somme de contrôle pour chaque fichier, une sorte d\'empreinte de son contenu. Quand il n\'y en a pas, ArrowLoop compare seulement la taille et l\'heure, et ne voit pas un dommage qui ne change ni l\'une ni l\'autre. Ce téléphone ne vérifie que lorsqu\'il est en charge et connecté à un wifi.',
   },
   gl: {
@@ -304,6 +318,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'As dúas',
     'phone.startRevoke': 'Retirar os permisos de automatización',
     'phone.startRevokeHint': 'As aplicacións como Tasker poden iniciar as tarefas que escolliches para elas. Isto retíralles o permiso a todas. Volve escoller en cada aplicación que deba seguir.',
+    'phone.lockSceneHint': 'O que ves mentres a aplicación está bloqueada.',
     'phone.autoCheckHint': 'Unha vez ao mes, ArrowLoop le todos os ficheiros de cada tarefa e compara as dúas copias. Se unha está danada ou non se pode ler, recibes unha mensaxe, e non se cambia nada. Para isto non se descarga nada de ningunha nube. Moitas nubes dan unha suma de verificación de cada ficheiro, unha especie de pegada do seu contido. Onde non a hai, ArrowLoop só compara o tamaño e a hora, e non detecta un dano que non cambie ningún dos dous. Este teléfono só comproba mentres está a cargar e conectado a unha wifi.',
   },
   he: {
@@ -324,6 +339,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'שתיהן',
     'phone.startRevoke': 'ביטול הרשאות לאוטומציה',
     'phone.startRevokeHint': 'אפליקציות כמו Tasker יכולות להפעיל את המשימות שנבחרו עבורן. זה מבטל את ההרשאה של כולן. בכל אפליקציה שצריכה להמשיך יש לבחור שוב.',
+    'phone.lockSceneHint': 'מה שרואים כל עוד האפליקציה נעולה.',
     'phone.autoCheckHint': 'פעם בחודש ArrowLoop קורא את כל הקבצים של כל משימה ומשווה בין שני העותקים. אם אחד מהם פגום או שאי אפשר לקרוא אותו, תקבל הודעה, ושום דבר לא משתנה. לשם כך לא מורידים דבר מהענן. עננים רבים נותנים סכום ביקורת לכל קובץ, מעין טביעת אצבע של התוכן שלו. כשאין כזה, ArrowLoop משווה רק את הגודל והזמן, ולא מבחין בנזק שלא משנה אף אחד מהם. הטלפון הזה בודק רק כשהוא נטען ומחובר ל-wifi.',
   },
   hi: {
@@ -344,6 +360,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'दोनों',
     'phone.startRevoke': 'ऑटोमेशन की अनुमतियाँ वापस लें',
     'phone.startRevokeHint': 'Tasker जैसे ऐप वे काम शुरू कर सकते हैं जो आपने उनके लिए चुने हैं। इससे सबकी अनुमति वापस ले ली जाती है। जिस ऐप को आगे भी चलना है, उसमें फिर से चुनें।',
+    'phone.lockSceneHint': 'ऐप पर ताला लगा होने पर आपको यही दिखता है।',
     'phone.autoCheckHint': 'महीने में एक बार ArrowLoop हर काम की सभी फ़ाइलें पढ़ता है और दोनों कॉपियों की तुलना करता है। अगर कोई कॉपी ख़राब है या पढ़ी नहीं जा सकती, तो आपको संदेश मिलता है, और कुछ भी बदला नहीं जाता। इसके लिए क्लाउड से कुछ भी डाउनलोड नहीं होता। कई क्लाउड हर फ़ाइल का चेकसम देते हैं, जो उसकी सामग्री के फ़िंगरप्रिंट जैसा है। जहाँ यह नहीं होता, वहाँ ArrowLoop सिर्फ़ आकार और समय की तुलना करता है और ऐसी ख़राबी नहीं पकड़ पाता जिससे दोनों में से कुछ न बदले। यह फ़ोन सिर्फ़ तभी जाँच करता है जब यह चार्ज हो रहा हो और wifi पर हो।',
   },
   hr: {
@@ -364,6 +381,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'Obje',
     'phone.startRevoke': 'Oduzmi dopuštenja automatizacijama',
     'phone.startRevokeHint': 'Aplikacije poput Taskera smiju pokretati zadatke koje si za njih odabrao. Ovo oduzima dopuštenje svima. U svakoj aplikaciji koja treba nastaviti odaberi ponovno.',
+    'phone.lockSceneHint': 'Ovo vidiš dok je aplikacija zaključana.',
     'phone.autoCheckHint': 'Jednom mjesečno ArrowLoop pročita sve datoteke svakog zadatka i usporedi obje kopije. Ako je jedna oštećena ili se ne može pročitati, dobit ćeš poruku, a ništa se ne mijenja. Iz oblaka se za to ništa ne preuzima. Mnogi oblaci za svaku datoteku daju kontrolni zbroj, nešto poput otiska njezina sadržaja. Gdje ga nema, ArrowLoop uspoređuje samo veličinu i vrijeme pa ne primjećuje oštećenje koje ne mijenja ni jedno ni drugo. Ovaj telefon provjerava samo dok se puni i dok je na wifiju.',
   },
   hu: {
@@ -384,6 +402,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'Mindkettő',
     'phone.startRevoke': 'Automatizálási engedélyek visszavonása',
     'phone.startRevokeHint': 'Az olyan alkalmazások, mint a Tasker, elindíthatják a nekik kiválasztott feladatokat. Ez mindegyiktől visszavonja az engedélyt. Válassz újra minden alkalmazásban, amelynek folytatnia kell.',
+    'phone.lockSceneHint': 'Ezt látod, amíg az alkalmazás zárolva van.',
     'phone.autoCheckHint': 'Az ArrowLoop havonta egyszer beolvassa minden feladat összes fájlját, és összehasonlítja a két példányt. Ha az egyik sérült vagy nem olvasható, üzenetet kapsz, és semmi sem módosul. Ehhez a felhőből semmi sem töltődik le. Sok felhő minden fájlhoz megad egy ellenőrzőösszeget, ami olyan, mint a tartalom ujjlenyomata. Ahol nincs ilyen, az ArrowLoop csak a méretet és az időt hasonlítja össze, és nem veszi észre azt a sérülést, amely egyiket sem változtatja meg. Ez a telefon csak akkor ellenőriz, ha töltődik és wifin van.',
   },
   id: {
@@ -404,6 +423,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'Keduanya',
     'phone.startRevoke': 'Cabut izin otomatisasi',
     'phone.startRevokeHint': 'Aplikasi seperti Tasker boleh memulai tugas yang Anda pilih untuknya. Ini mencabut izin dari semuanya. Pilih lagi di setiap aplikasi yang harus tetap berjalan.',
+    'phone.lockSceneHint': 'Yang kamu lihat selama aplikasi terkunci.',
     'phone.autoCheckHint': 'Sebulan sekali ArrowLoop membaca semua berkas di setiap tugas dan membandingkan kedua salinannya. Anda mendapat pesan jika salah satunya rusak atau tidak dapat dibaca, dan tidak ada yang diubah. Tidak ada yang diunduh dari cloud untuk ini. Banyak cloud memberikan checksum untuk setiap berkas, semacam sidik jari dari isinya. Jika tidak ada, ArrowLoop hanya membandingkan ukuran dan waktu, dan melewatkan kerusakan yang tidak mengubah keduanya. Ponsel ini hanya memeriksa saat sedang mengisi daya dan terhubung ke wifi.',
   },
   is: {
@@ -424,6 +444,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'Báðar',
     'phone.startRevoke': 'Afturkalla heimildir sjálfvirkni',
     'phone.startRevokeHint': 'Forrit eins og Tasker mega ræsa verkin sem þú valdir fyrir þau. Þetta afturkallar heimildina hjá þeim öllum. Veldu aftur í hverju forriti sem á að halda áfram.',
+    'phone.lockSceneHint': 'Þetta sérðu á meðan forritið er læst.',
     'phone.autoCheckHint': 'Einu sinni í mánuði les ArrowLoop allar skrár í hverju verki og ber eintökin tvö saman. Þú færð skilaboð ef annað þeirra er skemmt eða ekki hægt að lesa það, og engu er breytt. Ekkert er sótt úr skýi fyrir þetta. Mörg ský gefa upp gátsummu fyrir hverja skrá, eins konar fingrafar af innihaldi hennar. Þar sem hún er ekki til ber ArrowLoop aðeins saman stærð og tíma og tekur ekki eftir skemmd sem breytir hvorugu. Þessi sími athugar aðeins þegar hann er í hleðslu og á wifi.',
   },
   it: {
@@ -444,6 +465,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'Entrambe',
     'phone.startRevoke': 'Revoca i permessi di automazione',
     'phone.startRevokeHint': 'App come Tasker possono avviare i lavori che hai scelto per loro. Questo revoca il permesso a tutte. Scegli di nuovo in ogni app che deve continuare.',
+    'phone.lockSceneHint': 'Quello che vedi mentre l\'app è bloccata.',
     'phone.autoCheckHint': 'Una volta al mese ArrowLoop legge tutti i file di ogni lavoro e confronta le due copie. Se una è danneggiata o non si può leggere ricevi un messaggio, e non viene modificato nulla. Per questo non viene scaricato nulla da un cloud. Molti cloud danno un checksum per ogni file, una specie di impronta del suo contenuto. Dove manca, ArrowLoop confronta solo dimensione e ora, e non si accorge di un danno che non cambia nessuna delle due. Questo telefono controlla solo mentre è sotto carica e connesso a una wifi.',
   },
   ja: {
@@ -464,6 +486,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': '両方',
     'phone.startRevoke': 'オートメーションの許可を取り消す',
     'phone.startRevokeHint': 'Tasker などのアプリは、そのアプリ用に選んだジョブを開始できます。ここですべてのアプリの許可を取り消します。続けて使うアプリでは、もう一度選んでください。',
+    'phone.lockSceneHint': 'アプリがロックされている間に表示される画面です。',
     'phone.autoCheckHint': 'ArrowLoop は月に 1 回、各ジョブのすべてのファイルを読み込み、二つのコピーを比べます。どちらかが壊れているか読み込めないときはメッセージが届きます。何も変更されません。このためにクラウドから何かをダウンロードすることはありません。多くのクラウドは、ファイルごとにチェックサムという、内容の指紋のようなものを提供しています。それがない場合、ArrowLoop はサイズと時刻だけを比べるため、どちらも変わらない破損は見逃します。この端末は、充電中で wifi につながっているときだけ点検します。',
   },
   ko: {
@@ -484,6 +507,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': '둘 다',
     'phone.startRevoke': '자동화 권한 회수',
     'phone.startRevokeHint': 'Tasker 같은 앱은 그 앱에 골라 준 작업을 시작할 수 있습니다. 여기서 모든 앱의 권한을 회수합니다. 계속 쓸 앱에서는 다시 고르세요.',
+    'phone.lockSceneHint': '앱이 잠겨 있는 동안 보이는 화면입니다.',
     'phone.autoCheckHint': 'ArrowLoop는 한 달에 한 번 모든 작업의 파일을 전부 읽고 두 사본을 비교합니다. 한쪽이 손상되었거나 읽을 수 없으면 메시지를 받으며, 아무것도 변경되지 않습니다. 이를 위해 클라우드에서 내려받는 것은 없습니다. 많은 클라우드가 파일마다 내용의 지문과 같은 체크섬을 제공합니다. 체크섬이 없으면 ArrowLoop는 크기와 시간만 비교하므로, 둘 다 바뀌지 않는 손상은 놓칩니다. 이 휴대폰은 충전 중이고 wifi에 연결되어 있을 때만 점검합니다.',
   },
   lt: {
@@ -504,6 +528,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'Abi',
     'phone.startRevoke': 'Atšaukti automatizavimo leidimus',
     'phone.startRevokeHint': 'Tokios programėlės kaip „Tasker“ gali paleisti užduotis, kurias joms parinkai. Tai atšaukia visų jų leidimą. Kiekvienoje programėlėje, kuri turi tęsti, pasirink iš naujo.',
+    'phone.lockSceneHint': 'Tai matai, kol programa užrakinta.',
     'phone.autoCheckHint': 'Kartą per mėnesį ArrowLoop perskaito visus kiekvienos užduoties failus ir palygina abi kopijas. Jei kuri nors sugadinta arba jos nepavyksta perskaityti, gauni žinutę, ir niekas nekeičiama. Iš debesies tam nieko neatsisiunčiama. Daug debesų prie kiekvieno failo pateikia kontrolinę sumą, tarsi jo turinio piršto atspaudą. Kur jos nėra, ArrowLoop palygina tik dydį ir laiką ir nepastebi sugadinimo, kuris nepakeičia nė vieno iš jų. Šis telefonas tikrina tik tada, kai yra kraunamas ir prisijungęs prie wifi.',
   },
   lv: {
@@ -524,6 +549,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'Abas',
     'phone.startRevoke': 'Atsaukt automatizācijas atļaujas',
     'phone.startRevokeHint': 'Tādas lietotnes kā Tasker drīkst palaist uzdevumus, ko tām izvēlējies. Šis atsauc atļauju tām visām. Katrā lietotnē, kurai jāturpina, izvēlies vēlreiz.',
+    'phone.lockSceneHint': 'To tu redzi, kamēr lietotne ir bloķēta.',
     'phone.autoCheckHint': 'Reizi mēnesī ArrowLoop nolasa visus katra uzdevuma failus un salīdzina abas kopijas. Ja kāda ir bojāta vai to nevar nolasīt, tu saņem ziņu, un nekas netiek mainīts. No mākoņa šim nolūkam nekas netiek lejupielādēts. Daudzi mākoņi katram failam sniedz kontrolsummu, kas ir kā tā satura pirkstu nospiedums. Kur tās nav, ArrowLoop salīdzina tikai izmēru un laiku un nepamana bojājumu, kas nemaina ne vienu, ne otru. Šis telefons pārbauda tikai tad, kad tas tiek lādēts un ir wifi tīklā.',
   },
   ms: {
@@ -544,6 +570,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'Kedua-duanya',
     'phone.startRevoke': 'Tarik balik kebenaran automasi',
     'phone.startRevokeHint': 'Aplikasi seperti Tasker boleh memulakan tugas yang anda pilih untuknya. Ini menarik balik kebenaran daripada semuanya. Pilih semula dalam setiap aplikasi yang perlu diteruskan.',
+    'phone.lockSceneHint': 'Yang anda lihat semasa aplikasi dikunci.',
     'phone.autoCheckHint': 'Sebulan sekali ArrowLoop membaca semua fail setiap tugas dan membandingkan kedua-dua salinan. Anda menerima mesej jika salah satunya rosak atau tidak dapat dibaca, dan tiada apa-apa yang diubah. Tiada apa-apa dimuat turun daripada awan untuk ini. Banyak awan memberikan checksum bagi setiap fail, sejenis cap jari kandungannya. Jika tiada, ArrowLoop hanya membandingkan saiz dan masa, dan terlepas kerosakan yang tidak mengubah kedua-duanya. Telefon ini hanya menyemak semasa ia mengecas dan berada pada wifi.',
   },
   nl: {
@@ -564,6 +591,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'Beide',
     'phone.startRevoke': 'Toestemmingen voor automatisering intrekken',
     'phone.startRevokeHint': 'Apps zoals Tasker mogen de taken starten die je ervoor hebt gekozen. Hiermee trek je de toestemming van allemaal in. Kies opnieuw in elke app die door moet gaan.',
+    'phone.lockSceneHint': 'Dit zie je zolang de app vergrendeld is.',
     'phone.autoCheckHint': 'Eén keer per maand leest ArrowLoop alle bestanden van elke taak en vergelijkt de twee kopieën. Je krijgt een bericht als er een beschadigd is of niet te lezen is, en er wordt niets gewijzigd. Hiervoor wordt niets uit een cloud gedownload. Veel clouds geven voor elk bestand een checksum, een soort vingerafdruk van de inhoud. Waar die ontbreekt, vergelijkt ArrowLoop alleen grootte en tijd, en mist het schade die geen van beide verandert. Deze telefoon controleert alleen als hij oplaadt en op wifi zit.',
   },
   no: {
@@ -584,6 +612,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'Begge',
     'phone.startRevoke': 'Trekk tilbake tillatelser for automatisering',
     'phone.startRevokeHint': 'Apper som Tasker kan starte jobbene du har valgt for dem. Dette trekker tilbake tillatelsen fra alle. Velg på nytt i hver app som skal fortsette.',
+    'phone.lockSceneHint': 'Dette ser du mens appen er låst.',
     'phone.autoCheckHint': 'Én gang i måneden leser ArrowLoop alle filene i hver jobb og sammenligner de to kopiene. Du får en melding hvis en av dem er skadet eller ikke kan leses, og ingenting blir endret. Ingenting lastes ned fra en sky for dette. Mange skyer oppgir en sjekksum for hver fil, et slags fingeravtrykk av innholdet. Der det ikke finnes noen, sammenligner ArrowLoop bare størrelse og tid, og overser skader som ikke endrer noen av dem. Denne telefonen sjekker bare mens den lader og er på wifi.',
   },
   pl: {
@@ -604,6 +633,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'Obie',
     'phone.startRevoke': 'Cofnij uprawnienia automatyzacji',
     'phone.startRevokeHint': 'Aplikacje takie jak Tasker mogą uruchamiać zadania wybrane dla nich. To cofa uprawnienie im wszystkim. W każdej aplikacji, która ma działać dalej, wybierz ponownie.',
+    'phone.lockSceneHint': 'To widzisz, dopóki aplikacja jest zablokowana.',
     'phone.autoCheckHint': 'Raz w miesiącu ArrowLoop odczytuje wszystkie pliki każdego zadania i porównuje obie kopie. Jeśli któraś jest uszkodzona lub nie da się jej odczytać, dostajesz wiadomość, a nic nie zostaje zmienione. Z chmury nic się przy tym nie pobiera. Wiele chmur podaje dla każdego pliku sumę kontrolną, czyli coś w rodzaju odcisku palca jego zawartości. Gdzie jej nie ma, ArrowLoop porównuje tylko rozmiar i czas i nie zauważa uszkodzenia, które nie zmienia żadnego z nich. Ten telefon sprawdza tylko wtedy, gdy się ładuje i jest połączony z wifi.',
   },
   pt: {
@@ -624,6 +654,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'Ambas',
     'phone.startRevoke': 'Retirar as permissões de automatização',
     'phone.startRevokeHint': 'Aplicações como o Tasker podem iniciar as tarefas que escolheste para elas. Isto retira a permissão a todas. Volta a escolher em cada aplicação que deva continuar.',
+    'phone.lockSceneHint': 'O que vês enquanto a app está bloqueada.',
     'phone.autoCheckHint': 'Uma vez por mês, o ArrowLoop lê todos os ficheiros de cada tarefa e compara as duas cópias. Se uma estiver danificada ou não se conseguir ler, recebes uma mensagem, e nada é alterado. Para isto não se transfere nada de nenhuma nuvem. Muitas nuvens dão uma soma de verificação para cada ficheiro, uma espécie de impressão digital do conteúdo. Onde não existe, o ArrowLoop compara só o tamanho e a hora, e não deteta um dano que não altere nenhum dos dois. Este telemóvel só verifica enquanto está a carregar e ligado a wi-fi.',
   },
   ro: {
@@ -644,6 +675,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'Ambele',
     'phone.startRevoke': 'Retrage permisiunile de automatizare',
     'phone.startRevokeHint': 'Aplicații precum Tasker pot porni sarcinile pe care le-ai ales pentru ele. Aceasta le retrage permisiunea tuturor. Alege din nou în fiecare aplicație care trebuie să continue.',
+    'phone.lockSceneHint': 'Ce vezi cât timp aplicația este blocată.',
     'phone.autoCheckHint': 'O dată pe lună, ArrowLoop citește toate fișierele fiecărei sarcini și compară cele două copii. Primești un mesaj dacă una este deteriorată sau nu poate fi citită, și nu se modifică nimic. Pentru asta nu se descarcă nimic din cloud. Multe servicii cloud dau câte o sumă de control pentru fiecare fișier, un fel de amprentă a conținutului. Unde nu există, ArrowLoop compară doar mărimea și ora și nu observă o deteriorare care nu schimbă niciuna dintre ele. Acest telefon verifică doar cât timp se încarcă și este conectat la wifi.',
   },
   ru: {
@@ -664,6 +696,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'Обе',
     'phone.startRevoke': 'Отозвать разрешения автоматизации',
     'phone.startRevokeHint': 'Приложения вроде Tasker могут запускать задания, которые вы для них выбрали. Здесь разрешение отзывается у всех. В каждом приложении, которое должно продолжать, выберите заново.',
+    'phone.lockSceneHint': 'Это видно, пока приложение заблокировано.',
     'phone.autoCheckHint': 'Раз в месяц ArrowLoop читает все файлы каждого задания и сравнивает обе копии. Если одна из них повреждена или не читается, вы получите сообщение, при этом ничего не изменяется. Из облака для этого ничего не скачивается. Многие облака сообщают для каждого файла контрольную сумму, своего рода отпечаток его содержимого. Где её нет, ArrowLoop сравнивает только размер и время и не замечает повреждения, которое не меняет ни того, ни другого. Этот телефон выполняет проверку, только когда заряжается и подключён к Wi-Fi.',
   },
   sk: {
@@ -684,6 +717,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'Obe',
     'phone.startRevoke': 'Odobrať povolenia automatizáciám',
     'phone.startRevokeHint': 'Aplikácie ako Tasker smú spúšťať úlohy, ktoré si pre ne vybral. Týmto povolenie odoberieš všetkým. V každej aplikácii, ktorá má pokračovať, vyber znova.',
+    'phone.lockSceneHint': 'Toto vidíš, kým je aplikácia zamknutá.',
     'phone.autoCheckHint': 'Raz za mesiac ArrowLoop prečíta všetky súbory každej úlohy a porovná obe kópie. Ak je niektorá poškodená alebo sa nedá prečítať, dostaneš správu a nič sa nezmení. Z cloudu sa kvôli tomu nič nesťahuje. Mnohé cloudy uvádzajú ku každému súboru kontrolný súčet, niečo ako odtlačok jeho obsahu. Kde chýba, porovná ArrowLoop len veľkosť a čas a prehliadne poškodenie, ktoré nezmení ani jedno. Tento telefón kontroluje len vtedy, keď sa nabíja a je na wifi.',
   },
   sl: {
@@ -704,6 +738,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'Obe',
     'phone.startRevoke': 'Prekliči dovoljenja za avtomatizacije',
     'phone.startRevokeHint': 'Aplikacije, kot je Tasker, smejo zagnati opravila, ki si jih izbral zanje. S tem dovoljenje prekličeš vsem. V vsaki aplikaciji, ki naj nadaljuje, izberi znova.',
+    'phone.lockSceneHint': 'To vidiš, dokler je aplikacija zaklenjena.',
     'phone.autoCheckHint': 'Enkrat na mesec ArrowLoop prebere vse datoteke vsakega opravila in primerja obe kopiji. Če je katera poškodovana ali je ni mogoče prebrati, dobiš sporočilo, spremeni pa se nič. Iz oblaka se za to nič ne prenese. Veliko oblakov za vsako datoteko navede kontrolno vsoto, nekakšen prstni odtis njene vsebine. Kjer je ni, ArrowLoop primerja samo velikost in čas ter spregleda poškodbo, ki ne spremeni nobenega od njiju. Ta telefon preverja samo, kadar se polni in je na wifiju.',
   },
   sr: {
@@ -724,6 +759,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'Обе',
     'phone.startRevoke': 'Повуци дозволе за аутоматизацију',
     'phone.startRevokeHint': 'Апликације као што је Tasker смеју да покрећу послове које си за њих изабрао. Ово повлачи дозволу свима. У свакој апликацији која треба да настави изабери поново.',
+    'phone.lockSceneHint': 'Ово видиш док је апликација закључана.',
     'phone.autoCheckHint': 'Једном месечно ArrowLoop прочита све датотеке сваког посла и упореди обе копије. Ако је нека оштећена или не може да се прочита, добијаш поруку, а ништа се не мења. Из облака се за то ништа не преузима. Многи облаци за сваку датотеку дају контролну суму, нешто попут отиска њеног садржаја. Где је нема, ArrowLoop упоређује само величину и време, па не примећује оштећење које не мења ни једно ни друго. Овај телефон проверава само док се пуни и док је на wifi-ју.',
   },
   sv: {
@@ -744,6 +780,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'Båda',
     'phone.startRevoke': 'Ta tillbaka behörigheter för automatisering',
     'phone.startRevokeHint': 'Appar som Tasker får starta jobben du har valt åt dem. Det här tar tillbaka behörigheten från alla. Välj igen i varje app som ska fortsätta.',
+    'phone.lockSceneHint': 'Det här ser du medan appen är låst.',
     'phone.autoCheckHint': 'En gång i månaden läser ArrowLoop alla filer i varje jobb och jämför de två kopiorna. Du får ett meddelande om någon är skadad eller inte går att läsa, och ingenting ändras. Inget laddas ner från ett moln för detta. Många moln anger en kontrollsumma för varje fil, ett slags fingeravtryck av innehållet. Där den saknas jämför ArrowLoop bara storlek och tid, och missar en skada som inte ändrar någon av dem. Den här telefonen kontrollerar bara när den laddar och är på wifi.',
   },
   th: {
@@ -764,6 +801,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'ทั้งสอง',
     'phone.startRevoke': 'ยกเลิกสิทธิ์ของระบบอัตโนมัติ',
     'phone.startRevokeHint': 'แอปอย่าง Tasker เริ่มงานที่คุณเลือกไว้ให้ได้ ปุ่มนี้ยกเลิกสิทธิ์ของทุกแอป แล้วเลือกใหม่ในแต่ละแอปที่ต้องการให้ทำงานต่อ',
+    'phone.lockSceneHint': 'สิ่งที่คุณเห็นขณะที่แอปถูกล็อกอยู่',
     'phone.autoCheckHint': 'ArrowLoop จะอ่านทุกไฟล์ของทุกงานเดือนละครั้งและเทียบสำเนาทั้งสอง หากสำเนาใดเสียหายหรืออ่านไม่ได้ คุณจะได้รับข้อความ โดยไม่มีการเปลี่ยนแปลงใด ๆ และไม่มีการดาวน์โหลดอะไรจากคลาวด์เพื่อการนี้ คลาวด์หลายแห่งให้เช็กซัมของแต่ละไฟล์ ซึ่งเปรียบเหมือนลายนิ้วมือของเนื้อหา ถ้าไม่มีเช็กซัม ArrowLoop จะเทียบแค่ขนาดและเวลา และจะไม่พบความเสียหายที่ไม่ทำให้ทั้งสองอย่างเปลี่ยน โทรศัพท์เครื่องนี้จะตรวจเฉพาะตอนที่กำลังชาร์จและเชื่อมต่อ wifi อยู่',
   },
   tr: {
@@ -784,6 +822,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'İkisi de',
     'phone.startRevoke': 'Otomasyon izinlerini geri al',
     'phone.startRevokeHint': 'Tasker gibi uygulamalar, onlar için seçtiğin işleri başlatabilir. Bu, izni hepsinden geri alır. Devam etmesi gereken her uygulamada yeniden seç.',
+    'phone.lockSceneHint': 'Uygulama kilitliyken gördüğün ekran.',
     'phone.autoCheckHint': 'ArrowLoop ayda bir kez her işin bütün dosyalarını okur ve iki kopyayı karşılaştırır. Biri bozuksa ya da okunamıyorsa bir mesaj alırsın ve hiçbir şey değiştirilmez. Bunun için buluttan hiçbir şey indirilmez. Birçok bulut her dosya için bir sağlama toplamı verir, bu da içeriğin bir tür parmak izidir. Bunun olmadığı yerde ArrowLoop yalnızca boyutu ve zamanı karşılaştırır ve ikisini de değiştirmeyen bir hasarı kaçırır. Bu telefon yalnızca şarj olurken ve wifi\'deyken denetler.',
   },
   uk: {
@@ -804,6 +843,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'Обидві',
     'phone.startRevoke': 'Відкликати дозволи автоматизації',
     'phone.startRevokeHint': 'Застосунки на зразок Tasker можуть запускати завдання, які ви для них вибрали. Тут дозвіл відкликається в усіх. У кожному застосунку, який має працювати далі, виберіть знову.',
+    'phone.lockSceneHint': 'Це видно, поки застосунок заблоковано.',
     'phone.autoCheckHint': 'Раз на місяць ArrowLoop читає всі файли кожного завдання й порівнює обидві копії. Якщо одна з них пошкоджена або не читається, ви отримаєте повідомлення, і нічого не змінюється. Із хмари для цього нічого не завантажується. Багато хмар надають для кожного файлу контрольну суму, щось на зразок відбитка його вмісту. Де її немає, ArrowLoop порівнює лише розмір і час та не помічає пошкодження, яке не змінює ні того, ні іншого. Цей телефон виконує перевірку, лише коли заряджається й підключений до Wi-Fi.',
   },
   vi: {
@@ -824,6 +864,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': 'Cả hai',
     'phone.startRevoke': 'Thu hồi quyền tự động hóa',
     'phone.startRevokeHint': 'Các ứng dụng như Tasker được phép bắt đầu những công việc bạn đã chọn cho chúng. Nút này thu hồi quyền của tất cả. Hãy chọn lại trong từng ứng dụng cần tiếp tục.',
+    'phone.lockSceneHint': 'Những gì bạn thấy khi ứng dụng đang khoá.',
     'phone.autoCheckHint': 'Mỗi tháng một lần ArrowLoop đọc mọi tệp của từng công việc và so sánh hai bản sao. Bạn nhận được tin nhắn nếu một bản bị hỏng hoặc không đọc được, và không có gì bị thay đổi. Việc này không tải gì về từ đám mây. Nhiều đám mây cung cấp mã tổng kiểm cho từng tệp, giống như dấu vân tay của nội dung. Khi không có mã này, ArrowLoop chỉ so sánh kích thước và thời gian, và bỏ sót hư hỏng không làm thay đổi yếu tố nào trong hai yếu tố đó. Điện thoại này chỉ kiểm tra khi đang sạc và đang kết nối wifi.',
   },
   zh: {
@@ -844,6 +885,7 @@ export const phoneLocales: Record<string, PhoneTable> = {
     'compare.both': '两个都留',
     'phone.startRevoke': '收回自动化权限',
     'phone.startRevokeHint': 'Tasker 之类的应用可以启动你为它们选择的任务。这里会收回所有应用的权限。对于需要继续使用的应用，请在其中重新选择。',
+    'phone.lockSceneHint': '应用锁定时你看到的画面。',
     'phone.autoCheckHint': 'ArrowLoop 每月读取一次每个任务的所有文件，并比较两个副本。如果其中一个损坏或无法读取，你会收到消息，任何内容都不会被更改。为此不会从云端下载任何内容。许多云会为每个文件提供校验和，它就像文件内容的指纹。没有校验和时，ArrowLoop 只比较大小和时间，因此会漏掉两者都没有改变的损坏。这部手机只在充电并连接 wifi 时进行检查。',
   },
 };

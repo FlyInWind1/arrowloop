@@ -2093,6 +2093,7 @@ const sk: Translations = {
   'new.change.keepVersions': 'Úloha si môže nechávať posledné verzie každého súboru, ktorý beh prepíše. Koľko, nastavíš na karte {tab} v poli {field}.',
   'new.change.powerWait': 'V aplikácii pre Windows môžu plánované behy čakať, kým notebook beží na batériu alebo používa pripojenie účtované podľa objemu údajov. Oba prepínače sú v nastaveniach v časti {place} a riadi sa nimi aj príkaz arrowloop run-due.',
   'new.change.phoneRestore': 'V telefóne si zo zoznamu vyberieš jednu z automatických záloh a obnovíš ju.',
+  'new.change.phoneLock': 'V telefóne ukazuje pohyblivý obrázok z loga aj zamknutá aplikácia.',
   'new.change.monthlyCheck': 'Raz za mesiac ArrowLoop porovná obe kópie každého súboru v tvojich úlohách. Ak je niektorá poškodená alebo sa nedá prečítať, dostaneš správu a tvoje súbory zostanú, ako sú. Vypneš to prepínačom {check} v nastaveniach v časti {safety}.',
   'new.change.signInPicture': 'Prihlasovacia stránka má pohyblivý obrázok z loga. V {look} si vyberieš ktorý.',
   'new.change.oneCodeSet': 'Teraz je len jedna sada záchranných kódov a každý kód platí raz na všetko: zabudnuté heslo, chýbajúci telefón aj otvorenie tvojich nastavení na inom zariadení. Kódy, ktoré máš, fungujú ďalej, ale zálohy neotvoria. Vytvor nové na karte {title} a tie otvoria aj každú zálohu vytvorenú potom.',

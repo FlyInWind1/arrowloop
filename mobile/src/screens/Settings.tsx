@@ -82,6 +82,7 @@ import { ColorPicker, EditableSwatch, ResetMark } from "../ColorPicker";
 import { CryptoDonate } from "../donate";
 import { Field } from "../fields";
 import { ChoiceRow, DropButton, Selector } from "../choiceRow";
+import { LockSceneRow } from "../lockSceneRow";
 import { useWaiting } from "../waiting";
 import { listOffered, shownJobView } from "../jobView";
 import { useOtherInstances } from "../otherInstances";
@@ -656,6 +657,7 @@ export function Settings() {
                 .catch(() => {});
             }}
           />
+          <LockSceneRow />
         </Section>
       </OnTile>
 

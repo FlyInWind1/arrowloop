@@ -2093,6 +2093,7 @@ const zh: Translations = {
   'new.change.keepVersions': '任务可以保留每个被运行覆盖的文件的最近几个版本。保留数量在 {tab} 选项卡的 {field} 中设置。',
   'new.change.powerWait': '在 Windows 应用中，当笔记本电脑使用电池或按流量计费的连接时，定时运行可以等待。两个开关都在设置的 {place} 下，arrowloop run-due 命令也会遵循它们。',
   'new.change.phoneRestore': '在手机上，从列表中选择一个自动备份并恢复。',
+  'new.change.phoneLock': '在手机上，锁定的应用也会显示由徽标构成的动态图画。',
   'new.change.monthlyCheck': 'ArrowLoop 每月比较一次你的任务中每个文件的两个副本。如果其中一个损坏或无法读取，你会收到消息，你的文件保持原样。可以在设置的{safety}中用{check}开关关闭此功能。',
   'new.change.signInPicture': '登录页面有一幅由徽标构成的动态图画。在 {look} 中可以选择用哪一幅。',
   'new.change.oneCodeSet': '现在只有一套恢复码，每个恢复码在任何用途上都只能用一次：忘记密码、手机不在身边、在另一台设备上打开你的设置。你现有的恢复码仍然有效，但打不开备份。请在{title}卡片上生成新的恢复码，它们还能打开此后创建的所有备份。',

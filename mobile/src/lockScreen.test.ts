@@ -29,3 +29,16 @@ test("the form stands beside the picture from the same width as the picture's ow
   const stage = read("../native/java/io/github/junkerderprovinz/glimstone/SignInStage.kt");
   assert.equal(screen.match(/WIDE = (\d+)/)![1], stage.match(/WIDE = (\d+)f/)![1]);
 });
+
+test("the picker offers every picture the web has, in the same order", async () => {
+  const { SIGN_IN_SCENES } = await import("@glimstone/core/signInScene");
+  const row = read("./lockSceneRow.tsx");
+  assert.deepEqual(row.match(/SCENES: SignInScene\[\] = \[(.*?)\]/)![1].match(/\w+/g), SIGN_IN_SCENES);
+});
+
+test("the picker's still keeps the shape it is painted in", () => {
+  const sketch = read("../native/java/io/github/junkerderprovinz/glimstone/SignInSketch.kt");
+  const [w, h] = ["W", "H"].map((side) => Number(sketch.match(new RegExp(`SKETCH_${side} = (\\d+)f`))![1]));
+  const row = read("./lockSceneRow.tsx");
+  assert.deepEqual(row.match(/WIDTH \* (\d+)\) \/ (\d+)/)!.slice(1).map(Number), [h, w]);
+});

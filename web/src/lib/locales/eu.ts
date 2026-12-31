@@ -2093,6 +2093,7 @@ const eu: Translations = {
   'new.change.keepVersions': 'Lan batek exekuzio batek gainidazten duen fitxategi bakoitzaren azken bertsioak gorde ditzake. Aukeratu zenbat {tab} fitxan, {field} atalean.',
   'new.change.powerWait': 'Windows aplikazioan, programatutako exekuzioek itxaron dezakete eramangarria bateriarekin dabilen edo konexio neurtua erabiltzen duen bitartean. Bi etengailuak ezarpenetan daude, {place} atalean, eta arrowloop run-due komandoak ere errespetatzen ditu.',
   'new.change.phoneRestore': 'Telefonoan, aukeratu babeskopia automatikoetako bat zerrenda batetik eta berreskuratu.',
+  'new.change.phoneLock': 'Telefonoan, blokeatutako aplikazioak ere logotipoarekin egindako irudi mugikor bat erakusten du.',
   'new.change.monthlyCheck': 'Hilean behin ArrowLoop-ek zure lanetako fitxategi bakoitzaren bi kopiak alderatzen ditu. Bat hondatuta badago edo ezin bada irakurri, mezu bat jasoko duzu, eta zure fitxategiak dauden bezala geratzen dira. Ezarpenetan, {safety} atalean, {check} etengailuak hori itzaltzen du.',
   'new.change.signInPicture': 'Saioa hasteko orriak logotipoarekin egindako irudi mugikor bat du. {look} atalean aukeratzen duzu zein.',
   'new.change.oneCodeSet': 'Orain berreskuratze-kodeen multzo bakarra dago, eta kode bakoitzak behin balio du denerako: ahaztutako pasahitza, falta den telefonoa eta zure ezarpenak beste makina batean irekitzea. Dituzun kodeek balio dute oraindik, baina ez dute babeskopiarik irekitzen. Sortu berriak {title} txartelean, eta horiek ondoren egindako babeskopia guztiak ere irekiko dituzte.',

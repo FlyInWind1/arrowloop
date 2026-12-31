@@ -2093,6 +2093,7 @@ const vi: Translations = {
   'new.change.keepVersions': 'Công việc có thể giữ những phiên bản gần nhất của mọi tệp mà một lần chạy ghi đè. Đặt số lượng ở thẻ {tab}, tại mục {field}.',
   'new.change.powerWait': 'Trong ứng dụng Windows, các lần chạy theo lịch có thể chờ trong khi máy tính xách tay đang dùng pin hoặc dùng kết nối bằng gói dữ liệu theo lưu lượng sử dụng. Cả hai công tắc nằm trong cài đặt tại mục {place}, và lệnh arrowloop run-due cũng tuân theo.',
   'new.change.phoneRestore': 'Trên điện thoại, bạn chọn một bản sao lưu tự động trong danh sách rồi khôi phục.',
+  'new.change.phoneLock': 'Trên điện thoại, ứng dụng đang khoá cũng hiện hình động tạo từ logo.',
   'new.change.monthlyCheck': 'Mỗi tháng một lần ArrowLoop so sánh hai bản sao của từng tệp trong các công việc của bạn. Bạn nhận được tin nhắn nếu một bản bị hỏng hoặc không đọc được, và các tệp của bạn vẫn giữ nguyên. Công tắc {check} trong phần cài đặt, ở mục {safety}, sẽ tắt việc này.',
   'new.change.signInPicture': 'Trang đăng nhập có hình động tạo từ logo. Trong {look}, bạn chọn hình nào.',
   'new.change.oneCodeSet': 'Giờ chỉ còn một bộ mã khôi phục, và mỗi mã dùng được một lần cho mọi việc: quên mật khẩu, mất điện thoại và mở cài đặt của bạn trên máy khác. Các mã bạn đang có vẫn dùng được, nhưng không mở được bản sao lưu nào. Hãy tạo mã mới trên thẻ {title}, các mã đó cũng mở được mọi bản sao lưu tạo sau đó.',

@@ -9,7 +9,7 @@ import com.facebook.react.uimanager.ReactShadowNode
 import com.facebook.react.uimanager.ViewManager
 
 /**
- * Registers EngineModule and the lock screen's picture with React Native.
+ * Registers EngineModule and the lock screen's pictures with React Native.
  * Without it `NativeModules.ArrowLoopEngine` is undefined at runtime.
  */
 class EnginePackage : ReactPackage {
@@ -20,6 +20,6 @@ class EnginePackage : ReactPackage {
         context: ReactApplicationContext,
     ): List<ViewManager<out View, out ReactShadowNode<*>>> {
         ReactFontManager.getInstance().addCustomFont(context, "Bree Serif", R.font.bree_serif)
-        return listOf(LockPictureManager())
+        return listOf(LockPictureManager(), LockStillManager())
     }
 }
