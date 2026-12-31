@@ -56,6 +56,16 @@ To free up space, pick **Move** on the **What happens** tab instead. The space i
 - **Add a folder from an app**, under **Settings > General**, takes folders other apps offer in Android's file picker. They appear in a target called **Apps**.
 - Android closes the folders in `Android/data` to other apps. ArrowLoop gets in only in two ways: with root, if your phone is unlocked for full access, or with the extra app Shizuku, which only lets it read. You set both up there on the **Root and Shizuku** card. The folders then appear in a target called **Android**.
 
+## Lock the app {#lock}
+
+1. Set up a screen lock in Android, such as a PIN, if your phone has none.
+2. In ArrowLoop, open **Settings > General**. Under **This phone**, switch on **Lock the app**.
+3. Confirm with your fingerprint, your face or your PIN.
+
+ArrowLoop asks for it again when you come back after more than a minute. Your jobs keep running while the app is locked.
+
+**Sign-in screen**, right below the switch, picks the picture you see on the locked app. Tap it, then tap the arrows until you see the one you like. ArrowLoop keeps it right away.
+
 ## Tasker and MacroDroid {#tasker}
 
 An automation app can start a job, for example when you come home.
