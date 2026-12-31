@@ -10,6 +10,10 @@ The full notes for each release are in
 
 ## Unreleased
 
+## 3.5.1 - 2026-12-31
+
+ArrowLoop checks your files once a month and tells you if a copy is damaged. There is one set of recovery codes for everything: the sign-in, your settings and your backups. If you already have codes, make new ones on the Encryption card, because only new ones open your backups. The phone can restore its own automatic backups, and a password needs far less memory in a small container.
+
 ## ✨ Added
 
 - **One set of recovery codes for everything.** Each code works once: if you forgot the password, if the phone with your authenticator app is missing, or to open your settings on another machine. The codes you have keep working. Make new ones on the Encryption card, and those also open every backup made after that.
