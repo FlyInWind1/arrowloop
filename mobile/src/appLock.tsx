@@ -30,6 +30,8 @@ export function AppLock({ children }: { children: ReactNode }) {
   const [locked, setLocked] = useState(lock);
   // The lock screen outlasts the lock while its picture opens the way.
   const [shown, setShown] = useState(lock);
+  // Counts the locks: one that closes while the last picture still opens starts with a picture of its own.
+  const [turn, setTurn] = useState(0);
   const left = useRef(0);
 
   const unlock = useCallback(() => {
@@ -50,6 +52,7 @@ export function AppLock({ children }: { children: ReactNode }) {
         if (lock && left.current && Date.now() - left.current > AWAY_MS) {
           setLocked(true);
           setShown(true);
+          setTurn((n) => n + 1);
         }
         left.current = 0;
       } else if (next === "background") {
@@ -70,7 +73,7 @@ export function AppLock({ children }: { children: ReactNode }) {
       {shown ? (
         <>
           <StatusBar style={scheme === "light" ? "dark" : "light"} />
-          <LockScreen locked={locked} onUnlock={unlock} onGone={() => setShown(false)} />
+          <LockScreen key={turn} locked={locked} onUnlock={unlock} onGone={() => setShown(false)} />
         </>
       ) : null}
     </Locked.Provider>
