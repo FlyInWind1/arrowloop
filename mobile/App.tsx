@@ -212,10 +212,11 @@ function Shell() {
   };
 
   // Asks for the notification permission once the screens are up, since
-  // Android's question holds still whatever stands behind it. The settings
-  // screen covers a later change of mind.
+  // Android's question holds still whatever stands behind it, and it would
+  // close the phone's unlock dialog. The settings screen covers a later change
+  // of mind.
   useEffect(() => {
-    if (state !== "ready" || !settled) return;
+    if (locked || state !== "ready" || !settled) return;
     let gone = false;
     notificationsGranted().then((has) => {
       if (!gone && !has) void askNotifications();
@@ -223,7 +224,7 @@ function Shell() {
     return () => {
       gone = true;
     };
-  }, [state, settled]);
+  }, [locked, state, settled]);
 
   if (locked) return null;
 

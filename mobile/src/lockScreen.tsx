@@ -139,7 +139,7 @@ function PictureLock({ locked, onUnlock, onGone }: LockProps) {
       >
         <View ref={form} style={[styles.form, { width }]} onLayout={place}>
           <Rise order={0} still={!reach}>
-            <Text ref={name} accessibilityRole="header" style={[styles.name, { color: p.text, textAlign: wide ? "left" : "center" }]}>
+            <Text ref={name} {...oneLine} accessibilityRole="header" style={[styles.name, { color: p.text, textAlign: wide ? "left" : "center" }]}>
               ArrowLoop
             </Text>
           </Rise>
@@ -186,7 +186,7 @@ function PlainLock({ locked, onUnlock, onGone }: LockProps) {
   return (
     <View style={[StyleSheet.absoluteFill, styles.plain, { backgroundColor: p.background }]} accessibilityViewIsModal>
       <Card style={styles.card}>
-        <Text accessibilityRole="header" style={[styles.name, { color: p.text }]}>
+        <Text {...oneLine} accessibilityRole="header" style={[styles.name, { color: p.text }]}>
           ArrowLoop
         </Text>
         <Body>{t("settings.locked")}</Body>
@@ -198,6 +198,9 @@ function PlainLock({ locked, onUnlock, onGone }: LockProps) {
   );
 }
 
+/** A name set in a large system font shrinks before it breaks inside the word. */
+const oneLine = { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 20 / 43 };
+
 const OUT = Easing.bezier(0.16, 1, 0.3, 1);
 
 const styles = StyleSheet.create({
@@ -208,7 +211,8 @@ const styles = StyleSheet.create({
   form: { gap: space.lg },
   middle: { alignItems: "center" },
   row: { flexDirection: "row" },
-  name: { fontFamily: "Bree Serif", fontSize: 43, lineHeight: 46 },
+  // Android cuts a letter off at its line, and this font reaches further than the 46 the layout gives it.
+  name: { fontFamily: "Bree Serif", fontSize: 43, lineHeight: 60, marginVertical: -7 },
   plain: { justifyContent: "center", alignItems: "center", padding: space.xl },
   card: { width: "100%", maxWidth: 384, gap: space.lg, alignItems: "center" },
 });
