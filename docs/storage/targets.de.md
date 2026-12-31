@@ -47,7 +47,7 @@ ArrowLoop lehnt den Server ab, falls er einmal einen anderen Fingerabdruck zeigt
 3. Die **Adresse** ist die, mit der du Nextcloud im Browser öffnest, zum Beispiel `https://cloud.example.com`. Den Rest ergänzt ArrowLoop.
 4. Der **Benutzername** ist der Name, mit dem du dich anmeldest, und das **Passwort** ist das App-Passwort.
 
-ownCloud und OpenCloud haben eigene Kacheln. Für jeden anderen WebDAV-Server klickst du auf **Server** und dann auf **WebDAV**.
+ownCloud, OpenCloud und OxiCloud haben unter **Cloud** eigene Kacheln, und auch dort reicht die Adresse aus dem Browser. Für jeden anderen WebDAV-Server klickst du auf **Server**, dann auf **WebDAV** und gibst seine Adresse ein. Klick dann auf **Verbindung testen**. Schlägt das fehl, häng den WebDAV-Pfad aus der Anleitung deines Servers an die Adresse an, zum Beispiel `/webdav`.
 
 ## S3 {#s3}
 

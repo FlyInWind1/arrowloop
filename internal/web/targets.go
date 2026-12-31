@@ -166,8 +166,11 @@ func (s *Server) saveRemote(w http.ResponseWriter, r *http.Request) {
 	if remotes.AsksServer(body.Type, body.Settings) {
 		var err error
 		if ctx, err = s.targetVPN(ctx, name, true); err != nil {
-			refuseSetup(w, err)
-			return
+			if body.Type != "webdav" {
+				refuseSetup(w, err)
+				return
+			}
+			ctx = remotes.Offline(r.Context())
 		}
 	}
 	settings, ok := setUp(ctx, w, body)

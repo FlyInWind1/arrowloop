@@ -116,12 +116,12 @@ describe('the OxiCloud tile', () => {
     join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'internal', 'remotes', 'providers.go'),
     'utf8',
   )
-  const entry = providersGo.match(/\{ID: "oxicloud",[\s\S]*?UrlHint: "([^"]+)"\}/)
-  const oxicloud = { backend: 'webdav', auth: 'apppassword', urlHint: entry?.[1] }
+  const entry = providersGo.match(/\{ID: "oxicloud",[\s\S]*?UrlHint: "([^"]+)", AddsPath: true\}/)
+  const oxicloud = { backend: 'webdav', auth: 'apppassword', urlHint: entry?.[1], addsPath: true }
 
-  it('shows the address OxiCloud documents for the personal drive', () => {
+  it('asks for the address OxiCloud has in the browser', () => {
     expect(entry, 'no oxicloud entry in providers.go').not.toBeNull()
-    expect(optionHint({ name: 'url' }, english, oxicloud)).toContain('https://cloud.example.com/webdav/')
+    expect(optionHint({ name: 'url' }, english, oxicloud)).toContain(en['opt.cloudUrlHint'])
   })
 
   it('says where OxiCloud makes the app password', () => {

@@ -144,7 +144,15 @@ func TestSavingATargetAsksItsServerOnlyThroughItsJobsVPN(t *testing.T) {
 	if status, said := save(`{"type":"s3","settings":{"provider":"AWS","bucket":"example-bucket"}}`); status != http.StatusBadRequest {
 		t.Errorf("a save that looks the bucket up while the tunnel is down = %d %s, want it refused", status, said)
 	}
-	if status, said := save(`{"type":"webdav","settings":{"url":"http://nas.lan/","vendor":"other"}}`); status != http.StatusOK {
+	if status, said := save(`{"type":"sftp","settings":{"host":"nas.lan","user":"jo"}}`); status != http.StatusOK {
 		t.Errorf("a save that asks no server = %d %s", status, said)
+	}
+	for _, body := range []string{
+		`{"type":"webdav","settings":{"url":"http://nas.lan/","vendor":"other"}}`,
+		`{"type":"webdav","settings":{"url":"http://nas.lan/","vendor":"nextcloud","user":"jo","pass":"letmein"}}`,
+	} {
+		if status, said := save(body); status != http.StatusOK {
+			t.Errorf("saving %s while the tunnel is down = %d %s", body, status, said)
+		}
 	}
 }

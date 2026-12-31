@@ -95,7 +95,7 @@ func AsksServer(backend string, settings map[string]string) bool {
 		tidyS3(out)
 		return lacksRegion(out)
 	}
-	if asksForID(backend, out) {
+	if asksForID(backend, out) || asksForPath(backend, out) {
 		return true
 	}
 	step, ok := setupSteps[backend]
@@ -130,12 +130,16 @@ func Setup(ctx context.Context, backend string, settings map[string]string) (map
 		awsRegion(ctx, out)
 	}
 	user := out["user"]
-	if asksForID(backend, out) {
+	online := ctx.Value(offlineKey{}) == nil
+	if online && asksForID(backend, out) {
 		if id := accountID(ctx, out); id != "" {
 			user = id
 		}
 	}
 	completeFor(backend, out, user)
+	if online && asksForPath(backend, out) {
+		findPath(ctx, out)
+	}
 
 	step, ok := setupSteps[backend]
 	if !ok || !step.due(out) {

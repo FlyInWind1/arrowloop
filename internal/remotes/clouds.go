@@ -31,6 +31,9 @@ func completeFor(backend string, settings map[string]string, user string) {
 		}
 		path = "remote.php/dav/files/" + url.PathEscape(user) + "/"
 	}
+	if isOxiCloud(settings) {
+		path = "webdav/"
+	}
 	settings["url"] = base.JoinPath(path + strings.TrimPrefix(inside, "/")).String()
 }
 
@@ -63,13 +66,22 @@ func cloudAt(backend string, settings map[string]string) (base *url.URL, inside 
 			root = ""
 		}
 	default:
-		return nil, "", false
+		if !isOxiCloud(settings) || strings.Contains(root+"/", "/webdav/") {
+			return nil, "", false
+		}
+		root = ""
 	}
 	if strings.Contains(root+"/", ".php/") || strings.Contains(root+"/", "/dav/") {
 		return nil, "", false
 	}
 	host := &url.URL{Scheme: at.Scheme, User: at.User, Host: at.Host}
 	return host.JoinPath(root), inside, true
+}
+
+// isOxiCloud tells OxiCloud by the description its tile writes, since rclone
+// has no vendor for it.
+func isOxiCloud(settings map[string]string) bool {
+	return settings["description"] == "OxiCloud"
 }
 
 // beforePage cuts a path copied from the browser down to where the cloud is

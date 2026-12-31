@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/rclone/rclone/fs/config/obscure"
@@ -81,15 +82,17 @@ func nextcloudServer(t *testing.T) string {
 		}
 		_, _ = w.Write([]byte(`{"ocs":{"meta":{"statuscode":100},"data":{"id":"jo-17"}}}`))
 	})
-	mux.HandleFunc("/remote.php/dav/files/jo-17/", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/xml; charset=utf-8")
-		w.WriteHeader(http.StatusMultiStatus)
-		_, _ = w.Write([]byte(`<?xml version="1.0"?><d:multistatus xmlns:d="DAV:"><d:response><d:href>` + r.URL.Path +
-			`</d:href><d:propstat><d:prop><d:resourcetype><d:collection/></d:resourcetype></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>`))
-	})
+	mux.HandleFunc("/remote.php/dav/files/jo-17/", answerFolder)
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
 	return srv.URL
+}
+
+func answerFolder(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/xml; charset=utf-8")
+	w.WriteHeader(http.StatusMultiStatus)
+	_, _ = w.Write([]byte(`<?xml version="1.0"?><d:multistatus xmlns:d="DAV:"><d:response><d:href>` + r.URL.Path +
+		`</d:href><d:propstat><d:prop><d:resourcetype><d:collection/></d:resourcetype></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>`))
 }
 
 func TestTheSetupAsksNextcloudForTheAccountsID(t *testing.T) {
@@ -136,5 +139,79 @@ func TestASavedPasswordFollowsItsAddressBeingCompleted(t *testing.T) {
 	got := connectionString("webdav", WithSavedSecrets("cloud", "webdav", form))
 	if back, err := obscure.Reveal(valueIn(got, "pass")); err != nil || back != "letmein" {
 		t.Fatalf("rclone would log in with %q (%v)", back, err)
+	}
+}
+
+// webdavAt answers WebDAV at one path alone and a page of its own elsewhere,
+// as a cloud's web interface does.
+func webdavAt(t *testing.T, path string) string {
+	t.Helper()
+	login := "Basic " + base64.StdEncoding.EncodeToString([]byte("jo:letmein"))
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !strings.HasPrefix(r.URL.Path, path) {
+			return
+		}
+		if r.Header.Get("Authorization") != login {
+			http.Error(w, "no", http.StatusUnauthorized)
+			return
+		}
+		answerFolder(w, r)
+	}))
+	t.Cleanup(srv.Close)
+	return srv.URL
+}
+
+func TestTheSetupFindsWhereAServerKeepsItsWebdav(t *testing.T) {
+	for _, path := range []string{"/remote.php/webdav/", "/webdav/", "/dav/", "/seafdav/"} {
+		at := webdavAt(t, path)
+		for _, vendor := range []string{"", "other"} {
+			form := map[string]string{"vendor": vendor, "url": at, "user": "jo", "pass": "letmein"}
+			got, _, err := Setup(context.Background(), "webdav", form)
+			if err != nil || got["url"] != at+path {
+				t.Errorf("vendor %q: got %q (%v), want %q", vendor, got["url"], err, at+path)
+			}
+			if !AsksServer("webdav", form) {
+				t.Error("the setup goes online without saying so")
+			}
+		}
+	}
+}
+
+func TestAWrongPasswordStillFindsTheWebdavPath(t *testing.T) {
+	at := webdavAt(t, "/dav/")
+	got, _, err := Setup(context.Background(), "webdav", map[string]string{"vendor": "other", "url": at, "user": "jo", "pass": "wrong"})
+	if err != nil || got["url"] != at+"/dav/" {
+		t.Fatalf("got %q (%v)", got["url"], err)
+	}
+}
+
+func TestAWebdavAddressThatAnswersStaysAsTyped(t *testing.T) {
+	for name, c := range map[string]struct{ served, typed, pass string }{
+		"at the root":           {"/", "/", "letmein"},
+		"with a wrong password": {"/", "", "wrong"},
+		"with a path":           {"/dav/", "/files/", "letmein"},
+		"nowhere":               {"/elsewhere/", "", "letmein"},
+	} {
+		at := webdavAt(t, c.served) + c.typed
+		got, _, err := Setup(context.Background(), "webdav", map[string]string{"vendor": "other", "url": at, "user": "jo", "pass": c.pass})
+		if err != nil || got["url"] != at {
+			t.Errorf("%s: got %q (%v), want %q", name, got["url"], err, at)
+		}
+	}
+}
+
+func TestAnOxiCloudAddressGetsItsPath(t *testing.T) {
+	for typed, want := range map[string]string{
+		"https://cloud.example.com":                "https://cloud.example.com/webdav/",
+		"https://cloud.example.com/#/files":        "https://cloud.example.com/webdav/",
+		"https://cloud.example.com/login":          "https://cloud.example.com/webdav/",
+		"https://cloud.example.com/webdav/":        "https://cloud.example.com/webdav/",
+		"https://cloud.example.com/webdav/Photos/": "https://cloud.example.com/webdav/Photos/",
+	} {
+		got := map[string]string{"vendor": "other", "description": "OxiCloud", "url": typed, "user": "jo"}
+		CompleteAddress("webdav", got)
+		if got["url"] != want {
+			t.Errorf("%q became %q, want %q", typed, got["url"], want)
+		}
 	}
 }

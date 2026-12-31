@@ -138,8 +138,8 @@ var providers = []Provider{
 		// mark, so it wears the storage glyph.
 		Preset: map[string]string{"vendor": "other", "description": "OxiCloud"},
 		Mark:   "IconTabStorage",
-		// The personal drive, as OxiCloud documents it.
-		UrlHint: "https://cloud.example.com/webdav/"},
+		// The path added is the personal drive's, as OxiCloud documents it.
+		UrlHint: "https://cloud.example.com", AddsPath: true},
 
 	{ID: "dropbox", Name: "Dropbox", Backend: "dropbox", Group: GroupCloud, Mark: "IconDropbox"},
 	{ID: "gdrive", Name: "Google Drive", Backend: "drive", Group: GroupCloud, Mark: "IconGoogleDrive"},
