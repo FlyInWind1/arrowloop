@@ -27,11 +27,11 @@ const HEIGHT = (WIDTH * 460) / 320;
 /** Picks the lock screen's picture: a dropdown that opens on the picture, with an arrow on either side of its name. */
 export function LockSceneRow() {
   const { t, lang } = useT();
-  const { lock, lockScene } = useAppearance();
+  const { lockScene } = useAppearance();
   const words = componentText(lang).signInScene;
   return (
     <FieldRow label={words.label} hint={t("phone.lockSceneHint")} gauge={<DropGauge options={SCENES.map((scene) => ({ value: scene, label: words[scene] }))} />}>
-      <DropField label={words.label} shown={words[lockScene]} height={HEIGHT + space.sm + TOUCH} disabled={!lock}>
+      <DropField label={words.label} shown={words[lockScene]} height={HEIGHT + space.sm + TOUCH}>
         {() => <Pictures value={lockScene} words={words} onChange={(next) => setAppearance({ lockScene: next })} />}
       </DropField>
     </FieldRow>

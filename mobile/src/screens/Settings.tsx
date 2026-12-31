@@ -657,7 +657,6 @@ export function Settings() {
                 .catch(() => {});
             }}
           />
-          <LockSceneRow />
         </Section>
       </OnTile>
 
@@ -880,6 +879,7 @@ export function Settings() {
               ...(byInstance ? [{ value: "list" as JobView, label: t("jobs.view.list"), glyph: "IconServer" }] : []),
             ]}
           />
+          <LockSceneRow />
 
           {/* An accent preset chooses on a press and the own swatch at the end
               opens the picker. A palette swatch chooses on the first press and

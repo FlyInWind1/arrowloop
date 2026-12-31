@@ -64,7 +64,7 @@ Willst du Platz schaffen, nimm im Reiter **Was passiert** stattdessen **Verschie
 
 Warst du länger als eine Minute weg, fragt ArrowLoop beim Zurückkommen wieder danach. Deine Aufträge laufen weiter, während die App gesperrt ist.
 
-Mit **Anmeldebildschirm** direkt unter dem Schalter wählst du das Bild, das die gesperrte App zeigt. Tipp darauf und blättere mit den Pfeilen, bis dir eins gefällt. ArrowLoop übernimmt es sofort.
+Unter **Einstellungen > Aussehen** wählst du mit **Anmeldebildschirm** das Bild, das die gesperrte App zeigt. Tipp darauf und blättere mit den Pfeilen, bis dir eins gefällt. ArrowLoop übernimmt es sofort.
 
 ## Tasker und MacroDroid {#tasker}
 

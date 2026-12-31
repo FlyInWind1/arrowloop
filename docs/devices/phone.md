@@ -64,7 +64,7 @@ To free up space, pick **Move** on the **What happens** tab instead. The space i
 
 ArrowLoop asks for it again when you come back after more than a minute. Your jobs keep running while the app is locked.
 
-**Sign-in screen**, right below the switch, picks the picture you see on the locked app. Tap it, then tap the arrows until you see the one you like. ArrowLoop keeps it right away.
+In **Settings > Look**, **Sign-in screen** picks the picture you see on the locked app. Tap it, then tap the arrows until you see the one you like. ArrowLoop keeps it right away.
 
 ## Tasker and MacroDroid {#tasker}
 

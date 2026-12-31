@@ -30,6 +30,11 @@ test("the form stands beside the picture from the same width as the picture's ow
   assert.equal(screen.match(/WIDE = (\d+)/)![1], stage.match(/WIDE = (\d+)f/)![1]);
 });
 
+test("the picker stands with the settings of the look", () => {
+  const look = read("./screens/Settings.tsx").split('<OnTile section="appearance">')[1]!.split("</OnTile>")[0]!;
+  assert.match(look, /<LockSceneRow \/>/);
+});
+
 test("the picker offers every picture the web has, in the same order", async () => {
   const { SIGN_IN_SCENES } = await import("@glimstone/core/signInScene");
   const row = read("./lockSceneRow.tsx");
