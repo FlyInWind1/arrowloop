@@ -12,11 +12,10 @@ import {
 } from "@react-navigation/material-top-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { StatusBar } from "expo-status-bar";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   Animated,
   Appearance,
-  AppState,
   I18nManager,
   Image,
   Pressable,
@@ -79,6 +78,7 @@ import { radiusFor, space, text, TOUCH } from "./src/theme";
 import { Glyph } from "./src/glyphs";
 import { Body, Button, Heading, Press, Screen, usePress, useSideRoom, useTheme } from "./src/ui";
 import { engine } from "./src/engine";
+import { AppLock, useLocked } from "./src/appLock";
 import { StartLock } from "./src/startLock";
 import { api } from "./src/api";
 import { moveNetworkLimits } from "./src/networkMove";
@@ -109,7 +109,9 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <I18nProvider>
-        <Shell />
+        <AppLock>
+          <Shell />
+        </AppLock>
       </I18nProvider>
     </SafeAreaProvider>
   );
@@ -137,6 +139,7 @@ function Shell() {
       writeConfig: api.writeConfig,
     }).catch(() => {});
   }, [state]);
+  const locked = useLocked();
   const look = useAppearance();
   useDiscoWalk();
   useEffect(() => watchSystemAccent(), []);
@@ -148,51 +151,6 @@ function Shell() {
   useEffect(() => {
     engine.setLook(handed).catch(() => {});
   }, [handed]);
-
-  // The optional lock gates the whole app, since the job list alone shows
-  // every synced path. It closes again after AWAY_MS in the background.
-  const [locked, setLocked] = useState(look.lock);
-  // Whether the phone's prompt was closed without unlocking, which is when
-  // the locked screen has something to say.
-  const [refused, setRefused] = useState(false);
-  const left = useRef(0);
-  // A newer prompt settles the one before it, which must not show the
-  // locked screen behind the one still open.
-  const asked = useRef(0);
-
-  const unlock = useCallback(() => {
-    const ask = ++asked.current;
-    const answered = (ok: boolean) => {
-      if (ok) setLocked(false);
-      else if (ask === asked.current) setRefused(true);
-    };
-    setRefused(false);
-    engine
-      .confirmDeviceLock(t("settings.locked"), t("settings.lockHint"))
-      .then(answered, () => answered(false));
-  }, [t]);
-
-  useEffect(() => {
-    // Switching the lock on takes effect the next time the app is left.
-    if (!look.lock) setLocked(false);
-  }, [look.lock]);
-
-  useEffect(() => {
-    const sub = AppState.addEventListener("change", (next) => {
-      if (next === "active") {
-        if (look.lock && left.current && Date.now() - left.current > AWAY_MS) setLocked(true);
-        left.current = 0;
-      } else if (next === "background") {
-        left.current = Date.now();
-      }
-    });
-    return () => sub.remove();
-  }, [look.lock]);
-
-  // A locked app opens straight into the phone's own unlock dialog.
-  useEffect(() => {
-    if (locked) unlock();
-  }, [locked, unlock]);
 
   // A wide window trades the bar for the web's side bar. The navigator stays
   // the same either way, so turning the tablet keeps every tab's stack and
@@ -267,7 +225,7 @@ function Shell() {
     };
   }, [state, settled]);
 
-  if (locked) return <Locked refused={refused} onUnlock={unlock} />;
+  if (locked) return null;
 
   if (state === "locked") return <StartLock key={waitsFor} what={waitsFor} onOpen={() => void answered()} />;
 
@@ -670,32 +628,6 @@ function deeperThanRoot(route: RouteProp<ParamListBase>): boolean {
   if (!stack) return false;
   return (stack.index ?? stack.routes.length - 1) > 0;
 }
-
-/**
- * The screen in front of a locked app. Behind the phone's prompt it is the
- * bare ground, since Android dims it and shows through whatever it holds.
- * Once the prompt is dismissed, its button opens it again.
- */
-function Locked({ refused, onUnlock }: { refused: boolean; onUnlock: () => void }) {
-  const { t } = useT();
-  if (!refused) return <Screen>{null}</Screen>;
-  return (
-    <Screen>
-      <View style={styles.centre}>
-        <Heading>{t("settings.locked")}</Heading>
-        <Body>{t("settings.lockHint")}</Body>
-        {/* Not wide: in a column that would stretch it down the whole screen. */}
-        <Button label={t("settings.unlock")} labelKey="settings.unlock" tone="accent" wide={false} onPress={onUnlock} />
-      </View>
-    </Screen>
-  );
-}
-
-/**
- * Time in the background before the lock closes again. Locking at once would
- * ask for the PIN after every glance at a message.
- */
-const AWAY_MS = 60 * 1000;
 
 /**
  * The screen while the engine starts and the language loads, and the engine's

@@ -13,6 +13,7 @@ import {
 } from "../../web/src/lib/appearance";
 import { validHex } from "../../web/src/lib/contrast";
 import { DEFAULT_LAYOUT, LAYOUTS, type Layout } from "@glimstone/core/appearance";
+import type { SignInScene } from "@glimstone/core/signInScene";
 import type { SpeedUnit } from "@glimstone/core/speedUnit";
 import { DEFAULT_GLYPHS, GLYPH_STYLES, type GlyphStyle } from "../../web/src/lib/glyphStyle";
 import { api } from "./api";
@@ -83,6 +84,8 @@ export interface Appearance {
    * with the appearance so a settings backup does not switch it on elsewhere.
    */
   lock: boolean;
+  /** The picture of the screen that waits for the phone's lock. */
+  lockScene: SignInScene;
   /**
    * The job list picked on the Look page: cards, one row per job, or every
    * instance's jobs under column heads. Null follows the layout.
@@ -119,6 +122,7 @@ export const DEFAULT_APPEARANCE: Appearance = {
   layout: DEFAULT_LAYOUT,
   settingsOrder: [],
   lock: false,
+  lockScene: "grains",
   pickedJobView: null,
   instancesInMore: false,
   overviewOnBar: true,
