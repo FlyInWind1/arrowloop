@@ -31,14 +31,6 @@ describe('the parts drawn differently from GlimStone', () => {
     expect(parts).toContain('--field-rest:')
   })
 
-  it('gives a short number without a unit the width of one with a unit', () => {
-    const tokens = readFileSync(join(src, 'tokens.css'), 'utf8')
-    const withUnit = [...tokens.matchAll(/\.glim-field-row--short > \.glim-num-wrap:has\(> \.glim-num-unit\) > \.glim-num-field \{ (width: [\d.]+rem;) \}/g)].map((m) => m[1])
-    const any = [...css.matchAll(/\.glim-field-row--short > \.glim-num-wrap > \.glim-num-field \{\s*(width: [\d.]+rem;)/g)].map((m) => m[1])
-    expect(withUnit).toHaveLength(2)
-    expect(any).toEqual(withUnit)
-  })
-
   it('leaves the arrows out of a number field whose unit is a dropdown', () => {
     expect(rule('.glim-unit-field > .glim-num-steppers')).toContain('display: none')
     expect(rule('.glim-unit-field')).toContain('--unit-field-arrows: 0px')

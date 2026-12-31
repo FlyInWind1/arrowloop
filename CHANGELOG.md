@@ -34,7 +34,7 @@ The full notes for each release are in
 - **The preview reads fewer files.** If you had deleted a file, it read every new one in full, in case it was the same file under a new name. Files of a different size are now skipped, in the preview and in every run.
 - **A hint before you export without a password.** The Automatic backups card says that the file then holds the tokens of your notification channels in plain text.
 - **Fresh building blocks.** ParleyPort 1.6.7.
-- **GlimStone 5.5.0** in the web interface and the phone app. The moving pictures on empty pages stop after about three minutes, which saves power. Buttons in a card keep their symbols on a narrow screen, and screen readers read out a card's title without its whole explanation.
+- **GlimStone 5.5.1** in the web interface and the phone app. The moving pictures on empty pages stop after about three minutes, which saves power. Buttons in a card keep their symbols on a narrow screen, and screen readers read out a card's title without its whole explanation. On the Info page, the (i) beside a component says what it is and what it does.
 
 ## 🐛 Fixed
 
@@ -46,6 +46,7 @@ The full notes for each release are in
 - **Deleting a job on the phone deletes its memory too.** The record of its past runs used to stay on the phone and take up space.
 - **The overview mentions a held job even with Anomalies switched off.** It said that all is well.
 - **A link where a folder should be is explained.** If one side has a link in place of a folder, the run list names it and says what to do, in your language.
+- **ArrowLoop waits for its own files on Windows.** While it rewrote one of them, for example right after you set a password, another part of the app could take the file for missing.
 - **The right icon under KDE.** In a Wayland session, KDE showed a generic icon for ArrowLoop's windows and put a second title bar on the small window of the tray icon.
 - **The phone app fits narrow screens.** Long names in the job form no longer break in the middle of a word, and a long button stays inside its card.
 - **The (i) on a lit tile is easy to see.** On the tiles for servers, cloud storage and notification channels it stayed grey on the brand's colour.

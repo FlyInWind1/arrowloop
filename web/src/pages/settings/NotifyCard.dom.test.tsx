@@ -136,7 +136,7 @@ describe('the channel chooser', () => {
 
   it('takes the marks GlimStone carries and keeps its own drawing of Shoutrrr', () => {
     const chooser = openChooser()
-    const drawn = (name: string) => within(chooser).getByRole('button', { name }).querySelector('.glim-brand-svg')!.innerHTML
+    const drawn = (name: string) => within(chooser).getByRole('button', { name }).querySelector('.glim-brand-svg')!.innerHTML.replaceAll(/_r_\w+_r-|r_\w+r-/g, '')
     const as = (svg: string) => {
       const box = document.createElement('div')
       box.innerHTML = svg

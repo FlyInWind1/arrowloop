@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, type MouseEvent, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, type MouseEvent, type ReactNode } from "react";
+import { scopeSvgIds } from "@glimstone/core/svgNode";
 import { keepReadmeFit, readmePartClass, readmePartLabel, readmeSoon, readmeUnitClass, type ReadmeBrand, type ReadmePart } from "../readmeButton.ts";
 import { InfoBubble } from "./InfoBubble.tsx";
 import { useTipBubble } from "./useTipBubble.tsx";
@@ -116,11 +117,13 @@ export function ReadmeButton({ brand, parts, mark, markClass, art, hint, tip, no
 
 /** A vendor mark kept as its own markup, from appMarks.ts, with the drawing a lit tile shows instead where it has one. */
 export function BrandMark({ svg, hover }: { svg: string; hover?: string }) {
-  if (!hover) return <span data-glim="BrandMark" className="glim-brand-svg" aria-hidden dangerouslySetInnerHTML={{ __html: svg }} />;
+  const id = useId();
+  const rest = { __html: scopeSvgIds(svg, `${id}r`) };
+  if (!hover) return <span data-glim="BrandMark" className="glim-brand-svg" aria-hidden dangerouslySetInnerHTML={rest} />;
   return (
     <span data-glim="BrandMark" className="glim-brand-svg" aria-hidden>
-      <span className="glim-mark-rest" dangerouslySetInnerHTML={{ __html: svg }} />
-      <span className="glim-mark-hover" dangerouslySetInnerHTML={{ __html: hover }} />
+      <span className="glim-mark-rest" dangerouslySetInnerHTML={rest} />
+      <span className="glim-mark-hover" dangerouslySetInnerHTML={{ __html: scopeSvgIds(hover, `${id}h`) }} />
     </span>
   );
 }

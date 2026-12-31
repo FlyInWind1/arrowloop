@@ -400,12 +400,12 @@ describe('hidden notices', () => {
 })
 
 describe('the sign-in screen', () => {
-  it('is picked by its picture and kept in this browser', () => {
+  it('is picked in its field and kept in this browser', () => {
     render(<LookPage {...props()} />)
-    const group = within(screen.getByRole('radiogroup', { name: 'Sign-in screen' }))
-    expect(group.getByRole('radio', { name: 'Particles' }).getAttribute('aria-checked')).toBe('true')
-    fireEvent.click(group.getByRole('radio', { name: 'Paper cut' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Sign-in screen: Particles' }))
+    const picture = within(screen.getByRole('dialog', { name: 'Sign-in screen' }))
+    fireEvent.click(picture.getByRole('button', { name: 'Paper cut' }))
     expect(localStorage.getItem('arrowloop.signInScene')).toBe('paper')
-    expect(group.getByRole('radio', { name: 'Paper cut' }).getAttribute('aria-checked')).toBe('true')
+    expect(screen.getByRole('button', { name: 'Sign-in screen: Paper cut' })).toBeTruthy()
   })
 })

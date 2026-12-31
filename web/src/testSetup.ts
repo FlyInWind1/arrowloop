@@ -1,9 +1,12 @@
 // What jsdom leaves out and GlimStone's parts call: the animations a closing
 // window waits for, the size of what a select lays out, the scroll of an open
-// list and the canvas the sign-in pictures are painted on.
+// list, the top layer and the canvas the sign-in pictures are painted on.
 if (typeof Element !== 'undefined') {
   Element.prototype.getAnimations ??= () => []
   Element.prototype.scrollTo ??= () => {}
+  HTMLElement.prototype.showPopover ??= function (this: HTMLElement) {
+    this.style.display = 'block'
+  }
   globalThis.ResizeObserver ??= class {
     observe() {}
     unobserve() {}

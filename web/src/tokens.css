@@ -4181,11 +4181,6 @@
   }
 }
 @layer components {
-  /* The bar already holds the page off the window's top edge, so the frame that
-     holds the rail and the content drops its own gutter there. */
-  :root:has(.glim-window-bar) .glim-shell {
-    padding-top: 0;
-  }
   .glim-modal-backdrop {
     top: var(--window-bar);
   }
@@ -4628,7 +4623,7 @@
   :where([class*="glim-"]) :where(*, ::before, ::after) {
     box-sizing: border-box;
   }
-  :where(.glim-btn, .glim-badge, .glim-readme-btn, .glim-toggle-track, .glim-toast-dismiss, .glim-notice-dismiss, .glim-window-button, .glim-give-network, .glim-give-coin, .glim-sel-seg, .glim-num-field, .glim-menu-item, .glim-menu-head-edit, .glim-menubar-item, .glim-checkbox, .glim-input, .glim-secret-eye, .glim-icon-btn, .glim-glyph-field-input, .glim-nav-row-main, button.glim-nav-row) {
+  :where(.glim-btn, .glim-badge, .glim-readme-btn, .glim-toggle-track, .glim-toast-dismiss, .glim-notice-dismiss, .glim-window-button, .glim-give-network, .glim-give-coin, .glim-sel-seg, .glim-num-field, .glim-menu-item, .glim-column-item, .glim-menu-head-edit, .glim-menubar-item, .glim-checkbox, .glim-input, .glim-secret-eye, .glim-icon-btn, .glim-glyph-field-input, .glim-nav-row-main, button.glim-nav-row) {
     margin: 0;
     padding: 0;
     border: 0 solid;
@@ -4654,6 +4649,74 @@
    classes sit in the `components` layer. Without Tailwind that changes
    nothing; under Tailwind an app's utilities on the same element, such as
    a wider `max-w-*` on a window, still win. */
+@layer components {
+  /* The column of single buttons a button opens into (ActionColumn). Cancel
+     covers the button, and the choices rise from it, or hang from it where it
+     stands in the upper half of the window. */
+  .glim-column, .glim-column-menu {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+  .glim-column {
+    position: absolute;
+    align-items: flex-end;
+    max-width: calc(100% - var(--column-side) - var(--space-4));
+    max-height: calc(100% - var(--column-edge) - var(--space-4));
+  }
+  .glim-column-menu {
+    align-items: inherit;
+    min-height: 0;
+    max-width: 100%;
+  }
+  .glim-column[data-align="start"] { align-items: flex-start; }
+  .glim-column[data-below], .glim-column[data-below] > .glim-column-menu { flex-direction: column-reverse; }
+  .glim-column-item {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-5);
+    max-width: 100%;
+    min-height: 3rem;
+    padding: var(--space-4) var(--space-8);
+    border-radius: var(--radius-control);
+    background-color: var(--surface-overlay);
+    box-shadow: var(--elevation-float);
+    color: var(--stone-text);
+    font-size: var(--text-body);
+    font-weight: 500;
+    text-align: start;
+    cursor: pointer;
+  }
+  .glim-column-item:not(:disabled):is(:hover, :focus-visible) {
+    background-color: var(--accent-raised);
+    color: var(--accent-contrast);
+  }
+  .glim-column-item:disabled {
+    color: color-mix(in oklab, var(--stone-text) 38%, transparent);
+    cursor: default;
+  }
+  .glim-column-glyph { flex: none; display: grid; place-items: center; }
+  .glim-column-glyph svg { width: 1.25rem; height: 1.25rem; }
+  .glim-column-words { display: grid; min-width: 0; }
+  .glim-column-reason {
+    max-width: 18rem;
+    color: var(--stone-text-sub);
+    font-size: var(--text-meta);
+    font-weight: 400;
+    overflow-wrap: anywhere;
+  }
+  .glim-column-cancel { flex: none; min-width: var(--column-anchor, 0px); }
+  /* On a phone held sideways the choices scroll. The padding keeps their shadows. */
+  @media (max-height: 30rem) {
+    .glim-column-menu {
+      overflow-y: auto;
+      margin: calc(-1 * var(--space-6));
+      padding: var(--space-6);
+    }
+  }
+}
+
 @layer components {
   .glim-modal-backdrop {
     position: fixed;
@@ -5311,38 +5374,54 @@
   @keyframes glim-signin-through { 60% { opacity: 1; } to { opacity: 0; transform: scale(4.5); } }
   @keyframes glim-signin-glint { to { background-position: -30% 0; } }
 
-  /* The picker of the sign-in screens (SignInSceneChoice): a small picture per
-     screen with its name under it, two to a row on a narrow card. */
-  .glim-scene-choice {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100% / 2 - var(--space-6)), 1fr));
-    gap: var(--space-6);
+  /* The picker of the sign-in screens (SignInSceneChoice): a dropdown field
+     that opens on one picture, with its name and its place among the others
+     between two arrows. */
+  .glim-scene-pick {
+    width: 20rem;
+    max-width: 100%;
   }
-  .glim-scene-tile {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    padding: 0 0 var(--space-4);
+  .glim-scene-picture {
+    position: relative;
+    aspect-ratio: 16 / 9;
     overflow: hidden;
-    border: 0;
     border-radius: var(--radius-control);
-    background-color: var(--stone-surface2);
-    color: var(--stone-text);
-    font-family: inherit;
-    font-size: var(--text-subline);
-    text-align: center;
-    cursor: pointer;
     box-shadow: 0 0 0 1px var(--stone-border);
   }
-  .glim-scene-tile > canvas {
-    display: block;
+  .glim-scene-picture > canvas {
+    position: absolute;
+    inset: 0;
     width: 100%;
-    aspect-ratio: 16 / 9;
+    height: 100%;
+    opacity: 0;
   }
-  .glim-scene-tile > span { padding-inline: var(--space-3); }
-  .glim-scene-tile[aria-checked="true"] {
-    box-shadow: 0 0 0 3px var(--accent);
-    font-weight: var(--font-weight-strong);
+  .glim-scene-picture > canvas[data-shown] { opacity: 1; }
+  .glim-scene-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-block-start: var(--space-3);
+  }
+  .glim-scene-foot > .glim-icon-btn:dir(rtl) > svg { scale: -1 1; }
+  .glim-scene-name {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-subline);
+  }
+  .glim-scene-marks {
+    display: flex;
+    gap: var(--space-2);
+  }
+  .glim-scene-marks > span {
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 50%;
+    background-color: color-mix(in srgb, var(--stone-text) 35%, transparent);
+  }
+  .glim-scene-marks > span[data-shown] { background-color: var(--accent); }
+  @media (prefers-reduced-motion: no-preference) {
+    .glim-scene-picture > canvas { transition: opacity var(--motion-control-dur, 0s) var(--motion-ease); }
   }
 
   /* Bare words that act (TextButton): only the colour moves under the pointer
@@ -5394,8 +5473,8 @@
     flex-direction: column;
     gap: var(--space-2);
   }
-  .glim-signin-tile-rows > .glim-field-row-group { padding-block: var(--space-4) var(--space-6); }
-  .glim-signin-tile-rows > .glim-field-row-group:last-child { padding-bottom: 0; }
+  .glim-signin-tile-rows > form { padding-block: var(--space-4) var(--space-6); }
+  .glim-signin-tile-rows > form:last-child { padding-bottom: 0; }
   /* A person's passkeys and devices often start alike, "iPhone von ...", so
      their names wrap rather than end in an ellipsis. */
   .glim-signin-tile-rows .glim-connection-name {
@@ -7598,13 +7677,14 @@
   .glim-num-wrap:has(> .glim-num-unit) > .glim-num-field:not(:placeholder-shown) { padding-inline-end: calc(var(--num-unit-end) + var(--num-unit-room)); }
   .glim-num-wrap > .glim-num-field:placeholder-shown + .glim-num-unit { display: none; }
   .glim-field-row--short > .glim-num-wrap:has(> .glim-num-unit) { --num-unit-end: var(--space-11); }
-  .glim-field-row--short > .glim-num-wrap:has(> .glim-num-unit) > .glim-num-field { width: 7.5rem; }
+  /* The short numbers of a card are as wide as the one that carries a unit. */
+  :has(> .glim-field-row--short > .glim-num-wrap > .glim-num-unit) > .glim-field-row--short > .glim-num-wrap > .glim-num-field { width: 7.5rem; }
   /* Under a coarse pointer the two arrows stand side by side, each 2rem wide. */
   @media (pointer: coarse) {
     .glim-num-wrap:has(> .glim-num-unit) { --num-unit-end: calc(4rem + var(--space-4)); }
     .glim-num-wrap:has(> .glim-num-unit) > .glim-num-field { width: 11.5rem; }
     .glim-field-row--short > .glim-num-wrap:has(> .glim-num-unit) { --num-unit-end: calc(4rem + var(--space-2)); }
-    .glim-field-row--short > .glim-num-wrap:has(> .glim-num-unit) > .glim-num-field { width: 10rem; }
+    :has(> .glim-field-row--short > .glim-num-wrap > .glim-num-unit) > .glim-field-row--short > .glim-num-wrap > .glim-num-field { width: 10rem; }
   }
 
   /* The unit field (UnitField) puts a quiet picker in the unit's place. It is
@@ -11038,7 +11118,7 @@
    `a, button { color: inherit }`, stands outside any layer and so outranks every
    rule in one. These take their colour back from the layer, where the ink on a
    filled one is the computed contrast (rule 45). */
-:is(a, button):is(.glim-btn, .glim-icon-btn, .glim-badge, .glim-sel-seg, .glim-sel-tile, .glim-nav-row, .glim-settings-back, .glim-give-network, .glim-give-coin, .glim-menu-item) {
+:is(a, button):is(.glim-btn, .glim-icon-btn, .glim-badge, .glim-sel-seg, .glim-sel-tile, .glim-nav-row, .glim-settings-back, .glim-give-network, .glim-give-coin, .glim-menu-item, .glim-column-item) {
   color: revert-layer;
 }
 @layer components {
@@ -11285,7 +11365,7 @@
     .glim-popover {
       position-area: block-end;
       position-try-fallbacks: flip-block;
-      margin-block: 8px;
+      margin: 8px;
     }
   }
 

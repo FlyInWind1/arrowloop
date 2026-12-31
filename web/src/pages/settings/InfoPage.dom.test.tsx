@@ -161,7 +161,7 @@ describe('the Info tile', () => {
     const card = document.querySelector('[data-glim="InfoComponentsCard"]') as HTMLElement
     const age = await within(card).findByRole('link', { name: '1.4.0' })
     expect(age.getAttribute('href')).toBe('https://github.com/FiloSottile/age/releases/latest')
-    expect(within(card).getByLabelText(/Encrypts the data ArrowLoop keeps/)).toBeTruthy()
+    expect(within(card).getByLabelText(/encryption for the data ArrowLoop keeps/)).toBeTruthy()
   })
 
   it('links Adiantum to its tags, since it publishes no releases', async () => {
@@ -169,7 +169,7 @@ describe('the Info tile', () => {
     const card = document.querySelector('[data-glim="InfoComponentsCard"]') as HTMLElement
     const adiantum = await within(card).findByRole('link', { name: '1.1.1' })
     expect(adiantum.getAttribute('href')).toBe('https://github.com/lukechampine/adiantum/tags')
-    expect(within(card).getByLabelText(/Encrypts the databases/)).toBeTruthy()
+    expect(within(card).getByLabelText(/encryption for the databases/)).toBeTruthy()
   })
 
   it('lists ParleyPort second to last above GlimStone, what each does behind the (i)', async () => {
@@ -182,8 +182,8 @@ describe('the Info tile', () => {
     )
     const names = [...card.querySelectorAll('.glim-version-part')].map((n) => n.textContent)
     expect(names).toEqual(['Adiantum', 'age', 'rclone', 'Yggdrasil', 'ParleyPort', 'GlimStone'])
-    expect(within(card).getByLabelText(/Pairs your ArrowLoop instances/)).toBeTruthy()
-    expect(within(card).getByLabelText(/Carries files directly between paired devices/)).toBeTruthy()
+    expect(within(card).getByLabelText(/pairs your ArrowLoop instances/)).toBeTruthy()
+    expect(within(card).getByLabelText(/carries files directly between paired devices/)).toBeTruthy()
   })
 
   it('leaves out ParleyPort and Yggdrasil on an engine that names neither', async () => {
