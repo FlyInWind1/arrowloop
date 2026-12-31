@@ -75,13 +75,14 @@ class LockPictureManager : SimpleViewManager<LockPicture>() {
             "point" -> view.picture.point(length(0), length(1))
             "lift" -> view.picture.lift()
             "strike" -> view.picture.strike()
+            "refuse" -> view.picture.refuse()
             "leave" -> view.picture.leave { gone(view) }
         }
     }
 
     private fun gone(view: LockPicture) {
         val context = view.context as ReactContext
-        UIManagerHelper.getEventDispatcherForReactTag(context, view.id)?.dispatchEvent(Gone(UIManagerHelper.getSurfaceId(view), view.id))
+        UIManagerHelper.getEventDispatcher(context)?.dispatchEvent(Gone(UIManagerHelper.getSurfaceId(view), view.id))
     }
 
     override fun getExportedCustomDirectEventTypeConstants(): Map<String, Any> =

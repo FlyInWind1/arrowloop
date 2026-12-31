@@ -121,6 +121,8 @@ your network can reach it.
 - **Run at startup**, so scheduled jobs resume after the phone restarts.
 - **Network access and network state**, to reach your storage targets and to
   hold a job until the phone is on Wi-Fi when you ask for that.
+- **Biometrics**, only while the app lock is on. Android checks your
+  fingerprint, face or PIN itself and tells ArrowLoop whether it was right.
 - **Location**, only once you list a Wi-Fi network under a VPN's "Wifi
   without VPN". Android tells only apps with location access which Wi-Fi the
   phone is on. ArrowLoop reads the name of that Wi-Fi and the phone's addresses

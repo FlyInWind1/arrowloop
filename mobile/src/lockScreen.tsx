@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, type ComponentRef, type ReactNode }
 import {
   Animated,
   codegenNativeCommands,
+  DeviceEventEmitter,
   Easing,
   type GestureResponderEvent,
   type HostComponent,
@@ -20,6 +21,7 @@ import type { MotionLevel } from "./motionNative";
 import { useAppearance } from "./settings";
 import { space } from "./theme";
 import { Body, Button, Card, useTheme } from "./ui";
+import { useShake } from "./useShake";
 
 type PictureProps = ViewProps & { scene: string; dark: boolean; ground: string; reach: number; onGone: () => void };
 type PictureRef = ComponentRef<HostComponent<PictureProps>>;
@@ -32,8 +34,12 @@ const picture = codegenNativeCommands<{
   point: (on: PictureRef, x: number, y: number) => void;
   lift: (on: PictureRef) => void;
   strike: (on: PictureRef) => void;
+  refuse: (on: PictureRef) => void;
   leave: (on: PictureRef) => void;
-}>({ supportedCommands: ["form", "point", "lift", "strike", "leave"] });
+}>({ supportedCommands: ["form", "point", "lift", "strike", "refuse", "leave"] });
+
+/** The event EngineModule sends for a finger or a face the phone does not know, LOCK_REFUSED_EVENT there. */
+const REFUSED_EVENT = "lockRefused";
 
 /** How far the picture moves from a finger: tokens.css's `--motion-signin-reach`. */
 const REACH: Record<MotionLevel, number> = { off: 0, subtle: 1, wild: 1.25, storm: 1.7 };
@@ -71,6 +77,7 @@ function PictureLock({ locked, onUnlock, onGone }: LockProps) {
   const name = useRef<Text>(null);
   const drawn = useRef<PictureRef>(null);
   const shown = useRef(new Animated.Value(1)).current;
+  const { shift, shake } = useShake();
 
   // The picture ends at the form's own edge. The name's would be further in
   // where it is shorter than the form.
@@ -89,6 +96,14 @@ function PictureLock({ locked, onUnlock, onGone }: LockProps) {
     Animated.timing(shown, { toValue: 0, duration: reach ? 300 : 0, easing: OUT, useNativeDriver: true }).start();
     if (drawn.current) picture.leave(drawn.current);
   }, [locked, reach, shown]);
+
+  useEffect(() => {
+    const refused = DeviceEventEmitter.addListener(REFUSED_EVENT, () => {
+      if (drawn.current) picture.refuse(drawn.current);
+      shake();
+    });
+    return () => refused.remove();
+  }, [shake]);
 
   const follow = (e: GestureResponderEvent) => {
     if (drawn.current) picture.point(drawn.current, e.nativeEvent.pageX, e.nativeEvent.pageY);
@@ -117,7 +132,7 @@ function PictureLock({ locked, onUnlock, onGone }: LockProps) {
             paddingTop: inset.top + space.xl,
             paddingBottom: inset.bottom + space.xl,
             opacity: shown,
-            transform: [{ translateY: shown.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }],
+            transform: [{ translateX: shift }, { translateY: shown.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }],
           },
           wide ? { justifyContent: "center", paddingRight: window.width * 0.09, alignItems: "flex-end" } : styles.under,
         ]}

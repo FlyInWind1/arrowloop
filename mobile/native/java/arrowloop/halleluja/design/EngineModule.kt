@@ -12,11 +12,14 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
+import android.hardware.biometrics.BiometricManager
+import android.hardware.biometrics.BiometricPrompt
 import android.icu.text.MeasureFormat
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit
 import android.net.Uri
 import android.os.Build
+import android.os.CancellationSignal
 import android.os.PersistableBundle
 import android.os.PowerManager
 import android.provider.DocumentsContract
@@ -26,6 +29,7 @@ import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
 import android.util.Base64
+import androidx.annotation.RequiresApi
 import androidx.core.view.WindowInsetsControllerCompat
 import com.facebook.react.bridge.ActivityEventListener
 import com.facebook.react.bridge.Arguments
@@ -721,9 +725,8 @@ class EngineModule(private val context: ReactApplicationContext) :
 
     /**
      * Asks for the phone's own lock, fingerprint included where enrolled, and
-     * resolves whether it was given. It uses the device credential intent
-     * rather than BiometricPrompt to avoid a dependency; the answer arrives in
-     * onActivityResult.
+     * resolves whether it was given. Android 10 and earlier have no prompt that
+     * takes both, so there the answer arrives in onActivityResult.
      */
     @ReactMethod
     fun confirmDeviceLock(title: String, detail: String, promise: Promise) {
@@ -738,21 +741,47 @@ class EngineModule(private val context: ReactApplicationContext) :
             promise.reject("lock", "this phone has no screen lock set up")
             return
         }
-        @Suppress("DEPRECATION")
-        val intent = keyguard.createConfirmDeviceCredentialIntent(title, detail)
-        if (intent == null) {
-            promise.reject("lock", "this phone will not ask for its own lock")
-            return
-        }
         // A second ask settles the first, which would otherwise never resolve.
         pending?.reject("lock", "another unlock was already being asked for")
         pending = promise
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            activity.runOnUiThread { showLockPrompt(activity, title, detail, promise) }
+            return
+        }
+        @Suppress("DEPRECATION")
+        val intent = keyguard.createConfirmDeviceCredentialIntent(title, detail)
+        if (intent == null) {
+            pending = null
+            promise.reject("lock", "this phone will not ask for its own lock")
+            return
+        }
         try {
             activity.startActivityForResult(intent, UNLOCK_REQUEST)
         } catch (e: Exception) {
             pending = null
             promise.reject("lock", e.message ?: "could not ask for the lock")
         }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.R)
+    private fun showLockPrompt(activity: Activity, title: String, detail: String, promise: Promise) {
+        fun settle(given: Boolean) {
+            if (pending !== promise) return
+            pending = null
+            promise.resolve(given)
+        }
+        BiometricPrompt.Builder(activity)
+            .setTitle(title)
+            .setDescription(detail)
+            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+            .build()
+            .authenticate(CancellationSignal(), activity.mainExecutor, object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) = settle(true)
+
+                override fun onAuthenticationError(code: Int, message: CharSequence) = settle(false)
+
+                override fun onAuthenticationFailed() = context.emitDeviceEvent(LOCK_REFUSED_EVENT)
+            })
     }
 
     /** Whether the Android Keystore lost the engine's key and the notice about it is still unread. */
@@ -913,6 +942,9 @@ class EngineModule(private val context: ReactApplicationContext) :
     companion object {
         /** The event src/systemAccent.ts listens to for a new palette. */
         const val ACCENT_EVENT = "systemAccentChanged"
+
+        /** The event src/lockScreen.tsx listens to for a finger or a face the phone does not know. */
+        private const val LOCK_REFUSED_EVENT = "lockRefused"
 
         /** ClipDescription.EXTRA_IS_SENSITIVE, which has a name only since Android 13. */
         private const val EXTRA_IS_SENSITIVE = "android.content.extra.IS_SENSITIVE"
