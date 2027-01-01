@@ -8,7 +8,9 @@ The full notes for each release are in
 [`.github/release-notes/`](.github/release-notes/) and on the
 [releases page](https://github.com/junkerderprovinz/arrowloop/releases).
 
-## Unreleased
+## 3.5.2 - 2027-01-01
+
+The desktop window comes back where you left it, long previews scroll much more smoothly, and a wrong password or an unknown finger turns the sign-in screen red. Coffee and PayPal open inside the phone app. There is nothing you have to do.
 
 ## 🎨 Design
 
@@ -18,7 +20,7 @@ The full notes for each release are in
 
 - **The desktop window comes back where you left it.** ArrowLoop remembers its size, its place and whether it filled the screen. If that screen is gone, the window opens on one you have. On Linux with Wayland only the size comes back, because programs there cannot choose their place.
 - **Coffee and PayPal open inside the phone app.** Their pages show in a window of the app instead of your browser. Nothing loads from either of them until you open it, and the privacy policy says so.
-- **Smoother scrolling in long previews.** A preview with thousands of files stuttered while you scrolled, most of all on older computers. It draws its rows in smaller steps and redoes less of the page for each one.
+- **Smoother scrolling in long previews.** A preview with thousands of files stuttered while you scrolled, most of all on older computers. It draws its rows in smaller steps and redoes less of the page for each one. Thanks to @TingleCowboy for trying it out and telling me ([#424](https://github.com/junkerderprovinz/arrowloop/issues/424)).
 - **GlimStone 5.5.2** in the web interface and the phone app. The Sign in button no longer blinks when you press it.
 
 ## 3.5.1 - 2026-12-31
