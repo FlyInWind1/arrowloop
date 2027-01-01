@@ -344,6 +344,25 @@ func TestTheTrayWindowKeepsItsSizeAcrossARestart(t *testing.T) {
 	}
 }
 
+func TestTheMainWindowKeepsItsPlaceAcrossARestart(t *testing.T) {
+	config := filepath.Join(t.TempDir(), "arrowloop.json")
+
+	fresh := Open(config)
+	if _, ok := fresh.MainPlace(); ok {
+		t.Fatal("a window nobody has seen yet reports a place")
+	}
+	want := Place{X: 40, Y: 60, Placed: true, Width: 1400, Height: 900, Maximised: true}
+	if err := fresh.SetMainPlace(want); err != nil {
+		t.Fatalf("set place: %v", err)
+	}
+	if err := fresh.Set(Settings{Tray: true}); err != nil {
+		t.Fatalf("set: %v", err)
+	}
+	if got, ok := Open(config).MainPlace(); !ok || got != want {
+		t.Errorf("the place came back as %+v, %v", got, ok)
+	}
+}
+
 // An update ends the program without asking it, so where the main window was
 // has to be on disk before that.
 func TestAWindowInTheTrayIsStillThereAfterARestart(t *testing.T) {

@@ -181,6 +181,18 @@ type Size struct {
 	Height int `json:"height"`
 }
 
+// Place is where a window was left. Size and position are those it returns to
+// when it is no longer maximised.
+type Place struct {
+	X int `json:"x"`
+	Y int `json:"y"`
+	// Placed is whether X and Y were ever known.
+	Placed    bool `json:"placed"`
+	Width     int  `json:"width"`
+	Height    int  `json:"height"`
+	Maximised bool `json:"maximised"`
+}
+
 // file is window.json. The settings stay at the top level, where every
 // earlier version wrote them.
 type file struct {
@@ -188,6 +200,8 @@ type file struct {
 	Words *Words `json:"words,omitempty"`
 	// Activity is the size the small window at the tray icon was left at.
 	Activity *Size `json:"activity,omitempty"`
+	// Main is where the main window was left.
+	Main *Place `json:"main,omitempty"`
 	// InTray says the main window was in the notification area.
 	InTray bool `json:"inTray,omitempty"`
 	// Zoom is the size of the main window's interface, absent until somebody
@@ -203,6 +217,7 @@ type Store struct {
 	now      Settings
 	words    Words
 	activity *Size
+	main     *Place
 	inTray   bool
 	zoom     float64
 	watches  []func()
@@ -233,6 +248,7 @@ func Open(configPath string) *Store {
 		s.words = *read.Words
 	}
 	s.activity = read.Activity
+	s.main = read.Main
 	s.inTray = read.InTray
 	s.zoom = read.Zoom
 	return s
@@ -394,6 +410,26 @@ func (s *Store) SetActivitySize(size Size) error {
 	return s.write()
 }
 
+// MainPlace returns where the main window was left, and false before it has
+// been open once.
+func (s *Store) MainPlace() (Place, bool) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.main == nil {
+		return Place{}, false
+	}
+	return *s.main, true
+}
+
+// SetMainPlace keeps the main window's place for the next time it opens. No
+// setting depends on it, so the watchers are not told.
+func (s *Store) SetMainPlace(place Place) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.main = &place
+	return s.write()
+}
+
 // InTray reports whether the main window was in the notification area when
 // the program last said where it was.
 func (s *Store) InTray() bool {
@@ -490,7 +526,7 @@ func (s *Store) change(edit func()) error {
 // rather than half of the new ones. The caller holds the lock.
 func (s *Store) write() error {
 	words := s.words
-	body, err := json.MarshalIndent(file{Settings: s.now, Words: &words, Activity: s.activity, InTray: s.inTray, Zoom: s.zoom}, "", "  ")
+	body, err := json.MarshalIndent(file{Settings: s.now, Words: &words, Activity: s.activity, Main: s.main, InTray: s.inTray, Zoom: s.zoom}, "", "  ")
 	if err != nil {
 		return err
 	}

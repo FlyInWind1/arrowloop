@@ -50,6 +50,8 @@ type shell struct {
 	// bar, which the page then leaves out.
 	systemFrame bool
 
+	// started is set once the event loop runs, when a new window exists at once.
+	started  bool
 	main     *application.WebviewWindow
 	activity *application.WebviewWindow
 	// activityHid is when the small window last closed on losing the focus.
@@ -125,6 +127,12 @@ func newShell(ctx context.Context, app *application.App, store *deskset.Store, i
 	}
 	store.Watch(s.follow)
 	app.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) {
+		application.InvokeSync(func() {
+			s.started = true
+			if s.main != nil && runtime.GOOS != "linux" {
+				s.bringBack(s.main)
+			}
+		})
 		s.follow()
 	})
 	return s
@@ -140,15 +148,16 @@ func newShell(ctx context.Context, app *application.App, store *deskset.Store, i
 // does a Linux desktop whose window manager draws one regardless.
 func (s *shell) openMain() *application.WebviewWindow {
 	s.zoomed = s.store.Zoom()
-	w := s.app.Window.NewWithOptions(application.WebviewWindowOptions{
+	opts := application.WebviewWindowOptions{
 		Name:      "main",
 		Title:     "ArrowLoop",
-		Width:     1100,
-		Height:    760,
 		URL:       pageURL("", s.lang, s.systemFrame),
 		Frameless: runtime.GOOS != "darwin" && !s.systemFrame,
 		Zoom:      s.zoomed,
-	})
+	}
+	placeWindow(&opts, fitted(s.mainPlace(), s.workAreas()))
+	w := s.app.Window.NewWithOptions(opts)
+	s.followMain(w)
 	// Wails applies the option to a frameless window only from 100 % up, and
 	// a reload may start the page at its own size again.
 	w.OnWindowEvent(events.Common.WindowRuntimeReady, func(*application.WindowEvent) {
@@ -322,6 +331,7 @@ func pageURL(view, lang string, systemFrame bool) string {
 
 // quit ends the program because somebody chose to.
 func (s *shell) quit() {
+	application.InvokeSync(s.keepMain)
 	s.quitChosen.Store(true)
 	s.app.Quit()
 }
@@ -345,6 +355,7 @@ func (s *shell) ended() {
 func (s *shell) toTray() {
 	application.InvokeSync(func() {
 		if w := s.main; w != nil {
+			s.keepMain()
 			s.main = nil
 			w.Close()
 		}
