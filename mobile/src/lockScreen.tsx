@@ -6,7 +6,6 @@ import {
   Easing,
   type GestureResponderEvent,
   type HostComponent,
-  Image,
   requireNativeComponent,
   StyleSheet,
   Text,
@@ -48,10 +47,12 @@ const REACH: Record<MotionLevel, number> = { off: 0, subtle: 1, wild: 1.25, stor
 /** From this width on the form stands beside the logo, as `signInWide` in SignInStage.kt has it. */
 const WIDE = 700;
 
-/** The plain card's logo after a refusal: GlimStone's REFUSED, how much of it covers the logo, and its times in milliseconds. */
-const RED = { colour: "rgb(226, 44, 46)", share: 0.8, full: 90, until: 500, gone: 900 };
+/** The plain card's logo, drawn by LockLogo.kt. */
+const Logo = requireNativeComponent<ViewProps>("ArrowLoopLockLogo");
 
-const LOGO = require("../assets/icon.png");
+const logo = codegenNativeCommands<{
+  refuse: (on: ComponentRef<HostComponent<ViewProps>>) => void;
+}>({ supportedCommands: ["refuse"] });
 
 interface LockProps {
   locked: boolean;
@@ -194,28 +195,20 @@ function PlainLock({ locked, onUnlock, onGone }: LockProps) {
   const { p } = useTheme();
   const { t } = useT();
   const still = useMotion().intensity === "off";
-  const red = useRef(new Animated.Value(0)).current;
+  const mark = useRef<ComponentRef<HostComponent<ViewProps>>>(null);
   const { shift, shake } = useShake();
   useEffect(() => {
     if (!locked) onGone();
   }, [locked, onGone]);
   useRefused(() => {
     shake();
-    if (still) return;
-    // A second refusal starts from the red in sight.
-    Animated.sequence([
-      Animated.timing(red, { toValue: RED.share, duration: RED.full, easing: Easing.linear, useNativeDriver: true }),
-      Animated.timing(red, { toValue: 0, delay: RED.until - RED.full, duration: RED.gone - RED.until, easing: Easing.linear, useNativeDriver: true }),
-    ]).start();
+    if (!still && mark.current) logo.refuse(mark.current);
   });
   return (
     <View style={[StyleSheet.absoluteFill, styles.plain, { backgroundColor: p.background }]} accessibilityViewIsModal>
       <Card style={styles.card}>
         <Animated.View style={[styles.inside, { transform: [{ translateX: shift }] }]}>
-          <View>
-            <Image source={LOGO} style={styles.logo} accessibilityIgnoresInvertColors />
-            <Animated.Image source={LOGO} style={[styles.logo, styles.red, { opacity: red }]} accessibilityIgnoresInvertColors />
-          </View>
+          <Logo ref={mark} style={styles.logo} accessibilityIgnoresInvertColors />
           <Text {...oneLine} accessibilityRole="header" style={[styles.name, { color: p.text }]}>
             ArrowLoop
           </Text>
@@ -248,5 +241,4 @@ const styles = StyleSheet.create({
   card: { width: "100%", maxWidth: 384 },
   inside: { gap: space.lg, alignItems: "center" },
   logo: { width: 96, height: 96 },
-  red: { position: "absolute", tintColor: RED.colour },
 });

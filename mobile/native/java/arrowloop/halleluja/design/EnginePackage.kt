@@ -20,6 +20,6 @@ class EnginePackage : ReactPackage {
         context: ReactApplicationContext,
     ): List<ViewManager<out View, out ReactShadowNode<*>>> {
         ReactFontManager.getInstance().addCustomFont(context, "Bree Serif", R.font.bree_serif)
-        return listOf(LockPictureManager(), LockStillManager(), GiveWebManager())
+        return listOf(LockPictureManager(), LockLogoManager(), LockStillManager(), GiveWebManager())
     }
 }

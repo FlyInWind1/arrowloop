@@ -48,9 +48,11 @@ test("the picker's still keeps the shape it is painted in", () => {
   assert.deepEqual(row.match(/WIDTH \* (\d+)\) \/ (\d+)/)!.slice(1).map(Number), [h, w]);
 });
 
-test("the plain card's logo takes the red of the picture on a refusal", () => {
-  const stage = read("../native/java/io/github/junkerderprovinz/glimstone/SignInStage.kt");
-  assert.equal(screen.match(/RED = \{ colour: "rgb\((.*?)\)"/)![1], stage.match(/REFUSED = Color\.rgb\((.*?)\)/)![1]);
+test("a refusal colours the plain card's logo in one stroke, so no gold shines through its edges", () => {
+  const logo = read("../native/java/arrowloop/halleluja/design/LockLogo.kt");
+  assert.match(logo, /PorterDuffColorFilter\(cover, PorterDuff\.Mode\.SRC_ATOP\)/);
+  assert.match(screen, /logo\.refuse\(/);
+  assert.doesNotMatch(screen, /tintColor/);
 });
 
 test("both lock screens hear of a refusal", () => {
