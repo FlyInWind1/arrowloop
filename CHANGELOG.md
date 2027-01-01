@@ -10,10 +10,16 @@ The full notes for each release are in
 
 ## Unreleased
 
+## 🎨 Design
+
+- **The sign-in screens turn red when something is wrong.** With the particles, a wrong password or a finger your phone does not know sends them flying apart before they return to the logo. The plain screen has its logo turn red for a moment, and on the phone that screen shows the logo too.
+
 ## ⚡ Improved
 
+- **The desktop window comes back where you left it.** ArrowLoop remembers its size, its place and whether it filled the screen. If that screen is gone, the window opens on one you have. On Linux with Wayland only the size comes back, because programs there cannot choose their place.
 - **Coffee and PayPal open inside the phone app.** Their pages show in a window of the app instead of your browser. Nothing loads from either of them until you open it, and the privacy policy says so.
 - **Smoother scrolling in long previews.** A preview with thousands of files stuttered while you scrolled, most of all on older computers. It draws its rows in smaller steps and redoes less of the page for each one.
+- **GlimStone 5.5.2** in the web interface and the phone app. The Sign in button no longer blinks when you press it.
 
 ## 3.5.1 - 2026-12-31
 

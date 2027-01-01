@@ -6,6 +6,7 @@ import {
   Easing,
   type GestureResponderEvent,
   type HostComponent,
+  Image,
   requireNativeComponent,
   StyleSheet,
   Text,
@@ -47,11 +48,26 @@ const REACH: Record<MotionLevel, number> = { off: 0, subtle: 1, wild: 1.25, stor
 /** From this width on the form stands beside the logo, as `signInWide` in SignInStage.kt has it. */
 const WIDE = 700;
 
+/** The plain card's logo after a refusal: GlimStone's REFUSED, how much of it covers the logo, and its times in milliseconds. */
+const RED = { colour: "rgb(226, 44, 46)", share: 0.8, full: 90, until: 500, gone: 900 };
+
+const LOGO = require("../assets/icon.png");
+
 interface LockProps {
   locked: boolean;
   onUnlock: () => void;
   /** Once nothing of the screen is left over the app. */
   onGone: () => void;
+}
+
+/** Calls `refuse` for a finger or a face the phone does not know. */
+function useRefused(refuse: () => void) {
+  const latest = useRef(refuse);
+  latest.current = refuse;
+  useEffect(() => {
+    const refused = DeviceEventEmitter.addListener(REFUSED_EVENT, () => latest.current());
+    return () => refused.remove();
+  }, []);
 }
 
 /**
@@ -97,13 +113,10 @@ function PictureLock({ locked, onUnlock, onGone }: LockProps) {
     if (drawn.current) picture.leave(drawn.current);
   }, [locked, reach, shown]);
 
-  useEffect(() => {
-    const refused = DeviceEventEmitter.addListener(REFUSED_EVENT, () => {
-      if (drawn.current) picture.refuse(drawn.current);
-      shake();
-    });
-    return () => refused.remove();
-  }, [shake]);
+  useRefused(() => {
+    if (drawn.current) picture.refuse(drawn.current);
+    shake();
+  });
 
   const follow = (e: GestureResponderEvent) => {
     if (drawn.current) picture.point(drawn.current, e.nativeEvent.pageX, e.nativeEvent.pageY);
@@ -180,19 +193,37 @@ function Rise({ order, still, children }: { order: number; still: boolean; child
 function PlainLock({ locked, onUnlock, onGone }: LockProps) {
   const { p } = useTheme();
   const { t } = useT();
+  const still = useMotion().intensity === "off";
+  const red = useRef(new Animated.Value(0)).current;
+  const { shift, shake } = useShake();
   useEffect(() => {
     if (!locked) onGone();
   }, [locked, onGone]);
+  useRefused(() => {
+    shake();
+    if (still) return;
+    // A second refusal starts from the red in sight.
+    Animated.sequence([
+      Animated.timing(red, { toValue: RED.share, duration: RED.full, easing: Easing.linear, useNativeDriver: true }),
+      Animated.timing(red, { toValue: 0, delay: RED.until - RED.full, duration: RED.gone - RED.until, easing: Easing.linear, useNativeDriver: true }),
+    ]).start();
+  });
   return (
     <View style={[StyleSheet.absoluteFill, styles.plain, { backgroundColor: p.background }]} accessibilityViewIsModal>
       <Card style={styles.card}>
-        <Text {...oneLine} accessibilityRole="header" style={[styles.name, { color: p.text }]}>
-          ArrowLoop
-        </Text>
-        <Body>{t("settings.locked")}</Body>
-        <View style={styles.row}>
-          <Button label={t("settings.unlock")} labelKey="settings.unlock" tone="accent" wide onPress={onUnlock} />
-        </View>
+        <Animated.View style={[styles.inside, { transform: [{ translateX: shift }] }]}>
+          <View>
+            <Image source={LOGO} style={styles.logo} accessibilityIgnoresInvertColors />
+            <Animated.Image source={LOGO} style={[styles.logo, styles.red, { opacity: red }]} accessibilityIgnoresInvertColors />
+          </View>
+          <Text {...oneLine} accessibilityRole="header" style={[styles.name, { color: p.text }]}>
+            ArrowLoop
+          </Text>
+          <Body>{t("settings.locked")}</Body>
+          <View style={styles.row}>
+            <Button label={t("settings.unlock")} labelKey="settings.unlock" tone="accent" wide onPress={onUnlock} />
+          </View>
+        </Animated.View>
       </Card>
     </View>
   );
@@ -214,5 +245,8 @@ const styles = StyleSheet.create({
   // Android cuts a letter off at its line, and this font reaches further than the 46 the layout gives it.
   name: { fontFamily: "Bree Serif", fontSize: 43, lineHeight: 60, marginVertical: -7 },
   plain: { justifyContent: "center", alignItems: "center", padding: space.xl },
-  card: { width: "100%", maxWidth: 384, gap: space.lg, alignItems: "center" },
+  card: { width: "100%", maxWidth: 384 },
+  inside: { gap: space.lg, alignItems: "center" },
+  logo: { width: 96, height: 96 },
+  red: { position: "absolute", tintColor: RED.colour },
 });

@@ -47,3 +47,13 @@ test("the picker's still keeps the shape it is painted in", () => {
   const row = read("./lockSceneRow.tsx");
   assert.deepEqual(row.match(/WIDTH \* (\d+)\) \/ (\d+)/)!.slice(1).map(Number), [h, w]);
 });
+
+test("the plain card's logo takes the red of the picture on a refusal", () => {
+  const stage = read("../native/java/io/github/junkerderprovinz/glimstone/SignInStage.kt");
+  assert.equal(screen.match(/RED = \{ colour: "rgb\((.*?)\)"/)![1], stage.match(/REFUSED = Color\.rgb\((.*?)\)/)![1]);
+});
+
+test("both lock screens hear of a refusal", () => {
+  const [pictured, plain] = screen.split("function PlainLock(");
+  for (const lock of [pictured!, plain!]) assert.match(lock, /useRefused\(/);
+});
